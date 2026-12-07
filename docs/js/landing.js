@@ -1,11 +1,11 @@
 // The landing: one radial claim graph of the bar, read live from Relate in this tab. Pea protein becomes whey (a real
 // edit through the engine, undone after the first run), the path to milk lights red and the leaf claims flip.
 import { Whyform } from './engine.js';
-import { lineName, nice, factSteps } from './labels.js';
+import { lineName, nice } from './labels.js';
+import { esc, badgeList, vpathHtml, landingPaths } from './views.js';
 
 const $ = s => document.querySelector(s);
 const NS = 'http://www.w3.org/2000/svg';
-const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const P = 'daybreak-bar-us';
 const SWAP = { swap: 'en:pea-protein', with: 'en:whey-protein-isolate' };
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -20,45 +20,14 @@ const ingredients = () => [...new Set(wf.recipe(P).flatMap(r => r.kind === 'part
 const isA = ids => wf.query('UNWIND $ids AS i MATCH p=(:Ingredient {id: i})-[:IS_A*1..2]->(:Ingredient) RETURN DISTINCT [n IN nodes(p) | n.id] AS ids', { ids });
 const carries = () => wf.query('MATCH (:Product {id: $p})-[:CONTAINS*1..2]->(:Ingredient)-[:IS_A*0..2]->(x:Ingredient)-[:CARRIES]->(a:Allergen) '
   + 'RETURN DISTINCT x.id AS x, a.id AS a', { p: P });
-const badgeList = s => (s || '').split(/\s*[.·]\s*/).filter(b => b && !/seriously/i.test(b));
-
-// Run one change for real, read what it rewrote, then put the graph back.
-function trial(change, undo, claim) {
-  const res = wf.edit(P, change);
-  const line = res.lines.find(l => l.claim === claim);
-  const last = line.path.at(-2);
-  const al = wf.query('MATCH (:Ingredient {id: $i})-[:CARRIES]->(a:Allergen) RETURN a.id AS a', { i: last })[0]?.a;
-  wf.edit(P, undo);
-  return { line, allergen: al, n: res.lines.length };
-}
-
-// ---------- the vertical paths under the pill tabs ----------
-function pathHtml({ steps, line, badges }) {
-  const card = badges
-    ? `<div class="pc"><ul class="pc-badges">${badgeList(line.after).map(b => `<li>${esc(b)}</li>`).join('')}${
-      badgeList(line.before).filter(b => !badgeList(line.after).includes(b)).map(b => `<li class="gone"><del>${esc(b)}</del></li>`).join('')}</ul></div>`
-    : `<div class="pc"><del>${esc(line.before)}</del><ins>${esc(line.after)}</ins></div>`;
-  return steps.map(([shape, colour, id, rel, label = nice(id)]) => `<li class="vp ${shape} ${colour}"><span class="mark" aria-hidden="true"></span><span class="mono" title="${esc(id)}">${esc(label)}</span> <span class="rel">${esc(rel)}</span></li>`).join('')
-    + `<li class="vp vp-end"><span class="mark" aria-hidden="true"></span>${card}</li>`;
-}
 
 function setupTabs() {
-  const mrp = wf.facts(P).mrp;
-  const whey = trial(SWAP, { swap: SWAP.with, with: SWAP.swap }, 'hero.badges');
-  const milk = trial({ add: 'en:milk-solids', part: 'chocolate chips' }, { remove: 'en:milk-solids', part: 'chocolate chips' }, 'hero.badges');
-  const price = trial({ fact: 'mrp', value: Math.round(mrp * 0.75) }, { fact: 'mrp', value: mrp }, 'pricing.emi');
-  const food = (t, first) => [...t.line.path.slice(1, -1).map((id, i) => [i ? 'rect' : 'circle', i ? 'plum' : 'red', id, i ? 'is a kind of' : first]),
-    ['circle', 'ochre', t.allergen, 'is carried']];
-  const PATHS = {
-    tWhey: { line: whey.line, badges: true, steps: food(whey, 'swapped in for pea protein') },
-    tMilk: { line: milk.line, badges: true, steps: [['rect', 'teal', 'chocolate chips', 'part'], ...food(milk, 'added')] },
-    tPrice: { line: price.line, steps: factSteps(price.line.path.slice(0, -1)).map((f, i) => [i ? 'rect' : 'circle', i ? 'blue' : 'red', f.id, i ? f.rel : `$${mrp} to $${Math.round(mrp * 0.75)}`, f.label]) },
-  };
+  const PATHS = landingPaths(wf, P, SWAP); // each change runs for real in Relate and is undone
   const tabs = [...document.querySelectorAll('.paths [role=tab]')];
   const show = tab => {
     tabs.forEach(t => { t.setAttribute('aria-selected', String(t === tab)); t.tabIndex = t === tab ? 0 : -1; });
     $('#pathPanel').setAttribute('aria-labelledby', tab.id);
-    $('#pathPanel').innerHTML = pathHtml(PATHS[tab.id]);
+    $('#pathPanel').innerHTML = vpathHtml(PATHS[tab.id]);
   };
   tabs.forEach((t, i) => {
     t.addEventListener('click', () => show(t));
@@ -205,10 +174,10 @@ function setupGraph() {
       timer = setTimeout(() => { if (!undone) { undo(); undone = true; } loop(); }, 5200);
     }, 1600);
   };
-  const stop = () => { playing = false; clearTimeout(timer); $('#cgPause').setAttribute('aria-pressed', 'true'); $('#cgOut').setAttribute('aria-live', 'polite'); };
+  const stop = () => { playing = false; clearTimeout(timer); $('#cgPause').setAttribute('aria-pressed', 'true'); $('#cgPause').textContent = 'Play'; $('#cgOut').setAttribute('aria-live', 'polite'); };
   $('#cgPause').addEventListener('click', () => {
     if (playing) { stop(); return; }
-    playing = true; $('#cgPause').setAttribute('aria-pressed', 'false'); $('#cgOut').setAttribute('aria-live', 'off'); loop();
+    playing = true; $('#cgPause').setAttribute('aria-pressed', 'false'); $('#cgPause').textContent = 'Pause'; $('#cgOut').setAttribute('aria-live', 'off'); loop();
   });
   $('#cgHops').max = chain.length - 1;
   $('#cgHops').addEventListener('input', ev => {

@@ -24,9 +24,11 @@ export function clearStale($) {
   $('#barSearch').value = '';
 }
 
-// Is a try chip's change already in the recipe (wf.recipe)? Then it cannot run again; read from the graph, not from the
-// last edit, so it holds after a market round trip or another change in between.
-export function applied(recipe, change) {
+// Is a try chip's change already in (recipe: wf.recipe)? Then it cannot run again, or would run twice; its story is shown
+// instead. Read from the graph, not from the last edit, so it holds after a market round trip or another change in between.
+// A fact chip ("Lower the price") counts as in while the value it set (done, from its last run) still stands.
+export function applied(recipe, change, facts = {}, done = null) {
+  if (change.fact) return Boolean(done) && facts[change.fact] === done.value;
   const where = change.part || null;
   const has = id => recipe.some(r => r.kind === 'part' ? r.name === where && r.children.some(c => c.id === id) : !where && r.id === id);
   if (change.swap) return !has(change.swap) && has(change.with);

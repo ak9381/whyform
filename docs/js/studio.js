@@ -4,15 +4,14 @@ import { GraphCanvas, LAYERS } from './canvas.js';
 import { DesignMap } from './map.js';
 import { loadCatalogue, touched, facts, lines, apply, cause, allergenPath, barSets, oneHopMiss } from './catalogue.js';
 import { drawRipple } from './ripple.js';
-import { money } from './claims.js';
 import { metaTags, sitemapXml, robotsTxt, llmsTxt, brandKit, keywords, keywordsTxt, jsonld as shipJsonld } from './shippack.js';
 import { STEPS, NEXT, BECAUSE, clearStale, applied } from './journey.js';
-import { lineName, nice, factName, factSteps, plainError } from './labels.js';
+import { nice, plainError } from './labels.js';
+import { esc, recipeNotes, recipeRows, rivalNote, audienceHtml, whyParts, pathHtml, highlights, causeHtml, barHtml } from './views.js';
 
 const PRODUCT = { us: 'daybreak-bar-us', in: 'daybreak-bar' };
 const STYLE_DIMS = ['voice', 'colour', 'copy', 'texture'];         // set by sliders; density and signal come from the map
 const $ = s => document.querySelector(s);
-const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 // ?demo=whey (or the older ?demo=ghee) lands on the US whey change; it ignores and never writes saved state.
 const DEMO = ['whey', 'ghee'].includes(new URLSearchParams(location.search).get('demo'));
 const saved = k => { if (DEMO) return null; try { return JSON.parse(localStorage.getItem(`wf.${k}`)); } catch { return null; } };
@@ -24,7 +23,7 @@ const state = {
   style: { ...NEUTRAL, ...(saved('style') || {}) },
   pos: saved('pos'),                     // {us: [x, y], in: [x, y]}
   plan: null, design: {}, changed: new Set(), old: {}, lastEdit: null, showWhy: false,
-  stories: {},                           // `${market}|${change}` -> the why panel of a chip change, shown again on a repeat press
+  stories: {},                           // `${market}|${chip change}` -> {res, change, ctx, old}, shown again on a repeat press
 };
 let wf, pairs, viewers, map, canvas;
 const pid = () => PRODUCT[state.market];
@@ -135,7 +134,7 @@ function startTaste() {
   let i = 0;
   $('#tasteProgress').innerHTML = pairs.map(() => '<li></li>').join('');
   const plan = wf.pagePlan(pid(), state.viewer);
-  const lines = wf.lines(pid()), facts = wf.facts(pid()), recipe = recipeFor();
+  const lines = wf.lines(pid()), facts = wf.facts(pid()), recipe = recipeNotes(wf, pid());
   const next = () => {
     [...$('#tasteProgress').children].forEach((li, j) => { li.className = j < i ? 'done' : j === i ? 'now' : ''; });
     const p = pairs[i];
@@ -218,19 +217,9 @@ function startReader() {
 function analyse() {
   const v = viewers.find(x => x.id === state.viewer);
   $('#readerSelect').value = state.viewer;
-  const plan = wf.pagePlan(pid(), state.viewer);
-  const avoids = wf.query('MATCH (:Viewer {id: $v})-[:AVOIDS]->(a:Allergen) RETURN a.id AS a', { v: state.viewer }).map(r => r.a);
-  const warn = wf.conflicts(pid(), state.viewer);
-  const max = Math.max(...plan.map(s => s.weight), 1);
   $('#readerOptions').hidden = true;
   const box = $('#audienceAnalysis'); box.hidden = false;
-  box.innerHTML = `<h2>${esc(v.name)}</h2>
-    <p class="an-lead">${avoids.length ? `Avoids <b>${esc(avoids.map(nice).join(', '))}</b>. ` : 'Avoids nothing in particular. '}
-    ${warn.length ? `<span class="warn-dot">Today's recipe reaches ${esc(nice(warn[0].allergen))}</span> through <span title="${esc(warn[0].path.join(' → '))}">${esc(warn[0].path.map(nice).join(' → '))}</span>, so the page will open with a warning.`
-      : 'Nothing in today\'s recipe conflicts with that.'}</p>
-    <ol class="an-worries">${plan.map(s => `<li><div class="an-row"><b>${esc(s.question)}</b><span class="an-w" style="--w:${Math.round(s.weight / max * 100)}%"><i></i></span></div>
-      <p>${esc(s.why)} <span title="${esc(s.role)}">${esc(nice(s.role))}</span></p></li>`).join('')}</ol>
-    <p class="an-next">The page will lead with: <b>${esc(plan[0]?.question || '')}</b></p>
+  box.innerHTML = `${audienceHtml(wf, pid(), v)}
     <p class="step-actions"><button class="pill ghost" type="button" id="anBack">Pick another reader</button> <button class="pill red" type="button" id="anNext">Next: design the page</button></p>`;
   $('#anBack').onclick = startReader;
   $('#anNext').onclick = () => { save('step', 'studio'); openStudio(); };
@@ -296,7 +285,7 @@ function draw(x, y) {
   const t1 = performance.now();
   const k = decode(styleAt(x, y, state.info));
   const lines = wf.lines(pid());
-  $('#viewPage').innerHTML = renderPage({ name: wf.productName(pid()), plan: state.plan, lines, facts: wf.facts(pid()), recipe: recipeFor(),
+  $('#viewPage').innerHTML = renderPage({ name: wf.productName(pid()), plan: state.plan, lines, facts: wf.facts(pid()), recipe: recipeNotes(wf, pid()),
     design: state.design, k, changed: state.changed, old: state.old, showWhy: state.showWhy });
   $('#surfaces').innerHTML = renderSurfaces({ lines, changed: state.changed, old: state.old });
   map.strings(state.design);
@@ -315,23 +304,6 @@ function refreshPlan() {
   draw(p[0], p[1]);
 }
 
-function recipeFor() {
-  return wf.recipe(pid()).map(r => {
-    if (r.kind === 'part') return r;
-    const a = allergenOf(r.id);
-    if (a) return { ...r, note: `Contains ${a.label}` };
-    const up = wf.query('MATCH (:Ingredient {id: $i})-[:IS_A]->(p:Ingredient) RETURN p.id AS p LIMIT 1', { i: r.id })[0];
-    return { ...r, note: up ? `A kind of ${nice(up.p)}` : 'No allergen in the taxonomy' };
-  });
-}
-
-function allergenOf(id) {
-  const rows = wf.query('MATCH p=(i:Ingredient {id: $i})-[:IS_A*0..8]->(a:Ingredient) WHERE a.allergens IS NOT NULL ' +
-    'RETURN a.allergens AS al, length(p) AS d ORDER BY d LIMIT 1', { i: id });
-  if (!rows.length) return null;
-  return { label: `${nice(rows[0].al)}${rows[0].d ? `, ${rows[0].d} hop${rows[0].d > 1 ? 's' : ''} up the taxonomy` : ''}`, hops: rows[0].d };
-}
-
 // ---------- style sliders (voice, colour, copy, finish); the map sets density and loudness ----------
 function buildSliders() {
   $('#tasteSliders').innerHTML = pairs.filter(p => STYLE_DIMS.includes(p.dim)).map(p => `<label class="slider"><span>${esc(p.poles[0].label)}</span>
@@ -348,15 +320,7 @@ function buildSliders() {
 // ---------- facts ----------
 function renderFacts() {
   const recipe = wf.recipe(pid());
-  const changedIng = state.lastEdit?.change?.with || state.lastEdit?.change?.add;
-  const row = (ing, part) => {
-    const a = allergenOf(ing.id);
-    return `<li class="${part ? 'in-part' : ''}${ing.id === changedIng ? ' changed' : ''}" data-id="${ing.id}" data-part="${esc(part || '')}">
-    <span>${esc(ing.name)}</span>${a ? `<span class="tag warn" title="Found on the ingredient or an ancestor in the taxonomy">${esc(a.label)}</span>` : '<span></span>'}
-    <span><button type="button" data-act="swap" aria-label="Swap ${esc(ing.name)}">Swap</button><button type="button" data-act="remove" aria-label="Remove ${esc(ing.name)}">Remove</button></span></li>`;
-  };
-  $('#recipe').innerHTML = recipe.map(x => x.kind === 'part'
-    ? `<li class="part">${esc(x.name)}</li>${x.children.map(c => row(c, x.name)).join('')}` : row(x)).join('');
+  $('#recipe').innerHTML = recipeRows(wf, pid(), state.lastEdit?.change?.with || state.lastEdit?.change?.add);
   $('#addPart').innerHTML = '<option value="">to the bar</option>' +
     recipe.filter(x => x.kind === 'part').map(x => `<option value="${esc(x.name)}">to ${esc(x.name)}</option>`).join('');
   const f = wf.facts(pid());
@@ -365,11 +329,11 @@ function renderFacts() {
     ['ship_threshold', `Free shipping over (${cur})`], ['ship_fee', `Shipping fee (${cur})`], ['emi_months', state.market === 'us' ? 'Payments' : 'EMI months'],
     ['return_days', 'Return days'], ['review_count', 'Reviews'], ['rival_price', `Rival price (${cur})`]];
   $('#nums').innerHTML = nums.map(([k, lab]) => `<label for="n-${k}">${lab}</label><input id="n-${k}" data-fact="${k}" type="number" min="0" step="${['emi_months', 'return_days', 'review_count'].includes(k) ? 1 : 'any'}" value="${f[k]}">`).join('');
-  $('#rivalNote').innerHTML = `${esc(f.rival_name)} at ${esc(money(f, f.rival_price))}. Its recipe is walked through the same taxonomy: contains ${esc((f.rival_allergens || []).map(nice).join(', ') || 'no listed allergens')}.`;
+  $('#rivalNote').innerHTML = rivalNote(f);
 }
 
-function doEdit(change) {
-  if (change.value === 'low') change = { ...change, value: Math.round(wf.facts(pid()).mrp * 0.75) };
+function doEdit(chip) {
+  const change = chip.value === 'low' ? { ...chip, value: Math.round(wf.facts(pid()).mrp * 0.75) } : chip;
   state.old = wf.lines(pid());
   const before = wf.conflicts(pid(), state.viewer, 0);
   let res;
@@ -380,7 +344,7 @@ function doEdit(change) {
   refreshPlan();
   renderFacts();
   const ctx = { planBefore, oneHop: before, deep: wf.conflicts(pid(), state.viewer), oneHopAfter: wf.conflicts(pid(), state.viewer, 0) };
-  state.stories[`${state.market}|${JSON.stringify(change)}`] = [res, change, ctx];
+  state.stories[`${state.market}|${JSON.stringify(chip)}`] = { res, change, ctx, old: state.old };
   renderWhy(res, change, ctx);
   if (!$('#viewGraph').hidden && res.lines[0]) rippleFor(res.lines[0], change);
 }
@@ -396,43 +360,11 @@ function whyShell(sum, body, more = '') {
 }
 
 // ---------- why: an Iris-like string, plus the depth flip ----------
-function stepsFor(line, change) {
-  const p = line.path, steps = [];
-  if ('fact' in change) {
-    p.forEach((k, i) => steps.push(i === p.length - 1 ? { kind: 'claim', label: lineName(k), id: k, rel: 'rewritten' }
-      : { kind: 'price', ...factSteps(p.slice(0, -1))[i] }));
-  } else {
-    p.forEach((k, i) => {
-      if (i === 0) steps.push({ kind: 'hub', label: k === 'recipe' ? 'The recipe' : k, rel: 'changed' });
-      else if (i === p.length - 1) steps.push({ kind: 'claim', label: lineName(k), id: k, rel: 'rewritten' });
-      else {
-        const a = wf.query('MATCH (a:Ingredient {id: $i}) RETURN a.allergens AS al, a.vegan AS ve', { i: k })[0] || {};
-        steps.push({ kind: 'food', label: nice(k), id: k, rel: (i === 1 ? 'now contains' : 'a kind of') + (a.al ? `, carries ${nice(a.al)}` : a.ve === 'no' ? ', not vegan' : '') });
-      }
-    });
-  }
-  return steps;
-}
-
 function renderWhy(res, change, ctx) {
   const why = $('#why');
-  const up = ctx.deep[0]?.path.length - 1;
-  const flip = !('fact' in change) && ctx.deep.length && !ctx.oneHopAfter.length
-    ? `<p class="flip"><span>One hop finds nothing.</span><span>The graph finds ${esc(nice(ctx.deep[0].allergen))} ${up} hop${up === 1 ? '' : 's'} up.</span></p>` : '';
-  const moved = ctx.planBefore.join() !== state.plan.map(s => s.concern).join()
-    ? `<p class="moved">Now leads with the ${esc(state.plan[0]?.concern)} answer</p>` : '';
-  if (!res.lines.length) {
-    whyShell('No line reads differently', `${flip}${moved}${res.changed_facts.length ? `<p class="why-empty">Moved: ${esc(res.changed_facts.map(factName).join(', '))}.</p>` : ''}`);
-    return;
-  }
-  const pick = res.lines.find(l => l.claim === 'faq.allergens') || res.lines[0];
-  const kept = res.untouched_approved.length, n = res.lines.length;
-  const untrue = res.lines.filter(l => l.was_approved).map(l => lineName(l.claim));
-  whyShell(`${n} line${n > 1 ? 's' : ''} rewritten.${kept ? ` ${kept} approved line${kept > 1 ? 's' : ''} kept.` : ''}`, `${flip}${moved}
-    <div class="why-list" id="whyList" role="group" aria-label="Lines that changed" hidden>${res.lines.map(l => `<button class="pill small${l === pick ? ' dark' : ''}" type="button" data-claim="${l.claim}" title="${l.claim}">${esc(lineName(l.claim))}</button>`).join('')}</div>
-    <div class="why-path" id="whyPath"></div>
-    ${untrue.length ? `<p class="why-note">Approved, now untrue: ${esc(untrue.join(', '))}.</p>` : ''}`,
-    '<button class="pill small ghost" type="button" id="whyMore" aria-expanded="false" aria-controls="whyList">Show lines</button> ');
+  const { sum, body, more, pick } = whyParts(res, change, ctx, state.plan);
+  whyShell(sum, body, more);
+  if (!pick) return;
   why.querySelectorAll('.why-list button').forEach(b => b.addEventListener('click', () => {
     why.querySelectorAll('.why-list button').forEach(x => x.classList.toggle('dark', x === b));
     const l = res.lines.find(x => x.claim === b.dataset.claim);
@@ -448,9 +380,7 @@ function renderWhy(res, change, ctx) {
 
 function drawPath(line, change) {
   const host = $('#whyPath');
-  host.innerHTML = stepsFor(line, change).map(s => `<div class="why-step ${s.kind}${s.kind === 'price' || s.kind === 'claim' ? ' box' : ''}">
-    <span class="node" aria-hidden="true"></span><span class="lab"><span class="${s.kind === 'food' ? 'mono' : ''}"${s.id ? ` title="${esc(s.id)}"` : ''}>${esc(s.label)}</span><span class="rel">${esc(s.rel)}</span></span></div>`).join('') +
-    `<p class="why-line"><del>${esc(line.before ?? 'hidden')}</del><br><mark>${esc(line.after ?? 'Line removed')}</mark></p>`;
+  host.innerHTML = pathHtml(wf, line, change);
   const nodes = [...host.querySelectorAll('.node')];
   const hb = host.getBoundingClientRect();
   const pts = nodes.map(n => { const r = n.getBoundingClientRect(); return [r.left - hb.left + r.width / 2, r.top - hb.top + r.height / 2]; });
@@ -512,14 +442,6 @@ function loadCat() {
   return catLoad;
 }
 const bare = id => id.replace(/^[a-z]+:/, ''); // en:, fr:, off:
-// The cause, drawn: the bar (by its Open Food Facts code, never its brand) <- the supplier <- the new ingredient -> ... -> the allergen.
-function causeHtml(path, why) {
-  const [, part, bar] = path, up = why ? why.path.slice(1) : [];
-  const nodes = [['rect teal', bar, `bar ${bare(bar)}`], ['rect teal', part, `${nice(part.replace(/^supplier\//, ''))} supplier`],
-    ...[['circle teal', path[0]], ...up.map(id => ['circle plum', id]), ...(why ? why.allergens.split(',').map(a => ['circle ochre', a.trim()]) : [])]
-      .map(([cls, id]) => [cls, id, nice(id)])];
-  return nodes.map(([cls, id, text]) => `<li class="${cls}"><i aria-hidden="true"></i><span class="mono" title="${esc(id)}">${esc(text)}</span></li>`).join('');
-}
 async function runCatalogue() {
   const btn = $('#catBtn');
   if (catBusy) return;
@@ -558,22 +480,7 @@ async function runCatalogue() {
 $('#catBtn').addEventListener('click', runCatalogue);
 
 // ---------- open a real bar: its label, one hop and the graph walk, side by side (by code, never by name) ----------
-const tagList = xs => xs.length ? `<ul>${xs.map(a => `<li title="${esc(a)}">${esc(nice(a))}</li>`).join('')}</ul>` : '<p>None</p>';
-function showBar(bar, sets = barSets(wf, bar)) {
-  const [code, , recipe] = bar, { declared, oneHop, walk } = sets;
-  const paths = walk.filter(a => !oneHop.includes(a)).map(a => {
-    const p = recipe.map(i => allergenPath(wf, i)).find(p => p && p.allergens.split(',').map(x => x.trim()).includes(a));
-    return [`${p.path.join(' -> ')} -> ${a}`, `${nice(a)}: ${p.path.map(nice).join(' -> ')}`];
-  });
-  const all = Object.entries(lines(facts(wf, ['off:' + code])['off:' + code], `Bar ${code}`));
-  const drafts = all.filter(([, v]) => v && !v.endsWith('[]')); // no text, or a JSON-LD list with nothing in it
-  $('#barOut').innerHTML = `<h4>Bar <span class="mono">${esc(code)}</span></h4>`
-    + `<div class="bar-cols">${[['Label', declared], ['One hop', oneHop], ['Graph walk', walk]]
-      .map(([h, xs]) => `<div><h4>${h}</h4>${tagList(xs)}</div>`).join('')}</div>`
-    + (paths.length ? `<ul class="bar-paths">${paths.map(([id, p]) => `<li class="mono" title="${esc(id)}">${esc(p)}</li>`).join('')}</ul>` : '')
-    + `<details><summary>${drafts.length} draft lines for this bar</summary><ol>${drafts
-      .map(([k, v]) => `<li><b title="${esc(k)}">${esc(lineName(k))}</b> ${esc(v)}</li>`).join('')}</ol></details>`;
-}
+function showBar(bar, sets = barSets(wf, bar)) { $('#barOut').innerHTML = barHtml(wf, bar, sets); }
 async function barData() {
   try { await loadCat(); return cat.data; } catch (err) { $('#barOut').textContent = `The bars did not load: ${err.message}. Reload to try again.`; return null; }
 }
@@ -603,10 +510,12 @@ $('#barMiss').addEventListener('click', async () => {
 document.addEventListener('click', ev => {
   const t = ev.target.closest('[data-try]');
   if (t) {
-    const change = JSON.parse(t.dataset.try);
-    if (applied(wf.recipe(pid()), change)) { // already in, even after a market round trip or another change: show its story again
-      const story = state.stories[`${state.market}|${t.dataset.try}`];
-      if (story) renderWhy(...story); else whyShell('Already switched', '<p class="why-empty">Start over to undo.</p>');
+    const change = JSON.parse(t.dataset.try), story = state.stories[`${state.market}|${t.dataset.try}`];
+    if (applied(wf.recipe(pid()), change, wf.facts(pid()), story?.change)) { // already in, even after a market round trip or another change
+      if (!story) { whyShell('Already switched', '<p class="why-empty">Start over to undo.</p>'); return; }
+      ({ changed: state.changed, old: state.old } = highlights(story)); // its page highlights and its why panel, again
+      const [x, y] = state.pos[state.market]; draw(x, y);
+      renderWhy(story.res, story.change, story.ctx);
       return;
     }
     doEdit(change); return;
@@ -691,7 +600,7 @@ function shipKit() {
 }
 function cleanPage() {
   const p = state.pos?.[state.market] || posFor({}, state.info);
-  return cleanHtml({ name: wf.productName(pid()), plan: state.plan, lines: wf.lines(pid()), facts: wf.facts(pid()), recipe: recipeFor(),
+  return cleanHtml({ name: wf.productName(pid()), plan: state.plan, lines: wf.lines(pid()), facts: wf.facts(pid()), recipe: recipeNotes(wf, pid()),
     design: state.design, k: decode(styleAt(p[0], p[1], state.info)) });
 }
 async function pageHtml() {
