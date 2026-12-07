@@ -1,28 +1,49 @@
 """approve <run-id>: the owner's decision on each source and each mapping, one appended line each in approvals.jsonl.
 Nothing downstream runs on an item with no approve line. Only the owner's input writes here: the model and fetched
 pages never do."""
-import json, pathlib, urllib.parse
-from . import runs
+import json, pathlib, re, unicodedata, urllib.parse
+from . import client, runs
 
 DECISIONS = ('approve', 'reject', 'use', 'ask')
 HELP = 'approve | reject <reason> | use <https url> | ask <question> | Enter to skip'
 
 
-def items(p):
+ANSI = re.compile(r'\x1b(\[[0-?]*[ -/]*[@-~]|\][^\x07\x1b]*(\x07|\x1b\\)?|[@-Z\\-_])')
+
+
+def clean(text):
+    """Model and page text without terminal escapes or control and direction characters, safe to print."""
+    text = ANSI.sub('', str(text))
+    return ''.join(c for c in text if c == '\n' or unicodedata.category(c) not in ('Cc', 'Cf'))
+
+
+def label(run, p):
+    """Who made this plan, in words that stay true: only a plan read straight after a live call says Claude."""
+    if p.get('proposed_by') == 'builder':
+        return 'hand-written template (no model call)'
+    if run.get('fixture'):
+        return 'hand-written fixture (not a real Claude run)'
+    if client.is_dry() or not run.get('model_calls'):
+        return 'recorded (replay of a saved Claude run)'
+    return 'proposed by Claude'
+
+
+def items(p, who='proposed by Claude'):
     """(item id, kind, plain words) for every source and every mapping in a plan."""
     out = []
     for n in p['needs']:
         for s in n['sources']:
-            out.append((s['source_id'], 'source', f'{n["what"]}\n  Source {s["source_id"]}: {s["url"]} '
-                        f'(licence: {s["licence"]}, proposed by {s["proposed_by"]})\n  Why: {s["why_this"]}'
-                        + ('' if s['counted'] else f'\n  Not counted: the URL gave {s["fetch"]["status"]}, not 200.')))
+            out.append((s['source_id'], 'source', clean(
+                f'{n["what"]}\n  Source {s["source_id"]}: {s["url"]} (licence: {s["licence"]}, {who})\n'
+                f'  Why: {s["why_this"]}'
+                + ('' if s['counted'] else f'\n  Not counted: the URL gave {s["fetch"]["status"]}, not 200.'))))
             m = s.get('mapping')
             if m:
                 fields = '; '.join(f'{f["from"]} -> {f["to"]}' for f in m['fields'])
-                out.append((f'{s["source_id"]}.mapping', 'mapping',
+                out.append((f'{s["source_id"]}.mapping', 'mapping', clean(
                             f'Mapping for {s["source_id"]}: tool {m["tool"]}. {fields}\n'
                             f'  Feeds facts: {", ".join(m["feeds_facts"]) or "none"}. '
-                            f'Used by: {", ".join(m["used_by_claims"]) or "no line yet"}.'))
+                            f'Used by: {", ".join(m["used_by_claims"]) or "no line yet"}.')))
     return out
 
 
@@ -49,7 +70,8 @@ def _append(run_id, lines):
 
 def approve(run_id, from_file=None, scripted=False):
     p = runs.read_json(runs.folder(run_id) / 'plan.json')
-    known = {(i, k) for i, k, _ in items(p)}
+    who = label(runs.read(run_id), p)
+    known = {(i, k) for i, k, _ in items(p, who)}
     by = 'script' if scripted else 'owner'
     if scripted:
         runs.update(run_id, scripted=True)  # a scripted run is never shown or counted as owner-approved
@@ -67,9 +89,9 @@ def approve(run_id, from_file=None, scripted=False):
         _append(run_id, lines)
         print(f'{len(lines)} decisions recorded from {from_file}.')
         return lines
-    print(f'Plan for {run_id}, proposed by {p["proposed_by"]}. For each item type: {HELP}')
+    print(f'Plan for {run_id}, {who}. For each item type: {HELP}')
     lines = []
-    for item, kind, words in items(p):
+    for item, kind, words in items(p, who):
         print(f'\n{words}')
         while True:
             try:

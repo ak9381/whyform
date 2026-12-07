@@ -83,7 +83,9 @@ def cost(usage, model):
 def settle(rid, usage, served_model, at=None):
     res = next(x for x in _lines() if x['id'] == rid and x['status'] == 'reserved')
     usd, note = cost(usage, res['model']), ''
-    if served_model != res['model']:  # a fallback ran: price at both models, an upper bound
+    if served_model not in PRICES:  # never lose the record of a paid call over a missing price
+        usd, note = res['usd'], f'served by {served_model}, which has no price here; settled at the reserved worst case'
+    elif served_model != res['model']:  # a fallback ran: price at both models, an upper bound
         usd += cost(usage, served_model)
         note = f'fallback to {served_model}; priced at both models'
     line = {'id': rid, 'at': at or runs.now(), 'run': res['run'], 'step': res['step'], 'model': res['model'],

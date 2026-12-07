@@ -83,7 +83,7 @@ def main(argv=None):
         elif a.step == 'plan':
             p = plan.template(a.run) if a.template else plan.plan(a.run, revise=a.revise)
             n = sum(len(x['sources']) for x in p['needs'])
-            print(f'plan.json written: {len(p["needs"])} needs, {n} sources, proposed by {p["proposed_by"]}.')
+            print(f'plan.json written: {len(p["needs"])} needs, {n} sources, {gate.label(runs.read(a.run), p)}.')
         elif a.step == 'approve':
             gate.approve(a.run, from_file=a.from_file, scripted=a.scripted)
         elif a.step == 'rehearse':

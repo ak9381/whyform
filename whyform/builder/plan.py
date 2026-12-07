@@ -95,7 +95,10 @@ def plan(run_id, dry=False, revise=False):
     extra_hosts = sorted({urllib.parse.urlsplit(f['note']).hostname for f in feedback if f['decision'] == 'use'} - {None})
     first = dict(inp, owner_feedback=feedback, owner_hosts=extra_hosts)
     if revise and (d / 'plan.json').exists():
-        first['previous_plan'] = runs.read_json(d / 'plan.json')['needs']
+        # only what the planner itself wrote and the owner sees; mapping notes and fields come from page-reading calls
+        first['previous_plan'] = [{'id': n['id'], 'what': n['what'], 'why': n['why'],
+                                   'sources': [{k: s[k] for k in ('source_id', 'url', 'licence')} for s in n['sources']]}
+                                  for n in runs.read_json(d / 'plan.json')['needs']]
     user = 'Inputs (JSON):\n' + json.dumps(first, indent=1, sort_keys=True, ensure_ascii=False)
     needs, needs_model = _ask(run_id, 'plan.needs', PLAN_MODEL, SYSTEM_NEEDS, user, schemas.NEEDS_SCHEMA,
                               schemas.check_needs)

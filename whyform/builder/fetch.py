@@ -11,13 +11,34 @@ CAP_BYTES = 2 * 1024 * 1024
 TIMEOUT_S = 10
 USER_AGENT = 'whyform-builder/1.0'
 EXCERPT = 2000
+TAG = re.compile(r'<\s*/?\s*fetched[\s_-]*data', re.I)  # any spacing or case of the block's own tags
+
+
+def url_problem(url):
+    """A plain reason a URL cannot be fetched at all, or None. Never raises."""
+    try:
+        u = urllib.parse.urlsplit(str(url))
+        port = u.port
+    except ValueError as e:
+        return f'{url!r} is not a valid URL ({str(e).lower()})'
+    if u.scheme != 'https':
+        return f'{url!r} is not https'
+    if not u.hostname:
+        return f'{url!r} has no host'
+    if u.username or u.password:
+        return f'{url!r} carries a user name or password'
+    if port not in (None, 443):
+        return f'{url!r} names port {port}; use the default https port'
+    if any(c.isspace() or ord(c) < 32 for c in str(url)):
+        return f'{url!r} contains spaces or control characters'
+    return None
 
 
 def allowed(url, extra_hosts=()):
-    u = urllib.parse.urlsplit(url)
-    host = (u.hostname or '').lower()
-    if u.scheme != 'https' or u.username or u.password or u.port not in (None, 443) or not host:
+    if url_problem(url):
         return False
+    u = urllib.parse.urlsplit(url)
+    host = u.hostname.lower()
     if host in GITHUB:
         return u.path.startswith(GITHUB[host])
     return host in HOSTS or host == 'fda.gov' or host.endswith(HOST_SUFFIXES) or host in extra_hosts
@@ -53,11 +74,12 @@ def get(run, url, extra_hosts=()):
         if rec['url'] != url:
             raise client.ReplayMismatch(f'dry run: fetch {p.name} was {rec["url"]}, not {url}')
         return rec
-    if allowed(url, extra_hosts):
-        status, data, truncated = _live(url, extra_hosts)
-    else:
+    note = url_problem(url) or ('' if allowed(url, extra_hosts) else 'host not on the allow-list')
+    if note:
         status, data, truncated = 'blocked', b'', False
-    rec = {'url': url, 'at': runs.now(), 'status': status, 'bytes': len(data), 'truncated': truncated,
+    else:
+        status, data, truncated = _live(url, extra_hosts)
+    rec = {'url': url, 'at': runs.now(), 'status': status, 'note': note, 'bytes': len(data), 'truncated': truncated,
            'sha256': hashlib.sha256(data).hexdigest(), 'text': data.decode('utf-8', 'replace')[:EXCERPT]}
     runs.write_json(runs.next_file(runs.folder(run) / 'fetches'), rec)
     return rec
@@ -65,6 +87,6 @@ def get(run, url, extra_hosts=()):
 
 def as_data(rec):
     """A fetched excerpt as a marked data block. The page cannot close the block early."""
-    text = re.sub(r'<(/?)fetched_data', r'<\1fetched-data', rec['text'], flags=re.I)
+    text = TAG.sub(lambda m: '&lt;' + m.group(0)[1:], rec['text'])
     url = rec['url'].replace('"', '%22')
     return f'<fetched_data url="{url}" status="{rec["status"]}">\n{text}\n</fetched_data>'

@@ -51,7 +51,7 @@ def body(model, system, messages, tools=None, max_tokens=DEFAULT_MAX_TOKENS, out
 
 def _live(run, step, b):
     import anthropic  # live branch only
-    c = anthropic.Anthropic()
+    c = anthropic.Anthropic(max_retries=0)  # a retry would bill outside the reservation; plan.py retries itself
     count = {k: b[k] for k in ('model', 'system', 'messages', 'tools', 'thinking', 'output_config') if k in b}
     try:
         n = c.beta.messages.count_tokens(**count).input_tokens

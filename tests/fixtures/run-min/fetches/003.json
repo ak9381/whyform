@@ -2,6 +2,7 @@
   "url": "https://example.com/snack-bar-list",
   "at": "2026-12-08T00:00:00Z",
   "status": "blocked",
+  "note": "host not on the allow-list",
   "bytes": 0,
   "truncated": false,
   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",

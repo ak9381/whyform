@@ -3,7 +3,7 @@ Structured output fixes the shape; the checks here fix the meaning: real tools, 
 source counts only if its URL returned 200 in this run."""
 import json, re
 from ..claims import CLAIMS
-from . import runs
+from . import fetch, runs
 
 TOOLS_FILE = runs.ROOT / 'data' / 'domains' / 'tools.json'
 SOURCE_ID = re.compile(r'^[a-z0-9][a-z0-9-]{0,60}$')
@@ -70,8 +70,9 @@ def check_needs(out):
             if not SOURCE_ID.match(sid or '') or sid in sids:
                 errs.append(f'source id {sid!r} is not lowercase-with-hyphens or is repeated')
             sids.add(sid)
-            if not str(s.get('url', '')).startswith('https://'):
-                errs.append(f'source {sid}: url must be https')
+            problem = fetch.url_problem(s.get('url', ''))
+            if problem:
+                errs.append(f'source {sid}: {problem}')
             for k in ('licence', 'why_this'):
                 if not _text(s.get(k)):
                     errs.append(f'source {sid}: {k} is empty; write "unknown" if the licence is not stated')
