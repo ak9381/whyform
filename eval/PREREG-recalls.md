@@ -106,3 +106,14 @@ A fail, a tie or a small n is published the same way as a pass.
 - In the pilot about a third of tokens did not map. Missed mapping counts as a miss, not as an exclusion.
 - Reason matching is by whole word. A word such as "butter" can match a phrase like "peanut butter". No exception is added after the fact.
 - A walk can reach milk only when the milk source was written in the list. No graph sees an ingredient that was never written down.
+
+## Clarifications before any replay code (8 Dec 2026)
+
+Added after review, before any replay code was written and before any record was read for this eval.
+
+(a) Before word matching, these phrases are removed from the reason text and from product text: peanut butter, nut butter, almond butter, cashew butter, cocoa butter, shea butter, coconut milk, almond milk, soy milk, oat milk, rice milk.
+(b) The pass rule is tested on records (row 5). The event counts are the headline in prose and are reported beside the records. If the two disagree, the records decide and both are published.
+(c) If row 5 has fewer than 20 records, the result is "inconclusive, n too small". It is published with both rates.
+(d) "Milk" as a whole word inside a longer token also counts (for example "skim milk", "nonfat milk"). Matching is always on whole words, never on substrings.
+(e) A record "contains a milk word" when a whole-word match exists after step (a). If both sub-rows apply to one record, "a milk source token did not map" wins.
+(f) The ingredient list starts after the first "ingredients" token. A colon is optional. Text inside parentheses stays part of the list. If no such token exists, the record has no list.
