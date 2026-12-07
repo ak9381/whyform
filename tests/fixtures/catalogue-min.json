@@ -1,0 +1,77 @@
+[
+ {
+  "code": "0000000000001",
+  "name": "Coco Oat Bar",
+  "recipe": [
+   "en:oat-flakes",
+   "en:coconut-oil",
+   "en:date",
+   "en:sea-salt"
+  ],
+  "declared_allergens": [],
+  "listed": 4,
+  "src": "original"
+ },
+ {
+  "code": "0000000000002",
+  "name": "Coco Almond Bar",
+  "recipe": [
+   "en:almond",
+   "en:coconut-oil",
+   "en:honey",
+   "en:cocoa-butter"
+  ],
+  "declared_allergens": [],
+  "listed": 4,
+  "src": "original"
+ },
+ {
+  "code": "0000000000003",
+  "name": "Ghee Oat Bar",
+  "recipe": [
+   "en:oat-flakes",
+   "en:ghee",
+   "en:sugar"
+  ],
+  "declared_allergens": [],
+  "listed": 3,
+  "src": "original"
+ },
+ {
+  "code": "0000000000004",
+  "name": "Whey Peanut Bar",
+  "recipe": [
+   "en:whey-protein",
+   "en:peanut",
+   "en:soya-lecithin"
+  ],
+  "declared_allergens": [],
+  "listed": 3,
+  "src": "original"
+ },
+ {
+  "code": "0000000000005",
+  "name": "Wheat Cocoa Bar",
+  "recipe": [
+   "en:wheat-flour",
+   "en:sugar",
+   "en:cocoa-paste",
+   "en:sunflower-lecithin"
+  ],
+  "declared_allergens": [],
+  "listed": 4,
+  "src": "original"
+ },
+ {
+  "code": "0000000000006",
+  "name": "Milk Almond Bar",
+  "recipe": [
+   "en:milk-solids",
+   "en:almond",
+   "en:coconut-sugar"
+  ],
+  "declared_allergens": [],
+  "listed": 3,
+  "src": "original"
+ }
+]

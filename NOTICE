@@ -10,6 +10,12 @@ individual contents under the Database Contents License (DbCL 1.0).
 The ingredient graph inside whyform.rl and tests/fixtures/ingredients-min.txt are derived from it
 and are shared under the ODbL 1.0 (https://opendatacommons.org/licenses/odbl/1-0/).
 
+Product catalogue: data/catalogue/bars.json and docs/data/catalogue.json hold a slice of Open Food Facts
+products (category en:cereal-bars: code, name, ingredient ids, declared
+allergens), fetched 7 Dec 2026 from the public Search-a-licious API (https://search.openfoodfacts.org/search),
+by scripts/fetch_catalogue.py. Database under the ODbL 1.0, contents under the DbCL 1.0; the slice is shared
+under the ODbL 1.0. Shared supplier parts in the catalogue experiment are synthetic links, not Open Food Facts data.
+
 Open Food Facts states its data "must not be used for medical purposes". Whyform output is a draft
 for human approval, never a legal label or an allergy safety check.
 
