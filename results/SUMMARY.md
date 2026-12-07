@@ -1,6 +1,6 @@
 # Eval results: fact and recipe edits on generated lines
 
-Run 2026-12-07, seed 13, `python eval/run_eval.py` (3.6s for both splits). Preregistration: `eval/PREREG.md`.
+Run 2026-12-07, seed 13, `python eval/run_eval.py` (3.8s for both splits). Preregistration: `eval/PREREG.md`.
 Raw numbers: `results/eval-heldout.json`, `results/eval-dev.json`.
 
 ## Held out (headline): 20 products, 600 edits, 10800 lines scored

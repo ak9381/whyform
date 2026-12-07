@@ -1,44 +1,136 @@
 # Whyform
 
-Whyform builds the lines on your product page, ads, SEO tags, schema and email from a Relate graph of facts. When one fact changes, every line that depends on it is re-derived, and lines you approved stay as they were unless they became untrue.
+**Drag to design a product page. Every claim on it stays true.**
 
-Shown on food, where a wrong claim can hurt someone: swap coconut oil for ghee, and "Vegan" and "Dairy-free" disappear from every line that said so, with the path that explains why:
+Whyform builds a product page, its ads, its Google snippet, its schema, its AI-answer text and its launch email from one Relate graph. Drag a cursor across a map of real homepage sections and the page rebuilds itself from the sections Relate retrieves. Change one ingredient and every line that depends on it rewrites itself, with the path that explains why.
+
+Shown on food, where a wrong claim can hurt someone: swap coconut oil for ghee and "Vegan" and "Dairy-free" come off ten lines, the page re-orders itself to warn a parent buying for a child with a milk allergy, and the path is on screen:
 
 ```
-recipe -> en:ghee -> en:butterfat -> en:milkfat -> en:dairy -> faq.allergens
+recipe -> en:ghee -> en:butterfat -> en:milkfat -> en:dairy -> en:milk
 ```
 
-**Status (7 Dec 2026): work in progress for the Relate by Neo4j Hackathon.** The engine, the store and the CLI work and are tested. The page and ad builder, browser demo, MCP tools and measured results are coming before 11 Dec.
+## Review it in three minutes
 
-## Try it (Python 3.12, no API key, offline)
+1. Open the studio in a browser: `docs/studio.html` (serve the folder: `python -m http.server -d docs 8000`, then http://localhost:8000/studio.html). The whole graph loads into Relate compiled to WebAssembly in your tab. No key, no server.
+2. Answer six quick pairs (or skip), pick a reader, then **drag the ring on the design map**. Each slot of the page is retrieved from the nearest real sections; the strings show which ones. The line under the map reports how long Relate took on your machine.
+3. Open **Facts** and press **Coconut oil becomes ghee**. Read the "Why it changed" panel: one hop sees nothing, the graph finds the milk four hops up, ten lines are rewritten, the approved returns line stays.
+4. Open **Graph** for the canvas of the product's neighbourhood (eye or tree view, hops and spacing sliders).
+
+Or from a terminal (Python 3.12):
 
 ```bash
 python -m venv .venv && . .venv/bin/activate
-pip install -r requirements.txt            # relate-db==1.5.0
-python -m whyform show daybreak-bar        # every line, read from the committed whyform.rl
-cp -R whyform.rl /tmp/demo.rl
-WHYFORM_RL=/tmp/demo.rl python -m whyform edit daybreak-bar 'en:coconut-oil=>en:ghee'
-WHYFORM_RL=/tmp/demo.rl python -m whyform edit daybreak-bar mrp=449
-python -m unittest                         # 8 tests
+pip install -r requirements.txt                       # relate-db==1.5.0, nothing else
+python -m whyform show daybreak-bar-us                # every line, read from the committed whyform.rl
+python -m whyform edit daybreak-bar-us 'en:coconut-oil=>en:ghee'
+python -m whyform plan daybreak-bar-us allergy-parent # the page order for this reader, after the facts
+python -m whyform design daybreak-bar-us student '{"density":0.9,"signal":0.8}'
+python -m unittest                                    # 26 tests
+npm test                                              # 19 tests: the browser engine matches Python exactly
 ```
 
-Rebuild the store from source: `bash scripts/fetch_off.sh && python -m whyform build`.
+`show`, `plan`, `design` and `edit` work on a temporary copy, so the committed store never changes.
+
+## Use case
+
+D2C brands keep the same facts in many places: the product page, ads, the Google result, the product schema, answers that AI assistants quote, emails. When a fact changes (a supplier swaps an ingredient, the price drops, the shipping threshold moves), derived claims go stale: "Dairy-free" stays on a bar that now contains ghee, "Ships free" stays after the price fell under the threshold. Today teams use find-and-replace or regenerate everything.
+
+Whyform is a builder, not a checker. It generates every line from the graph, so a change re-derives exactly the lines it touches and leaves approved wording alone unless it became untrue. The same graph designs the page: the client's taste, the reader's worries and the product's facts decide which real section patterns fill each slot and in what order.
+
+Readers in the demo: a parent buying for a child with a milk allergy, a gym regular, a gift buyer who avoids nuts, a student. Markets: the United States (dollars, pay in four, 30-day returns) and India (rupees, MRP, EMI).
 
 ## How it uses Relate
 
-- **Mode:** single file, `whyform.rl`, committed so you can open and query it.
-- **What the graph models:**
-  - `(:Ingredient)-[:IS_A]->(:Ingredient)`: the Open Food Facts ingredient taxonomy, 5,895 ingredients and 6,348 links. Allergen and vegan facts usually sit on an ancestor, not on the ingredient itself.
-  - `(:Product)-[:CONTAINS]->(:Part)-[:CONTAINS]->(:Ingredient)`: the brand's recipe, nested.
-  - `(:Fact)-[:DERIVES_FROM]->(:Fact | :Product)`: pricing formulas (MRP, sale price, price with code, ships free, EMI) and food facts derived from the recipe.
-  - `(:Claim)-[:USES]->(:Fact)`: every generated line, on every surface.
-- An edit walks `DERIVES_FROM*` (prices) or `CONTAINS*` then `IS_A*` (recipes), recomputes only the reachable facts, and re-renders only the lines whose facts changed.
+**Mode: single file.** `whyform.rl` is committed (built by `python -m whyform build`), so judges can open it and query it. The same graph is exported to `docs/data/graph.json` and loaded into `@relate/relate-wasm` 1.5.0 in the browser, where every edit and every drag runs as Cypher. Why single file: one portable artefact a judge can inspect, the same data in CLI, MCP and browser.
 
-## Honest limits
+**What the graph models (about 10,000 nodes, 16,700 relationships):**
 
-- Output is a draft for human approval. It is not a legal label and not an allergy safety check. Open Food Facts says its data "must not be used for medical purposes"; the brand's own recipe and supplier specs stay the source of truth.
-- A flat script that recomputes every fact and diffs gets the same lines for computable facts. Results against today's methods (find-and-replace, regenerate everything) and against that flat script will be published here.
+| Layer | Nodes and relationships |
+|---|---|
+| Ingredient taxonomy (Open Food Facts) | 5,895 `Ingredient`, 6,348 `IS_A`, `CARRIES` to `Allergen` |
+| The brand's recipe | `Product -CONTAINS-> Part -CONTAINS-> Ingredient`, a rival `Product` via `COMPETES_WITH` |
+| Facts | `Fact -DERIVES_FROM-> Fact` (list price, sale, code, savings, ships free, delivered, instalments) and food facts derived from the recipe |
+| Lines | `Claim -USES-> Fact` for 18 lines on six surfaces |
+| Readers | `Viewer -WORRIES {weight}-> Concern -SERVES_ROLE-> Role`, `Viewer -AVOIDS-> Allergen`, `Concern -ANSWERED_BY-> Claim` |
+| Client taste | `Client -LEANS {value}-> TasteDim -POLE-> TastePole -NAMES-> Technique` |
+| Real sections | 179 captured pages, `Site -HAS-> Section -IS-> Pattern`, `Section -STYLED_WITH-> Technique`, `Pattern -FITS-> PageSlot` |
+| Our design model | `Model <-OF_MODEL- Embedding {x, y, loc} -EMBEDS-> Section`, `Loading -FOR-> Technique`, with a point index on `Embedding.loc` |
 
-## Data and licences
+Role, pattern and technique ids are canonical ids from the Iris visual taxonomy (see Prior work).
 
-Code: Apache-2.0 (LICENSE). Ingredient data: Open Food Facts, ODbL 1.0, see NOTICE. The demo brand "Daybreak" is fictional; its ingredient ids are real.
+**Every decision is a traversal.**
+
+```cypher
+// Does the recipe reach something this reader avoids? (the depth flip: hops 0 finds nothing, hops 8 finds milk)
+MATCH (v:Viewer {id: 'allergy-parent'})-[:AVOIDS]->(a:Allergen)
+MATCH (:Product {id: 'daybreak-bar-us'})-[:CONTAINS*1..4]->(i:Ingredient)
+MATCH up=(i)-[:IS_A*0..8]->(x:Ingredient) MATCH (x)-[:CARRIES]->(a)
+RETURN a.id, [n IN nodes(up) | n.id]
+
+// Drag: which real sections are nearest the cursor, for every page slot (anchored on the point index)
+MATCH (e:Embedding {model: 'whyform-latent-us'}) WHERE point.distance(e.loc, point({x: $x, y: $y})) < $r
+MATCH (e)-[:EMBEDS]->(s:Section)-[:IS]->(p:Pattern)-[:FITS]->(slot:PageSlot) WHERE slot.id IN $slots
+RETURN slot.id, p.id, min(point.distance(e.loc, point({x: $x, y: $y})))
+
+// A price edit: only facts downstream of the one you changed are recomputed
+MATCH (s:Fact {id: 'daybreak-bar-us:mrp'})<-[:DERIVES_FROM*1..10]-(d:Fact) RETURN d.key
+```
+
+**Agents.** `python -m whyform.mcp` is an MCP server (stdio) with eight tools: `grow`, `plan_page`, `edit_fact`, `change_recipe`, `why`, `approve_line`, `set_taste`, and a read-only `cypher`. Setup snippets: `whyform/MCP.md`.
+
+## Our design model
+
+`scripts/train_latent.py` trains a small linear autoencoder (PCA with two components, found by power iteration in plain Python) per market, on which canonical techniques each real section shows. It places every section on the two-dimensional design map; the browser and the CLI retrieve from it through Relate.
+
+| Model | Trained on | Held-out reconstruction error vs predicting the average section |
+|---|---|---|
+| `whyform-latent-us` | 865 sections from 103 US and global English-language marketing pages | 41% lower |
+| `whyform-latent-in` | 978 sections from 113 India and global marketing pages | 40% lower |
+
+It is small on purpose: it trains in seconds, runs in a browser tab, and each axis is described by canonical technique ids. It has not been tested with people: we have no preference study showing that its layouts beat a simpler choice.
+
+## Results (preregistered)
+
+`eval/PREREG.md` was written before the evaluation code. `python eval/run_eval.py` reruns it in about four seconds. Held out: 20 synthetic products built from real Open Food Facts ingredient ids, 600 edits (ingredient swaps, additions, removals, price, review and rival changes), 18 lines each, 30% of lines approved with custom wording.
+
+| Method | Wrong lines left | Approved lines rewritten for nothing | Facts recomputed per edit |
+|---|---|---|---|
+| Find and replace | 1,208 | 60 | 0 |
+| One-hop lookup | 2,562 | 555 | 1.94 |
+| Regenerate everything | 0 | 3,060 | 10 |
+| Recompute every fact, then diff (flat script) | 0 | 0 | 10 |
+| **Whyform on Relate** | **0** | **0** | **2.75** |
+
+Read it honestly: the flat recompute-and-diff script ties on correctness, because these facts can all be computed. The graph recomputes about a quarter as much, returns the path for every change, and is one store you can query. 95% of allergen facts and 93% of not-vegan facts in the Open Food Facts taxonomy sit only on an ancestor, which is why the one-hop lookup misses so much. Full tables: `results/SUMMARY.md`.
+
+## Where the data lives
+
+| Path | What |
+|---|---|
+| `whyform.rl` | The Relate store (single file), committed |
+| `docs/data/graph.json` | The same graph for the browser |
+| `data/demo/` | Two demo products (fictional brand "Daybreak"; real ingredient ids) |
+| `data/packs/` | Readers and their worries, taste dimensions, page slots |
+| `data/sections/slice.json` | Structure only for 1,876 sections on 179 public pages: page type, region, pattern id and technique ids per section. No copy, headlines or images |
+| `data/sections/latent.json` | The trained design models |
+| `tests/fixtures/ingredients-min.txt` | A small cut of the Open Food Facts taxonomy for tests |
+
+Rebuild from source: `bash scripts/fetch_off.sh && python -m whyform build && python -m whyform.export`.
+
+## Limits
+
+- Output is a draft for a person to approve. It is not a legal label and not an allergy safety check. Open Food Facts says its data "must not be used for medical purposes"; the brand's own recipe and supplier specifications stay the source of truth.
+- The evaluation uses synthetic products. Design retrieval has not been tested with people.
+- In the browser a fresh drag position takes about 50 to 60 ms in Relate WebAssembly; positions already visited are cached.
+- Reviews are never written by Whyform. Review templates show empty, labelled slots until real reviews exist, and social proof is hidden under 20 reviews.
+
+## Prior work, tools and AI use
+
+- **Prior work (disclosed):** the Iris visual taxonomy in `ak9381/visual-taxonomy` at commit `d5b077c` (before the contest), whose canonical pattern, role and technique ids are reused here, and the anatomy captures of public pages it produced. Everything in this repository was built during the contest.
+- **Third-party:** Relate (`relate-db` 1.5.0 and `@relate/relate-wasm` 1.5.0, Apache-2.0, Neo4j). Open Food Facts ingredient taxonomy (ODbL 1.0, see NOTICE). Google Fonts (Instrument Serif, Public Sans, IBM Plex Mono).
+- **AI tools:** the code, tests and copy were written with Claude Code (Anthropic) under the author's direction and review. No AI model runs inside Whyform: no API key is needed and nothing is sent anywhere.
+
+## Licence
+
+Code: Apache-2.0 (`LICENSE`). Ingredient data and data derived from it: ODbL 1.0 (`NOTICE`).
