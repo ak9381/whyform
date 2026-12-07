@@ -78,6 +78,8 @@ class Docs(unittest.TestCase):
         for doc in self.docs:
             self.has(doc, re.escape(f'recomputes {share} of the products'), 'recompute share')
             self.has(doc, re.escape(p95), 'Python p95')
+            if self.cat.get('timing_note'):
+                self.has(doc, re.escape(p95 + '. ' + self.cat['timing_note']), 'timing provenance')
             self.has(doc, re.escape(wasm), 'WASM p50')
         m = self.cat['miss_rate']
         self.has(README, re.escape(f"misses {n(m['missed_one_hop'])} of {n(m['declared'])} declared allergens "

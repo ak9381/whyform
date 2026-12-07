@@ -10574,5 +10574,6 @@
   "recipes": false,
   "supplier_parts": true
  },
- "runtime_s": 27.7
+ "runtime_s": 27.7,
+ "timing_note": "Timings are from the committed run on 7 Dec; only the cause-naming (C3) block was rerun after adding the per-change baseline."
 }

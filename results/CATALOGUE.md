@@ -33,7 +33,7 @@ Changes: n = 200 (34 set_allergen, 33 clear_allergen, 33 flip_vegan, 100 supplie
 | (b) one-hop index | 8390 | 6552 (32.76) | 0.99 | 2.64 |
 | (c) full flat recompute | 0 | 200000 (1000.0) | 13.93 | 14.8 |
 
-Times are Python wall time per change (n = 200 each). Graph time covers `apply`, `touched`, `facts` and `lines` in Relate 1.5.0 (Python); the flat methods are timed on lookup, recompute and render. 
+Times are Python wall time per change (n = 200 each). Graph time covers `apply`, `touched`, `facts` and `lines` in Relate 1.5.0 (Python); the flat methods are timed on lookup, recompute and render. Timings are from the committed run on 7 Dec; only the cause-naming (C3) block was rerun after adding the per-change baseline. 
 
 ## By change kind, at 1000 products
 

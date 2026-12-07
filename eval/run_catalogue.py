@@ -379,7 +379,8 @@ def report(res, secs, bars):
                 for k, v in row.items()]
         out.append('')
     out += ['Times are Python wall time per change (n = %d each). Graph time covers `apply`, `touched`, `facts` and `lines` '
-            'in Relate 1.5.0 (Python); the flat methods are timed on lookup, recompute and render. ' % C, '',
+            'in Relate 1.5.0 (Python); the flat methods are timed on lookup, recompute and render. ' % C
+            + (res['timing_note'] + ' ' if res.get('timing_note') else ''), '',
             f'## By change kind, at {big} products', '',
             '| Kind | n | graph wrong / recomputed | (a) | (b) | (c) |', '|---|---|---|---|---|---|']
     for kd, v in res['by_kind'].items():
