@@ -1,4 +1,5 @@
 """Read an Open Food Facts taxonomy file (ODbL) into ingredient ids, IS-A parents and properties."""
+import pathlib
 import re
 
 NAME = re.compile(r'^([a-z]{2}(?:-[A-Z]{2})?):\s*(.+)$')
@@ -13,7 +14,7 @@ def norm(lang, s):
 def parse(path):
     """Return {id: {'parents': [ids], 'props': {key: value}}}. Parents are IS-A ("is a kind of")."""
     nodes, alias = {}, {}
-    for block in re.split(r'\n\s*\n', open(path, encoding='utf-8').read()):
+    for block in re.split(r'\n\s*\n', pathlib.Path(path).read_text(encoding='utf-8')):
         parents, nid, props = [], None, {}
         for line in block.splitlines():
             line = line.strip()

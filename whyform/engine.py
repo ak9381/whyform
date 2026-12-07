@@ -339,14 +339,15 @@ def load_sections(c, slice_path, slots_path):
 
 
 DESIGN = """
-MATCH (slot:PageSlot {id: $slot})<-[:FITS]-(p:Pattern)<-[:IS]-(s:Section)
+MATCH (slot:PageSlot {id: $slot})<-[:FITS]-(p:Pattern)<-[:IS]-(s:Section)<-[:EMBEDS]-(:Embedding)-[:OF_MODEL]->(:Model {id: $model})
 OPTIONAL MATCH (s)-[:STYLED_WITH]->(:Technique)<-[:NAMES]-(:TastePole)<-[e:POLE]-(:TasteDim)<-[l:LEANS]-(:Client {id: $pid})
 WITH p, s, sum(CASE WHEN l IS NULL THEN 0.0 ELSE (l.value - 0.5) * 2 * (CASE e.`end` WHEN 1 THEN 1 ELSE -1 END) END) AS sc
 RETURN p.id AS pattern, count(s) AS sections, sum(sc) / count(s) AS score
 ORDER BY score DESC, sections DESC, pattern
 """
 DRIVERS = """
-MATCH (:Pattern {id: $p})<-[:IS]-(s:Section)-[:STYLED_WITH]->(t:Technique)<-[:NAMES]-(:TastePole)<-[e:POLE]-(d:TasteDim)<-[l:LEANS]-(:Client {id: $pid})
+MATCH (:Model {id: $model})<-[:OF_MODEL]-(:Embedding)-[:EMBEDS]->(s:Section)-[:IS]->(:Pattern {id: $p})
+MATCH (s)-[:STYLED_WITH]->(t:Technique)<-[:NAMES]-(:TastePole)<-[e:POLE]-(d:TasteDim)<-[l:LEANS]-(:Client {id: $pid})
 RETURN d.id AS dim, t.id AS technique, sum((l.value - 0.5) * 2 * (CASE e.`end` WHEN 1 THEN 1 ELSE -1 END)) AS push
 ORDER BY push DESC LIMIT 1
 """
@@ -356,24 +357,26 @@ def design(c, pid, viewer, taste=None):
     """Pick one section pattern per page slot with one traversal per slot:
     Client -LEANS-> TasteDim -POLE-> TastePole -NAMES-> Technique <-STYLED_WITH- Section -IS-> Pattern -FITS-> slot.
     A section scores the client's lean toward each technique it shows; a pattern scores the mean over its real sections.
-    Slots are the hero, then the reader's worries in page_plan order (which itself depends on the facts)."""
+    Slots are the hero, then the reader's worries in page_plan order (which itself depends on the facts).
+    Only sections in this product's market model count (the same anchor as design_at)."""
+    model = f'whyform-latent-{market_of(c, pid)}'
     if taste is not None:
         save_taste(c, pid, taste)
     order = ['hero'] + [sec['concern'] for sec in page_plan(c, pid, viewer)]
     out, used = {}, set()
     for slot in order:
-        ranked = q(c, DESIGN, slot=slot, pid=pid)
+        ranked = q(c, DESIGN, slot=slot, pid=pid, model=model)
         if not ranked:
             continue
         fresh = [r for r in ranked if r['pattern'] not in used]  # one pattern once per page, while there is a choice
         pick = (fresh or ranked)[0]
         used.add(pick['pattern'])
-        drv = q(c, DRIVERS, p=pick['pattern'], pid=pid)
+        drv = q(c, DRIVERS, p=pick['pattern'], pid=pid, model=model)
         drv = drv[0] if drv and drv[0]['push'] > 0 else None
-        sites = [r['s'] for r in q(c, 'MATCH (x:Site)-[:HAS]->(:Section)-[:IS]->(:Pattern {id: $p}) '
-                                      'RETURN DISTINCT x.id AS s ORDER BY s LIMIT 6', p=pick['pattern'])]
+        sites = [r['s'] for r in q(c, 'MATCH (:Model {id: $model})<-[:OF_MODEL]-(:Embedding)-[:EMBEDS]->(s:Section)-[:IS]->(:Pattern {id: $p}) '
+                                      'MATCH (x:Site)-[:HAS]->(s) RETURN DISTINCT x.id AS s ORDER BY s LIMIT 6', p=pick['pattern'], model=model)]
         out[slot] = {'pattern': pick['pattern'], 'score': round(pick['score'], 4), 'sections': pick['sections'],
-                     'example_sites': sites, 'driver': drv['dim'] if drv else None,
+                     'example_sites': sites, 'model': model, 'driver': drv['dim'] if drv else None,
                      'driver_technique': drv['technique'] if drv else None,
                      'runner_up': next((r['pattern'] for r in ranked if r['pattern'] != pick['pattern']), None)}
     return out

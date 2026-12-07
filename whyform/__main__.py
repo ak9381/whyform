@@ -80,6 +80,7 @@ def main(argv):
             drv = f"driver: {d['driver']} -> {d['driver_technique']}, " if d['driver'] else ''
             print(f"{slot:9} {d['pattern']:16} from {d['sections']} real sections, e.g. {', '.join(d['example_sites'][:3])}"
                   f"  ({drv}runner-up {d['runner_up']})")
+        print('\nSites named here are sources of page structure only. No copy or images are used, and there is no affiliation.')
     elif cmd == 'edit':
         res = engine.edit(c, argv[1], parse_change(argv[2]))
         print('facts changed:', ', '.join(res['changed_facts']) or 'none')

@@ -149,6 +149,15 @@ class DesignRetrieval(unittest.TestCase):
         picked = [d['pattern'] for d in packed.values()]
         self.assertEqual(len(picked), len(set(picked)))  # no pattern twice on one page
 
+    def test_the_us_product_retrieves_only_from_the_us_model(self):
+        c = fresh()
+        us = engine.design(c, 'daybreak-bar-us', 'student', {**NEUTRAL, 'density': 0.9, 'signal': 0.8})
+        sites = {s for d in us.values() for s in d['example_sites']}
+        regions = {r['r'] for r in engine.q(c, 'MATCH (x:Site) WHERE x.id IN $s RETURN DISTINCT x.region AS r', s=list(sites))}
+        self.assertTrue(sites)
+        self.assertNotIn('in', regions)  # the US model excludes India
+        self.assertEqual({d['model'] for d in us.values()}, {'whyform-latent-us'})
+
 
 class LatentModel(unittest.TestCase):
     def test_opposite_corners_of_the_map_retrieve_different_heroes(self):
@@ -228,6 +237,16 @@ class Cli(unittest.TestCase):
         r = subprocess.run([sys.executable, '-m', 'whyform', 'show', 'nope'], cwd=root, env=env, capture_output=True, text=True)
         self.assertEqual(r.returncode, 1)
         self.assertEqual(r.stderr.strip(), 'Unknown product nope. Products: daybreak-bar, daybreak-bar-us')
+
+    def test_design_ends_with_the_sources_note(self):
+        import subprocess, sys
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        env = {k: v for k, v in os.environ.items() if k != 'WHYFORM_RL'}
+        r = subprocess.run([sys.executable, '-m', 'whyform', 'design', 'daybreak-bar-us', 'student'], cwd=root, env=env,
+                           capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(r.stdout.strip().splitlines()[-1], 'Sites named here are sources of page structure only. '
+                         'No copy or images are used, and there is no affiliation.')
 
 
 if __name__ == '__main__':
