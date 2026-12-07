@@ -1,5 +1,5 @@
 .bar { padding: 18px 40px; }
-.bar nav { gap: 6px; }
+.bar nav { gap: 6px; flex-wrap: wrap; }
 main section { max-width: 1180px; margin: 0 auto; padding: 0 32px; }
 .hero { text-align: center; padding-top: 64px; }
 .hero h1 { font: 400 clamp(46px, 7.4vw, 96px)/.95 var(--serif); letter-spacing: -.015em; margin: 0 0 22px; text-wrap: balance; }
@@ -40,6 +40,7 @@ main section { max-width: 1180px; margin: 0 auto; padding: 0 32px; }
 .how-steps span { color: var(--wf-ink-soft); font-size: 15px; }
 
 .results h3 { font: 600 20px/1.2 var(--sans); margin: 40px 0 8px; }
+.table-scroll { overflow-x: auto; } /* wide tables scroll inside, never the page (375 px) */
 .results table { width: 100%; border-collapse: collapse; margin: 18px 0; font-variant-numeric: tabular-nums; }
 .results th, .results td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--wf-line); }
 .results th { font-weight: 600; font-size: 14px; }

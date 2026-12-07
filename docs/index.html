@@ -37,7 +37,7 @@
     <div><p class="n" id="sIng" style="color:var(--wf-teal)">5,895</p><p>ingredients in the taxonomy</p></div>
     <div><p class="n" id="sSec" style="color:var(--wf-blue)">1,876</p><p>real page sections</p></div>
     <div><p class="n" id="sLines" style="color:var(--wf-red)">18</p><p>lines on six surfaces</p></div>
-    <div><p class="n" id="sRel" style="color:var(--wf-plum)">16,672</p><p>relationships, live</p></div>
+    <div><p class="n" id="sRel" style="color:var(--wf-plum)">16,680</p><p>relationships, live</p></div>
   </section>
 
   <section class="hop" aria-labelledby="hopTitle">
@@ -64,30 +64,30 @@
   <section class="results" id="results" aria-labelledby="resTitle">
     <h2 id="resTitle">Measured, and the ties are published</h2>
     <p>Metrics and pass rule written down before the evaluation code (both landed in one commit, so git cannot prove the order). Held-out: 20 synthetic products made of real Open Food Facts ingredients, n = 600 edits, 18 lines each. Run 2026-12-07.</p>
-    <table>
+    <div class="table-scroll"><table>
       <thead><tr><th scope="col">Method</th><th scope="col">Wrong lines left</th><th scope="col">Approved lines rewritten for nothing</th><th scope="col">Facts recomputed</th></tr></thead>
       <tbody>
-        <tr><td>Find and replace</td><td>1,208</td><td>60</td><td>0</td></tr>
-        <tr><td>One-hop lookup</td><td>2,562</td><td>555</td><td>1,163</td></tr>
-        <tr><td>Regenerate everything</td><td>0</td><td>3,060</td><td>6,000</td></tr>
+        <tr><td>Find and replace</td><td>1,225</td><td>63</td><td>0</td></tr>
+        <tr><td>One-hop lookup</td><td>2,448</td><td>498</td><td>1,162</td></tr>
+        <tr><td>Regenerate everything</td><td>0</td><td>2,960</td><td>6,000</td></tr>
         <tr><td>Recompute every fact, then diff (flat)</td><td>0</td><td>0</td><td>6,000</td></tr>
-        <tr class="us"><td>Whyform on Relate</td><td>0</td><td>0</td><td>1,652</td></tr>
+        <tr class="us"><td>Whyform on Relate</td><td>0</td><td>0</td><td>1,661</td></tr>
       </tbody>
-    </table>
-    <p class="fine-print">A flat script that recomputes every fact ties on correctness, because the facts here are computable. The graph recomputes about a quarter as much (27.5%), gives the path for every change, and is one store you can query. 1,386 of 1,462 allergen facts (94.8%) and 1,457 of 1,560 not-vegan facts (93.4%) in the taxonomy sit only on an ancestor, which is why the one-hop lookup misses so much. Design retrieval is not yet tested with people.</p>
+    </table></div>
+    <p class="fine-print">A flat script that recomputes every fact ties on correctness, because the facts here are computable. The graph recomputes about a quarter as much (27.7%), gives the path for every change, and is one store you can query. 1,386 of 1,462 allergen facts (94.8%) and 1,457 of 1,560 not-vegan facts (93.4%) in the taxonomy sit only on an ancestor, which is why the one-hop lookup misses so much. Design retrieval is not yet tested with people.</p>
     <h3>Across 1,000 real bars</h3>
     <p>1,000 Open Food Facts cereal and energy bars with real recipes, and twenty shared supplier parts linked to them (the links are synthetic). n = 200 changes, each applied alone and scored against a full recompute. Run 2026-12-07.</p>
-    <table>
+    <div class="table-scroll"><table>
       <thead><tr><th scope="col">Method</th><th scope="col">Wrong lines left</th><th scope="col">Products recomputed</th></tr></thead>
       <tbody>
-        <tr><td>(a) Per-product trigger</td><td>11,737</td><td>4,323</td></tr>
-        <tr><td>(b) One-hop index</td><td>8,390</td><td>6,552</td></tr>
+        <tr><td>(a) Per-product trigger</td><td>11,217</td><td>4,323</td></tr>
+        <tr><td>(b) One-hop index</td><td>8,006</td><td>6,552</td></tr>
         <tr><td>(c) Full flat recompute</td><td>0</td><td>200,000</td></tr>
         <tr class="us"><td>Whyform on Relate</td><td>0</td><td>10,822</td></tr>
       </tbody>
-    </table>
-    <p class="fine-print">The full flat recompute ties on correctness. The graph's win over it is cost: it recomputes 5.4% of the products. In Python wall time the graph is slower than the flat recompute at p95 (99.02 ms against 14.8 ms per change). Timings are from the committed run on 7 Dec; only the cause-naming (C3) block was rerun after adding the per-change baseline. In Relate WebAssembly the graph's p50 is 19.29 ms per change (n = 200 changes, 1,000 products). All four preregistered clauses are met. Every number here is in <span class="mono">results/</span> on GitHub, and <span class="mono">bash repro.sh</span> reruns them.</p>
-    <p class="fine-print">In batches of 5 changes, the graph names the correct cause for 86.5% of rewritten lines (11,062 of 12,790, n = 40 batches, 2026-12-07); the one-hop index 42.9%; the full flat recompute 0.0%. A flat recompute knows which lines changed but keeps no link from a line to the change behind it. Running the flat recompute once per change names the correct cause for 98.3% (12,573 of 12,790), more than the graph, at 5,000 products recomputed per batch against the graph's 229.7.</p>
+    </table></div>
+    <p class="fine-print">The full flat recompute ties on correctness. The graph's win over it is cost: it recomputes 5.4% of the products. In Python wall time the graph is slower than the flat recompute at p95 (97.52 ms against 15.15 ms per change). In Relate WebAssembly the graph's p50 is 19.29 ms per change (n = 200 changes, 1,000 products). All four preregistered clauses are met. Every number here is in <span class="mono">results/</span> on GitHub, and <span class="mono">bash repro.sh</span> reruns them.</p>
+    <p class="fine-print">In batches of 5 changes, the graph names the correct cause for 87.2% of rewritten lines (10,459 of 12,001, n = 40 batches, 2026-12-07); the one-hop index 42.3%; the full flat recompute 0.0%. A flat recompute knows which lines changed but keeps no link from a line to the change behind it. Running the flat recompute once per change names the correct cause for 98.8% (11,852 of 12,001), more than the graph, at 5,000 products recomputed per batch against the graph's 229.7.</p>
     <p class="fine-print">Why this matters: Undeclared allergens were the single biggest cause of US food recalls in 2024: 101 of 296 recall announcements (34%), FDA and USDA combined, as counted by U.S. PIRG Education Fund, <a href="https://pirg.org/illinois/edfund/resources/food-for-thought-2025/">Food for Thought 2025</a>. On 905 real Open Food Facts bars, an ingredient-only lookup misses 1,436 of 2,268 allergens the bars declare (63.3%); walking the taxonomy misses 490 (21.6%). Whyform's output is a draft for a person, never a label or a safety check.</p>
     <p class="model-line" id="modelLine"></p>
   </section>

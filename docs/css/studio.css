@@ -76,6 +76,7 @@
 .recipe .tag.warn { color: var(--wf-red); font-weight: 600; }
 .recipe button { all: unset; cursor: pointer; font-size: 12px; color: var(--wf-ink-soft); padding: 2px 6px; border-radius: 6px; }
 .recipe button:hover { background: #f1ede8; color: var(--wf-ink); }
+.recipe button:focus-visible { outline: 2px solid var(--wf-blue); outline-offset: 1px; }
 .recipe input { font: 13px var(--sans); border: 1px solid var(--wf-ink); border-radius: 6px; padding: 4px 6px; width: 100%; }
 .recipe li.changed { background: var(--wf-hot); }
 .add { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
@@ -156,7 +157,7 @@
 
 /* ---------- smart canvas studio ---------- */
 .studio2 { display: grid; grid-template-columns: minmax(380px, 44%) minmax(0, 1fr); min-height: calc(100vh - 57px); }
-.left { border-right: 1px solid var(--wf-line); padding: 14px 20px 24px; position: sticky; top: 0; max-height: 100vh; overflow: auto; }
+.left { border-right: 1px solid var(--wf-line); padding: 14px 20px 24px; position: sticky; top: var(--rail, 0px); max-height: calc(100vh - var(--rail, 0px)); overflow: auto; } /* below the sticky rail */
 .right2 { padding: 18px 26px 40px; min-width: 0; background: #faf9f7; }
 .left .tabs { margin-bottom: 12px; }
 .left h3 { font: 600 14px var(--sans); margin: 20px 0 8px; }
@@ -192,12 +193,13 @@
 /* ---------- the journey rail ---------- */
 .journey { border-bottom: 1px solid var(--wf-line); padding: 8px 24px; background: #fff; position: sticky; top: 0; z-index: 5; }
 .journey ol { list-style: none; display: flex; gap: 0; margin: 0; padding: 0; counter-reset: j; overflow-x: auto; }
-.journey li { counter-increment: j; flex: 1 1 0; min-width: 110px; font: 400 18px/1 var(--serif); color: #b4ada6; padding: 8px 10px 10px;
+.journey li { counter-increment: j; flex: 1 1 0; min-width: 110px; font: 400 18px/1 var(--serif); color: #746d66; padding: 8px 10px 10px;
   border-top: 2px solid var(--wf-line); white-space: nowrap; }
 .journey li::before { content: counter(j) ' '; font: 500 11px var(--mono); margin-right: 4px; vertical-align: 2px; }
 .journey li.done { color: var(--wf-ink-soft); border-top-color: var(--wf-ochre); cursor: pointer; }
 .journey li.done:hover { color: var(--wf-ink); }
 .journey li.now { color: var(--wf-ink); border-top-color: var(--wf-red); }
+@media (max-width: 600px) { .journey { padding: 8px 12px; } .journey li { min-width: 92px; font-size: 15px; } }
 .step-actions { text-align: center; margin-top: 28px; display: flex; gap: 10px; justify-content: center; }
 
 /* brief */
