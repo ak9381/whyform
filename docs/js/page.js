@@ -1,4 +1,5 @@
 import { money } from './claims.js';
+import { nice } from './labels.js';
 
 // Decode a taste profile (six values, 0..1) into the look and voice of the generated page, then build the page
 // from the section patterns the graph retrieved for that taste, in the order the reader's worries ask for.
@@ -8,7 +9,6 @@ export const NEUTRAL = Object.fromEntries(DIMS.map(d => [d, 0.5]));
 
 const mix = (a, b, t) => a + (b - a) * t;
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const nice = id => String(id).replace(/^en:/, '').replace(/-/g, ' ');
 
 export function decode(t) {
   const v = { ...NEUTRAL, ...t };

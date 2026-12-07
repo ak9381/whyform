@@ -1,6 +1,7 @@
 // The landing: one radial claim graph of the bar, read live from Relate in this tab. Pea protein becomes whey (a real
 // edit through the engine, undone after the first run), the path to milk lights red and the leaf claims flip.
 import { Whyform } from './engine.js';
+import { lineName, nice } from './labels.js';
 
 const $ = s => document.querySelector(s);
 const NS = 'http://www.w3.org/2000/svg';
@@ -37,7 +38,7 @@ function pathHtml({ steps, line, badges }) {
     ? `<div class="pc"><ul class="pc-badges">${badgeList(line.after).map(b => `<li>${esc(b)}</li>`).join('')}${
       badgeList(line.before).filter(b => !badgeList(line.after).includes(b)).map(b => `<li class="gone"><del>${esc(b)}</del></li>`).join('')}</ul></div>`
     : `<div class="pc"><del>${esc(line.before)}</del><ins>${esc(line.after)}</ins></div>`;
-  return steps.map(([shape, colour, id, rel]) => `<li class="vp ${shape} ${colour}"><span class="mark" aria-hidden="true"></span><span class="mono">${esc(id)}</span> <span class="rel">${esc(rel)}</span></li>`).join('')
+  return steps.map(([shape, colour, id, rel]) => `<li class="vp ${shape} ${colour}"><span class="mark" aria-hidden="true"></span><span class="mono" title="${esc(id)}">${esc(nice(id))}</span> <span class="rel">${esc(rel)}</span></li>`).join('')
     + `<li class="vp vp-end"><span class="mark" aria-hidden="true"></span>${card}</li>`;
 }
 
@@ -162,7 +163,7 @@ function setupGraph() {
       html += `<g class="${cls}" transform="translate(${n.x},${n.y})"><rect x="${-w / 2}" y="-11" width="${w}" height="22" rx="2"/><text y="4" text-anchor="middle">${esc(n.name)}</text></g>`;
     } else {
       html += `<g class="${cls}" data-step="${st}" style="--d:${st}" transform="translate(${n.x},${n.y})"><circle r="${n.kind === 'al' ? 9 : 6}"/>`
-        + `<text x="${dx}" y="${dy}" text-anchor="${anchor}">${esc(n.id)}</text></g>`;
+        + `<title>${esc(n.id)}</title><text x="${dx}" y="${dy}" text-anchor="${anchor}">${esc(nice(n.id))}</text></g>`;
     }
   }
   svg.innerHTML = html + '</g>';
@@ -176,7 +177,7 @@ function setupGraph() {
       'seo.title': () => `<p class="lf-serp"><span class="old">${esc(was)}</span><span class="new">${esc(now)}</span></p><p class="lf-url">daybreak.example/bar</p>`,
       'email.subject': () => `<p class="lf-meta">Subject</p><p><span class="old">${esc(was)}</span><span class="new">${esc(now)}</span></p>`,
     }[claim]();
-    return `<div class="leaf" style="left:${(l[0] + 640) / 12.8}%;top:${(l[1] + 390) / 7.8}%"><span class="lf-id mono">${claim}</span>${body}</div>`;
+    return `<div class="leaf" style="left:${(l[0] + 640) / 12.8}%;top:${(l[1] + 390) / 7.8}%"><span class="lf-id" title="${claim}">${lineName(claim)}</span>${body}</div>`;
   };
   $('#cgLeaves').innerHTML = LEAVES.map(([c, l]) => leaf(c, l)).join('');
 

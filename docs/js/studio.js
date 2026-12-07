@@ -7,12 +7,12 @@ import { drawRipple } from './ripple.js';
 import { money } from './claims.js';
 import { metaTags, sitemapXml, robotsTxt, llmsTxt, brandKit, keywords, keywordsTxt, jsonld as shipJsonld } from './shippack.js';
 import { STEPS, NEXT, BECAUSE, clearStale } from './journey.js';
+import { lineName, nice } from './labels.js';
 
 const PRODUCT = { us: 'daybreak-bar-us', in: 'daybreak-bar' };
 const STYLE_DIMS = ['voice', 'colour', 'copy', 'texture'];         // set by sliders; density and signal come from the map
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const nice = id => String(id).replace(/^en:/, '').replace(/-/g, ' ');
 // ?demo=whey (or the older ?demo=ghee) lands on the US whey change; it ignores and never writes saved state.
 const DEMO = ['whey', 'ghee'].includes(new URLSearchParams(location.search).get('demo'));
 const saved = k => { if (DEMO) return null; try { return JSON.parse(localStorage.getItem(`wf.${k}`)); } catch { return null; } };
@@ -391,15 +391,15 @@ function whyMessage(msg) {
 function stepsFor(line, change) {
   const p = line.path, steps = [];
   if ('fact' in change) {
-    p.forEach((k, i) => steps.push(i === p.length - 1 ? { kind: 'claim', label: k, rel: 'is rewritten' }
-      : { kind: 'price', label: k, rel: i === 0 ? 'you changed it' : 'is derived from the one above' }));
+    p.forEach((k, i) => steps.push(i === p.length - 1 ? { kind: 'claim', label: lineName(k), id: k, rel: 'rewritten' }
+      : { kind: 'price', label: k, rel: i === 0 ? 'changed' : 'is derived from the one above' }));
   } else {
     p.forEach((k, i) => {
-      if (i === 0) steps.push({ kind: 'hub', label: k === 'recipe' ? 'The recipe' : k, rel: 'you changed it' });
-      else if (i === p.length - 1) steps.push({ kind: 'claim', label: k, rel: 'is rewritten' });
+      if (i === 0) steps.push({ kind: 'hub', label: k === 'recipe' ? 'The recipe' : k, rel: 'changed' });
+      else if (i === p.length - 1) steps.push({ kind: 'claim', label: lineName(k), id: k, rel: 'rewritten' });
       else {
         const a = wf.query('MATCH (a:Ingredient {id: $i}) RETURN a.allergens AS al, a.vegan AS ve', { i: k })[0] || {};
-        steps.push({ kind: 'food', label: k, rel: (i === 1 ? 'now contains' : 'is a kind of') + (a.al ? `, carries ${nice(a.al)}` : a.ve === 'no' ? ', not vegan' : '') });
+        steps.push({ kind: 'food', label: nice(k), id: k, rel: (i === 1 ? 'now contains' : 'a kind of') + (a.al ? `, carries ${nice(a.al)}` : a.ve === 'no' ? ', not vegan' : '') });
       }
     });
   }
@@ -411,7 +411,7 @@ function renderWhy(res, change, ctx) {
   const flip = !('fact' in change) && ctx.deep.length && !ctx.oneHopAfter.length
     ? `<p class="flip"><span>One hop: no allergen</span><span>Graph: ${esc(nice(ctx.deep[0].allergen))}, ${ctx.deep[0].path.length - 1} hops up</span></p>` : '';
   const moved = ctx.planBefore.join() !== state.plan.map(s => s.concern).join()
-    ? `<p class="moved">The page now leads with <span class="mono">${esc(state.plan[0]?.concern)}</span></p>` : '';
+    ? `<p class="moved">Now leads with <span class="mono">${esc(state.plan[0]?.concern)}</span></p>` : '';
   if (!res.lines.length) {
     why.innerHTML = `${flip}${moved}<p class="why-empty">No line reads differently.${res.changed_facts.length ? ` Facts that moved: <span class="mono">${res.changed_facts.join(', ')}</span>.` : ''}</p>`;
     return;
@@ -419,16 +419,21 @@ function renderWhy(res, change, ctx) {
   const pick = res.lines.find(l => l.claim === 'faq.allergens') || res.lines[0];
   const kept = res.untouched_approved.length;
   why.innerHTML = `<div class="why-head"><p class="why-sum">${res.lines.length} line${res.lines.length > 1 ? 's' : ''} rewritten${kept ? `, ${kept} approved kept` : ''}</p>
-    <button class="pill small ghost" type="button" id="whyClose">Close</button></div>${flip}${moved}
-    <div class="why-list" role="group" aria-label="Lines that changed">${res.lines.map(l => `<button class="pill small${l === pick ? ' dark' : ''}" type="button" data-claim="${l.claim}">${l.claim}</button>`).join('')}</div>
+    <span><button class="pill small ghost" type="button" id="whyMore" aria-expanded="false" aria-controls="whyList">Show lines</button>
+    <button class="pill small ghost" type="button" id="whyClose">Close</button></span></div>${flip}${moved}
+    <div class="why-list" id="whyList" role="group" aria-label="Lines that changed" hidden>${res.lines.map(l => `<button class="pill small${l === pick ? ' dark' : ''}" type="button" data-claim="${l.claim}" title="${l.claim}">${esc(lineName(l.claim))}</button>`).join('')}</div>
     <div class="why-path" id="whyPath"></div>
-    ${res.lines.some(l => l.was_approved) ? '<p class="why-note">An approved line became untrue: it was replaced and needs a fresh approval.</p>' : ''}`;
+    ${res.lines.some(l => l.was_approved) ? '<p class="why-note">An approved line was untrue and needs a new approval.</p>' : ''}`;
   why.querySelectorAll('.why-list button').forEach(b => b.addEventListener('click', () => {
     why.querySelectorAll('.why-list button').forEach(x => x.classList.toggle('dark', x === b));
     const l = res.lines.find(x => x.claim === b.dataset.claim);
     drawPath(l, change);
     if (!$('#viewGraph').hidden) rippleFor(l, change);
   }));
+  $('#whyMore').onclick = ev => {
+    const open = $('#whyList').hidden; $('#whyList').hidden = !open;
+    ev.currentTarget.setAttribute('aria-expanded', String(open)); ev.currentTarget.textContent = open ? 'Hide lines' : 'Show lines';
+  };
   $('#whyClose').onclick = () => { why.hidden = true; state.changed = new Set(); const [x, y] = state.pos[state.market]; draw(x, y); };
   drawPath(pick, change);
 }
@@ -436,7 +441,7 @@ function renderWhy(res, change, ctx) {
 function drawPath(line, change) {
   const host = $('#whyPath');
   host.innerHTML = stepsFor(line, change).map(s => `<div class="why-step ${s.kind}${s.kind === 'price' || s.kind === 'claim' ? ' box' : ''}">
-    <span class="node" aria-hidden="true"></span><span class="lab"><span class="${s.kind === 'hub' ? '' : 'mono'}">${esc(s.label)}</span><span class="rel">${esc(s.rel)}</span></span></div>`).join('') +
+    <span class="node" aria-hidden="true"></span><span class="lab"><span class="${s.kind === 'food' ? 'mono' : ''}"${s.id ? ` title="${esc(s.id)}"` : ''}>${esc(s.label)}</span><span class="rel">${esc(s.rel)}</span></span></div>`).join('') +
     `<p class="why-line"><del>${esc(line.before ?? 'hidden')}</del><br><mark>${esc(line.after ?? 'Line removed')}</mark></p>`;
   const nodes = [...host.querySelectorAll('.node')];
   const hb = host.getBoundingClientRect();
@@ -498,13 +503,14 @@ function loadCat() {
   })(); // a failed load keeps its rejection: products may be half in the graph, so it is not loaded twice
   return catLoad;
 }
-const bare = id => id.replace(/^[a-z]{2}:/, '');
+const bare = id => id.replace(/^[a-z]+:/, ''); // en:, fr:, off:
 // The cause, drawn: the bar (by its Open Food Facts code, never its brand) <- the supplier <- the new ingredient -> ... -> the allergen.
 function causeHtml(path, why) {
   const [, part, bar] = path, up = why ? why.path.slice(1) : [];
-  const nodes = [['rect teal', `bar ${bare(bar)}`], ['rect teal', part], ['circle teal', path[0]], ...up.map(id => ['circle plum', id]),
-    ...(why ? why.allergens.split(',').map(a => ['circle ochre', a.trim()]) : [])];
-  return nodes.map(([cls, id]) => `<li class="${cls}"><i aria-hidden="true"></i><span class="mono">${esc(id)}</span></li>`).join('');
+  const nodes = [['rect teal', bar, `bar ${bare(bar)}`], ['rect teal', part, `${nice(part.replace(/^supplier\//, ''))} supplier`],
+    ...[['circle teal', path[0]], ...up.map(id => ['circle plum', id]), ...(why ? why.allergens.split(',').map(a => ['circle ochre', a.trim()]) : [])]
+      .map(([cls, id]) => [cls, id, nice(id)])];
+  return nodes.map(([cls, id, text]) => `<li class="${cls}"><i aria-hidden="true"></i><span class="mono" title="${esc(id)}">${esc(text)}</span></li>`).join('');
 }
 async function runCatalogue() {
   const btn = $('#catBtn');
@@ -544,21 +550,21 @@ async function runCatalogue() {
 $('#catBtn').addEventListener('click', runCatalogue);
 
 // ---------- open a real bar: its label, one hop and the graph walk, side by side (by code, never by name) ----------
-const tagList = xs => xs.length ? `<ul>${xs.map(a => `<li>${esc(bare(a))}</li>`).join('')}</ul>` : '<p>None</p>';
+const tagList = xs => xs.length ? `<ul>${xs.map(a => `<li title="${esc(a)}">${esc(nice(a))}</li>`).join('')}</ul>` : '<p>None</p>';
 function showBar(bar, sets = barSets(wf, bar)) {
   const [code, , recipe] = bar, { declared, oneHop, walk } = sets;
   const paths = walk.filter(a => !oneHop.includes(a)).map(a => {
     const p = recipe.map(i => allergenPath(wf, i)).find(p => p && p.allergens.split(',').map(x => x.trim()).includes(a));
-    return `${bare(a)}: ${p.path.map(bare).join(' -> ')}`;
+    return [`${p.path.join(' -> ')} -> ${a}`, `${nice(a)}: ${p.path.map(nice).join(' -> ')}`];
   });
   const all = Object.entries(lines(facts(wf, ['off:' + code])['off:' + code], `Bar ${code}`));
   const drafts = all.filter(([, v]) => v && !v.endsWith('[]')); // no text, or a JSON-LD list with nothing in it
   $('#barOut').innerHTML = `<h4>Bar <span class="mono">${esc(code)}</span></h4>`
     + `<div class="bar-cols">${[['Label', declared], ['One hop', oneHop], ['Graph walk', walk]]
       .map(([h, xs]) => `<div><h4>${h}</h4>${tagList(xs)}</div>`).join('')}</div>`
-    + (paths.length ? `<ul class="bar-paths">${paths.map(p => `<li class="mono">${esc(p)}</li>`).join('')}</ul>` : '')
+    + (paths.length ? `<ul class="bar-paths">${paths.map(([id, p]) => `<li class="mono" title="${esc(id)}">${esc(p)}</li>`).join('')}</ul>` : '')
     + `<details><summary>${drafts.length} of ${all.length} draft lines apply</summary><ol>${drafts
-      .map(([k, v]) => `<li><span class="mono">${esc(k)}</span> ${esc(v)}</li>`).join('')}</ol></details>`;
+      .map(([k, v]) => `<li><b title="${esc(k)}">${esc(lineName(k))}</b> ${esc(v)}</li>`).join('')}</ol></details>`;
 }
 async function barData() {
   try { await loadCat(); return cat.data; } catch (err) { $('#barOut').textContent = `The bars did not load: ${err.message}. Reload to try again.`; return null; }
@@ -571,7 +577,7 @@ $('#barSearch').addEventListener('input', async ev => {
   const hits = data.products.filter(([code, , recipe]) => code.includes(q) || recipe.some(i => bare(i).includes(q)))
     .sort((a, b) => (a[0] < b[0] ? -1 : 1)).slice(0, 8);
   $('#barList').innerHTML = hits.length ? hits.map(([code, , recipe]) =>
-    `<li><button type="button" data-bar="${esc(code)}"><span class="mono">${esc(code)}</span> ${esc(recipe.slice(0, 3).map(bare).join(', '))}</button></li>`).join('')
+    `<li><button type="button" data-bar="${esc(code)}"><span class="mono">${esc(code)}</span> ${esc(recipe.slice(0, 3).map(nice).join(', '))}</button></li>`).join('')
     : '<li>No bar matches.</li>';
 });
 $('#barList').addEventListener('click', ev => {
