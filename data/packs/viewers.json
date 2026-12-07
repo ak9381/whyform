@@ -101,7 +101,8 @@
         "compare": 0.2
       },
       "avoids": [
-        "en:nuts"
+        "en:nuts",
+        "en:peanuts"
       ]
     },
     "student": {

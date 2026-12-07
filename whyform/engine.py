@@ -215,15 +215,22 @@ def edit(c, pid, change):
             continue  # its facts moved but the line reads the same: leave it, approved or not
         q(c, 'MATCH (cl:Claim {id: $id}) SET cl.text = $t, cl.shown = $t, cl.approved = false', id=h['id'], t=text)
         out.append({'claim': h['k'], 'before': was['shown'], 'after': text, 'was_approved': was['approved'],
-                    'path': why(c, pid, h['k'], change)})
+                    'path': why(c, pid, h['k'], change, old_facts, new_facts)})
     return {'reachable_facts': sorted(reach), 'changed_facts': changed, 'lines': out,
             'untouched_approved': sorted(v['id'].split(':', 1)[1] for v in before.values()
                                          if v['approved'] and v['id'].split(':', 1)[1] not in {o['claim'] for o in out})}
 
 
 def _rewire(c, pid, change):
+    for k in ('swap', 'with', 'add', 'remove', 'part'):
+        if k in change and not (isinstance(change[k], str) and change[k].strip()):
+            raise ValueError(f'{k} needs a name, not {change[k]!r}')
     holder, label = (f"{pid}/{change['part']}", 'Part') if change.get('part') else (pid, 'Product')
+    if label == 'Part' and not q(c, 'MATCH (:Product {id: $p})-[:CONTAINS]->(a:Part {id: $a}) RETURN a.id AS id', p=pid, a=holder):
+        raise ValueError(f"no part {change['part']!r} in {pid}")
     new = change.get('with') or change.get('add')
+    if new and q(c, f'MATCH (:{label} {{id: $a}})-[:CONTAINS]->(i:Ingredient {{id: $i}}) RETURN i.id AS id', a=holder, i=new):
+        raise ValueError(f'{new!r} is already in {holder}')  # a second CONTAINS edge could not be undone cleanly
     if new and not q(c, 'MATCH (i:Ingredient {id: $i}) RETURN i.id AS id', i=new):  # refuse before deleting anything
         raise ValueError(f'unknown ingredient {new!r}: not in the Open Food Facts taxonomy')
     if 'swap' in change or 'remove' in change:
@@ -235,15 +242,25 @@ def _rewire(c, pid, change):
         _contains(c, holder, label, change.get('with') or change['add'])
 
 
-def why(c, pid, claim_key, change):
-    """The path from the change to the claim, as node ids."""
+def why(c, pid, claim_key, change, old=None, new=None):
+    """The path from the change to the claim, as node ids. old/new: the product's facts before and after the change.
+    A price path runs only through facts whose value changed. A recipe path starts at the ingredient that explains the
+    line: the one that left when the line lost an allergen or became more plant-based, else the one that came in."""
+    old, new = old or {}, new or {}
+    moved = [k for k in new if new[k] != old.get(k)] if new else None  # None: no before and after given, any path
     if 'fact' in change:
         rows = q(c, 'MATCH (cl:Claim {id: $c})-[:USES]->(f:Fact) MATCH p=(f)-[:DERIVES_FROM*0..10]->(s:Fact {id: $s}) '
+                    'WHERE $moved IS NULL OR all(n IN nodes(p) WHERE n.key IN $moved) '
                     'RETURN [n IN nodes(p) | n.key] AS path ORDER BY length(p) LIMIT 1',
-                 c=f'{pid}:{claim_key}', s=f"{pid}:{change['fact']}")
-        return [change['fact']] + list(reversed(rows[0]['path']))[1:] + [claim_key] if rows else [claim_key]
-    ing = change.get('with') or change.get('add') or change.get('remove')
-    prop = 'allergens' if 'allergens' in CLAIMS[claim_key][1] else 'vegan'
+                 c=f'{pid}:{claim_key}', s=f"{pid}:{change['fact']}", moved=moved)
+        return [change['fact']] + list(reversed(rows[0]['path']))[1:] + [claim_key] if rows else [change['fact'], claim_key]
+    uses = CLAIMS[claim_key][1]
+    prop = next((k for k in ('allergens', 'vegan', 'vegetarian') if k in uses and k in (moved or [])), None) \
+        or ('allergens' if 'allergens' in uses else 'vegan')
+    rank = {'no': 0, 'maybe': 1, 'yes': 2}
+    lost = (set(old.get(prop) or []) - set(new.get(prop) or [])) if prop == 'allergens' \
+        else rank.get(new.get(prop), 0) > rank.get(old.get(prop), 0)
+    ing = change.get('swap') if lost and 'swap' in change else (change.get('with') or change.get('add') or change.get('remove'))
     rows = q(c, f'MATCH p=(i:Ingredient {{id: $i}})-[:IS_A*0..8]->(a:Ingredient) WHERE a.{prop} IS NOT NULL '
                 'RETURN [n IN nodes(p) | n.id] AS path ORDER BY length(p) LIMIT 1', i=ing)
     tail = rows[0]['path'] if rows else [ing]
@@ -285,6 +302,9 @@ def page_plan(c, pid, viewer):
     """Sections in the order this reader needs them. A worry's weight is the reader's weight, moved by the facts:
     an avoided allergen reached through the recipe and taxonomy puts the allergy section first, as a warning;
     a product that is not vegan stops leading with diet; too few reviews drops proof. Empty sections are skipped."""
+    if not q(c, 'MATCH (v:Viewer {id: $v}) RETURN v.id AS id', v=viewer):
+        known = ', '.join(r['id'] for r in q(c, 'MATCH (v:Viewer) RETURN v.id AS id ORDER BY id'))
+        raise ValueError(f'unknown reader {viewer!r}. Readers: {known}')
     warn = conflicts(c, pid, viewer)
     rows = q(c, 'MATCH (v:Viewer {id: $v})-[w:WORRIES]->(k:Concern)-[:ANSWERED_BY]->(cl:Claim {product: $p}) '
                 'MATCH (k)-[:SERVES_ROLE]->(r:Role) '

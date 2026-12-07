@@ -4,12 +4,14 @@ Store: $WHYFORM_RL, else whyform.rl at the repo root. Relate rewrites the file e
 so the server works on a temp copy unless WHYFORM_WRITE=1.
 """
 import atexit, json, os, re, shutil, sys, tempfile
+import relate
 from . import engine
 from .claims import CLAIMS
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PROTOCOL = '2025-06-18'
-WRITES = re.compile(r'\b(CREATE|MERGE|SET|DELETE|REMOVE|DROP|LOAD|CALL)\b', re.IGNORECASE)
+WRITES = re.compile(r'\b(CREATE|INSERT|MERGE|SET|DELETE|REMOVE|DROP|LOAD|CALL|FOREACH)\b', re.IGNORECASE)
+TEXT = re.compile(r"'(?:\\.|[^'\\])*'|\"(?:\\.|[^\"\\])*\"|`[^`]*`|//[^\n]*|/\*.*?\*/", re.DOTALL)  # strings, names, comments
 
 _s = lambda **props: {'type': 'object', 'properties': props, 'required': list(props), 'additionalProperties': False}
 STR = {'type': 'string'}
@@ -54,11 +56,12 @@ TOOLS = [
 
 class Server:
     def __init__(self, path):
-        self.c = engine.connect(path)
+        self.conn = relate.connect(path)
+        self.c = self.conn.cursor()
         self.last = {}  # (product, claim) -> line from the last edit that rewrote it
 
     def _product(self, pid):
-        if not engine.q(self.c, 'MATCH (p:Product {id: $p}) RETURN p.id AS id', p=pid):
+        if not engine.q(self.c, 'MATCH (p:Product {id: $p}) WHERE p.rival IS NULL RETURN p.id AS id', p=pid):
             raise ValueError(f'no product {pid!r}')
         return pid
 
@@ -82,6 +85,8 @@ class Server:
         return self._edit(product, {'fact': fact, 'value': value})
 
     def change_recipe(self, product, action, ingredient, part=None, **kw):
+        if action not in ('swap', 'add', 'remove'):
+            raise ValueError(f'action must be swap, add or remove, not {action!r}')
         change = {action: ingredient}
         if action == 'swap':
             if not kw.get('with'):
@@ -100,22 +105,35 @@ class Server:
         return {'claim': claim, 'no_change_yet': True, 'uses': [{'fact': u['fact'], 'value': json.loads(u['value'])} for u in uses]}
 
     def approve_line(self, product, claim, wording=None):
-        return {'claim': claim, 'shown': engine.approve(self.c, self._product(product), claim, wording)}
+        return {'claim': claim, 'shown': engine.approve(self.c, self._product(product), claim, wording or None)}
 
     def set_taste(self, product, values):
-        return engine.save_taste(self.c, product, values)
+        dims = {r['d'] for r in engine.q(self.c, 'MATCH (d:TasteDim) RETURN d.id AS d')}
+        for d, v in values.items():
+            if d not in dims:
+                raise ValueError(f'unknown taste {d!r}; tastes: {", ".join(sorted(dims))}')
+            if not isinstance(v, (int, float)) or isinstance(v, bool) or not 0 <= v <= 1:
+                raise ValueError(f'taste {d} must be a number from 0 to 1, not {v!r}')
+        return engine.save_taste(self.c, self._product(product), values)
 
     def cypher(self, query, params=None):
-        bad = WRITES.search(query)
+        bad = WRITES.search(TEXT.sub(' ', query))
         if bad:
             raise ValueError(f'read-only: {bad.group(1).upper()} is not allowed')
-        return engine.q(self.c, query, **(params or {}))
+        self.conn.autocommit = False  # and whatever slips past the word check is rolled back
+        try:
+            return engine.q(self.c, query, **(params or {}))
+        finally:
+            self.conn.rollback()
+            self.conn.autocommit = True
 
     def handle(self, msg):
         """One JSON-RPC message in, one response dict out (None for notifications)."""
         mid, method, params = msg.get('id'), msg.get('method'), msg.get('params') or {}
         if mid is None:
             return None  # notifications/initialized and friends need no answer
+        if not isinstance(params, dict):
+            return _error(mid, -32602, 'params must be an object')
         if method == 'initialize':
             result = {'protocolVersion': PROTOCOL, 'capabilities': {'tools': {}},
                       'serverInfo': {'name': 'whyform', 'version': '0.1.0'}}
@@ -125,8 +143,12 @@ class Server:
             result = {'tools': TOOLS}
         elif method == 'tools/call':
             name, args = params.get('name'), params.get('arguments') or {}
-            if name not in {t['name'] for t in TOOLS}:
+            tool = next((t for t in TOOLS if t['name'] == name), None)
+            if tool is None:
                 return _error(mid, -32602, f'unknown tool {name!r}')
+            bad = _bad_args(tool['inputSchema'], args)
+            if bad:
+                return _error(mid, -32602, f'{name}: {bad}')
             try:
                 text, failed = json.dumps(getattr(self, name)(**args), ensure_ascii=False, default=str), False
             except Exception as e:  # a tool failure is a result the agent can read, not a protocol error
@@ -135,6 +157,26 @@ class Server:
         else:
             return _error(mid, -32601, f'method not found: {method}')
         return {'jsonrpc': '2.0', 'id': mid, 'result': result}
+
+
+def _bad_args(schema, args):
+    """What is wrong with these arguments for this input schema, in plain words, or None."""
+    if not isinstance(args, dict):
+        return 'arguments must be an object'
+    props = schema['properties']
+    missing = [k for k in schema['required'] if k not in args]
+    extra = [k for k in args if k not in props]
+    if missing or extra:
+        return '; '.join(x for x in (missing and f'missing {", ".join(missing)}', extra and f'unknown {", ".join(extra)}') if x)
+    for k, v in args.items():
+        p = props[k]
+        if 'enum' in p and v not in p['enum']:
+            return f'{k} must be one of {", ".join(map(str, p["enum"]))}, not {v!r}'
+        if p.get('type') == 'string' and not isinstance(v, str):
+            return f'{k} must be a string'
+        if p.get('type') == 'object' and not isinstance(v, dict):
+            return f'{k} must be an object'
+    return None
 
 
 def _error(mid, code, message):
@@ -164,6 +206,8 @@ def main():
             out = server.handle(msg) if isinstance(msg, dict) else _error(None, -32600, 'invalid request')
         except json.JSONDecodeError as e:
             out = _error(None, -32700, f'parse error: {e}')
+        except Exception as e:  # never die on one bad message
+            out = _error(msg.get('id') if isinstance(msg, dict) else None, -32603, f'internal error: {type(e).__name__}: {e}')
         if out is not None:
             sys.stdout.write(json.dumps(out, ensure_ascii=False, default=str) + '\n')
             sys.stdout.flush()

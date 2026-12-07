@@ -53,7 +53,7 @@ export const CLAIMS = {
     ? money(f, f.code_price) + (f.mrp > f.code_price ? ` (was ${money(f, f.mrp)})` : '')
     : `${money(f, f.code_price)} (MRP ${money(f, f.mrp)})`],
   'offer.savings': ['page', ['savings', 'savings_pct', 'market'],
-    f => f.savings > 0 ? `You save ${money(f, f.savings)} (${f.savings_pct}% off)` : null],
+    f => f.savings_pct > 0 ? `You save ${money(f, f.savings)} (${f.savings_pct}% off)` : null],
   'offer.shipping': ['page', ['ships_free', 'ship_threshold', 'ship_fee', 'market'],
     f => f.ships_free ? 'Ships free' : `Shipping ${money(f, f.ship_fee)} (free over ${money(f, f.ship_threshold)})`],
   'pricing.emi': ['page', ['emi', 'emi_months', 'market'],

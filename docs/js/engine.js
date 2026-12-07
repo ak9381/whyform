@@ -307,7 +307,7 @@ export class Whyform {
       const was = before[h.id];
       if (text === was.text) continue; // its facts moved but the line reads the same: leave it, approved or not
       this.query('MATCH (cl:Claim {id: $id}) SET cl.text = $t, cl.shown = $t, cl.approved = false', { id: h.id, t: text });
-      out.push({ claim: h.k, before: was.shown, after: text, was_approved: was.approved, path: this.path(pid, h.k, change) });
+      out.push({ claim: h.k, before: was.shown, after: text, was_approved: was.approved, path: this.path(pid, h.k, change, oldFacts, facts) });
     }
     const moved = new Set(out.map(o => o.claim));
     return {
@@ -324,8 +324,16 @@ export class Whyform {
   }
 
   _rewire(pid, change) {
+    for (const k of ['swap', 'with', 'add', 'remove', 'part']) {
+      if (k in change && !(typeof change[k] === 'string' && change[k].trim())) throw new Error(`${k} needs a name, not ${repr(change[k])}`);
+    }
     const [holder, label] = change.part ? [`${pid}/${change.part}`, 'Part'] : [pid, 'Product'];
+    if (label === 'Part' && !this.query('MATCH (:Product {id: $p})-[:CONTAINS]->(a:Part {id: $a}) RETURN a.id AS id', { p: pid, a: holder }).length) {
+      throw new Error(`no part ${repr(change.part)} in ${pid}`);
+    }
     const added = change.with ?? change.add;
+    if (added !== undefined && this.query(`MATCH (:${label} {id: $a})-[:CONTAINS]->(i:Ingredient {id: $i}) RETURN i.id AS id`,
+      { a: holder, i: added }).length) throw new Error(`${repr(added)} is already in ${holder}`); // a second edge could not be undone cleanly
     if (added !== undefined && !this.query('MATCH (i:Ingredient {id: $i}) RETURN i.id AS id', { i: added }).length) {
       throw new Error(`unknown ingredient ${repr(added)}: not in the Open Food Facts taxonomy`); // before any delete
     }
@@ -338,15 +346,24 @@ export class Whyform {
     if ('swap' in change || 'add' in change) this._contains(holder, label, added);
   }
 
-  // The path from the change to the claim, as node ids (Python: why).
-  path(pid, claimKey, change) {
+  // The path from the change to the claim, as node ids (Python: why). Only through facts that changed; a recipe path
+  // starts at the ingredient that left when the line lost an allergen or became more plant-based, else the one that came in.
+  path(pid, claimKey, change, old = {}, now = null) {
+    const moved = now ? Object.keys(now).filter(k => !same(now[k], old[k])) : null;
     if ('fact' in change) {
       const rows = this.query('MATCH (cl:Claim {id: $c})-[:USES]->(f:Fact) MATCH p=(f)-[:DERIVES_FROM*0..10]->(s:Fact {id: $s}) '
-        + 'RETURN [n IN nodes(p) | n.key] AS path ORDER BY length(p) LIMIT 1', { c: `${pid}:${claimKey}`, s: `${pid}:${change.fact}` });
-      return rows.length ? [change.fact, ...[...rows[0].path].reverse().slice(1), claimKey] : [claimKey];
+        + 'WHERE $moved IS NULL OR all(n IN nodes(p) WHERE n.key IN $moved) '
+        + 'RETURN [n IN nodes(p) | n.key] AS path ORDER BY length(p) LIMIT 1',
+        { c: `${pid}:${claimKey}`, s: `${pid}:${change.fact}`, moved });
+      return rows.length ? [change.fact, ...[...rows[0].path].reverse().slice(1), claimKey] : [change.fact, claimKey];
     }
-    const ing = change.with ?? change.add ?? change.remove;
-    const prop = CLAIMS[claimKey][1].includes('allergens') ? 'allergens' : 'vegan';
+    const uses = CLAIMS[claimKey][1];
+    const prop = ['allergens', 'vegan', 'vegetarian'].find(k => uses.includes(k) && (moved || []).includes(k))
+      || (uses.includes('allergens') ? 'allergens' : 'vegan');
+    const rank = { no: 0, maybe: 1, yes: 2 };
+    const before = old[prop], after = (now || {})[prop];
+    const lost = prop === 'allergens' ? (before || []).some(a => !(after || []).includes(a)) : (rank[after] ?? 0) > (rank[before] ?? 0);
+    const ing = lost && 'swap' in change ? change.swap : (change.with || change.add || change.remove);
     const rows = this.query(`MATCH p=(i:Ingredient {id: $i})-[:IS_A*0..8]->(a:Ingredient) WHERE a.${prop} IS NOT NULL `
       + 'RETURN [n IN nodes(p) | n.id] AS path ORDER BY length(p) LIMIT 1', { i: ing });
     return [change.part || 'recipe', ...(rows.length ? rows[0].path : [ing]), claimKey];

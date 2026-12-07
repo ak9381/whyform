@@ -82,7 +82,7 @@ D2C brands keep the same facts in many places: the product page, ads, the Google
 
 Whyform is a builder, not a checker. It generates every line from the graph, so a change re-derives exactly the lines it touches and leaves approved wording alone unless it became untrue. The same graph designs the page: the client's taste, the reader's worries and the product's facts decide which real section patterns fill each slot and in what order.
 
-Readers in the demo: a parent buying for a child with a milk allergy, a gym regular, a gift buyer who avoids nuts, a student. Markets: the United States (dollars, pay in four, 30-day returns) and India (rupees, MRP, EMI).
+Readers in the demo: a parent buying for a child with a milk allergy, a gym regular, a gift buyer who avoids nuts (tree nuts and peanuts, the same set as the Nut-free badge), a student. Markets: the United States (dollars, pay in four, 30-day returns) and India (rupees, MRP, EMI).
 
 ## What Whyform generates
 
@@ -105,7 +105,7 @@ Not generated: brand names, logos beyond a wordmark, search volumes, backlinks o
 
 **Mode: single file.** `whyform.rl` is committed (built by `python -m whyform build`), so judges can open it and query it. The same graph is exported to `docs/data/graph.json` and loaded into `@relate/relate-wasm` 1.5.0 in the browser, where every edit and every drag runs as Cypher. Why single file: one portable artefact a judge can inspect, the same data in CLI, MCP and browser.
 
-**What the graph models (10,064 nodes, 16,680 relationships):**
+**What the graph models (10,064 nodes, 16,681 relationships):**
 
 | Layer | Nodes and relationships |
 |---|---|

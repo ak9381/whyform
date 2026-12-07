@@ -35,6 +35,11 @@ SCENARIOS = {
                        {'edit': {'fact': 'rival_price', 'value': 32}}]),  # odd cents in the US pay-in-N line
     'us-ghee-for-coconut-oil': (US, [{'edit': {'swap': 'en:coconut-oil', 'with': 'en:ghee'}}]),
     'us_whey_isolate': (US, [{'edit': {'swap': 'en:pea-protein', 'with': 'en:whey-protein-isolate'}}]),
+    'undo-whey': (US, [{'edit': {'swap': 'en:pea-protein', 'with': 'en:whey-protein-isolate'}},
+                       {'edit': {'swap': 'en:whey-protein-isolate', 'with': 'en:pea-protein'}}]),  # names the whey that left
+    'mrp-50-us': (US, [{'edit': {'fact': 'mrp', 'value': 50}}]),  # ad.price path skips savings_pct, which did not change
+    'refused-recipe': (US, [{'edit': {'add': 'en:milk', 'part': 'nopart'}}, {'edit': {'swap': 'en:pea-protein', 'with': 'en:almond'}},
+                            {'edit': {'remove': ''}}, {'edit': {'add': 'en:milk', 'part': ''}}]),
     'us-cents': (US, [{'edit': {'fact': 'mrp', 'value': 39.99}}, {'edit': {'fact': 'code_pct', 'value': 15}},
                       {'edit': {'fact': 'sale_pct', 'value': 0}}, {'edit': {'fact': 'code_pct', 'value': 0}},
                       {'edit': {'fact': 'mrp', 'value': 2.5}}]),  # cents kept; no sale: no "was", no savings line

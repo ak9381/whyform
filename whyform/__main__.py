@@ -17,24 +17,35 @@ STORE = os.environ.get('WHYFORM_RL', os.path.join(ROOT, 'whyform.rl'))
 
 
 def parse_change(arg):
-    part = None
-    if '@' in arg:
-        arg, part = arg.split('@', 1)
+    arg, part = (arg.split('@', 1) + [None])[:2] if '@' in arg else (arg, None)
+    arg = arg.strip()
     if '=>' in arg:
-        old, new = arg.split('=>', 1)
-        ch = {'swap': old, 'with': new}
-    elif arg.startswith('+'):
-        ch = {'add': arg[1:]}
-    elif arg.startswith('-'):
-        ch = {'remove': arg[1:]}
+        old, new = (x.strip() for x in arg.split('=>', 1))
+        ch = {'swap': old, 'with': new} if old and new else None
+    elif arg[:1] in '+-' and arg[1:].strip():
+        ch = {{'+': 'add', '-': 'remove'}[arg[0]]: arg[1:].strip()}
     elif '=' in arg:
-        k, v = arg.split('=', 1)
-        ch = {'fact': k, 'value': json.loads(v)}
+        k, v = (x.strip() for x in arg.split('=', 1))
+        try:
+            ch = {'fact': k, 'value': json.loads(v)}
+        except ValueError:
+            raise ValueError(f'{k} needs a number, not {v!r}') from None
     else:
-        raise SystemExit(f'cannot read change {arg!r}; see python -m whyform --help')
+        ch = None
+    if ch is None or (part is not None and not part.strip()):
+        raise ValueError(f'cannot read change {arg!r}; see python -m whyform --help')
     if part:
-        ch['part'] = part
+        ch['part'] = part.strip()
     return ch
+
+
+# command: (fewest, most) arguments after the command
+ARGS = {'build': (0, 0), 'show': (1, 1), 'plan': (2, 2), 'design': (2, 3), 'edit': (2, 2)}
+
+
+def usage(msg):
+    print(f'usage: {msg}. See python -m whyform --help', file=sys.stderr)
+    sys.exit(2)
 
 
 def main(argv):
@@ -42,29 +53,49 @@ def main(argv):
         print(__doc__)
         return
     cmd = argv[0]
+    if cmd not in ARGS:
+        usage(f'unknown command {cmd!r}; commands: {", ".join(ARGS)}')
+    lo, hi = ARGS[cmd]
+    if not lo <= len(argv) - 1 <= hi:
+        usage(f'{cmd} takes {lo if lo == hi else f"{lo} or {hi}"} argument{"s" if hi != 1 else ""}')
     if cmd == 'build':
-        off = os.path.join(ROOT, 'data', 'off', 'ingredients.txt')
-        if not os.path.exists(off):
-            raise SystemExit('missing data/off/ingredients.txt: run scripts/fetch_off.sh first')
-        if os.path.exists(STORE):
-            (shutil.rmtree if os.path.isdir(STORE) else os.remove)(STORE)
-        c = engine.connect(STORE)
-        n, e = engine.load_taxonomy(c, off)
-        engine.load_viewers(c, os.path.join(ROOT, 'data', 'packs', 'viewers.json'))
-        engine.load_taste(c, os.path.join(ROOT, 'data', 'packs', 'taste.json'))
-        engine.load_sections(c, os.path.join(ROOT, 'data', 'sections', 'slice.json'), os.path.join(ROOT, 'data', 'packs', 'slots.json'))
-        for f in sorted(glob.glob(os.path.join(ROOT, 'data', 'demo', '*.json'))):
-            engine.add_product(c, json.load(open(f)))
-        print(f'built {STORE}: {n} ingredients, {e} IS_A edges, demo products from data/demo/')
+        build()
         return
-    store = STORE
-    if 'WHYFORM_RL' not in os.environ:  # Relate rewrites the file on open; keep the committed store clean
-        import tempfile
-        store = os.path.join(tempfile.mkdtemp(prefix='whyform-'), 'whyform.rl')
-        (shutil.copytree if os.path.isdir(STORE) else shutil.copy)(STORE, store)
-    c = engine.connect(store)
+    tmp = None
+    try:
+        store = STORE
+        if 'WHYFORM_RL' not in os.environ:  # Relate rewrites the file on open; keep the committed store clean
+            import tempfile
+            tmp = tempfile.mkdtemp(prefix='whyform-')
+            store = os.path.join(tmp, 'whyform.rl')
+            (shutil.copytree if os.path.isdir(STORE) else shutil.copy)(STORE, store)
+        run(engine.connect(store), cmd, argv)
+    except ValueError as e:  # bad input (JSONDecodeError is a ValueError too): one plain line, exit 1
+        raise SystemExit(str(e)) from None
+    finally:
+        if tmp:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+
+def build():
+    off = os.path.join(ROOT, 'data', 'off', 'ingredients.txt')
+    if not os.path.exists(off):
+        raise SystemExit('missing data/off/ingredients.txt: run scripts/fetch_off.sh first')
+    if os.path.exists(STORE):
+        (shutil.rmtree if os.path.isdir(STORE) else os.remove)(STORE)
+    c = engine.connect(STORE)
+    n, e = engine.load_taxonomy(c, off)
+    engine.load_viewers(c, os.path.join(ROOT, 'data', 'packs', 'viewers.json'))
+    engine.load_taste(c, os.path.join(ROOT, 'data', 'packs', 'taste.json'))
+    engine.load_sections(c, os.path.join(ROOT, 'data', 'sections', 'slice.json'), os.path.join(ROOT, 'data', 'packs', 'slots.json'))
+    for f in sorted(glob.glob(os.path.join(ROOT, 'data', 'demo', '*.json'))):
+        engine.add_product(c, json.load(open(f)))
+    print(f'built {STORE}: {n} ingredients, {e} IS_A edges, demo products from data/demo/')
+
+
+def run(c, cmd, argv):
     products = [r['id'] for r in engine.q(c, 'MATCH (p:Product) WHERE p.rival IS NULL RETURN p.id AS id ORDER BY id')]
-    if len(argv) > 1 and argv[1] not in products:
+    if argv[1] not in products:
         raise SystemExit(f"Unknown product {argv[1]}. Products: {', '.join(products)}")
     if cmd == 'show':
         for k, v in sorted(engine.lines(c, argv[1]).items()):
@@ -75,21 +106,29 @@ def main(argv):
             for k, v in sec['lines'].items():
                 print(f'  {k:16} {v}')
     elif cmd == 'design':
-        taste = {**{d: 0.5 for d in ('voice', 'density', 'colour', 'copy', 'texture', 'signal')}, **(json.loads(argv[3]) if len(argv) > 3 else {})}
+        try:
+            given = json.loads(argv[3]) if len(argv) > 3 else {}
+        except ValueError:
+            given = None
+        if not isinstance(given, dict):
+            raise ValueError('taste must be a JSON object, e.g. \'{"density":0.9,"signal":0.8}\'')
+        for d, v in given.items():
+            if not isinstance(v, (int, float)) or isinstance(v, bool):
+                raise ValueError(f'taste {d} must be a number from 0 to 1, not {v!r}')
+        taste = {**{d: 0.5 for d in ('voice', 'density', 'colour', 'copy', 'texture', 'signal')}, **given}
         for slot, d in engine.design(c, argv[1], argv[2], taste).items():
             drv = f"driver: {d['driver']} -> {d['driver_technique']}, " if d['driver'] else ''
             print(f"{slot:9} {d['pattern']:16} from {d['sections']} real sections, e.g. {', '.join(d['example_sites'][:3])}"
                   f"  ({drv}runner-up {d['runner_up']})")
         print('\nSites named here are sources of page structure only. No copy or images are used, and there is no affiliation.')
-    elif cmd == 'edit':
+    else:
         res = engine.edit(c, argv[1], parse_change(argv[2]))
         print('facts changed:', ', '.join(res['changed_facts']) or 'none')
+        shown = lambda t: '(hidden)' if t is None else t
         for l in res['lines']:
             flag = '  (was approved: needs re-approval)' if l['was_approved'] else ''
-            print(f"\n{l['claim']}{flag}\n  - {l['before']}\n  + {l['after']}\n  why: {' -> '.join(l['path'])}")
+            print(f"\n{l['claim']}{flag}\n  - {shown(l['before'])}\n  + {shown(l['after'])}\n  why: {' -> '.join(l['path'])}")
         print('\napproved lines left as they were:', ', '.join(res['untouched_approved']) or 'none')
-    else:
-        raise SystemExit(f'unknown command {cmd!r}')
 
 
 if __name__ == '__main__':

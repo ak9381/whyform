@@ -55,8 +55,8 @@ class McpOverStdio(unittest.TestCase):
     def test_3_edit_fact(self):
         _, res = self.call('edit_fact', product='daybreak-bar', fact='mrp', value=449)
         self.assertEqual({l['claim']: l for l in res['lines']}['hero.price']['after'], '₹359 (MRP ₹449)')
-        res, _ = self.call('edit_fact', product='daybreak-bar', fact='savings', value=1)
-        self.assertTrue(res['isError'])
+        out = self.send('tools/call', {'name': 'edit_fact', 'arguments': {'product': 'daybreak-bar', 'fact': 'savings', 'value': 1}})
+        self.assertEqual(out['error']['code'], -32602)  # a derived fact is outside the schema's enum
 
     def test_4_cypher_reads_but_refuses_writes(self):
         _, rows = self.call('cypher', query="MATCH (:Ingredient {id: $i})-[:IS_A]->(p) RETURN p.id AS id", params={'i': 'en:ghee'})

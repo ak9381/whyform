@@ -19,9 +19,14 @@ def _gluten_free(f):
     return 'en:gluten' not in f['allergens'] and bool(f.get('certified_gluten_free'))
 
 
+# The Nut-free badge's allergens. Every reader who avoids nuts avoids exactly these (data/packs/viewers.json, AVOIDS in the
+# graph), so the badge and the reader's warning cannot disagree; tests/test_qa_wave2.py checks it on the graph.
+NUTS = ('en:nuts', 'en:peanuts')
+
+
 def _badges(f):
     out = [b for b, ok in (('Vegan', f['vegan'] == 'yes'), ('Dairy-free', 'en:milk' not in f['allergens']),
-                           ('Nut-free', 'en:nuts' not in f['allergens'] and 'en:peanuts' not in f['allergens']),
+                           ('Nut-free', not set(NUTS) & set(f['allergens'])),
                            ('Gluten-free', _gluten_free(f))) if ok]
     return ' · '.join(out)
 
@@ -59,7 +64,7 @@ CLAIMS = {
                    + (f" (was {money(f, f['mrp'])})" if f['mrp'] > f['code_price'] else '') if f.get('market') == 'us'
                    else f"{money(f, f['code_price'])} (MRP {money(f, f['mrp'])})"),
     'offer.savings': ('page', ['savings', 'savings_pct', 'market'],
-                      lambda f: f"You save {money(f, f['savings'])} ({f['savings_pct']}% off)" if f['savings'] > 0 else None),
+                      lambda f: f"You save {money(f, f['savings'])} ({f['savings_pct']}% off)" if f['savings_pct'] > 0 else None),
     'offer.shipping': ('page', ['ships_free', 'ship_threshold', 'ship_fee', 'market'],
                        lambda f: 'Ships free' if f['ships_free'] else f"Shipping {money(f, f['ship_fee'])} (free over {money(f, f['ship_threshold'])})"),
     'pricing.emi': ('page', ['emi', 'emi_months', 'market'], lambda f: f"Or {f['emi_months']} interest-free payments of {money(f, f['emi'])}"
