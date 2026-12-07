@@ -22,7 +22,7 @@ SOURCES = {  # fixed facts per source; fetch() adds fetched_at, bytes and sha256
         'name': 'Open Food Facts ingredients taxonomy',
         'url': f'https://raw.githubusercontent.com/openfoodfacts/openfoodfacts-server/{OFF_COMMIT}/taxonomies/food/ingredients.txt',
         'pinned': OFF_COMMIT, 'licence': 'ODbL 1.0', 'parser': 'off_taxonomy', 'file': 'off-ingredients/ingredients.txt'},
-    'openfda-food-enforcement': {
+    'fda': {
         'name': 'openFDA food enforcement reports',
         'url': FDA_URL, 'pinned': f'search={FDA_SEARCH}', 'licence': 'Public domain (openFDA, CC0 1.0)',
         'parser': 'openfda_enforcement', 'file': 'openfda-food-enforcement/records.json'},
@@ -59,7 +59,7 @@ def _fetch_fda():
     return (json.dumps(records, indent=1, ensure_ascii=False) + '\n').encode('utf-8')
 
 
-FETCH = {'off': _fetch_off, 'openfda-food-enforcement': _fetch_fda}
+FETCH = {'off': _fetch_off, 'fda': _fetch_fda}
 
 
 def fetch(source_id):

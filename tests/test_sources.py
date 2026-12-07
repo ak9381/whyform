@@ -4,7 +4,7 @@ from whyform import engine, off, sources
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 GRAPH = os.path.join(ROOT, 'docs', 'data', 'graph.json')
-RECORDS = sources.DIR / sources.SOURCES['openfda-food-enforcement']['file']
+RECORDS = sources.DIR / sources.SOURCES['fda']['file']
 NO_NET = ('import socket\n'
           'def _no(*a, **k): raise OSError("network blocked by the test")\n'
           'socket.socket.connect = socket.socket.connect_ex = socket.create_connection = socket.getaddrinfo = _no\n')
@@ -17,7 +17,7 @@ def sha(path):
 class Lock(unittest.TestCase):
     def test_lock_verifies_offline(self):
         lock = sources.verify()
-        self.assertEqual([e['id'] for e in lock], ['off', 'openfda-food-enforcement'])
+        self.assertEqual([e['id'] for e in lock], ['off', 'fda'])
         for e in lock:
             self.assertEqual({k: e[k] for k in sources.SOURCES[e['id']]}, sources.SOURCES[e['id']])
             self.assertTrue(e['fetched_at'] and e['bytes'] > 0 and len(e['sha256']) == 64)
@@ -126,11 +126,13 @@ class Citations(unittest.TestCase):
     def test_every_recall_cites_its_record_and_keeps_only_allowed_fields(self):
         recalls = [p for l, p in self.nodes if l == ['Recall']]
         cited = {a: p['record'] for t, a, b, p in self.rels if t == 'CITED_IN'}
-        self.assertEqual(len(recalls), len(json.load(open(RECORDS))))
+        listed = [r for r in json.load(open(RECORDS)) if sources.printed_list(r.get('product_description')) is not None]
+        self.assertEqual(sorted(p['id'] for p in recalls), sorted(r['recall_number'] for r in listed))  # size guard: export only these
+        self.assertLess(os.path.getsize(GRAPH), 2_600_000)
         for p in recalls:
             self.assertEqual(set(p), set(sources.RECALL_PROPS))
             self.assertEqual(cited[f'Recall|{p["id"]}'], p['id'])
-        self.assertEqual({b for t, a, b, p in self.rels if t == 'CITED_IN'}, {'Source|openfda-food-enforcement'})
+        self.assertEqual({b for t, a, b, p in self.rels if t == 'CITED_IN'}, {'Source|fda'})
 
     def test_no_firm_or_address_text_reaches_the_graph(self):
         records = {r['recall_number']: r for r in json.load(open(RECORDS))}
@@ -146,7 +148,7 @@ class Citations(unittest.TestCase):
 
     def test_provenance_nodes(self):
         src = {p['id']: p for l, p in self.nodes if l == ['Source']}
-        self.assertEqual(set(src), {'off', 'openfda-food-enforcement'})
+        self.assertEqual(set(src), {'off', 'fda'})
         for e in sources.read_lock():
             self.assertEqual({k: src[e['id']][k] for k in sources.SOURCE_PROPS}, {k: e[k] for k in sources.SOURCE_PROPS})
         types = [t for t, *_ in self.rels]

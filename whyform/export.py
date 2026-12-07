@@ -3,6 +3,7 @@
   python -m whyform.export [store] [out]     defaults: whyform.rl -> docs/data/graph.json
 
 Format: {"nodes": [[labels, props], ...], "rels": [[type, from_key, to_key, props], ...]}
+Recall nodes without a printed list (has_list false) and their edges stay in the store only (size guard).
 A node key is "<first label>|<id property>". Both lists are in internal id order, so a reload
 creates nodes and relationships in the same order and queries return rows in the same order.
 """
@@ -17,6 +18,10 @@ def export(c):
     nodes = q(c, 'MATCH (n) RETURN id(n) AS i, labels(n) AS l, properties(n) AS p ORDER BY i')
     rels = q(c, 'MATCH (a)-[r]->(b) RETURN id(r) AS i, type(r) AS t, labels(a)[0] AS la, a.id AS a, '
                 'labels(b)[0] AS lb, b.id AS b, properties(r) AS p ORDER BY i')
+    # size guard: the browser gets only recalls with a printed list; the store keeps every recall for the Python evals
+    skip = {n['p']['id'] for n in nodes if n['l'] == ['Recall'] and not n['p'].get('has_list')}
+    nodes = [n for n in nodes if not (n['l'] == ['Recall'] and n['p']['id'] in skip)]
+    rels = [r for r in rels if not (r['la'] == 'Recall' and r['a'] in skip)]
     # points (Embedding.loc) are dropped: JSON has no point type, and the browser rebuilds them from x, y
     return {'nodes': [[n['l'], {k: v for k, v in n['p'].items() if k != 'loc'}] for n in nodes],
             'rels': [[r['t'], f"{r['la']}|{r['a']}", f"{r['lb']}|{r['b']}", r['p']] for r in rels]}

@@ -13,7 +13,7 @@
       "sha256": "89402aa615dc7647b370f64d9199941302a74e557fa2ed11af7e5f93cd64313b"
     },
     {
-      "id": "openfda-food-enforcement",
+      "id": "fda",
       "name": "openFDA food enforcement reports",
       "url": "https://api.fda.gov/food/enforcement.json",
       "pinned": "search=report_date:[20230101+TO+20261125]+AND+reason_for_recall:\"undeclared\"",

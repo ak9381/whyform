@@ -5,7 +5,7 @@ import_* tools verify the locked sha256 first and read only the committed snapsh
 from . import client
 from .. import engine, sources
 
-OFF, FDA = 'off', 'openfda-food-enforcement'
+OFF, FDA = 'off', 'fda'
 
 
 def _fetch(source_id):
