@@ -1,0 +1,86 @@
+# Catalogue eval: taxonomy and supplier changes across 1000 real bars
+
+Run 2026-12-07, seed 13, `python eval/run_catalogue.py` (28s on an 8 GB laptop). Preregistration: `eval/PREREG-catalogue.md`. Raw numbers: `results/catalogue.json`.
+
+Data: 1000 Open Food Facts cereal and energy bars (Open Food Facts Search-a-licious API, categories cereal-bars, energy-bars, fetched 2026-12-07, ODbL 1.0 (database), DbCL 1.0 (contents)). Recipes are real. The 20 shared supplier parts are **synthetic links on real products** (seed 13, ids listed by 2% to 15% of the 1000 products).
+
+Changes: n = 200 (34 set_allergen, 33 clear_allergen, 33 flip_vegan, 100 supplier), sampled once at 1000 and reused at every size. Each change is applied alone, scored against a full Python recompute, then undone. Lines scored per product: 7 (hero.badges, faq.allergens, faq.vegan, ad.diet, seo.title, jsonld.diet, aeo.answer).
+
+## 100 products, n = 200 changes, 140000 line checks
+
+| Method | C1 wrong lines left | products recomputed (per change) | p50 ms | p95 ms |
+|---|---|---|---|---|
+| **graph** (Relate) | 0 | 1145 (5.72) | 5.12 | 11.98 |
+| (a) per-product trigger | 1217 | 448 (2.24) | 0.01 | 0.64 |
+| (b) one-hop index | 881 | 696 (3.48) | 0.27 | 0.73 |
+| (c) full flat recompute | 0 | 20000 (100.0) | 3.07 | 3.22 |
+
+## 300 products, n = 200 changes, 420000 line checks
+
+| Method | C1 wrong lines left | products recomputed (per change) | p50 ms | p95 ms |
+|---|---|---|---|---|
+| **graph** (Relate) | 0 | 3275 (16.38) | 6.81 | 27.62 |
+| (a) per-product trigger | 3491 | 1315 (6.58) | 0.03 | 1.19 |
+| (b) one-hop index | 2496 | 1996 (9.98) | 0.49 | 1.32 |
+| (c) full flat recompute | 0 | 60000 (300.0) | 5.91 | 6.16 |
+
+## 1000 products, n = 200 changes, 1400000 line checks
+
+| Method | C1 wrong lines left | products recomputed (per change) | p50 ms | p95 ms |
+|---|---|---|---|---|
+| **graph** (Relate) | 0 | 10822 (54.11) | 12.74 | 99.59 |
+| (a) per-product trigger | 11737 | 4323 (21.61) | 0.12 | 2.3 |
+| (b) one-hop index | 8390 | 6552 (32.76) | 0.99 | 2.45 |
+| (c) full flat recompute | 0 | 200000 (1000.0) | 13.94 | 14.78 |
+
+Times are Python wall time per change (n = 200 each). Graph time covers `apply`, `touched`, `facts` and `lines` in Relate 1.5.0 (Python); the flat methods are timed on lookup, recompute and render. 
+
+## By change kind, at 1000 products
+
+| Kind | n | graph wrong / recomputed | (a) | (b) | (c) |
+|---|---|---|---|---|---|
+| set_allergen | 34 | 0 / 2908 | 5482 / 0 | 3301 / 716 | 0 / 34000 |
+| clear_allergen | 33 | 0 / 2219 | 5649 / 0 | 4711 / 677 | 0 / 33000 |
+| flip_vegan | 33 | 0 / 1372 | 606 / 0 | 378 / 836 | 0 / 33000 |
+| supplier | 100 | 0 / 4323 | 0 / 4323 | 0 / 4323 | 0 / 100000 |
+
+## C3 cause naming (reported only), at 1000 products
+
+40 batches of 5 consecutive changes, n = 12790 changed lines. A line scores when the method names at least one true cause (leave one out) and no false one. A method names change k for a line when it would recompute the product for k and k moves a property the line reads (a supplier swap moves all three).
+
+| Method | lines scored | share |
+|---|---|---|
+| **graph** (Relate) | 11062 / 12790 | 0.865 |
+| (a) per-product trigger | 2393 / 12790 | 0.187 |
+| (b) one-hop index | 5485 / 12790 | 0.429 |
+| (c) full flat recompute | 0 / 12790 | 0.0 |
+
+## Real-data one-hop miss rate (reported only)
+
+Over n = 905 products with declared allergens and `src: original`, n = 2268 declared allergens: an ingredient-only lookup misses 1436 (63.3%); the full taxonomy walk misses 490 (21.6%).
+
+Ties (equal-depth ancestors with different values, broken alphabetically): 3 ingredient-property pairs used by the 1000 products (en:concentrated-grape-juice ve, en:concentrated-grape-juice vg, fr:chocolat-noir-de-couverture vg).
+
+## Pass rule
+
+1. Graph C1 = 0 at 1000: **MET** (0 wrong lines, n = 200 changes).
+2. (a) leaves at least 10x the graph (at least 10 with the graph at 0): **MET** (11737). (b): **MET** (8390).
+3. Graph recomputes at most 10% of what (c) recomputes at 1000: **MET** (10822 of 200000, 5.4%).
+4. Graph p50 under 200 ms in Relate WASM (Node 22) at 1,000: **pending** (measured in Task 4).
+
+Pass rule: **pending** (clauses 1 to 3 MET, clause 4 pending).
+
+## Stated limits
+
+- (c) ties with the graph on C1. The graph's win over (c) is cost (products recomputed), not correctness. In Python wall time (c) is about as fast as the graph at p50 and faster at p95 at 1,000 products.
+- (a) and (b) tie on supplier changes (see the by-kind table).
+- A hand-built closure table (ancestor to products) would match the graph.
+- Open Food Facts data is crowd-sourced. Supplier parts are synthetic links.
+
+## Deviations
+
+- A supplier swap draws its new ingredient from the catalogue vocabulary minus the part's own id (a swap to itself is no change). The prereg does not say.
+- The 200 changes are shuffled once (same seed) after sampling, so the C3 batches of 5 consecutive changes mix kinds. Order does not affect C1 or C2 (each change is scored alone).
+- In a C3 batch, a later swap on a part already swapped earlier in the batch swaps whatever the part holds by then (otherwise it could not apply).
+- C3 needs a rule for which change a method names per line; the rule used is stated in the C3 section. C3 is run at the largest size only.
+- The API's `allergens` field stands in for `allergens_tags` (see the prereg deviations), and the miss rate uses the raw recipe ids (before supplier parts).

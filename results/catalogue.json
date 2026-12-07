@@ -1,0 +1,10552 @@
+{
+ "date": "2026-12-07",
+ "seed": 13,
+ "n_products": 1000,
+ "parts": [
+  "en:apple-juice",
+  "en:barley-malt-flour",
+  "en:canola-oil",
+  "en:cereal",
+  "en:coconut-sugar",
+  "en:colza-oil",
+  "en:corn",
+  "en:dried-apple",
+  "en:glucose",
+  "en:grape",
+  "en:inulin",
+  "en:milk",
+  "en:milk-chocolate",
+  "en:natural-vanilla-flavouring",
+  "en:oil",
+  "en:oligofructose",
+  "en:strawberry",
+  "en:sultana",
+  "en:tapioca",
+  "en:wholemeal-oat-flour"
+ ],
+ "changes": [
+  {
+   "kind": "supplier",
+   "part": "supplier/en:coconut-sugar",
+   "swap": "en:coconut-sugar",
+   "with": "en:soya-oil"
+  },
+  {
+   "kind": "flip_vegan",
+   "node": "en:pumpkin-seed-oil",
+   "set": {
+    "vegan": "no"
+   }
+  },
+  {
+   "kind": "supplier",
+   "part": "supplier/en:strawberry",
+   "swap": "en:strawberry",
+   "with": "en:cream"
+  },
+  {
+   "kind": "clear_allergen",
+   "node": "en:mustard",
+   "set": {
+    "allergens": null
+   }
+  },
+  {
+   "kind": "supplier",
+   "part": "supplier/en:dried-apple",
+   "swap": "en:dried-apple",
+   "with": "en:rock-salt"
+  },
+  {
+   "kind": "flip_vegan",
+   "node": "en:grilled-pistachio-nut",
+   "set": {
+    "vegan": "no"
+   }
+  },
+  {
+   "kind": "flip_vegan",
+   "node": "en:natural-caramel-flavouring",
+   "set": {
+    "vegan": "no"
+   }
+  },
+  {
+   "kind": "flip_vegan",
+   "node": "en:cane-sugar",
+   "set": {
+    "vegan": "no"
+   }
+  },
+  {
+   "kind": "supplier",
+   "part": "supplier/en:tapioca",
+   "swap": "en:tapioca",
+   "with": "en:oligofructose-fibre"
+  },
+  {
+   "kind": "clear_allergen",
+   "node": "en:celery",
+   "set": {
+    "allergens": null
+   }
+  },
+  {
+   "kind": "supplier",
+   "part": "supplier/en:wholemeal-oat-flour",
+   "swap": "en:wholemeal-oat-flour",
+   "with": "en:oatmeal"
+  },
+  {
+   "kind": "clear_allergen",
+   "node": "en:white-chocolate",
+   "set": {
+    "allergens": null
+   }
+  },
+  {
+   "kind": "clear_allergen",
+   "node": "en:soya-bean",
+   "set": {
+    "allergens": null
+   }
+  },
+  {
+   "kind": "supplier",
+   "part": "supplier/en:cereal",
+   "swap": "en:cereal",
+   "with": "en:natural-cocoa-flavouring"
+  },
+  {
+   "kind": "supplier",
+   "part": "supplier/en:coconut-sugar",
+   "swap": "en:coconut-sugar",
+   "with": "en:lime"
+  },
+  {
+   "kind": "supplier",
+   "part": "supplier/en:oil",
+   "swap": "en:oil",
+   "with": "en:lemon-juice"
+  },
+  {
+   "kind": "supplier",
+   "part": "supplier/en:natural-vanilla-flavouring",
+   "swap": "en:natural-vanilla-flavouring",
+   "with": "en:unrefined-salt"
+  },
+  {
+   "kind": "clear_allergen",
+   "node": "en:white-chocolate",
+   "set": {
+    "allergens": null
+   }
+  },
+  {
+   "kind": "supplier",
+   "part": "supplier/en:colza-oil",
+   "swap": "en:colza-oil",
+   "with": "en:coconut-fat"
+  },
+  {
+   "kind": "set_allergen",
+   "node": "en:sea-salt",
+   "set": {
+    "allergens": "en:milk"
+   }
+  },
+  {
+   "kind": "supplier",
+   "part": "supplier/en:natural-vanilla-flavouring",
+   "swap": "en:natural-vanilla-flavouring",
+   "with": "en:apple-puree"
+  },
+  {
+   "kind": "clear_allergen",
+   "node": "en:peanut",
+   "set": {
+    "allergens": null
+   }
+  },
+  {
+   "kind": "clear_allergen",
+   "node": "en:dairy",
+   "set": {
+    "allergens": null
+   }
+  },
+  {
+   "kind": "flip_vegan",
+   "node": "en:brown-rice-protein",
+   "set": {
+    "vegan": "no"
+   }
+  },
+  {
+   "kind": "set_allergen",
+   "node": "en:pink-salt",
+   "set": {
+    "allergens": "en:mustard"
+   }
+  },
+  {
+   "kind": "supplier",
+   "part": "supplier/en:oligofructose",
+   "swap": "en:oligofructose",
+   "with": "en:papaya"
+  },
+  {
+   "kind": "flip_vegan",
+   "node": "en:baking-powder",
+   "set": {
+    "vegan": "no"
+   }
+  },
+  {
+   "kind": "clear_allergen",
+   "node": "en:milk-proteins",
+   "set": {
+    "allergens": null
+   }
+  },
+  {
+   "kind": "supplier",
+   "part": "supplier/en:natural-vanilla-flavouring",
+   "swap": "en:natural-vanilla-flavouring",
+   "with": "en:concentrated-juice"
+  },
+  {
+   "kind": "supplier",
+   "part": "supplier/en:wholemeal-oat-flour",
+   "swap": "en:wholemeal-oat-flour",
+   "with": "en:colza-oil"
+  },
+  {
+   "kind": "supplier",
+   "part": "supplier/en:coconut-sugar",
+   "swap": "en:coconut-sugar",
+   "with": "en:acacia-fibre"
+  },
+  {
+   "kind": "supplier",
+   "part": "supplier/en:grape",
+   "swap": "en:grape",
+   "with": "en:baking-powder"
+  },
+  {
+   "kind": "supplier",
+   "part": "supplier/en:coconut-sugar",
+   "swap": "en:coconut-sugar",
+   "with": "en:lemon-extract"
+  },
+  {
+   "kind": "supplier",
+   "part": "supplier/en:milk",
+   "swap": "en:milk",
+   "with": "en:green-apple"
+  },
+  {
+   "kind": "set_allergen",
+   "node": "en:flower-honey",
+   "set": {
+    "allergens": "en:nuts"
+   }
+  },
+  {
+   "kind": "supplier",
+   "part": "supplier/en:oil",
+   "swap": "en:oil",
+   "with": "en:rice-protein"
+  },
+  {
+   "kind": "supplier",
+   "part": "supplier/en:glucose",
+   "swap": "en:glucose",
+   "with": "en:concentrate"
+  },
+  {
+   "kind": "set_allergen",
+   "node": "en:sugared-cranberries",
+   "set": {
+    "allergens": "en:molluscs"
+   }
+  },
+  {
+   "kind": "supplier",
+   "part": "supplier/en:dried-apple",
+   "swap": "en:dried-apple",
+   "with": "en:coconut-sugar"
+  },
+  {
+   "kind": "supplier",
+   "part": "supplier/en:sultana",
+   "swap": "en:sultana",
+   "with": "en:apple-flavouring"
+  },
+  {
+   "kind": "supplier",
+   "part": "supplier/en:apple-juice",
+   "swap": "en:apple-juice",
+   "with": "en:soy-protein"
+  },
+  {
+   "kind": "flip_vegan",
+   "node": "en:fruit-juice",
+   "set": {
+    "vegan": "no"
+   }
+  },
+  {
+   "kind": "supplier",
+   "part": "supplier/en:grape",
+   "swap": "en:grape",
+   "with": "en:citrus-pectin"
+  },
+  {
+   "kind": "clear_allergen",
+   "node": "en:wheat-glucose-syrup",
+   "set": {
+    "allergens": null
+   }
+  },
+  {
+   "kind": "supplier",
+   "part": "supplier/en:sultana",
+   "swap": "en:sultana",
+   "with": "en:oiled-sultana"
+  },
+  {
+   "kind": "set_allergen",
+   "node": "en:chicory",
+   "set": {
+    "allergens": "en:crustaceans"
+   }
+  },
+  {
+   "kind": "supplier",
+   "part": "supplier/en:milk",
+   "swap": "en:milk",
+   "with": "en:spearmint"
+  },
+  {
+   "kind": "flip_vegan",
+   "node": "en:red-beetroot-juice-concentrate",
+   "set": {
+    "vegan": "no"
+   }
+  },
+  {
+   "kind": "supplier",
+   "part": "supplier/en:corn",
+   "swap": "en:corn",
+   "with": "en:graham-flour"
+  },
+  {
+   "kind": "supplier",
+   "part": "supplier/en:oil",
+   "swap": "en:oil",
+   "with": "en:dough"
+  },
+  {
+   "kind": "flip_vegan",
+   "node": "en:highly-fat-reduced-cocoa",
+   "set": {
+    "vegan": "no"
+   }
+  },
+  {
+   "kind": "supplier",
+   "part": "supplier/en:corn",
+   "swap": "en:corn",
+   "with": "en:whole-grain-barley-flakes"
+  },
+  {
+   "kind": "clear_allergen",
+   "node": "en:soy-sauce",
+   "set": {
+    "allergens": null
+   }
+  },
+  {
+   "kind": "set_allergen",
+   "node": "en:sour-cherry-juice",
+   "set": {
+    "allergens": "en:soybeans"
+   }
+  },
+  {
+   "kind": "supplier",
+   "part": "supplier/en:coconut-sugar",
+   "swap": "en:coconut-sugar",
+   "with": "en:blackberry"
+  },
+  {
+   "kind": "clear_allergen",
+   "node": "en:mollusc",
+   "set": {
+    "allergens": null
+   }
+  },
+  {
+   "kind": "supplier",
+   "part": "supplier/en:barley-malt-flour",
+   "swap": "en:barley-malt-flour",
+   "with": "en:rice-semolina"
+  },
+  {
+   "kind": "flip_vegan",
+   "node": "en:cheddar-powder",
+   "set": {
+    "vegan": "no"
+   }
+  },
+  {
+   "kind": "supplier",
+   "part": "supplier/en:coconut-sugar",
+   "swap": "en:coconut-sugar",
+   "with": "en:cereal"
+  },
+  {
+   "kind": "supplier",
+   "part": "supplier/en:natural-vanilla-flavouring",
+   "swap": "en:natural-vanilla-flavouring",
+   "with": "en:goji"
+  },
+  {
+   "kind": "set_allergen",
+   "node": "en:unsalted-butter",
+   "set": {
+    "allergens": "en:lupin"
+   }
+  },
+  {
+   "kind": "supplier",
+   "part": "supplier/en:inulin",
+   "swap": "en:inulin",
+   "with": "en:fiber"
+  },
+  {
+   "kind": "supplier",
+   "part": "supplier/en:natural-vanilla-flavouring",
+   "swap": "en:natural-vanilla-flavouring",
+   "with": "en:cocoa-nibs"
+  },
+  {
+   "kind": "set_allergen",
+   "node": "en:rosemary",
+   "set": {
+    "allergens": "en:nuts"
+   }
+  },
+  {
+   "kind": "supplier",
+   "part": "supplier/en:glucose",
+   "swap": "en:glucose",
+   "with": "en:pear"
+  },
+  {
+   "kind": "clear_allergen",
+   "node": "en:wheat-glucose-syrup",
+   "set": {
+    "allergens": null
+   }
+  },
+  {
+   "kind": "supplier",
+   "part": "supplier/en:grape",
+   "swap": "en:grape",
+   "with": "en:lemon-powder"
+  },
+  {
+   "kind": "supplier",
+   "part": "supplier/en:cereal",
+   "swap": "en:cereal",
+   "with": "en:soured-milk"
+  },
+  {
+   "kind": "supplier",
+   "part": "supplier/en:grape",
+   "swap": "en:grape",
+   "with": "en:barley-malt-flour"
+  },
+  {
+   "kind": "set_allergen",
+   "node": "en:barley-malt-syrup",
+   "set": {
+    "allergens": "en:fish"
+   }
+  },
+  {
+   "kind": "supplier",
+   "part": "supplier/en:dried-apple",
+   "swap": "en:dried-apple",
+   "with": "en:sorghum"
+  },
+  {
+   "kind": "supplier",
+   "part": "supplier/en:canola-oil",
+   "swap": "en:canola-oil",
+   "with": "en:rice-flakes"
+  },
+  {
+   "kind": "clear_allergen",
+   "node": "en:milk-chocolate-chips",
+   "set": {
+    "allergens": null
+   }
+  },
+  {
+   "kind": "clear_allergen",
+   "node": "en:soya-oil",
+   "set": {
+    "allergens": null
+   }
+  },
+  {
+   "kind": "clear_allergen",
+   "node": "en:sesame",
+   "set": {
+    "allergens": null
+   }
+  },
+  {
+   "kind": "supplier",
+   "part": "supplier/en:milk-chocolate",
+   "swap": "en:milk-chocolate",
+   "with": "en:raisin"
+  },
+  {
+   "kind": "supplier",
+   "part": "supplier/en:tapioca",
+   "swap": "en:tapioca",
+   "with": "en:sorghum"
+  },
+  {
+   "kind": "flip_vegan",
+   "node": "en:seaweed",
+   "set": {
+    "vegan": "no"
+   }
+  },
+  {
+   "kind": "clear_allergen",
+   "node": "en:tree-nut",
+   "set": {
+    "allergens": null
+   }
+  },
+  {
+   "kind": "flip_vegan",
+   "node": "en:pea",
+   "set": {
+    "vegan": "no"
+   }
+  },
+  {
+   "kind": "flip_vegan",
+   "node": "en:soy-protein",
+   "set": {
+    "vegan": "no"
+   }
+  },
+  {
+   "kind": "clear_allergen",
+   "node": "en:wheat-starch",
+   "set": {
+    "allergens": null
+   }
+  },
+  {
+   "kind": "supplier",
+   "part": "supplier/en:barley-malt-flour",
+   "swap": "en:barley-malt-flour",
+   "with": "en:malt"
+  },
+  {
+   "kind": "supplier",
+   "part": "supplier/en:canola-oil",
+   "swap": "en:canola-oil",
+   "with": "en:salted-butter"
+  },
+  {
+   "kind": "supplier",
+   "part": "supplier/en:cereal",
+   "swap": "en:cereal",
+   "with": "en:carrot"
+  },
+  {
+   "kind": "supplier",
+   "part": "supplier/en:oil",
+   "swap": "en:oil",
+   "with": "en:tomato"
+  },
+  {
+   "kind": "clear_allergen",
+   "node": "en:spelt",
+   "set": {
+    "allergens": null
+   }
+  },
+  {
+   "kind": "set_allergen",
+   "node": "en:sunflower",
+   "set": {
+    "allergens": "en:gluten"
+   }
+  },
+  {
+   "kind": "supplier",
+   "part": "supplier/en:dried-apple",
+   "swap": "en:dried-apple",
+   "with": "fr:bleuets"
+  },
+  {
+   "kind": "flip_vegan",
+   "node": "en:mango",
+   "set": {
+    "vegan": "no"
+   }
+  },
+  {
+   "kind": "set_allergen",
+   "node": "en:gluten",
+   "set": {
+    "allergens": "en:milk"
+   }
+  },
+  {
+   "kind": "supplier",
+   "part": "supplier/en:dried-apple",
+   "swap": "en:dried-apple",
+   "with": "en:natural-vanilla-extract"
+  },
+  {
+   "kind": "supplier",
+   "part": "supplier/en:glucose",
+   "swap": "en:glucose",
+   "with": "en:cardamom"
+  },
+  {
+   "kind": "set_allergen",
+   "node": "en:nut",
+   "set": {
+    "allergens": "en:peanuts"
+   }
+  },
+  {
+   "kind": "set_allergen",
+   "node": "en:honey",
+   "set": {
+    "allergens": "en:peanuts"
+   }
+  },
+  {
+   "kind": "supplier",
+   "part": "supplier/en:colza-oil",
+   "swap": "en:colza-oil",
+   "with": "en:strawberry-powder"
+  },
+  {
+   "kind": "supplier",
+   "part": "supplier/en:glucose",
+   "swap": "en:glucose",
+   "with": "en:highly-fat-reduced-cocoa"
+  },
+  {
+   "kind": "flip_vegan",
+   "node": "en:cocoa-butter",
+   "set": {
+    "vegan": "no"
+   }
+  },
+  {
+   "kind": "supplier",
+   "part": "supplier/en:milk-chocolate",
+   "swap": "en:milk-chocolate",
+   "with": "en:semi-sweet-chocolate"
+  },
+  {
+   "kind": "supplier",
+   "part": "supplier/en:cereal",
+   "swap": "en:cereal",
+   "with": "en:fruit-juice-from-concentrate"
+  },
+  {
+   "kind": "supplier",
+   "part": "supplier/en:inulin",
+   "swap": "en:inulin",
+   "with": "en:soya-bean"
+  },
+  {
+   "kind": "clear_allergen",
+   "node": "en:peanut-oil",
+   "set": {
+    "allergens": null
+   }
+  },
+  {
+   "kind": "set_allergen",
+   "node": "en:wheat-germ",
+   "set": {
+    "allergens": "en:lupin"
+   }
+  },
+  {
+   "kind": "supplier",
+   "part": "supplier/en:cereal",
+   "swap": "en:cereal",
+   "with": "en:wheat-dextrose"
+  },
+  {
+   "kind": "clear_allergen",
+   "node": "en:celery",
+   "set": {
+    "allergens": null
+   }
+  },
+  {
+   "kind": "flip_vegan",
+   "node": "en:rapeseed-oil",
+   "set": {
+    "vegan": "no"
+   }
+  },
+  {
+   "kind": "set_allergen",
+   "node": "en:cereal-flakes",
+   "set": {
+    "allergens": "en:lupin"
+   }
+  },
+  {
+   "kind": "set_allergen",
+   "node": "en:refined-sunflower-oil",
+   "set": {
+    "allergens": "en:eggs"
+   }
+  },
+  {
+   "kind": "supplier",
+   "part": "supplier/en:corn",
+   "swap": "en:corn",
+   "with": "en:berries"
+  },
+  {
+   "kind": "supplier",
+   "part": "supplier/en:grape",
+   "swap": "en:grape",
+   "with": "en:palm-kernel-oil-and-fat"
+  },
+  {
+   "kind": "flip_vegan",
+   "node": "en:dried-carrot",
+   "set": {
+    "vegan": "no"
+   }
+  },
+  {
+   "kind": "set_allergen",
+   "node": "en:wafer",
+   "set": {
+    "allergens": "en:molluscs"
+   }
+  },
+  {
+   "kind": "supplier",
+   "part": "supplier/en:canola-oil",
+   "swap": "en:canola-oil",
+   "with": "en:brown-rice-protein"
+  },
+  {
+   "kind": "flip_vegan",
+   "node": "en:wheat-flakes",
+   "set": {
+    "vegan": "no"
+   }
+  },
+  {
+   "kind": "supplier",
+   "part": "supplier/en:oligofructose",
+   "swap": "en:oligofructose",
+   "with": "en:demerara-sugar"
+  },
+  {
+   "kind": "set_allergen",
+   "node": "en:flaked-almonds",
+   "set": {
+    "allergens": "en:lupin"
+   }
+  },
+  {
+   "kind": "supplier",
+   "part": "supplier/en:apple-juice",
+   "swap": "en:apple-juice",
+   "with": "en:tapioca-maltodextrin"
+  },
+  {
+   "kind": "supplier",
+   "part": "supplier/en:milk-chocolate",
+   "swap": "en:milk-chocolate",
+   "with": "en:ground-vanilla-beans"
+  },
+  {
+   "kind": "supplier",
+   "part": "supplier/en:grape",
+   "swap": "en:grape",
+   "with": "en:grape-sugar"
+  },
+  {
+   "kind": "supplier",
+   "part": "supplier/en:milk-chocolate",
+   "swap": "en:milk-chocolate",
+   "with": "en:redcurrant"
+  },
+  {
+   "kind": "flip_vegan",
+   "node": "en:light-brown-sugar",
+   "set": {
+    "vegan": "no"
+   }
+  },
+  {
+   "kind": "supplier",
+   "part": "supplier/en:grape",
+   "swap": "en:grape",
+   "with": "en:pecan-nut"
+  },
+  {
+   "kind": "clear_allergen",
+   "node": "en:milk-chocolate",
+   "set": {
+    "allergens": null
+   }
+  },
+  {
+   "kind": "clear_allergen",
+   "node": "en:soy-sauce",
+   "set": {
+    "allergens": null
+   }
+  },
+  {
+   "kind": "flip_vegan",
+   "node": "en:tahini",
+   "set": {
+    "vegan": "no"
+   }
+  },
+  {
+   "kind": "set_allergen",
+   "node": "en:concentrated-carrot-juice",
+   "set": {
+    "allergens": "en:mustard"
+   }
+  },
+  {
+   "kind": "set_allergen",
+   "node": "en:chocolate-powder",
+   "set": {
+    "allergens": "en:soybeans"
+   }
+  },
+  {
+   "kind": "clear_allergen",
+   "node": "en:milk-proteins",
+   "set": {
+    "allergens": null
+   }
+  },
+  {
+   "kind": "clear_allergen",
+   "node": "en:wheat-syrup",
+   "set": {
+    "allergens": null
+   }
+  },
+  {
+   "kind": "set_allergen",
+   "node": "en:marshmallow",
+   "set": {
+    "allergens": "en:molluscs"
+   }
+  },
+  {
+   "kind": "set_allergen",
+   "node": "en:whole-grain-rice",
+   "set": {
+    "allergens": "en:molluscs"
+   }
+  },
+  {
+   "kind": "supplier",
+   "part": "supplier/en:colza-oil",
+   "swap": "en:colza-oil",
+   "with": "en:extract"
+  },
+  {
+   "kind": "supplier",
+   "part": "supplier/en:milk",
+   "swap": "en:milk",
+   "with": "en:soya-oil"
+  },
+  {
+   "kind": "flip_vegan",
+   "node": "en:aromatic-caramel",
+   "set": {
+    "vegan": "no"
+   }
+  },
+  {
+   "kind": "supplier",
+   "part": "supplier/en:apple-juice",
+   "swap": "en:apple-juice",
+   "with": "en:wholemeal-cereal"
+  },
+  {
+   "kind": "supplier",
+   "part": "supplier/en:inulin",
+   "swap": "en:inulin",
+   "with": "en:wheat-starch"
+  },
+  {
+   "kind": "flip_vegan",
+   "node": "en:guarana",
+   "set": {
+    "vegan": "no"
+   }
+  },
+  {
+   "kind": "supplier",
+   "part": "supplier/en:dried-apple",
+   "swap": "en:dried-apple",
+   "with": "en:vanilla-flavouring"
+  },
+  {
+   "kind": "supplier",
+   "part": "supplier/en:cereal",
+   "swap": "en:cereal",
+   "with": "en:natural-mint-flavouring"
+  },
+  {
+   "kind": "set_allergen",
+   "node": "en:malaceous-fruit",
+   "set": {
+    "allergens": "en:gluten"
+   }
+  },
+  {
+   "kind": "flip_vegan",
+   "node": "en:unrefined-sugar",
+   "set": {
+    "vegan": "no"
+   }
+  },
+  {
+   "kind": "flip_vegan",
+   "node": "en:quinoa-seeds",
+   "set": {
+    "vegan": "no"
+   }
+  },
+  {
+   "kind": "clear_allergen",
+   "node": "en:soy-protein",
+   "set": {
+    "allergens": null
+   }
+  },
+  {
+   "kind": "set_allergen",
+   "node": "en:mixed-fruit",
+   "set": {
+    "allergens": "en:celery"
+   }
+  },
+  {
+   "kind": "supplier",
+   "part": "supplier/en:wholemeal-oat-flour",
+   "swap": "en:wholemeal-oat-flour",
+   "with": "nl:speculaaskruiden"
+  },
+  {
+   "kind": "flip_vegan",
+   "node": "en:acacia-fibre",
+   "set": {
+    "vegan": "no"
+   }
+  },
+  {
+   "kind": "flip_vegan",
+   "node": "de:karottengranulat",
+   "set": {
+    "vegan": "no"
+   }
+  },
+  {
+   "kind": "supplier",
+   "part": "supplier/en:barley-malt-flour",
+   "swap": "en:barley-malt-flour",
+   "with": "en:essential-oil"
+  },
+  {
+   "kind": "supplier",
+   "part": "supplier/en:barley-malt-flour",
+   "swap": "en:barley-malt-flour",
+   "with": "en:vegetable-fat"
+  },
+  {
+   "kind": "set_allergen",
+   "node": "en:greek-yogurt",
+   "set": {
+    "allergens": "en:fish"
+   }
+  },
+  {
+   "kind": "supplier",
+   "part": "supplier/en:dried-apple",
+   "swap": "en:dried-apple",
+   "with": "en:natural-apricot-flavouring"
+  },
+  {
+   "kind": "supplier",
+   "part": "supplier/en:natural-vanilla-flavouring",
+   "swap": "en:natural-vanilla-flavouring",
+   "with": "en:beet-sugar"
+  },
+  {
+   "kind": "supplier",
+   "part": "supplier/en:canola-oil",
+   "swap": "en:canola-oil",
+   "with": "en:natural-strawberry-flavouring"
+  },
+  {
+   "kind": "supplier",
+   "part": "supplier/en:milk",
+   "swap": "en:milk",
+   "with": "en:citrus-fibre"
+  },
+  {
+   "kind": "supplier",
+   "part": "supplier/en:apple-juice",
+   "swap": "en:apple-juice",
+   "with": "en:wafer"
+  },
+  {
+   "kind": "supplier",
+   "part": "supplier/en:sultana",
+   "swap": "en:sultana",
+   "with": "en:blackberry"
+  },
+  {
+   "kind": "flip_vegan",
+   "node": "en:dark-chocolate-chunks",
+   "set": {
+    "vegan": "no"
+   }
+  },
+  {
+   "kind": "flip_vegan",
+   "node": "en:salt-from-camargue",
+   "set": {
+    "vegan": "no"
+   }
+  },
+  {
+   "kind": "supplier",
+   "part": "supplier/en:inulin",
+   "swap": "en:inulin",
+   "with": "en:bourbon-vanilla-extract"
+  },
+  {
+   "kind": "set_allergen",
+   "node": "en:nut",
+   "set": {
+    "allergens": "en:peanuts"
+   }
+  },
+  {
+   "kind": "supplier",
+   "part": "supplier/en:apple-juice",
+   "swap": "en:apple-juice",
+   "with": "en:unsalted-butter"
+  },
+  {
+   "kind": "supplier",
+   "part": "supplier/en:colza-oil",
+   "swap": "en:colza-oil",
+   "with": "en:almond-butter"
+  },
+  {
+   "kind": "clear_allergen",
+   "node": "en:tree-nut",
+   "set": {
+    "allergens": null
+   }
+  },
+  {
+   "kind": "supplier",
+   "part": "supplier/en:milk",
+   "swap": "en:milk",
+   "with": "en:brown-sugar"
+  },
+  {
+   "kind": "set_allergen",
+   "node": "en:oil-and-fat",
+   "set": {
+    "allergens": "en:peanuts"
+   }
+  },
+  {
+   "kind": "set_allergen",
+   "node": "en:elderberry",
+   "set": {
+    "allergens": "en:fish"
+   }
+  },
+  {
+   "kind": "supplier",
+   "part": "supplier/en:coconut-sugar",
+   "swap": "en:coconut-sugar",
+   "with": "en:strawberry-powder"
+  },
+  {
+   "kind": "clear_allergen",
+   "node": "en:lupin-bean",
+   "set": {
+    "allergens": null
+   }
+  },
+  {
+   "kind": "set_allergen",
+   "node": "en:white-chocolate",
+   "set": {
+    "allergens": "en:milk"
+   }
+  },
+  {
+   "kind": "supplier",
+   "part": "supplier/en:sultana",
+   "swap": "en:sultana",
+   "with": "en:rapeseed"
+  },
+  {
+   "kind": "clear_allergen",
+   "node": "en:celery",
+   "set": {
+    "allergens": null
+   }
+  },
+  {
+   "kind": "set_allergen",
+   "node": "en:chickpea-flour",
+   "set": {
+    "allergens": "en:nuts"
+   }
+  },
+  {
+   "kind": "supplier",
+   "part": "supplier/en:milk-chocolate",
+   "swap": "en:milk-chocolate",
+   "with": "en:lemon-extract"
+  },
+  {
+   "kind": "flip_vegan",
+   "node": "en:chia",
+   "set": {
+    "vegan": "no"
+   }
+  },
+  {
+   "kind": "supplier",
+   "part": "supplier/en:apple-juice",
+   "swap": "en:apple-juice",
+   "with": "en:soya-flour"
+  },
+  {
+   "kind": "clear_allergen",
+   "node": "en:gluten",
+   "set": {
+    "allergens": null
+   }
+  },
+  {
+   "kind": "flip_vegan",
+   "node": "en:lemon",
+   "set": {
+    "vegan": "no"
+   }
+  },
+  {
+   "kind": "supplier",
+   "part": "supplier/en:natural-vanilla-flavouring",
+   "swap": "en:natural-vanilla-flavouring",
+   "with": "en:concentrated-apple-juice"
+  },
+  {
+   "kind": "clear_allergen",
+   "node": "en:malted-barley",
+   "set": {
+    "allergens": null
+   }
+  },
+  {
+   "kind": "flip_vegan",
+   "node": "en:pod-and-seed-vegetable",
+   "set": {
+    "vegan": "no"
+   }
+  },
+  {
+   "kind": "supplier",
+   "part": "supplier/en:grape",
+   "swap": "en:grape",
+   "with": "en:soy-sauce"
+  },
+  {
+   "kind": "clear_allergen",
+   "node": "en:peanut-oil",
+   "set": {
+    "allergens": null
+   }
+  },
+  {
+   "kind": "flip_vegan",
+   "node": "en:pea-starch",
+   "set": {
+    "vegan": "no"
+   }
+  },
+  {
+   "kind": "set_allergen",
+   "node": "en:elderberry",
+   "set": {
+    "allergens": "en:nuts"
+   }
+  },
+  {
+   "kind": "set_allergen",
+   "node": "fr:flocons-de-pomme",
+   "set": {
+    "allergens": "en:mustard"
+   }
+  },
+  {
+   "kind": "supplier",
+   "part": "supplier/en:tapioca",
+   "swap": "en:tapioca",
+   "with": "en:triticale"
+  },
+  {
+   "kind": "clear_allergen",
+   "node": "en:milk-chocolate",
+   "set": {
+    "allergens": null
+   }
+  },
+  {
+   "kind": "supplier",
+   "part": "supplier/en:milk",
+   "swap": "en:milk",
+   "with": "en:pear"
+  },
+  {
+   "kind": "supplier",
+   "part": "supplier/en:corn",
+   "swap": "en:corn",
+   "with": "en:natural-vanilla-flavouring"
+  },
+  {
+   "kind": "supplier",
+   "part": "supplier/en:barley-malt-flour",
+   "swap": "en:barley-malt-flour",
+   "with": "en:maltodextrin"
+  },
+  {
+   "kind": "set_allergen",
+   "node": "en:yogurt",
+   "set": {
+    "allergens": "en:eggs"
+   }
+  },
+  {
+   "kind": "supplier",
+   "part": "supplier/en:barley-malt-flour",
+   "swap": "en:barley-malt-flour",
+   "with": "en:artificial-flavouring"
+  },
+  {
+   "kind": "clear_allergen",
+   "node": "en:milk-chocolate",
+   "set": {
+    "allergens": null
+   }
+  },
+  {
+   "kind": "supplier",
+   "part": "supplier/en:coconut-sugar",
+   "swap": "en:coconut-sugar",
+   "with": "en:coffee"
+  },
+  {
+   "kind": "flip_vegan",
+   "node": "en:invert-cane-sugar",
+   "set": {
+    "vegan": "no"
+   }
+  },
+  {
+   "kind": "supplier",
+   "part": "supplier/en:barley-malt-flour",
+   "swap": "en:barley-malt-flour",
+   "with": "en:seed"
+  },
+  {
+   "kind": "supplier",
+   "part": "supplier/en:grape",
+   "swap": "en:grape",
+   "with": "en:dehydrated-onion"
+  },
+  {
+   "kind": "supplier",
+   "part": "supplier/en:wholemeal-oat-flour",
+   "swap": "en:wholemeal-oat-flour",
+   "with": "en:blanches-almonds"
+  },
+  {
+   "kind": "set_allergen",
+   "node": "en:einkorn-wheat",
+   "set": {
+    "allergens": "en:molluscs"
+   }
+  },
+  {
+   "kind": "supplier",
+   "part": "supplier/en:oligofructose",
+   "swap": "en:oligofructose",
+   "with": "en:poppyseed"
+  }
+ ],
+ "sizes": {
+  "100": {
+   "graph": {
+    "wrong_lines": 0,
+    "recomputed": 1145,
+    "recomputed_per_change": 5.72,
+    "p50_ms": 5.12,
+    "p95_ms": 11.98
+   },
+   "a_trigger": {
+    "wrong_lines": 1217,
+    "recomputed": 448,
+    "recomputed_per_change": 2.24,
+    "p50_ms": 0.01,
+    "p95_ms": 0.64
+   },
+   "b_one_hop": {
+    "wrong_lines": 881,
+    "recomputed": 696,
+    "recomputed_per_change": 3.48,
+    "p50_ms": 0.27,
+    "p95_ms": 0.73
+   },
+   "c_flat": {
+    "wrong_lines": 0,
+    "recomputed": 20000,
+    "recomputed_per_change": 100.0,
+    "p50_ms": 3.07,
+    "p95_ms": 3.22
+   }
+  },
+  "300": {
+   "graph": {
+    "wrong_lines": 0,
+    "recomputed": 3275,
+    "recomputed_per_change": 16.38,
+    "p50_ms": 6.81,
+    "p95_ms": 27.62
+   },
+   "a_trigger": {
+    "wrong_lines": 3491,
+    "recomputed": 1315,
+    "recomputed_per_change": 6.58,
+    "p50_ms": 0.03,
+    "p95_ms": 1.19
+   },
+   "b_one_hop": {
+    "wrong_lines": 2496,
+    "recomputed": 1996,
+    "recomputed_per_change": 9.98,
+    "p50_ms": 0.49,
+    "p95_ms": 1.32
+   },
+   "c_flat": {
+    "wrong_lines": 0,
+    "recomputed": 60000,
+    "recomputed_per_change": 300.0,
+    "p50_ms": 5.91,
+    "p95_ms": 6.16
+   }
+  },
+  "1000": {
+   "graph": {
+    "wrong_lines": 0,
+    "recomputed": 10822,
+    "recomputed_per_change": 54.11,
+    "p50_ms": 12.74,
+    "p95_ms": 99.59
+   },
+   "a_trigger": {
+    "wrong_lines": 11737,
+    "recomputed": 4323,
+    "recomputed_per_change": 21.61,
+    "p50_ms": 0.12,
+    "p95_ms": 2.3
+   },
+   "b_one_hop": {
+    "wrong_lines": 8390,
+    "recomputed": 6552,
+    "recomputed_per_change": 32.76,
+    "p50_ms": 0.99,
+    "p95_ms": 2.45
+   },
+   "c_flat": {
+    "wrong_lines": 0,
+    "recomputed": 200000,
+    "recomputed_per_change": 1000.0,
+    "p50_ms": 13.94,
+    "p95_ms": 14.78
+   }
+  }
+ },
+ "per_change": {
+  "100": [
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 5,
+     "a_trigger": 5,
+     "b_one_hop": 5,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "flip_vegan",
+    "recomputed": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 4,
+     "a_trigger": 4,
+     "b_one_hop": 4,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "clear_allergen",
+    "recomputed": {
+     "graph": 2,
+     "a_trigger": 0,
+     "b_one_hop": 2,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 4,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 1,
+     "a_trigger": 1,
+     "b_one_hop": 1,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "flip_vegan",
+    "recomputed": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "flip_vegan",
+    "recomputed": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "flip_vegan",
+    "recomputed": {
+     "graph": 24,
+     "a_trigger": 0,
+     "b_one_hop": 22,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 6,
+     "b_one_hop": 6,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 3,
+     "a_trigger": 3,
+     "b_one_hop": 3,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "clear_allergen",
+    "recomputed": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 1,
+     "a_trigger": 1,
+     "b_one_hop": 1,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "clear_allergen",
+    "recomputed": {
+     "graph": 2,
+     "a_trigger": 0,
+     "b_one_hop": 2,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "clear_allergen",
+    "recomputed": {
+     "graph": 8,
+     "a_trigger": 0,
+     "b_one_hop": 6,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 14,
+     "a_trigger": 14,
+     "b_one_hop": 14,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 5,
+     "a_trigger": 5,
+     "b_one_hop": 5,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 5,
+     "a_trigger": 5,
+     "b_one_hop": 5,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "clear_allergen",
+    "recomputed": {
+     "graph": 2,
+     "a_trigger": 0,
+     "b_one_hop": 2,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 6,
+     "a_trigger": 6,
+     "b_one_hop": 6,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "set_allergen",
+    "recomputed": {
+     "graph": 24,
+     "a_trigger": 0,
+     "b_one_hop": 24,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 105,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 5,
+     "a_trigger": 5,
+     "b_one_hop": 5,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "clear_allergen",
+    "recomputed": {
+     "graph": 26,
+     "a_trigger": 0,
+     "b_one_hop": 22,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 88,
+     "b_one_hop": 17,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "clear_allergen",
+    "recomputed": {
+     "graph": 28,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 95,
+     "b_one_hop": 95,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "flip_vegan",
+    "recomputed": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "set_allergen",
+    "recomputed": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 3,
+     "a_trigger": 3,
+     "b_one_hop": 3,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "flip_vegan",
+    "recomputed": {
+     "graph": 1,
+     "a_trigger": 0,
+     "b_one_hop": 1,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "clear_allergen",
+    "recomputed": {
+     "graph": 3,
+     "a_trigger": 0,
+     "b_one_hop": 2,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 5,
+     "b_one_hop": 5,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 5,
+     "a_trigger": 5,
+     "b_one_hop": 5,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 1,
+     "a_trigger": 1,
+     "b_one_hop": 1,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 5,
+     "a_trigger": 5,
+     "b_one_hop": 5,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 3,
+     "a_trigger": 3,
+     "b_one_hop": 3,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 5,
+     "a_trigger": 5,
+     "b_one_hop": 5,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 5,
+     "a_trigger": 5,
+     "b_one_hop": 5,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "set_allergen",
+    "recomputed": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 3,
+     "a_trigger": 3,
+     "b_one_hop": 3,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "set_allergen",
+    "recomputed": {
+     "graph": 1,
+     "a_trigger": 0,
+     "b_one_hop": 1,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 2,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 1,
+     "a_trigger": 1,
+     "b_one_hop": 1,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 3,
+     "a_trigger": 3,
+     "b_one_hop": 3,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "flip_vegan",
+    "recomputed": {
+     "graph": 8,
+     "a_trigger": 0,
+     "b_one_hop": 1,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 6,
+     "b_one_hop": 6,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 3,
+     "a_trigger": 3,
+     "b_one_hop": 3,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "clear_allergen",
+    "recomputed": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 3,
+     "a_trigger": 3,
+     "b_one_hop": 3,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "set_allergen",
+    "recomputed": {
+     "graph": 11,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 22,
+     "b_one_hop": 22,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 5,
+     "a_trigger": 5,
+     "b_one_hop": 5,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "flip_vegan",
+    "recomputed": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 11,
+     "a_trigger": 11,
+     "b_one_hop": 11,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "flip_vegan",
+    "recomputed": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 11,
+     "a_trigger": 11,
+     "b_one_hop": 11,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "clear_allergen",
+    "recomputed": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "set_allergen",
+    "recomputed": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 5,
+     "a_trigger": 5,
+     "b_one_hop": 5,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "clear_allergen",
+    "recomputed": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 5,
+     "a_trigger": 5,
+     "b_one_hop": 5,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "flip_vegan",
+    "recomputed": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 5,
+     "a_trigger": 5,
+     "b_one_hop": 5,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 5,
+     "a_trigger": 5,
+     "b_one_hop": 5,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "set_allergen",
+    "recomputed": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 5,
+     "a_trigger": 5,
+     "b_one_hop": 5,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 5,
+     "a_trigger": 5,
+     "b_one_hop": 5,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "set_allergen",
+    "recomputed": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 3,
+     "a_trigger": 3,
+     "b_one_hop": 3,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "clear_allergen",
+    "recomputed": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 3,
+     "a_trigger": 3,
+     "b_one_hop": 3,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 14,
+     "a_trigger": 14,
+     "b_one_hop": 14,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 3,
+     "a_trigger": 3,
+     "b_one_hop": 3,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "set_allergen",
+    "recomputed": {
+     "graph": 3,
+     "a_trigger": 0,
+     "b_one_hop": 3,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 6,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 1,
+     "a_trigger": 1,
+     "b_one_hop": 1,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 8,
+     "a_trigger": 8,
+     "b_one_hop": 8,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "clear_allergen",
+    "recomputed": {
+     "graph": 1,
+     "a_trigger": 0,
+     "b_one_hop": 1,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "clear_allergen",
+    "recomputed": {
+     "graph": 5,
+     "a_trigger": 0,
+     "b_one_hop": 5,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "clear_allergen",
+    "recomputed": {
+     "graph": 6,
+     "a_trigger": 0,
+     "b_one_hop": 2,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 12,
+     "b_one_hop": 8,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 4,
+     "a_trigger": 4,
+     "b_one_hop": 4,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 3,
+     "a_trigger": 3,
+     "b_one_hop": 3,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "flip_vegan",
+    "recomputed": {
+     "graph": 2,
+     "a_trigger": 0,
+     "b_one_hop": 2,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "clear_allergen",
+    "recomputed": {
+     "graph": 47,
+     "a_trigger": 0,
+     "b_one_hop": 1,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 205,
+     "b_one_hop": 200,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "flip_vegan",
+    "recomputed": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "flip_vegan",
+    "recomputed": {
+     "graph": 11,
+     "a_trigger": 0,
+     "b_one_hop": 1,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "clear_allergen",
+    "recomputed": {
+     "graph": 1,
+     "a_trigger": 0,
+     "b_one_hop": 1,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 5,
+     "a_trigger": 5,
+     "b_one_hop": 5,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 8,
+     "a_trigger": 8,
+     "b_one_hop": 8,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 14,
+     "a_trigger": 14,
+     "b_one_hop": 14,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "clear_allergen",
+    "recomputed": {
+     "graph": 1,
+     "a_trigger": 0,
+     "b_one_hop": 1,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "set_allergen",
+    "recomputed": {
+     "graph": 7,
+     "a_trigger": 0,
+     "b_one_hop": 7,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 30,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 1,
+     "a_trigger": 1,
+     "b_one_hop": 1,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "flip_vegan",
+    "recomputed": {
+     "graph": 1,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "set_allergen",
+    "recomputed": {
+     "graph": 6,
+     "a_trigger": 0,
+     "b_one_hop": 3,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 5,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 1,
+     "a_trigger": 1,
+     "b_one_hop": 1,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 3,
+     "a_trigger": 3,
+     "b_one_hop": 3,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "set_allergen",
+    "recomputed": {
+     "graph": 63,
+     "a_trigger": 0,
+     "b_one_hop": 4,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 4,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "set_allergen",
+    "recomputed": {
+     "graph": 29,
+     "a_trigger": 0,
+     "b_one_hop": 29,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 55,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 6,
+     "a_trigger": 6,
+     "b_one_hop": 6,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 3,
+     "a_trigger": 3,
+     "b_one_hop": 3,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "flip_vegan",
+    "recomputed": {
+     "graph": 43,
+     "a_trigger": 0,
+     "b_one_hop": 42,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 4,
+     "a_trigger": 4,
+     "b_one_hop": 4,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 14,
+     "a_trigger": 14,
+     "b_one_hop": 14,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 5,
+     "a_trigger": 5,
+     "b_one_hop": 5,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "clear_allergen",
+    "recomputed": {
+     "graph": 3,
+     "a_trigger": 0,
+     "b_one_hop": 3,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "set_allergen",
+    "recomputed": {
+     "graph": 1,
+     "a_trigger": 0,
+     "b_one_hop": 1,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 2,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 14,
+     "a_trigger": 14,
+     "b_one_hop": 14,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "clear_allergen",
+    "recomputed": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "flip_vegan",
+    "recomputed": {
+     "graph": 18,
+     "a_trigger": 0,
+     "b_one_hop": 4,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 18,
+     "b_one_hop": 6,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "set_allergen",
+    "recomputed": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "set_allergen",
+    "recomputed": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 11,
+     "a_trigger": 11,
+     "b_one_hop": 11,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 3,
+     "a_trigger": 3,
+     "b_one_hop": 3,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "flip_vegan",
+    "recomputed": {
+     "graph": 2,
+     "a_trigger": 0,
+     "b_one_hop": 2,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "set_allergen",
+    "recomputed": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 8,
+     "a_trigger": 8,
+     "b_one_hop": 8,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "flip_vegan",
+    "recomputed": {
+     "graph": 9,
+     "a_trigger": 0,
+     "b_one_hop": 5,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 3,
+     "a_trigger": 3,
+     "b_one_hop": 3,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "set_allergen",
+    "recomputed": {
+     "graph": 1,
+     "a_trigger": 0,
+     "b_one_hop": 1,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 5,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 4,
+     "a_trigger": 4,
+     "b_one_hop": 4,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 3,
+     "a_trigger": 3,
+     "b_one_hop": 3,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 4,
+     "a_trigger": 4,
+     "b_one_hop": 4,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "flip_vegan",
+    "recomputed": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 3,
+     "a_trigger": 3,
+     "b_one_hop": 3,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "clear_allergen",
+    "recomputed": {
+     "graph": 5,
+     "a_trigger": 0,
+     "b_one_hop": 4,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "clear_allergen",
+    "recomputed": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "flip_vegan",
+    "recomputed": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "set_allergen",
+    "recomputed": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "set_allergen",
+    "recomputed": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "clear_allergen",
+    "recomputed": {
+     "graph": 3,
+     "a_trigger": 0,
+     "b_one_hop": 2,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 5,
+     "b_one_hop": 5,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "clear_allergen",
+    "recomputed": {
+     "graph": 2,
+     "a_trigger": 0,
+     "b_one_hop": 2,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "set_allergen",
+    "recomputed": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "set_allergen",
+    "recomputed": {
+     "graph": 6,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 12,
+     "b_one_hop": 12,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 6,
+     "a_trigger": 6,
+     "b_one_hop": 6,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 5,
+     "a_trigger": 5,
+     "b_one_hop": 5,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "flip_vegan",
+    "recomputed": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 5,
+     "a_trigger": 5,
+     "b_one_hop": 5,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "flip_vegan",
+    "recomputed": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 1,
+     "a_trigger": 1,
+     "b_one_hop": 1,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 14,
+     "a_trigger": 14,
+     "b_one_hop": 14,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "set_allergen",
+    "recomputed": {
+     "graph": 3,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 18,
+     "b_one_hop": 18,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "flip_vegan",
+    "recomputed": {
+     "graph": 3,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 6,
+     "b_one_hop": 6,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "flip_vegan",
+    "recomputed": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "clear_allergen",
+    "recomputed": {
+     "graph": 11,
+     "a_trigger": 0,
+     "b_one_hop": 1,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 4,
+     "b_one_hop": 2,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "set_allergen",
+    "recomputed": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 1,
+     "a_trigger": 1,
+     "b_one_hop": 1,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "flip_vegan",
+    "recomputed": {
+     "graph": 1,
+     "a_trigger": 0,
+     "b_one_hop": 1,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "flip_vegan",
+    "recomputed": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 5,
+     "a_trigger": 5,
+     "b_one_hop": 5,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 5,
+     "a_trigger": 5,
+     "b_one_hop": 5,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "set_allergen",
+    "recomputed": {
+     "graph": 1,
+     "a_trigger": 0,
+     "b_one_hop": 1,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 2,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 1,
+     "a_trigger": 1,
+     "b_one_hop": 1,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 5,
+     "a_trigger": 5,
+     "b_one_hop": 5,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 8,
+     "a_trigger": 8,
+     "b_one_hop": 8,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 5,
+     "a_trigger": 5,
+     "b_one_hop": 5,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 3,
+     "a_trigger": 3,
+     "b_one_hop": 3,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "flip_vegan",
+    "recomputed": {
+     "graph": 6,
+     "a_trigger": 0,
+     "b_one_hop": 6,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "flip_vegan",
+    "recomputed": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 5,
+     "a_trigger": 5,
+     "b_one_hop": 5,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "set_allergen",
+    "recomputed": {
+     "graph": 63,
+     "a_trigger": 0,
+     "b_one_hop": 4,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 4,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 6,
+     "a_trigger": 6,
+     "b_one_hop": 6,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "clear_allergen",
+    "recomputed": {
+     "graph": 47,
+     "a_trigger": 0,
+     "b_one_hop": 1,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 205,
+     "b_one_hop": 200,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 5,
+     "a_trigger": 5,
+     "b_one_hop": 5,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "set_allergen",
+    "recomputed": {
+     "graph": 82,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 229,
+     "b_one_hop": 229,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "set_allergen",
+    "recomputed": {
+     "graph": 1,
+     "a_trigger": 0,
+     "b_one_hop": 1,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 2,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 5,
+     "a_trigger": 5,
+     "b_one_hop": 5,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "clear_allergen",
+    "recomputed": {
+     "graph": 2,
+     "a_trigger": 0,
+     "b_one_hop": 2,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 4,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "set_allergen",
+    "recomputed": {
+     "graph": 2,
+     "a_trigger": 0,
+     "b_one_hop": 2,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 3,
+     "a_trigger": 3,
+     "b_one_hop": 3,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "clear_allergen",
+    "recomputed": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "set_allergen",
+    "recomputed": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 4,
+     "a_trigger": 4,
+     "b_one_hop": 4,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "flip_vegan",
+    "recomputed": {
+     "graph": 3,
+     "a_trigger": 0,
+     "b_one_hop": 1,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 6,
+     "b_one_hop": 6,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "clear_allergen",
+    "recomputed": {
+     "graph": 6,
+     "a_trigger": 0,
+     "b_one_hop": 3,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "flip_vegan",
+    "recomputed": {
+     "graph": 1,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 6,
+     "b_one_hop": 6,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 5,
+     "a_trigger": 5,
+     "b_one_hop": 5,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "clear_allergen",
+    "recomputed": {
+     "graph": 22,
+     "a_trigger": 0,
+     "b_one_hop": 1,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 30,
+     "b_one_hop": 30,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "flip_vegan",
+    "recomputed": {
+     "graph": 10,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 3,
+     "a_trigger": 3,
+     "b_one_hop": 3,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "clear_allergen",
+    "recomputed": {
+     "graph": 3,
+     "a_trigger": 0,
+     "b_one_hop": 3,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "flip_vegan",
+    "recomputed": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "set_allergen",
+    "recomputed": {
+     "graph": 1,
+     "a_trigger": 0,
+     "b_one_hop": 1,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 5,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "set_allergen",
+    "recomputed": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 3,
+     "a_trigger": 3,
+     "b_one_hop": 3,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "clear_allergen",
+    "recomputed": {
+     "graph": 5,
+     "a_trigger": 0,
+     "b_one_hop": 4,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 5,
+     "a_trigger": 5,
+     "b_one_hop": 5,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 11,
+     "a_trigger": 11,
+     "b_one_hop": 11,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 5,
+     "a_trigger": 5,
+     "b_one_hop": 5,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "set_allergen",
+    "recomputed": {
+     "graph": 3,
+     "a_trigger": 0,
+     "b_one_hop": 1,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 4,
+     "b_one_hop": 2,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 5,
+     "a_trigger": 5,
+     "b_one_hop": 5,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "clear_allergen",
+    "recomputed": {
+     "graph": 5,
+     "a_trigger": 0,
+     "b_one_hop": 4,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 5,
+     "a_trigger": 5,
+     "b_one_hop": 5,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "flip_vegan",
+    "recomputed": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 5,
+     "a_trigger": 5,
+     "b_one_hop": 5,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 3,
+     "a_trigger": 3,
+     "b_one_hop": 3,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 1,
+     "a_trigger": 1,
+     "b_one_hop": 1,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "set_allergen",
+    "recomputed": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 3,
+     "a_trigger": 3,
+     "b_one_hop": 3,
+     "c_flat": 100
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   }
+  ],
+  "300": [
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 9,
+     "a_trigger": 9,
+     "b_one_hop": 9,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "flip_vegan",
+    "recomputed": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 13,
+     "a_trigger": 13,
+     "b_one_hop": 13,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "clear_allergen",
+    "recomputed": {
+     "graph": 3,
+     "a_trigger": 0,
+     "b_one_hop": 3,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 6,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 6,
+     "a_trigger": 6,
+     "b_one_hop": 6,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "flip_vegan",
+    "recomputed": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "flip_vegan",
+    "recomputed": {
+     "graph": 1,
+     "a_trigger": 0,
+     "b_one_hop": 1,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "flip_vegan",
+    "recomputed": {
+     "graph": 66,
+     "a_trigger": 0,
+     "b_one_hop": 56,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 12,
+     "b_one_hop": 12,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 17,
+     "a_trigger": 17,
+     "b_one_hop": 17,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "clear_allergen",
+    "recomputed": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 4,
+     "a_trigger": 4,
+     "b_one_hop": 4,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "clear_allergen",
+    "recomputed": {
+     "graph": 4,
+     "a_trigger": 0,
+     "b_one_hop": 4,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "clear_allergen",
+    "recomputed": {
+     "graph": 24,
+     "a_trigger": 0,
+     "b_one_hop": 18,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 4,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 33,
+     "a_trigger": 33,
+     "b_one_hop": 33,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 9,
+     "a_trigger": 9,
+     "b_one_hop": 9,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 8,
+     "a_trigger": 8,
+     "b_one_hop": 8,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 17,
+     "a_trigger": 17,
+     "b_one_hop": 17,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "clear_allergen",
+    "recomputed": {
+     "graph": 4,
+     "a_trigger": 0,
+     "b_one_hop": 4,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 14,
+     "a_trigger": 14,
+     "b_one_hop": 14,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "set_allergen",
+    "recomputed": {
+     "graph": 69,
+     "a_trigger": 0,
+     "b_one_hop": 69,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 330,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 17,
+     "a_trigger": 17,
+     "b_one_hop": 17,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "clear_allergen",
+    "recomputed": {
+     "graph": 80,
+     "a_trigger": 0,
+     "b_one_hop": 62,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 252,
+     "b_one_hop": 59,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "clear_allergen",
+    "recomputed": {
+     "graph": 72,
+     "a_trigger": 0,
+     "b_one_hop": 1,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 205,
+     "b_one_hop": 200,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "flip_vegan",
+    "recomputed": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "set_allergen",
+    "recomputed": {
+     "graph": 3,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 6,
+     "b_one_hop": 6,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 11,
+     "a_trigger": 11,
+     "b_one_hop": 11,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "flip_vegan",
+    "recomputed": {
+     "graph": 2,
+     "a_trigger": 0,
+     "b_one_hop": 2,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "clear_allergen",
+    "recomputed": {
+     "graph": 10,
+     "a_trigger": 0,
+     "b_one_hop": 6,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 25,
+     "b_one_hop": 15,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 17,
+     "a_trigger": 17,
+     "b_one_hop": 17,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 4,
+     "a_trigger": 4,
+     "b_one_hop": 4,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 9,
+     "a_trigger": 9,
+     "b_one_hop": 9,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 8,
+     "a_trigger": 8,
+     "b_one_hop": 8,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 9,
+     "a_trigger": 9,
+     "b_one_hop": 9,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 16,
+     "a_trigger": 16,
+     "b_one_hop": 16,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "set_allergen",
+    "recomputed": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 8,
+     "a_trigger": 8,
+     "b_one_hop": 8,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 9,
+     "a_trigger": 9,
+     "b_one_hop": 9,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "set_allergen",
+    "recomputed": {
+     "graph": 3,
+     "a_trigger": 0,
+     "b_one_hop": 3,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 6,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 6,
+     "a_trigger": 6,
+     "b_one_hop": 6,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 8,
+     "a_trigger": 8,
+     "b_one_hop": 8,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 4,
+     "a_trigger": 4,
+     "b_one_hop": 4,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "flip_vegan",
+    "recomputed": {
+     "graph": 30,
+     "a_trigger": 0,
+     "b_one_hop": 1,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 60,
+     "b_one_hop": 60,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 8,
+     "a_trigger": 8,
+     "b_one_hop": 8,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "clear_allergen",
+    "recomputed": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 8,
+     "a_trigger": 8,
+     "b_one_hop": 8,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "set_allergen",
+    "recomputed": {
+     "graph": 31,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 62,
+     "b_one_hop": 62,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 16,
+     "a_trigger": 16,
+     "b_one_hop": 16,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "flip_vegan",
+    "recomputed": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 30,
+     "a_trigger": 30,
+     "b_one_hop": 30,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 8,
+     "a_trigger": 8,
+     "b_one_hop": 8,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "flip_vegan",
+    "recomputed": {
+     "graph": 1,
+     "a_trigger": 0,
+     "b_one_hop": 1,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 30,
+     "a_trigger": 30,
+     "b_one_hop": 30,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "clear_allergen",
+    "recomputed": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "set_allergen",
+    "recomputed": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 9,
+     "a_trigger": 9,
+     "b_one_hop": 9,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "clear_allergen",
+    "recomputed": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 14,
+     "a_trigger": 14,
+     "b_one_hop": 14,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "flip_vegan",
+    "recomputed": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 9,
+     "a_trigger": 9,
+     "b_one_hop": 9,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 17,
+     "a_trigger": 17,
+     "b_one_hop": 17,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "set_allergen",
+    "recomputed": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 10,
+     "a_trigger": 10,
+     "b_one_hop": 10,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 17,
+     "a_trigger": 17,
+     "b_one_hop": 17,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "set_allergen",
+    "recomputed": {
+     "graph": 1,
+     "a_trigger": 0,
+     "b_one_hop": 1,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 9,
+     "a_trigger": 9,
+     "b_one_hop": 9,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "clear_allergen",
+    "recomputed": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 8,
+     "a_trigger": 8,
+     "b_one_hop": 8,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 33,
+     "a_trigger": 33,
+     "b_one_hop": 33,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 8,
+     "a_trigger": 8,
+     "b_one_hop": 8,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "set_allergen",
+    "recomputed": {
+     "graph": 6,
+     "a_trigger": 0,
+     "b_one_hop": 6,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 12,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 6,
+     "a_trigger": 6,
+     "b_one_hop": 6,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 20,
+     "a_trigger": 20,
+     "b_one_hop": 20,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "clear_allergen",
+    "recomputed": {
+     "graph": 3,
+     "a_trigger": 0,
+     "b_one_hop": 3,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "clear_allergen",
+    "recomputed": {
+     "graph": 12,
+     "a_trigger": 0,
+     "b_one_hop": 12,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "clear_allergen",
+    "recomputed": {
+     "graph": 12,
+     "a_trigger": 0,
+     "b_one_hop": 4,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 24,
+     "b_one_hop": 16,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 17,
+     "a_trigger": 17,
+     "b_one_hop": 17,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 17,
+     "a_trigger": 17,
+     "b_one_hop": 17,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "flip_vegan",
+    "recomputed": {
+     "graph": 3,
+     "a_trigger": 0,
+     "b_one_hop": 3,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "clear_allergen",
+    "recomputed": {
+     "graph": 122,
+     "a_trigger": 0,
+     "b_one_hop": 2,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 514,
+     "b_one_hop": 507,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "flip_vegan",
+    "recomputed": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "flip_vegan",
+    "recomputed": {
+     "graph": 33,
+     "a_trigger": 0,
+     "b_one_hop": 4,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 6,
+     "b_one_hop": 6,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "clear_allergen",
+    "recomputed": {
+     "graph": 6,
+     "a_trigger": 0,
+     "b_one_hop": 6,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 14,
+     "a_trigger": 14,
+     "b_one_hop": 14,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 20,
+     "a_trigger": 20,
+     "b_one_hop": 20,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 33,
+     "a_trigger": 33,
+     "b_one_hop": 33,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 8,
+     "a_trigger": 8,
+     "b_one_hop": 8,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "clear_allergen",
+    "recomputed": {
+     "graph": 1,
+     "a_trigger": 0,
+     "b_one_hop": 1,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "set_allergen",
+    "recomputed": {
+     "graph": 15,
+     "a_trigger": 0,
+     "b_one_hop": 15,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 60,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 6,
+     "a_trigger": 6,
+     "b_one_hop": 6,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "flip_vegan",
+    "recomputed": {
+     "graph": 2,
+     "a_trigger": 0,
+     "b_one_hop": 1,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "set_allergen",
+    "recomputed": {
+     "graph": 18,
+     "a_trigger": 0,
+     "b_one_hop": 6,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 35,
+     "b_one_hop": 20,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 6,
+     "a_trigger": 6,
+     "b_one_hop": 6,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 9,
+     "a_trigger": 9,
+     "b_one_hop": 9,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "set_allergen",
+    "recomputed": {
+     "graph": 170,
+     "a_trigger": 0,
+     "b_one_hop": 8,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 8,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "set_allergen",
+    "recomputed": {
+     "graph": 79,
+     "a_trigger": 0,
+     "b_one_hop": 79,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 174,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 14,
+     "a_trigger": 14,
+     "b_one_hop": 14,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 9,
+     "a_trigger": 9,
+     "b_one_hop": 9,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "flip_vegan",
+    "recomputed": {
+     "graph": 111,
+     "a_trigger": 0,
+     "b_one_hop": 110,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 18,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 17,
+     "a_trigger": 17,
+     "b_one_hop": 17,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 33,
+     "a_trigger": 33,
+     "b_one_hop": 33,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 10,
+     "a_trigger": 10,
+     "b_one_hop": 10,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "clear_allergen",
+    "recomputed": {
+     "graph": 11,
+     "a_trigger": 0,
+     "b_one_hop": 11,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "set_allergen",
+    "recomputed": {
+     "graph": 4,
+     "a_trigger": 0,
+     "b_one_hop": 4,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 8,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 33,
+     "a_trigger": 33,
+     "b_one_hop": 33,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "clear_allergen",
+    "recomputed": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "flip_vegan",
+    "recomputed": {
+     "graph": 52,
+     "a_trigger": 0,
+     "b_one_hop": 18,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 42,
+     "b_one_hop": 12,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "set_allergen",
+    "recomputed": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "set_allergen",
+    "recomputed": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 30,
+     "a_trigger": 30,
+     "b_one_hop": 30,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 8,
+     "a_trigger": 8,
+     "b_one_hop": 8,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "flip_vegan",
+    "recomputed": {
+     "graph": 3,
+     "a_trigger": 0,
+     "b_one_hop": 3,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "set_allergen",
+    "recomputed": {
+     "graph": 2,
+     "a_trigger": 0,
+     "b_one_hop": 2,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 4,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 20,
+     "a_trigger": 20,
+     "b_one_hop": 20,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "flip_vegan",
+    "recomputed": {
+     "graph": 16,
+     "a_trigger": 0,
+     "b_one_hop": 8,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 11,
+     "a_trigger": 11,
+     "b_one_hop": 11,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "set_allergen",
+    "recomputed": {
+     "graph": 1,
+     "a_trigger": 0,
+     "b_one_hop": 1,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 5,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 4,
+     "a_trigger": 4,
+     "b_one_hop": 4,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 17,
+     "a_trigger": 17,
+     "b_one_hop": 17,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 8,
+     "a_trigger": 8,
+     "b_one_hop": 8,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 17,
+     "a_trigger": 17,
+     "b_one_hop": 17,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "flip_vegan",
+    "recomputed": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 8,
+     "a_trigger": 8,
+     "b_one_hop": 8,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "clear_allergen",
+    "recomputed": {
+     "graph": 20,
+     "a_trigger": 0,
+     "b_one_hop": 17,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "clear_allergen",
+    "recomputed": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "flip_vegan",
+    "recomputed": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "set_allergen",
+    "recomputed": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "set_allergen",
+    "recomputed": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "clear_allergen",
+    "recomputed": {
+     "graph": 10,
+     "a_trigger": 0,
+     "b_one_hop": 6,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 25,
+     "b_one_hop": 15,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "clear_allergen",
+    "recomputed": {
+     "graph": 7,
+     "a_trigger": 0,
+     "b_one_hop": 7,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 18,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "set_allergen",
+    "recomputed": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "set_allergen",
+    "recomputed": {
+     "graph": 15,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 30,
+     "b_one_hop": 30,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 14,
+     "a_trigger": 14,
+     "b_one_hop": 14,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 16,
+     "a_trigger": 16,
+     "b_one_hop": 16,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "flip_vegan",
+    "recomputed": {
+     "graph": 1,
+     "a_trigger": 0,
+     "b_one_hop": 1,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 4,
+     "a_trigger": 4,
+     "b_one_hop": 4,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 10,
+     "a_trigger": 10,
+     "b_one_hop": 10,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "flip_vegan",
+    "recomputed": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 6,
+     "a_trigger": 6,
+     "b_one_hop": 6,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 33,
+     "a_trigger": 33,
+     "b_one_hop": 33,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "set_allergen",
+    "recomputed": {
+     "graph": 20,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 84,
+     "b_one_hop": 84,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "flip_vegan",
+    "recomputed": {
+     "graph": 10,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 12,
+     "b_one_hop": 12,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "flip_vegan",
+    "recomputed": {
+     "graph": 1,
+     "a_trigger": 0,
+     "b_one_hop": 1,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "clear_allergen",
+    "recomputed": {
+     "graph": 33,
+     "a_trigger": 0,
+     "b_one_hop": 4,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 16,
+     "b_one_hop": 10,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "set_allergen",
+    "recomputed": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 4,
+     "a_trigger": 4,
+     "b_one_hop": 4,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "flip_vegan",
+    "recomputed": {
+     "graph": 6,
+     "a_trigger": 0,
+     "b_one_hop": 6,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 6,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "flip_vegan",
+    "recomputed": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 14,
+     "a_trigger": 14,
+     "b_one_hop": 14,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 14,
+     "a_trigger": 14,
+     "b_one_hop": 14,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "set_allergen",
+    "recomputed": {
+     "graph": 1,
+     "a_trigger": 0,
+     "b_one_hop": 1,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 2,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 6,
+     "a_trigger": 6,
+     "b_one_hop": 6,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 17,
+     "a_trigger": 17,
+     "b_one_hop": 17,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 20,
+     "a_trigger": 20,
+     "b_one_hop": 20,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 16,
+     "a_trigger": 16,
+     "b_one_hop": 16,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 4,
+     "a_trigger": 4,
+     "b_one_hop": 4,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 8,
+     "a_trigger": 8,
+     "b_one_hop": 8,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "flip_vegan",
+    "recomputed": {
+     "graph": 12,
+     "a_trigger": 0,
+     "b_one_hop": 12,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "flip_vegan",
+    "recomputed": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 10,
+     "a_trigger": 10,
+     "b_one_hop": 10,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "set_allergen",
+    "recomputed": {
+     "graph": 170,
+     "a_trigger": 0,
+     "b_one_hop": 8,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 8,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 4,
+     "a_trigger": 4,
+     "b_one_hop": 4,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 14,
+     "a_trigger": 14,
+     "b_one_hop": 14,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "clear_allergen",
+    "recomputed": {
+     "graph": 122,
+     "a_trigger": 0,
+     "b_one_hop": 2,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 514,
+     "b_one_hop": 507,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 16,
+     "a_trigger": 16,
+     "b_one_hop": 16,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "set_allergen",
+    "recomputed": {
+     "graph": 252,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 751,
+     "b_one_hop": 751,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "set_allergen",
+    "recomputed": {
+     "graph": 1,
+     "a_trigger": 0,
+     "b_one_hop": 1,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 2,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 9,
+     "a_trigger": 9,
+     "b_one_hop": 9,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "clear_allergen",
+    "recomputed": {
+     "graph": 4,
+     "a_trigger": 0,
+     "b_one_hop": 4,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 8,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "set_allergen",
+    "recomputed": {
+     "graph": 4,
+     "a_trigger": 0,
+     "b_one_hop": 4,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 8,
+     "a_trigger": 8,
+     "b_one_hop": 8,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "clear_allergen",
+    "recomputed": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "set_allergen",
+    "recomputed": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 17,
+     "a_trigger": 17,
+     "b_one_hop": 17,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "flip_vegan",
+    "recomputed": {
+     "graph": 12,
+     "a_trigger": 0,
+     "b_one_hop": 5,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 30,
+     "b_one_hop": 18,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 4,
+     "a_trigger": 4,
+     "b_one_hop": 4,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "clear_allergen",
+    "recomputed": {
+     "graph": 18,
+     "a_trigger": 0,
+     "b_one_hop": 6,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "flip_vegan",
+    "recomputed": {
+     "graph": 6,
+     "a_trigger": 0,
+     "b_one_hop": 3,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 24,
+     "b_one_hop": 18,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 17,
+     "a_trigger": 17,
+     "b_one_hop": 17,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "clear_allergen",
+    "recomputed": {
+     "graph": 62,
+     "a_trigger": 0,
+     "b_one_hop": 7,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 72,
+     "b_one_hop": 72,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "flip_vegan",
+    "recomputed": {
+     "graph": 31,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 8,
+     "a_trigger": 8,
+     "b_one_hop": 8,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "clear_allergen",
+    "recomputed": {
+     "graph": 11,
+     "a_trigger": 0,
+     "b_one_hop": 11,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "flip_vegan",
+    "recomputed": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "set_allergen",
+    "recomputed": {
+     "graph": 1,
+     "a_trigger": 0,
+     "b_one_hop": 1,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 5,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "set_allergen",
+    "recomputed": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 17,
+     "a_trigger": 17,
+     "b_one_hop": 17,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "clear_allergen",
+    "recomputed": {
+     "graph": 20,
+     "a_trigger": 0,
+     "b_one_hop": 17,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 16,
+     "a_trigger": 16,
+     "b_one_hop": 16,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 30,
+     "a_trigger": 30,
+     "b_one_hop": 30,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 14,
+     "a_trigger": 14,
+     "b_one_hop": 14,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "set_allergen",
+    "recomputed": {
+     "graph": 4,
+     "a_trigger": 0,
+     "b_one_hop": 1,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 6,
+     "b_one_hop": 4,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 14,
+     "a_trigger": 14,
+     "b_one_hop": 14,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "clear_allergen",
+    "recomputed": {
+     "graph": 20,
+     "a_trigger": 0,
+     "b_one_hop": 17,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 9,
+     "a_trigger": 9,
+     "b_one_hop": 9,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "flip_vegan",
+    "recomputed": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 14,
+     "a_trigger": 14,
+     "b_one_hop": 14,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 8,
+     "a_trigger": 8,
+     "b_one_hop": 8,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 4,
+     "a_trigger": 4,
+     "b_one_hop": 4,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "set_allergen",
+    "recomputed": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 11,
+     "a_trigger": 11,
+     "b_one_hop": 11,
+     "c_flat": 300
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   }
+  ],
+  "1000": [
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 28,
+     "a_trigger": 28,
+     "b_one_hop": 28,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "flip_vegan",
+    "recomputed": {
+     "graph": 1,
+     "a_trigger": 0,
+     "b_one_hop": 1,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 33,
+     "a_trigger": 33,
+     "b_one_hop": 33,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "clear_allergen",
+    "recomputed": {
+     "graph": 10,
+     "a_trigger": 0,
+     "b_one_hop": 10,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 20,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 32,
+     "a_trigger": 32,
+     "b_one_hop": 32,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "flip_vegan",
+    "recomputed": {
+     "graph": 1,
+     "a_trigger": 0,
+     "b_one_hop": 1,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 6,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "flip_vegan",
+    "recomputed": {
+     "graph": 5,
+     "a_trigger": 0,
+     "b_one_hop": 5,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "flip_vegan",
+    "recomputed": {
+     "graph": 242,
+     "a_trigger": 0,
+     "b_one_hop": 212,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 30,
+     "b_one_hop": 30,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 71,
+     "a_trigger": 71,
+     "b_one_hop": 71,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "clear_allergen",
+    "recomputed": {
+     "graph": 1,
+     "a_trigger": 0,
+     "b_one_hop": 1,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 2,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 20,
+     "a_trigger": 20,
+     "b_one_hop": 20,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "clear_allergen",
+    "recomputed": {
+     "graph": 7,
+     "a_trigger": 0,
+     "b_one_hop": 7,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "clear_allergen",
+    "recomputed": {
+     "graph": 78,
+     "a_trigger": 0,
+     "b_one_hop": 50,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 18,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 94,
+     "a_trigger": 94,
+     "b_one_hop": 94,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 28,
+     "a_trigger": 28,
+     "b_one_hop": 28,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 20,
+     "a_trigger": 20,
+     "b_one_hop": 20,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 54,
+     "a_trigger": 54,
+     "b_one_hop": 54,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "clear_allergen",
+    "recomputed": {
+     "graph": 7,
+     "a_trigger": 0,
+     "b_one_hop": 7,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 35,
+     "a_trigger": 35,
+     "b_one_hop": 35,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "set_allergen",
+    "recomputed": {
+     "graph": 241,
+     "a_trigger": 0,
+     "b_one_hop": 240,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 1085,
+     "b_one_hop": 5,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 54,
+     "a_trigger": 54,
+     "b_one_hop": 54,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "clear_allergen",
+    "recomputed": {
+     "graph": 265,
+     "a_trigger": 0,
+     "b_one_hop": 201,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 900,
+     "b_one_hop": 230,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "clear_allergen",
+    "recomputed": {
+     "graph": 242,
+     "a_trigger": 0,
+     "b_one_hop": 1,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 740,
+     "b_one_hop": 735,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "flip_vegan",
+    "recomputed": {
+     "graph": 4,
+     "a_trigger": 0,
+     "b_one_hop": 4,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "set_allergen",
+    "recomputed": {
+     "graph": 11,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 22,
+     "b_one_hop": 22,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 31,
+     "a_trigger": 31,
+     "b_one_hop": 31,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "flip_vegan",
+    "recomputed": {
+     "graph": 7,
+     "a_trigger": 0,
+     "b_one_hop": 7,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "clear_allergen",
+    "recomputed": {
+     "graph": 28,
+     "a_trigger": 0,
+     "b_one_hop": 10,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 65,
+     "b_one_hop": 50,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 54,
+     "a_trigger": 54,
+     "b_one_hop": 54,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 20,
+     "a_trigger": 20,
+     "b_one_hop": 20,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 28,
+     "a_trigger": 28,
+     "b_one_hop": 28,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 23,
+     "a_trigger": 23,
+     "b_one_hop": 23,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 28,
+     "a_trigger": 28,
+     "b_one_hop": 28,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 51,
+     "a_trigger": 51,
+     "b_one_hop": 51,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "set_allergen",
+    "recomputed": {
+     "graph": 2,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 20,
+     "a_trigger": 20,
+     "b_one_hop": 20,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 22,
+     "a_trigger": 22,
+     "b_one_hop": 22,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "set_allergen",
+    "recomputed": {
+     "graph": 3,
+     "a_trigger": 0,
+     "b_one_hop": 3,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 6,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 32,
+     "a_trigger": 32,
+     "b_one_hop": 32,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 21,
+     "a_trigger": 21,
+     "b_one_hop": 21,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 24,
+     "a_trigger": 24,
+     "b_one_hop": 24,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "flip_vegan",
+    "recomputed": {
+     "graph": 113,
+     "a_trigger": 0,
+     "b_one_hop": 1,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 144,
+     "b_one_hop": 144,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 23,
+     "a_trigger": 23,
+     "b_one_hop": 23,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "clear_allergen",
+    "recomputed": {
+     "graph": 4,
+     "a_trigger": 0,
+     "b_one_hop": 4,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 21,
+     "a_trigger": 21,
+     "b_one_hop": 21,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "set_allergen",
+    "recomputed": {
+     "graph": 109,
+     "a_trigger": 0,
+     "b_one_hop": 1,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 218,
+     "b_one_hop": 216,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 51,
+     "a_trigger": 51,
+     "b_one_hop": 51,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "flip_vegan",
+    "recomputed": {
+     "graph": 3,
+     "a_trigger": 0,
+     "b_one_hop": 3,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 102,
+     "a_trigger": 102,
+     "b_one_hop": 102,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 20,
+     "a_trigger": 20,
+     "b_one_hop": 20,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "flip_vegan",
+    "recomputed": {
+     "graph": 2,
+     "a_trigger": 0,
+     "b_one_hop": 2,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 102,
+     "a_trigger": 102,
+     "b_one_hop": 102,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "clear_allergen",
+    "recomputed": {
+     "graph": 1,
+     "a_trigger": 0,
+     "b_one_hop": 1,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "set_allergen",
+    "recomputed": {
+     "graph": 1,
+     "a_trigger": 0,
+     "b_one_hop": 1,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 2,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 28,
+     "a_trigger": 28,
+     "b_one_hop": 28,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "clear_allergen",
+    "recomputed": {
+     "graph": 1,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 2,
+     "b_one_hop": 2,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 45,
+     "a_trigger": 45,
+     "b_one_hop": 45,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "flip_vegan",
+    "recomputed": {
+     "graph": 1,
+     "a_trigger": 0,
+     "b_one_hop": 1,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 28,
+     "a_trigger": 28,
+     "b_one_hop": 28,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 54,
+     "a_trigger": 54,
+     "b_one_hop": 54,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "set_allergen",
+    "recomputed": {
+     "graph": 1,
+     "a_trigger": 0,
+     "b_one_hop": 1,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 5,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 48,
+     "a_trigger": 48,
+     "b_one_hop": 48,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 54,
+     "a_trigger": 54,
+     "b_one_hop": 54,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "set_allergen",
+    "recomputed": {
+     "graph": 1,
+     "a_trigger": 0,
+     "b_one_hop": 1,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 22,
+     "a_trigger": 22,
+     "b_one_hop": 22,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "clear_allergen",
+    "recomputed": {
+     "graph": 4,
+     "a_trigger": 0,
+     "b_one_hop": 4,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 23,
+     "a_trigger": 23,
+     "b_one_hop": 23,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 94,
+     "a_trigger": 94,
+     "b_one_hop": 94,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 23,
+     "a_trigger": 23,
+     "b_one_hop": 23,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "set_allergen",
+    "recomputed": {
+     "graph": 17,
+     "a_trigger": 0,
+     "b_one_hop": 17,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 34,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 32,
+     "a_trigger": 32,
+     "b_one_hop": 32,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 65,
+     "a_trigger": 65,
+     "b_one_hop": 65,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "clear_allergen",
+    "recomputed": {
+     "graph": 5,
+     "a_trigger": 0,
+     "b_one_hop": 5,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "clear_allergen",
+    "recomputed": {
+     "graph": 29,
+     "a_trigger": 0,
+     "b_one_hop": 29,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 2,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "clear_allergen",
+    "recomputed": {
+     "graph": 53,
+     "a_trigger": 0,
+     "b_one_hop": 18,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 106,
+     "b_one_hop": 70,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 58,
+     "a_trigger": 58,
+     "b_one_hop": 58,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 71,
+     "a_trigger": 71,
+     "b_one_hop": 71,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "flip_vegan",
+    "recomputed": {
+     "graph": 6,
+     "a_trigger": 0,
+     "b_one_hop": 5,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "clear_allergen",
+    "recomputed": {
+     "graph": 410,
+     "a_trigger": 0,
+     "b_one_hop": 7,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 1686,
+     "b_one_hop": 1663,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "flip_vegan",
+    "recomputed": {
+     "graph": 1,
+     "a_trigger": 0,
+     "b_one_hop": 1,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "flip_vegan",
+    "recomputed": {
+     "graph": 99,
+     "a_trigger": 0,
+     "b_one_hop": 19,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 12,
+     "b_one_hop": 12,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "clear_allergen",
+    "recomputed": {
+     "graph": 17,
+     "a_trigger": 0,
+     "b_one_hop": 17,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 12,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 45,
+     "a_trigger": 45,
+     "b_one_hop": 45,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 65,
+     "a_trigger": 65,
+     "b_one_hop": 65,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 94,
+     "a_trigger": 94,
+     "b_one_hop": 94,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 20,
+     "a_trigger": 20,
+     "b_one_hop": 20,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "clear_allergen",
+    "recomputed": {
+     "graph": 6,
+     "a_trigger": 0,
+     "b_one_hop": 6,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "set_allergen",
+    "recomputed": {
+     "graph": 41,
+     "a_trigger": 0,
+     "b_one_hop": 41,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 150,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 32,
+     "a_trigger": 32,
+     "b_one_hop": 32,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "flip_vegan",
+    "recomputed": {
+     "graph": 7,
+     "a_trigger": 0,
+     "b_one_hop": 6,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 18,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "set_allergen",
+    "recomputed": {
+     "graph": 49,
+     "a_trigger": 0,
+     "b_one_hop": 11,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 125,
+     "b_one_hop": 90,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 32,
+     "a_trigger": 32,
+     "b_one_hop": 32,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 22,
+     "a_trigger": 22,
+     "b_one_hop": 22,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "set_allergen",
+    "recomputed": {
+     "graph": 560,
+     "a_trigger": 0,
+     "b_one_hop": 32,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 45,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "set_allergen",
+    "recomputed": {
+     "graph": 282,
+     "a_trigger": 0,
+     "b_one_hop": 278,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 664,
+     "b_one_hop": 4,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 35,
+     "a_trigger": 35,
+     "b_one_hop": 35,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 22,
+     "a_trigger": 22,
+     "b_one_hop": 22,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "flip_vegan",
+    "recomputed": {
+     "graph": 381,
+     "a_trigger": 0,
+     "b_one_hop": 379,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 36,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 58,
+     "a_trigger": 58,
+     "b_one_hop": 58,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 94,
+     "a_trigger": 94,
+     "b_one_hop": 94,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 48,
+     "a_trigger": 48,
+     "b_one_hop": 48,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "clear_allergen",
+    "recomputed": {
+     "graph": 16,
+     "a_trigger": 0,
+     "b_one_hop": 16,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "set_allergen",
+    "recomputed": {
+     "graph": 13,
+     "a_trigger": 0,
+     "b_one_hop": 13,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 30,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 94,
+     "a_trigger": 94,
+     "b_one_hop": 94,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "clear_allergen",
+    "recomputed": {
+     "graph": 1,
+     "a_trigger": 0,
+     "b_one_hop": 1,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 2,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "flip_vegan",
+    "recomputed": {
+     "graph": 156,
+     "a_trigger": 0,
+     "b_one_hop": 55,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 108,
+     "b_one_hop": 12,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "set_allergen",
+    "recomputed": {
+     "graph": 5,
+     "a_trigger": 0,
+     "b_one_hop": 4,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 10,
+     "b_one_hop": 2,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "set_allergen",
+    "recomputed": {
+     "graph": 2,
+     "a_trigger": 0,
+     "b_one_hop": 2,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 4,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 102,
+     "a_trigger": 102,
+     "b_one_hop": 102,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 23,
+     "a_trigger": 23,
+     "b_one_hop": 23,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "flip_vegan",
+    "recomputed": {
+     "graph": 7,
+     "a_trigger": 0,
+     "b_one_hop": 7,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "set_allergen",
+    "recomputed": {
+     "graph": 10,
+     "a_trigger": 0,
+     "b_one_hop": 10,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 20,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 65,
+     "a_trigger": 65,
+     "b_one_hop": 65,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "flip_vegan",
+    "recomputed": {
+     "graph": 52,
+     "a_trigger": 0,
+     "b_one_hop": 27,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 12,
+     "b_one_hop": 6,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 31,
+     "a_trigger": 31,
+     "b_one_hop": 31,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "set_allergen",
+    "recomputed": {
+     "graph": 4,
+     "a_trigger": 0,
+     "b_one_hop": 4,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 17,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 24,
+     "a_trigger": 24,
+     "b_one_hop": 24,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 58,
+     "a_trigger": 58,
+     "b_one_hop": 58,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 23,
+     "a_trigger": 23,
+     "b_one_hop": 23,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 58,
+     "a_trigger": 58,
+     "b_one_hop": 58,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "flip_vegan",
+    "recomputed": {
+     "graph": 3,
+     "a_trigger": 0,
+     "b_one_hop": 3,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 23,
+     "a_trigger": 23,
+     "b_one_hop": 23,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "clear_allergen",
+    "recomputed": {
+     "graph": 73,
+     "a_trigger": 0,
+     "b_one_hop": 58,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 5,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "clear_allergen",
+    "recomputed": {
+     "graph": 1,
+     "a_trigger": 0,
+     "b_one_hop": 1,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "flip_vegan",
+    "recomputed": {
+     "graph": 1,
+     "a_trigger": 0,
+     "b_one_hop": 1,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 6,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "set_allergen",
+    "recomputed": {
+     "graph": 1,
+     "a_trigger": 0,
+     "b_one_hop": 1,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 2,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "set_allergen",
+    "recomputed": {
+     "graph": 1,
+     "a_trigger": 0,
+     "b_one_hop": 1,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "clear_allergen",
+    "recomputed": {
+     "graph": 28,
+     "a_trigger": 0,
+     "b_one_hop": 10,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 65,
+     "b_one_hop": 50,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "clear_allergen",
+    "recomputed": {
+     "graph": 13,
+     "a_trigger": 0,
+     "b_one_hop": 13,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 30,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "set_allergen",
+    "recomputed": {
+     "graph": 2,
+     "a_trigger": 0,
+     "b_one_hop": 2,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 4,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "set_allergen",
+    "recomputed": {
+     "graph": 42,
+     "a_trigger": 0,
+     "b_one_hop": 2,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 84,
+     "b_one_hop": 80,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 35,
+     "a_trigger": 35,
+     "b_one_hop": 35,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 51,
+     "a_trigger": 51,
+     "b_one_hop": 51,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "flip_vegan",
+    "recomputed": {
+     "graph": 12,
+     "a_trigger": 0,
+     "b_one_hop": 12,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 24,
+     "a_trigger": 24,
+     "b_one_hop": 24,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 48,
+     "a_trigger": 48,
+     "b_one_hop": 48,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "flip_vegan",
+    "recomputed": {
+     "graph": 3,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 6,
+     "b_one_hop": 6,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 32,
+     "a_trigger": 32,
+     "b_one_hop": 32,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 94,
+     "a_trigger": 94,
+     "b_one_hop": 94,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "set_allergen",
+    "recomputed": {
+     "graph": 95,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 366,
+     "b_one_hop": 366,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "flip_vegan",
+    "recomputed": {
+     "graph": 25,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 30,
+     "b_one_hop": 30,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "flip_vegan",
+    "recomputed": {
+     "graph": 2,
+     "a_trigger": 0,
+     "b_one_hop": 2,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 6,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "clear_allergen",
+    "recomputed": {
+     "graph": 99,
+     "a_trigger": 0,
+     "b_one_hop": 19,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 56,
+     "b_one_hop": 34,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "set_allergen",
+    "recomputed": {
+     "graph": 1,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 2,
+     "b_one_hop": 2,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 20,
+     "a_trigger": 20,
+     "b_one_hop": 20,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "flip_vegan",
+    "recomputed": {
+     "graph": 19,
+     "a_trigger": 0,
+     "b_one_hop": 19,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 18,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "flip_vegan",
+    "recomputed": {
+     "graph": 1,
+     "a_trigger": 0,
+     "b_one_hop": 1,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 6,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 45,
+     "a_trigger": 45,
+     "b_one_hop": 45,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 45,
+     "a_trigger": 45,
+     "b_one_hop": 45,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "set_allergen",
+    "recomputed": {
+     "graph": 1,
+     "a_trigger": 0,
+     "b_one_hop": 1,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 2,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 32,
+     "a_trigger": 32,
+     "b_one_hop": 32,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 54,
+     "a_trigger": 54,
+     "b_one_hop": 54,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 65,
+     "a_trigger": 65,
+     "b_one_hop": 65,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 51,
+     "a_trigger": 51,
+     "b_one_hop": 51,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 24,
+     "a_trigger": 24,
+     "b_one_hop": 24,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 21,
+     "a_trigger": 21,
+     "b_one_hop": 21,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "flip_vegan",
+    "recomputed": {
+     "graph": 39,
+     "a_trigger": 0,
+     "b_one_hop": 39,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "flip_vegan",
+    "recomputed": {
+     "graph": 1,
+     "a_trigger": 0,
+     "b_one_hop": 1,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 48,
+     "a_trigger": 48,
+     "b_one_hop": 48,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "set_allergen",
+    "recomputed": {
+     "graph": 560,
+     "a_trigger": 0,
+     "b_one_hop": 32,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 45,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 24,
+     "a_trigger": 24,
+     "b_one_hop": 24,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 35,
+     "a_trigger": 35,
+     "b_one_hop": 35,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "clear_allergen",
+    "recomputed": {
+     "graph": 410,
+     "a_trigger": 0,
+     "b_one_hop": 7,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 1686,
+     "b_one_hop": 1663,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 51,
+     "a_trigger": 51,
+     "b_one_hop": 51,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "set_allergen",
+    "recomputed": {
+     "graph": 832,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 2510,
+     "b_one_hop": 2510,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "set_allergen",
+    "recomputed": {
+     "graph": 2,
+     "a_trigger": 0,
+     "b_one_hop": 2,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 4,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 28,
+     "a_trigger": 28,
+     "b_one_hop": 28,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "clear_allergen",
+    "recomputed": {
+     "graph": 12,
+     "a_trigger": 0,
+     "b_one_hop": 10,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 24,
+     "b_one_hop": 4,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "set_allergen",
+    "recomputed": {
+     "graph": 7,
+     "a_trigger": 0,
+     "b_one_hop": 7,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 21,
+     "a_trigger": 21,
+     "b_one_hop": 21,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "clear_allergen",
+    "recomputed": {
+     "graph": 1,
+     "a_trigger": 0,
+     "b_one_hop": 1,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 2,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "set_allergen",
+    "recomputed": {
+     "graph": 1,
+     "a_trigger": 0,
+     "b_one_hop": 1,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 58,
+     "a_trigger": 58,
+     "b_one_hop": 58,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "flip_vegan",
+    "recomputed": {
+     "graph": 57,
+     "a_trigger": 0,
+     "b_one_hop": 13,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 108,
+     "b_one_hop": 84,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 24,
+     "a_trigger": 24,
+     "b_one_hop": 24,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "clear_allergen",
+    "recomputed": {
+     "graph": 49,
+     "a_trigger": 0,
+     "b_one_hop": 11,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "flip_vegan",
+    "recomputed": {
+     "graph": 20,
+     "a_trigger": 0,
+     "b_one_hop": 6,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 60,
+     "b_one_hop": 54,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 54,
+     "a_trigger": 54,
+     "b_one_hop": 54,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "clear_allergen",
+    "recomputed": {
+     "graph": 186,
+     "a_trigger": 0,
+     "b_one_hop": 20,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 216,
+     "b_one_hop": 210,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "flip_vegan",
+    "recomputed": {
+     "graph": 98,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 23,
+     "a_trigger": 23,
+     "b_one_hop": 23,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "clear_allergen",
+    "recomputed": {
+     "graph": 16,
+     "a_trigger": 0,
+     "b_one_hop": 16,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "flip_vegan",
+    "recomputed": {
+     "graph": 1,
+     "a_trigger": 0,
+     "b_one_hop": 1,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "set_allergen",
+    "recomputed": {
+     "graph": 2,
+     "a_trigger": 0,
+     "b_one_hop": 2,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 10,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "set_allergen",
+    "recomputed": {
+     "graph": 1,
+     "a_trigger": 0,
+     "b_one_hop": 1,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 2,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 71,
+     "a_trigger": 71,
+     "b_one_hop": 71,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "clear_allergen",
+    "recomputed": {
+     "graph": 73,
+     "a_trigger": 0,
+     "b_one_hop": 58,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 5,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 51,
+     "a_trigger": 51,
+     "b_one_hop": 51,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 102,
+     "a_trigger": 102,
+     "b_one_hop": 102,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 45,
+     "a_trigger": 45,
+     "b_one_hop": 45,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "set_allergen",
+    "recomputed": {
+     "graph": 4,
+     "a_trigger": 0,
+     "b_one_hop": 1,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 6,
+     "b_one_hop": 4,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 45,
+     "a_trigger": 45,
+     "b_one_hop": 45,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "clear_allergen",
+    "recomputed": {
+     "graph": 73,
+     "a_trigger": 0,
+     "b_one_hop": 58,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 5,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 28,
+     "a_trigger": 28,
+     "b_one_hop": 28,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "flip_vegan",
+    "recomputed": {
+     "graph": 2,
+     "a_trigger": 0,
+     "b_one_hop": 2,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 45,
+     "a_trigger": 45,
+     "b_one_hop": 45,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 23,
+     "a_trigger": 23,
+     "b_one_hop": 23,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 20,
+     "a_trigger": 20,
+     "b_one_hop": 20,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "set_allergen",
+    "recomputed": {
+     "graph": 4,
+     "a_trigger": 0,
+     "b_one_hop": 4,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 8,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   },
+   {
+    "kind": "supplier",
+    "recomputed": {
+     "graph": 31,
+     "a_trigger": 31,
+     "b_one_hop": 31,
+     "c_flat": 1000
+    },
+    "wrong": {
+     "graph": 0,
+     "a_trigger": 0,
+     "b_one_hop": 0,
+     "c_flat": 0
+    }
+   }
+  ]
+ },
+ "by_kind": {
+  "set_allergen": {
+   "n": 34,
+   "graph": {
+    "wrong_lines": 0,
+    "recomputed": 2908
+   },
+   "a_trigger": {
+    "wrong_lines": 5482,
+    "recomputed": 0
+   },
+   "b_one_hop": {
+    "wrong_lines": 3301,
+    "recomputed": 716
+   },
+   "c_flat": {
+    "wrong_lines": 0,
+    "recomputed": 34000
+   }
+  },
+  "clear_allergen": {
+   "n": 33,
+   "graph": {
+    "wrong_lines": 0,
+    "recomputed": 2219
+   },
+   "a_trigger": {
+    "wrong_lines": 5649,
+    "recomputed": 0
+   },
+   "b_one_hop": {
+    "wrong_lines": 4711,
+    "recomputed": 677
+   },
+   "c_flat": {
+    "wrong_lines": 0,
+    "recomputed": 33000
+   }
+  },
+  "flip_vegan": {
+   "n": 33,
+   "graph": {
+    "wrong_lines": 0,
+    "recomputed": 1372
+   },
+   "a_trigger": {
+    "wrong_lines": 606,
+    "recomputed": 0
+   },
+   "b_one_hop": {
+    "wrong_lines": 378,
+    "recomputed": 836
+   },
+   "c_flat": {
+    "wrong_lines": 0,
+    "recomputed": 33000
+   }
+  },
+  "supplier": {
+   "n": 100,
+   "graph": {
+    "wrong_lines": 0,
+    "recomputed": 4323
+   },
+   "a_trigger": {
+    "wrong_lines": 0,
+    "recomputed": 4323
+   },
+   "b_one_hop": {
+    "wrong_lines": 0,
+    "recomputed": 4323
+   },
+   "c_flat": {
+    "wrong_lines": 0,
+    "recomputed": 100000
+   }
+  }
+ },
+ "ties": {
+  "n": 3,
+  "pairs": [
+   "en:concentrated-grape-juice ve",
+   "en:concentrated-grape-juice vg",
+   "fr:chocolat-noir-de-couverture vg"
+  ]
+ },
+ "c3": {
+  "batches": 40,
+  "changed_lines": 12790,
+  "scored": {
+   "graph": 11062,
+   "a_trigger": 2393,
+   "b_one_hop": 5485,
+   "c_flat": 0
+  },
+  "share": {
+   "graph": 0.865,
+   "a_trigger": 0.187,
+   "b_one_hop": 0.429,
+   "c_flat": 0.0
+  }
+ },
+ "miss_rate": {
+  "products": 905,
+  "declared": 2268,
+  "missed_one_hop": 1436,
+  "missed_walk": 490,
+  "one_hop": 0.633,
+  "walk": 0.216
+ },
+ "pass": {
+  "c1": true,
+  "a_10x": true,
+  "b_10x": true,
+  "cost_10pct": true,
+  "wasm_p50": "pending",
+  "all": "pending"
+ },
+ "synthetic": {
+  "recipes": false,
+  "supplier_parts": true
+ },
+ "runtime_s": 27.6
+}
