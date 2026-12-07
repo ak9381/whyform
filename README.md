@@ -14,7 +14,7 @@ The page re-orders itself to warn a parent buying for a child with a milk allerg
 
 Undeclared allergens were the single biggest cause of US food recalls in 2024: 101 of 296 recall announcements (34%), FDA and USDA combined, as counted by U.S. PIRG Education Fund, [Food for Thought 2025](https://pirg.org/illinois/edfund/resources/food-for-thought-2025/). On 905 real Open Food Facts bars, an ingredient-only lookup misses 1,436 of 2,268 allergens the bars declare (63.3%); walking the taxonomy misses 490 (21.6%) (`results/CATALOGUE.md`). Whyform's output is a draft for a person, never a label or a safety check.
 
-And you design the page by dragging. Move a cursor across a map of real web page sections and the page rebuilds itself from the sections Relate retrieves. The same graph builds the product page, its ads, its Google snippet, its schema, its AI-answer text and its launch email.
+You also design the page by dragging. Move a cursor across a map of real web page sections and the page rebuilds itself from the sections Relate retrieves. The same graph builds the product page, its ads, its Google snippet, its schema, its AI-answer text and its launch email.
 
 **Live: https://whyform.pages.dev** (studio: https://whyform.pages.dev/studio). Everything runs in your browser tab.
 
