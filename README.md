@@ -91,7 +91,7 @@ Readers in the demo: a parent buying for a child with a milk allergy, a gym regu
 All of it is derived from the graph in your browser, and the Ship step downloads each file:
 
 - the product page, as one HTML file
-- ads
+- a search ad: three headlines and two descriptions, each within Google's responsive search ad length limits (headlines up to 30 characters, descriptions up to 90, per [Google Ads Help](https://support.google.com/google-ads/answer/7684791)). Each part shows its count, and every demo state in the tests fits (`tests/test_ads.py`). When too few true lines fit, the ad is left out (in `copy.txt`)
 - the Google title and description
 - Open Graph and Twitter tags
 - the product schema: price, availability, a description, a drawn product image (PNG), and diet facts as product properties

@@ -1,4 +1,4 @@
-import { money } from './claims.js';
+import { money, adItems, adParts, chars, HEADLINE, DESCRIPTION, NOT_ENOUGH } from './claims.js';
 import { nice } from './labels.js';
 
 // Decode a taste profile (six values, 0..1) into the look and voice of the generated page, then build the page
@@ -189,8 +189,17 @@ export function renderSurfaces({ lines, changed = new Set(), old = {} }) {
       ? `<span class="pg-new" data-claim="${key}">${was ? `<del>${esc(was)}</del> ` : ''}${esc(v ?? 'Line removed')}</span>`
       : `<span data-claim="${key}">${esc(v)}</span>`;
   };
+  // A responsive search ad: each headline and description with its length against Google's limit (claims.js).
+  const part = (t, n, cls) => `<p class="${cls}">${esc(t)} <span class="sf-n">${chars(t)}/${n}</span></p>`;
+  const adClaim = key => {
+    const { headlines, descriptions } = adItems(lines[key]), was = old[key];
+    const body = headlines.map(h => part(h, HEADLINE, 'sf-ad')).join('') + descriptions.map(d => part(d, DESCRIPTION, 'sf-ad2')).join('');
+    return changed.has(key) ? `<div class="pg-new" data-claim="${key}">${was ? `<del>${esc(was.replace('\n', ' | '))}</del>` : ''}${body}</div>`
+      : `<div data-claim="${key}">${body}</div>`;
+  };
+  const adHtml = adParts(lines) ? adClaim('ad.diet') + adClaim('ad.price') : `<em class="sf-none">${NOT_ENOUGH}</em>`;
   return [
-    ['Instagram ad', 'ad', `<p class="sf-ad">${m('ad.diet')}</p><p class="sf-ad2">${m('ad.price')}</p>`],
+    ['Search ad', 'ad', adHtml],
     ['Google result', 'seo', `<p class="sf-serp-t">${m('seo.title')}</p><p class="sf-serp-u">daybreak.example/bar</p><p>${m('seo.description')}</p>`],
     ['Product schema', 'schema', `<pre class="sf-code">{\n  "@type": "Product",\n  ${m('jsonld.offer')},\n  ${m('jsonld.diet')}\n}</pre>`],
     ['Answer engines', 'aeo', `<p>${m('aeo.answer')}</p>`],

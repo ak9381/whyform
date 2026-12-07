@@ -68,7 +68,7 @@ class HonestPriceLines(unittest.TestCase):
         f = {**self.facts(sale_pct=0), 'vegan': 'yes'}
         self.assertEqual(render('hero.price', f, 'X'), '$40')
         self.assertIsNone(render('offer.savings', f, 'X'))
-        self.assertEqual(render('ad.price', f, 'X'), 'Ships free.')
+        self.assertEqual(render('ad.price', f, 'X'), 'Ships free\nShips free.')
         self.assertEqual(render('email.subject', f, 'X'), 'X (vegan)')
 
     def test_no_sale_and_no_free_shipping_hides_the_ad_price(self):

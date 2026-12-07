@@ -8,8 +8,10 @@ import json, os, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(os.path.dirname(HERE)))
+from tests.test_ads import RANDOM  # noqa: E402
 from tests.test_engine import fresh  # noqa: E402
 from whyform import catalogue, engine  # noqa: E402
+from whyform.claims import ad_parts  # noqa: E402
 from whyform.export import write  # noqa: E402
 
 IN, US = 'daybreak-bar', 'daybreak-bar-us'
@@ -54,6 +56,7 @@ SCENARIOS = {
         ('emi_months', 0), ('emi_months', 1.5), ('return_days', 7.5), ('review_avg', 7), ('review_count', -1),
         ('rival_price', 0), ('ship_fee', -1), ('emi_months', 1))]),  # the last one is valid: the store still works
 }
+SCENARIOS.update(RANDOM)  # 50 seeded valid edits per demo product (tests/test_ads.py)
 POINTS = [(-0.8, 0.0), (0.4, -0.3), (0.0, 1.2), (-0.25, 0.5)]
 DECODE = [(0.0, 0.0), (-0.6, 0.9)]
 CAT_PARTS = ['en:coconut-oil']
@@ -97,8 +100,11 @@ def main():
     scen = {}
     for name, (pid, steps) in SCENARIOS.items():
         c = fresh()
-        results = [run(c, pid, s) for s in steps]
-        scen[name] = {'pid': pid, 'steps': steps, 'results': results, 'lines': engine.lines(c, pid),
+        results, ads = [], [ad_parts(engine.lines(c, pid))]
+        for s in steps:
+            results.append(run(c, pid, s))
+            ads.append(ad_parts(engine.lines(c, pid)))  # the search ad after each step (tests/js/ads.test.mjs)
+        scen[name] = {'pid': pid, 'steps': steps, 'results': results, 'ads': ads, 'lines': engine.lines(c, pid),
                       'facts': engine.stored_facts(c, pid), 'plans': {v: engine.page_plan(c, pid, v) for v in viewers}}
     pids = [IN, US]
     out = {

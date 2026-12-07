@@ -138,11 +138,12 @@ function setupGraph() {
   svg.innerHTML = html + '</g>';
 
   // ---------- the leaves: rendered claims, as Iris hangs images ----------
+  const head = t => (t || '').split('\n')[0]; // an ad line's headlines, without its description
   const leaf = (claim, l) => {
     const was = before.lines[claim], now = after.lines[claim];
     const body = {
       'hero.badges': () => `<ul class="pc-badges">${badgeList(was).map(b => `<li${badgeList(now).includes(b) ? '' : ' class="gone"'}><span>${esc(b)}</span></li>`).join('')}</ul>`,
-      'ad.diet': () => `<p class="lf-ad"><span class="old">${esc(was)}</span><span class="new">${esc(now)}</span></p><p class="lf-meta">Sponsored</p>`,
+      'ad.diet': () => `<p class="lf-ad"><span class="old">${esc(head(was))}</span><span class="new">${esc(head(now))}</span></p><p class="lf-meta">Sponsored</p>`,
       'seo.title': () => `<p class="lf-serp"><span class="old">${esc(was)}</span><span class="new">${esc(now)}</span></p><p class="lf-url">daybreak.example/bar</p>`,
       'email.subject': () => `<p class="lf-meta">Subject</p><p><span class="old">${esc(was)}</span><span class="new">${esc(now)}</span></p>`,
     }[claim]();

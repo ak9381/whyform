@@ -1,4 +1,5 @@
 import { Whyform, checkFact } from './engine.js';
+import { adParts, chars, HEADLINE, DESCRIPTION } from './claims.js';
 import { NEUTRAL, decode, renderPage, renderSurfaces, cleanPage as cleanHtml } from './page.js';
 import { GraphCanvas, LAYERS } from './canvas.js';
 import { DesignMap } from './map.js';
@@ -631,7 +632,10 @@ ${metaTags(l, wf.facts(pid()), state.market, wf.productName(pid()), shipUrl())}
 }
 function renderShip() {
   const l = wf.lines(pid()), f = wf.facts(pid()), name = wf.productName(pid());
-  const copy = `Ad: ${l['ad.diet'] || ''}\nAd: ${l['ad.price'] || ''}\nGoogle title: ${l['seo.title']}\nGoogle description: ${l['seo.description']}\nAnswer engines: ${l['aeo.answer']}\nEmail subject: ${l['email.subject']}\n`;
+  const ad = adParts(l); // too few true lines: the export leaves the ad out
+  const adTxt = ad ? [...ad.headlines.map((h, i) => `Headline ${i + 1}: ${h} (${chars(h)}/${HEADLINE})`),
+    ...ad.descriptions.map((d, i) => `Description ${i + 1}: ${d} (${chars(d)}/${DESCRIPTION})`)].join('\n') + '\n' : '';
+  const copy = `${adTxt}Google title: ${l['seo.title']}\nGoogle description: ${l['seo.description']}\nAnswer engines: ${l['aeo.answer']}\nEmail subject: ${l['email.subject']}\n`;
   const mcp = JSON.stringify({ mcpServers: { whyform: { command: 'python', args: ['-m', 'whyform.mcp'], cwd: '/path/to/whyform' } } }, null, 2);
   const kit = shipKit(), url = shipUrl();
   const { wordmarkSvg, ...brand } = kit;

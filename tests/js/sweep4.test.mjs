@@ -27,7 +27,7 @@ test('I1: free-from badges say "No ... ingredients" on every surface', async () 
   const all = page(wf) + renderSurfaces({ lines: wf.lines(US) });
   assert.match(all, /No nut ingredients/);
   assert.doesNotMatch(all, /Nut-free|Dairy-free/);
-  assert.match(wf.lines(US)['ad.diet'], /^Vegan · No dairy ingredients · No nut ingredients · Gluten-free\./);
+  assert.match(wf.lines(US)['ad.diet'], /^Vegan\. No dairy ingredients \| No nut ingredients\nVegan\. No dairy ingredients\. No nut ingredients\. Gluten-free\./);
 });
 
 test('I2: the name is a fact; a change rewrites the lines that use it, with a path', async () => {

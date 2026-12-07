@@ -32,11 +32,66 @@ NUTS = ('en:nuts', 'en:peanuts')
 ANIMAL = ('en:milk', 'en:eggs', 'en:fish', 'en:crustaceans', 'en:molluscs')
 
 
+def _badge_list(f):
+    return [b for b, ok in (('Vegan', f['vegan'] == 'yes'), ('No dairy ingredients', 'en:milk' not in f['allergens']),
+                            ('No nut ingredients', not set(NUTS) & set(f['allergens'])),
+                            ('Gluten-free', _gluten_free(f))) if ok]
+
+
 def _badges(f):
-    out = [b for b, ok in (('Vegan', f['vegan'] == 'yes'), ('No dairy ingredients', 'en:milk' not in f['allergens']),
-                           ('No nut ingredients', not set(NUTS) & set(f['allergens'])),
-                           ('Gluten-free', _gluten_free(f))) if ok]
-    return ' · '.join(out)
+    return ' · '.join(_badge_list(f))
+
+
+# Google Ads Help, "About responsive search ads" (support.google.com/google-ads/answer/7684791, read 8 Dec 2026):
+# 3 to 15 headlines of up to 30 characters, 2 to 4 descriptions of up to 90 characters.
+HEADLINE, DESCRIPTION = 30, 90
+MIN_HEADLINES, MIN_DESCRIPTIONS = 3, 2
+SLOGAN = 'Snack without the guesswork'
+NOT_ENOUGH = 'Not enough true lines for an ad yet'
+
+
+def _fit(cands, limit):
+    """The first candidate (longest first) that fits, else None. Never cut mid-word."""
+    return next((c for c in cands if len(c) <= limit), None)
+
+
+def _pack(items, limit):
+    """Headlines from whole items: each takes as many next items as fit, joined by '. '. An item that fits nowhere is dropped."""
+    out, i = [], 0
+    while i < len(items):
+        j = next((j for j in range(len(items), i, -1) if len('. '.join(items[i:j])) <= limit), None)
+        if j:
+            out.append('. '.join(items[i:j]))
+        i = j or i + 1
+    return out
+
+
+def _ad(heads, desc):
+    """One string per claim, so each stays one line in the evals: headlines joined by ' | ', a newline, the description."""
+    return ' | '.join(heads) + ('\n' + desc if desc else '')
+
+
+def _ad_diet(f):
+    b = _badge_list(f)
+    if not b:
+        return None
+    return _ad((_pack(b, HEADLINE) + [SLOGAN])[:2], _fit(['. '.join(b) + f'. {SLOGAN}.', '. '.join(b) + '.'], DESCRIPTION))
+
+
+def _ad_price(f):
+    p = ([f"{f['savings_pct']}% off today"] if f['savings_pct'] > 0 else []) + (['Ships free'] if f['ships_free'] else [])
+    return _ad(_pack(p, HEADLINE)[:1], _fit(['. '.join(p) + '.'], DESCRIPTION)) if p else None
+
+
+def ad_parts(lines):
+    """The responsive search ad from the two ad lines: {'headlines', 'descriptions'}, or None when too few true lines fit.
+    A part over its limit (an approved wording, say) is left out, so no ad part is ever over Google's limits."""
+    heads, descs = [], []
+    for cid in ('ad.diet', 'ad.price'):
+        h, _, d = (lines.get(cid) or '').partition('\n')
+        heads += [x for x in h.split(' | ') if x and len(x) <= HEADLINE]
+        descs += [d] if d and len(d) <= DESCRIPTION else []
+    return {'headlines': heads, 'descriptions': descs} if len(heads) >= MIN_HEADLINES and len(descs) >= MIN_DESCRIPTIONS else None
 
 
 def _vegan_answer(f):
@@ -85,9 +140,8 @@ CLAIMS = {
     'faq.vegan': ('page', ['vegan'], lambda f: 'Yes, every ingredient is plant-based.' if f['vegan'] == 'yes'
                   else 'No. Some ingredients are not plant-based, or may not be.'),
     'faq.returns': ('page', ['return_days'], lambda f: f"{f['return_days']}-day easy returns."),
-    'ad.diet': ('ads', ['vegan', 'allergens', 'certified_gluten_free'], lambda f: (_badges(f) + '. Snack without the guesswork.') if _badges(f) else None),
-    'ad.price': ('ads', ['savings_pct', 'ships_free'], lambda f: ' '.join(
-        ([f"{f['savings_pct']}% off today."] if f['savings_pct'] > 0 else []) + (['Ships free.'] if f['ships_free'] else [])) or None),
+    'ad.diet': ('ads', ['vegan', 'allergens', 'certified_gluten_free'], _ad_diet),  # headlines 1 and 2, description 1
+    'ad.price': ('ads', ['savings_pct', 'ships_free'], _ad_price),  # headline 3, description 2
     'seo.title': ('seo', ['vegan', 'allergens', 'certified_gluten_free', 'name'], lambda f: '{name}' + (f" | {_badges(f)}" if _badges(f) else '')),
     'seo.description': ('seo', ['code_price', 'allergens', 'market'],
                         lambda f: f"{money(f, f['code_price'])}." + (f" Contains {_allergens(f)}." if _allergens(f) else '')),
