@@ -547,13 +547,15 @@ function showBar(bar, sets = barSets(wf, bar)) {
     const p = recipe.map(i => allergenPath(wf, i)).find(p => p && p.allergens.split(',').map(x => x.trim()).includes(a));
     return `${bare(a)}: ${p.path.map(bare).join(' -> ')}`;
   });
-  const drafts = lines(facts(wf, ['off:' + code])['off:' + code], `Bar ${code}`);
+  const all = Object.entries(lines(facts(wf, ['off:' + code])['off:' + code], `Bar ${code}`));
+  const drafts = all.filter(([, v]) => v && !v.endsWith('[]')); // no text, or a JSON-LD list with nothing in it
   $('#barOut').innerHTML = `<h4>Open Food Facts code ${esc(code)}</h4>`
     + `<div class="bar-cols">${[['On its label (declared)', declared], ['Found by one hop', oneHop], ['Found by the graph walk', walk]]
       .map(([h, xs]) => `<div><h4>${h}</h4>${tagList(xs)}</div>`).join('')}</div>`
     + (paths.length ? `<h4>How the graph finds what one hop misses</h4><ul>${paths.map(p => `<li class="mono">${esc(p)}</li>`).join('')}</ul>` : '')
-    + `<h4>Draft lines Whyform would write from these facts</h4><ol>${Object.entries(drafts)
-      .map(([k, v]) => `<li><span class="mono">${esc(k)}</span> ${esc(v || 'No line for this bar.')}</li>`).join('')}</ol>`;
+    + `<h4>Draft lines Whyform would write from these facts</h4><ol>${drafts
+      .map(([k, v]) => `<li><span class="mono">${esc(k)}</span> ${esc(v)}</li>`).join('')}</ol>`
+    + `<p>${drafts.length} of ${all.length} lines apply to this bar.</p>`;
 }
 async function barData() {
   try { await loadCat(); return cat.data; } catch (err) { $('#barOut').textContent = `The bars did not load: ${err.message}. Reload to try again.`; return null; }
