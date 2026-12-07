@@ -18,6 +18,10 @@ You also design the page by dragging. Move a cursor across a map of real web pag
 
 **Live: https://whyform.pages.dev** (studio: https://whyform.pages.dev/studio). Everything runs in your browser tab.
 
+![The studio after "Pea protein becomes whey protein isolate": one hop sees nothing, the graph walks to milk, the page re-orders for the allergy parent, and the same switch at a shared supplier touches 31 of 1,000 real bars.](docs/img/keep-it-true.jpg)
+
+![The design map: each page slot is retrieved from the nearest real sections, shown by the strings.](docs/img/design-map.jpg)
+
 ## Review in 60 seconds
 
 1. Open https://whyform.pages.dev/studio?demo=whey. The graph loads into Relate (WebAssembly) in your tab. No key, no server.
