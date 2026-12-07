@@ -19,6 +19,7 @@
       ]
     }
   ],
+  "in_stock": true,
   "pricing": {
     "mrp": 599,
     "sale_pct": 20,

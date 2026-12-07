@@ -655,13 +655,16 @@ function renderShip() {
     <ul class="ship-list">
     ${row('page.html', 'One HTML file in your current design and wording, with search and social tags and the product schema inside.')}
     ${row('schema.json', 'Product schema for search engines.', `<pre class="sf-code">${esc(jsonld())}</pre>`)}
-    ${row('copy.txt', 'Ads, search and email copy.', `<pre class="sf-code">${esc(copy)}</pre>`)}
+    ${row('copy.txt', 'Ads, search and email copy, and the AI answer as plain text for the visible page.', `<pre class="sf-code">${esc(copy)}</pre>`)}
     ${row('sitemap.xml', 'One entry for the page address, dated today.')}
     ${row('robots.txt', 'Lets every crawler in and points to the sitemap.')}
-    ${row('llms.txt', 'A plain summary for answer engines: allergens, price and returns.', `<pre class="sf-code">${esc(llmsTxt(l, f, name))}</pre>`)}
     ${row('brand.json', `Palette, type and voice from your taste. Display face: ${esc(kit.type.display)}.`, `<div class="ship-sws">${swatches}</div>`)}
     ${row('wordmark.svg', 'The product name in your display face and brand colour.', `<div class="ship-wm">${wordmarkSvg}</div>`)}
     ${row('keywords.txt', 'Search phrases taken from the facts and the reader worries. Search volumes not measured.', `<pre class="sf-code">${esc(kw)}</pre>`)}
+    </ul>
+    <p class="ship-also"><b>Also emitted</b></p>
+    <ul class="ship-list">
+    ${row('llms.txt', 'A plain summary: allergens, price and returns. Google says Search does not use it.', `<pre class="sf-code">${esc(llmsTxt(l, f, name))}</pre>`)}
     </ul>
     <div class="ship-item"><b>Hand it to an agent</b><p>Run Whyform as an MCP server so a coding agent can grow the page through the same graph.</p><pre class="sf-code">${esc(mcp)}</pre></div>`;
   $('#shipUrl').onchange = () => { renderShip(); $('#shipUrl').focus(); }; // the rerender replaces the input

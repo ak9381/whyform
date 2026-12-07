@@ -38,7 +38,7 @@ class Grow(unittest.TestCase):
         self.assertEqual(lines['faq.allergens'], 'Contains: nuts.')  # almond -> nuts, only on an ancestor
         self.assertEqual(lines['hero.price'], '₹479 (MRP ₹599)')
         self.assertEqual(lines['offer.shipping'], 'Ships free')
-        self.assertIn('VeganDiet', lines['jsonld.diet'])
+        self.assertIn('"value": "Vegan"', lines['jsonld.diet'])
 
 
 class EditRecipe(unittest.TestCase):
@@ -51,7 +51,7 @@ class EditRecipe(unittest.TestCase):
         self.assertEqual(changed['faq.allergens']['after'], 'Contains: milk, nuts.')
         for k in ('faq.vegan', 'ad.diet', 'seo.title', 'jsonld.diet', 'aeo.answer', 'email.subject'):
             self.assertIn(k, changed)
-        self.assertNotIn('VeganDiet', changed['jsonld.diet']['after'])
+        self.assertNotIn('"Vegan"', changed['jsonld.diet']['after'])
         self.assertEqual(changed['faq.allergens']['path'][:2], ['chocolate chips', 'en:milk-solids'])
         self.assertNotIn('hero.price', changed)  # nothing about price moved
         self.assertIn('faq.returns', res['untouched_approved'])

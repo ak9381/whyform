@@ -1,6 +1,8 @@
 // The ship pack: search tags, sitemap, robots, llms.txt, brand kit and keywords, all derived from the graph
 // and the decoded taste. Pure functions, no network, so they re-derive the moment a fact changes.
 
+import { dietValues, render } from './claims.js';
+
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const meta = (attr, key, val) => `<meta ${attr}="${key}" content="${esc(val)}">`;
 
@@ -100,12 +102,15 @@ export function keywordsTxt(list) {
   return `Keywords derived from the product graph. Search volumes not measured.\nDiet words come from the facts in the graph; they are not a certification.\n\n${list.map(k => `${k.term}\t(${k.from})`).join('\n')}\n`;
 }
 
+// Product schema. Diet facts are additionalProperty entries: schema.org suitableForDiet is not a Product property.
 export function jsonld(f, name, market) {
-  const diets = [f.vegan === 'yes' && 'https://schema.org/VeganDiet', f.vegetarian === 'yes' && 'https://schema.org/VegetarianDiet',
-    !(f.allergens || []).includes('en:gluten') && f.certified_gluten_free && 'https://schema.org/GlutenFreeDiet'].filter(Boolean);
+  const g = { allergens: [], ...f };
   return JSON.stringify({ '@context': 'https://schema.org', '@type': 'Product', name, ...(name.startsWith('Daybreak ') ? { brand: 'Daybreak' } : {}), // a renamed product has no known brand
-    offers: { '@type': 'Offer', price: String(f.code_price), priceCurrency: market === 'us' ? 'USD' : 'INR' },
-    suitableForDiet: diets,
+    description: `${render('hero.tagline', g, name)} ${render('faq.allergens', g, name)}`,
+    image: 'wordmark.svg', // the Ship step's wordmark file, next to page.html
+    offers: { '@type': 'Offer', price: String(f.code_price), priceCurrency: market === 'us' ? 'USD' : 'INR',
+      availability: `https://schema.org/${f.in_stock ?? true ? 'InStock' : 'OutOfStock'}` },
+    additionalProperty: dietValues(g).map(value => ({ '@type': 'PropertyValue', name: 'Diet', value })),
     // demo review numbers are sample data, never structured data a search engine would show as a real rating
     ...(f.review_count >= 20 && !f.demo ? { aggregateRating: { '@type': 'AggregateRating', ratingValue: f.review_avg, reviewCount: f.review_count } } : {}) }, null, 2)
     .replace(/<\//g, '<\\/'); // page.html embeds this in a <script>; a "</script>" in a name would end it early

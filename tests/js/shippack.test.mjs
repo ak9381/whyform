@@ -75,3 +75,21 @@ test('ship: the demo product has no aggregateRating; a real product with 20+ rev
   const real = JSON.parse(jsonld({ ...wf.facts(US), demo: false }, 'Bar', 'us'));
   assert.equal(real.aggregateRating.reviewCount, 212);
 });
+
+test('ship: the product schema uses Product properties only and carries availability (Python: tests/test_corrections.py)', async () => {
+  const wf = await load();
+  for (const p of [US, 'daybreak-bar']) {
+    const ld = JSON.parse(jsonld(wf.facts(p), wf.productName(p), wf.marketOf(p)));
+    assert.equal(ld.suitableForDiet, undefined, p);
+    assert.equal(ld.offers.availability, 'https://schema.org/InStock', p);
+    assert.deepEqual(ld.additionalProperty[0], { '@type': 'PropertyValue', name: 'Diet', value: 'Vegan' }, p);
+    assert.equal(ld.image, 'wordmark.svg');
+    assert.equal(ld.description, 'Nothing in it comes from an animal. ' + wf.lines(p)['faq.allergens']);
+    const l = wf.lines(p), lines = JSON.parse(`{${l['jsonld.offer']}, ${l['jsonld.diet']}}`);
+    assert.equal(lines.suitableForDiet, undefined, p);
+    assert.equal(lines.offers.availability, 'https://schema.org/InStock', p);
+  }
+  wf.edit(US, { fact: 'in_stock', value: false });
+  assert.equal(JSON.parse(jsonld(wf.facts(US), 'Bar', 'us')).offers.availability, 'https://schema.org/OutOfStock');
+  assert.throws(() => wf.edit(US, { fact: 'in_stock', value: 1 }), /in_stock must be true or false/);
+});

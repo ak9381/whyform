@@ -20,6 +20,7 @@
       ]
     }
   ],
+  "in_stock": true,
   "pricing": {
     "mrp": 40,
     "sale_pct": 20,

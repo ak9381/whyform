@@ -92,7 +92,7 @@ class GlutenFree(unittest.TestCase):
     def test_certificate_and_no_gluten_gives_the_claim(self):
         f = {**self.BASE, 'certified_gluten_free': True}
         self.assertIn('Gluten-free', render('hero.badges', f, 'X'))
-        self.assertIn('GlutenFreeDiet', render('jsonld.diet', f, 'X'))
+        self.assertIn('"value": "Gluten-free"', render('jsonld.diet', f, 'X'))
 
     def test_gluten_in_the_walk_beats_the_certificate(self):
         f = {**self.BASE, 'allergens': ['en:gluten'], 'certified_gluten_free': True}

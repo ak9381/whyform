@@ -46,15 +46,10 @@ def _vegan_answer(f):
     return 'No. ' + (f"It contains {', '.join(animal)}." if animal else 'Some ingredients are not plant-based, or may not be.')
 
 
-def _diet_types(f):
-    out = []
-    if f['vegan'] == 'yes':
-        out.append('"https://schema.org/VeganDiet"')
-    if f['vegetarian'] == 'yes':
-        out.append('"https://schema.org/VegetarianDiet"')
-    if _gluten_free(f):
-        out.append('"https://schema.org/GlutenFreeDiet"')
-    return ', '.join(out)
+def _diet_props(f):
+    """Diet facts as Product additionalProperty entries (schema.org suitableForDiet is not a Product property)."""
+    out = [d for d, ok in (('Vegan', f['vegan'] == 'yes'), ('Vegetarian', f['vegetarian'] == 'yes'), ('Gluten-free', _gluten_free(f))) if ok]
+    return ', '.join(f'{{"@type": "PropertyValue", "name": "Diet", "value": "{d}"}}' for d in out)
 
 
 def _rival(f):
@@ -96,9 +91,10 @@ CLAIMS = {
     'seo.title': ('seo', ['vegan', 'allergens', 'certified_gluten_free', 'name'], lambda f: '{name}' + (f" | {_badges(f)}" if _badges(f) else '')),
     'seo.description': ('seo', ['code_price', 'allergens', 'market'],
                         lambda f: f"{money(f, f['code_price'])}." + (f" Contains {_allergens(f)}." if _allergens(f) else '')),
-    'jsonld.offer': ('schema', ['code_price', 'market'], lambda f: f'"offers": {{"@type": "Offer", "price": "{f["code_price"]}", '
-                     f'"priceCurrency": "{"USD" if f.get("market") == "us" else "INR"}"}}'),
-    'jsonld.diet': ('schema', ['vegan', 'vegetarian', 'allergens', 'certified_gluten_free'], lambda f: f'"suitableForDiet": [{_diet_types(f)}]'),
+    'jsonld.offer': ('schema', ['code_price', 'market', 'in_stock'], lambda f: f'"offers": {{"@type": "Offer", "price": "{f["code_price"]}", '
+                     f'"priceCurrency": "{"USD" if f.get("market") == "us" else "INR"}", '
+                     f'"availability": "https://schema.org/{"InStock" if f.get("in_stock", True) else "OutOfStock"}"}}'),
+    'jsonld.diet': ('schema', ['vegan', 'vegetarian', 'allergens', 'certified_gluten_free'], lambda f: f'"additionalProperty": [{_diet_props(f)}]'),
     'aeo.answer': ('aeo', ['vegan', 'allergens', 'name'], lambda f: 'Is {name} vegan? ' + _vegan_answer(f)),
     'proof.reviews': ('page', ['review_avg', 'review_count', 'demo'],
                       lambda f: ('Sample numbers for a fictional brand: rated' if f.get('demo') else 'Rated')

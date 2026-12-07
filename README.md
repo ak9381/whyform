@@ -16,9 +16,11 @@ recipe -> en:whey-protein-isolate -> en:whey-protein -> en:milk-proteins -> en:m
 
 The page re-orders itself to warn a parent buying for a child with a milk allergy. The India product tells the same story with coconut oil becoming ghee.
 
+On 200 changes to 1,000 real bars, Whyform recomputes 5.4% of the products a full flat recompute does (10,822 of 200,000, run 2026-12-07) and returns the path behind every rewritten line.
+
 ## Why this matters
 
-Undeclared allergens were the single biggest cause of US food recalls in 2024: 101 of 296 recall announcements (34%), FDA and USDA combined, as counted by U.S. PIRG Education Fund, [Food for Thought 2025](https://pirg.org/illinois/edfund/resources/food-for-thought-2025/). A lookup that reads only the listed ingredient misses most declared allergens on real bars (above). Whyform's output is a draft for a person, never a label or a safety check.
+In FDA recalls for major food allergens from fiscal years 2013 to 2019, labelling errors caused 71.1% of the recalls with a known root cause (914 of 1,286), and milk was the most common allergen (37.5%) (Sharma, Ma and Luccioli, J. Food Protection 2023, https://doi.org/10.1016/j.jfp.2023.100069). A lookup that reads only the listed ingredient misses most declared allergens on real bars (above). Whyform's output is a draft for a person, never a label or a safety check.
 
 **Live: https://whyform.pages.dev** (studio: https://whyform.pages.dev/studio). Everything runs in your browser tab.
 
@@ -92,12 +94,14 @@ All of it is derived from the graph in your browser, and the Ship step downloads
 - ads
 - the Google title and description
 - Open Graph and Twitter tags
-- the product schema
-- an answer for AI assistants, and `llms.txt`
+- the product schema: price, availability, a description, the wordmark as its image, and diet facts as product properties
+- an answer for AI assistants, as plain text to show on the visible page (in `copy.txt`)
 - `sitemap.xml` and `robots.txt`
 - the launch email subject
 - a brand kit from your taste profile: palette, type, voice rules and a wordmark
 - keywords derived from the graph
+
+Also emitted: `llms.txt`. Google says Search does not use it.
 
 Not generated: brand names, logos beyond a wordmark, search volumes, backlinks or rankings.
 
@@ -182,7 +186,7 @@ Read it honestly: the flat recompute-and-diff script ties on correctness, becaus
 | (c) Full flat recompute | 0 | 200,000 |
 | **Whyform on Relate** | **0** | **10,822** |
 
-Read it honestly: (c) ties with the graph on correctness. The graph's win over (c) is cost: it recomputes 5.4% of the products (c) recomputes. In Python wall time the graph is slower than (c) at p95 (99.09 ms against 16.01 ms per change). In Relate WebAssembly (Node 22) the graph's p50 is 19.29 ms per change (n = 200 changes, 1,000 products, `results/catalogue-browser.json`, 2026-12-07). On the real recipes, an ingredient-only lookup misses 1,436 of 2,268 declared allergens (63.3%, n = 905 products); the taxonomy walk misses 490 (21.6%). 3 ingredient and property pairs have equal-depth ancestors that disagree; ties are broken alphabetically. Pass rule: **met** (all four clauses). On 8 Dec the vegan answer rule changed (it now names only animal-derived ingredients), so the baselines' counts and the C3 n moved; the graph's wrong lines (0) and products recomputed did not. See the dated note at the end of `eval/PREREG-catalogue.md`.
+Read it honestly: (c) ties with the graph on correctness. The graph's win over (c) is cost: it recomputes 5.4% of the products (c) recomputes. In Python wall time the graph is slower than (c) at p95 (99.09 ms against 16.01 ms per change). Why: each change runs one graph traversal in Relate from Python, while (c) is a plain loop over 1,000 products in memory. In Relate WebAssembly (Node 22) the graph's p50 is 19.29 ms per change (n = 200 changes, 1,000 products, `results/catalogue-browser.json`, 2026-12-07). On the real recipes, an ingredient-only lookup misses 1,436 of 2,268 declared allergens (63.3%, n = 905 products); the taxonomy walk misses 490 (21.6%). 3 ingredient and property pairs have equal-depth ancestors that disagree; ties are broken alphabetically. Pass rule: **met** (all four clauses). On 8 Dec the vegan answer rule changed (it now names only animal-derived ingredients), so the baselines' counts and the C3 n moved; the graph's wrong lines (0) and products recomputed did not. See the dated note at the end of `eval/PREREG-catalogue.md`.
 
 Why the walk misses those 490 (`scripts/miss_causes.py`, `results/miss-causes.json`): 267 come from listed ids that are not in the taxonomy, 39 from taxonomy gaps, and 184 from declared tags with no source in the taxonomy (label-only text such as fr:avoine).
 
@@ -213,6 +217,7 @@ Rebuild from source: `bash scripts/fetch_off.sh && python -m whyform build && py
 - The held-out evaluation uses synthetic products. The catalogue evaluation uses real products with synthetic supplier links. Design retrieval has not been tested with people.
 - Recipe edits always recompute the three food facts (allergens, vegan, vegetarian), all of which depend on the recipe; price edits recompute only the facts downstream of the one changed.
 - A drag position not yet visited takes 61.58 ms at p50 and 70.61 ms at p95 in Relate WebAssembly (Node 22, n = 200 positions: 2 products, 4 readers, a 5 by 5 grid across the map; `node scripts/bench_design.mjs`, `results/design-browser.json`, 2026-12-07). Positions already visited are cached and run no query.
+- The pinned Open Food Facts file comments out the barley malt extract parent of barley malt syrup, so the walk draws no gluten from it. 17 of the 1,000 bars list it. Whyform never writes Gluten-free without a certificate, so no free-from line is affected; the allergy answer omits gluten from that ingredient. This is the upstream file's state, not a statement about any bar's label.
 - Reviews are never written by Whyform. Review templates show empty, labelled slots until real reviews exist, and social proof is hidden under 20 reviews.
 
 ## Prior work, tools and AI use

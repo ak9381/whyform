@@ -18,8 +18,8 @@
     "ad.price": "20% off today. Ships free.",
     "seo.title": "Daybreak Choco Almond Bar | Vegan · No dairy ingredients · Gluten-free",
     "seo.description": "₹479. Contains nuts.",
-    "jsonld.offer": "\"offers\": {\"@type\": \"Offer\", \"price\": \"479\", \"priceCurrency\": \"INR\"}",
-    "jsonld.diet": "\"suitableForDiet\": [\"https://schema.org/VeganDiet\", \"https://schema.org/VegetarianDiet\", \"https://schema.org/GlutenFreeDiet\"]",
+    "jsonld.offer": "\"offers\": {\"@type\": \"Offer\", \"price\": \"479\", \"priceCurrency\": \"INR\", \"availability\": \"https://schema.org/InStock\"}",
+    "jsonld.diet": "\"additionalProperty\": [{\"@type\": \"PropertyValue\", \"name\": \"Diet\", \"value\": \"Vegan\"}, {\"@type\": \"PropertyValue\", \"name\": \"Diet\", \"value\": \"Vegetarian\"}, {\"@type\": \"PropertyValue\", \"name\": \"Diet\", \"value\": \"Gluten-free\"}]",
     "aeo.answer": "Is Daybreak Choco Almond Bar vegan? Yes. It contains nuts.",
     "proof.reviews": "Sample numbers for a fictional brand: rated 4.6 out of 5 by 212 buyers",
     "compare.rival": "Unlike The usual protein bar (₹399): no milk, peanuts, soybeans and fully plant-based.",
@@ -50,6 +50,7 @@
     "review_avg": 4.6,
     "review_count": 212,
     "demo": true,
+    "in_stock": true,
     "certified_gluten_free": true,
     "rival_price": 399,
     "rival_name": "The usual protein bar",
@@ -550,8 +551,8 @@
       },
       {
        "claim": "jsonld.diet",
-       "before": "\"suitableForDiet\": [\"https://schema.org/VeganDiet\", \"https://schema.org/VegetarianDiet\", \"https://schema.org/GlutenFreeDiet\"]",
-       "after": "\"suitableForDiet\": [\"https://schema.org/VegetarianDiet\", \"https://schema.org/GlutenFreeDiet\"]",
+       "before": "\"additionalProperty\": [{\"@type\": \"PropertyValue\", \"name\": \"Diet\", \"value\": \"Vegan\"}, {\"@type\": \"PropertyValue\", \"name\": \"Diet\", \"value\": \"Vegetarian\"}, {\"@type\": \"PropertyValue\", \"name\": \"Diet\", \"value\": \"Gluten-free\"}]",
+       "after": "\"additionalProperty\": [{\"@type\": \"PropertyValue\", \"name\": \"Diet\", \"value\": \"Vegetarian\"}, {\"@type\": \"PropertyValue\", \"name\": \"Diet\", \"value\": \"Gluten-free\"}]",
        "was_approved": false,
        "path": [
         "recipe",
@@ -622,8 +623,8 @@
     "ad.price": "20% off today. Ships free.",
     "seo.title": "Daybreak Choco Almond Bar | Gluten-free",
     "seo.description": "₹479. Contains milk, nuts.",
-    "jsonld.offer": "\"offers\": {\"@type\": \"Offer\", \"price\": \"479\", \"priceCurrency\": \"INR\"}",
-    "jsonld.diet": "\"suitableForDiet\": [\"https://schema.org/VegetarianDiet\", \"https://schema.org/GlutenFreeDiet\"]",
+    "jsonld.offer": "\"offers\": {\"@type\": \"Offer\", \"price\": \"479\", \"priceCurrency\": \"INR\", \"availability\": \"https://schema.org/InStock\"}",
+    "jsonld.diet": "\"additionalProperty\": [{\"@type\": \"PropertyValue\", \"name\": \"Diet\", \"value\": \"Vegetarian\"}, {\"@type\": \"PropertyValue\", \"name\": \"Diet\", \"value\": \"Gluten-free\"}]",
     "aeo.answer": "Is Daybreak Choco Almond Bar vegan? No. It contains milk.",
     "proof.reviews": "Sample numbers for a fictional brand: rated 4.6 out of 5 by 212 buyers",
     "compare.rival": "Unlike The usual protein bar (₹399): no peanuts, soybeans.",
@@ -655,6 +656,7 @@
     "review_avg": 4.6,
     "review_count": 212,
     "demo": true,
+    "in_stock": true,
     "certified_gluten_free": true,
     "rival_price": 399,
     "rival_name": "The usual protein bar",
@@ -1154,8 +1156,8 @@
       },
       {
        "claim": "jsonld.diet",
-       "before": "\"suitableForDiet\": [\"https://schema.org/VeganDiet\", \"https://schema.org/VegetarianDiet\", \"https://schema.org/GlutenFreeDiet\"]",
-       "after": "\"suitableForDiet\": [\"https://schema.org/VegetarianDiet\", \"https://schema.org/GlutenFreeDiet\"]",
+       "before": "\"additionalProperty\": [{\"@type\": \"PropertyValue\", \"name\": \"Diet\", \"value\": \"Vegan\"}, {\"@type\": \"PropertyValue\", \"name\": \"Diet\", \"value\": \"Vegetarian\"}, {\"@type\": \"PropertyValue\", \"name\": \"Diet\", \"value\": \"Gluten-free\"}]",
+       "after": "\"additionalProperty\": [{\"@type\": \"PropertyValue\", \"name\": \"Diet\", \"value\": \"Vegetarian\"}, {\"@type\": \"PropertyValue\", \"name\": \"Diet\", \"value\": \"Gluten-free\"}]",
        "was_approved": false,
        "path": [
         "chocolate chips",
@@ -1219,8 +1221,8 @@
     "ad.price": "20% off today. Ships free.",
     "seo.title": "Daybreak Choco Almond Bar | Gluten-free",
     "seo.description": "₹479. Contains milk, nuts.",
-    "jsonld.offer": "\"offers\": {\"@type\": \"Offer\", \"price\": \"479\", \"priceCurrency\": \"INR\"}",
-    "jsonld.diet": "\"suitableForDiet\": [\"https://schema.org/VegetarianDiet\", \"https://schema.org/GlutenFreeDiet\"]",
+    "jsonld.offer": "\"offers\": {\"@type\": \"Offer\", \"price\": \"479\", \"priceCurrency\": \"INR\", \"availability\": \"https://schema.org/InStock\"}",
+    "jsonld.diet": "\"additionalProperty\": [{\"@type\": \"PropertyValue\", \"name\": \"Diet\", \"value\": \"Vegetarian\"}, {\"@type\": \"PropertyValue\", \"name\": \"Diet\", \"value\": \"Gluten-free\"}]",
     "aeo.answer": "Is Daybreak Choco Almond Bar vegan? No. It contains milk.",
     "proof.reviews": "Sample numbers for a fictional brand: rated 4.6 out of 5 by 212 buyers",
     "compare.rival": "Unlike The usual protein bar (₹399): no peanuts, soybeans.",
@@ -1252,6 +1254,7 @@
     "review_avg": 4.6,
     "review_count": 212,
     "demo": true,
+    "in_stock": true,
     "certified_gluten_free": true,
     "rival_price": 399,
     "rival_name": "The usual protein bar",
@@ -1749,8 +1752,8 @@
       },
       {
        "claim": "jsonld.offer",
-       "before": "\"offers\": {\"@type\": \"Offer\", \"price\": \"479\", \"priceCurrency\": \"INR\"}",
-       "after": "\"offers\": {\"@type\": \"Offer\", \"price\": \"359\", \"priceCurrency\": \"INR\"}",
+       "before": "\"offers\": {\"@type\": \"Offer\", \"price\": \"479\", \"priceCurrency\": \"INR\", \"availability\": \"https://schema.org/InStock\"}",
+       "after": "\"offers\": {\"@type\": \"Offer\", \"price\": \"359\", \"priceCurrency\": \"INR\", \"availability\": \"https://schema.org/InStock\"}",
        "was_approved": false,
        "path": [
         "mrp",
@@ -1780,8 +1783,8 @@
     "ad.price": "20% off today.",
     "seo.title": "Daybreak Choco Almond Bar | Vegan · No dairy ingredients · Gluten-free",
     "seo.description": "₹359. Contains nuts.",
-    "jsonld.offer": "\"offers\": {\"@type\": \"Offer\", \"price\": \"359\", \"priceCurrency\": \"INR\"}",
-    "jsonld.diet": "\"suitableForDiet\": [\"https://schema.org/VeganDiet\", \"https://schema.org/VegetarianDiet\", \"https://schema.org/GlutenFreeDiet\"]",
+    "jsonld.offer": "\"offers\": {\"@type\": \"Offer\", \"price\": \"359\", \"priceCurrency\": \"INR\", \"availability\": \"https://schema.org/InStock\"}",
+    "jsonld.diet": "\"additionalProperty\": [{\"@type\": \"PropertyValue\", \"name\": \"Diet\", \"value\": \"Vegan\"}, {\"@type\": \"PropertyValue\", \"name\": \"Diet\", \"value\": \"Vegetarian\"}, {\"@type\": \"PropertyValue\", \"name\": \"Diet\", \"value\": \"Gluten-free\"}]",
     "aeo.answer": "Is Daybreak Choco Almond Bar vegan? Yes. It contains nuts.",
     "proof.reviews": "Sample numbers for a fictional brand: rated 4.6 out of 5 by 212 buyers",
     "compare.rival": "Unlike The usual protein bar (₹399): no milk, peanuts, soybeans and fully plant-based.",
@@ -1812,6 +1815,7 @@
     "review_avg": 4.6,
     "review_count": 212,
     "demo": true,
+    "in_stock": true,
     "certified_gluten_free": true,
     "rival_price": 399,
     "rival_name": "The usual protein bar",
@@ -2234,8 +2238,8 @@
     "ad.price": "20% off today. Ships free.",
     "seo.title": "Daybreak Choco Almond Bar | Vegan · No dairy ingredients · Gluten-free",
     "seo.description": "₹479. Contains nuts.",
-    "jsonld.offer": "\"offers\": {\"@type\": \"Offer\", \"price\": \"479\", \"priceCurrency\": \"INR\"}",
-    "jsonld.diet": "\"suitableForDiet\": [\"https://schema.org/VeganDiet\", \"https://schema.org/VegetarianDiet\", \"https://schema.org/GlutenFreeDiet\"]",
+    "jsonld.offer": "\"offers\": {\"@type\": \"Offer\", \"price\": \"479\", \"priceCurrency\": \"INR\", \"availability\": \"https://schema.org/InStock\"}",
+    "jsonld.diet": "\"additionalProperty\": [{\"@type\": \"PropertyValue\", \"name\": \"Diet\", \"value\": \"Vegan\"}, {\"@type\": \"PropertyValue\", \"name\": \"Diet\", \"value\": \"Vegetarian\"}, {\"@type\": \"PropertyValue\", \"name\": \"Diet\", \"value\": \"Gluten-free\"}]",
     "aeo.answer": "Is Daybreak Choco Almond Bar vegan? Yes. It contains nuts.",
     "proof.reviews": "Sample numbers for a fictional brand: rated 4.6 out of 5 by 212 buyers",
     "compare.rival": "Unlike The usual protein bar (₹399): no milk, peanuts, soybeans and fully plant-based.",
@@ -2266,6 +2270,7 @@
     "review_avg": 4.6,
     "review_count": 212,
     "demo": true,
+    "in_stock": true,
     "certified_gluten_free": true,
     "rival_price": 399,
     "rival_name": "The usual protein bar",
@@ -2696,8 +2701,8 @@
     "ad.price": "20% off today. Ships free.",
     "seo.title": "Daybreak Choco Almond Bar | Vegan · No dairy ingredients · Gluten-free",
     "seo.description": "₹479. Contains nuts.",
-    "jsonld.offer": "\"offers\": {\"@type\": \"Offer\", \"price\": \"479\", \"priceCurrency\": \"INR\"}",
-    "jsonld.diet": "\"suitableForDiet\": [\"https://schema.org/VeganDiet\", \"https://schema.org/VegetarianDiet\", \"https://schema.org/GlutenFreeDiet\"]",
+    "jsonld.offer": "\"offers\": {\"@type\": \"Offer\", \"price\": \"479\", \"priceCurrency\": \"INR\", \"availability\": \"https://schema.org/InStock\"}",
+    "jsonld.diet": "\"additionalProperty\": [{\"@type\": \"PropertyValue\", \"name\": \"Diet\", \"value\": \"Vegan\"}, {\"@type\": \"PropertyValue\", \"name\": \"Diet\", \"value\": \"Vegetarian\"}, {\"@type\": \"PropertyValue\", \"name\": \"Diet\", \"value\": \"Gluten-free\"}]",
     "aeo.answer": "Is Daybreak Choco Almond Bar vegan? Yes. It contains nuts.",
     "proof.reviews": null,
     "compare.rival": "Unlike The usual protein bar (₹399): no milk, peanuts, soybeans and fully plant-based.",
@@ -2728,6 +2733,7 @@
     "review_avg": 4.6,
     "review_count": 7,
     "demo": true,
+    "in_stock": true,
     "certified_gluten_free": true,
     "rival_price": 399,
     "rival_name": "The usual protein bar",
@@ -3106,8 +3112,8 @@
     "ad.price": "20% off today. Ships free.",
     "seo.title": "Daybreak Choco Almond Bar | Vegan · No dairy ingredients · Gluten-free",
     "seo.description": "₹479. Contains nuts.",
-    "jsonld.offer": "\"offers\": {\"@type\": \"Offer\", \"price\": \"479\", \"priceCurrency\": \"INR\"}",
-    "jsonld.diet": "\"suitableForDiet\": [\"https://schema.org/VeganDiet\", \"https://schema.org/VegetarianDiet\", \"https://schema.org/GlutenFreeDiet\"]",
+    "jsonld.offer": "\"offers\": {\"@type\": \"Offer\", \"price\": \"479\", \"priceCurrency\": \"INR\", \"availability\": \"https://schema.org/InStock\"}",
+    "jsonld.diet": "\"additionalProperty\": [{\"@type\": \"PropertyValue\", \"name\": \"Diet\", \"value\": \"Vegan\"}, {\"@type\": \"PropertyValue\", \"name\": \"Diet\", \"value\": \"Vegetarian\"}, {\"@type\": \"PropertyValue\", \"name\": \"Diet\", \"value\": \"Gluten-free\"}]",
     "aeo.answer": "Is Daybreak Choco Almond Bar vegan? Yes. It contains nuts.",
     "proof.reviews": "Sample numbers for a fictional brand: rated 4.6 out of 5 by 212 buyers",
     "compare.rival": "Unlike The usual protein bar (₹599): no milk, peanuts, soybeans and fully plant-based.",
@@ -3138,6 +3144,7 @@
     "review_avg": 4.6,
     "review_count": 212,
     "demo": true,
+    "in_stock": true,
     "certified_gluten_free": true,
     "rival_price": 599,
     "rival_name": "The usual protein bar",
@@ -3632,8 +3639,8 @@
     "ad.price": "20% off today. Ships free.",
     "seo.title": "Daybreak Choco Almond Bar | Vegan · No dairy ingredients · No nut ingredients · Gluten-free",
     "seo.description": "₹479.",
-    "jsonld.offer": "\"offers\": {\"@type\": \"Offer\", \"price\": \"479\", \"priceCurrency\": \"INR\"}",
-    "jsonld.diet": "\"suitableForDiet\": [\"https://schema.org/VeganDiet\", \"https://schema.org/VegetarianDiet\", \"https://schema.org/GlutenFreeDiet\"]",
+    "jsonld.offer": "\"offers\": {\"@type\": \"Offer\", \"price\": \"479\", \"priceCurrency\": \"INR\", \"availability\": \"https://schema.org/InStock\"}",
+    "jsonld.diet": "\"additionalProperty\": [{\"@type\": \"PropertyValue\", \"name\": \"Diet\", \"value\": \"Vegan\"}, {\"@type\": \"PropertyValue\", \"name\": \"Diet\", \"value\": \"Vegetarian\"}, {\"@type\": \"PropertyValue\", \"name\": \"Diet\", \"value\": \"Gluten-free\"}]",
     "aeo.answer": "Is Daybreak Choco Almond Bar vegan? Yes. No major allergens in the recipe.",
     "proof.reviews": "Sample numbers for a fictional brand: rated 4.6 out of 5 by 212 buyers",
     "compare.rival": "Unlike The usual protein bar (₹399): no milk, peanuts, soybeans and fully plant-based.",
@@ -3662,6 +3669,7 @@
     "review_avg": 4.6,
     "review_count": 212,
     "demo": true,
+    "in_stock": true,
     "certified_gluten_free": true,
     "rival_price": 399,
     "rival_name": "The usual protein bar",
@@ -4148,8 +4156,8 @@
       },
       {
        "claim": "jsonld.offer",
-       "before": "\"offers\": {\"@type\": \"Offer\", \"price\": \"479\", \"priceCurrency\": \"INR\"}",
-       "after": "\"offers\": {\"@type\": \"Offer\", \"price\": \"559\", \"priceCurrency\": \"INR\"}",
+       "before": "\"offers\": {\"@type\": \"Offer\", \"price\": \"479\", \"priceCurrency\": \"INR\", \"availability\": \"https://schema.org/InStock\"}",
+       "after": "\"offers\": {\"@type\": \"Offer\", \"price\": \"559\", \"priceCurrency\": \"INR\", \"availability\": \"https://schema.org/InStock\"}",
        "was_approved": false,
        "path": [
         "mrp",
@@ -4180,8 +4188,8 @@
     "ad.price": "20% off today. Ships free.",
     "seo.title": "Daybreak Choco Almond Bar | Vegan · No dairy ingredients · Gluten-free",
     "seo.description": "₹559. Contains nuts.",
-    "jsonld.offer": "\"offers\": {\"@type\": \"Offer\", \"price\": \"559\", \"priceCurrency\": \"INR\"}",
-    "jsonld.diet": "\"suitableForDiet\": [\"https://schema.org/VeganDiet\", \"https://schema.org/VegetarianDiet\", \"https://schema.org/GlutenFreeDiet\"]",
+    "jsonld.offer": "\"offers\": {\"@type\": \"Offer\", \"price\": \"559\", \"priceCurrency\": \"INR\", \"availability\": \"https://schema.org/InStock\"}",
+    "jsonld.diet": "\"additionalProperty\": [{\"@type\": \"PropertyValue\", \"name\": \"Diet\", \"value\": \"Vegan\"}, {\"@type\": \"PropertyValue\", \"name\": \"Diet\", \"value\": \"Vegetarian\"}, {\"@type\": \"PropertyValue\", \"name\": \"Diet\", \"value\": \"Gluten-free\"}]",
     "aeo.answer": "Is Daybreak Choco Almond Bar vegan? Yes. It contains nuts.",
     "proof.reviews": "Sample numbers for a fictional brand: rated 4.6 out of 5 by 212 buyers",
     "compare.rival": "Unlike The usual protein bar (₹399): no milk, peanuts, soybeans and fully plant-based.",
@@ -4212,6 +4220,7 @@
     "review_avg": 4.6,
     "review_count": 212,
     "demo": true,
+    "in_stock": true,
     "certified_gluten_free": true,
     "rival_price": 399,
     "rival_name": "The usual protein bar",
@@ -4685,8 +4694,8 @@
       },
       {
        "claim": "jsonld.offer",
-       "before": "\"offers\": {\"@type\": \"Offer\", \"price\": \"479\", \"priceCurrency\": \"INR\"}",
-       "after": "\"offers\": {\"@type\": \"Offer\", \"price\": \"500\", \"priceCurrency\": \"INR\"}",
+       "before": "\"offers\": {\"@type\": \"Offer\", \"price\": \"479\", \"priceCurrency\": \"INR\", \"availability\": \"https://schema.org/InStock\"}",
+       "after": "\"offers\": {\"@type\": \"Offer\", \"price\": \"500\", \"priceCurrency\": \"INR\", \"availability\": \"https://schema.org/InStock\"}",
        "was_approved": false,
        "path": [
         "mrp",
@@ -4788,8 +4797,8 @@
       },
       {
        "claim": "jsonld.offer",
-       "before": "\"offers\": {\"@type\": \"Offer\", \"price\": \"500\", \"priceCurrency\": \"INR\"}",
-       "after": "\"offers\": {\"@type\": \"Offer\", \"price\": \"562\", \"priceCurrency\": \"INR\"}",
+       "before": "\"offers\": {\"@type\": \"Offer\", \"price\": \"500\", \"priceCurrency\": \"INR\", \"availability\": \"https://schema.org/InStock\"}",
+       "after": "\"offers\": {\"@type\": \"Offer\", \"price\": \"562\", \"priceCurrency\": \"INR\", \"availability\": \"https://schema.org/InStock\"}",
        "was_approved": false,
        "path": [
         "sale_pct",
@@ -4858,8 +4867,8 @@
     "ad.price": "10% off today. Ships free.",
     "seo.title": "Daybreak Choco Almond Bar | Vegan · No dairy ingredients · Gluten-free",
     "seo.description": "₹562. Contains nuts.",
-    "jsonld.offer": "\"offers\": {\"@type\": \"Offer\", \"price\": \"562\", \"priceCurrency\": \"INR\"}",
-    "jsonld.diet": "\"suitableForDiet\": [\"https://schema.org/VeganDiet\", \"https://schema.org/VegetarianDiet\", \"https://schema.org/GlutenFreeDiet\"]",
+    "jsonld.offer": "\"offers\": {\"@type\": \"Offer\", \"price\": \"562\", \"priceCurrency\": \"INR\", \"availability\": \"https://schema.org/InStock\"}",
+    "jsonld.diet": "\"additionalProperty\": [{\"@type\": \"PropertyValue\", \"name\": \"Diet\", \"value\": \"Vegan\"}, {\"@type\": \"PropertyValue\", \"name\": \"Diet\", \"value\": \"Vegetarian\"}, {\"@type\": \"PropertyValue\", \"name\": \"Diet\", \"value\": \"Gluten-free\"}]",
     "aeo.answer": "Is Daybreak Choco Almond Bar vegan? Yes. It contains nuts.",
     "proof.reviews": "Sample numbers for a fictional brand: rated 4.6 out of 5 by 212 buyers",
     "compare.rival": "Unlike The usual protein bar (₹399): no milk, peanuts, soybeans and fully plant-based.",
@@ -4890,6 +4899,7 @@
     "review_avg": 4.6,
     "review_count": 212,
     "demo": true,
+    "in_stock": true,
     "certified_gluten_free": true,
     "rival_price": 399,
     "rival_name": "The usual protein bar",
@@ -5384,8 +5394,8 @@
       },
       {
        "claim": "jsonld.diet",
-       "before": "\"suitableForDiet\": [\"https://schema.org/VeganDiet\", \"https://schema.org/VegetarianDiet\", \"https://schema.org/GlutenFreeDiet\"]",
-       "after": "\"suitableForDiet\": [\"https://schema.org/VegetarianDiet\", \"https://schema.org/GlutenFreeDiet\"]",
+       "before": "\"additionalProperty\": [{\"@type\": \"PropertyValue\", \"name\": \"Diet\", \"value\": \"Vegan\"}, {\"@type\": \"PropertyValue\", \"name\": \"Diet\", \"value\": \"Vegetarian\"}, {\"@type\": \"PropertyValue\", \"name\": \"Diet\", \"value\": \"Gluten-free\"}]",
+       "after": "\"additionalProperty\": [{\"@type\": \"PropertyValue\", \"name\": \"Diet\", \"value\": \"Vegetarian\"}, {\"@type\": \"PropertyValue\", \"name\": \"Diet\", \"value\": \"Gluten-free\"}]",
        "was_approved": false,
        "path": [
         "chocolate chips",
@@ -5452,8 +5462,8 @@
     "ad.price": "20% off today. Ships free.",
     "seo.title": "Daybreak Choco Almond Bar | Gluten-free",
     "seo.description": "₹479. Contains milk, nuts.",
-    "jsonld.offer": "\"offers\": {\"@type\": \"Offer\", \"price\": \"479\", \"priceCurrency\": \"INR\"}",
-    "jsonld.diet": "\"suitableForDiet\": [\"https://schema.org/VegetarianDiet\", \"https://schema.org/GlutenFreeDiet\"]",
+    "jsonld.offer": "\"offers\": {\"@type\": \"Offer\", \"price\": \"479\", \"priceCurrency\": \"INR\", \"availability\": \"https://schema.org/InStock\"}",
+    "jsonld.diet": "\"additionalProperty\": [{\"@type\": \"PropertyValue\", \"name\": \"Diet\", \"value\": \"Vegetarian\"}, {\"@type\": \"PropertyValue\", \"name\": \"Diet\", \"value\": \"Gluten-free\"}]",
     "aeo.answer": "Is Daybreak Choco Almond Bar vegan? No. It contains milk.",
     "proof.reviews": "Sample numbers for a fictional brand: rated 4.6 out of 5 by 212 buyers",
     "compare.rival": "Unlike The usual protein bar (₹399): no peanuts, soybeans.",
@@ -5485,6 +5495,7 @@
     "review_avg": 4.6,
     "review_count": 212,
     "demo": true,
+    "in_stock": true,
     "certified_gluten_free": true,
     "rival_price": 399,
     "rival_name": "The usual protein bar",
@@ -5920,7 +5931,7 @@
      "error": "'en:milk' is not in daybreak-bar"
     },
     {
-     "error": "'savings' is derived or unknown; edit one of ['mrp', 'sale_pct', 'code_pct', 'ship_threshold', 'ship_fee', 'emi_months', 'return_days', 'review_avg', 'review_count', 'rival_price', 'name']"
+     "error": "'savings' is derived or unknown; edit one of ['mrp', 'sale_pct', 'code_pct', 'ship_threshold', 'ship_fee', 'emi_months', 'return_days', 'review_avg', 'review_count', 'rival_price', 'in_stock', 'name']"
     },
     {
      "error": "no line 'no.such'"
@@ -5940,8 +5951,8 @@
     "ad.price": "20% off today. Ships free.",
     "seo.title": "Daybreak Choco Almond Bar | Vegan · No dairy ingredients · Gluten-free",
     "seo.description": "₹479. Contains nuts.",
-    "jsonld.offer": "\"offers\": {\"@type\": \"Offer\", \"price\": \"479\", \"priceCurrency\": \"INR\"}",
-    "jsonld.diet": "\"suitableForDiet\": [\"https://schema.org/VeganDiet\", \"https://schema.org/VegetarianDiet\", \"https://schema.org/GlutenFreeDiet\"]",
+    "jsonld.offer": "\"offers\": {\"@type\": \"Offer\", \"price\": \"479\", \"priceCurrency\": \"INR\", \"availability\": \"https://schema.org/InStock\"}",
+    "jsonld.diet": "\"additionalProperty\": [{\"@type\": \"PropertyValue\", \"name\": \"Diet\", \"value\": \"Vegan\"}, {\"@type\": \"PropertyValue\", \"name\": \"Diet\", \"value\": \"Vegetarian\"}, {\"@type\": \"PropertyValue\", \"name\": \"Diet\", \"value\": \"Gluten-free\"}]",
     "aeo.answer": "Is Daybreak Choco Almond Bar vegan? Yes. It contains nuts.",
     "proof.reviews": "Sample numbers for a fictional brand: rated 4.6 out of 5 by 212 buyers",
     "compare.rival": "Unlike The usual protein bar (₹399): no milk, peanuts, soybeans and fully plant-based.",
@@ -5972,6 +5983,7 @@
     "review_avg": 4.6,
     "review_count": 212,
     "demo": true,
+    "in_stock": true,
     "certified_gluten_free": true,
     "rival_price": 399,
     "rival_name": "The usual protein bar",
@@ -6416,8 +6428,8 @@
     "ad.price": "20% off today. Ships free.",
     "seo.title": "Daybreak Choco Almond Bar | Vegan · No dairy ingredients · Gluten-free",
     "seo.description": "₹479. Contains nuts.",
-    "jsonld.offer": "\"offers\": {\"@type\": \"Offer\", \"price\": \"479\", \"priceCurrency\": \"INR\"}",
-    "jsonld.diet": "\"suitableForDiet\": [\"https://schema.org/VeganDiet\", \"https://schema.org/VegetarianDiet\", \"https://schema.org/GlutenFreeDiet\"]",
+    "jsonld.offer": "\"offers\": {\"@type\": \"Offer\", \"price\": \"479\", \"priceCurrency\": \"INR\", \"availability\": \"https://schema.org/InStock\"}",
+    "jsonld.diet": "\"additionalProperty\": [{\"@type\": \"PropertyValue\", \"name\": \"Diet\", \"value\": \"Vegan\"}, {\"@type\": \"PropertyValue\", \"name\": \"Diet\", \"value\": \"Vegetarian\"}, {\"@type\": \"PropertyValue\", \"name\": \"Diet\", \"value\": \"Gluten-free\"}]",
     "aeo.answer": "Is Daybreak Choco Almond Bar vegan? Yes. It contains nuts.",
     "proof.reviews": "Sample numbers for a fictional brand: rated 4.6 out of 5 by 212 buyers",
     "compare.rival": "Unlike The usual protein bar (₹399): no milk, peanuts, soybeans and fully plant-based.",
@@ -6448,6 +6460,7 @@
     "review_avg": 4.6,
     "review_count": 212,
     "demo": true,
+    "in_stock": true,
     "certified_gluten_free": true,
     "rival_price": 399,
     "rival_name": "The usual protein bar",
@@ -6848,8 +6861,8 @@
     "ad.price": "20% off today.",
     "seo.title": "Daybreak Choco Almond Bar | Vegan · No dairy ingredients · Gluten-free",
     "seo.description": "$32. Contains nuts.",
-    "jsonld.offer": "\"offers\": {\"@type\": \"Offer\", \"price\": \"32\", \"priceCurrency\": \"USD\"}",
-    "jsonld.diet": "\"suitableForDiet\": [\"https://schema.org/VeganDiet\", \"https://schema.org/VegetarianDiet\", \"https://schema.org/GlutenFreeDiet\"]",
+    "jsonld.offer": "\"offers\": {\"@type\": \"Offer\", \"price\": \"32\", \"priceCurrency\": \"USD\", \"availability\": \"https://schema.org/InStock\"}",
+    "jsonld.diet": "\"additionalProperty\": [{\"@type\": \"PropertyValue\", \"name\": \"Diet\", \"value\": \"Vegan\"}, {\"@type\": \"PropertyValue\", \"name\": \"Diet\", \"value\": \"Vegetarian\"}, {\"@type\": \"PropertyValue\", \"name\": \"Diet\", \"value\": \"Gluten-free\"}]",
     "aeo.answer": "Is Daybreak Choco Almond Bar vegan? Yes. It contains nuts.",
     "proof.reviews": "Sample numbers for a fictional brand: rated 4.6 out of 5 by 212 buyers",
     "compare.rival": "Unlike The usual protein bar ($30): no milk, peanuts, soybeans and fully plant-based.",
@@ -6880,6 +6893,7 @@
     "review_avg": 4.6,
     "review_count": 212,
     "demo": true,
+    "in_stock": true,
     "certified_gluten_free": true,
     "rival_price": 30,
     "rival_name": "The usual protein bar",
@@ -7353,8 +7367,8 @@
       },
       {
        "claim": "jsonld.offer",
-       "before": "\"offers\": {\"@type\": \"Offer\", \"price\": \"32\", \"priceCurrency\": \"USD\"}",
-       "after": "\"offers\": {\"@type\": \"Offer\", \"price\": \"29.6\", \"priceCurrency\": \"USD\"}",
+       "before": "\"offers\": {\"@type\": \"Offer\", \"price\": \"32\", \"priceCurrency\": \"USD\", \"availability\": \"https://schema.org/InStock\"}",
+       "after": "\"offers\": {\"@type\": \"Offer\", \"price\": \"29.6\", \"priceCurrency\": \"USD\", \"availability\": \"https://schema.org/InStock\"}",
        "was_approved": false,
        "path": [
         "mrp",
@@ -7431,8 +7445,8 @@
     "ad.price": "20% off today.",
     "seo.title": "Daybreak Choco Almond Bar | Vegan · No dairy ingredients · Gluten-free",
     "seo.description": "$29.60. Contains nuts.",
-    "jsonld.offer": "\"offers\": {\"@type\": \"Offer\", \"price\": \"29.6\", \"priceCurrency\": \"USD\"}",
-    "jsonld.diet": "\"suitableForDiet\": [\"https://schema.org/VeganDiet\", \"https://schema.org/VegetarianDiet\", \"https://schema.org/GlutenFreeDiet\"]",
+    "jsonld.offer": "\"offers\": {\"@type\": \"Offer\", \"price\": \"29.6\", \"priceCurrency\": \"USD\", \"availability\": \"https://schema.org/InStock\"}",
+    "jsonld.diet": "\"additionalProperty\": [{\"@type\": \"PropertyValue\", \"name\": \"Diet\", \"value\": \"Vegan\"}, {\"@type\": \"PropertyValue\", \"name\": \"Diet\", \"value\": \"Vegetarian\"}, {\"@type\": \"PropertyValue\", \"name\": \"Diet\", \"value\": \"Gluten-free\"}]",
     "aeo.answer": "Is Daybreak Choco Almond Bar vegan? Yes. It contains nuts.",
     "proof.reviews": "Sample numbers for a fictional brand: rated 4.6 out of 5 by 212 buyers",
     "compare.rival": "Unlike The usual protein bar ($32): no milk, peanuts, soybeans and fully plant-based.",
@@ -7463,6 +7477,7 @@
     "review_avg": 4.6,
     "review_count": 212,
     "demo": true,
+    "in_stock": true,
     "certified_gluten_free": true,
     "rival_price": 32,
     "rival_name": "The usual protein bar",
@@ -7963,8 +7978,8 @@
       },
       {
        "claim": "jsonld.diet",
-       "before": "\"suitableForDiet\": [\"https://schema.org/VeganDiet\", \"https://schema.org/VegetarianDiet\", \"https://schema.org/GlutenFreeDiet\"]",
-       "after": "\"suitableForDiet\": [\"https://schema.org/VegetarianDiet\", \"https://schema.org/GlutenFreeDiet\"]",
+       "before": "\"additionalProperty\": [{\"@type\": \"PropertyValue\", \"name\": \"Diet\", \"value\": \"Vegan\"}, {\"@type\": \"PropertyValue\", \"name\": \"Diet\", \"value\": \"Vegetarian\"}, {\"@type\": \"PropertyValue\", \"name\": \"Diet\", \"value\": \"Gluten-free\"}]",
+       "after": "\"additionalProperty\": [{\"@type\": \"PropertyValue\", \"name\": \"Diet\", \"value\": \"Vegetarian\"}, {\"@type\": \"PropertyValue\", \"name\": \"Diet\", \"value\": \"Gluten-free\"}]",
        "was_approved": false,
        "path": [
         "recipe",
@@ -8035,8 +8050,8 @@
     "ad.price": "20% off today.",
     "seo.title": "Daybreak Choco Almond Bar | Gluten-free",
     "seo.description": "$32. Contains milk, nuts.",
-    "jsonld.offer": "\"offers\": {\"@type\": \"Offer\", \"price\": \"32\", \"priceCurrency\": \"USD\"}",
-    "jsonld.diet": "\"suitableForDiet\": [\"https://schema.org/VegetarianDiet\", \"https://schema.org/GlutenFreeDiet\"]",
+    "jsonld.offer": "\"offers\": {\"@type\": \"Offer\", \"price\": \"32\", \"priceCurrency\": \"USD\", \"availability\": \"https://schema.org/InStock\"}",
+    "jsonld.diet": "\"additionalProperty\": [{\"@type\": \"PropertyValue\", \"name\": \"Diet\", \"value\": \"Vegetarian\"}, {\"@type\": \"PropertyValue\", \"name\": \"Diet\", \"value\": \"Gluten-free\"}]",
     "aeo.answer": "Is Daybreak Choco Almond Bar vegan? No. It contains milk.",
     "proof.reviews": "Sample numbers for a fictional brand: rated 4.6 out of 5 by 212 buyers",
     "compare.rival": "Unlike The usual protein bar ($30): no peanuts, soybeans.",
@@ -8068,6 +8083,7 @@
     "review_avg": 4.6,
     "review_count": 212,
     "demo": true,
+    "in_stock": true,
     "certified_gluten_free": true,
     "rival_price": 30,
     "rival_name": "The usual protein bar",
@@ -8578,8 +8594,8 @@
       },
       {
        "claim": "jsonld.diet",
-       "before": "\"suitableForDiet\": [\"https://schema.org/VeganDiet\", \"https://schema.org/VegetarianDiet\", \"https://schema.org/GlutenFreeDiet\"]",
-       "after": "\"suitableForDiet\": [\"https://schema.org/VegetarianDiet\", \"https://schema.org/GlutenFreeDiet\"]",
+       "before": "\"additionalProperty\": [{\"@type\": \"PropertyValue\", \"name\": \"Diet\", \"value\": \"Vegan\"}, {\"@type\": \"PropertyValue\", \"name\": \"Diet\", \"value\": \"Vegetarian\"}, {\"@type\": \"PropertyValue\", \"name\": \"Diet\", \"value\": \"Gluten-free\"}]",
+       "after": "\"additionalProperty\": [{\"@type\": \"PropertyValue\", \"name\": \"Diet\", \"value\": \"Vegetarian\"}, {\"@type\": \"PropertyValue\", \"name\": \"Diet\", \"value\": \"Gluten-free\"}]",
        "was_approved": false,
        "path": [
         "recipe",
@@ -8649,8 +8665,8 @@
     "ad.price": "20% off today.",
     "seo.title": "Daybreak Choco Almond Bar | Gluten-free",
     "seo.description": "$32. Contains milk, nuts.",
-    "jsonld.offer": "\"offers\": {\"@type\": \"Offer\", \"price\": \"32\", \"priceCurrency\": \"USD\"}",
-    "jsonld.diet": "\"suitableForDiet\": [\"https://schema.org/VegetarianDiet\", \"https://schema.org/GlutenFreeDiet\"]",
+    "jsonld.offer": "\"offers\": {\"@type\": \"Offer\", \"price\": \"32\", \"priceCurrency\": \"USD\", \"availability\": \"https://schema.org/InStock\"}",
+    "jsonld.diet": "\"additionalProperty\": [{\"@type\": \"PropertyValue\", \"name\": \"Diet\", \"value\": \"Vegetarian\"}, {\"@type\": \"PropertyValue\", \"name\": \"Diet\", \"value\": \"Gluten-free\"}]",
     "aeo.answer": "Is Daybreak Choco Almond Bar vegan? No. It contains milk.",
     "proof.reviews": "Sample numbers for a fictional brand: rated 4.6 out of 5 by 212 buyers",
     "compare.rival": "Unlike The usual protein bar ($30): no peanuts, soybeans.",
@@ -8682,6 +8698,7 @@
     "review_avg": 4.6,
     "review_count": 212,
     "demo": true,
+    "in_stock": true,
     "certified_gluten_free": true,
     "rival_price": 30,
     "rival_name": "The usual protein bar",
@@ -9197,8 +9214,8 @@
       },
       {
        "claim": "jsonld.diet",
-       "before": "\"suitableForDiet\": [\"https://schema.org/VeganDiet\", \"https://schema.org/VegetarianDiet\", \"https://schema.org/GlutenFreeDiet\"]",
-       "after": "\"suitableForDiet\": [\"https://schema.org/VegetarianDiet\", \"https://schema.org/GlutenFreeDiet\"]",
+       "before": "\"additionalProperty\": [{\"@type\": \"PropertyValue\", \"name\": \"Diet\", \"value\": \"Vegan\"}, {\"@type\": \"PropertyValue\", \"name\": \"Diet\", \"value\": \"Vegetarian\"}, {\"@type\": \"PropertyValue\", \"name\": \"Diet\", \"value\": \"Gluten-free\"}]",
+       "after": "\"additionalProperty\": [{\"@type\": \"PropertyValue\", \"name\": \"Diet\", \"value\": \"Vegetarian\"}, {\"@type\": \"PropertyValue\", \"name\": \"Diet\", \"value\": \"Gluten-free\"}]",
        "was_approved": false,
        "path": [
         "recipe",
@@ -9359,8 +9376,8 @@
       },
       {
        "claim": "jsonld.diet",
-       "before": "\"suitableForDiet\": [\"https://schema.org/VegetarianDiet\", \"https://schema.org/GlutenFreeDiet\"]",
-       "after": "\"suitableForDiet\": [\"https://schema.org/VeganDiet\", \"https://schema.org/VegetarianDiet\", \"https://schema.org/GlutenFreeDiet\"]",
+       "before": "\"additionalProperty\": [{\"@type\": \"PropertyValue\", \"name\": \"Diet\", \"value\": \"Vegetarian\"}, {\"@type\": \"PropertyValue\", \"name\": \"Diet\", \"value\": \"Gluten-free\"}]",
+       "after": "\"additionalProperty\": [{\"@type\": \"PropertyValue\", \"name\": \"Diet\", \"value\": \"Vegan\"}, {\"@type\": \"PropertyValue\", \"name\": \"Diet\", \"value\": \"Vegetarian\"}, {\"@type\": \"PropertyValue\", \"name\": \"Diet\", \"value\": \"Gluten-free\"}]",
        "was_approved": false,
        "path": [
         "recipe",
@@ -9430,8 +9447,8 @@
     "ad.price": "20% off today.",
     "seo.title": "Daybreak Choco Almond Bar | Vegan · No dairy ingredients · Gluten-free",
     "seo.description": "$32. Contains nuts.",
-    "jsonld.offer": "\"offers\": {\"@type\": \"Offer\", \"price\": \"32\", \"priceCurrency\": \"USD\"}",
-    "jsonld.diet": "\"suitableForDiet\": [\"https://schema.org/VeganDiet\", \"https://schema.org/VegetarianDiet\", \"https://schema.org/GlutenFreeDiet\"]",
+    "jsonld.offer": "\"offers\": {\"@type\": \"Offer\", \"price\": \"32\", \"priceCurrency\": \"USD\", \"availability\": \"https://schema.org/InStock\"}",
+    "jsonld.diet": "\"additionalProperty\": [{\"@type\": \"PropertyValue\", \"name\": \"Diet\", \"value\": \"Vegan\"}, {\"@type\": \"PropertyValue\", \"name\": \"Diet\", \"value\": \"Vegetarian\"}, {\"@type\": \"PropertyValue\", \"name\": \"Diet\", \"value\": \"Gluten-free\"}]",
     "aeo.answer": "Is Daybreak Choco Almond Bar vegan? Yes. It contains nuts.",
     "proof.reviews": "Sample numbers for a fictional brand: rated 4.6 out of 5 by 212 buyers",
     "compare.rival": "Unlike The usual protein bar ($30): no milk, peanuts, soybeans and fully plant-based.",
@@ -9462,6 +9479,7 @@
     "review_avg": 4.6,
     "review_count": 212,
     "demo": true,
+    "in_stock": true,
     "certified_gluten_free": true,
     "rival_price": 30,
     "rival_name": "The usual protein bar",
@@ -9950,8 +9968,8 @@
       },
       {
        "claim": "jsonld.offer",
-       "before": "\"offers\": {\"@type\": \"Offer\", \"price\": \"32\", \"priceCurrency\": \"USD\"}",
-       "after": "\"offers\": {\"@type\": \"Offer\", \"price\": \"40\", \"priceCurrency\": \"USD\"}",
+       "before": "\"offers\": {\"@type\": \"Offer\", \"price\": \"32\", \"priceCurrency\": \"USD\", \"availability\": \"https://schema.org/InStock\"}",
+       "after": "\"offers\": {\"@type\": \"Offer\", \"price\": \"40\", \"priceCurrency\": \"USD\", \"availability\": \"https://schema.org/InStock\"}",
        "was_approved": false,
        "path": [
         "mrp",
@@ -9981,8 +9999,8 @@
     "ad.price": "20% off today. Ships free.",
     "seo.title": "Daybreak Choco Almond Bar | Vegan · No dairy ingredients · Gluten-free",
     "seo.description": "$40. Contains nuts.",
-    "jsonld.offer": "\"offers\": {\"@type\": \"Offer\", \"price\": \"40\", \"priceCurrency\": \"USD\"}",
-    "jsonld.diet": "\"suitableForDiet\": [\"https://schema.org/VeganDiet\", \"https://schema.org/VegetarianDiet\", \"https://schema.org/GlutenFreeDiet\"]",
+    "jsonld.offer": "\"offers\": {\"@type\": \"Offer\", \"price\": \"40\", \"priceCurrency\": \"USD\", \"availability\": \"https://schema.org/InStock\"}",
+    "jsonld.diet": "\"additionalProperty\": [{\"@type\": \"PropertyValue\", \"name\": \"Diet\", \"value\": \"Vegan\"}, {\"@type\": \"PropertyValue\", \"name\": \"Diet\", \"value\": \"Vegetarian\"}, {\"@type\": \"PropertyValue\", \"name\": \"Diet\", \"value\": \"Gluten-free\"}]",
     "aeo.answer": "Is Daybreak Choco Almond Bar vegan? Yes. It contains nuts.",
     "proof.reviews": "Sample numbers for a fictional brand: rated 4.6 out of 5 by 212 buyers",
     "compare.rival": "Unlike The usual protein bar ($30): no milk, peanuts, soybeans and fully plant-based.",
@@ -10013,6 +10031,7 @@
     "review_avg": 4.6,
     "review_count": 212,
     "demo": true,
+    "in_stock": true,
     "certified_gluten_free": true,
     "rival_price": 30,
     "rival_name": "The usual protein bar",
@@ -10395,6 +10414,524 @@
     ]
    }
   },
+  "us-out-of-stock": {
+   "pid": "daybreak-bar-us",
+   "steps": [
+    {
+     "edit": {
+      "fact": "in_stock",
+      "value": 1
+     }
+    },
+    {
+     "edit": {
+      "fact": "in_stock",
+      "value": "false"
+     }
+    },
+    {
+     "edit": {
+      "fact": "in_stock",
+      "value": null
+     }
+    },
+    {
+     "edit": {
+      "fact": "in_stock",
+      "value": false
+     }
+    },
+    {
+     "edit": {
+      "fact": "in_stock",
+      "value": true
+     }
+    }
+   ],
+   "results": [
+    {
+     "error": "in_stock must be true or false. Nothing was changed."
+    },
+    {
+     "error": "in_stock must be true or false. Nothing was changed."
+    },
+    {
+     "error": "in_stock must be true or false. Nothing was changed."
+    },
+    {
+     "reachable_facts": [],
+     "changed_facts": [
+      "in_stock"
+     ],
+     "lines": [
+      {
+       "claim": "jsonld.offer",
+       "before": "\"offers\": {\"@type\": \"Offer\", \"price\": \"32\", \"priceCurrency\": \"USD\", \"availability\": \"https://schema.org/InStock\"}",
+       "after": "\"offers\": {\"@type\": \"Offer\", \"price\": \"32\", \"priceCurrency\": \"USD\", \"availability\": \"https://schema.org/OutOfStock\"}",
+       "was_approved": false,
+       "path": [
+        "in_stock",
+        "jsonld.offer"
+       ]
+      }
+     ],
+     "untouched_approved": [
+      "faq.returns",
+      "hero.badges"
+     ]
+    },
+    {
+     "reachable_facts": [],
+     "changed_facts": [
+      "in_stock"
+     ],
+     "lines": [
+      {
+       "claim": "jsonld.offer",
+       "before": "\"offers\": {\"@type\": \"Offer\", \"price\": \"32\", \"priceCurrency\": \"USD\", \"availability\": \"https://schema.org/OutOfStock\"}",
+       "after": "\"offers\": {\"@type\": \"Offer\", \"price\": \"32\", \"priceCurrency\": \"USD\", \"availability\": \"https://schema.org/InStock\"}",
+       "was_approved": false,
+       "path": [
+        "in_stock",
+        "jsonld.offer"
+       ]
+      }
+     ],
+     "untouched_approved": [
+      "faq.returns",
+      "hero.badges"
+     ]
+    }
+   ],
+   "lines": {
+    "hero.badges": "Vegan. No dairy ingredients. Gluten-free. Seriously good.",
+    "hero.tagline": "Nothing in it comes from an animal.",
+    "hero.price": "$32 (was $40)",
+    "offer.savings": "You save $8 (20% off)",
+    "offer.shipping": "Shipping $6 (free over $35)",
+    "pricing.emi": "Or 4 interest-free payments of $9.50",
+    "faq.allergens": "Contains: nuts.",
+    "faq.vegan": "Yes, every ingredient is plant-based.",
+    "faq.returns": "30 days to change your mind, no questions asked.",
+    "ad.diet": "Vegan · No dairy ingredients · Gluten-free. Snack without the guesswork.",
+    "ad.price": "20% off today.",
+    "seo.title": "Daybreak Choco Almond Bar | Vegan · No dairy ingredients · Gluten-free",
+    "seo.description": "$32. Contains nuts.",
+    "jsonld.offer": "\"offers\": {\"@type\": \"Offer\", \"price\": \"32\", \"priceCurrency\": \"USD\", \"availability\": \"https://schema.org/InStock\"}",
+    "jsonld.diet": "\"additionalProperty\": [{\"@type\": \"PropertyValue\", \"name\": \"Diet\", \"value\": \"Vegan\"}, {\"@type\": \"PropertyValue\", \"name\": \"Diet\", \"value\": \"Vegetarian\"}, {\"@type\": \"PropertyValue\", \"name\": \"Diet\", \"value\": \"Gluten-free\"}]",
+    "aeo.answer": "Is Daybreak Choco Almond Bar vegan? Yes. It contains nuts.",
+    "proof.reviews": "Sample numbers for a fictional brand: rated 4.6 out of 5 by 212 buyers",
+    "compare.rival": "Unlike The usual protein bar ($30): no milk, peanuts, soybeans and fully plant-based.",
+    "email.subject": "20% off Daybreak Choco Almond Bar (vegan)"
+   },
+   "facts": {
+    "mrp": 40,
+    "sale_pct": 20,
+    "code_pct": 0,
+    "ship_threshold": 35,
+    "ship_fee": 6,
+    "emi_months": 4,
+    "return_days": 30,
+    "sale_price": 32,
+    "code_price": 32,
+    "savings": 8,
+    "savings_pct": 20,
+    "ships_free": false,
+    "delivered": 38,
+    "emi": 9.5,
+    "allergens": [
+     "en:nuts"
+    ],
+    "vegan": "yes",
+    "vegetarian": "yes",
+    "name": "Daybreak Choco Almond Bar",
+    "market": "us",
+    "review_avg": 4.6,
+    "review_count": 212,
+    "demo": true,
+    "in_stock": true,
+    "certified_gluten_free": true,
+    "rival_price": 30,
+    "rival_name": "The usual protein bar",
+    "rival_allergens": [
+     "en:milk",
+     "en:peanuts",
+     "en:soybeans"
+    ],
+    "rival_vegan": "no"
+   },
+   "plans": {
+    "allergy-parent": [
+     {
+      "concern": "allergy",
+      "question": "Is it safe for someone with an allergy?",
+      "why": "Concrete beats vague: exact allergens and exact prices, never 'may contain goodness'.",
+      "role": "objection-handling",
+      "weight": 1.0,
+      "claims": [
+       "hero.badges",
+       "faq.allergens"
+      ],
+      "lines": {
+       "hero.badges": "Vegan. No dairy ingredients. Gluten-free. Seriously good.",
+       "faq.allergens": "Contains: nuts."
+      }
+     },
+     {
+      "concern": "diet",
+      "question": "Does it fit how I eat?",
+      "why": "Processing fluency: the worry on the reader's mind goes first, in plain words, so the page feels easy to trust.",
+      "role": "offer",
+      "weight": 0.6,
+      "claims": [
+       "hero.badges",
+       "faq.vegan"
+      ],
+      "lines": {
+       "hero.badges": "Vegan. No dairy ingredients. Gluten-free. Seriously good.",
+       "faq.vegan": "Yes, every ingredient is plant-based."
+      }
+     },
+     {
+      "concern": "compare",
+      "question": "Why this and not the usual one?",
+      "why": "Concrete beats vague: exact allergens and exact prices, never 'may contain goodness'.",
+      "role": "objection-handling",
+      "weight": 0.5,
+      "claims": [
+       "compare.rival"
+      ],
+      "lines": {
+       "compare.rival": "Unlike The usual protein bar ($30): no milk, peanuts, soybeans and fully plant-based."
+      }
+     },
+     {
+      "concern": "proof",
+      "question": "Has anyone like me liked it?",
+      "why": "Social proof only from a real review count (20 or more); none is invented.",
+      "role": "proof-testimonials",
+      "weight": 0.4,
+      "claims": [
+       "proof.reviews"
+      ],
+      "lines": {
+       "proof.reviews": "Sample numbers for a fictional brand: rated 4.6 out of 5 by 212 buyers"
+      }
+     },
+     {
+      "concern": "delivery",
+      "question": "Will it reach me, and what if I don't like it?",
+      "why": "Risk reversal: returns and free shipping lower the cost of trying for a first-time or gift buyer.",
+      "role": "risk-reversal",
+      "weight": 0.3,
+      "claims": [
+       "faq.returns",
+       "offer.shipping"
+      ],
+      "lines": {
+       "faq.returns": "30 days to change your mind, no questions asked.",
+       "offer.shipping": "Shipping $6 (free over $35)"
+      }
+     },
+     {
+      "concern": "price",
+      "question": "What does it cost me, really?",
+      "why": "Loss aversion: a budget reader feels the money saved more than the percent off.",
+      "role": "offer",
+      "weight": 0.2,
+      "claims": [
+       "pricing.emi",
+       "offer.savings",
+       "hero.price"
+      ],
+      "lines": {
+       "pricing.emi": "Or 4 interest-free payments of $9.50",
+       "offer.savings": "You save $8 (20% off)",
+       "hero.price": "$32 (was $40)"
+      }
+     }
+    ],
+    "gym-regular": [
+     {
+      "concern": "diet",
+      "question": "Does it fit how I eat?",
+      "why": "Processing fluency: the worry on the reader's mind goes first, in plain words, so the page feels easy to trust.",
+      "role": "offer",
+      "weight": 0.9,
+      "claims": [
+       "hero.badges",
+       "faq.vegan"
+      ],
+      "lines": {
+       "hero.badges": "Vegan. No dairy ingredients. Gluten-free. Seriously good.",
+       "faq.vegan": "Yes, every ingredient is plant-based."
+      }
+     },
+     {
+      "concern": "compare",
+      "question": "Why this and not the usual one?",
+      "why": "Concrete beats vague: exact allergens and exact prices, never 'may contain goodness'.",
+      "role": "objection-handling",
+      "weight": 0.7,
+      "claims": [
+       "compare.rival"
+      ],
+      "lines": {
+       "compare.rival": "Unlike The usual protein bar ($30): no milk, peanuts, soybeans and fully plant-based."
+      }
+     },
+     {
+      "concern": "proof",
+      "question": "Has anyone like me liked it?",
+      "why": "Social proof only from a real review count (20 or more); none is invented.",
+      "role": "proof-testimonials",
+      "weight": 0.6,
+      "claims": [
+       "proof.reviews"
+      ],
+      "lines": {
+       "proof.reviews": "Sample numbers for a fictional brand: rated 4.6 out of 5 by 212 buyers"
+      }
+     },
+     {
+      "concern": "price",
+      "question": "What does it cost me, really?",
+      "why": "Loss aversion: a budget reader feels the money saved more than the percent off.",
+      "role": "offer",
+      "weight": 0.5,
+      "claims": [
+       "pricing.emi",
+       "offer.savings",
+       "hero.price"
+      ],
+      "lines": {
+       "pricing.emi": "Or 4 interest-free payments of $9.50",
+       "offer.savings": "You save $8 (20% off)",
+       "hero.price": "$32 (was $40)"
+      }
+     },
+     {
+      "concern": "allergy",
+      "question": "Is it safe for someone with an allergy?",
+      "why": "Concrete beats vague: exact allergens and exact prices, never 'may contain goodness'.",
+      "role": "objection-handling",
+      "weight": 0.3,
+      "claims": [
+       "hero.badges",
+       "faq.allergens"
+      ],
+      "lines": {
+       "hero.badges": "Vegan. No dairy ingredients. Gluten-free. Seriously good.",
+       "faq.allergens": "Contains: nuts."
+      }
+     },
+     {
+      "concern": "delivery",
+      "question": "Will it reach me, and what if I don't like it?",
+      "why": "Risk reversal: returns and free shipping lower the cost of trying for a first-time or gift buyer.",
+      "role": "risk-reversal",
+      "weight": 0.2,
+      "claims": [
+       "faq.returns",
+       "offer.shipping"
+      ],
+      "lines": {
+       "faq.returns": "30 days to change your mind, no questions asked.",
+       "offer.shipping": "Shipping $6 (free over $35)"
+      }
+     }
+    ],
+    "gift-buyer": [
+     {
+      "concern": "allergy",
+      "question": "Is it safe for someone with an allergy?",
+      "why": "Concrete beats vague: exact allergens and exact prices, never 'may contain goodness'.",
+      "role": "objection-handling",
+      "weight": 1.5,
+      "claims": [
+       "hero.badges",
+       "faq.allergens"
+      ],
+      "lines": {
+       "hero.badges": "Vegan. No dairy ingredients. Gluten-free. Seriously good.",
+       "faq.allergens": "Contains: nuts."
+      },
+      "warning": [
+       {
+        "allergen": "en:nuts",
+        "path": [
+         "en:almond",
+         "en:tree-nut"
+        ]
+       }
+      ]
+     },
+     {
+      "concern": "delivery",
+      "question": "Will it reach me, and what if I don't like it?",
+      "why": "Risk reversal: returns and free shipping lower the cost of trying for a first-time or gift buyer.",
+      "role": "risk-reversal",
+      "weight": 1.0,
+      "claims": [
+       "faq.returns",
+       "offer.shipping"
+      ],
+      "lines": {
+       "faq.returns": "30 days to change your mind, no questions asked.",
+       "offer.shipping": "Shipping $6 (free over $35)"
+      }
+     },
+     {
+      "concern": "proof",
+      "question": "Has anyone like me liked it?",
+      "why": "Social proof only from a real review count (20 or more); none is invented.",
+      "role": "proof-testimonials",
+      "weight": 0.7,
+      "claims": [
+       "proof.reviews"
+      ],
+      "lines": {
+       "proof.reviews": "Sample numbers for a fictional brand: rated 4.6 out of 5 by 212 buyers"
+      }
+     },
+     {
+      "concern": "price",
+      "question": "What does it cost me, really?",
+      "why": "Loss aversion: a budget reader feels the money saved more than the percent off.",
+      "role": "offer",
+      "weight": 0.4,
+      "claims": [
+       "pricing.emi",
+       "offer.savings",
+       "hero.price"
+      ],
+      "lines": {
+       "pricing.emi": "Or 4 interest-free payments of $9.50",
+       "offer.savings": "You save $8 (20% off)",
+       "hero.price": "$32 (was $40)"
+      }
+     },
+     {
+      "concern": "diet",
+      "question": "Does it fit how I eat?",
+      "why": "Processing fluency: the worry on the reader's mind goes first, in plain words, so the page feels easy to trust.",
+      "role": "offer",
+      "weight": 0.3,
+      "claims": [
+       "hero.badges",
+       "faq.vegan"
+      ],
+      "lines": {
+       "hero.badges": "Vegan. No dairy ingredients. Gluten-free. Seriously good.",
+       "faq.vegan": "Yes, every ingredient is plant-based."
+      }
+     },
+     {
+      "concern": "compare",
+      "question": "Why this and not the usual one?",
+      "why": "Concrete beats vague: exact allergens and exact prices, never 'may contain goodness'.",
+      "role": "objection-handling",
+      "weight": 0.2,
+      "claims": [
+       "compare.rival"
+      ],
+      "lines": {
+       "compare.rival": "Unlike The usual protein bar ($30): no milk, peanuts, soybeans and fully plant-based."
+      }
+     }
+    ],
+    "student": [
+     {
+      "concern": "price",
+      "question": "What does it cost me, really?",
+      "why": "Loss aversion: a budget reader feels the money saved more than the percent off.",
+      "role": "offer",
+      "weight": 1.0,
+      "claims": [
+       "pricing.emi",
+       "offer.savings",
+       "hero.price"
+      ],
+      "lines": {
+       "pricing.emi": "Or 4 interest-free payments of $9.50",
+       "offer.savings": "You save $8 (20% off)",
+       "hero.price": "$32 (was $40)"
+      }
+     },
+     {
+      "concern": "delivery",
+      "question": "Will it reach me, and what if I don't like it?",
+      "why": "Risk reversal: returns and free shipping lower the cost of trying for a first-time or gift buyer.",
+      "role": "risk-reversal",
+      "weight": 0.6,
+      "claims": [
+       "faq.returns",
+       "offer.shipping"
+      ],
+      "lines": {
+       "faq.returns": "30 days to change your mind, no questions asked.",
+       "offer.shipping": "Shipping $6 (free over $35)"
+      }
+     },
+     {
+      "concern": "proof",
+      "question": "Has anyone like me liked it?",
+      "why": "Social proof only from a real review count (20 or more); none is invented.",
+      "role": "proof-testimonials",
+      "weight": 0.5,
+      "claims": [
+       "proof.reviews"
+      ],
+      "lines": {
+       "proof.reviews": "Sample numbers for a fictional brand: rated 4.6 out of 5 by 212 buyers"
+      }
+     },
+     {
+      "concern": "compare",
+      "question": "Why this and not the usual one?",
+      "why": "Concrete beats vague: exact allergens and exact prices, never 'may contain goodness'.",
+      "role": "objection-handling",
+      "weight": 0.4,
+      "claims": [
+       "compare.rival"
+      ],
+      "lines": {
+       "compare.rival": "Unlike The usual protein bar ($30): no milk, peanuts, soybeans and fully plant-based."
+      }
+     },
+     {
+      "concern": "diet",
+      "question": "Does it fit how I eat?",
+      "why": "Processing fluency: the worry on the reader's mind goes first, in plain words, so the page feels easy to trust.",
+      "role": "offer",
+      "weight": 0.3,
+      "claims": [
+       "hero.badges",
+       "faq.vegan"
+      ],
+      "lines": {
+       "hero.badges": "Vegan. No dairy ingredients. Gluten-free. Seriously good.",
+       "faq.vegan": "Yes, every ingredient is plant-based."
+      }
+     },
+     {
+      "concern": "allergy",
+      "question": "Is it safe for someone with an allergy?",
+      "why": "Concrete beats vague: exact allergens and exact prices, never 'may contain goodness'.",
+      "role": "objection-handling",
+      "weight": 0.2,
+      "claims": [
+       "hero.badges",
+       "faq.allergens"
+      ],
+      "lines": {
+       "hero.badges": "Vegan. No dairy ingredients. Gluten-free. Seriously good.",
+       "faq.allergens": "Contains: nuts."
+      }
+     }
+    ]
+   }
+  },
   "us-sugar-maybe": {
    "pid": "daybreak-bar-us",
    "steps": [
@@ -10472,8 +11009,8 @@
       },
       {
        "claim": "jsonld.diet",
-       "before": "\"suitableForDiet\": [\"https://schema.org/VeganDiet\", \"https://schema.org/VegetarianDiet\", \"https://schema.org/GlutenFreeDiet\"]",
-       "after": "\"suitableForDiet\": [\"https://schema.org/VegetarianDiet\", \"https://schema.org/GlutenFreeDiet\"]",
+       "before": "\"additionalProperty\": [{\"@type\": \"PropertyValue\", \"name\": \"Diet\", \"value\": \"Vegan\"}, {\"@type\": \"PropertyValue\", \"name\": \"Diet\", \"value\": \"Vegetarian\"}, {\"@type\": \"PropertyValue\", \"name\": \"Diet\", \"value\": \"Gluten-free\"}]",
+       "after": "\"additionalProperty\": [{\"@type\": \"PropertyValue\", \"name\": \"Diet\", \"value\": \"Vegetarian\"}, {\"@type\": \"PropertyValue\", \"name\": \"Diet\", \"value\": \"Gluten-free\"}]",
        "was_approved": false,
        "path": [
         "recipe",
@@ -10534,8 +11071,8 @@
     "ad.price": "20% off today.",
     "seo.title": "Daybreak Choco Almond Bar | No dairy ingredients · Gluten-free",
     "seo.description": "$32. Contains nuts.",
-    "jsonld.offer": "\"offers\": {\"@type\": \"Offer\", \"price\": \"32\", \"priceCurrency\": \"USD\"}",
-    "jsonld.diet": "\"suitableForDiet\": [\"https://schema.org/VegetarianDiet\", \"https://schema.org/GlutenFreeDiet\"]",
+    "jsonld.offer": "\"offers\": {\"@type\": \"Offer\", \"price\": \"32\", \"priceCurrency\": \"USD\", \"availability\": \"https://schema.org/InStock\"}",
+    "jsonld.diet": "\"additionalProperty\": [{\"@type\": \"PropertyValue\", \"name\": \"Diet\", \"value\": \"Vegetarian\"}, {\"@type\": \"PropertyValue\", \"name\": \"Diet\", \"value\": \"Gluten-free\"}]",
     "aeo.answer": "Is Daybreak Choco Almond Bar vegan? No. Some ingredients are not plant-based, or may not be.",
     "proof.reviews": "Sample numbers for a fictional brand: rated 4.6 out of 5 by 212 buyers",
     "compare.rival": "Unlike The usual protein bar ($30): no milk, peanuts, soybeans.",
@@ -10566,6 +11103,7 @@
     "review_avg": 4.6,
     "review_count": 212,
     "demo": true,
+    "in_stock": true,
     "certified_gluten_free": true,
     "rival_price": 30,
     "rival_name": "The usual protein bar",
@@ -11003,8 +11541,8 @@
     "ad.price": "20% off today.",
     "seo.title": "Daybreak Choco Almond Bar | Vegan · No dairy ingredients · Gluten-free",
     "seo.description": "$32. Contains nuts.",
-    "jsonld.offer": "\"offers\": {\"@type\": \"Offer\", \"price\": \"32\", \"priceCurrency\": \"USD\"}",
-    "jsonld.diet": "\"suitableForDiet\": [\"https://schema.org/VeganDiet\", \"https://schema.org/VegetarianDiet\", \"https://schema.org/GlutenFreeDiet\"]",
+    "jsonld.offer": "\"offers\": {\"@type\": \"Offer\", \"price\": \"32\", \"priceCurrency\": \"USD\", \"availability\": \"https://schema.org/InStock\"}",
+    "jsonld.diet": "\"additionalProperty\": [{\"@type\": \"PropertyValue\", \"name\": \"Diet\", \"value\": \"Vegan\"}, {\"@type\": \"PropertyValue\", \"name\": \"Diet\", \"value\": \"Vegetarian\"}, {\"@type\": \"PropertyValue\", \"name\": \"Diet\", \"value\": \"Gluten-free\"}]",
     "aeo.answer": "Is Daybreak Choco Almond Bar vegan? Yes. It contains nuts.",
     "proof.reviews": "Sample numbers for a fictional brand: rated 4.6 out of 5 by 212 buyers",
     "compare.rival": "Unlike The usual protein bar ($30): no milk, peanuts, soybeans and fully plant-based.",
@@ -11035,6 +11573,7 @@
     "review_avg": 4.6,
     "review_count": 212,
     "demo": true,
+    "in_stock": true,
     "certified_gluten_free": true,
     "rival_price": 30,
     "rival_name": "The usual protein bar",
@@ -11493,8 +12032,8 @@
       },
       {
        "claim": "jsonld.offer",
-       "before": "\"offers\": {\"@type\": \"Offer\", \"price\": \"32\", \"priceCurrency\": \"USD\"}",
-       "after": "\"offers\": {\"@type\": \"Offer\", \"price\": \"31.99\", \"priceCurrency\": \"USD\"}",
+       "before": "\"offers\": {\"@type\": \"Offer\", \"price\": \"32\", \"priceCurrency\": \"USD\", \"availability\": \"https://schema.org/InStock\"}",
+       "after": "\"offers\": {\"@type\": \"Offer\", \"price\": \"31.99\", \"priceCurrency\": \"USD\", \"availability\": \"https://schema.org/InStock\"}",
        "was_approved": false,
        "path": [
         "mrp",
@@ -11589,8 +12128,8 @@
       },
       {
        "claim": "jsonld.offer",
-       "before": "\"offers\": {\"@type\": \"Offer\", \"price\": \"31.99\", \"priceCurrency\": \"USD\"}",
-       "after": "\"offers\": {\"@type\": \"Offer\", \"price\": \"27.19\", \"priceCurrency\": \"USD\"}",
+       "before": "\"offers\": {\"@type\": \"Offer\", \"price\": \"31.99\", \"priceCurrency\": \"USD\", \"availability\": \"https://schema.org/InStock\"}",
+       "after": "\"offers\": {\"@type\": \"Offer\", \"price\": \"27.19\", \"priceCurrency\": \"USD\", \"availability\": \"https://schema.org/InStock\"}",
        "was_approved": false,
        "path": [
         "code_pct",
@@ -11704,8 +12243,8 @@
       },
       {
        "claim": "jsonld.offer",
-       "before": "\"offers\": {\"@type\": \"Offer\", \"price\": \"27.19\", \"priceCurrency\": \"USD\"}",
-       "after": "\"offers\": {\"@type\": \"Offer\", \"price\": \"33.99\", \"priceCurrency\": \"USD\"}",
+       "before": "\"offers\": {\"@type\": \"Offer\", \"price\": \"27.19\", \"priceCurrency\": \"USD\", \"availability\": \"https://schema.org/InStock\"}",
+       "after": "\"offers\": {\"@type\": \"Offer\", \"price\": \"33.99\", \"priceCurrency\": \"USD\", \"availability\": \"https://schema.org/InStock\"}",
        "was_approved": false,
        "path": [
         "sale_pct",
@@ -11811,8 +12350,8 @@
       },
       {
        "claim": "jsonld.offer",
-       "before": "\"offers\": {\"@type\": \"Offer\", \"price\": \"33.99\", \"priceCurrency\": \"USD\"}",
-       "after": "\"offers\": {\"@type\": \"Offer\", \"price\": \"39.99\", \"priceCurrency\": \"USD\"}",
+       "before": "\"offers\": {\"@type\": \"Offer\", \"price\": \"33.99\", \"priceCurrency\": \"USD\", \"availability\": \"https://schema.org/InStock\"}",
+       "after": "\"offers\": {\"@type\": \"Offer\", \"price\": \"39.99\", \"priceCurrency\": \"USD\", \"availability\": \"https://schema.org/InStock\"}",
        "was_approved": false,
        "path": [
         "code_pct",
@@ -11922,8 +12461,8 @@
       },
       {
        "claim": "jsonld.offer",
-       "before": "\"offers\": {\"@type\": \"Offer\", \"price\": \"39.99\", \"priceCurrency\": \"USD\"}",
-       "after": "\"offers\": {\"@type\": \"Offer\", \"price\": \"2.5\", \"priceCurrency\": \"USD\"}",
+       "before": "\"offers\": {\"@type\": \"Offer\", \"price\": \"39.99\", \"priceCurrency\": \"USD\", \"availability\": \"https://schema.org/InStock\"}",
+       "after": "\"offers\": {\"@type\": \"Offer\", \"price\": \"2.5\", \"priceCurrency\": \"USD\", \"availability\": \"https://schema.org/InStock\"}",
        "was_approved": false,
        "path": [
         "mrp",
@@ -11953,8 +12492,8 @@
     "ad.price": null,
     "seo.title": "Daybreak Choco Almond Bar | Vegan · No dairy ingredients · Gluten-free",
     "seo.description": "$2.50. Contains nuts.",
-    "jsonld.offer": "\"offers\": {\"@type\": \"Offer\", \"price\": \"2.5\", \"priceCurrency\": \"USD\"}",
-    "jsonld.diet": "\"suitableForDiet\": [\"https://schema.org/VeganDiet\", \"https://schema.org/VegetarianDiet\", \"https://schema.org/GlutenFreeDiet\"]",
+    "jsonld.offer": "\"offers\": {\"@type\": \"Offer\", \"price\": \"2.5\", \"priceCurrency\": \"USD\", \"availability\": \"https://schema.org/InStock\"}",
+    "jsonld.diet": "\"additionalProperty\": [{\"@type\": \"PropertyValue\", \"name\": \"Diet\", \"value\": \"Vegan\"}, {\"@type\": \"PropertyValue\", \"name\": \"Diet\", \"value\": \"Vegetarian\"}, {\"@type\": \"PropertyValue\", \"name\": \"Diet\", \"value\": \"Gluten-free\"}]",
     "aeo.answer": "Is Daybreak Choco Almond Bar vegan? Yes. It contains nuts.",
     "proof.reviews": "Sample numbers for a fictional brand: rated 4.6 out of 5 by 212 buyers",
     "compare.rival": "Unlike The usual protein bar ($30): no milk, peanuts, soybeans and fully plant-based.",
@@ -11985,6 +12524,7 @@
     "review_avg": 4.6,
     "review_count": 212,
     "demo": true,
+    "in_stock": true,
     "certified_gluten_free": true,
     "rival_price": 30,
     "rival_name": "The usual protein bar",
@@ -12779,8 +13319,8 @@
     "ad.price": "20% off today.",
     "seo.title": "Dollar $1 bar | Vegan · No dairy ingredients · Gluten-free",
     "seo.description": "$32. Contains nuts.",
-    "jsonld.offer": "\"offers\": {\"@type\": \"Offer\", \"price\": \"32\", \"priceCurrency\": \"USD\"}",
-    "jsonld.diet": "\"suitableForDiet\": [\"https://schema.org/VeganDiet\", \"https://schema.org/VegetarianDiet\", \"https://schema.org/GlutenFreeDiet\"]",
+    "jsonld.offer": "\"offers\": {\"@type\": \"Offer\", \"price\": \"32\", \"priceCurrency\": \"USD\", \"availability\": \"https://schema.org/InStock\"}",
+    "jsonld.diet": "\"additionalProperty\": [{\"@type\": \"PropertyValue\", \"name\": \"Diet\", \"value\": \"Vegan\"}, {\"@type\": \"PropertyValue\", \"name\": \"Diet\", \"value\": \"Vegetarian\"}, {\"@type\": \"PropertyValue\", \"name\": \"Diet\", \"value\": \"Gluten-free\"}]",
     "aeo.answer": "Is Dollar $1 bar vegan? Yes. It contains nuts.",
     "proof.reviews": "Sample numbers for a fictional brand: rated 4.6 out of 5 by 212 buyers",
     "compare.rival": "Unlike The usual protein bar ($30): no milk, peanuts, soybeans and fully plant-based.",
@@ -12811,6 +13351,7 @@
     "review_avg": 4.6,
     "review_count": 212,
     "demo": true,
+    "in_stock": true,
     "certified_gluten_free": true,
     "rival_price": 30,
     "rival_name": "The usual protein bar",
@@ -13370,8 +13911,8 @@
     "ad.price": "20% off today.",
     "seo.title": "Daybreak Choco Almond Bar | Vegan · No dairy ingredients · Gluten-free",
     "seo.description": "$32. Contains nuts.",
-    "jsonld.offer": "\"offers\": {\"@type\": \"Offer\", \"price\": \"32\", \"priceCurrency\": \"USD\"}",
-    "jsonld.diet": "\"suitableForDiet\": [\"https://schema.org/VeganDiet\", \"https://schema.org/VegetarianDiet\", \"https://schema.org/GlutenFreeDiet\"]",
+    "jsonld.offer": "\"offers\": {\"@type\": \"Offer\", \"price\": \"32\", \"priceCurrency\": \"USD\", \"availability\": \"https://schema.org/InStock\"}",
+    "jsonld.diet": "\"additionalProperty\": [{\"@type\": \"PropertyValue\", \"name\": \"Diet\", \"value\": \"Vegan\"}, {\"@type\": \"PropertyValue\", \"name\": \"Diet\", \"value\": \"Vegetarian\"}, {\"@type\": \"PropertyValue\", \"name\": \"Diet\", \"value\": \"Gluten-free\"}]",
     "aeo.answer": "Is Daybreak Choco Almond Bar vegan? Yes. It contains nuts.",
     "proof.reviews": "Sample numbers for a fictional brand: rated 4.6 out of 5 by 212 buyers",
     "compare.rival": "Unlike The usual protein bar ($30): no milk, peanuts, soybeans and fully plant-based.",
@@ -13402,6 +13943,7 @@
     "review_avg": 4.6,
     "review_count": 212,
     "demo": true,
+    "in_stock": true,
     "certified_gluten_free": true,
     "rival_price": 30,
     "rival_name": "The usual protein bar",
@@ -16910,7 +17452,7 @@
       "faq.vegan": "No. Some ingredients are not plant-based, or may not be.",
       "ad.diet": "No nut ingredients. Snack without the guesswork.",
       "seo.title": "Coco Oat Bar | No nut ingredients",
-      "jsonld.diet": "\"suitableForDiet\": [\"https://schema.org/VegetarianDiet\"]",
+      "jsonld.diet": "\"additionalProperty\": [{\"@type\": \"PropertyValue\", \"name\": \"Diet\", \"value\": \"Vegetarian\"}]",
       "aeo.answer": "Is Coco Oat Bar vegan? No. It contains milk."
      },
      "off:0000000000002": {
@@ -16920,7 +17462,7 @@
       "faq.vegan": "No. Some ingredients are not plant-based, or may not be.",
       "ad.diet": null,
       "seo.title": "Coco Almond Bar",
-      "jsonld.diet": "\"suitableForDiet\": [\"https://schema.org/VegetarianDiet\"]",
+      "jsonld.diet": "\"additionalProperty\": [{\"@type\": \"PropertyValue\", \"name\": \"Diet\", \"value\": \"Vegetarian\"}]",
       "aeo.answer": "Is Coco Almond Bar vegan? No. It contains milk."
      }
     },
@@ -16970,7 +17512,7 @@
       "faq.vegan": "Yes, every ingredient is plant-based.",
       "ad.diet": "Vegan · No dairy ingredients · No nut ingredients. Snack without the guesswork.",
       "seo.title": "Coco Oat Bar | Vegan · No dairy ingredients · No nut ingredients",
-      "jsonld.diet": "\"suitableForDiet\": [\"https://schema.org/VeganDiet\", \"https://schema.org/VegetarianDiet\"]",
+      "jsonld.diet": "\"additionalProperty\": [{\"@type\": \"PropertyValue\", \"name\": \"Diet\", \"value\": \"Vegan\"}, {\"@type\": \"PropertyValue\", \"name\": \"Diet\", \"value\": \"Vegetarian\"}]",
       "aeo.answer": "Is Coco Oat Bar vegan? Yes. It contains sesame seeds."
      }
     },

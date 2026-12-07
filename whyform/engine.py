@@ -20,7 +20,7 @@ from .claims import CLAIMS, render
 from .off import parse
 
 FOOD = ['allergens', 'vegan', 'vegetarian']
-EXTRA = ['review_avg', 'review_count', 'rival_price']  # editable base facts beside pricing
+EXTRA = ['review_avg', 'review_count', 'rival_price', 'in_stock']  # editable base facts beside pricing
 EDITABLE = pricing.BASE + EXTRA + ['name']
 NAME_MAX = 60  # code points
 # Control, line or paragraph separators, BOM and bidi overrides: never in a name (JS: NAME_BAD in engine.js, same class).
@@ -49,6 +49,10 @@ def check_fact(key, v):
         v = v.strip(' \t\n\r\f\v') if isinstance(v, str) else ''  # ASCII whitespace only, as the browser
         if not 0 < len(v) <= NAME_MAX or NAME_BAD.search(v):
             raise ValueError(f'The product name must be 1 to {NAME_MAX} characters on one line. Nothing was changed.')
+        return v
+    if key == 'in_stock':
+        if not isinstance(v, bool):
+            raise ValueError('in_stock must be true or false. Nothing was changed.')
         return v
     ok, words = VALID[key]
     if not (isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v) and ok(v)):
@@ -103,7 +107,7 @@ def add_product(c, product):
           id=f'{pid}:{k}', p=pid, k=k)
     proof, rival = product.get('proof', {}), product.get('rival')
     extra = {'name': product['name'], 'market': product.get('market', 'in'), 'review_avg': proof.get('review_avg', 0), 'review_count': proof.get('review_count', 0),
-             'demo': bool(proof.get('demo')),
+             'demo': bool(proof.get('demo')), 'in_stock': bool(product.get('in_stock', True)),
              'certified_gluten_free': bool(product.get('labels', {}).get('certified_gluten_free')),
              'rival_price': rival['price'] if rival else 0, 'rival_name': rival['name'] if rival else ''}
     if rival:

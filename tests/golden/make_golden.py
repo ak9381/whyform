@@ -38,6 +38,7 @@ SCENARIOS = {
     'undo-whey': (US, [{'edit': {'swap': 'en:pea-protein', 'with': 'en:whey-protein-isolate'}},
                        {'edit': {'swap': 'en:whey-protein-isolate', 'with': 'en:pea-protein'}}]),  # names the whey that left
     'mrp-50-us': (US, [{'edit': {'fact': 'mrp', 'value': 50}}]),  # ad.price path skips savings_pct, which did not change
+    'us-out-of-stock': (US, [{'edit': {'fact': 'in_stock', 'value': v}} for v in (1, 'false', None, False, True)]),  # only a boolean is stored
     'us-sugar-maybe': (US, [{'edit': {'add': 'en:sugar'}}]),  # sugar carries no vegan value: the tagline's maybe wording
     'refused-recipe': (US, [{'edit': {'add': 'en:milk', 'part': 'nopart'}}, {'edit': {'swap': 'en:pea-protein', 'with': 'en:almond'}},
                             {'edit': {'remove': ''}}, {'edit': {'add': 'en:milk', 'part': ''}}]),

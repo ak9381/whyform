@@ -34,7 +34,7 @@ HELD_LABELS = {
     README: {'find_replace': 'Find and replace', 'one_hop': 'One-hop lookup', 'regenerate_all': 'Regenerate everything',
              'recompute_flat': 'Recompute every fact, then diff (flat script)', 'graph': 'Whyform on Relate'},
 }
-PIRG = 'https://pirg.org/illinois/edfund/resources/food-for-thought-2025/'
+SHARMA = 'https://doi.org/10.1016/j.jfp.2023.100069'  # abstract read 8 Dec 2026 (Europe PMC, PMID 36940660)
 CAT_LABELS = {'a_trigger': '(a) Per-product trigger', 'b_one_hop': '(b) One-hop index',
               'c_flat': '(c) Full flat recompute', 'graph': 'Whyform on Relate'}
 
@@ -80,6 +80,11 @@ class Docs(unittest.TestCase):
             if self.cat.get('timing_note'):
                 self.has(doc, re.escape(p95 + '. ' + self.cat['timing_note']), 'timing provenance')
             self.has(doc, re.escape(wasm), 'WASM p50')
+        lead = (f"On {self.wasm['n_changes']} changes to {n(self.cat['n_products'])} real bars, ")
+        self.has(README, re.escape(lead + f"Whyform recomputes {share} of the products a full flat recompute does "
+                                   f"({n(b['graph']['recomputed'])} of {n(b['c_flat']['recomputed'])}, run {self.cat['date']})"), 'README lead share')
+        self.has(LANDING, re.escape(lead + f"the graph recomputes {share} of the products a full flat recompute does") + r'[^<]*' + re.escape(f"({self.cat['date']})"),
+                 'landing lead share')
         m = self.cat['miss_rate']
         self.has(README, re.escape(f"misses {n(m['missed_one_hop'])} of {n(m['declared'])} declared allergens "
                                    f"({pct(m['one_hop'])}, n = {m['products']} products); the taxonomy walk misses "
@@ -94,7 +99,9 @@ class Docs(unittest.TestCase):
                  f"{n(m['missed_walk'])} ({pct(m['walk'])})")
         for doc in (README,):
             self.has(doc, re.escape(quote), 'why-this-matters miss rate')
-            self.has(doc, r'101 of 296 recall announcements \(34%\)[^\n]{0,200}' + re.escape(PIRG), 'PIRG source next to 101 of 296')
+            self.has(doc, r'71\.1% of the recalls with a known root cause \(914 of 1,286\)[^\n]{0,200}37\.5%[^\n]{0,200}' + re.escape(SHARMA),
+                     'Sharma et al. figures next to their source')
+            self.assertNotIn('single biggest', self.docs[doc])
             self.has(doc, re.escape('a draft for a person, never a label or a safety check'), 'draft disclaimer')
 
     def test_miss_causes(self):
@@ -123,6 +130,12 @@ class Docs(unittest.TestCase):
         for doc in (README,):
             self.has(doc, re.escape(head), 'C3 headline')
             self.has(doc, re.escape(fpc), 'C3 flat per change')
+
+    def test_barley_malt_syrup_limit(self):
+        bars = json.loads(read('data', 'catalogue', 'bars.json'))['products']
+        flat = lambda r: [x for i in r for x in ([i] if isinstance(i, str) else i.get('contains', []))]
+        k = sum('en:barley-malt-syrup' in flat(b['recipe']) for b in bars)
+        self.has(README, re.escape(f"{k} of the {n(len(bars))} bars list it."), 'barley malt syrup count')
 
     def test_drag_timing(self):
         d = res('design-browser.json')

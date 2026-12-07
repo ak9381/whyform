@@ -34,13 +34,11 @@ function veganAnswer(f) {
   return 'No. ' + (animal.length ? `It contains ${animal.join(', ')}.` : 'Some ingredients are not plant-based, or may not be.');
 }
 
-function dietTypes(f) {
-  const out = [];
-  if (f.vegan === 'yes') out.push('"https://schema.org/VeganDiet"');
-  if (f.vegetarian === 'yes') out.push('"https://schema.org/VegetarianDiet"');
-  if (glutenFree(f)) out.push('"https://schema.org/GlutenFreeDiet"');
-  return out.join(', ');
+// Diet facts as Product additionalProperty entries (schema.org suitableForDiet is not a Product property).
+export function dietValues(f) {
+  return [['Vegan', f.vegan === 'yes'], ['Vegetarian', f.vegetarian === 'yes'], ['Gluten-free', glutenFree(f)]].filter(([, ok]) => ok).map(([d]) => d);
 }
+const dietProps = f => dietValues(f).map(d => `{"@type": "PropertyValue", "name": "Diet", "value": "${d}"}`).join(', ');
 
 function rival(f) {
   if (!f.rival_name) return null;
@@ -80,9 +78,10 @@ export const CLAIMS = {
   'seo.title': ['seo', ['vegan', 'allergens', 'certified_gluten_free', 'name'], f => '{name}' + (badges(f) ? ` | ${badges(f)}` : '')],
   'seo.description': ['seo', ['code_price', 'allergens', 'market'],
     f => `${money(f, f.code_price)}.` + (allergens(f) ? ` Contains ${allergens(f)}.` : '')],
-  'jsonld.offer': ['schema', ['code_price', 'market'],
-    f => `"offers": {"@type": "Offer", "price": "${f.code_price}", "priceCurrency": "${us(f) ? 'USD' : 'INR'}"}`],
-  'jsonld.diet': ['schema', ['vegan', 'vegetarian', 'allergens', 'certified_gluten_free'], f => `"suitableForDiet": [${dietTypes(f)}]`],
+  'jsonld.offer': ['schema', ['code_price', 'market', 'in_stock'],
+    f => `"offers": {"@type": "Offer", "price": "${f.code_price}", "priceCurrency": "${us(f) ? 'USD' : 'INR'}", `
+      + `"availability": "https://schema.org/${f.in_stock ?? true ? 'InStock' : 'OutOfStock'}"}`],
+  'jsonld.diet': ['schema', ['vegan', 'vegetarian', 'allergens', 'certified_gluten_free'], f => `"additionalProperty": [${dietProps(f)}]`],
   'aeo.answer': ['aeo', ['vegan', 'allergens', 'name'], f => 'Is {name} vegan? ' + veganAnswer(f)],
   'proof.reviews': ['page', ['review_avg', 'review_count', 'demo'],
     f => f.review_count >= 20 ? `${f.demo ? 'Sample numbers for a fictional brand: rated' : 'Rated'} ${f.review_avg} out of 5 by ${f.review_count} buyers` : null],

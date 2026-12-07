@@ -5,7 +5,7 @@ import { BASE, derive, pyRoundN } from './pricing.js';
 import { CLAIMS, render } from './claims.js';
 
 const FOOD = ['allergens', 'vegan', 'vegetarian'];
-const EXTRA = ['review_avg', 'review_count', 'rival_price'];
+const EXTRA = ['review_avg', 'review_count', 'rival_price', 'in_stock'];
 const EDITABLE = [...BASE, ...EXTRA, 'name'];
 const NAME_MAX = 60; // code points
 // Control, line or paragraph separators, BOM and bidi overrides: never in a name (Python: engine.NAME_BAD, same class).
@@ -29,6 +29,10 @@ export function checkFact(key, v) {
     const n = typeof v === 'string' ? v.replace(/^[ \t\n\r\f\v]+|[ \t\n\r\f\v]+$/g, '') : ''; // ASCII whitespace only, as Python
     if (!(n && [...n].length <= NAME_MAX) || NAME_BAD.test(n)) throw new Error(`The product name must be 1 to ${NAME_MAX} characters on one line. Nothing was changed.`);
     return n;
+  }
+  if (key === 'in_stock') {
+    if (typeof v !== 'boolean') throw new Error('in_stock must be true or false. Nothing was changed.');
+    return v;
   }
   const [ok, words] = VALID[key];
   if (!(typeof v === 'number' && Number.isFinite(v) && ok(v))) throw new Error(`${key} must be ${words}. Nothing was changed.`);
