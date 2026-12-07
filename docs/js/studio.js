@@ -2,6 +2,8 @@ import { Whyform } from './engine.js';
 import { NEUTRAL, decode, renderPage, renderSurfaces } from './page.js';
 import { GraphCanvas, LAYERS } from './canvas.js';
 import { DesignMap } from './map.js';
+import { loadCatalogue, touched, facts, lines, apply } from './catalogue.js';
+import { drawRipple } from './ripple.js';
 
 const PRODUCT = { us: 'daybreak-bar-us', in: 'daybreak-bar' };
 const STYLE_DIMS = ['voice', 'colour', 'copy', 'texture'];         // set by sliders; density and signal come from the map
@@ -446,6 +448,44 @@ function showNode(n, near) {
   const props = Object.entries(n).filter(([k, v]) => !['key', 'label', 'x', 'y', 'a', 'dist', 'parent', 'layer'].includes(k) && v != null && v !== '');
   $('#nodeInfo').innerHTML = `<b>${esc(n.label)}</b> ${props.map(([k, v]) => `<span class="mono">${esc(k)}</span> ${esc(typeof v === 'object' ? JSON.stringify(v) : v)}`).join(' · ')} · ${near.length} neighbour${near.length === 1 ? '' : 's'}`;
 }
+
+// ---------- one supplier change across the real catalogue ----------
+let cat; // loaded on the first press, never at boot
+async function runCatalogue() {
+  const btn = $('#catBtn');
+  btn.disabled = true;
+  try {
+    if (!cat) {
+      $('#catCount').textContent = 'Loading real bars...';
+      const data = await (await fetch('data/catalogue.json')).json();
+      loadCatalogue(wf, data, [data.demo.part]);
+      const index = new Map(data.products.map(([code, name], i) => ['off:' + code, [i, name]]));
+      const change = { part: `supplier/${data.demo.part}`, swap: data.demo.part, with: data.demo.with };
+      cat = { data, index, change };
+      btn.textContent = `Same switch at a shared ${data.demo.part.replace(/^en:/, '')} supplier, across ${data.n.toLocaleString('en-US')} real bars`;
+    }
+    const { data, index, change } = cat;
+    const text = (f, p) => lines(f[p], index.get(p)[1]);
+    const pids = touched(wf, change);
+    const old = facts(wf, pids);
+    const t0 = performance.now();
+    const undo = apply(wf, change);
+    const hit = touched(wf, change);
+    const now = facts(wf, hit);
+    const after = Object.fromEntries(hit.map(p => [p, text(now, p)]));
+    const ms = performance.now() - t0;
+    apply(wf, undo);
+    let rewritten = 0;
+    for (const p of hit) { const was = text(old, p); for (const k in after[p]) if (after[p][k] !== was[k]) rewritten++; }
+    $('#catCount').textContent = `${hit.length} of ${data.n.toLocaleString('en-US')} products touched. ${rewritten} lines rewritten. ${Math.round(ms)} ms in this tab.`;
+    drawRipple($('#catRipple'), data.n, hit.map(p => index.get(p)[0]));
+  } catch (err) {
+    $('#catCount').textContent = `The catalogue did not load: ${err.message}`;
+  } finally {
+    btn.disabled = false;
+  }
+}
+$('#catBtn').addEventListener('click', runCatalogue);
 
 // ---------- events ----------
 document.addEventListener('click', ev => {

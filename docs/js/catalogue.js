@@ -1,0 +1,93 @@
+// Port of whyform/catalogue.py: real Open Food Facts bars in the same graph, through wf.query on the WASM engine.
+// Same Cypher and the same tie rule (nearest ancestor; at equal depth the alphabetically smallest value).
+import { CLAIMS, render } from './claims.js';
+
+const FOOD = ['allergens', 'vegan', 'vegetarian'];
+export const FOOD_LINES = Object.keys(CLAIMS).filter(k => CLAIMS[k][1].every(u => FOOD.includes(u)));
+const repr = s => `'${s}'`;
+
+// data: docs/data/catalogue.json ({products: [[code, name, [ids]]]}); parts: ingredient ids that get a shared supplier.
+export function loadCatalogue(wf, data, parts = []) {
+  const products = data.products;
+  wf.query("UNWIND $r AS r CREATE (:Product {id: 'off:' + r.code, name: r.name, catalogue: true})",
+    { r: products.map(([code, name]) => ({ code, name })) });
+  wf.query('UNWIND $e AS e MATCH (p:Product {id: e.p}), (i:Ingredient {id: e.i}) CREATE (p)-[:CONTAINS]->(i)',
+    { e: products.flatMap(([code, , recipe]) => [...new Set(recipe)].map(i => ({ p: 'off:' + code, i }))) });
+  for (const i of parts) {
+    wf.query("MATCH (i:Ingredient {id: $i}) CREATE (:Part {id: 'supplier/' + $i, name: $i, supplier: true})-[:CONTAINS]->(i)", { i });
+    wf.query('MATCH (p:Product {catalogue: true})-[r:CONTAINS]->(:Ingredient {id: $i}) MATCH (s:Part {id: $s}) '
+      + 'DELETE r CREATE (p)-[:CONTAINS]->(s) RETURN count(*) AS n', { i, s: 'supplier/' + i });
+  }
+  return products.length;
+}
+
+export function touched(wf, change) {
+  const rows = 'part' in change
+    ? wf.query('MATCH (s:Part {id: $s})<-[:CONTAINS]-(p:Product {catalogue: true}) RETURN DISTINCT p.id AS pid ORDER BY pid',
+      { s: change.part })
+    : wf.query('MATCH (x:Ingredient {id: $x})<-[:IS_A*0..8]-(:Ingredient)<-[:CONTAINS*1..2]-(p:Product {catalogue: true}) '
+      + 'RETURN DISTINCT p.id AS pid ORDER BY pid', { x: change.node });
+  return rows.map(r => r.pid);
+}
+
+// {pid: {allergens, vegan, vegetarian}}
+export function facts(wf, pids) {
+  const rows = wf.query('UNWIND $pids AS pid MATCH (p:Product {id: pid})-[:CONTAINS*1..2]->(i:Ingredient) '
+    + 'MATCH path=(i)-[:IS_A*0..8]->(a:Ingredient) '
+    + 'RETURN DISTINCT pid, i.id AS i, a.allergens AS al, a.vegan AS ve, a.vegetarian AS vg, length(path) AS d', { pids: [...pids] });
+  const best = new Map(pids.map(p => [p, new Map()])), ings = new Map(pids.map(p => [p, new Set()]));
+  for (const r of rows) {
+    ings.get(r.pid).add(r.i);
+    const b = best.get(r.pid);
+    for (const [col, key] of [['al', 'allergens'], ['ve', 'vegan'], ['vg', 'vegetarian']]) {
+      if (!r[col]) continue;
+      const k = `${r.i}\u0000${key}`, old = b.get(k);
+      if (!old || r.d < old[0] || (r.d === old[0] && r[col] < old[1])) b.set(k, [r.d, r[col]]);
+    }
+  }
+  const out = {};
+  for (const pid of pids) {
+    const near = best.get(pid), all = new Set();
+    for (const [k, [, v]] of near) if (k.endsWith('\u0000allergens')) v.split(',').forEach(x => all.add(x.trim()));
+    const f = { allergens: [...all].sort() };
+    for (const key of ['vegan', 'vegetarian']) {
+      const vals = new Set([...ings.get(pid)].map(i => near.get(`${i}\u0000${key}`)?.[1] ?? null));
+      f[key] = vals.has('no') ? 'no' : (vals.size === 1 && vals.has('yes') ? 'yes' : 'maybe');
+    }
+    out[pid] = f;
+  }
+  return out;
+}
+
+export function lines(f, name) {
+  return Object.fromEntries(FOOD_LINES.map(k => [k, render(k, f, name)]));
+}
+
+// Apply one change and return the change that undoes it (see catalogue.apply in Python).
+export function apply(wf, change) {
+  if ('part' in change) {
+    if (!wf.query('MATCH (i:Ingredient {id: $i}) RETURN i.id AS id', { i: change.with }).length) {
+      throw new Error(`unknown ingredient ${repr(change.with)}`);
+    }
+    if (change.with === change.swap) return { ...change };
+    if (wf.query('MATCH (:Part {id: $s})-[:CONTAINS]->(i:Ingredient {id: $i}) RETURN i.id AS id', { s: change.part, i: change.with }).length) {
+      throw new Error(`${repr(change.with)} is already in ${change.part}`);
+    }
+    const gone = wf.query('MATCH (:Part {id: $s})-[r:CONTAINS]->(:Ingredient {id: $i}) DELETE r RETURN count(*) AS n',
+      { s: change.part, i: change.swap });
+    if (!gone.length || !gone[0].n) throw new Error(`${repr(change.swap)} is not in ${change.part}`);
+    wf.query('MATCH (s:Part {id: $s}), (i:Ingredient {id: $i}) CREATE (s)-[:CONTAINS]->(i)', { s: change.part, i: change.with });
+    return { part: change.part, swap: change.with, with: change.swap };
+  }
+  const [[key, value]] = Object.entries(change.set);
+  if (key !== 'allergens' && key !== 'vegan') throw new Error(`cannot set ${repr(key)}`);
+  const old = wf.query(`MATCH (i:Ingredient {id: $i}) RETURN i.${key} AS v`, { i: change.node });
+  if (!old.length) throw new Error(`unknown ingredient ${repr(change.node)}`);
+  wf.query(`MATCH (i:Ingredient {id: $i}) SET i.${key} = $v`, { i: change.node, v: value });
+  if (key === 'allergens') {
+    wf.query('MATCH (:Ingredient {id: $i})-[r:CARRIES]->(:Allergen) DELETE r', { i: change.node });
+    wf.query('UNWIND $a AS a MATCH (i:Ingredient {id: $i}) MERGE (x:Allergen {id: a}) CREATE (i)-[:CARRIES]->(x)',
+      { i: change.node, a: (value || '').split(',').map(a => a.trim()).filter(Boolean) });
+  }
+  return { node: change.node, set: { [key]: old[0].v } };
+}

@@ -12046,5 +12046,102 @@
    "hops": 8,
    "out": []
   }
- ]
+ ],
+ "catalogue": {
+  "parts": [
+   "en:coconut-oil"
+  ],
+  "changes": [
+   {
+    "change": {
+     "part": "supplier/en:coconut-oil",
+     "swap": "en:coconut-oil",
+     "with": "en:ghee"
+    },
+    "undo": {
+     "part": "supplier/en:coconut-oil",
+     "swap": "en:ghee",
+     "with": "en:coconut-oil"
+    },
+    "touched": [
+     "off:0000000000001",
+     "off:0000000000002"
+    ],
+    "facts": {
+     "off:0000000000001": {
+      "allergens": [
+       "en:milk"
+      ],
+      "vegan": "no",
+      "vegetarian": "yes"
+     },
+     "off:0000000000002": {
+      "allergens": [
+       "en:milk",
+       "en:nuts"
+      ],
+      "vegan": "no",
+      "vegetarian": "yes"
+     }
+    },
+    "lines": {
+     "off:0000000000001": {
+      "hero.badges": "Nut-free · Gluten-free",
+      "faq.allergens": "Contains: milk.",
+      "faq.vegan": "No. Some ingredients are not plant-based, or may not be.",
+      "ad.diet": "Nut-free · Gluten-free. Snack without the guesswork.",
+      "seo.title": "Coco Oat Bar | Nut-free · Gluten-free",
+      "jsonld.diet": "\"suitableForDiet\": [\"https://schema.org/VegetarianDiet\", \"https://schema.org/GlutenFreeDiet\"]",
+      "aeo.answer": "Is Coco Oat Bar vegan? No. It contains milk."
+     },
+     "off:0000000000002": {
+      "hero.badges": "Gluten-free",
+      "faq.allergens": "Contains: milk, nuts.",
+      "faq.vegan": "No. Some ingredients are not plant-based, or may not be.",
+      "ad.diet": "Gluten-free. Snack without the guesswork.",
+      "seo.title": "Coco Almond Bar | Gluten-free",
+      "jsonld.diet": "\"suitableForDiet\": [\"https://schema.org/VegetarianDiet\", \"https://schema.org/GlutenFreeDiet\"]",
+      "aeo.answer": "Is Coco Almond Bar vegan? No. It contains milk, nuts."
+     }
+    }
+   },
+   {
+    "change": {
+     "node": "en:date",
+     "set": {
+      "allergens": "en:sesame-seeds"
+     }
+    },
+    "undo": {
+     "node": "en:date",
+     "set": {
+      "allergens": null
+     }
+    },
+    "touched": [
+     "off:0000000000001"
+    ],
+    "facts": {
+     "off:0000000000001": {
+      "allergens": [
+       "en:sesame-seeds"
+      ],
+      "vegan": "yes",
+      "vegetarian": "yes"
+     }
+    },
+    "lines": {
+     "off:0000000000001": {
+      "hero.badges": "Vegan · Dairy-free · Nut-free · Gluten-free",
+      "faq.allergens": "Contains: sesame-seeds.",
+      "faq.vegan": "Yes, every ingredient is plant-based.",
+      "ad.diet": "Vegan · Dairy-free · Nut-free · Gluten-free. Snack without the guesswork.",
+      "seo.title": "Coco Oat Bar | Vegan · Dairy-free · Nut-free · Gluten-free",
+      "jsonld.diet": "\"suitableForDiet\": [\"https://schema.org/VeganDiet\", \"https://schema.org/VegetarianDiet\", \"https://schema.org/GlutenFreeDiet\"]",
+      "aeo.answer": "Is Coco Oat Bar vegan? Yes. It contains sesame-seeds."
+     }
+    }
+   }
+  ]
+ }
 }

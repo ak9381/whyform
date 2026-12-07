@@ -66,9 +66,9 @@ Ties (equal-depth ancestors with different values, broken alphabetically): 3 ing
 1. Graph C1 = 0 at 1000: **MET** (0 wrong lines, n = 200 changes).
 2. (a) leaves at least 10x the graph (at least 10 with the graph at 0): **MET** (11737). (b): **MET** (8390).
 3. Graph recomputes at most 10% of what (c) recomputes at 1000: **MET** (10822 of 200000, 5.4%).
-4. Graph p50 under 200 ms in Relate WASM (Node 22) at 1,000: **pending** (measured in Task 4).
+4. Graph p50 under 200 ms in Relate WASM (Node 22) at 1,000: **MET** (19.29 ms p50, 178.87 ms p95, n = 200 changes on all 1000 products, Node v22.23.4, `node scripts/bench_catalogue.mjs`; raw numbers in `results/catalogue-browser.json`).
 
-Pass rule: **pending** (clauses 1 to 3 MET, clause 4 pending).
+Pass rule: **MET** (all four clauses MET).
 
 ## Stated limits
 

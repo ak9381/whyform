@@ -10542,8 +10542,8 @@
   "a_10x": true,
   "b_10x": true,
   "cost_10pct": true,
-  "wasm_p50": "pending",
-  "all": "pending"
+  "wasm_p50": true,
+  "all": true
  },
  "synthetic": {
   "recipes": false,

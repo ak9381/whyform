@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { Whyform } from '../../docs/js/engine.js';
 import { pyRoundN } from '../../docs/js/pricing.js';
+import { loadCatalogue, touched, facts, lines, apply } from '../../docs/js/catalogue.js';
 
 const root = new URL('../../', import.meta.url);
 const read = p => fs.readFileSync(new URL(p, root));
@@ -42,6 +43,25 @@ test('parity: market, design_at, decode_at, conflicts', async () => {
   for (const d of expected.conflicts) assert.deepEqual(wf.conflicts(d.pid, d.viewer, d.hops), d.out, `${d.pid} ${d.viewer} ${d.hops}`);
   const plan = wf.pagePlan(PID, 'student'); // a cached plan gives the same answer as none
   assert.deepEqual(wf.designAt(PID, 'student', -0.8, 0, plan), expected.design_at[0].out);
+});
+
+test('parity: catalogue', async () => {
+  const wf = await load();
+  const fixture = JSON.parse(read('tests/fixtures/catalogue-min.json'));
+  const name = Object.fromEntries(fixture.map(p => ['off:' + p.code, p.name]));
+  assert.equal(loadCatalogue(wf, { products: fixture.map(p => [p.code, p.name, p.recipe]) }, expected.catalogue.parts), fixture.length);
+  for (const exp of expected.catalogue.changes) {
+    assert.deepEqual(apply(wf, exp.change), exp.undo);
+    const hit = touched(wf, exp.change);
+    assert.deepEqual(hit, exp.touched);
+    const f = facts(wf, hit);
+    assert.deepEqual(f, exp.facts);
+    assert.deepEqual(Object.fromEntries(hit.map(p => [p, lines(f[p], name[p])])), exp.lines);
+    apply(wf, exp.undo);
+  }
+  // the studio button's count is the data it loads
+  const data = JSON.parse(read('docs/data/catalogue.json'));
+  assert.ok(read('docs/studio.html').toString().includes(`across ${data.n.toLocaleString('en-US')} real bars`));
 });
 
 test('pyRoundN matches Python round(x, n)', () => {

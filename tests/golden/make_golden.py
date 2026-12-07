@@ -9,7 +9,7 @@ import json, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(os.path.dirname(HERE)))
 from tests.test_engine import fresh  # noqa: E402
-from whyform import engine  # noqa: E402
+from whyform import catalogue, engine  # noqa: E402
 from whyform.export import write  # noqa: E402
 
 IN, US = 'daybreak-bar', 'daybreak-bar-us'
@@ -38,6 +38,9 @@ SCENARIOS = {
 }
 POINTS = [(-0.8, 0.0), (0.4, -0.3), (0.0, 1.2), (-0.25, 0.5)]
 DECODE = [(0.0, 0.0), (-0.6, 0.9)]
+CAT_PARTS = ['en:coconut-oil']
+CAT_CHANGES = [{'part': 'supplier/en:coconut-oil', 'swap': 'en:coconut-oil', 'with': 'en:ghee'},
+               {'node': 'en:date', 'set': {'allergens': 'en:sesame-seeds'}}]
 
 
 def run(c, pid, step):
@@ -49,6 +52,23 @@ def run(c, pid, step):
         return engine.save_taste(c, pid, step['taste'])
     except ValueError as e:
         return {'error': str(e)}
+
+
+def catalogue_golden():
+    """tests/fixtures/catalogue-min.json on the fresh store: each change alone, then undone."""
+    with open(os.path.join(os.path.dirname(HERE), 'fixtures', 'catalogue-min.json')) as fh:
+        products = json.load(fh)
+    name = {'off:' + p['code']: p['name'] for p in products}
+    c = fresh()
+    catalogue.load(c, products, CAT_PARTS)
+    out = []
+    for change in CAT_CHANGES:
+        undo = catalogue.apply(c, change)
+        hit = catalogue.touched(c, change)
+        f = catalogue.facts(c, hit)
+        out.append({'change': change, 'undo': undo, 'touched': hit, 'facts': f, 'lines': {p: catalogue.lines(f[p], name[p]) for p in hit}})
+        catalogue.apply(c, undo)
+    return {'parts': CAT_PARTS, 'changes': out}
 
 
 def main():
@@ -70,6 +90,7 @@ def main():
         'decode_at': [{'market': m, 'x': x, 'y': y, 'out': engine.decode_at(c0, x, y, m)} for m in ('in', 'us') for x, y in DECODE],
         'conflicts': [{'pid': p, 'viewer': v, 'hops': h, 'out': engine.conflicts(c0, p, v, hops=h)}
                       for p in pids for v in viewers for h in (0, 8)],
+        'catalogue': catalogue_golden(),
     }
     with open(os.path.join(HERE, 'expected.json'), 'w', encoding='utf-8') as fh:
         json.dump(out, fh, ensure_ascii=False, indent=1)
