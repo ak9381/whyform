@@ -37,5 +37,21 @@
       "value_text": "7-day easy returns.",
       "wording": "7 days to change your mind, no questions asked."
     }
+  },
+  "proof": {
+    "review_avg": 4.6,
+    "review_count": 212,
+    "note": "demo numbers for a fictional brand"
+  },
+  "rival": {
+    "name": "The usual protein bar",
+    "price": 399,
+    "recipe": [
+      "en:whey-protein",
+      "en:sugar",
+      "en:peanut",
+      "en:soya-lecithin"
+    ],
+    "note": "a hand-entered competitor sheet, fictional"
   }
 }

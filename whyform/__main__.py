@@ -2,6 +2,7 @@
 
   python -m whyform build                          rebuild whyform.rl (needs data/off/ingredients.txt: scripts/fetch_off.sh)
   python -m whyform show daybreak-bar              print every line on every surface
+  python -m whyform plan daybreak-bar allergy-parent   page sections in the order this reader needs them
   python -m whyform edit daybreak-bar mrp=449      change a pricing fact
   python -m whyform edit daybreak-bar +en:milk-solids@"chocolate chips"   add an ingredient (to a part)
   python -m whyform edit daybreak-bar en:date=>en:honey                  swap an ingredient
@@ -47,6 +48,8 @@ def main(argv):
             (shutil.rmtree if os.path.isdir(STORE) else os.remove)(STORE)
         c = engine.connect(STORE)
         n, e = engine.load_taxonomy(c, off)
+        engine.load_viewers(c, os.path.join(ROOT, 'data', 'packs', 'viewers.json'))
+        engine.load_taste(c, os.path.join(ROOT, 'data', 'packs', 'taste.json'))
         for f in sorted(glob.glob(os.path.join(ROOT, 'data', 'demo', '*.json'))):
             engine.add_product(c, json.load(open(f)))
         print(f'built {STORE}: {n} ingredients, {e} IS_A edges, demo products from data/demo/')
@@ -55,6 +58,11 @@ def main(argv):
     if cmd == 'show':
         for k, v in sorted(engine.lines(c, argv[1]).items()):
             print(f'{k:16} {v}')
+    elif cmd == 'plan':
+        for sec in engine.page_plan(c, argv[1], argv[2]):
+            print(f"\n{sec['question']}  [{sec['concern']}, role {sec['role']}, weight {sec['weight']}]\n  why first: {sec['why']}")
+            for k, v in sec['lines'].items():
+                print(f'  {k:16} {v}')
     elif cmd == 'edit':
         res = engine.edit(c, argv[1], parse_change(argv[2]))
         print('facts changed:', ', '.join(res['changed_facts']) or 'none')

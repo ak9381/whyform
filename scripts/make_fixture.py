@@ -4,7 +4,7 @@ sys.path.insert(0, '.')
 from whyform.off import parse, NAME, norm
 
 IDS = ['en:oat-flakes', 'en:almond', 'en:date', 'en:coconut-sugar', 'en:sea-salt', 'en:cocoa-paste', 'en:cocoa-butter',
-       'en:sunflower-lecithin', 'en:milk-solids', 'en:honey', 'en:ghee', 'en:wheat-flour', 'en:sugar', 'en:whey', 'en:coconut-oil']
+       'en:sunflower-lecithin', 'en:milk-solids', 'en:honey', 'en:ghee', 'en:wheat-flour', 'en:sugar', 'en:whey', 'en:coconut-oil', 'en:whey-protein', 'en:peanut', 'en:soya-lecithin']
 src = 'data/off/ingredients.txt'
 nodes = parse(src)
 keep, stack = set(), list(IDS)

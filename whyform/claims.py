@@ -24,6 +24,21 @@ def _diet_types(f):
     return ', '.join(out)
 
 
+def _rival(f):
+    ours, theirs = set(f['allergens']), set(f['rival_allergens'])
+    if not f.get('rival_name'):
+        return None
+    diffs = [x.split(':', 1)[1] for x in sorted(theirs - ours)]
+    bits = []
+    if diffs:
+        bits.append('no ' + ', '.join(diffs))
+    if f['vegan'] == 'yes' and f['rival_vegan'] != 'yes':
+        bits.append('fully plant-based')
+    if not bits:
+        return f"Same allergens as {f['rival_name']}, ₹{f['code_price'] - f['rival_price']:+d} on price." if f['code_price'] != f['rival_price'] else None
+    return f"Unlike {f['rival_name']} (₹{f['rival_price']}): " + ' and '.join(bits) + '.'
+
+
 # id: (surface, facts used, render)
 CLAIMS = {
     'hero.badges': ('page', ['vegan', 'allergens'], _badges),
@@ -45,6 +60,9 @@ CLAIMS = {
     'jsonld.diet': ('schema', ['vegan', 'vegetarian', 'allergens'], lambda f: f'"suitableForDiet": [{_diet_types(f)}]'),
     'aeo.answer': ('aeo', ['vegan', 'allergens'], lambda f: f"Is {{name}} vegan? {'Yes' if f['vegan'] == 'yes' else 'No'}. "
                    + (f"It contains {_allergens(f)}." if _allergens(f) else 'No major allergens in the recipe.')),
+    'proof.reviews': ('page', ['review_avg', 'review_count'],
+                      lambda f: f"Rated {f['review_avg']} out of 5 by {f['review_count']} buyers" if f['review_count'] >= 20 else None),
+    'compare.rival': ('page', ['allergens', 'vegan', 'rival_allergens', 'rival_vegan', 'rival_price', 'code_price', 'rival_name'], _rival),
     'email.subject': ('email', ['savings_pct', 'vegan'], lambda f: f"{f['savings_pct']}% off {{name}}"
                       + (' (vegan)' if f['vegan'] == 'yes' else '')),
 }

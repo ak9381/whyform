@@ -6,10 +6,16 @@ FIXTURE = os.path.join(HERE, 'fixtures', 'ingredients-min.txt')
 DEMO = os.path.join(HERE, '..', 'data', 'demo', 'daybreak-bar.json')
 
 
+PACKS = os.path.join(HERE, '..', 'data', 'packs')
+
+
 def fresh():
     c = engine.connect(':memory:')
     engine.load_taxonomy(c, FIXTURE)
-    engine.add_product(c, json.load(open(DEMO)))
+    engine.load_viewers(c, os.path.join(PACKS, 'viewers.json'))
+    engine.load_taste(c, os.path.join(PACKS, 'taste.json'))
+    with open(DEMO) as fh:
+        engine.add_product(c, json.load(fh))
     return c
 
 
@@ -82,6 +88,38 @@ class EditPrice(unittest.TestCase):
         res = engine.edit(c, 'daybreak-bar', {'fact': 'ship_fee', 'value': 59})  # still ships free: no line changes
         self.assertEqual(res['lines'], [])
         self.assertEqual(engine.lines(c, 'daybreak-bar')['hero.badges'], 'Vegan. Dairy-free. Gluten-free. Seriously good.')
+
+
+class Profiles(unittest.TestCase):
+    def test_allergy_parent_sees_allergens_first_student_sees_price_first(self):
+        c = fresh()
+        self.assertEqual(engine.page_plan(c, 'daybreak-bar', 'allergy-parent')[0]['concern'], 'allergy')
+        self.assertEqual(engine.page_plan(c, 'daybreak-bar', 'student')[0]['concern'], 'price')
+        self.assertEqual(engine.page_plan(c, 'daybreak-bar', 'gift-buyer')[0]['role'], 'risk-reversal')
+
+    def test_rival_recipe_is_walked_too(self):
+        lines = engine.lines(fresh(), 'daybreak-bar')
+        self.assertEqual(lines['compare.rival'], 'Unlike The usual protein bar (₹399): no milk, peanuts, soybeans and fully plant-based.')
+        self.assertEqual(lines['proof.reviews'], 'Rated 4.6 out of 5 by 212 buyers')
+
+    def test_few_reviews_are_not_shown_as_proof(self):
+        c = fresh()
+        res = engine.edit(c, 'daybreak-bar', {'fact': 'review_count', 'value': 7})
+        self.assertIsNone({l['claim']: l for l in res['lines']}['proof.reviews']['after'])
+
+    def test_taste_leans_name_canonical_techniques(self):
+        c = fresh()
+        out = engine.save_taste(c, 'daybreak-bar', {'density': 0.9, 'voice': 0.2})
+        self.assertEqual(out['density']['technique'], 'maximal-density')
+        self.assertEqual(out['voice']['technique'], 'typographic-hierarchy')
+
+    def test_approved_line_stays_until_untrue(self):
+        c = fresh()
+        engine.approve(c, 'daybreak-bar', 'hero.price', 'Just ₹479. Worth it.')
+        engine.edit(c, 'daybreak-bar', {'fact': 'ship_fee', 'value': 59})
+        self.assertEqual(engine.lines(c, 'daybreak-bar')['hero.price'], 'Just ₹479. Worth it.')
+        engine.edit(c, 'daybreak-bar', {'fact': 'mrp', 'value': 699})
+        self.assertEqual(engine.lines(c, 'daybreak-bar')['hero.price'], '₹559 (MRP ₹699)')
 
 
 if __name__ == '__main__':

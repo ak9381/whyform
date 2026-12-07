@@ -1,5 +1,56 @@
 # Subset of Open Food Facts taxonomies/food/ingredients.txt (ODbL 1.0, see NOTICE)
 
+# nova:en:lecithin
+# < en:vegetable oil
+< en: E322i
+en: soya lecithin, soy lecithin, soybean lecithin, emulsifer soya lecithin
+bg: соев лецитин, соеви лецитини
+bs: emulgator sojin lecitin
+ca: Lecitina de soja, lecitines de soja
+cs: sójový lecitin, sójové lecitiny, sojový lecitin
+da: sojalecitin, sojalecitiner, sojalecithin, sojalecithiner, E322 af soja, E322 sojalecithin
+de: Sojalecithine, Sojalecithin, Soja-Lecithine, Emulgator Sojalecithine, Soja-Lecithin, Emulgator Sojalecithin
+el: λεκιθίνη σόγιας, λεκιθίνες σόγιας
+es: lecitina de soja, lecitina de soya, lecitinas de soja, lecitinas de soya
+et: sojaletsitiin
+fi: soijalesitiini, soijalesitiiniä, soijalesitiinit, E322 soijasta, e322 soijalesitiini
+fr: lécithine de soja, lécithines de soja, lécithine de soja e322
+he: לציטין סויה
+hi: सोया लेसिथिन
+hr: emulgator soja lecitin, emulgator sojin lecitin, soja lecitin, emulgatori sojin lecitin, sojin lecithin, sojin lecitin, sojini lecitini
+hu: szójalecitin, szójalecitinek
+id: lesitin kedelai
+is: sojalesitin
+it: lecitina di soia, lecitine di soia
+ja: 大豆レシチン
+ko: 대두 레시틴
+lt: sojos lecitinas, sojų lecitinai, sojų pupelių lecitinai, emulsikliai sojos lecitinas
+lv: sojas lecitīns, emulgators sojas lecitīni
+nb: soyalecitin, soyalecitiner, soyalecithin
+nl: sojalecithine, soja lecithine, sojalecithinen
+nn: sojalecitin
+pl: lecytyna sojowa, lecytyny sojowe, lecytyna z soi, lecytyny z soi
+pt: lecitina de soja
+ro: lecitină din soia, lecitina din soia, lecitină de soia, lecitina de soia, lecitine din soia
+ru: соевый лецитин, лецитин соевый, эмульгатор лецитин соевый, эмульгатор соевый лецитин
+sk: sójový lecitin, sójové lecitíny
+sl: sojin lecitin, sojini lecitini
+sr: sojin lecitin, emulgator sojin lecitin, soja lecitin
+sv: sojalecitin, sojalecitiner, sojalecithin, sojabönslecitin, sojabönlecitin, emulgerings medel sojalecitin, soja lecitin
+tr: soya lesitini
+uk: Соєвий лецитин
+zh: 大豆卵磷脂
+allergens:en: en:soybeans
+ciqual_food_code:en: 42200
+ciqual_food_name:en: Soy lecithin
+ciqual_food_name:fr: Lécithine de soja
+comment:en: en:lecithines is part of the additives
+usda_fdc_code:en: 171426
+usda_ndb_code:en: 4531
+usda_ndb_name:en: Oil, soybean lecithin
+vegan:en: yes
+vegetarian:en: yes
+
 < en: E322(i)
 en: sunflower lecithin
 bg: слънчогледов лецитин
@@ -2027,6 +2078,262 @@ wikidata:en: Q5139861
 wikipedia:en: https://en.wikipedia.org/wiki/Coconut_sugar
 # 50in3@2019-06-09
 
+en: protein, proteins
+af: Proteïen
+an: Proteína
+ar: البروتين
+as: মাংসসাৰ
+az: Zülallar
+ba: Аҡһымдар
+be: Бялкі
+bg: Белтък, Белтъци, Белтъчини
+bn: প্রোটিন
+br: protein
+bs: Bjelančevine
+ca: proteïna
+cs: Bílkoviny
+cv: Шуррисем
+cy: protein
+da: protein, proteiner
+de: Protein, Eiweiß, Eiweißstoff, Eiweiss
+dv: ޕްރޮޓީން
+el: Πρωτεΐνη
+eo: proteino
+es: proteína, proteínas
+et: valk, valgud, proteiinid
+eu: proteina
+fa: پروتئین
+fi: Proteiini
+fo: Protein
+fr: protéine, proteine, Protéine brute
+fy: Aaiwyt
+ga: Próitéin
+gv: Proteen
+he: חלבונים
+hi: प्रोटीन
+hr: bjelančevine
+ht: pwoteyin
+hu: fehérje, protein
+hy: Սպիտակուցներ
+ia: proteina
+id: Protein
+io: proteino
+is: Prótín, prótein
+it: proteine, protidi
+ja: たんぱく質
+jv: Protéin
+ka: ცილები
+kk: Ақуыз
+kn: ಪ್ರೋಟೀನ್
+ko: 단백질
+ku: Proteîn
+ky: Белок
+la: Proteinum
+lb: Protein, Eewäiss
+lo: ປະໂລເຕອິນ
+lt: Baltymai
+lv: Olbaltumvielas
+mk: Белковина
+ml: മാംസ്യം
+mn: Уураг
+mr: प्रथिने
+ms: Protein
+mt: Proteini
+my: ပရိုတိန်း
+nb: protein, proteiner
+ne: प्रोटिन
+nl: eiwitten, proteïnen, eiwit
+nn: protein
+oc: proteïna
+om: Pirootiinii
+or: ପୁଷ୍ଟିସାର
+pa: ਪ੍ਰੋਟੀਨ
+pl: Białko
+pt: proteína, proteínas
+qu: prutina
+ro: Proteine
+ru: Белки
+sh: Protein
+si: ප්‍රෝටීන්
+sk: Bielkoviny
+sl: Beljakovine
+so: Borotiin
+sq: Proteina
+sr: Протеин, Proteini
+su: Protéin
+sv: protein, proteiner
+sw: Protini
+ta: புரதம்
+te: మాంసకృత్తులు
+tg: Протеинҳо дар реҷаи ғизо
+th: โปรตีน
+tl: Protina
+tr: Protein
+tt: Аксым
+uk: Білки
+ur: پروٹین
+uz: Proteinlar
+wa: Proteyene
+yi: פראטעאין
+zh: 蛋白质
+#als: Protein, Äiwiss, Äiwissstoff
+#arz: بروتين
+#ast: Proteína
+#azb: پروتئین
+#bat-smg: Baltīms
+#be-tarask: Бялкі
+#bjn: Parotéin
+#bxr: Уураг
+#cdo: Lâung-băh-cék
+#chr: ᎠᏓᎵᏥᏍᏗᏍᎩ
+#ckb: پرۆتین
+#dty: प्रोटिन
+#frr: Protein, aiwitj
+#hak: Thàn-pha̍k-chṳt
+#hif: Protein
+#ilo: Protina
+#lez: Ладзар
+#lmo: Pruteina
+#myv: Ашовт
+#nds: Proteine, Eiwitte, Eiwittstoffe
+#new: प्रोटिन
+#nov: proteine
+#pam: Protina
+#pnb: پروٹین
+#rue: Протеін
+#sah: Протеин
+#sco: Protein
+#stq: Oaiwiete
+#tyv: Белок
+#vec: Proteine
+#vls: proteïne, eiwit
+#war: Protina
+#wuu: 蛋白质
+#xal: Ууруг
+#xmf: ცილეფი
+#zh-classical: 朊
+#zh-min-nan: Nn̄g-pe̍h-chit
+#yue: 蛋白質
+description:en: Protein is a macronutrient made of amino acid chains, sourced from a wide range of foods—animal sources like meat, fish, eggs, and dairy, and plant sources like legumes, grains, nuts, and soy—with humans relying on food-derived protein since prehistoric times as one of the three core macronutrients alongside fats and carbohydrates. Its flavor and texture vary enormously by source, from the rich, savory taste of meats to the neutral, often bland profile of isolated protein powders, which are typically processed from whey, soy, or pea into fine, mixable forms. Essential for building and repairing muscle, enzymes, and hormones, protein is measured by its amino acid completeness—animal proteins and a few plant sources like quinoa and soy are "complete," containing all nine essential amino acids, while most other plant proteins must be combined to achieve the same profile.
+vegan:en: maybe
+vegetarian:en: maybe
+wikidata:en: Q8054
+#wikidata:en: Q21296145 - is specifically for proteins-as-human-nutrients
+
+< en: protein
+en: animal protein
+bg: животински протеин
+ca: Proteïna animal, proteïnes animals
+cs: Živočišné bílkoviny
+da: animalsk protein
+de: tierisches Eiweiß
+el: ζωική πρωτεΐνη, ζωικές πρωτεΐνες
+es: proteína animal
+et: loomne valk
+fi: eläinproteiini
+fr: Protéine animale
+he: חלבון מן החי, חלבון מן החיות
+hr: životinjske bjelančevine
+hu: állati fehérje, állati fehérjék
+it: proteina animale
+ja: 動物性蛋白
+lv: dzīvnieku olbaltumvielas
+nl: dierlijk proteine
+pl: białko zwierzęce, białka zwierzęce
+pt: Proteína animal
+ro: Proteina animala
+ru: животный белок, белок животный
+sv: animaliskt nötprotein
+vegan:en: no
+vegetarian:en: maybe
+
+# nova:en:milk-proteins
+< en: animal protein
+# <en:dairy
+en: milk proteins
+bg: млечни протеини, млечен протеин, млечен белтък
+bs: mliječne bjelančevina
+ca: Proteina de la llet, proteines de la llet, proteïnes làcties
+cs: mléčnou bílkovinu, mléčná bílkovina, mléčné bílkoviny
+da: mælkeprotein, mælkeproteiner
+de: Milcheiweiß, Milcheiweib, Milchprotein, Milcheiweißerzeugnis, Milcheiweisserzeugnis, Magermilchpulverzusatz, Milcheiweiss, Milchproteine
+el: πρωτεΐνες γάλακτος, πρωτεΐνη γάλακτος
+es: proteína de leche, proteinas lacteas
+fi: maitoproteiini, maitoproteiinit
+fr: protéine de lait, protéines de lait, protéines du lait, protéines laitières, protéines lactiques, protéine lactique, lactoprotéine, lactoprotéines
+he: חלבוני חלב, חלבון חלב
+hr: mliječne bjelančevine, mliječnih bjelančevina, mliječni proteini, mliječni protein
+hu: tejfehérjék, tejfehérje
+it: proteine del latte
+ja: 乳たんぱく質, 乳たん白
+lv: piena olbaltumvielas
+mk: млечни протеини
+nb: melkeprotein, melkeproteiner
+nl: melkeiwit, melkeiwitten, melk eiwit
+pl: Białka mleczne, białka mleka, białko mleka, proteiny mleczne, proteina z mleka
+pt: proteína do leite, proteínas lácteas
+ro: proteină din lapte, proteine din lapte, proteine de lapte
+ru: молочный белок, молочные белки, белок молочный
+sk: mliečnu bielkovinu, mliečne bielkoviny, mliečna bielkovina
+sl: mlečne beljakovine
+sr: mliječni proteini, mlečni proteini, mlečni protein, proteini mleka
+sv: mjölkprotein, mjölkproteiner
+allergens:en: en:milk
+ecobalyse_proxy_alias:en: cow-milk-non-eu
+ecobalyse_proxy_category:en: dairy
+ecobalyse_proxy_default_origin:en:
+ecobalyse_proxy_id:en: 413dbd30-f224-580c-bf02-51664910430e
+ecobalyse_proxy_labels_en_organic_origins_en_france_alias:en: cow-milk-organic
+ecobalyse_proxy_labels_en_organic_origins_en_france_default_origin:en: FR
+ecobalyse_proxy_labels_en_organic_origins_en_france_id:en: 2bf307e8-8cb0-400b-a4f1-cf615d9e96f4
+ecobalyse_proxy_labels_en_organic_origins_en_france_name:fr: Lait Bio
+ecobalyse_proxy_labels_en_organic_origins_en_france_scenario:en: organic
+ecobalyse_proxy_name:fr: Lait de vache HORS UE
+ecobalyse_proxy_origins_en_europe_and_maghreb_alias:en: cow-milk-eu
+ecobalyse_proxy_origins_en_europe_and_maghreb_default_origin:en: REM
+ecobalyse_proxy_origins_en_europe_and_maghreb_id:en: f092e399-eb0c-5f4d-abc3-8df379b20dfc
+ecobalyse_proxy_origins_en_europe_and_maghreb_name:fr: Lait de vache UE
+ecobalyse_proxy_origins_en_europe_and_maghreb_scenario:en: import
+ecobalyse_proxy_origins_en_france_alias:en: cow-milk-fr
+ecobalyse_proxy_origins_en_france_default_origin:en: FR
+ecobalyse_proxy_origins_en_france_id:en: b757094f-7cb1-58ea-9d3d-b6d7e0e0d471
+ecobalyse_proxy_origins_en_france_name:fr: Lait de vache FR
+ecobalyse_proxy_origins_en_france_scenario:en: reference
+ecobalyse_proxy_scenario:en: import
+ecobalyse_proxy_transport_cooling:en: always
+nova:en: 4
+vegetarian:en: yes
+
+# nova:en:whey-proteins
+< en: milk proteins
+en: whey protein, whey proteins, milk whey proteins
+ar: بروتين مصل اللبن
+bg: суроватъчен протеин, суроватъчни протеини
+da: valleprotein
+de: Molkenprotein, Molkeneiweiß, Molkeneiweiss
+el: πρωτεΐνες ορού γάλακτος, πρωτεΐνη ορού γάλακτος
+es: Proteína de suero de leche
+fa: پروتیین وی
+fi: heraproteiini
+fr: protéine de lactosérum, protéines de petit-lait
+hi: मट्ठा प्रोटीन
+hr: proteina sirutke, proteini sirutke, proteinska sirutka, mliječni sirutkini proteini
+hu: savófehérje, tejsavófehérje, savófehérjék, tejsavófehérjék
+id: Protein susu
+it: Proteine del siero del latte, WP
+ja: 乳清タンパク質
+nl: Weiproteïnepreparaat, Weiproteïne, wei-eiwit
+pl: Białko z serwatki, białko serwatkowe, białka serwatkowe, białek serwatkowych
+pt: Proteína do soro do leite
+sv: Vassleprotein
+th: โปรตีนหางนม
+uk: Сироватковий білок
+vi: Đạm váng sữa
+zh: 乳清蛋白
+description:en: WHEY PROTEIN is a mixture of globular proteins isolated from whey, the liquid material created as a by-product of cheese production.
+# ckb:پڕۆتینی پاڵاوتەی شیر
+wikipedia:en: https://en.wikipedia.org/wiki/Whey_protein
+
 < en: plant
 en: cocoa, cacao
 ar: كاكاو
@@ -2585,6 +2892,87 @@ usda_fdc_code:en: 170567
 usda_ndb_code:en: 12061
 usda_ndb_name:en: Nuts, almonds
 wikidata:en: Q184357
+
+< en: nut
+en: peanut, peanuts, groundnut, groundnuts, peanut kernels
+ar: فول سوداني
+ay: chuqupa
+az: araxis
+bg: фъстък, фъстъци
+bs: kikiriki
+ca: cacauet, cacauets
+cs: arašídy
+da: jordnød, jordnødder, peanuts
+de: Erdnuss, Erdnüsse, Erdnüssen, Erdnusse, Erdnusskerne
+el: αραχίδες, αραχίδα, αραπικα φιστικια, φιστίκια αράπικα, αράπικα φιστίκια
+eo: ternukso
+es: cacahuetes, cacahuete, cacahuates, cacahuate, maní
+et: maapähkel, maapähklid, maapähkleid
+fi: maapähkinä, maapähkinät, maapähkinää
+fr: arachides, arachide, cacahuètes, cacahuète, cacahouètes, cacahouète
+ga: cnó talún, piseanna
+gu: મગફળી
+ha: gyaɗa
+he: בוטן, בוטנים, חמאת בוטנים
+hr: kikiriki, kikirikija
+hu: földimogyoró, amerikaimogyoró
+ia: cacahuete
+it: arachide, arachidi
+ja: ラッカセイ, 落花生
+ka: არაქისი
+ko: 땅콩
+ku: fistiqa axê
+la: arachis hypogaea
+ln: ngúba
+lt: žemės riešutai, žemės riešutų
+lv: zemesrieksti, zemesriekstus, zemesriekstu
+mr: भुईमूग
+mt: karawett
+nb: peanøtter
+nl: pinda, pinda's, aardnoot, aardnoten, pindanoten, pindas, vliespinda's
+nn: peanøtter
+nv: neeshchʼííłbáhí
+pl: orzeszki, orzeszki arachidowe, orzeszki ziemne, arachidowe, orzechy arachidowe, orzeszków ziemnych, orzeszków arachidowych, orzechów ziemnych, orzechów arachidowych, orzechy ziemne
+pt: amendoim, amendois, amendoins
+ro: alune, arahide
+ru: арахис
+sk: arašidy
+sl: arašidi, araśidi, kikiriki
+sn: nzungu
+sr: кикирики, kikiriki
+sv: jordnöt, jordnötter, jordnöts
+th: ถั่วลิสง
+tr: yer fıstığı, yerfıstığı
+tt: җир чикләвеге
+uz: yeryongʻoq
+yi: סטאשקע
+za: duhdoem
+zh: 花生仁, 花生
+#ceb: Mani
+#hak: Thì-thèu
+#mrj: Кӹдӓлӓн пӱкш
+#scn: Calacavisi
+#tt-cyrl: җир чикләвеге
+allergens:en: en:peanuts
+ciqual_food_code:en: 15001
+ciqual_food_name:en: Peanut
+ecobalyse_alias:en: peanut-non-eu
+ecobalyse_category:en: other_food_items
+ecobalyse_crop_group:en: FRUITS A COQUES
+ecobalyse_default_origin:en:
+ecobalyse_id:en: 9f90423f-7c10-5aad-bed8-be5ed281aa3a
+ecobalyse_labels_en_organic_origins_en_france_alias:en: peanut-organic
+ecobalyse_labels_en_organic_origins_en_france_default_origin:en: FR
+ecobalyse_labels_en_organic_origins_en_france_id:en: 863cf907-aeca-5d32-8c4e-8d95b7fca207
+ecobalyse_labels_en_organic_origins_en_france_name:fr: Arachide Bio
+ecobalyse_labels_en_organic_origins_en_france_scenario:en: organic
+ecobalyse_name:fr: Arachide HORS UE
+ecobalyse_scenario:en: import
+ecobalyse_transport_cooling:en: none
+usda_fdc_code:en: 172430
+usda_ndb_code:en: 16087
+usda_ndb_name:en: Peanuts, all types, raw
+wikidata:en: Q37383
 
 en: plant
 ca: Planta

@@ -1,0 +1,11 @@
+{
+  "note": "Six quick pairs build the client's taste profile. Each pole names a canonical Iris technique id (prior work) and the theme tokens it sets on the generated page.",
+  "pairs": [
+    {"dim": "voice", "question": "Which headline sounds like you?", "a": {"pole": "editorial", "label": "Quietly confident", "technique": "typographic-hierarchy"}, "b": {"pole": "plain", "label": "Straight talk", "technique": "reduction"}},
+    {"dim": "density", "question": "How much should a page hold?", "a": {"pole": "airy", "label": "Room to breathe", "technique": "single-focus"}, "b": {"pole": "packed", "label": "Everything at a glance", "technique": "maximal-density"}},
+    {"dim": "colour", "question": "Which colour feels right?", "a": {"pole": "muted", "label": "Two calm tones", "technique": "tone-shift"}, "b": {"pole": "vivid", "label": "One loud colour", "technique": "colour-contrast"}},
+    {"dim": "copy", "question": "How should the bar talk?", "a": {"pole": "warm", "label": "Like a friend", "technique": "code-mixing"}, "b": {"pole": "precise", "label": "Like a label", "technique": "semantic-contrast"}},
+    {"dim": "texture", "question": "Which finish?", "a": {"pole": "clean", "label": "Clean grid", "technique": "grid-discipline"}, "b": {"pole": "crafted", "label": "Made by hand", "technique": "craft-texture"}},
+    {"dim": "signal", "question": "How loud are the badges?", "a": {"pole": "quiet", "label": "Whisper them", "technique": "isolation"}, "b": {"pole": "bold", "label": "Say them big", "technique": "scale-contrast"}}
+  ]
+}

@@ -5,6 +5,10 @@ Graph (all in one Relate store):
   (:Product)-[:CONTAINS]->(:Part)-[:CONTAINS]->(:Ingredient)   the brand's recipe, nested
   (:Fact)-[:DERIVES_FROM]->(:Fact | :Product)            pricing formulas; food facts derive from the recipe
   (:Claim)-[:USES]->(:Fact)                              every generated line, per surface
+  (:Product)-[:COMPETES_WITH]->(:Product)                a hand-entered rival, its recipe walked the same way
+  (:Viewer)-[:WORRIES {weight}]->(:Concern)-[:ANSWERED_BY]->(:Claim), (:Concern)-[:SERVES_ROLE]->(:Role)
+  (:Client)-[:LEANS {value}]->(:TasteDim)-[:POLE]->(:TastePole)-[:NAMES]->(:Technique)
+Role and Technique ids are canonical Iris taxonomy ids.
 """
 import json
 import relate
@@ -13,6 +17,8 @@ from .claims import CLAIMS, render
 from .off import parse
 
 FOOD = ['allergens', 'vegan', 'vegetarian']
+EXTRA = ['review_avg', 'review_count', 'rival_price']  # editable base facts beside pricing
+EDITABLE = pricing.BASE + EXTRA
 
 
 def q(c, cypher, /, **params):
@@ -58,7 +64,23 @@ def add_product(c, product):
     for k in FOOD:
         q(c, 'MATCH (p:Product {id: $p}) CREATE (:Fact {id: $id, product: $p, key: $k, base: false})-[:DERIVES_FROM]->(p)',
           id=f'{pid}:{k}', p=pid, k=k)
+    proof, rival = product.get('proof', {}), product.get('rival')
+    extra = {'review_avg': proof.get('review_avg', 0), 'review_count': proof.get('review_count', 0),
+             'rival_price': rival['price'] if rival else 0, 'rival_name': rival['name'] if rival else ''}
+    if rival:
+        rid = f'{pid}~rival'
+        q(c, 'MATCH (p:Product {id: $p}) CREATE (p)-[:COMPETES_WITH]->(:Product {id: $r, name: $n, rival: true})',
+          p=pid, r=rid, n=rival['name'])
+        for ing in rival['recipe']:
+            _contains(c, rid, 'Product', ing)
+        rf = food_facts(c, rid)
+        extra.update(rival_allergens=rf['allergens'], rival_vegan=rf['vegan'])
+    else:
+        extra.update(rival_allergens=[], rival_vegan='')
+    for k, v in extra.items():
+        q(c, 'CREATE (:Fact {id: $id, product: $p, key: $k, value: $v, base: true})', id=f'{pid}:{k}', p=pid, k=k, v=json.dumps(v))
     grow(c, pid, approved=product.get('approved', {}))
+    link_concerns(c, pid)
 
 
 def _contains(c, parent_id, label, ing):
@@ -137,8 +159,8 @@ def edit(c, pid, change):
     old_facts = stored_facts(c, pid)
     if 'fact' in change:
         start = f"{pid}:{change['fact']}"
-        if change['fact'] not in pricing.BASE:
-            raise ValueError(f"{change['fact']!r} is derived; edit one of {pricing.BASE}")
+        if change['fact'] not in EDITABLE:
+            raise ValueError(f"{change['fact']!r} is derived or unknown; edit one of {EDITABLE}")
         q(c, 'MATCH (f:Fact {id: $id}) SET f.value = $v', id=start, v=json.dumps(change['value']))
         reach = {r['k'] for r in q(c, 'MATCH (s:Fact {id: $s})<-[:DERIVES_FROM*1..10]-(d:Fact) RETURN DISTINCT d.key AS k', s=start)}
         new_vals = {k: v for k, v in _derived_values(c, pid, only=reach).items() if k in reach}
@@ -191,6 +213,73 @@ def why(c, pid, claim_key, change):
                 'RETURN [n IN nodes(p) | n.id] AS path ORDER BY length(p) LIMIT 1', i=ing)
     tail = rows[0]['path'] if rows else [ing]
     return [change.get('part') or 'recipe'] + tail + [claim_key]
+
+
+def approve(c, pid, claim_key, wording=None):
+    """A person approves a line, optionally in their own wording. It stays put until its facts make it untrue."""
+    rows = q(c, 'MATCH (cl:Claim {id: $id}) SET cl.approved = true, cl.shown = coalesce($w, cl.text) RETURN cl.shown AS s',
+             id=f'{pid}:{claim_key}', w=wording)
+    if not rows:
+        raise ValueError(f'no line {claim_key!r}')
+    return rows[0]['s']
+
+
+# ---------- viewer and client profiles ----------
+
+def load_viewers(c, path):
+    with open(path) as fh:
+        pack = json.load(fh)
+    for cid, k in pack['concerns'].items():
+        q(c, 'MERGE (r:Role {id: $role}) CREATE (k:Concern {id: $id, question: $qn, principle: $pr, rule: $rule, claims: $cl})'
+             '-[:SERVES_ROLE]->(r)', role=k['role'], id=cid, qn=k['question'], pr=k['principle'],
+          rule=pack['principles'][k['principle']], cl=k['claims'])
+    for vid, v in pack['viewers'].items():
+        q(c, 'CREATE (:Viewer {id: $id, name: $n})', id=vid, n=v['name'])
+        for cid, w in v['worries'].items():
+            q(c, 'MATCH (v:Viewer {id: $v}), (k:Concern {id: $k}) CREATE (v)-[:WORRIES {weight: $w}]->(k)', v=vid, k=cid, w=w)
+    return len(pack['viewers'])
+
+
+def link_concerns(c, pid):
+    q(c, 'MATCH (k:Concern) UNWIND k.claims AS key MATCH (cl:Claim {product: $p, key: key}) MERGE (k)-[:ANSWERED_BY]->(cl)', p=pid)
+
+
+def page_plan(c, pid, viewer):
+    """Sections in the order this viewer needs them: heaviest worry first. Lines that render empty are skipped."""
+    rows = q(c, 'MATCH (v:Viewer {id: $v})-[w:WORRIES]->(k:Concern)-[:ANSWERED_BY]->(cl:Claim {product: $p}) '
+                'MATCH (k)-[:SERVES_ROLE]->(r:Role) '
+                'RETURN k.id AS concern, k.question AS question, k.rule AS why, r.id AS role, w.weight AS weight, '
+                'collect(cl.key) AS claims ORDER BY weight DESC', v=viewer, p=pid)
+    shown = lines(c, pid)
+    return [dict(r, lines={k: shown[k] for k in r['claims'] if shown.get(k)}) for r in rows
+            if any(shown.get(k) for k in r['claims'])]
+
+
+def load_taste(c, path):
+    with open(path) as fh:
+        pack = json.load(fh)
+    for pair in pack['pairs']:
+        q(c, 'CREATE (:TasteDim {id: $d, question: $qn})', d=pair['dim'], qn=pair['question'])
+        for side, end in (('a', 0), ('b', 1)):
+            o = pair[side]
+            q(c, 'MATCH (d:TasteDim {id: $d}) MERGE (t:Technique {id: $t}) '
+                 'CREATE (d)-[:POLE {end: $e}]->(:TastePole {id: $id, label: $l})-[:NAMES]->(t)',
+              d=pair['dim'], t=o['technique'], e=end, id=o['pole'], l=o['label'])
+    return len(pack['pairs'])
+
+
+def save_taste(c, pid, values):
+    """values: {dim: 0..1}, 0 = the first pole, 1 = the second. Returns the technique each dim leans to."""
+    q(c, 'MERGE (:Client {id: $p})', p=pid)
+    out = {}
+    for dim, v in values.items():
+        v = max(0.0, min(1.0, float(v)))
+        q(c, 'MATCH (cl:Client {id: $p})-[r:LEANS]->(:TasteDim {id: $d}) DELETE r', p=pid, d=dim)
+        q(c, 'MATCH (cl:Client {id: $p}), (d:TasteDim {id: $d}) CREATE (cl)-[:LEANS {value: $v}]->(d)', p=pid, d=dim, v=v)
+        r = q(c, 'MATCH (:TasteDim {id: $d})-[e:POLE]->(p:TastePole)-[:NAMES]->(t:Technique) WHERE e.end = $end '
+                 'RETURN p.id AS pole, t.id AS technique', d=dim, end=1 if v >= 0.5 else 0)
+        out[dim] = dict(r[0], value=v) if r else {'value': v}
+    return out
 
 
 def lines(c, pid):
