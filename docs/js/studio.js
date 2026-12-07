@@ -70,7 +70,7 @@ function setStep(name) {
 // Header chips: what has been decided so far, as plain text.
 function chips() {
   const info = state.info?.model.market === state.market ? state.info : null;
-  const words = stepAt > 1 ? tasteWords(info || mapInfo()).join(', ') : '';
+  const words = stepAt > 1 ? tasteWords(info || mapInfo())?.join(', ') ?? 'balanced taste' : '';
   const items = [['Market', state.market === 'us' ? 'United States' : 'India'],
     words && ['Taste', words[0].toUpperCase() + words.slice(1)],
     stepAt > 2 && ['Reader', viewers.find(v => v.id === state.viewer)?.name]].filter(Boolean);
@@ -122,6 +122,7 @@ function styleAt(x, y, info) {
 function tasteWords(info) {
   const p = state.pos?.[state.market] || posFor({}, info);
   const t = styleAt(p[0], p[1], info), word = (v, a, b) => v >= 0.5 ? b : a;
+  if ([...STYLE_DIMS, 'density', 'signal'].every(d => Math.abs((t[d] ?? 0.5) - 0.5) <= 0.1)) return null; // the centre reads as balanced
   return [word(t.signal, 'quiet', 'bold'), word(t.density, 'airy', 'packed'), word(t.voice, 'editorial', 'plain-spoken')];
 }
 function posFor(answers, info) {
@@ -181,8 +182,8 @@ function startProfile() {
   const info = mapInfo();
   const p = state.pos?.[state.market] || posFor({}, info);
   const t = styleAt(p[0], p[1], info);
-  const [signal, density, voice] = tasteWords(info);
-  $('#profileTitle').textContent = `You lean ${signal}, ${density} and ${voice}.`;
+  const words = tasteWords(info);
+  $('#profileTitle').textContent = words ? `You lean ${words[0]}, ${words[1]} and ${words[2]}.` : 'Your taste is balanced, right in the middle.';
   const leans = wf.saveTaste(pid(), t);
   $('#profileDims').innerHTML = pairs.map(pr => {
     const v = t[pr.dim] ?? 0.5;
@@ -569,7 +570,10 @@ document.addEventListener('change', ev => {
   if (inp && inp.value !== '') doEdit({ fact: inp.dataset.fact, value: +inp.value });
 });
 $('#readerSelect').addEventListener('change', ev => { state.viewer = ev.target.value; save('viewer', state.viewer); refreshPlan(); chips(); });
-$('#resetBtn').addEventListener('click', () => { for (const k of ['style', 'viewer', 'pos', 'market', 'step']) localStorage.removeItem(`wf.${k}`); location.replace(location.pathname); });
+$('#resetBtn').addEventListener('click', () => {
+  if (!DEMO) for (const k of ['style', 'viewer', 'pos', 'market', 'step']) localStorage.removeItem(`wf.${k}`); // demo never touches a saved journey
+  location.replace(location.pathname);
+});
 const TABS = [['#tabMap', '#viewMap', 'design'], ['#tabFacts', '#viewFacts', 'true'], ['#tabGraph', '#viewGraph', 'true'], ['#tabShip', '#viewShip', 'ship']];
 for (const [tab, view, step] of TABS) {
   $(tab).addEventListener('click', () => {
