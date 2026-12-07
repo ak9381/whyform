@@ -77,7 +77,8 @@ export function keywords(wf, pid) {
   const f = wf.facts(pid), name = wf.productName(pid), n = name.toLowerCase();
   const al = f.allergens || [];
   const diets = [['vegan', f.vegan === 'yes', 'vegan'], ['dairy-free', !al.includes('en:milk'), 'allergens'],
-    ['gluten-free', !al.includes('en:gluten'), 'allergens'], ['nut-free', !al.includes('en:nuts'), 'allergens']].filter(d => d[1]);
+    ['gluten-free', !al.includes('en:gluten') && Boolean(f.certified_gluten_free), 'allergens'],
+    ['nut-free', !al.includes('en:nuts') && !al.includes('en:peanuts'), 'allergens']].filter(d => d[1]);
   const nouns = [/choco/i.test(name) && /almond/i.test(name) && 'chocolate almond bar',
     /bar\b/i.test(name) && 'snack bar', /protein/i.test(name) && 'protein bar'].filter(Boolean);
   const out = [{ term: n, from: 'name' }];
@@ -98,7 +99,7 @@ export function keywordsTxt(list) {
 
 export function jsonld(f, name, market) {
   const diets = [f.vegan === 'yes' && 'https://schema.org/VeganDiet', f.vegetarian === 'yes' && 'https://schema.org/VegetarianDiet',
-    !(f.allergens || []).includes('en:gluten') && 'https://schema.org/GlutenFreeDiet'].filter(Boolean);
+    !(f.allergens || []).includes('en:gluten') && f.certified_gluten_free && 'https://schema.org/GlutenFreeDiet'].filter(Boolean);
   return JSON.stringify({ '@context': 'https://schema.org', '@type': 'Product', name, brand: 'Daybreak',
     offers: { '@type': 'Offer', price: String(f.code_price), priceCurrency: market === 'us' ? 'USD' : 'INR' },
     suitableForDiet: diets,

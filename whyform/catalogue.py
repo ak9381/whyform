@@ -11,7 +11,8 @@ from .claims import CLAIMS, render
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BARS = os.path.join(ROOT, 'data', 'catalogue', 'bars.json')
-FOOD_LINES = [k for k, (_, uses, _) in CLAIMS.items() if set(uses) <= set(engine.FOOD)]
+# lines that read only food facts, plus the product's own gluten-free certificate (real bars never carry one)
+FOOD_LINES = [k for k, (_, uses, _) in CLAIMS.items() if set(uses) <= set(engine.FOOD) | {'certified_gluten_free'}]
 q = engine.q
 
 

@@ -44,6 +44,11 @@
     "demo": true,
     "note": "demo numbers for a fictional brand"
   },
+  "labels": {
+    "certified_gluten_free": true,
+    "demo": true,
+    "note": "sample label fact for a fictional brand; the Gluten-free claim needs it as well as no gluten in the recipe walk"
+  },
   "rival": {
     "name": "The usual protein bar",
     "price": 399,

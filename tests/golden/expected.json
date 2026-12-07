@@ -48,6 +48,7 @@
     "review_avg": 4.6,
     "review_count": 212,
     "demo": true,
+    "certified_gluten_free": true,
     "rival_price": 399,
     "rival_name": "The usual protein bar",
     "rival_allergens": [
@@ -638,6 +639,7 @@
     "review_avg": 4.6,
     "review_count": 212,
     "demo": true,
+    "certified_gluten_free": true,
     "rival_price": 399,
     "rival_name": "The usual protein bar",
     "rival_allergens": [
@@ -1221,6 +1223,7 @@
     "review_avg": 4.6,
     "review_count": 212,
     "demo": true,
+    "certified_gluten_free": true,
     "rival_price": 399,
     "rival_name": "The usual protein bar",
     "rival_allergens": [
@@ -1776,6 +1779,7 @@
     "review_avg": 4.6,
     "review_count": 212,
     "demo": true,
+    "certified_gluten_free": true,
     "rival_price": 399,
     "rival_name": "The usual protein bar",
     "rival_allergens": [
@@ -2227,6 +2231,7 @@
     "review_avg": 4.6,
     "review_count": 212,
     "demo": true,
+    "certified_gluten_free": true,
     "rival_price": 399,
     "rival_name": "The usual protein bar",
     "rival_allergens": [
@@ -2686,6 +2691,7 @@
     "review_avg": 4.6,
     "review_count": 7,
     "demo": true,
+    "certified_gluten_free": true,
     "rival_price": 399,
     "rival_name": "The usual protein bar",
     "rival_allergens": [
@@ -3093,6 +3099,7 @@
     "review_avg": 4.6,
     "review_count": 212,
     "demo": true,
+    "certified_gluten_free": true,
     "rival_price": 599,
     "rival_name": "The usual protein bar",
     "rival_allergens": [
@@ -3614,6 +3621,7 @@
     "review_avg": 4.6,
     "review_count": 212,
     "demo": true,
+    "certified_gluten_free": true,
     "rival_price": 399,
     "rival_name": "The usual protein bar",
     "rival_allergens": [
@@ -4161,6 +4169,7 @@
     "review_avg": 4.6,
     "review_count": 212,
     "demo": true,
+    "certified_gluten_free": true,
     "rival_price": 399,
     "rival_name": "The usual protein bar",
     "rival_allergens": [
@@ -4835,6 +4844,7 @@
     "review_avg": 4.6,
     "review_count": 212,
     "demo": true,
+    "certified_gluten_free": true,
     "rival_price": 399,
     "rival_name": "The usual protein bar",
     "rival_allergens": [
@@ -5416,6 +5426,7 @@
     "review_avg": 4.6,
     "review_count": 212,
     "demo": true,
+    "certified_gluten_free": true,
     "rival_price": 399,
     "rival_name": "The usual protein bar",
     "rival_allergens": [
@@ -5900,6 +5911,7 @@
     "review_avg": 4.6,
     "review_count": 212,
     "demo": true,
+    "certified_gluten_free": true,
     "rival_price": 399,
     "rival_name": "The usual protein bar",
     "rival_allergens": [
@@ -6373,6 +6385,7 @@
     "review_avg": 4.6,
     "review_count": 212,
     "demo": true,
+    "certified_gluten_free": true,
     "rival_price": 399,
     "rival_name": "The usual protein bar",
     "rival_allergens": [
@@ -6802,6 +6815,7 @@
     "review_avg": 4.6,
     "review_count": 212,
     "demo": true,
+    "certified_gluten_free": true,
     "rival_price": 30,
     "rival_name": "The usual protein bar",
     "rival_allergens": [
@@ -7222,14 +7236,13 @@
       "emi",
       "mrp",
       "sale_price",
-      "savings",
-      "savings_pct"
+      "savings"
      ],
      "lines": [
       {
        "claim": "hero.price",
        "before": "$32 (was $40)",
-       "after": "$30 (was $37)",
+       "after": "$29.60 (was $37)",
        "was_approved": false,
        "path": [
         "mrp",
@@ -7239,7 +7252,7 @@
       {
        "claim": "offer.savings",
        "before": "You save $8 (20% off)",
-       "after": "You save $7 (19% off)",
+       "after": "You save $7.40 (20% off)",
        "was_approved": false,
        "path": [
         "mrp",
@@ -7250,7 +7263,7 @@
       {
        "claim": "pricing.emi",
        "before": "Or 4 interest-free payments of $9.50",
-       "after": "Or 4 interest-free payments of $9",
+       "after": "Or 4 interest-free payments of $8.90",
        "was_approved": false,
        "path": [
         "mrp",
@@ -7262,20 +7275,9 @@
        ]
       },
       {
-       "claim": "ad.price",
-       "before": "20% off today.",
-       "after": "19% off today.",
-       "was_approved": false,
-       "path": [
-        "mrp",
-        "savings_pct",
-        "ad.price"
-       ]
-      },
-      {
        "claim": "seo.description",
        "before": "$32. Contains nuts.",
-       "after": "$30. Contains nuts.",
+       "after": "$29.60. Contains nuts.",
        "was_approved": false,
        "path": [
         "mrp",
@@ -7287,24 +7289,13 @@
       {
        "claim": "jsonld.offer",
        "before": "\"offers\": {\"@type\": \"Offer\", \"price\": \"32\", \"priceCurrency\": \"USD\"}",
-       "after": "\"offers\": {\"@type\": \"Offer\", \"price\": \"30\", \"priceCurrency\": \"USD\"}",
+       "after": "\"offers\": {\"@type\": \"Offer\", \"price\": \"29.6\", \"priceCurrency\": \"USD\"}",
        "was_approved": false,
        "path": [
         "mrp",
         "sale_price",
         "code_price",
         "jsonld.offer"
-       ]
-      },
-      {
-       "claim": "email.subject",
-       "before": "20% off Daybreak Choco Almond Bar (vegan)",
-       "after": "19% off Daybreak Choco Almond Bar (vegan)",
-       "was_approved": false,
-       "path": [
-        "mrp",
-        "savings_pct",
-        "email.subject"
        ]
       }
      ],
@@ -7324,8 +7315,8 @@
      "lines": [
       {
        "claim": "pricing.emi",
-       "before": "Or 4 interest-free payments of $9",
-       "after": "Or 7 interest-free payments of $5.14",
+       "before": "Or 4 interest-free payments of $8.90",
+       "after": "Or 7 interest-free payments of $5.09",
        "was_approved": false,
        "path": [
         "emi_months",
@@ -7363,23 +7354,23 @@
    ],
    "lines": {
     "hero.badges": "Vegan. Dairy-free. Gluten-free. Seriously good.",
-    "hero.price": "$30 (was $37)",
-    "offer.savings": "You save $7 (19% off)",
+    "hero.price": "$29.60 (was $37)",
+    "offer.savings": "You save $7.40 (20% off)",
     "offer.shipping": "Shipping $6 (free over $35)",
-    "pricing.emi": "Or 7 interest-free payments of $5.14",
+    "pricing.emi": "Or 7 interest-free payments of $5.09",
     "faq.allergens": "Contains: nuts.",
     "faq.vegan": "Yes, every ingredient is plant-based.",
     "faq.returns": "30 days to change your mind, no questions asked.",
     "ad.diet": "Vegan · Dairy-free · Gluten-free. Snack without the guesswork.",
-    "ad.price": "19% off today.",
+    "ad.price": "20% off today.",
     "seo.title": "Daybreak Choco Almond Bar | Vegan · Dairy-free · Gluten-free",
-    "seo.description": "$30. Contains nuts.",
-    "jsonld.offer": "\"offers\": {\"@type\": \"Offer\", \"price\": \"30\", \"priceCurrency\": \"USD\"}",
+    "seo.description": "$29.60. Contains nuts.",
+    "jsonld.offer": "\"offers\": {\"@type\": \"Offer\", \"price\": \"29.6\", \"priceCurrency\": \"USD\"}",
     "jsonld.diet": "\"suitableForDiet\": [\"https://schema.org/VeganDiet\", \"https://schema.org/VegetarianDiet\", \"https://schema.org/GlutenFreeDiet\"]",
     "aeo.answer": "Is Daybreak Choco Almond Bar vegan? Yes. It contains nuts.",
     "proof.reviews": "Sample numbers for a fictional brand: rated 4.6 out of 5 by 212 buyers",
     "compare.rival": "Unlike The usual protein bar ($32): no milk, peanuts, soybeans and fully plant-based.",
-    "email.subject": "19% off Daybreak Choco Almond Bar (vegan)"
+    "email.subject": "20% off Daybreak Choco Almond Bar (vegan)"
    },
    "facts": {
     "mrp": 37,
@@ -7389,13 +7380,13 @@
     "ship_fee": 6,
     "emi_months": 7,
     "return_days": 30,
-    "sale_price": 30,
-    "code_price": 30,
-    "savings": 7,
-    "savings_pct": 19,
+    "sale_price": 29.6,
+    "code_price": 29.6,
+    "savings": 7.4,
+    "savings_pct": 20,
     "ships_free": false,
-    "delivered": 36,
-    "emi": 5.14,
+    "delivered": 35.6,
+    "emi": 5.09,
     "allergens": [
      "en:nuts"
     ],
@@ -7405,6 +7396,7 @@
     "review_avg": 4.6,
     "review_count": 212,
     "demo": true,
+    "certified_gluten_free": true,
     "rival_price": 32,
     "rival_name": "The usual protein bar",
     "rival_allergens": [
@@ -7499,9 +7491,9 @@
        "hero.price"
       ],
       "lines": {
-       "pricing.emi": "Or 7 interest-free payments of $5.14",
-       "offer.savings": "You save $7 (19% off)",
-       "hero.price": "$30 (was $37)"
+       "pricing.emi": "Or 7 interest-free payments of $5.09",
+       "offer.savings": "You save $7.40 (20% off)",
+       "hero.price": "$29.60 (was $37)"
       }
      }
     ],
@@ -7559,9 +7551,9 @@
        "hero.price"
       ],
       "lines": {
-       "pricing.emi": "Or 7 interest-free payments of $5.14",
-       "offer.savings": "You save $7 (19% off)",
-       "hero.price": "$30 (was $37)"
+       "pricing.emi": "Or 7 interest-free payments of $5.09",
+       "offer.savings": "You save $7.40 (20% off)",
+       "hero.price": "$29.60 (was $37)"
       }
      },
      {
@@ -7660,9 +7652,9 @@
        "hero.price"
       ],
       "lines": {
-       "pricing.emi": "Or 7 interest-free payments of $5.14",
-       "offer.savings": "You save $7 (19% off)",
-       "hero.price": "$30 (was $37)"
+       "pricing.emi": "Or 7 interest-free payments of $5.09",
+       "offer.savings": "You save $7.40 (20% off)",
+       "hero.price": "$29.60 (was $37)"
       }
      },
      {
@@ -7707,9 +7699,9 @@
        "hero.price"
       ],
       "lines": {
-       "pricing.emi": "Or 7 interest-free payments of $5.14",
-       "offer.savings": "You save $7 (19% off)",
-       "hero.price": "$30 (was $37)"
+       "pricing.emi": "Or 7 interest-free payments of $5.09",
+       "offer.savings": "You save $7.40 (20% off)",
+       "hero.price": "$29.60 (was $37)"
       }
      },
      {
@@ -7995,6 +7987,7 @@
     "review_avg": 4.6,
     "review_count": 212,
     "demo": true,
+    "certified_gluten_free": true,
     "rival_price": 30,
     "rival_name": "The usual protein bar",
     "rival_allergens": [
@@ -8592,6 +8585,7 @@
     "review_avg": 4.6,
     "review_count": 212,
     "demo": true,
+    "certified_gluten_free": true,
     "rival_price": 30,
     "rival_name": "The usual protein bar",
     "rival_allergens": [
@@ -8978,6 +8972,1535 @@
       "lines": {
        "hero.badges": "Gluten-free",
        "faq.vegan": "No. Some ingredients are not plant-based, or may not be."
+      }
+     }
+    ]
+   }
+  },
+  "us-cents": {
+   "pid": "daybreak-bar-us",
+   "steps": [
+    {
+     "edit": {
+      "fact": "mrp",
+      "value": 39.99
+     }
+    },
+    {
+     "edit": {
+      "fact": "code_pct",
+      "value": 15
+     }
+    },
+    {
+     "edit": {
+      "fact": "sale_pct",
+      "value": 0
+     }
+    },
+    {
+     "edit": {
+      "fact": "code_pct",
+      "value": 0
+     }
+    },
+    {
+     "edit": {
+      "fact": "mrp",
+      "value": 2.5
+     }
+    }
+   ],
+   "results": [
+    {
+     "reachable_facts": [
+      "code_price",
+      "delivered",
+      "emi",
+      "sale_price",
+      "savings",
+      "savings_pct",
+      "ships_free"
+     ],
+     "changed_facts": [
+      "code_price",
+      "delivered",
+      "mrp",
+      "sale_price"
+     ],
+     "lines": [
+      {
+       "claim": "hero.price",
+       "before": "$32 (was $40)",
+       "after": "$31.99 (was $39.99)",
+       "was_approved": false,
+       "path": [
+        "mrp",
+        "hero.price"
+       ]
+      },
+      {
+       "claim": "seo.description",
+       "before": "$32. Contains nuts.",
+       "after": "$31.99. Contains nuts.",
+       "was_approved": false,
+       "path": [
+        "mrp",
+        "sale_price",
+        "code_price",
+        "seo.description"
+       ]
+      },
+      {
+       "claim": "jsonld.offer",
+       "before": "\"offers\": {\"@type\": \"Offer\", \"price\": \"32\", \"priceCurrency\": \"USD\"}",
+       "after": "\"offers\": {\"@type\": \"Offer\", \"price\": \"31.99\", \"priceCurrency\": \"USD\"}",
+       "was_approved": false,
+       "path": [
+        "mrp",
+        "sale_price",
+        "code_price",
+        "jsonld.offer"
+       ]
+      }
+     ],
+     "untouched_approved": [
+      "faq.returns",
+      "hero.badges"
+     ]
+    },
+    {
+     "reachable_facts": [
+      "code_price",
+      "delivered",
+      "emi",
+      "savings",
+      "savings_pct",
+      "ships_free"
+     ],
+     "changed_facts": [
+      "code_pct",
+      "code_price",
+      "delivered",
+      "emi",
+      "savings",
+      "savings_pct"
+     ],
+     "lines": [
+      {
+       "claim": "hero.price",
+       "before": "$31.99 (was $39.99)",
+       "after": "$27.19 (was $39.99)",
+       "was_approved": false,
+       "path": [
+        "code_pct",
+        "code_price",
+        "hero.price"
+       ]
+      },
+      {
+       "claim": "offer.savings",
+       "before": "You save $8 (20% off)",
+       "after": "You save $12.80 (32% off)",
+       "was_approved": false,
+       "path": [
+        "code_pct",
+        "code_price",
+        "savings",
+        "offer.savings"
+       ]
+      },
+      {
+       "claim": "pricing.emi",
+       "before": "Or 4 interest-free payments of $9.50",
+       "after": "Or 4 interest-free payments of $8.30",
+       "was_approved": false,
+       "path": [
+        "code_pct",
+        "code_price",
+        "delivered",
+        "emi",
+        "pricing.emi"
+       ]
+      },
+      {
+       "claim": "ad.price",
+       "before": "20% off today.",
+       "after": "32% off today.",
+       "was_approved": false,
+       "path": [
+        "code_pct",
+        "code_price",
+        "ships_free",
+        "ad.price"
+       ]
+      },
+      {
+       "claim": "seo.description",
+       "before": "$31.99. Contains nuts.",
+       "after": "$27.19. Contains nuts.",
+       "was_approved": false,
+       "path": [
+        "code_pct",
+        "code_price",
+        "seo.description"
+       ]
+      },
+      {
+       "claim": "jsonld.offer",
+       "before": "\"offers\": {\"@type\": \"Offer\", \"price\": \"31.99\", \"priceCurrency\": \"USD\"}",
+       "after": "\"offers\": {\"@type\": \"Offer\", \"price\": \"27.19\", \"priceCurrency\": \"USD\"}",
+       "was_approved": false,
+       "path": [
+        "code_pct",
+        "code_price",
+        "jsonld.offer"
+       ]
+      },
+      {
+       "claim": "email.subject",
+       "before": "20% off Daybreak Choco Almond Bar (vegan)",
+       "after": "32% off Daybreak Choco Almond Bar (vegan)",
+       "was_approved": false,
+       "path": [
+        "code_pct",
+        "code_price",
+        "savings",
+        "savings_pct",
+        "email.subject"
+       ]
+      }
+     ],
+     "untouched_approved": [
+      "faq.returns",
+      "hero.badges"
+     ]
+    },
+    {
+     "reachable_facts": [
+      "code_price",
+      "delivered",
+      "emi",
+      "sale_price",
+      "savings",
+      "savings_pct",
+      "ships_free"
+     ],
+     "changed_facts": [
+      "code_price",
+      "delivered",
+      "emi",
+      "sale_pct",
+      "sale_price",
+      "savings",
+      "savings_pct"
+     ],
+     "lines": [
+      {
+       "claim": "hero.price",
+       "before": "$27.19 (was $39.99)",
+       "after": "$33.99 (was $39.99)",
+       "was_approved": false,
+       "path": [
+        "sale_pct",
+        "sale_price",
+        "code_price",
+        "hero.price"
+       ]
+      },
+      {
+       "claim": "offer.savings",
+       "before": "You save $12.80 (32% off)",
+       "after": "You save $6 (15% off)",
+       "was_approved": false,
+       "path": [
+        "sale_pct",
+        "sale_price",
+        "code_price",
+        "savings",
+        "offer.savings"
+       ]
+      },
+      {
+       "claim": "pricing.emi",
+       "before": "Or 4 interest-free payments of $8.30",
+       "after": "Or 4 interest-free payments of $10",
+       "was_approved": false,
+       "path": [
+        "sale_pct",
+        "sale_price",
+        "code_price",
+        "delivered",
+        "emi",
+        "pricing.emi"
+       ]
+      },
+      {
+       "claim": "ad.price",
+       "before": "32% off today.",
+       "after": "15% off today.",
+       "was_approved": false,
+       "path": [
+        "sale_pct",
+        "sale_price",
+        "code_price",
+        "ships_free",
+        "ad.price"
+       ]
+      },
+      {
+       "claim": "seo.description",
+       "before": "$27.19. Contains nuts.",
+       "after": "$33.99. Contains nuts.",
+       "was_approved": false,
+       "path": [
+        "sale_pct",
+        "sale_price",
+        "code_price",
+        "seo.description"
+       ]
+      },
+      {
+       "claim": "jsonld.offer",
+       "before": "\"offers\": {\"@type\": \"Offer\", \"price\": \"27.19\", \"priceCurrency\": \"USD\"}",
+       "after": "\"offers\": {\"@type\": \"Offer\", \"price\": \"33.99\", \"priceCurrency\": \"USD\"}",
+       "was_approved": false,
+       "path": [
+        "sale_pct",
+        "sale_price",
+        "code_price",
+        "jsonld.offer"
+       ]
+      },
+      {
+       "claim": "email.subject",
+       "before": "32% off Daybreak Choco Almond Bar (vegan)",
+       "after": "15% off Daybreak Choco Almond Bar (vegan)",
+       "was_approved": false,
+       "path": [
+        "sale_pct",
+        "sale_price",
+        "code_price",
+        "savings",
+        "savings_pct",
+        "email.subject"
+       ]
+      }
+     ],
+     "untouched_approved": [
+      "faq.returns",
+      "hero.badges"
+     ]
+    },
+    {
+     "reachable_facts": [
+      "code_price",
+      "delivered",
+      "emi",
+      "savings",
+      "savings_pct",
+      "ships_free"
+     ],
+     "changed_facts": [
+      "code_pct",
+      "code_price",
+      "savings",
+      "savings_pct",
+      "ships_free"
+     ],
+     "lines": [
+      {
+       "claim": "hero.price",
+       "before": "$33.99 (was $39.99)",
+       "after": "$39.99",
+       "was_approved": false,
+       "path": [
+        "code_pct",
+        "code_price",
+        "hero.price"
+       ]
+      },
+      {
+       "claim": "offer.savings",
+       "before": "You save $6 (15% off)",
+       "after": null,
+       "was_approved": false,
+       "path": [
+        "code_pct",
+        "code_price",
+        "savings",
+        "offer.savings"
+       ]
+      },
+      {
+       "claim": "offer.shipping",
+       "before": "Shipping $6 (free over $35)",
+       "after": "Ships free",
+       "was_approved": false,
+       "path": [
+        "code_pct",
+        "code_price",
+        "ships_free",
+        "offer.shipping"
+       ]
+      },
+      {
+       "claim": "ad.price",
+       "before": "15% off today.",
+       "after": "Ships free.",
+       "was_approved": false,
+       "path": [
+        "code_pct",
+        "code_price",
+        "ships_free",
+        "ad.price"
+       ]
+      },
+      {
+       "claim": "seo.description",
+       "before": "$33.99. Contains nuts.",
+       "after": "$39.99. Contains nuts.",
+       "was_approved": false,
+       "path": [
+        "code_pct",
+        "code_price",
+        "seo.description"
+       ]
+      },
+      {
+       "claim": "jsonld.offer",
+       "before": "\"offers\": {\"@type\": \"Offer\", \"price\": \"33.99\", \"priceCurrency\": \"USD\"}",
+       "after": "\"offers\": {\"@type\": \"Offer\", \"price\": \"39.99\", \"priceCurrency\": \"USD\"}",
+       "was_approved": false,
+       "path": [
+        "code_pct",
+        "code_price",
+        "jsonld.offer"
+       ]
+      },
+      {
+       "claim": "email.subject",
+       "before": "15% off Daybreak Choco Almond Bar (vegan)",
+       "after": "Daybreak Choco Almond Bar (vegan)",
+       "was_approved": false,
+       "path": [
+        "code_pct",
+        "code_price",
+        "savings",
+        "savings_pct",
+        "email.subject"
+       ]
+      }
+     ],
+     "untouched_approved": [
+      "faq.returns",
+      "hero.badges"
+     ]
+    },
+    {
+     "reachable_facts": [
+      "code_price",
+      "delivered",
+      "emi",
+      "sale_price",
+      "savings",
+      "savings_pct",
+      "ships_free"
+     ],
+     "changed_facts": [
+      "code_price",
+      "delivered",
+      "emi",
+      "mrp",
+      "sale_price",
+      "ships_free"
+     ],
+     "lines": [
+      {
+       "claim": "hero.price",
+       "before": "$39.99",
+       "after": "$2.50",
+       "was_approved": false,
+       "path": [
+        "mrp",
+        "hero.price"
+       ]
+      },
+      {
+       "claim": "offer.shipping",
+       "before": "Ships free",
+       "after": "Shipping $6 (free over $35)",
+       "was_approved": false,
+       "path": [
+        "mrp",
+        "sale_price",
+        "code_price",
+        "ships_free",
+        "offer.shipping"
+       ]
+      },
+      {
+       "claim": "pricing.emi",
+       "before": "Or 4 interest-free payments of $10",
+       "after": "Or 4 interest-free payments of $2.12",
+       "was_approved": false,
+       "path": [
+        "mrp",
+        "sale_price",
+        "code_price",
+        "delivered",
+        "emi",
+        "pricing.emi"
+       ]
+      },
+      {
+       "claim": "ad.price",
+       "before": "Ships free.",
+       "after": null,
+       "was_approved": false,
+       "path": [
+        "mrp",
+        "savings_pct",
+        "ad.price"
+       ]
+      },
+      {
+       "claim": "seo.description",
+       "before": "$39.99. Contains nuts.",
+       "after": "$2.50. Contains nuts.",
+       "was_approved": false,
+       "path": [
+        "mrp",
+        "sale_price",
+        "code_price",
+        "seo.description"
+       ]
+      },
+      {
+       "claim": "jsonld.offer",
+       "before": "\"offers\": {\"@type\": \"Offer\", \"price\": \"39.99\", \"priceCurrency\": \"USD\"}",
+       "after": "\"offers\": {\"@type\": \"Offer\", \"price\": \"2.5\", \"priceCurrency\": \"USD\"}",
+       "was_approved": false,
+       "path": [
+        "mrp",
+        "sale_price",
+        "code_price",
+        "jsonld.offer"
+       ]
+      }
+     ],
+     "untouched_approved": [
+      "faq.returns",
+      "hero.badges"
+     ]
+    }
+   ],
+   "lines": {
+    "hero.badges": "Vegan. Dairy-free. Gluten-free. Seriously good.",
+    "hero.price": "$2.50",
+    "offer.savings": null,
+    "offer.shipping": "Shipping $6 (free over $35)",
+    "pricing.emi": "Or 4 interest-free payments of $2.12",
+    "faq.allergens": "Contains: nuts.",
+    "faq.vegan": "Yes, every ingredient is plant-based.",
+    "faq.returns": "30 days to change your mind, no questions asked.",
+    "ad.diet": "Vegan · Dairy-free · Gluten-free. Snack without the guesswork.",
+    "ad.price": null,
+    "seo.title": "Daybreak Choco Almond Bar | Vegan · Dairy-free · Gluten-free",
+    "seo.description": "$2.50. Contains nuts.",
+    "jsonld.offer": "\"offers\": {\"@type\": \"Offer\", \"price\": \"2.5\", \"priceCurrency\": \"USD\"}",
+    "jsonld.diet": "\"suitableForDiet\": [\"https://schema.org/VeganDiet\", \"https://schema.org/VegetarianDiet\", \"https://schema.org/GlutenFreeDiet\"]",
+    "aeo.answer": "Is Daybreak Choco Almond Bar vegan? Yes. It contains nuts.",
+    "proof.reviews": "Sample numbers for a fictional brand: rated 4.6 out of 5 by 212 buyers",
+    "compare.rival": "Unlike The usual protein bar ($30): no milk, peanuts, soybeans and fully plant-based.",
+    "email.subject": "Daybreak Choco Almond Bar (vegan)"
+   },
+   "facts": {
+    "mrp": 2.5,
+    "sale_pct": 0,
+    "code_pct": 0,
+    "ship_threshold": 35,
+    "ship_fee": 6,
+    "emi_months": 4,
+    "return_days": 30,
+    "sale_price": 2.5,
+    "code_price": 2.5,
+    "savings": 0,
+    "savings_pct": 0,
+    "ships_free": false,
+    "delivered": 8.5,
+    "emi": 2.12,
+    "allergens": [
+     "en:nuts"
+    ],
+    "vegan": "yes",
+    "vegetarian": "yes",
+    "market": "us",
+    "review_avg": 4.6,
+    "review_count": 212,
+    "demo": true,
+    "certified_gluten_free": true,
+    "rival_price": 30,
+    "rival_name": "The usual protein bar",
+    "rival_allergens": [
+     "en:milk",
+     "en:peanuts",
+     "en:soybeans"
+    ],
+    "rival_vegan": "no"
+   },
+   "plans": {
+    "allergy-parent": [
+     {
+      "concern": "allergy",
+      "question": "Is it safe for someone with an allergy?",
+      "why": "Concrete beats vague: exact allergens and exact prices, never 'may contain goodness'.",
+      "role": "objection-handling",
+      "weight": 1.0,
+      "claims": [
+       "hero.badges",
+       "faq.allergens"
+      ],
+      "lines": {
+       "hero.badges": "Vegan. Dairy-free. Gluten-free. Seriously good.",
+       "faq.allergens": "Contains: nuts."
+      }
+     },
+     {
+      "concern": "diet",
+      "question": "Does it fit how I eat?",
+      "why": "Processing fluency: the worry on the reader's mind goes first, in plain words, so the page feels easy to trust.",
+      "role": "offer",
+      "weight": 0.6,
+      "claims": [
+       "hero.badges",
+       "faq.vegan"
+      ],
+      "lines": {
+       "hero.badges": "Vegan. Dairy-free. Gluten-free. Seriously good.",
+       "faq.vegan": "Yes, every ingredient is plant-based."
+      }
+     },
+     {
+      "concern": "compare",
+      "question": "Why this and not the usual one?",
+      "why": "Concrete beats vague: exact allergens and exact prices, never 'may contain goodness'.",
+      "role": "objection-handling",
+      "weight": 0.5,
+      "claims": [
+       "compare.rival"
+      ],
+      "lines": {
+       "compare.rival": "Unlike The usual protein bar ($30): no milk, peanuts, soybeans and fully plant-based."
+      }
+     },
+     {
+      "concern": "proof",
+      "question": "Has anyone like me liked it?",
+      "why": "Social proof only from a real review count (20 or more); none is invented.",
+      "role": "proof-testimonials",
+      "weight": 0.4,
+      "claims": [
+       "proof.reviews"
+      ],
+      "lines": {
+       "proof.reviews": "Sample numbers for a fictional brand: rated 4.6 out of 5 by 212 buyers"
+      }
+     },
+     {
+      "concern": "delivery",
+      "question": "Will it reach me, and what if I don't like it?",
+      "why": "Risk reversal: returns and free shipping lower the cost of trying for a first-time or gift buyer.",
+      "role": "risk-reversal",
+      "weight": 0.3,
+      "claims": [
+       "faq.returns",
+       "offer.shipping"
+      ],
+      "lines": {
+       "faq.returns": "30 days to change your mind, no questions asked.",
+       "offer.shipping": "Shipping $6 (free over $35)"
+      }
+     },
+     {
+      "concern": "price",
+      "question": "What does it cost me, really?",
+      "why": "Loss aversion: a budget reader feels the money saved more than the percent off.",
+      "role": "offer",
+      "weight": 0.2,
+      "claims": [
+       "pricing.emi",
+       "offer.savings",
+       "hero.price"
+      ],
+      "lines": {
+       "pricing.emi": "Or 4 interest-free payments of $2.12",
+       "hero.price": "$2.50"
+      }
+     }
+    ],
+    "gym-regular": [
+     {
+      "concern": "diet",
+      "question": "Does it fit how I eat?",
+      "why": "Processing fluency: the worry on the reader's mind goes first, in plain words, so the page feels easy to trust.",
+      "role": "offer",
+      "weight": 0.9,
+      "claims": [
+       "hero.badges",
+       "faq.vegan"
+      ],
+      "lines": {
+       "hero.badges": "Vegan. Dairy-free. Gluten-free. Seriously good.",
+       "faq.vegan": "Yes, every ingredient is plant-based."
+      }
+     },
+     {
+      "concern": "compare",
+      "question": "Why this and not the usual one?",
+      "why": "Concrete beats vague: exact allergens and exact prices, never 'may contain goodness'.",
+      "role": "objection-handling",
+      "weight": 0.7,
+      "claims": [
+       "compare.rival"
+      ],
+      "lines": {
+       "compare.rival": "Unlike The usual protein bar ($30): no milk, peanuts, soybeans and fully plant-based."
+      }
+     },
+     {
+      "concern": "proof",
+      "question": "Has anyone like me liked it?",
+      "why": "Social proof only from a real review count (20 or more); none is invented.",
+      "role": "proof-testimonials",
+      "weight": 0.6,
+      "claims": [
+       "proof.reviews"
+      ],
+      "lines": {
+       "proof.reviews": "Sample numbers for a fictional brand: rated 4.6 out of 5 by 212 buyers"
+      }
+     },
+     {
+      "concern": "price",
+      "question": "What does it cost me, really?",
+      "why": "Loss aversion: a budget reader feels the money saved more than the percent off.",
+      "role": "offer",
+      "weight": 0.5,
+      "claims": [
+       "pricing.emi",
+       "offer.savings",
+       "hero.price"
+      ],
+      "lines": {
+       "pricing.emi": "Or 4 interest-free payments of $2.12",
+       "hero.price": "$2.50"
+      }
+     },
+     {
+      "concern": "allergy",
+      "question": "Is it safe for someone with an allergy?",
+      "why": "Concrete beats vague: exact allergens and exact prices, never 'may contain goodness'.",
+      "role": "objection-handling",
+      "weight": 0.3,
+      "claims": [
+       "hero.badges",
+       "faq.allergens"
+      ],
+      "lines": {
+       "hero.badges": "Vegan. Dairy-free. Gluten-free. Seriously good.",
+       "faq.allergens": "Contains: nuts."
+      }
+     },
+     {
+      "concern": "delivery",
+      "question": "Will it reach me, and what if I don't like it?",
+      "why": "Risk reversal: returns and free shipping lower the cost of trying for a first-time or gift buyer.",
+      "role": "risk-reversal",
+      "weight": 0.2,
+      "claims": [
+       "faq.returns",
+       "offer.shipping"
+      ],
+      "lines": {
+       "faq.returns": "30 days to change your mind, no questions asked.",
+       "offer.shipping": "Shipping $6 (free over $35)"
+      }
+     }
+    ],
+    "gift-buyer": [
+     {
+      "concern": "allergy",
+      "question": "Is it safe for someone with an allergy?",
+      "why": "Concrete beats vague: exact allergens and exact prices, never 'may contain goodness'.",
+      "role": "objection-handling",
+      "weight": 1.5,
+      "claims": [
+       "hero.badges",
+       "faq.allergens"
+      ],
+      "lines": {
+       "hero.badges": "Vegan. Dairy-free. Gluten-free. Seriously good.",
+       "faq.allergens": "Contains: nuts."
+      },
+      "warning": [
+       {
+        "allergen": "en:nuts",
+        "path": [
+         "en:almond",
+         "en:tree-nut"
+        ]
+       }
+      ]
+     },
+     {
+      "concern": "delivery",
+      "question": "Will it reach me, and what if I don't like it?",
+      "why": "Risk reversal: returns and free shipping lower the cost of trying for a first-time or gift buyer.",
+      "role": "risk-reversal",
+      "weight": 1.0,
+      "claims": [
+       "faq.returns",
+       "offer.shipping"
+      ],
+      "lines": {
+       "faq.returns": "30 days to change your mind, no questions asked.",
+       "offer.shipping": "Shipping $6 (free over $35)"
+      }
+     },
+     {
+      "concern": "proof",
+      "question": "Has anyone like me liked it?",
+      "why": "Social proof only from a real review count (20 or more); none is invented.",
+      "role": "proof-testimonials",
+      "weight": 0.7,
+      "claims": [
+       "proof.reviews"
+      ],
+      "lines": {
+       "proof.reviews": "Sample numbers for a fictional brand: rated 4.6 out of 5 by 212 buyers"
+      }
+     },
+     {
+      "concern": "price",
+      "question": "What does it cost me, really?",
+      "why": "Loss aversion: a budget reader feels the money saved more than the percent off.",
+      "role": "offer",
+      "weight": 0.4,
+      "claims": [
+       "pricing.emi",
+       "offer.savings",
+       "hero.price"
+      ],
+      "lines": {
+       "pricing.emi": "Or 4 interest-free payments of $2.12",
+       "hero.price": "$2.50"
+      }
+     },
+     {
+      "concern": "diet",
+      "question": "Does it fit how I eat?",
+      "why": "Processing fluency: the worry on the reader's mind goes first, in plain words, so the page feels easy to trust.",
+      "role": "offer",
+      "weight": 0.3,
+      "claims": [
+       "hero.badges",
+       "faq.vegan"
+      ],
+      "lines": {
+       "hero.badges": "Vegan. Dairy-free. Gluten-free. Seriously good.",
+       "faq.vegan": "Yes, every ingredient is plant-based."
+      }
+     },
+     {
+      "concern": "compare",
+      "question": "Why this and not the usual one?",
+      "why": "Concrete beats vague: exact allergens and exact prices, never 'may contain goodness'.",
+      "role": "objection-handling",
+      "weight": 0.2,
+      "claims": [
+       "compare.rival"
+      ],
+      "lines": {
+       "compare.rival": "Unlike The usual protein bar ($30): no milk, peanuts, soybeans and fully plant-based."
+      }
+     }
+    ],
+    "student": [
+     {
+      "concern": "price",
+      "question": "What does it cost me, really?",
+      "why": "Loss aversion: a budget reader feels the money saved more than the percent off.",
+      "role": "offer",
+      "weight": 1.0,
+      "claims": [
+       "pricing.emi",
+       "offer.savings",
+       "hero.price"
+      ],
+      "lines": {
+       "pricing.emi": "Or 4 interest-free payments of $2.12",
+       "hero.price": "$2.50"
+      }
+     },
+     {
+      "concern": "delivery",
+      "question": "Will it reach me, and what if I don't like it?",
+      "why": "Risk reversal: returns and free shipping lower the cost of trying for a first-time or gift buyer.",
+      "role": "risk-reversal",
+      "weight": 0.6,
+      "claims": [
+       "faq.returns",
+       "offer.shipping"
+      ],
+      "lines": {
+       "faq.returns": "30 days to change your mind, no questions asked.",
+       "offer.shipping": "Shipping $6 (free over $35)"
+      }
+     },
+     {
+      "concern": "proof",
+      "question": "Has anyone like me liked it?",
+      "why": "Social proof only from a real review count (20 or more); none is invented.",
+      "role": "proof-testimonials",
+      "weight": 0.5,
+      "claims": [
+       "proof.reviews"
+      ],
+      "lines": {
+       "proof.reviews": "Sample numbers for a fictional brand: rated 4.6 out of 5 by 212 buyers"
+      }
+     },
+     {
+      "concern": "compare",
+      "question": "Why this and not the usual one?",
+      "why": "Concrete beats vague: exact allergens and exact prices, never 'may contain goodness'.",
+      "role": "objection-handling",
+      "weight": 0.4,
+      "claims": [
+       "compare.rival"
+      ],
+      "lines": {
+       "compare.rival": "Unlike The usual protein bar ($30): no milk, peanuts, soybeans and fully plant-based."
+      }
+     },
+     {
+      "concern": "diet",
+      "question": "Does it fit how I eat?",
+      "why": "Processing fluency: the worry on the reader's mind goes first, in plain words, so the page feels easy to trust.",
+      "role": "offer",
+      "weight": 0.3,
+      "claims": [
+       "hero.badges",
+       "faq.vegan"
+      ],
+      "lines": {
+       "hero.badges": "Vegan. Dairy-free. Gluten-free. Seriously good.",
+       "faq.vegan": "Yes, every ingredient is plant-based."
+      }
+     },
+     {
+      "concern": "allergy",
+      "question": "Is it safe for someone with an allergy?",
+      "why": "Concrete beats vague: exact allergens and exact prices, never 'may contain goodness'.",
+      "role": "objection-handling",
+      "weight": 0.2,
+      "claims": [
+       "hero.badges",
+       "faq.allergens"
+      ],
+      "lines": {
+       "hero.badges": "Vegan. Dairy-free. Gluten-free. Seriously good.",
+       "faq.allergens": "Contains: nuts."
+      }
+     }
+    ]
+   }
+  },
+  "refused-values": {
+   "pid": "daybreak-bar-us",
+   "steps": [
+    {
+     "edit": {
+      "fact": "mrp",
+      "value": 0
+     }
+    },
+    {
+     "edit": {
+      "fact": "mrp",
+      "value": -10
+     }
+    },
+    {
+     "edit": {
+      "fact": "mrp",
+      "value": "abc"
+     }
+    },
+    {
+     "edit": {
+      "fact": "mrp",
+      "value": null
+     }
+    },
+    {
+     "edit": {
+      "fact": "mrp",
+      "value": true
+     }
+    },
+    {
+     "edit": {
+      "fact": "sale_pct",
+      "value": 100
+     }
+    },
+    {
+     "edit": {
+      "fact": "code_pct",
+      "value": -1
+     }
+    },
+    {
+     "edit": {
+      "fact": "emi_months",
+      "value": 0
+     }
+    },
+    {
+     "edit": {
+      "fact": "emi_months",
+      "value": 1.5
+     }
+    },
+    {
+     "edit": {
+      "fact": "return_days",
+      "value": 7.5
+     }
+    },
+    {
+     "edit": {
+      "fact": "review_avg",
+      "value": 7
+     }
+    },
+    {
+     "edit": {
+      "fact": "review_count",
+      "value": -1
+     }
+    },
+    {
+     "edit": {
+      "fact": "rival_price",
+      "value": 0
+     }
+    },
+    {
+     "edit": {
+      "fact": "ship_fee",
+      "value": -1
+     }
+    },
+    {
+     "edit": {
+      "fact": "emi_months",
+      "value": 1
+     }
+    }
+   ],
+   "results": [
+    {
+     "error": "mrp must be a price above 0. Nothing was changed."
+    },
+    {
+     "error": "mrp must be a price above 0. Nothing was changed."
+    },
+    {
+     "error": "mrp must be a price above 0. Nothing was changed."
+    },
+    {
+     "error": "mrp must be a price above 0. Nothing was changed."
+    },
+    {
+     "error": "mrp must be a price above 0. Nothing was changed."
+    },
+    {
+     "error": "sale_pct must be a percent from 0 to under 100. Nothing was changed."
+    },
+    {
+     "error": "code_pct must be a percent from 0 to under 100. Nothing was changed."
+    },
+    {
+     "error": "emi_months must be a whole number of 1 or more. Nothing was changed."
+    },
+    {
+     "error": "emi_months must be a whole number of 1 or more. Nothing was changed."
+    },
+    {
+     "error": "return_days must be a whole number of 0 or more. Nothing was changed."
+    },
+    {
+     "error": "review_avg must be a rating from 0 to 5. Nothing was changed."
+    },
+    {
+     "error": "review_count must be a whole number of 0 or more. Nothing was changed."
+    },
+    {
+     "error": "rival_price must be a price above 0. Nothing was changed."
+    },
+    {
+     "error": "ship_fee must be an amount of 0 or more. Nothing was changed."
+    },
+    {
+     "reachable_facts": [
+      "emi"
+     ],
+     "changed_facts": [
+      "emi",
+      "emi_months"
+     ],
+     "lines": [
+      {
+       "claim": "pricing.emi",
+       "before": "Or 4 interest-free payments of $9.50",
+       "after": "Or 1 interest-free payments of $38",
+       "was_approved": false,
+       "path": [
+        "emi_months",
+        "pricing.emi"
+       ]
+      }
+     ],
+     "untouched_approved": [
+      "faq.returns",
+      "hero.badges"
+     ]
+    }
+   ],
+   "lines": {
+    "hero.badges": "Vegan. Dairy-free. Gluten-free. Seriously good.",
+    "hero.price": "$32 (was $40)",
+    "offer.savings": "You save $8 (20% off)",
+    "offer.shipping": "Shipping $6 (free over $35)",
+    "pricing.emi": "Or 1 interest-free payments of $38",
+    "faq.allergens": "Contains: nuts.",
+    "faq.vegan": "Yes, every ingredient is plant-based.",
+    "faq.returns": "30 days to change your mind, no questions asked.",
+    "ad.diet": "Vegan · Dairy-free · Gluten-free. Snack without the guesswork.",
+    "ad.price": "20% off today.",
+    "seo.title": "Daybreak Choco Almond Bar | Vegan · Dairy-free · Gluten-free",
+    "seo.description": "$32. Contains nuts.",
+    "jsonld.offer": "\"offers\": {\"@type\": \"Offer\", \"price\": \"32\", \"priceCurrency\": \"USD\"}",
+    "jsonld.diet": "\"suitableForDiet\": [\"https://schema.org/VeganDiet\", \"https://schema.org/VegetarianDiet\", \"https://schema.org/GlutenFreeDiet\"]",
+    "aeo.answer": "Is Daybreak Choco Almond Bar vegan? Yes. It contains nuts.",
+    "proof.reviews": "Sample numbers for a fictional brand: rated 4.6 out of 5 by 212 buyers",
+    "compare.rival": "Unlike The usual protein bar ($30): no milk, peanuts, soybeans and fully plant-based.",
+    "email.subject": "20% off Daybreak Choco Almond Bar (vegan)"
+   },
+   "facts": {
+    "mrp": 40,
+    "sale_pct": 20,
+    "code_pct": 0,
+    "ship_threshold": 35,
+    "ship_fee": 6,
+    "emi_months": 1,
+    "return_days": 30,
+    "sale_price": 32,
+    "code_price": 32,
+    "savings": 8,
+    "savings_pct": 20,
+    "ships_free": false,
+    "delivered": 38,
+    "emi": 38,
+    "allergens": [
+     "en:nuts"
+    ],
+    "vegan": "yes",
+    "vegetarian": "yes",
+    "market": "us",
+    "review_avg": 4.6,
+    "review_count": 212,
+    "demo": true,
+    "certified_gluten_free": true,
+    "rival_price": 30,
+    "rival_name": "The usual protein bar",
+    "rival_allergens": [
+     "en:milk",
+     "en:peanuts",
+     "en:soybeans"
+    ],
+    "rival_vegan": "no"
+   },
+   "plans": {
+    "allergy-parent": [
+     {
+      "concern": "allergy",
+      "question": "Is it safe for someone with an allergy?",
+      "why": "Concrete beats vague: exact allergens and exact prices, never 'may contain goodness'.",
+      "role": "objection-handling",
+      "weight": 1.0,
+      "claims": [
+       "hero.badges",
+       "faq.allergens"
+      ],
+      "lines": {
+       "hero.badges": "Vegan. Dairy-free. Gluten-free. Seriously good.",
+       "faq.allergens": "Contains: nuts."
+      }
+     },
+     {
+      "concern": "diet",
+      "question": "Does it fit how I eat?",
+      "why": "Processing fluency: the worry on the reader's mind goes first, in plain words, so the page feels easy to trust.",
+      "role": "offer",
+      "weight": 0.6,
+      "claims": [
+       "hero.badges",
+       "faq.vegan"
+      ],
+      "lines": {
+       "hero.badges": "Vegan. Dairy-free. Gluten-free. Seriously good.",
+       "faq.vegan": "Yes, every ingredient is plant-based."
+      }
+     },
+     {
+      "concern": "compare",
+      "question": "Why this and not the usual one?",
+      "why": "Concrete beats vague: exact allergens and exact prices, never 'may contain goodness'.",
+      "role": "objection-handling",
+      "weight": 0.5,
+      "claims": [
+       "compare.rival"
+      ],
+      "lines": {
+       "compare.rival": "Unlike The usual protein bar ($30): no milk, peanuts, soybeans and fully plant-based."
+      }
+     },
+     {
+      "concern": "proof",
+      "question": "Has anyone like me liked it?",
+      "why": "Social proof only from a real review count (20 or more); none is invented.",
+      "role": "proof-testimonials",
+      "weight": 0.4,
+      "claims": [
+       "proof.reviews"
+      ],
+      "lines": {
+       "proof.reviews": "Sample numbers for a fictional brand: rated 4.6 out of 5 by 212 buyers"
+      }
+     },
+     {
+      "concern": "delivery",
+      "question": "Will it reach me, and what if I don't like it?",
+      "why": "Risk reversal: returns and free shipping lower the cost of trying for a first-time or gift buyer.",
+      "role": "risk-reversal",
+      "weight": 0.3,
+      "claims": [
+       "faq.returns",
+       "offer.shipping"
+      ],
+      "lines": {
+       "faq.returns": "30 days to change your mind, no questions asked.",
+       "offer.shipping": "Shipping $6 (free over $35)"
+      }
+     },
+     {
+      "concern": "price",
+      "question": "What does it cost me, really?",
+      "why": "Loss aversion: a budget reader feels the money saved more than the percent off.",
+      "role": "offer",
+      "weight": 0.2,
+      "claims": [
+       "pricing.emi",
+       "offer.savings",
+       "hero.price"
+      ],
+      "lines": {
+       "pricing.emi": "Or 1 interest-free payments of $38",
+       "offer.savings": "You save $8 (20% off)",
+       "hero.price": "$32 (was $40)"
+      }
+     }
+    ],
+    "gym-regular": [
+     {
+      "concern": "diet",
+      "question": "Does it fit how I eat?",
+      "why": "Processing fluency: the worry on the reader's mind goes first, in plain words, so the page feels easy to trust.",
+      "role": "offer",
+      "weight": 0.9,
+      "claims": [
+       "hero.badges",
+       "faq.vegan"
+      ],
+      "lines": {
+       "hero.badges": "Vegan. Dairy-free. Gluten-free. Seriously good.",
+       "faq.vegan": "Yes, every ingredient is plant-based."
+      }
+     },
+     {
+      "concern": "compare",
+      "question": "Why this and not the usual one?",
+      "why": "Concrete beats vague: exact allergens and exact prices, never 'may contain goodness'.",
+      "role": "objection-handling",
+      "weight": 0.7,
+      "claims": [
+       "compare.rival"
+      ],
+      "lines": {
+       "compare.rival": "Unlike The usual protein bar ($30): no milk, peanuts, soybeans and fully plant-based."
+      }
+     },
+     {
+      "concern": "proof",
+      "question": "Has anyone like me liked it?",
+      "why": "Social proof only from a real review count (20 or more); none is invented.",
+      "role": "proof-testimonials",
+      "weight": 0.6,
+      "claims": [
+       "proof.reviews"
+      ],
+      "lines": {
+       "proof.reviews": "Sample numbers for a fictional brand: rated 4.6 out of 5 by 212 buyers"
+      }
+     },
+     {
+      "concern": "price",
+      "question": "What does it cost me, really?",
+      "why": "Loss aversion: a budget reader feels the money saved more than the percent off.",
+      "role": "offer",
+      "weight": 0.5,
+      "claims": [
+       "pricing.emi",
+       "offer.savings",
+       "hero.price"
+      ],
+      "lines": {
+       "pricing.emi": "Or 1 interest-free payments of $38",
+       "offer.savings": "You save $8 (20% off)",
+       "hero.price": "$32 (was $40)"
+      }
+     },
+     {
+      "concern": "allergy",
+      "question": "Is it safe for someone with an allergy?",
+      "why": "Concrete beats vague: exact allergens and exact prices, never 'may contain goodness'.",
+      "role": "objection-handling",
+      "weight": 0.3,
+      "claims": [
+       "hero.badges",
+       "faq.allergens"
+      ],
+      "lines": {
+       "hero.badges": "Vegan. Dairy-free. Gluten-free. Seriously good.",
+       "faq.allergens": "Contains: nuts."
+      }
+     },
+     {
+      "concern": "delivery",
+      "question": "Will it reach me, and what if I don't like it?",
+      "why": "Risk reversal: returns and free shipping lower the cost of trying for a first-time or gift buyer.",
+      "role": "risk-reversal",
+      "weight": 0.2,
+      "claims": [
+       "faq.returns",
+       "offer.shipping"
+      ],
+      "lines": {
+       "faq.returns": "30 days to change your mind, no questions asked.",
+       "offer.shipping": "Shipping $6 (free over $35)"
+      }
+     }
+    ],
+    "gift-buyer": [
+     {
+      "concern": "allergy",
+      "question": "Is it safe for someone with an allergy?",
+      "why": "Concrete beats vague: exact allergens and exact prices, never 'may contain goodness'.",
+      "role": "objection-handling",
+      "weight": 1.5,
+      "claims": [
+       "hero.badges",
+       "faq.allergens"
+      ],
+      "lines": {
+       "hero.badges": "Vegan. Dairy-free. Gluten-free. Seriously good.",
+       "faq.allergens": "Contains: nuts."
+      },
+      "warning": [
+       {
+        "allergen": "en:nuts",
+        "path": [
+         "en:almond",
+         "en:tree-nut"
+        ]
+       }
+      ]
+     },
+     {
+      "concern": "delivery",
+      "question": "Will it reach me, and what if I don't like it?",
+      "why": "Risk reversal: returns and free shipping lower the cost of trying for a first-time or gift buyer.",
+      "role": "risk-reversal",
+      "weight": 1.0,
+      "claims": [
+       "faq.returns",
+       "offer.shipping"
+      ],
+      "lines": {
+       "faq.returns": "30 days to change your mind, no questions asked.",
+       "offer.shipping": "Shipping $6 (free over $35)"
+      }
+     },
+     {
+      "concern": "proof",
+      "question": "Has anyone like me liked it?",
+      "why": "Social proof only from a real review count (20 or more); none is invented.",
+      "role": "proof-testimonials",
+      "weight": 0.7,
+      "claims": [
+       "proof.reviews"
+      ],
+      "lines": {
+       "proof.reviews": "Sample numbers for a fictional brand: rated 4.6 out of 5 by 212 buyers"
+      }
+     },
+     {
+      "concern": "price",
+      "question": "What does it cost me, really?",
+      "why": "Loss aversion: a budget reader feels the money saved more than the percent off.",
+      "role": "offer",
+      "weight": 0.4,
+      "claims": [
+       "pricing.emi",
+       "offer.savings",
+       "hero.price"
+      ],
+      "lines": {
+       "pricing.emi": "Or 1 interest-free payments of $38",
+       "offer.savings": "You save $8 (20% off)",
+       "hero.price": "$32 (was $40)"
+      }
+     },
+     {
+      "concern": "diet",
+      "question": "Does it fit how I eat?",
+      "why": "Processing fluency: the worry on the reader's mind goes first, in plain words, so the page feels easy to trust.",
+      "role": "offer",
+      "weight": 0.3,
+      "claims": [
+       "hero.badges",
+       "faq.vegan"
+      ],
+      "lines": {
+       "hero.badges": "Vegan. Dairy-free. Gluten-free. Seriously good.",
+       "faq.vegan": "Yes, every ingredient is plant-based."
+      }
+     },
+     {
+      "concern": "compare",
+      "question": "Why this and not the usual one?",
+      "why": "Concrete beats vague: exact allergens and exact prices, never 'may contain goodness'.",
+      "role": "objection-handling",
+      "weight": 0.2,
+      "claims": [
+       "compare.rival"
+      ],
+      "lines": {
+       "compare.rival": "Unlike The usual protein bar ($30): no milk, peanuts, soybeans and fully plant-based."
+      }
+     }
+    ],
+    "student": [
+     {
+      "concern": "price",
+      "question": "What does it cost me, really?",
+      "why": "Loss aversion: a budget reader feels the money saved more than the percent off.",
+      "role": "offer",
+      "weight": 1.0,
+      "claims": [
+       "pricing.emi",
+       "offer.savings",
+       "hero.price"
+      ],
+      "lines": {
+       "pricing.emi": "Or 1 interest-free payments of $38",
+       "offer.savings": "You save $8 (20% off)",
+       "hero.price": "$32 (was $40)"
+      }
+     },
+     {
+      "concern": "delivery",
+      "question": "Will it reach me, and what if I don't like it?",
+      "why": "Risk reversal: returns and free shipping lower the cost of trying for a first-time or gift buyer.",
+      "role": "risk-reversal",
+      "weight": 0.6,
+      "claims": [
+       "faq.returns",
+       "offer.shipping"
+      ],
+      "lines": {
+       "faq.returns": "30 days to change your mind, no questions asked.",
+       "offer.shipping": "Shipping $6 (free over $35)"
+      }
+     },
+     {
+      "concern": "proof",
+      "question": "Has anyone like me liked it?",
+      "why": "Social proof only from a real review count (20 or more); none is invented.",
+      "role": "proof-testimonials",
+      "weight": 0.5,
+      "claims": [
+       "proof.reviews"
+      ],
+      "lines": {
+       "proof.reviews": "Sample numbers for a fictional brand: rated 4.6 out of 5 by 212 buyers"
+      }
+     },
+     {
+      "concern": "compare",
+      "question": "Why this and not the usual one?",
+      "why": "Concrete beats vague: exact allergens and exact prices, never 'may contain goodness'.",
+      "role": "objection-handling",
+      "weight": 0.4,
+      "claims": [
+       "compare.rival"
+      ],
+      "lines": {
+       "compare.rival": "Unlike The usual protein bar ($30): no milk, peanuts, soybeans and fully plant-based."
+      }
+     },
+     {
+      "concern": "diet",
+      "question": "Does it fit how I eat?",
+      "why": "Processing fluency: the worry on the reader's mind goes first, in plain words, so the page feels easy to trust.",
+      "role": "offer",
+      "weight": 0.3,
+      "claims": [
+       "hero.badges",
+       "faq.vegan"
+      ],
+      "lines": {
+       "hero.badges": "Vegan. Dairy-free. Gluten-free. Seriously good.",
+       "faq.vegan": "Yes, every ingredient is plant-based."
+      }
+     },
+     {
+      "concern": "allergy",
+      "question": "Is it safe for someone with an allergy?",
+      "why": "Concrete beats vague: exact allergens and exact prices, never 'may contain goodness'.",
+      "role": "objection-handling",
+      "weight": 0.2,
+      "claims": [
+       "hero.badges",
+       "faq.allergens"
+      ],
+      "lines": {
+       "hero.badges": "Vegan. Dairy-free. Gluten-free. Seriously good.",
+       "faq.allergens": "Contains: nuts."
       }
      }
     ]
@@ -12103,21 +13626,21 @@
     },
     "lines": {
      "off:0000000000001": {
-      "hero.badges": "Nut-free · Gluten-free",
+      "hero.badges": "Nut-free",
       "faq.allergens": "Contains: milk.",
       "faq.vegan": "No. Some ingredients are not plant-based, or may not be.",
-      "ad.diet": "Nut-free · Gluten-free. Snack without the guesswork.",
-      "seo.title": "Coco Oat Bar | Nut-free · Gluten-free",
-      "jsonld.diet": "\"suitableForDiet\": [\"https://schema.org/VegetarianDiet\", \"https://schema.org/GlutenFreeDiet\"]",
+      "ad.diet": "Nut-free. Snack without the guesswork.",
+      "seo.title": "Coco Oat Bar | Nut-free",
+      "jsonld.diet": "\"suitableForDiet\": [\"https://schema.org/VegetarianDiet\"]",
       "aeo.answer": "Is Coco Oat Bar vegan? No. It contains milk."
      },
      "off:0000000000002": {
-      "hero.badges": "Gluten-free",
+      "hero.badges": "",
       "faq.allergens": "Contains: milk, nuts.",
       "faq.vegan": "No. Some ingredients are not plant-based, or may not be.",
-      "ad.diet": "Gluten-free. Snack without the guesswork.",
-      "seo.title": "Coco Almond Bar | Gluten-free",
-      "jsonld.diet": "\"suitableForDiet\": [\"https://schema.org/VegetarianDiet\", \"https://schema.org/GlutenFreeDiet\"]",
+      "ad.diet": null,
+      "seo.title": "Coco Almond Bar",
+      "jsonld.diet": "\"suitableForDiet\": [\"https://schema.org/VegetarianDiet\"]",
       "aeo.answer": "Is Coco Almond Bar vegan? No. It contains milk, nuts."
      }
     },
@@ -12161,12 +13684,12 @@
     },
     "lines": {
      "off:0000000000001": {
-      "hero.badges": "Vegan · Dairy-free · Nut-free · Gluten-free",
+      "hero.badges": "Vegan · Dairy-free · Nut-free",
       "faq.allergens": "Contains: sesame-seeds.",
       "faq.vegan": "Yes, every ingredient is plant-based.",
-      "ad.diet": "Vegan · Dairy-free · Nut-free · Gluten-free. Snack without the guesswork.",
-      "seo.title": "Coco Oat Bar | Vegan · Dairy-free · Nut-free · Gluten-free",
-      "jsonld.diet": "\"suitableForDiet\": [\"https://schema.org/VeganDiet\", \"https://schema.org/VegetarianDiet\", \"https://schema.org/GlutenFreeDiet\"]",
+      "ad.diet": "Vegan · Dairy-free · Nut-free. Snack without the guesswork.",
+      "seo.title": "Coco Oat Bar | Vegan · Dairy-free · Nut-free",
+      "jsonld.diet": "\"suitableForDiet\": [\"https://schema.org/VeganDiet\", \"https://schema.org/VegetarianDiet\"]",
       "aeo.answer": "Is Coco Oat Bar vegan? Yes. It contains sesame-seeds."
      }
     },

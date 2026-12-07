@@ -1,29 +1,34 @@
 // Port of whyform/claims.py: every line Whyform writes, per surface, and the facts it uses. null hides the line.
 
+import { pyRound } from './pricing.js';
+
 const tail = x => x.split(':').slice(1).join(':');
 const us = f => f.market === 'us';
 
 // $32, $9.50 in the US; ₹479 in India.
 export function money(f, v) {
   if (us(f)) return Number.isInteger(v) ? `$${v}` : `$${v.toFixed(2)}`;
-  return `₹${Math.trunc(v)}`;
+  return `₹${pyRound(v)}`;
 }
 
 function allergens(f) {
   return f.allergens.length ? f.allergens.map(tail).join(', ') : '';
 }
 
+// No gluten in the walk is not proof (oats are often cross-contaminated): the claim also needs the product's certificate.
+const glutenFree = f => !f.allergens.includes('en:gluten') && Boolean(f.certified_gluten_free);
+
 function badges(f) {
   return [['Vegan', f.vegan === 'yes'], ['Dairy-free', !f.allergens.includes('en:milk')],
     ['Nut-free', !f.allergens.includes('en:nuts') && !f.allergens.includes('en:peanuts')],
-    ['Gluten-free', !f.allergens.includes('en:gluten')]].filter(([, ok]) => ok).map(([b]) => b).join(' · ');
+    ['Gluten-free', glutenFree(f)]].filter(([, ok]) => ok).map(([b]) => b).join(' · ');
 }
 
 function dietTypes(f) {
   const out = [];
   if (f.vegan === 'yes') out.push('"https://schema.org/VeganDiet"');
   if (f.vegetarian === 'yes') out.push('"https://schema.org/VegetarianDiet"');
-  if (!f.allergens.includes('en:gluten')) out.push('"https://schema.org/GlutenFreeDiet"');
+  if (glutenFree(f)) out.push('"https://schema.org/GlutenFreeDiet"');
   return out.join(', ');
 }
 
@@ -43,9 +48,12 @@ function rival(f) {
 
 // id: [surface, facts used, render]
 export const CLAIMS = {
-  'hero.badges': ['page', ['vegan', 'allergens'], badges],
-  'hero.price': ['page', ['code_price', 'mrp', 'market'], f => `${money(f, f.code_price)} (${us(f) ? 'was' : 'MRP'} ${money(f, f.mrp)})`],
-  'offer.savings': ['page', ['savings', 'savings_pct', 'market'], f => `You save ${money(f, f.savings)} (${f.savings_pct}% off)`],
+  'hero.badges': ['page', ['vegan', 'allergens', 'certified_gluten_free'], badges],
+  'hero.price': ['page', ['code_price', 'mrp', 'market'], f => us(f)
+    ? money(f, f.code_price) + (f.mrp > f.code_price ? ` (was ${money(f, f.mrp)})` : '')
+    : `${money(f, f.code_price)} (MRP ${money(f, f.mrp)})`],
+  'offer.savings': ['page', ['savings', 'savings_pct', 'market'],
+    f => f.savings > 0 ? `You save ${money(f, f.savings)} (${f.savings_pct}% off)` : null],
   'offer.shipping': ['page', ['ships_free', 'ship_threshold', 'ship_fee', 'market'],
     f => f.ships_free ? 'Ships free' : `Shipping ${money(f, f.ship_fee)} (free over ${money(f, f.ship_threshold)})`],
   'pricing.emi': ['page', ['emi', 'emi_months', 'market'],
@@ -54,20 +62,21 @@ export const CLAIMS = {
   'faq.vegan': ['page', ['vegan'], f => f.vegan === 'yes' ? 'Yes, every ingredient is plant-based.'
     : 'No. Some ingredients are not plant-based, or may not be.'],
   'faq.returns': ['page', ['return_days'], f => `${f.return_days}-day easy returns.`],
-  'ad.diet': ['ads', ['vegan', 'allergens'], f => badges(f) ? badges(f) + '. Snack without the guesswork.' : null],
-  'ad.price': ['ads', ['savings_pct', 'ships_free'], f => `${f.savings_pct}% off today.` + (f.ships_free ? ' Ships free.' : '')],
-  'seo.title': ['seo', ['vegan', 'allergens'], f => '{name}' + (badges(f) ? ` | ${badges(f)}` : '')],
+  'ad.diet': ['ads', ['vegan', 'allergens', 'certified_gluten_free'], f => badges(f) ? badges(f) + '. Snack without the guesswork.' : null],
+  'ad.price': ['ads', ['savings_pct', 'ships_free'],
+    f => [f.savings_pct > 0 && `${f.savings_pct}% off today.`, f.ships_free && 'Ships free.'].filter(Boolean).join(' ') || null],
+  'seo.title': ['seo', ['vegan', 'allergens', 'certified_gluten_free'], f => '{name}' + (badges(f) ? ` | ${badges(f)}` : '')],
   'seo.description': ['seo', ['code_price', 'allergens', 'market'],
     f => `${money(f, f.code_price)}.` + (allergens(f) ? ` Contains ${allergens(f)}.` : '')],
   'jsonld.offer': ['schema', ['code_price', 'market'],
     f => `"offers": {"@type": "Offer", "price": "${f.code_price}", "priceCurrency": "${us(f) ? 'USD' : 'INR'}"}`],
-  'jsonld.diet': ['schema', ['vegan', 'vegetarian', 'allergens'], f => `"suitableForDiet": [${dietTypes(f)}]`],
+  'jsonld.diet': ['schema', ['vegan', 'vegetarian', 'allergens', 'certified_gluten_free'], f => `"suitableForDiet": [${dietTypes(f)}]`],
   'aeo.answer': ['aeo', ['vegan', 'allergens'], f => `Is {name} vegan? ${f.vegan === 'yes' ? 'Yes' : 'No'}. `
     + (allergens(f) ? `It contains ${allergens(f)}.` : 'No major allergens in the recipe.')],
   'proof.reviews': ['page', ['review_avg', 'review_count', 'demo'],
     f => f.review_count >= 20 ? `${f.demo ? 'Sample numbers for a fictional brand: rated' : 'Rated'} ${f.review_avg} out of 5 by ${f.review_count} buyers` : null],
   'compare.rival': ['page', ['allergens', 'vegan', 'rival_allergens', 'rival_vegan', 'rival_price', 'code_price', 'rival_name', 'market'], rival],
-  'email.subject': ['email', ['savings_pct', 'vegan'], f => `${f.savings_pct}% off {name}` + (f.vegan === 'yes' ? ' (vegan)' : '')],
+  'email.subject': ['email', ['savings_pct', 'vegan'], f => (f.savings_pct > 0 ? `${f.savings_pct}% off ` : '') + '{name}' + (f.vegan === 'yes' ? ' (vegan)' : '')],
 };
 
 export function render(cid, facts, name) {

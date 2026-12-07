@@ -14,16 +14,18 @@ export function pyRoundN(x, n) {
   return /^50*$/.test(e.slice(e.indexOf('.') + n + 1)) ? pyRound(x * 10 ** n) / 10 ** n : Number(x.toFixed(n));
 }
 
+// Whole rupees in India; cents in the US (Python: pricing.amount).
+export const amount = (f, x) => f.market !== 'us' ? pyRound(x) : pyRoundN(x, 2);
+
 // name: [inputs, formula]. Order is topological: each formula only reads facts above it.
 export const DERIVED = {
-  sale_price: [['mrp', 'sale_pct'], f => pyRound(f.mrp * (1 - f.sale_pct / 100))],
-  code_price: [['sale_price', 'code_pct'], f => pyRound(f.sale_price * (1 - f.code_pct / 100))],
-  savings: [['mrp', 'code_price'], f => f.mrp - f.code_price],
+  sale_price: [['mrp', 'sale_pct', 'market'], f => amount(f, f.mrp * (1 - f.sale_pct / 100))],
+  code_price: [['sale_price', 'code_pct', 'market'], f => amount(f, f.sale_price * (1 - f.code_pct / 100))],
+  savings: [['mrp', 'code_price', 'market'], f => amount(f, f.mrp - f.code_price)],
   savings_pct: [['savings', 'mrp'], f => pyRound(100 * f.savings / f.mrp)],
   ships_free: [['code_price', 'ship_threshold'], f => f.code_price >= f.ship_threshold],
-  delivered: [['code_price', 'ships_free', 'ship_fee'], f => f.code_price + (f.ships_free ? 0 : f.ship_fee)],
-  emi: [['delivered', 'emi_months', 'market'],
-    f => f.market === 'us' ? pyRoundN(f.delivered / f.emi_months, 2) : pyRound(f.delivered / f.emi_months)],
+  delivered: [['code_price', 'ships_free', 'ship_fee', 'market'], f => amount(f, f.code_price + (f.ships_free ? 0 : f.ship_fee))],
+  emi: [['delivered', 'emi_months', 'market'], f => amount(f, f.delivered / f.emi_months)],
 };
 
 // Fill derived facts in order. `only`: recompute just these names (the reachable set).

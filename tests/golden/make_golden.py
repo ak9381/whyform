@@ -35,6 +35,13 @@ SCENARIOS = {
                        {'edit': {'fact': 'rival_price', 'value': 32}}]),  # odd cents in the US pay-in-N line
     'us-ghee-for-coconut-oil': (US, [{'edit': {'swap': 'en:coconut-oil', 'with': 'en:ghee'}}]),
     'us_whey_isolate': (US, [{'edit': {'swap': 'en:pea-protein', 'with': 'en:whey-protein-isolate'}}]),
+    'us-cents': (US, [{'edit': {'fact': 'mrp', 'value': 39.99}}, {'edit': {'fact': 'code_pct', 'value': 15}},
+                      {'edit': {'fact': 'sale_pct', 'value': 0}}, {'edit': {'fact': 'code_pct', 'value': 0}},
+                      {'edit': {'fact': 'mrp', 'value': 2.5}}]),  # cents kept; no sale: no "was", no savings line
+    'refused-values': (US, [{'edit': {'fact': k, 'value': v}} for k, v in (
+        ('mrp', 0), ('mrp', -10), ('mrp', 'abc'), ('mrp', None), ('mrp', True), ('sale_pct', 100), ('code_pct', -1),
+        ('emi_months', 0), ('emi_months', 1.5), ('return_days', 7.5), ('review_avg', 7), ('review_count', -1),
+        ('rival_price', 0), ('ship_fee', -1), ('emi_months', 1))]),  # the last one is valid: the store still works
 }
 POINTS = [(-0.8, 0.0), (0.4, -0.3), (0.0, 1.2), (-0.25, 0.5)]
 DECODE = [(0.0, 0.0), (-0.6, 0.9)]

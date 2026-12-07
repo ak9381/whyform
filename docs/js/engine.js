@@ -7,6 +7,25 @@ import { CLAIMS, render } from './claims.js';
 const FOOD = ['allergens', 'vegan', 'vegetarian'];
 const EXTRA = ['review_avg', 'review_count', 'rival_price'];
 const EDITABLE = [...BASE, ...EXTRA];
+// What each editable fact may hold: [test, plain words]. Checked before any write (Python: engine.VALID).
+const VALID = {
+  mrp: [v => v > 0, 'a price above 0'],
+  sale_pct: [v => v >= 0 && v < 100, 'a percent from 0 to under 100'],
+  code_pct: [v => v >= 0 && v < 100, 'a percent from 0 to under 100'],
+  ship_threshold: [v => v >= 0, 'an amount of 0 or more'],
+  ship_fee: [v => v >= 0, 'an amount of 0 or more'],
+  emi_months: [v => v >= 1 && Number.isInteger(v), 'a whole number of 1 or more'],
+  return_days: [v => v >= 0 && Number.isInteger(v), 'a whole number of 0 or more'],
+  review_avg: [v => v >= 0 && v <= 5, 'a rating from 0 to 5'],
+  review_count: [v => v >= 0 && Number.isInteger(v), 'a whole number of 0 or more'],
+  rival_price: [v => v > 0, 'a price above 0'],
+};
+export function checkFact(key, v) {
+  if (!EDITABLE.includes(key)) throw new Error(`${repr(key)} is derived or unknown; edit one of [${EDITABLE.map(repr).join(', ')}]`);
+  const [ok, words] = VALID[key];
+  if (!(typeof v === 'number' && Number.isFinite(v) && ok(v))) throw new Error(`${key} must be ${words}. Nothing was changed.`);
+  return v;
+}
 const BATCH = 1000;
 
 const repr = s => `'${s}'`; // Python's repr() of a plain string, for matching error messages
@@ -80,13 +99,14 @@ export class Whyform {
       + 'MATCH path=(i)-[:IS_A*0..8]->(a:Ingredient) '
       + 'RETURN DISTINCT i.id AS i, a.allergens AS al, a.vegan AS ve, a.vegetarian AS vg, length(path) AS d '
       + 'ORDER BY i, d', { p: pid });
-    const nearest = new Map();
+    const best = new Map(); // nearest level; at equal depth the alphabetically smallest value (the prereg tie rule)
     for (const r of rows) {
       for (const [col, key] of [['al', 'allergens'], ['ve', 'vegan'], ['vg', 'vegetarian']]) {
-        const k = `${r.i}\u0000${key}`;
-        if (r[col] && !nearest.has(k)) nearest.set(k, r[col]);
+        const k = `${r.i}\u0000${key}`, old = best.get(k);
+        if (r[col] && (!old || r.d < old[0] || (r.d === old[0] && r[col] < old[1]))) best.set(k, [r.d, r[col]]);
       }
     }
+    const nearest = new Map([...best].map(([k, [, v]]) => [k, v]));
     const ings = new Set(rows.map(r => r.i));
     const all = new Set();
     for (const [k, v] of nearest) if (k.endsWith('\u0000allergens')) v.split(',').forEach(x => all.add(x.trim()));
@@ -264,10 +284,7 @@ export class Whyform {
     let reach, newVals;
     if ('fact' in change) {
       const start = `${pid}:${change.fact}`;
-      if (!EDITABLE.includes(change.fact)) {
-        throw new Error(`${repr(change.fact)} is derived or unknown; edit one of [${EDITABLE.map(repr).join(', ')}]`);
-      }
-      this.query('MATCH (f:Fact {id: $id}) SET f.value = $v', { id: start, v: JSON.stringify(change.value) });
+      this.query('MATCH (f:Fact {id: $id}) SET f.value = $v', { id: start, v: JSON.stringify(checkFact(change.fact, change.value)) });
       reach = new Set(this.query('MATCH (s:Fact {id: $s})<-[:DERIVES_FROM*1..10]-(d:Fact) RETURN DISTINCT d.key AS k', { s: start })
         .map(r => r.k));
       newVals = Object.fromEntries(Object.entries(derive(this.facts(pid), reach)).filter(([k]) => reach.has(k)));

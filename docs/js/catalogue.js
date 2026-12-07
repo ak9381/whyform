@@ -3,7 +3,8 @@
 import { CLAIMS, render } from './claims.js';
 
 const FOOD = ['allergens', 'vegan', 'vegetarian'];
-export const FOOD_LINES = Object.keys(CLAIMS).filter(k => CLAIMS[k][1].every(u => FOOD.includes(u)));
+// lines that read only food facts, plus the product's own gluten-free certificate (real bars never carry one)
+export const FOOD_LINES = Object.keys(CLAIMS).filter(k => CLAIMS[k][1].every(u => FOOD.includes(u) || u === 'certified_gluten_free'));
 const repr = s => `'${s}'`;
 
 // data: docs/data/catalogue.json ({products: [[code, name, [ids], [declared allergens]]]}); parts: ingredient ids that get a shared supplier.

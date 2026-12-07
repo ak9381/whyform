@@ -11,6 +11,7 @@ Graph (all in one Relate store):
 Role and Technique ids are canonical Iris taxonomy ids.
 """
 import json
+import math
 import os
 import relate
 from . import pricing
@@ -20,6 +21,30 @@ from .off import parse
 FOOD = ['allergens', 'vegan', 'vegetarian']
 EXTRA = ['review_avg', 'review_count', 'rival_price']  # editable base facts beside pricing
 EDITABLE = pricing.BASE + EXTRA
+# What each editable fact may hold: (test, plain words). Checked before any write, so a bad value changes nothing.
+VALID = {
+    'mrp': (lambda v: v > 0, 'a price above 0'),
+    'sale_pct': (lambda v: 0 <= v < 100, 'a percent from 0 to under 100'),
+    'code_pct': (lambda v: 0 <= v < 100, 'a percent from 0 to under 100'),
+    'ship_threshold': (lambda v: v >= 0, 'an amount of 0 or more'),
+    'ship_fee': (lambda v: v >= 0, 'an amount of 0 or more'),
+    'emi_months': (lambda v: v >= 1 and float(v).is_integer(), 'a whole number of 1 or more'),
+    'return_days': (lambda v: v >= 0 and float(v).is_integer(), 'a whole number of 0 or more'),
+    'review_avg': (lambda v: 0 <= v <= 5, 'a rating from 0 to 5'),
+    'review_count': (lambda v: v >= 0 and float(v).is_integer(), 'a whole number of 0 or more'),
+    'rival_price': (lambda v: v > 0, 'a price above 0'),
+}
+WHOLE = {'emi_months', 'return_days', 'review_count'}
+
+
+def check_fact(key, v):
+    """The value to store for an editable fact, or ValueError in plain words."""
+    if key not in EDITABLE:
+        raise ValueError(f"{key!r} is derived or unknown; edit one of {EDITABLE}")
+    ok, words = VALID[key]
+    if not (isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v) and ok(v)):
+        raise ValueError(f'{key} must be {words}. Nothing was changed.')
+    return int(v) if key in WHOLE else v
 
 
 def q(c, cypher, /, **params):
@@ -70,6 +95,7 @@ def add_product(c, product):
     proof, rival = product.get('proof', {}), product.get('rival')
     extra = {'market': product.get('market', 'in'), 'review_avg': proof.get('review_avg', 0), 'review_count': proof.get('review_count', 0),
              'demo': bool(proof.get('demo')),
+             'certified_gluten_free': bool(product.get('labels', {}).get('certified_gluten_free')),
              'rival_price': rival['price'] if rival else 0, 'rival_name': rival['name'] if rival else ''}
     if rival:
         rid = f'{pid}~rival'
@@ -102,11 +128,13 @@ def food_facts(c, pid):
                 'MATCH path=(i)-[:IS_A*0..8]->(a:Ingredient) '
                 'RETURN DISTINCT i.id AS i, a.allergens AS al, a.vegan AS ve, a.vegetarian AS vg, length(path) AS d '
                 'ORDER BY i, d', p=pid)
-    nearest = {}
+    best = {}  # nearest level; at equal depth the alphabetically smallest value (the prereg tie rule, as catalogue.facts)
     for r in rows:
         for col, key in (('al', 'allergens'), ('ve', 'vegan'), ('vg', 'vegetarian')):
-            if r[col] and (r['i'], key) not in nearest:
-                nearest[(r['i'], key)] = r[col]
+            if r[col]:
+                k = (r['i'], key)
+                best[k] = min(best.get(k, (r['d'], r[col])), (r['d'], r[col]))
+    nearest = {k: v for k, (_, v) in best.items()}
     ings = {r['i'] for r in rows}
     allergens = sorted({x.strip() for (i, k), v in nearest.items() if k == 'allergens' for x in v.split(',')})
     out = {'allergens': allergens}
@@ -163,9 +191,8 @@ def edit(c, pid, change):
     old_facts = stored_facts(c, pid)
     if 'fact' in change:
         start = f"{pid}:{change['fact']}"
-        if change['fact'] not in EDITABLE:
-            raise ValueError(f"{change['fact']!r} is derived or unknown; edit one of {EDITABLE}")
-        q(c, 'MATCH (f:Fact {id: $id}) SET f.value = $v', id=start, v=json.dumps(change['value']))
+        value = check_fact(change['fact'], change['value'])
+        q(c, 'MATCH (f:Fact {id: $id}) SET f.value = $v', id=start, v=json.dumps(value))
         reach = {r['k'] for r in q(c, 'MATCH (s:Fact {id: $s})<-[:DERIVES_FROM*1..10]-(d:Fact) RETURN DISTINCT d.key AS k', s=start)}
         new_vals = {k: v for k, v in _derived_values(c, pid, only=reach).items() if k in reach}
     else:
