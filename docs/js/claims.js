@@ -92,5 +92,5 @@ export const CLAIMS = {
 
 export function render(cid, facts, name) {
   const text = CLAIMS[cid][2](facts);
-  return text === null ? null : text.replaceAll('{name}', name);
+  return text === null ? null : text.replaceAll('{name}', () => name);
 }

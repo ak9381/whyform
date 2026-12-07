@@ -43,7 +43,7 @@ function setupTabs() {
 const R = { part: 80, 1: 150, 2: 235, 3: 305, al: 372 };
 const at = (deg, r) => { const a = deg * Math.PI / 180; return [Math.cos(a) * r * 1.5, Math.sin(a) * r * 0.9]; };
 const LEAVES = [ // [claim, corner]
-  ['hero.badges', [-470, -275]], ['ad.diet', [470, -275]], ['seo.title', [-470, 275]], ['email.subject', [470, 275]],
+  ['hero.badges', [-500, -320]], ['ad.diet', [470, -275]], ['seo.title', [-470, 275]], ['email.subject', [470, 275]],
 ];
 
 function setupGraph() {

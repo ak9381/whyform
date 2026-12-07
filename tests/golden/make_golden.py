@@ -45,7 +45,9 @@ SCENARIOS = {
                       {'edit': {'fact': 'sale_pct', 'value': 0}}, {'edit': {'fact': 'code_pct', 'value': 0}},
                       {'edit': {'fact': 'mrp', 'value': 2.5}}]),  # cents kept; no sale: no "was", no savings line
     'us-rename': (US, [{'edit': {'fact': 'name', 'value': v}} for v in (' Acme <b>"Oat"</b> & Co ', '', '   ', 'x' * 61, 'two\nlines', 42,
-                                                                     None, 'Ünïcode bar')]),  # the name is a fact; bad ones change nothing
+                                                                     None, 'Ünïcode bar', "Bar $& $' $` $$ it", '🍫' * 40, '🍫' * 61,
+                                                                     'a\u2028b', 'a\u202eb', '\ufeffa', 'a\u0085', 'a\x9fb', ' \t\u00a0Nbsp bar\u00a0 \n',
+                                                                     'Dollar $1 bar')]),  # the name is a fact; bad ones change nothing
     'refused-values': (US, [{'edit': {'fact': k, 'value': v}} for k, v in (
         ('mrp', 0), ('mrp', -10), ('mrp', 'abc'), ('mrp', None), ('mrp', True), ('sale_pct', 100), ('code_pct', -1),
         ('emi_months', 0), ('emi_months', 1.5), ('return_days', 7.5), ('review_avg', 7), ('review_count', -1),

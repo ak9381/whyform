@@ -90,3 +90,4 @@ Pass rule: **MET** (all four clauses MET).
 - `run()` takes `n_parts` and `band` keywords so the unit test can use a 6-product fixture (whose 2% to 15% band is empty); this run uses the preregistered values (20, 2% to 15%).
 - C3 baseline (e) flat per change was added on 2026-12-07 after the round 4 review as a stronger baseline; see the prereg deviations.
 - The API's `allergens` field stands in for `allergens_tags` (see the prereg deviations), and the miss rate uses the raw recipe ids (before supplier parts).
+- On 2026-12-08 the vegan answer rule changed: it now names only animal-derived ingredients. The baselines' wrong lines and the C3 n moved; the graph's wrong lines (0) and products recomputed did not. See the prereg deviations.

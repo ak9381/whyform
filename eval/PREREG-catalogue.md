@@ -121,3 +121,6 @@ product. The whole eval was rerun once, so every timing is fresh. Fewer `aeo.ans
 changed lines 12,922 -> 11,138; graph 11,299 -> 9,770 (87.4% -> 87.7%); one-hop 44.2% -> 45.6%; flat per change
 12,768 -> 11,005 (98.8%). Graph C1 stays 0, products recomputed are unchanged, and all four clauses are still met. The
 Relate WASM bench was not rerun: it measures time, not lines.
+
+Correction (added 8 Dec 2026): the QA sweep 4 note above says "added 7 Dec 2026"; it was committed on 8 Dec 2026 (IST), and the
+vegan answer rule changed that day. Nothing else in it changes.

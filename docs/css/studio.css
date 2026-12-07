@@ -207,7 +207,7 @@
 
 /* brief */
 .brief { display: grid; grid-template-columns: 300px 1fr; gap: 24px; max-width: 980px; margin: 0 auto; }
-.brief-markets { display: grid; gap: 12px; align-content: start; }
+.brief-side, .brief-markets { display: grid; gap: 12px; align-content: start; }
 .brief-mk { all: unset; cursor: pointer; border: 1px solid var(--wf-line); border-radius: 14px; padding: 16px; display: grid; gap: 6px; background: #fff; }
 .brief-mk b { font: 400 24px/1 var(--serif); }
 .brief-mk span { font-size: 13px; color: var(--wf-ink-soft); }

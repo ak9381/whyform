@@ -12,6 +12,7 @@ Role and Technique ids are canonical Iris taxonomy ids.
 """
 import json
 import math
+import re
 import os
 import relate
 from . import pricing
@@ -21,7 +22,9 @@ from .off import parse
 FOOD = ['allergens', 'vegan', 'vegetarian']
 EXTRA = ['review_avg', 'review_count', 'rival_price']  # editable base facts beside pricing
 EDITABLE = pricing.BASE + EXTRA + ['name']
-NAME_MAX = 60
+NAME_MAX = 60  # code points
+# Control, line or paragraph separators, BOM and bidi overrides: never in a name (JS: NAME_BAD in engine.js, same class).
+NAME_BAD = re.compile('[\x00-\x1f\x7f-\x9f\u2028\u2029\ufeff\u202a-\u202e\u2066-\u2069]')
 # What each editable fact may hold: (test, plain words). Checked before any write, so a bad value changes nothing.
 VALID = {
     'mrp': (lambda v: v > 0, 'a price above 0'),
@@ -43,8 +46,8 @@ def check_fact(key, v):
     if key not in EDITABLE:
         raise ValueError(f"{key!r} is derived or unknown; edit one of {EDITABLE}")
     if key == 'name':  # plain text on one line; every surface escapes it where it lands
-        v = v.strip() if isinstance(v, str) else ''
-        if not 0 < len(v) <= NAME_MAX or any(ord(ch) < 32 or ord(ch) == 127 for ch in v):
+        v = v.strip(' \t\n\r\f\v') if isinstance(v, str) else ''  # ASCII whitespace only, as the browser
+        if not 0 < len(v) <= NAME_MAX or NAME_BAD.search(v):
             raise ValueError(f'The product name must be 1 to {NAME_MAX} characters on one line. Nothing was changed.')
         return v
     ok, words = VALID[key]

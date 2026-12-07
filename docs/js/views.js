@@ -102,7 +102,7 @@ export function whyParts(res, change, ctx, plan) {
     <div class="why-list" id="whyList" role="group" aria-label="Lines that changed" hidden>${res.lines.map(l => `<button class="pill small${l === pick ? ' dark' : ''}" type="button" data-claim="${l.claim}" title="${l.claim}">${esc(lineName(l.claim))}</button>`).join('')}</div>
     <div class="why-path" id="whyPath"></div>
     ${untrue.length ? `<p class="why-note">Approved, now untrue: ${esc(untrue.join(', '))}.</p>` : ''}
-    ${kept.length ? `<p class="why-note">The ${esc(kept.map(low).join(', '))} ${kept.length > 1 ? 'were' : 'was'} approved and ${kept.length > 1 ? 'are' : 'is'} still true; kept.</p>` : ''}`,
+    ${kept.length ? `<p class="why-note">The ${esc(kept.map(low).join(' and '))} ${kept.length > 1 ? 'were' : 'was'} approved and ${kept.length > 1 ? 'are' : 'is'} still true; kept.</p>` : ''}`,
     more: '<button class="pill small ghost" type="button" id="whyMore" aria-expanded="false" aria-controls="whyList">Show lines</button> ',
   };
 }

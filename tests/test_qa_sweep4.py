@@ -33,10 +33,16 @@ class ProductName(unittest.TestCase):
     def test_bad_names_change_nothing(self):
         c = fresh()
         before = engine.lines(c, US)
-        for bad in ('', '   ', 'x' * 61, 'two\nlines', 42, None):
+        for bad in ('', '   ', 'x' * 61, 'two\nlines', 42, None, '\U0001F36B' * 61, 'a\u2028b', 'a\u202eb', '\ufeffa', 'a\u0085', 'a\x9fb'):
             with self.assertRaisesRegex(ValueError, 'Nothing was changed'):
                 engine.edit(c, US, {'fact': 'name', 'value': bad})
         self.assertEqual(engine.lines(c, US), before)
+
+    def test_name_rule_counts_code_points_and_trims_ascii_only(self):
+        c = fresh()
+        engine.edit(c, US, {'fact': 'name', 'value': '\U0001F36B' * 40})
+        engine.edit(c, US, {'fact': 'name', 'value': ' \t\u00a0Nbsp bar\u00a0 '})
+        self.assertEqual(engine.lines(c, US)['email.subject'], '20% off \u00a0Nbsp bar\u00a0 (vegan)')
 
 
 class VeganAnswer(unittest.TestCase):

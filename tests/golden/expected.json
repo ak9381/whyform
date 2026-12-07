@@ -12413,6 +12413,66 @@
       "fact": "name",
       "value": "Ünïcode bar"
      }
+    },
+    {
+     "edit": {
+      "fact": "name",
+      "value": "Bar $& $' $` $$ it"
+     }
+    },
+    {
+     "edit": {
+      "fact": "name",
+      "value": "🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫"
+     }
+    },
+    {
+     "edit": {
+      "fact": "name",
+      "value": "🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫"
+     }
+    },
+    {
+     "edit": {
+      "fact": "name",
+      "value": "a b"
+     }
+    },
+    {
+     "edit": {
+      "fact": "name",
+      "value": "a‮b"
+     }
+    },
+    {
+     "edit": {
+      "fact": "name",
+      "value": "﻿a"
+     }
+    },
+    {
+     "edit": {
+      "fact": "name",
+      "value": "a"
+     }
+    },
+    {
+     "edit": {
+      "fact": "name",
+      "value": "ab"
+     }
+    },
+    {
+     "edit": {
+      "fact": "name",
+      "value": " \t Nbsp bar  \n"
+     }
+    },
+    {
+     "edit": {
+      "fact": "name",
+      "value": "Dollar $1 bar"
+     }
     }
    ],
    "results": [
@@ -12517,6 +12577,192 @@
       "faq.returns",
       "hero.badges"
      ]
+    },
+    {
+     "reachable_facts": [],
+     "changed_facts": [
+      "name"
+     ],
+     "lines": [
+      {
+       "claim": "seo.title",
+       "before": "Ünïcode bar | Vegan · No dairy ingredients · Gluten-free",
+       "after": "Bar $& $' $` $$ it | Vegan · No dairy ingredients · Gluten-free",
+       "was_approved": false,
+       "path": [
+        "name",
+        "seo.title"
+       ]
+      },
+      {
+       "claim": "aeo.answer",
+       "before": "Is Ünïcode bar vegan? Yes. It contains nuts.",
+       "after": "Is Bar $& $' $` $$ it vegan? Yes. It contains nuts.",
+       "was_approved": false,
+       "path": [
+        "name",
+        "aeo.answer"
+       ]
+      },
+      {
+       "claim": "email.subject",
+       "before": "20% off Ünïcode bar (vegan)",
+       "after": "20% off Bar $& $' $` $$ it (vegan)",
+       "was_approved": false,
+       "path": [
+        "name",
+        "email.subject"
+       ]
+      }
+     ],
+     "untouched_approved": [
+      "faq.returns",
+      "hero.badges"
+     ]
+    },
+    {
+     "reachable_facts": [],
+     "changed_facts": [
+      "name"
+     ],
+     "lines": [
+      {
+       "claim": "seo.title",
+       "before": "Bar $& $' $` $$ it | Vegan · No dairy ingredients · Gluten-free",
+       "after": "🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫 | Vegan · No dairy ingredients · Gluten-free",
+       "was_approved": false,
+       "path": [
+        "name",
+        "seo.title"
+       ]
+      },
+      {
+       "claim": "aeo.answer",
+       "before": "Is Bar $& $' $` $$ it vegan? Yes. It contains nuts.",
+       "after": "Is 🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫 vegan? Yes. It contains nuts.",
+       "was_approved": false,
+       "path": [
+        "name",
+        "aeo.answer"
+       ]
+      },
+      {
+       "claim": "email.subject",
+       "before": "20% off Bar $& $' $` $$ it (vegan)",
+       "after": "20% off 🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫 (vegan)",
+       "was_approved": false,
+       "path": [
+        "name",
+        "email.subject"
+       ]
+      }
+     ],
+     "untouched_approved": [
+      "faq.returns",
+      "hero.badges"
+     ]
+    },
+    {
+     "error": "The product name must be 1 to 60 characters on one line. Nothing was changed."
+    },
+    {
+     "error": "The product name must be 1 to 60 characters on one line. Nothing was changed."
+    },
+    {
+     "error": "The product name must be 1 to 60 characters on one line. Nothing was changed."
+    },
+    {
+     "error": "The product name must be 1 to 60 characters on one line. Nothing was changed."
+    },
+    {
+     "error": "The product name must be 1 to 60 characters on one line. Nothing was changed."
+    },
+    {
+     "error": "The product name must be 1 to 60 characters on one line. Nothing was changed."
+    },
+    {
+     "reachable_facts": [],
+     "changed_facts": [
+      "name"
+     ],
+     "lines": [
+      {
+       "claim": "seo.title",
+       "before": "🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫 | Vegan · No dairy ingredients · Gluten-free",
+       "after": " Nbsp bar  | Vegan · No dairy ingredients · Gluten-free",
+       "was_approved": false,
+       "path": [
+        "name",
+        "seo.title"
+       ]
+      },
+      {
+       "claim": "aeo.answer",
+       "before": "Is 🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫 vegan? Yes. It contains nuts.",
+       "after": "Is  Nbsp bar  vegan? Yes. It contains nuts.",
+       "was_approved": false,
+       "path": [
+        "name",
+        "aeo.answer"
+       ]
+      },
+      {
+       "claim": "email.subject",
+       "before": "20% off 🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫🍫 (vegan)",
+       "after": "20% off  Nbsp bar  (vegan)",
+       "was_approved": false,
+       "path": [
+        "name",
+        "email.subject"
+       ]
+      }
+     ],
+     "untouched_approved": [
+      "faq.returns",
+      "hero.badges"
+     ]
+    },
+    {
+     "reachable_facts": [],
+     "changed_facts": [
+      "name"
+     ],
+     "lines": [
+      {
+       "claim": "seo.title",
+       "before": " Nbsp bar  | Vegan · No dairy ingredients · Gluten-free",
+       "after": "Dollar $1 bar | Vegan · No dairy ingredients · Gluten-free",
+       "was_approved": false,
+       "path": [
+        "name",
+        "seo.title"
+       ]
+      },
+      {
+       "claim": "aeo.answer",
+       "before": "Is  Nbsp bar  vegan? Yes. It contains nuts.",
+       "after": "Is Dollar $1 bar vegan? Yes. It contains nuts.",
+       "was_approved": false,
+       "path": [
+        "name",
+        "aeo.answer"
+       ]
+      },
+      {
+       "claim": "email.subject",
+       "before": "20% off  Nbsp bar  (vegan)",
+       "after": "20% off Dollar $1 bar (vegan)",
+       "was_approved": false,
+       "path": [
+        "name",
+        "email.subject"
+       ]
+      }
+     ],
+     "untouched_approved": [
+      "faq.returns",
+      "hero.badges"
+     ]
     }
    ],
    "lines": {
@@ -12531,14 +12777,14 @@
     "faq.returns": "30 days to change your mind, no questions asked.",
     "ad.diet": "Vegan · No dairy ingredients · Gluten-free. Snack without the guesswork.",
     "ad.price": "20% off today.",
-    "seo.title": "Ünïcode bar | Vegan · No dairy ingredients · Gluten-free",
+    "seo.title": "Dollar $1 bar | Vegan · No dairy ingredients · Gluten-free",
     "seo.description": "$32. Contains nuts.",
     "jsonld.offer": "\"offers\": {\"@type\": \"Offer\", \"price\": \"32\", \"priceCurrency\": \"USD\"}",
     "jsonld.diet": "\"suitableForDiet\": [\"https://schema.org/VeganDiet\", \"https://schema.org/VegetarianDiet\", \"https://schema.org/GlutenFreeDiet\"]",
-    "aeo.answer": "Is Ünïcode bar vegan? Yes. It contains nuts.",
+    "aeo.answer": "Is Dollar $1 bar vegan? Yes. It contains nuts.",
     "proof.reviews": "Sample numbers for a fictional brand: rated 4.6 out of 5 by 212 buyers",
     "compare.rival": "Unlike The usual protein bar ($30): no milk, peanuts, soybeans and fully plant-based.",
-    "email.subject": "20% off Ünïcode bar (vegan)"
+    "email.subject": "20% off Dollar $1 bar (vegan)"
    },
    "facts": {
     "mrp": 40,
@@ -12560,7 +12806,7 @@
     ],
     "vegan": "yes",
     "vegetarian": "yes",
-    "name": "Ünïcode bar",
+    "name": "Dollar $1 bar",
     "market": "us",
     "review_avg": 4.6,
     "review_count": 212,

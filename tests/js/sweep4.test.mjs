@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import { Whyform } from '../../docs/js/engine.js';
 import { NEUTRAL, decode, cleanPage, renderSurfaces } from '../../docs/js/page.js';
 import { recipeNotes, recipeRows, rivalNote, whyParts, pathHtml } from '../../docs/js/views.js';
-import { llmsTxt, jsonld, metaTags, brandKit } from '../../docs/js/shippack.js';
+import { llmsTxt, jsonld, metaTags, brandKit, keywords } from '../../docs/js/shippack.js';
 
 const root = new URL('../../', import.meta.url);
 const read = p => fs.readFileSync(new URL(p, root));
@@ -86,4 +86,23 @@ test('minor one-liners: recipe tags without hops, part names in labels, rival no
   assert.match(rows, /aria-label="Swap coconut sugar in chocolate chips"/);
   assert.doesNotMatch(rivalNote(wf.facts(US)), /walked|taxonomy/);
   assert.match(page(wf), /<ul class="pg-badges[^"]*"[^>]*data-claim="hero.badges"/);
+});
+
+test('fix 1: "$" patterns in a name stay literal in every line and keyword', async () => {
+  const wf = await load();
+  const name = "Bar $& $' $` $$ x";
+  wf.edit(US, { fact: 'name', value: name });
+  for (const k of ['seo.title', 'aeo.answer', 'email.subject']) assert.ok(wf.lines(US)[k].includes(name), `${k}: ${wf.lines(US)[k]}`);
+  assert.ok(keywords(wf, US).some(k => k.term.includes(name.toLowerCase())), 'keywords keep the name');
+});
+
+test('fix 1: one name rule: code points, ASCII trim, no control, separator, BOM or bidi characters', async () => {
+  const wf = await load();
+  wf.edit(US, { fact: 'name', value: '\u{1F36B}'.repeat(40) });
+  assert.equal([...wf.productName(US)].length, 40);
+  for (const bad of ['\u{1F36B}'.repeat(61), 'a\u2028b', 'a\u2029b', 'a\u202eb', 'a\u2066b', '\ufeffa', 'a\u0085', 'a\x9fb']) {
+    assert.throws(() => wf.edit(US, { fact: 'name', value: bad }), /Nothing was changed/, JSON.stringify(bad));
+  }
+  wf.edit(US, { fact: 'name', value: ' \t\u00a0Nbsp bar\u00a0 ' });
+  assert.equal(wf.productName(US), '\u00a0Nbsp bar\u00a0', 'only ASCII whitespace is trimmed');
 });

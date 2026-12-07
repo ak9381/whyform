@@ -77,3 +77,6 @@ Lines scored, edits and the seeded approval draw are unchanged. The `aeo.answer`
 (1,283 -> 1,227 held-out), so the baselines moved: find_replace M1 1,203 -> 1,147 and M2 68 -> 69; one_hop M1
 2,284 -> 2,212 and M2 428 -> 420; regenerate_all M2 3,233 -> 3,247. Graph M1 and M2 stay 0, graph M3 stays 1,678, and
 the pass rule is still met. Old numbers are in git history.
+
+Correction (added 8 Dec 2026): the QA sweep 4 note above says "added 7 Dec 2026"; it was committed on 8 Dec 2026 (IST), and the
+vegan answer rule changed that day. Nothing else in it changes.

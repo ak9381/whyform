@@ -442,7 +442,9 @@ def report(res, secs, bars):
             '- C3 baseline (e) flat per change was added on 2026-12-07 after the round 4 review as a stronger baseline; '
             'see the prereg deviations.',
             '- The API\'s `allergens` field stands in for `allergens_tags` (see the prereg deviations), and the miss rate '
-            'uses the raw recipe ids (before supplier parts).', '']
+            'uses the raw recipe ids (before supplier parts).',
+            '- On 2026-12-08 the vegan answer rule changed: it now names only animal-derived ingredients. The baselines\' wrong '
+            'lines and the C3 n moved; the graph\'s wrong lines (0) and products recomputed did not. See the prereg deviations.', '']
     return '\n'.join(out)
 
 

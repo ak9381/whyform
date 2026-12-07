@@ -90,7 +90,7 @@ export function keywords(wf, pid) {
   for (const viewer of wf.viewers()) for (const s of wf.pagePlan(pid, viewer.id)) {
     if (seen.has(s.concern)) continue;
     seen.add(s.concern);
-    const term = WORRY[s.concern] ? WORRY[s.concern](n, f) : s.question.toLowerCase().replace(/\?$/, '').replace(/\bit\b/, n);
+    const term = WORRY[s.concern] ? WORRY[s.concern](n, f) : s.question.toLowerCase().replace(/\?$/, '').replace(/\bit\b/, () => n);
     out.push({ term, from: s.concern });
   }
   return out;
