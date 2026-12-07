@@ -98,7 +98,7 @@ T['compare-slider'] = c => `<div class="t-compare">${head(c)}<div class="t-compa
 
 T['review-summary'] = c => `<div class="t-reviews">${head(c)}<div class="t-reviews-in"><p class="t-big">${esc(c.facts.review_avg)}</p>
   <p><span class="t-stars" aria-hidden="true">${STARS(c.facts.review_avg || 0)}</span><br>${c.mark('proof.reviews')}</p></div>
-  <p class="t-honest">In a real deployment, review counts come from real buyers. In this demo they are sample data. Whyform never writes a testimonial.</p></div>`;
+  <p class="t-honest">Sample numbers. Whyform never writes a testimonial.</p></div>`;
 
 T['horizontal-rail'] = c => `<div class="t-rail">${head(c)}<div class="t-rail-in" tabindex="0" aria-label="Scrolling row">
   <div class="t-card brand"><p class="t-big">${esc(c.facts.review_avg)}</p><p>${c.mark('proof.reviews')}</p></div>
@@ -171,6 +171,11 @@ export function renderPage({ name, plan, lines, facts, recipe, design, k, change
     return `<section class="pg-sec p-${d.pattern}" data-concern="${sec.concern}">${chip(d)}${warn(sec)}${tpl({ ...base, sec })}</section>`;
   }).join('');
   return `<article class="pg${k.grain ? ' pg-grain' : ''}${k.v.density >= 0.6 ? ' pg-dense' : ''}" style="${pageCss(k)}">${hero}${body}</article>`;
+}
+
+// The page as shipped: current wording only. No struck-out old lines, highlights or source captions, whatever is passed in.
+export function cleanPage(args) {
+  return renderPage({ ...args, changed: new Set(), old: {}, interactive: false, showWhy: false });
 }
 
 // The other surfaces: ad, Google result, schema, answer engines, email.

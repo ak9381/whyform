@@ -16,3 +16,10 @@ export const BECAUSE = {
   true: 'Product -CONTAINS-> Ingredient -IS_A-> Ingredient -CARRIES-> Allergen',
   ship: 'Claim -USES-> Fact',
 };
+
+// Output that belongs to the old market or reader, emptied when either changes: the catalogue run and the real-bar panel.
+export const STALE = ['#catCount', '#catPath', '#catRipple', '#barOut', '#barList'];
+export function clearStale($) {
+  for (const sel of STALE) $(sel).replaceChildren();
+  $('#barSearch').value = '';
+}

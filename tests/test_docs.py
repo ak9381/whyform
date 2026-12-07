@@ -1,5 +1,6 @@
 """Every result number that README.md and docs/index.html quote must match the committed json in results/,
-in context (the table row or the sentence it sits in). Timings are checked against the committed files."""
+in context (the table row or the sentence it sits in). Timings are checked against the committed files.
+The landing keeps three numbers (the real-bar miss rates); the tables and the rest live in the README."""
 import json, os, re, unittest
 
 ROOT = os.path.join(os.path.dirname(__file__), '..')
@@ -32,8 +33,6 @@ def row_re(doc, label, cells):
 HELD_LABELS = {
     README: {'find_replace': 'Find and replace', 'one_hop': 'One-hop lookup', 'regenerate_all': 'Regenerate everything',
              'recompute_flat': 'Recompute every fact, then diff (flat script)', 'graph': 'Whyform on Relate'},
-    LANDING: {'find_replace': 'Find and replace', 'one_hop': 'One-hop lookup', 'regenerate_all': 'Regenerate everything',
-              'recompute_flat': 'Recompute every fact, then diff (flat)', 'graph': 'Whyform on Relate'},
 }
 PIRG = 'https://pirg.org/illinois/edfund/resources/food-for-thought-2025/'
 CAT_LABELS = {'a_trigger': '(a) Per-product trigger', 'b_one_hop': '(b) One-hop index',
@@ -61,11 +60,11 @@ class Docs(unittest.TestCase):
     def test_heldout_recompute_share(self):
         t = self.held['totals']
         share = pct(t['graph']['M3'] / t['recompute_flat']['M3'])
-        for doc in self.docs:
+        for doc in (README,):
             self.has(doc, re.escape(f'about a quarter as much ({share})'), 'graph share of the flat recompute')
 
     def test_catalogue_table_rows(self):
-        for doc in self.docs:
+        for doc in (README,):
             for m, label in CAT_LABELS.items():
                 self.has(doc, row_re(doc, label, [n(self.big[m]['wrong_lines']), n(self.big[m]['recomputed'])]), f'catalogue row {label}')
             self.has(doc, rf"n = {self.wasm['n_changes']} changes.*{self.cat['date']}", 'catalogue n and date')
@@ -75,7 +74,7 @@ class Docs(unittest.TestCase):
         share = pct(b['graph']['recomputed'] / b['c_flat']['recomputed'])
         p95 = f"at p95 ({b['graph']['p95_ms']} ms against {b['c_flat']['p95_ms']} ms per change)"
         wasm = f"p50 is {self.wasm['p50_ms']} ms per change (n = {self.wasm['n_changes']} changes, {n(self.wasm['n_products'])} products"
-        for doc in self.docs:
+        for doc in (README,):
             self.has(doc, re.escape(f'recomputes {share} of the products'), 'recompute share')
             self.has(doc, re.escape(p95), 'Python p95')
             if self.cat.get('timing_note'):
@@ -93,7 +92,7 @@ class Docs(unittest.TestCase):
         quote = (f"On {m['products']} real Open Food Facts bars, an ingredient-only lookup misses {n(m['missed_one_hop'])} of "
                  f"{n(m['declared'])} allergens the bars declare ({pct(m['one_hop'])}); walking the taxonomy misses "
                  f"{n(m['missed_walk'])} ({pct(m['walk'])})")
-        for doc in self.docs:
+        for doc in (README,):
             self.has(doc, re.escape(quote), 'why-this-matters miss rate')
             self.has(doc, r'101 of 296 recall announcements \(34%\)[^\n]{0,200}' + re.escape(PIRG), 'PIRG source next to 101 of 296')
             self.has(doc, re.escape('a draft for a person, never a label or a safety check'), 'draft disclaimer')
@@ -121,7 +120,7 @@ class Docs(unittest.TestCase):
                f"the graph, at {n(cost['flat_per_change']).removesuffix('.0')} "
                f"products recomputed per batch against the graph's {cost['graph']}.")
         self.assertGreater(sh['flat_per_change'], sh['graph'])  # if this flips, the wording "more than the graph" must change
-        for doc in self.docs:
+        for doc in (README,):
             self.has(doc, re.escape(head), 'C3 headline')
             self.has(doc, re.escape(fpc), 'C3 flat per change')
 
@@ -131,14 +130,19 @@ class Docs(unittest.TestCase):
                                    f"(Node 22, n = {d['n']} positions"), 'drag p50 and p95')
         self.has(README, re.escape(f"`results/design-browser.json`, {d['date']}"), 'drag date')
 
-    def test_landing_fallback_counts_match_the_graph(self):
+    def test_landing_numbers(self):
+        m = self.cat['miss_rate']
+        self.has(LANDING, re.escape(f'<p class="n red">{pct(m["one_hop"])}</p><p>missed by one hop</p>'
+                                    f'<p class="nn">{n(m["missed_one_hop"])} of {n(m["declared"])} declared allergens</p>'), 'one-hop miss rate')
+        self.has(LANDING, re.escape(f'<p class="n teal">{pct(m["walk"])}</p><p>missed by the walk</p>'
+                                    f'<p class="nn">{n(m["missed_walk"])} of {n(m["declared"])}</p>'), 'walk miss rate')
+        self.has(LANDING, re.escape(f'<p class="n plum">{n(m["products"])}</p><p>real bars</p>'), 'bars')
+        self.has(LANDING, re.escape('Drafts for a person, not a label.'), 'draft label')
+        self.has(LANDING, re.escape('Sample numbers, fictional brand'), 'sample label')
+
+    def test_node_and_relationship_count(self):
         g = json.loads(read('docs', 'data', 'graph.json'))
-        has = lambda label: sum(label in labels for labels, _ in g['nodes'])
-        want = {'sIng': has('Ingredient'), 'sSec': has('Section'), 'sRel': len(g['rels']),
-                'sLines': sum('Claim' in labels and p.get('product') == 'daybreak-bar-us' for labels, p in g['nodes'])}
-        for el, v in want.items():
-            self.has(LANDING, rf'id="{el}"[^>]*>{re.escape(n(v))}<', f'fallback count #{el}')
-        self.has(README, re.escape(f"{n(len(g['nodes']))} nodes, {n(want['sRel'])} relationships"), 'node and relationship count')
+        self.has(README, re.escape(f"{n(len(g['nodes']))} nodes, {n(len(g['rels']))} relationships"), 'node and relationship count')
 
     def test_readme_leads_with_the_real_data_result_and_two_result_tables(self):
         doc = self.docs[README]
@@ -152,7 +156,7 @@ class Docs(unittest.TestCase):
         a, v = d['allergens'], d['vegan']
         quote = (f"{n(a['ancestor_only'])} of {n(a['total'])} allergen facts ({pct(a['share'])}) and "
                  f"{n(v['ancestor_only'])} of {n(v['total'])} not-vegan facts ({pct(v['share'])})")
-        for doc in self.docs:
+        for doc in (README,):
             self.has(doc, re.escape(quote), 'taxonomy depth')
 
     @unittest.skipUnless(os.path.exists(os.path.join(ROOT, 'data', 'off', 'ingredients.txt')),

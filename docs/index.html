@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Whyform: keep every product claim true to the facts in the graph</title>
-<meta name="description" content="Whyform builds a product page, its ads and its search snippets from a Relate graph. Drag across a map of real homepage sections to redesign it. Change one ingredient and every claim that depends on it rewrites itself.">
+<title>Whyform: change one ingredient, every claim follows</title>
+<meta name="description" content="Whyform keeps a product's page, ads and search text true to its facts, with a Relate graph. Change one ingredient and every line that depends on it rewrites itself.">
 <link rel="icon" href="img/mark.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Public+Sans:wght@400..800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -15,104 +15,47 @@
 <header class="bar">
   <a class="logo" href="./"><img src="img/mark.svg" alt="" width="28" height="28">Whyform</a>
   <span class="spacer"></span>
-  <nav aria-label="Main">
-    <a class="pill ghost small" href="#how">How it works</a>
-    <a class="pill ghost small" href="#results">Results</a>
-    <a class="pill ghost small" href="https://github.com/ak9381/whyform">Code</a>
-    <a class="pill dark small" href="studio.html">Open the studio</a>
-  </nav>
+  <a class="pill dark small" href="studio.html">Open the studio</a>
 </header>
 
 <main>
   <section class="hero">
-    <h1>Drag to design the page.<br>Every claim stays true to the facts in the graph.</h1>
-    <p class="lede">Whyform builds a product page, its ads and its search snippets from a Relate graph.
-      Move across a map of real web page sections and the page rebuilds itself. Change one ingredient and every line that depends on it rewrites itself, with the path that explains why.</p>
-    <p><a class="pill red" href="studio.html">Open the studio</a> <a class="pill ghost" href="studio.html?demo=whey">Skip to the whey change</a></p>
-    <div class="hero-map dots" id="heroMap" aria-label="Live design map. Real page sections placed by Whyform's model."></div>
-    <p class="hero-note" id="heroNote">Loading the graph into Relate in your browser</p>
+    <h1>Change one ingredient.<br><span class="red">Every claim follows.</span></h1>
+    <p class="lede">Whyform keeps a product's page, ads and search text true to its facts, with a Relate graph.</p>
+    <a class="pill red" href="studio.html?demo=whey">Try the whey change</a>
   </section>
 
-  <section class="stats" aria-label="What is in the graph">
-    <div><p class="n" id="sIng" style="color:var(--wf-teal)">5,895</p><p>ingredients in the taxonomy</p></div>
-    <div><p class="n" id="sSec" style="color:var(--wf-blue)">1,876</p><p>real page sections</p></div>
-    <div><p class="n" id="sLines" style="color:var(--wf-red)">18</p><p>lines on six surfaces</p></div>
-    <div><p class="n" id="sRel" style="color:var(--wf-plum)">16,681</p><p>relationships, live</p></div>
-  </section>
-
-  <section class="hop" aria-labelledby="hopTitle">
-    <div class="hop-copy">
-      <h2 id="hopTitle">One more hop changes the page.</h2>
-      <p>A supplier switches the protein bar from pea protein to whey protein isolate. Read whey protein isolate on its own and nothing looks wrong. Follow the taxonomy one level at a time and milk appears two levels up. For a parent buying for a child with a milk allergy, that is the line that matters.</p>
-      <label class="hop-ctl">Hops followed <input type="range" id="hopRange" min="0" max="2" value="0" aria-describedby="hopOut"> <b id="hopN">0</b></label>
-      <p class="hop-out" id="hopOut" aria-live="polite"></p>
-      <pre class="cypher" id="hopCypher"></pre>
+  <section class="claim-graph" aria-label="Claim graph of the bar, live in Relate: pea protein becomes whey, and every claim that depends on it rewrites itself">
+    <div class="cg" id="cg">
+      <svg class="cg-svg" id="cgSvg" viewBox="-640 -390 1280 780" aria-hidden="true"></svg>
+      <div class="cg-leaves" id="cgLeaves"></div>
     </div>
-    <div class="hop-path" id="hopPath" aria-hidden="true"></div>
-  </section>
-
-  <section class="how" id="how" aria-labelledby="howTitle">
-    <h2 id="howTitle">How it works</h2>
-    <ol class="how-steps">
-      <li><b>A quick taste test</b><span>Six pairs place your brand on the design map and set its voice, colour and finish.</span></li>
-      <li><b>Pick who is reading</b><span>An allergy parent, a gym regular, a gift buyer or a student. Their worries set the order of the page.</span></li>
-      <li><b>Drag across the map</b><span>Our own model places real sections from 179 public pages by the techniques they use. Wherever you stand, Relate retrieves the nearest real sections for every slot of the page.</span></li>
-      <li><b>Change a fact</b><span>Swap an ingredient or a price. Relate walks the recipe and the Open Food Facts taxonomy, re-derives only what changed, and rewrites the page, the ads, the Google snippet, the schema, the AI answer and the email. The Ship step hands you every file, from the page and its search tags to a sitemap, llms.txt, a brand kit and keywords.</span></li>
-    </ol>
-  </section>
-
-  <section class="results" id="results" aria-labelledby="resTitle">
-    <h2 id="resTitle">Measured, and the ties are published</h2>
-    <p>Metrics and pass rule written down before the evaluation code (both landed in one commit, so git cannot prove the order). Held-out: 20 synthetic products made of real Open Food Facts ingredients, n = 600 edits, 18 lines each. Run 2026-12-07.</p>
-    <div class="table-scroll"><table>
-      <thead><tr><th scope="col">Method</th><th scope="col">Wrong lines left</th><th scope="col">Approved lines rewritten for nothing</th><th scope="col">Facts recomputed</th></tr></thead>
-      <tbody>
-        <tr><td>Find and replace</td><td>1,225</td><td>63</td><td>0</td></tr>
-        <tr><td>One-hop lookup</td><td>2,448</td><td>498</td><td>1,162</td></tr>
-        <tr><td>Regenerate everything</td><td>0</td><td>2,960</td><td>6,000</td></tr>
-        <tr><td>Recompute every fact, then diff (flat)</td><td>0</td><td>0</td><td>6,000</td></tr>
-        <tr class="us"><td>Whyform on Relate</td><td>0</td><td>0</td><td>1,661</td></tr>
-      </tbody>
-    </table></div>
-    <p class="fine-print">A flat script that recomputes every fact ties on correctness, because the facts here are computable. The graph recomputes about a quarter as much (27.7%), gives the path for every change, and is one store you can query. 1,386 of 1,462 allergen facts (94.8%) and 1,457 of 1,560 not-vegan facts (93.4%) in the taxonomy sit only on an ancestor, which is why the one-hop lookup misses so much. Design retrieval is not yet tested with people.</p>
-    <h3>Across 1,000 real bars</h3>
-    <p>1,000 Open Food Facts cereal and energy bars with real recipes, and twenty shared supplier parts linked to them (the links are synthetic). n = 200 changes, each applied alone and scored against a full recompute. Run 2026-12-07.</p>
-    <div class="table-scroll"><table>
-      <thead><tr><th scope="col">Method</th><th scope="col">Wrong lines left</th><th scope="col">Products recomputed</th></tr></thead>
-      <tbody>
-        <tr><td>(a) Per-product trigger</td><td>11,217</td><td>4,323</td></tr>
-        <tr><td>(b) One-hop index</td><td>8,006</td><td>6,552</td></tr>
-        <tr><td>(c) Full flat recompute</td><td>0</td><td>200,000</td></tr>
-        <tr class="us"><td>Whyform on Relate</td><td>0</td><td>10,822</td></tr>
-      </tbody>
-    </table></div>
-    <p class="fine-print">The full flat recompute ties on correctness. The graph's win over it is cost: it recomputes 5.4% of the products. In Python wall time the graph is slower than the flat recompute at p95 (97.52 ms against 15.15 ms per change). In Relate WebAssembly the graph's p50 is 19.29 ms per change (n = 200 changes, 1,000 products). All four preregistered clauses are met. Every number here is in <span class="mono">results/</span> on GitHub, and <span class="mono">bash repro.sh</span> reruns them.</p>
-    <p class="fine-print">In batches of 5 changes, the graph names the correct cause for 87.2% of rewritten lines (10,459 of 12,001, n = 40 batches, 2026-12-07); the one-hop index 42.3%; the full flat recompute 0.0%. A flat recompute knows which lines changed but keeps no link from a line to the change behind it. Running the flat recompute once per change names the correct cause for 98.8% (11,852 of 12,001), more than the graph, at 5,000 products recomputed per batch against the graph's 229.7.</p>
-    <p class="fine-print">Why this matters: Undeclared allergens were the single biggest cause of US food recalls in 2024: 101 of 296 recall announcements (34%), FDA and USDA combined, as counted by U.S. PIRG Education Fund, <a href="https://pirg.org/illinois/edfund/resources/food-for-thought-2025/">Food for Thought 2025</a>. On 905 real Open Food Facts bars, an ingredient-only lookup misses 1,436 of 2,268 allergens the bars declare (63.3%); walking the taxonomy misses 490 (21.6%). Whyform's output is a draft for a person, never a label or a safety check.</p>
-    <p class="model-line" id="modelLine"></p>
-  </section>
-
-  <section class="relate" aria-labelledby="relTitle">
-    <h2 id="relTitle">How it uses Relate</h2>
-    <div class="rel-grid">
-      <p><b>Single file.</b> <span class="mono">whyform.rl</span> is committed, so you can open it and query it. The same graph loads here, in your browser, on <span class="mono">@relate/relate-wasm</span>.</p>
-      <p><b>One graph, five layers.</b> The ingredient taxonomy, the brand's recipe, the facts and their formulas, the readers and their worries, and the design model's embeddings of real sections.</p>
-      <p><b>Every decision is a traversal.</b> Allergens: <span class="mono">CONTAINS*</span> then <span class="mono">IS_A*</span> then <span class="mono">CARRIES</span>. Design: the cursor's nearest <span class="mono">Embedding</span> nodes, through <span class="mono">Section</span> and <span class="mono">Pattern</span> to the slot it <span class="mono">FITS</span>.</p>
-      <p><b>Agents too.</b> An MCP server exposes eight tools, including a read-only Cypher tool, so a coding agent can grow the page through the same graph.</p>
+    <div class="cg-ctl">
+      <button class="pill small ghost" type="button" id="cgPause" aria-pressed="false">Pause</button>
+      <label class="cg-hops">Hops <input type="range" id="cgHops" min="0" max="2" value="2" aria-describedby="cgOut"> <b id="cgHopsN">2</b></label>
+      <p class="cg-out" id="cgOut" aria-live="polite">Loading the graph</p>
     </div>
   </section>
 
-  <section class="faq" aria-labelledby="faqTitle">
-    <h2 id="faqTitle">Questions</h2>
-    <details><summary>Is this an allergy checker?</summary><p>No. Whyform writes the page, ads and snippets, and keeps them consistent with the facts you give it. Its output is a draft for a person to approve. It is not a legal label and not an allergy safety check; Open Food Facts says its data must not be used for medical purposes.</p></details>
-    <details><summary>Where do the designs come from?</summary><p>From the structure of 1,876 sections on 179 public pages (homepages, pricing and product pages): which section pattern each uses and which visual techniques it shows. No copy, headlines or images are stored. Each section on the page is drawn fresh in your brand's style.</p></details>
-    <details><summary>What is the model?</summary><p>A small linear autoencoder we trained on those sections, one per market. It places every section on a two-dimensional map. It runs in your browser and needs no key.</p></details>
-    <details><summary>Does it need an API key or a server?</summary><p>No. Everything on this site runs in your browser. The command line and the MCP server run on your machine.</p></details>
+  <section class="stats" aria-label="Measured on real bars">
+    <div><p class="n red">63.3%</p><p>missed by one hop</p><p class="nn">1,436 of 2,268 declared allergens</p></div>
+    <div><p class="n teal">21.6%</p><p>missed by the walk</p><p class="nn">490 of 2,268</p></div>
+    <div><p class="n plum">905</p><p>real bars</p><p class="nn">Open Food Facts</p></div>
+  </section>
+  <p class="label">Drafts for a person, not a label. <a href="https://github.com/ak9381/whyform#results-preregistered">All results</a></p>
+
+  <section class="paths" aria-label="One change, one path">
+    <div class="tabs" role="tablist" aria-label="Changes">
+      <button class="pill" role="tab" type="button" id="tWhey" aria-selected="true" aria-controls="pathPanel">Whey</button>
+      <button class="pill" role="tab" type="button" id="tMilk" aria-selected="false" aria-controls="pathPanel" tabindex="-1">Milk solids</button>
+      <button class="pill" role="tab" type="button" id="tPrice" aria-selected="false" aria-controls="pathPanel" tabindex="-1">Price</button>
+    </div>
+    <ol id="pathPanel" role="tabpanel" aria-labelledby="tWhey" class="vpath"></ol>
   </section>
 </main>
 
 <footer class="foot">
-  <p>Whyform, an entry to the Relate by Neo4j Hackathon. Code: Apache-2.0. Ingredient data: Open Food Facts, ODbL. Built on prior work: the Iris visual taxonomy (<span class="mono">visual-taxonomy</span> at <span class="mono">d5b077c</span>), whose canonical pattern, role and technique ids are used here.</p>
+  <p><a href="https://github.com/ak9381/whyform#results-preregistered">Results</a> · <a href="https://github.com/ak9381/whyform">Code</a> (Apache-2.0) · Ingredient data: Open Food Facts, ODbL · Sample numbers, fictional brand · Built on the Iris visual taxonomy (<span class="mono">visual-taxonomy</span> at <span class="mono">d5b077c</span>) · An entry to the Relate by Neo4j Hackathon, not affiliated with Neo4j.</p>
 </footer>
 <script type="module" src="js/landing.js"></script>
 </body>
