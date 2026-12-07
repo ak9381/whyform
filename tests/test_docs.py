@@ -1,6 +1,9 @@
-import json, os, unittest
+"""Every result number that README.md and docs/index.html quote must match the committed json in results/,
+in context (the table row or the sentence it sits in). Timings are checked against the committed files."""
+import json, os, re, unittest
 
 ROOT = os.path.join(os.path.dirname(__file__), '..')
+README, LANDING = 'README.md', os.path.join('docs', 'index.html')
 
 
 def read(*p):
@@ -8,20 +11,99 @@ def read(*p):
         return fh.read()
 
 
+def res(name):
+    return json.loads(read('results', name))
+
+
+def n(v):
+    return f'{v:,}'
+
+
+def pct(x):
+    return f'{100 * x:.1f}%'
+
+
+def row_re(doc, label, cells):
+    if doc == README:  # markdown row, cells may be bold
+        return r'\|\s*\**' + re.escape(label) + r'\**\s*\|' + ''.join(r'\s*\**' + re.escape(c) + r'\**\s*\|' for c in cells)
+    return re.escape(f'<td>{label}</td>' + ''.join(f'<td>{c}</td>' for c in cells))
+
+
+HELD_LABELS = {
+    README: {'find_replace': 'Find and replace', 'one_hop': 'One-hop lookup', 'regenerate_all': 'Regenerate everything',
+             'recompute_flat': 'Recompute every fact, then diff (flat script)', 'graph': 'Whyform on Relate'},
+    LANDING: {'find_replace': 'Find and replace', 'one_hop': 'One-hop lookup', 'regenerate_all': 'Regenerate everything',
+              'recompute_flat': 'Recompute every fact, then diff (flat)', 'graph': 'Whyform on Relate'},
+}
+CAT_LABELS = {'a_trigger': '(a) Per-product trigger', 'b_one_hop': '(b) One-hop index',
+              'c_flat': '(c) Full flat recompute', 'graph': 'Whyform on Relate'}
+
+
 class Docs(unittest.TestCase):
-    def test_readme_and_landing_quote_the_result_files(self):
-        held = json.loads(read('results', 'eval-heldout.json'))['totals']
-        cat = json.loads(read('results', 'catalogue.json'))
-        big = cat['sizes'][str(cat['n_products'])]
-        share = f"{100 * big['graph']['recomputed'] / big['c_flat']['recomputed']:.1f}%"
-        want = [f'{held[m][k]:,}' for m in ('find_replace', 'one_hop', 'regenerate_all', 'graph') for k in ('M1', 'M3')]
-        want += [f"{big[m][k]:,}" for m in ('graph', 'a_trigger', 'b_one_hop', 'c_flat') for k in ('wrong_lines', 'recomputed')]
-        want += [share, f"{cat['n_products']:,}", cat['date']]
-        for doc in ('README.md', os.path.join('docs', 'index.html')):
-            text = read(doc)
-            for v in want:
-                self.assertIn(v, text, f'{doc} should quote {v}')
-        self.assertEqual(share, '5.4%')
+    def setUp(self):
+        self.docs = {README: read(README), LANDING: read(LANDING)}
+        self.held = res('eval-heldout.json')
+        self.cat = res('catalogue.json')
+        self.big = self.cat['sizes'][str(self.cat['n_products'])]
+        self.wasm = res('catalogue-browser.json')
+
+    def has(self, doc, pattern, what):
+        self.assertTrue(re.search(pattern, self.docs[doc]), f'{doc} does not quote the {what} from results/: {pattern}')
+
+    def test_heldout_table_rows(self):
+        t = self.held['totals']
+        for doc, labels in HELD_LABELS.items():
+            for m, label in labels.items():
+                self.has(doc, row_re(doc, label, [n(t[m]['M1']), n(t[m]['M2']), n(t[m]['M3'])]), f'held-out row {label}')
+            self.has(doc, rf"n = {n(self.held['counts']['edits'])} edits.*{self.held['date']}", 'held-out n and date')
+
+    def test_heldout_recompute_share(self):
+        t = self.held['totals']
+        share = pct(t['graph']['M3'] / t['recompute_flat']['M3'])
+        for doc in self.docs:
+            self.has(doc, re.escape(f'about a quarter as much ({share})'), 'graph share of the flat recompute')
+
+    def test_catalogue_table_rows(self):
+        for doc in self.docs:
+            for m, label in CAT_LABELS.items():
+                self.has(doc, row_re(doc, label, [n(self.big[m]['wrong_lines']), n(self.big[m]['recomputed'])]), f'catalogue row {label}')
+            self.has(doc, rf"n = {self.wasm['n_changes']} changes.*{self.cat['date']}", 'catalogue n and date')
+
+    def test_catalogue_sentences(self):
+        b = self.big
+        share = pct(b['graph']['recomputed'] / b['c_flat']['recomputed'])
+        p95 = f"at p95 ({b['graph']['p95_ms']} ms against {b['c_flat']['p95_ms']} ms per change)"
+        wasm = f"p50 is {self.wasm['p50_ms']} ms per change (n = {self.wasm['n_changes']} changes, {n(self.wasm['n_products'])} products"
+        for doc in self.docs:
+            self.has(doc, re.escape(f'recomputes {share} of the products'), 'recompute share')
+            self.has(doc, re.escape(p95), 'Python p95')
+            self.has(doc, re.escape(wasm), 'WASM p50')
+        m = self.cat['miss_rate']
+        self.has(README, re.escape(f"misses {n(m['missed_one_hop'])} of {n(m['declared'])} declared allergens "
+                                   f"({pct(m['one_hop'])}, n = {m['products']} products); the taxonomy walk misses "
+                                   f"{n(m['missed_walk'])} ({pct(m['walk'])})"), 'miss rate')
+        self.has(README, re.escape(f"{self.cat['ties']['n']} ingredient and property pairs have equal-depth ancestors"), 'ties')
+        self.has(README, re.escape(f"`results/catalogue-browser.json`, {self.wasm['date']}"), 'WASM date')
+
+    def test_taxonomy_depth(self):
+        d = res('taxonomy-depth.json')
+        a, v = d['allergens'], d['vegan']
+        quote = (f"{n(a['ancestor_only'])} of {n(a['total'])} allergen facts ({pct(a['share'])}) and "
+                 f"{n(v['ancestor_only'])} of {n(v['total'])} not-vegan facts ({pct(v['share'])})")
+        for doc in self.docs:
+            self.has(doc, re.escape(quote), 'taxonomy depth')
+
+    @unittest.skipUnless(os.path.exists(os.path.join(ROOT, 'data', 'off', 'ingredients.txt')),
+                         'needs data/off/ingredients.txt (scripts/fetch_off.sh) to recompute the taxonomy depth')
+    def test_taxonomy_depth_json_matches_the_taxonomy(self):
+        import sys
+        sys.path.insert(0, os.path.join(ROOT, 'scripts'))
+        import taxonomy_depth
+        from whyform.off import parse
+        nodes = parse(os.path.join(ROOT, 'data', 'off', 'ingredients.txt'))
+        hits = [taxonomy_depth.nearest(nodes, i, 'allergens') for i in nodes]
+        hits = [h for h in hits if h[0]]
+        self.assertEqual(sum(h[1] == 'ancestor' for h in hits), res('taxonomy-depth.json')['allergens']['ancestor_only'])
 
 
 if __name__ == '__main__':

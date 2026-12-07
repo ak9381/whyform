@@ -1,0 +1,12 @@
+{
+ "allergens": {
+  "ancestor_only": 1386,
+  "total": 1462,
+  "share": 0.948
+ },
+ "vegan": {
+  "ancestor_only": 1457,
+  "total": 1560,
+  "share": 0.934
+ }
+}
