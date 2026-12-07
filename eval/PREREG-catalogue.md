@@ -94,3 +94,13 @@ Added 7 Dec 2026, after the round 4 review: a stronger C3 baseline, (e) flat per
 once per change in each batch (each change applied alone from the base state, then diffed against the base) and names
 as causes the changes whose single-change diff moves the line. Its C3 share and its cost (products recomputed per
 batch) are reported next to the graph in `results/CATALOGUE.md`, whatever they show. It was not preregistered.
+
+Deviation (added 7 Dec 2026, after QA wave 1): "Gluten-free" (hero badge, Google title, ad, schema GlutenFreeDiet) now
+needs no gluten in the walk and the product's own certified_gluten_free fact, because a missing gluten tag is not proof
+(oats are often cross-contaminated). Real bars carry no such fact, so their drafts never claim it, and a gluten change no
+longer flips those four lines. The lines scored per product are the same 7 (`FOOD_LINES` now admits the certificate
+fact). The whole eval was rerun once, so every timing is fresh. Moved at 1,000 products: (a) wrong lines 11,737 ->
+11,217; (b) 8,390 -> 8,006; graph p95 99.02 -> 97.52 ms, (c) p95 14.8 -> 15.15 ms. C3: changed lines 12,790 -> 12,001;
+graph 11,062 -> 10,459 (86.5% -> 87.2%); one-hop 42.9% -> 42.3%; flat per change 12,573 -> 11,852 (98.3% -> 98.8%).
+Graph C1 stays 0, products recomputed are unchanged, and all four clauses are still met. The tie rule here was already
+alphabetical; the Python demo engine now uses it too.

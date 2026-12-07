@@ -1332,29 +1332,29 @@
     "wrong_lines": 0,
     "recomputed": 1145,
     "recomputed_per_change": 5.72,
-    "p50_ms": 5.06,
-    "p95_ms": 10.56
+    "p50_ms": 4.92,
+    "p95_ms": 13.78
    },
    "a_trigger": {
-    "wrong_lines": 1217,
+    "wrong_lines": 1165,
     "recomputed": 448,
     "recomputed_per_change": 2.24,
     "p50_ms": 0.01,
     "p95_ms": 0.64
    },
    "b_one_hop": {
-    "wrong_lines": 881,
+    "wrong_lines": 849,
     "recomputed": 696,
     "recomputed_per_change": 3.48,
-    "p50_ms": 0.27,
-    "p95_ms": 0.73
+    "p50_ms": 0.26,
+    "p95_ms": 0.72
    },
    "c_flat": {
     "wrong_lines": 0,
     "recomputed": 20000,
     "recomputed_per_change": 100.0,
-    "p50_ms": 3.06,
-    "p95_ms": 3.16
+    "p50_ms": 3.02,
+    "p95_ms": 3.33
    }
   },
   "300": {
@@ -1362,29 +1362,29 @@
     "wrong_lines": 0,
     "recomputed": 3275,
     "recomputed_per_change": 16.38,
-    "p50_ms": 6.83,
-    "p95_ms": 27.78
+    "p50_ms": 6.66,
+    "p95_ms": 27.55
    },
    "a_trigger": {
-    "wrong_lines": 3491,
+    "wrong_lines": 3335,
     "recomputed": 1315,
     "recomputed_per_change": 6.58,
-    "p50_ms": 0.04,
+    "p50_ms": 0.03,
     "p95_ms": 1.17
    },
    "b_one_hop": {
-    "wrong_lines": 2496,
+    "wrong_lines": 2392,
     "recomputed": 1996,
     "recomputed_per_change": 9.98,
-    "p50_ms": 0.5,
-    "p95_ms": 1.32
+    "p50_ms": 0.49,
+    "p95_ms": 1.31
    },
    "c_flat": {
     "wrong_lines": 0,
     "recomputed": 60000,
     "recomputed_per_change": 300.0,
-    "p50_ms": 5.89,
-    "p95_ms": 6.17
+    "p50_ms": 5.87,
+    "p95_ms": 6.29
    }
   },
   "1000": {
@@ -1392,29 +1392,29 @@
     "wrong_lines": 0,
     "recomputed": 10822,
     "recomputed_per_change": 54.11,
-    "p50_ms": 12.43,
-    "p95_ms": 99.02
+    "p50_ms": 12.57,
+    "p95_ms": 97.52
    },
    "a_trigger": {
-    "wrong_lines": 11737,
+    "wrong_lines": 11217,
     "recomputed": 4323,
     "recomputed_per_change": 21.61,
-    "p50_ms": 0.12,
-    "p95_ms": 2.45
+    "p50_ms": 0.3,
+    "p95_ms": 2.46
    },
    "b_one_hop": {
-    "wrong_lines": 8390,
+    "wrong_lines": 8006,
     "recomputed": 6552,
     "recomputed_per_change": 32.76,
-    "p50_ms": 0.99,
-    "p95_ms": 2.64
+    "p50_ms": 1.0,
+    "p95_ms": 2.43
    },
    "c_flat": {
     "wrong_lines": 0,
     "recomputed": 200000,
     "recomputed_per_change": 1000.0,
-    "p50_ms": 13.93,
-    "p95_ms": 14.8
+    "p50_ms": 13.9,
+    "p95_ms": 15.15
    }
   }
  },
@@ -2735,7 +2735,7 @@
     },
     "wrong": {
      "graph": 0,
-     "a_trigger": 30,
+     "a_trigger": 10,
      "b_one_hop": 0,
      "c_flat": 0
     }
@@ -3515,8 +3515,8 @@
     },
     "wrong": {
      "graph": 0,
-     "a_trigger": 18,
-     "b_one_hop": 18,
+     "a_trigger": 6,
+     "b_one_hop": 6,
      "c_flat": 0
     }
    },
@@ -4100,8 +4100,8 @@
     },
     "wrong": {
      "graph": 0,
-     "a_trigger": 30,
-     "b_one_hop": 30,
+     "a_trigger": 10,
+     "b_one_hop": 10,
      "c_flat": 0
     }
    },
@@ -5737,7 +5737,7 @@
     },
     "wrong": {
      "graph": 0,
-     "a_trigger": 60,
+     "a_trigger": 20,
      "b_one_hop": 0,
      "c_flat": 0
     }
@@ -6352,7 +6352,7 @@
     },
     "wrong": {
      "graph": 0,
-     "a_trigger": 18,
+     "a_trigger": 6,
      "b_one_hop": 0,
      "c_flat": 0
     }
@@ -6517,8 +6517,8 @@
     },
     "wrong": {
      "graph": 0,
-     "a_trigger": 84,
-     "b_one_hop": 84,
+     "a_trigger": 28,
+     "b_one_hop": 28,
      "c_flat": 0
     }
    },
@@ -7102,8 +7102,8 @@
     },
     "wrong": {
      "graph": 0,
-     "a_trigger": 72,
-     "b_one_hop": 72,
+     "a_trigger": 24,
+     "b_one_hop": 24,
      "c_flat": 0
     }
    },
@@ -8649,7 +8649,7 @@
     },
     "wrong": {
      "graph": 0,
-     "a_trigger": 12,
+     "a_trigger": 4,
      "b_one_hop": 0,
      "c_flat": 0
     }
@@ -8739,7 +8739,7 @@
     },
     "wrong": {
      "graph": 0,
-     "a_trigger": 150,
+     "a_trigger": 50,
      "b_one_hop": 0,
      "c_flat": 0
     }
@@ -8964,7 +8964,7 @@
     },
     "wrong": {
      "graph": 0,
-     "a_trigger": 30,
+     "a_trigger": 26,
      "b_one_hop": 0,
      "c_flat": 0
     }
@@ -9354,7 +9354,7 @@
     },
     "wrong": {
      "graph": 0,
-     "a_trigger": 30,
+     "a_trigger": 10,
      "b_one_hop": 0,
      "c_flat": 0
     }
@@ -9519,8 +9519,8 @@
     },
     "wrong": {
      "graph": 0,
-     "a_trigger": 366,
-     "b_one_hop": 366,
+     "a_trigger": 122,
+     "b_one_hop": 122,
      "c_flat": 0
     }
    },
@@ -10104,8 +10104,8 @@
     },
     "wrong": {
      "graph": 0,
-     "a_trigger": 216,
-     "b_one_hop": 210,
+     "a_trigger": 72,
+     "b_one_hop": 70,
      "c_flat": 0
     }
    },
@@ -10435,11 +10435,11 @@
     "recomputed": 2908
    },
    "a_trigger": {
-    "wrong_lines": 5482,
+    "wrong_lines": 5134,
     "recomputed": 0
    },
    "b_one_hop": {
-    "wrong_lines": 3301,
+    "wrong_lines": 3057,
     "recomputed": 716
    },
    "c_flat": {
@@ -10454,11 +10454,11 @@
     "recomputed": 2219
    },
    "a_trigger": {
-    "wrong_lines": 5649,
+    "wrong_lines": 5477,
     "recomputed": 0
    },
    "b_one_hop": {
-    "wrong_lines": 4711,
+    "wrong_lines": 4571,
     "recomputed": 677
    },
    "c_flat": {
@@ -10515,7 +10515,7 @@
  },
  "c3": {
   "batches": 40,
-  "changed_lines": 12790,
+  "changed_lines": 12001,
   "recomputed": {
    "graph": 9188,
    "a_trigger": 4000,
@@ -10531,18 +10531,18 @@
    "flat_per_change": 5000.0
   },
   "scored": {
-   "graph": 11062,
-   "a_trigger": 2393,
-   "b_one_hop": 5485,
+   "graph": 10459,
+   "a_trigger": 2110,
+   "b_one_hop": 5074,
    "c_flat": 0,
-   "flat_per_change": 12573
+   "flat_per_change": 11852
   },
   "share": {
-   "graph": 0.865,
-   "a_trigger": 0.187,
-   "b_one_hop": 0.429,
+   "graph": 0.872,
+   "a_trigger": 0.176,
+   "b_one_hop": 0.423,
    "c_flat": 0.0,
-   "flat_per_change": 0.983
+   "flat_per_change": 0.988
   }
  },
  "miss_rate": {
@@ -10574,6 +10574,5 @@
   "recipes": false,
   "supplier_parts": true
  },
- "runtime_s": 27.7,
- "timing_note": "Timings are from the committed run on 7 Dec; only the cause-naming (C3) block was rerun after adding the per-change baseline."
+ "runtime_s": 30.4
 }

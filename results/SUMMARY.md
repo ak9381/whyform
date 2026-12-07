@@ -7,11 +7,11 @@ Raw numbers: `results/eval-heldout.json`, `results/eval-dev.json`.
 
 | Method | M1 wrong lines left | M2 approved lines needlessly rewritten | M3 facts recomputed (per edit) |
 |---|---|---|---|
-| find_replace | 1208 | 60 | 0 (0.00) |
-| one_hop | 2562 | 555 | 1163 (1.94) |
-| regenerate_all | 0 | 3060 | 6000 (10.00) |
+| find_replace | 1225 | 63 | 0 (0.00) |
+| one_hop | 2448 | 498 | 1162 (1.94) |
+| regenerate_all | 0 | 2960 | 6000 (10.00) |
 | recompute_flat | 0 | 0 | 6000 (10.00) |
-| **graph** (Relate) | 0 | 0 | 1652 (2.75) |
+| **graph** (Relate) | 0 | 0 | 1661 (2.77) |
 
 Pass rule: **MET**. Graph M1 = 0, M2 = 0; beats each of find_replace, one_hop, regenerate_all by 10x
 on M1 or M2: find_replace yes, one_hop yes, regenerate_all yes.
@@ -21,34 +21,34 @@ M1 / M2 by edit kind:
 
 | Edit kind | edits | find_replace | one_hop | regenerate_all | recompute_flat | graph |
 |---|---|---|---|---|---|---|
-| recipe | 313 | 569 / 0 | 2025 / 542 | 0 / 1611 | 0 / 0 | 0 / 0 |
-| pricing | 200 | 608 / 34 | 537 / 13 | 0 / 945 | 0 / 0 | 0 / 0 |
-| proof_rival | 87 | 31 / 26 | 0 / 0 | 0 / 504 | 0 / 0 | 0 / 0 |
+| recipe | 316 | 537 / 0 | 1885 / 485 | 0 / 1571 | 0 / 0 | 0 / 0 |
+| pricing | 195 | 659 / 35 | 563 / 13 | 0 / 887 | 0 / 0 | 0 / 0 |
+| proof_rival | 89 | 29 / 28 | 0 / 0 | 0 / 502 | 0 / 0 | 0 / 0 |
 
 ## Dev: 20 products, 600 edits
 
 | Method | M1 wrong lines left | M2 approved lines needlessly rewritten | M3 facts recomputed (per edit) |
 |---|---|---|---|
-| find_replace | 1144 | 56 | 0 (0.00) |
-| one_hop | 2568 | 493 | 1139 (1.90) |
-| regenerate_all | 0 | 2608 | 6000 (10.00) |
+| find_replace | 1154 | 49 | 0 (0.00) |
+| one_hop | 2534 | 444 | 1155 (1.93) |
+| regenerate_all | 0 | 2495 | 6000 (10.00) |
 | recompute_flat | 0 | 0 | 6000 (10.00) |
-| **graph** (Relate) | 0 | 0 | 1701 (2.83) |
+| **graph** (Relate) | 0 | 0 | 1678 (2.80) |
 
 Pass rule on dev: **MET**.
 
 | Edit kind | edits | find_replace | one_hop | regenerate_all | recompute_flat | graph |
 |---|---|---|---|---|---|---|
-| recipe | 298 | 428 / 0 | 1969 / 476 | 0 / 1316 | 0 / 0 | 0 / 0 |
-| pricing | 215 | 693 / 30 | 599 / 17 | 0 / 876 | 0 / 0 | 0 / 0 |
-| proof_rival | 87 | 23 / 26 | 0 / 0 | 0 / 416 | 0 / 0 | 0 / 0 |
+| recipe | 311 | 476 / 0 | 1965 / 434 | 0 / 1325 | 0 / 0 | 0 / 0 |
+| pricing | 195 | 655 / 17 | 569 / 10 | 0 / 744 | 0 / 0 | 0 / 0 |
+| proof_rival | 94 | 23 / 32 | 0 / 0 | 0 / 426 | 0 / 0 | 0 / 0 |
 
 ## What the numbers say
 
 - **recompute_flat also reaches 0 / 0 on computable facts.** It is the same nearest-ancestor walk and the same formulas
   in plain Python, recomputing every derived fact and diffing. Every fact in this eval is computable, so it ties the graph
   on M1 and M2 by construction; it is also the ground truth. What the graph adds: it recomputes only the reachable facts
-  (M3 2.75 per edit vs 10), it returns the path
+  (M3 2.77 per edit vs 10), it returns the path
   that explains each rewritten line (`recipe -> en:ghee -> en:butterfat -> en:milkfat -> en:dairy -> faq.allergens`),
   and the recipe, the taxonomy, the formulas and the lines are one queryable store instead of code.
 - find_replace leaves derived lines wrong (sale price, savings, EMI, every allergen and diet line after a recipe edit).

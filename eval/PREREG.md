@@ -45,3 +45,15 @@ All runs, dev and held-out, including failures, go in `results/`.
 
 ---
 Note on references (added 7 Dec 2026, after the run; the text above is unchanged): "v13 preregistration" and "the food spike" refer to earlier drafts by the author on the same day, not in this repo, which this file adapts. The preregistration and `eval/run_eval.py` were committed together in `64f5df0`.
+
+---
+Deviation (added 7 Dec 2026, after QA wave 1; the text above is unchanged): three claim rules changed in the engine
+after a QA review, and the eval was rerun once with them. (1) A line with no discount is hidden: no "You save" line,
+no "x% off" ad or subject when savings are 0, and no "was" price unless the old price is higher. (2) "Gluten-free" (badge,
+title, schema, keywords) now needs no gluten in the walk and the product's own certified_gluten_free fact; the eval's
+synthetic products carry none, so they never claim it. (3) `engine.food_facts` breaks equal-depth ties alphabetically,
+as `catalogue.facts` and the browser engine do. The truth in this script uses the same renderer, so graph M1 and M2 stay
+0. Because hidden lines skip the approval draw, the seeded edit sequence also shifted (313/200/87 recipe/pricing/proof
+edits became 316/195/89). Held-out moved: find_replace M1 1,208 -> 1,225 and M2 60 -> 63; one_hop M1 2,562 -> 2,448,
+M2 555 -> 498, M3 1,163 -> 1,162; regenerate_all M2 3,060 -> 2,960; graph M3 1,652 -> 1,661. The pass rule is still met.
+Old numbers are in git history (`results/eval-heldout.json` before this change).

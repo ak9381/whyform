@@ -105,7 +105,7 @@ Not generated: brand names, logos beyond a wordmark, search volumes, backlinks o
 
 **Mode: single file.** `whyform.rl` is committed (built by `python -m whyform build`), so judges can open it and query it. The same graph is exported to `docs/data/graph.json` and loaded into `@relate/relate-wasm` 1.5.0 in the browser, where every edit and every drag runs as Cypher. Why single file: one portable artefact a judge can inspect, the same data in CLI, MCP and browser.
 
-**What the graph models (10,062 nodes, 16,672 relationships):**
+**What the graph models (10,064 nodes, 16,680 relationships):**
 
 | Layer | Nodes and relationships |
 |---|---|
@@ -161,13 +161,13 @@ Two evaluations, each preregistered. `bash repro.sh` reruns both. Every number b
 
 | Method | Wrong lines left | Approved lines rewritten for nothing | Facts recomputed (all 600 edits) |
 |---|---|---|---|
-| Find and replace | 1,208 | 60 | 0 |
-| One-hop lookup | 2,562 | 555 | 1,163 |
-| Regenerate everything | 0 | 3,060 | 6,000 |
+| Find and replace | 1,225 | 63 | 0 |
+| One-hop lookup | 2,448 | 498 | 1,162 |
+| Regenerate everything | 0 | 2,960 | 6,000 |
 | Recompute every fact, then diff (flat script) | 0 | 0 | 6,000 |
-| **Whyform on Relate** | **0** | **0** | **1,652** |
+| **Whyform on Relate** | **0** | **0** | **1,661** |
 
-Read it honestly: the flat recompute-and-diff script ties on correctness, because these facts can all be computed. The graph recomputes about a quarter as much (27.5%), returns the path for every change, and is one store you can query. In the Open Food Facts taxonomy, 1,386 of 1,462 allergen facts (94.8%) and 1,457 of 1,560 not-vegan facts (93.4%) sit only on an ancestor (`python scripts/taxonomy_depth.py`), which is why the one-hop lookup misses so much. Pass rule: **met**. Full tables: `results/SUMMARY.md`.
+Read it honestly: the flat recompute-and-diff script ties on correctness, because these facts can all be computed. The graph recomputes about a quarter as much (27.7%), returns the path for every change, and is one store you can query. In the Open Food Facts taxonomy, 1,386 of 1,462 allergen facts (94.8%) and 1,457 of 1,560 not-vegan facts (93.4%) sit only on an ancestor (`python scripts/taxonomy_depth.py`), which is why the one-hop lookup misses so much. Pass rule: **met**. Full tables: `results/SUMMARY.md`.
 
 ### 2. A catalogue of real bars (n = 200 changes on 1,000 products, run 2026-12-07)
 
@@ -175,18 +175,18 @@ Read it honestly: the flat recompute-and-diff script ties on correctness, becaus
 
 | Method | Wrong lines left | Products recomputed (200 changes) |
 |---|---|---|
-| (a) Per-product trigger | 11,737 | 4,323 |
-| (b) One-hop index | 8,390 | 6,552 |
+| (a) Per-product trigger | 11,217 | 4,323 |
+| (b) One-hop index | 8,006 | 6,552 |
 | (c) Full flat recompute | 0 | 200,000 |
 | **Whyform on Relate** | **0** | **10,822** |
 
-Read it honestly: (c) ties with the graph on correctness. The graph's win over (c) is cost: it recomputes 5.4% of the products (c) recomputes. In Python wall time the graph is slower than (c) at p95 (99.02 ms against 14.8 ms per change). Timings are from the committed run on 7 Dec; only the cause-naming (C3) block was rerun after adding the per-change baseline. In Relate WebAssembly (Node 22) the graph's p50 is 19.29 ms per change (n = 200 changes, 1,000 products, `results/catalogue-browser.json`, 2026-12-07). On the real recipes, an ingredient-only lookup misses 1,436 of 2,268 declared allergens (63.3%, n = 905 products); the taxonomy walk misses 490 (21.6%). 3 ingredient and property pairs have equal-depth ancestors that disagree; ties are broken alphabetically. Pass rule: **met** (all four clauses).
+Read it honestly: (c) ties with the graph on correctness. The graph's win over (c) is cost: it recomputes 5.4% of the products (c) recomputes. In Python wall time the graph is slower than (c) at p95 (97.52 ms against 15.15 ms per change). In Relate WebAssembly (Node 22) the graph's p50 is 19.29 ms per change (n = 200 changes, 1,000 products, `results/catalogue-browser.json`, 2026-12-07). On the real recipes, an ingredient-only lookup misses 1,436 of 2,268 declared allergens (63.3%, n = 905 products); the taxonomy walk misses 490 (21.6%). 3 ingredient and property pairs have equal-depth ancestors that disagree; ties are broken alphabetically. Pass rule: **met** (all four clauses).
 
 Why the walk misses those 490 (`scripts/miss_causes.py`, `results/miss-causes.json`): 267 come from listed ids that are not in the taxonomy, 39 from taxonomy gaps, and 184 from declared tags with no source in the taxonomy (label-only text such as fr:avoine).
 
-**Which change caused each rewritten line (C3, reported only, same run).** The 200 changes are taken in 40 batches of 5 consecutive changes. Over the 40 batches, n = 12,790 lines are rewritten across the 1,000 products. A line counts when the method names at least one change that really caused it and none that did not (true causes found by leaving one change out). The naming rule and the flat-per-change baseline were added after the preregistration; both are listed under Deviations in `results/CATALOGUE.md` and `eval/PREREG-catalogue.md`.
+**Which change caused each rewritten line (C3, reported only, same run).** The 200 changes are taken in 40 batches of 5 consecutive changes. Over the 40 batches, n = 12,001 lines are rewritten across the 1,000 products. A line counts when the method names at least one change that really caused it and none that did not (true causes found by leaving one change out). The naming rule and the flat-per-change baseline were added after the preregistration; both are listed under Deviations in `results/CATALOGUE.md` and `eval/PREREG-catalogue.md`.
 
-In batches of 5 changes, the graph names the correct cause for 86.5% of rewritten lines (11,062 of 12,790, n = 40 batches, 2026-12-07); the one-hop index 42.9%; the full flat recompute 0.0%. A full flat recompute keeps no link from a line to the change behind it, so it names no cause. Running the flat recompute once per change, each change alone from the base, names the correct cause for 98.3% (12,573 of 12,790), more than the graph, at 5,000 products recomputed per batch against the graph's 229.7. Against that baseline the graph wins on cost (about 22 times fewer products recomputed), not on accuracy.
+In batches of 5 changes, the graph names the correct cause for 87.2% of rewritten lines (10,459 of 12,001, n = 40 batches, 2026-12-07); the one-hop index 42.3%; the full flat recompute 0.0%. A full flat recompute keeps no link from a line to the change behind it, so it names no cause. Running the flat recompute once per change, each change alone from the base, names the correct cause for 98.8% (11,852 of 12,001), more than the graph, at 5,000 products recomputed per batch against the graph's 229.7. Against that baseline the graph wins on cost (about 22 times fewer products recomputed), not on accuracy.
 
 More tables (by change kind, every size, timings, the miss causes, C3 for every method): `results/SUMMARY.md` and `results/CATALOGUE.md`.
 
