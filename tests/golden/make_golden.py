@@ -66,7 +66,8 @@ def catalogue_golden():
         undo = catalogue.apply(c, change)
         hit = catalogue.touched(c, change)
         f = catalogue.facts(c, hit)
-        out.append({'change': change, 'undo': undo, 'touched': hit, 'facts': f, 'lines': {p: catalogue.lines(f[p], name[p]) for p in hit}})
+        out.append({'change': change, 'undo': undo, 'touched': hit, 'facts': f, 'lines': {p: catalogue.lines(f[p], name[p]) for p in hit},
+                    'cause': {p: catalogue.cause(c, change, p) for p in hit}})
         catalogue.apply(c, undo)
     return {'parts': CAT_PARTS, 'changes': out}
 

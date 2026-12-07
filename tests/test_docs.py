@@ -85,6 +85,33 @@ class Docs(unittest.TestCase):
         self.has(README, re.escape(f"{self.cat['ties']['n']} ingredient and property pairs have equal-depth ancestors"), 'ties')
         self.has(README, re.escape(f"`results/catalogue-browser.json`, {self.wasm['date']}"), 'WASM date')
 
+    def test_c3_cause_naming(self):
+        c3 = self.cat['c3']
+        total, sc, sh = c3['changed_lines'], c3['scored'], c3['share']
+        for m, label in (('b_one_hop', '(b) One-hop index'), ('c_flat', '(c) Full flat recompute'), ('graph', 'Whyform on Relate')):
+            self.has(README, row_re(README, label, [f"{n(sc[m])} of {n(total)}", pct(sh[m])]), f'C3 row {label}')
+        self.has(README, re.escape(f"{c3['batches']} batches of 5 consecutive changes"), 'C3 batches')
+        self.has(README, re.escape(f"n = {n(total)} lines are rewritten across the {n(self.cat['n_products'])} products"), 'C3 n')
+        head = (f"the graph names the correct cause for {pct(sh['graph'])} of rewritten lines ({n(sc['graph'])} of {n(total)}, "
+                f"n = {c3['batches']} batches, {self.cat['date']}); the one-hop index {pct(sh['b_one_hop'])}; "
+                f"the full flat recompute {pct(sh['c_flat'])}.")
+        for doc in self.docs:
+            self.has(doc, re.escape(head), 'C3 headline')
+
+    def test_drag_timing(self):
+        d = res('design-browser.json')
+        self.has(README, re.escape(f"{d['p50_ms']} ms at p50 and {d['p95_ms']} ms at p95 in Relate WebAssembly "
+                                   f"(Node 22, n = {d['n']} positions"), 'drag p50 and p95')
+        self.has(README, re.escape(f"`results/design-browser.json`, {d['date']}"), 'drag date')
+
+    def test_landing_fallback_counts_match_the_graph(self):
+        g = json.loads(read('docs', 'data', 'graph.json'))
+        has = lambda label: sum(label in labels for labels, _ in g['nodes'])
+        want = {'sIng': has('Ingredient'), 'sSec': has('Section'), 'sRel': len(g['rels']),
+                'sLines': sum('Claim' in labels and p.get('product') == 'daybreak-bar-us' for labels, p in g['nodes'])}
+        for el, v in want.items():
+            self.has(LANDING, rf'id="{el}"[^>]*>{re.escape(n(v))}<', f'fallback count #{el}')
+
     def test_taxonomy_depth(self):
         d = res('taxonomy-depth.json')
         a, v = d['allergens'], d['vegan']

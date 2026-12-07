@@ -1,6 +1,7 @@
 // The browser figure for the catalogue eval (clause 4): the 200 changes of results/catalogue.json on Relate WASM in Node,
 // with the same engine and catalogue code as the studio. Each change: apply, touched, facts, lines (timed), then undo.
 //   node scripts/bench_catalogue.mjs     writes results/catalogue-browser.json
+import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { Whyform } from '../docs/js/engine.js';
 import { loadCatalogue, touched, facts, lines, apply } from '../docs/js/catalogue.js';
@@ -30,6 +31,7 @@ for (const { kind, ...change } of evalRes.changes) {
   ms.push(performance.now() - t0);
   apply(wf, undo);
 }
+assert.equal(recomputed, evalRes.sizes['1000'].graph.recomputed, 'WASM and Python recompute different products');
 const out = { date: new Date().toISOString().slice(0, 10), node: process.version, n_products: data.n, n_changes: ms.length,
   load_ms: r2(loadMs), p50_ms: r2(pct(ms, 0.5)), p95_ms: r2(pct(ms, 0.95)) };
 fs.writeFileSync(new URL('results/catalogue-browser.json', root), JSON.stringify(out, null, 1) + '\n');

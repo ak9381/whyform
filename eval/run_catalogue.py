@@ -3,6 +3,9 @@ which lines across a catalogue of real products are now wrong, and how much work
 
   python eval/run_catalogue.py     writes results/catalogue.json and results/CATALOGUE.md, prints PASS or FAIL
 
+Exit code: 0 when all four clauses are MET. Clause 4 (WASM p50) stays pending when results/catalogue-browser.json is
+absent; that alone also exits 0 (run node scripts/bench_catalogue.mjs to settle it). Anything else exits 1.
+
 Methods: graph (Relate, whyform/catalogue.py), a_trigger (per-product trigger), b_one_hop (one-hop inverted index),
 c_flat (full flat recompute). Truth is a plain Python full recompute on a Python copy of the taxonomy.
 """
@@ -333,7 +336,7 @@ def clause4(res):
             f"({w['p50_ms']} ms p50, {w['p95_ms']} ms p95, n = {w['n_changes']} changes on {w['n_products']} products, "
             f"Node {w['node']}, {w['date']}, `node scripts/bench_catalogue.mjs`; the {w['load_ms']} ms catalogue load is not in p50; "
             'raw numbers in `results/catalogue-browser.json`). In the studio tab the demo button (31 products) read 18 to 129 ms over '
-            'n = 6 presses in Chrome on the 8 GB laptop: it times the same span (apply, touched, facts, lines) on a live page, '
+            'n = 6 presses in Chrome on the 8 GB laptop on 2026-12-07: it times the same span (apply, touched, facts, lines) on a live page, '
             'so it differs from the Node p50.')
 
 
@@ -432,7 +435,9 @@ def main():
     ok = res['pass']['all']
     print(f"{'PASS' if ok is True else 'FAIL' if ok is False else 'Clauses 1-3 PASS; WASM clause pending'}. {secs:.0f}s: " +
           ', '.join(f'{k}={v}' for k, v in res['pass'].items()))
+    browser = os.path.exists(os.path.join(ROOT, 'results', 'catalogue-browser.json'))
+    return 0 if ok is True or (ok == 'pending' and not browser) else 1
 
 
 if __name__ == '__main__':
-    main()
+    sys.exit(main())

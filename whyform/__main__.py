@@ -74,8 +74,9 @@ def main(argv):
     elif cmd == 'design':
         taste = {**{d: 0.5 for d in ('voice', 'density', 'colour', 'copy', 'texture', 'signal')}, **(json.loads(argv[3]) if len(argv) > 3 else {})}
         for slot, d in engine.design(c, argv[1], argv[2], taste).items():
+            drv = f"driver: {d['driver']} -> {d['driver_technique']}, " if d['driver'] else ''
             print(f"{slot:9} {d['pattern']:16} from {d['sections']} real sections, e.g. {', '.join(d['example_sites'][:3])}"
-                  f"  (driver: {d['driver']} -> {d['driver_technique']}, runner-up {d['runner_up']})")
+                  f"  ({drv}runner-up {d['runner_up']})")
     elif cmd == 'edit':
         res = engine.edit(c, argv[1], parse_change(argv[2]))
         print('facts changed:', ', '.join(res['changed_facts']) or 'none')

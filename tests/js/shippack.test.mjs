@@ -54,6 +54,7 @@ test('ship: keywords follow the recipe (whey and ghee drop vegan and dairy-free)
   assert.ok(!terms(keywords(wf, 'daybreak-bar')).includes('dairy-free'));
   assert.ok(!llmsTxt(wf.lines('daybreak-bar'), wf.facts('daybreak-bar'), 'x').includes('dairy-free'));
   assert.ok(keywordsTxt([]).startsWith('Keywords derived from the product graph. Search volumes not measured.\n'));
+  assert.ok(keywordsTxt([]).includes('Diet words come from the facts in the graph; they are not a certification.\n'));
 });
 
 test('ship: llms.txt skips empty sections; JSON-LD cannot close its script tag', () => {

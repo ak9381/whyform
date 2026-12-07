@@ -91,3 +91,14 @@ export function apply(wf, change) {
   }
   return { node: change.node, set: { [key]: old[0].v } };
 }
+
+// The shortest path from the changed node (or the swapped-in ingredient) to the product, as node ids (catalogue.cause).
+export function cause(wf, change, pid) {
+  const x = change.node || change.with;
+  // two MATCHes, as in Python: Relate 1.5 does not name a path over two variable-length segments
+  const rows = wf.query('MATCH up=(x:Ingredient {id: $x})<-[:IS_A*0..8]-(i:Ingredient) '
+    + 'MATCH down=(i)<-[:CONTAINS*1..2]-(p:Product {id: $pid}) '
+    + 'RETURN [n IN nodes(up) | n.id] AS a, [n IN nodes(down) | n.id] AS b, length(up) + length(down) AS d '
+    + 'ORDER BY d LIMIT 1', { x, pid });
+  return rows.length ? [...rows[0].a, ...rows[0].b.slice(1)] : [];
+}

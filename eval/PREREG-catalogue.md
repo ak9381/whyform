@@ -87,3 +87,5 @@ All runs at every size, including failures, go in `results/`.
 - The page budget was raised to reach about 1,000 kept products: 30 pages of cereal bars gave 823, then 7 more
   pages of energy bars (budget 15) brought the union, deduplicated by code, past 1,000. The first 1,000 by
   ascending code were kept as preregistered (821 from the cereal-bar pages, 179 from the energy-bar pages). Protein bars were not reached.
+
+Added 7 Dec 2026, after the run: the eval-stage deviations (change order, C3 batches and naming rule, no-op changes, fixture keywords) are listed under Deviations in `results/CATALOGUE.md`.

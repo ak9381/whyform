@@ -12103,6 +12103,18 @@
       "jsonld.diet": "\"suitableForDiet\": [\"https://schema.org/VegetarianDiet\", \"https://schema.org/GlutenFreeDiet\"]",
       "aeo.answer": "Is Coco Almond Bar vegan? No. It contains milk, nuts."
      }
+    },
+    "cause": {
+     "off:0000000000001": [
+      "en:ghee",
+      "supplier/en:coconut-oil",
+      "off:0000000000001"
+     ],
+     "off:0000000000002": [
+      "en:ghee",
+      "supplier/en:coconut-oil",
+      "off:0000000000002"
+     ]
     }
    },
    {
@@ -12140,6 +12152,12 @@
       "jsonld.diet": "\"suitableForDiet\": [\"https://schema.org/VeganDiet\", \"https://schema.org/VegetarianDiet\", \"https://schema.org/GlutenFreeDiet\"]",
       "aeo.answer": "Is Coco Oat Bar vegan? Yes. It contains sesame-seeds."
      }
+    },
+    "cause": {
+     "off:0000000000001": [
+      "en:date",
+      "off:0000000000001"
+     ]
     }
    }
   ]

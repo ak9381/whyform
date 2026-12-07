@@ -2,7 +2,7 @@ import { Whyform } from './engine.js';
 import { NEUTRAL, decode, renderPage, renderSurfaces } from './page.js';
 import { GraphCanvas, LAYERS } from './canvas.js';
 import { DesignMap } from './map.js';
-import { loadCatalogue, touched, facts, lines, apply } from './catalogue.js';
+import { loadCatalogue, touched, facts, lines, apply, cause } from './catalogue.js';
 import { drawRipple } from './ripple.js';
 import { metaTags, sitemapXml, robotsTxt, llmsTxt, brandKit, keywords, keywordsTxt, jsonld as shipJsonld } from './shippack.js';
 import { STEPS, NEXT, BECAUSE } from './journey.js';
@@ -504,7 +504,7 @@ async function runCatalogue() {
     try { await loadCat(); } catch (err) { $('#catCount').textContent = `The catalogue did not load: ${err.message}. Reload to try again.`; return; }
     const { data, index, change } = cat;
     const text = (f, p) => lines(f[p], index.get(p)[1]);
-    let hit, old, after, ms;
+    let hit, old, after, ms, path = [];
     try {
       old = facts(wf, touched(wf, change));
       const t0 = performance.now();
@@ -514,13 +514,15 @@ async function runCatalogue() {
         const now = facts(wf, hit);
         after = Object.fromEntries(hit.map(p => [p, text(now, p)]));
         ms = performance.now() - t0;
+        if (hit.length) path = cause(wf, change, hit[0]); // read while the switch is applied
       } finally {
         apply(wf, undo); // the switch is a preview: the graph always goes back
       }
     } catch (err) { $('#catCount').textContent = `The switch did not run: ${err.message}`; return; }
     let rewritten = 0;
     for (const p of hit) { const was = text(old, p); for (const k in after[p]) if (after[p][k] !== was[k]) rewritten++; }
-    $('#catCount').textContent = `${hit.length} of ${data.n.toLocaleString('en-US')} products touched. ${rewritten} lines rewritten. ${Math.round(ms)} ms in this tab.`;
+    $('#catCount').innerHTML = esc(`${hit.length} of ${data.n.toLocaleString('en-US')} products touched. ${rewritten} lines rewritten. ${Math.round(ms)} ms in this tab.`)
+      + (path.length ? `<br>${esc(`Each rewritten line keeps its cause: ${path.join(' -> ')}`)}` : '');
     drawRipple($('#catRipple'), data.n, hit.map(p => index.get(p)[0]));
   } finally {
     catBusy = false; btn.removeAttribute('aria-busy');
@@ -646,7 +648,7 @@ function renderShip() {
     ${row('keywords.txt', 'Search phrases taken from the facts and the reader worries. Search volumes not measured.', `<pre class="sf-code">${esc(kw)}</pre>`)}
     </ul>
     <div class="ship-item"><b>Hand it to an agent</b><p>Run Whyform as an MCP server so a coding agent can grow the page through the same graph.</p><pre class="sf-code">${esc(mcp)}</pre></div>`;
-  $('#shipUrl').onchange = renderShip;
+  $('#shipUrl').onchange = () => { renderShip(); $('#shipUrl').focus(); }; // the rerender replaces the input
   $('#ship').querySelectorAll('[data-dl]').forEach(b => b.onclick = async () => {
     const [type, make] = files[b.dataset.dl];
     download(b.dataset.dl, type, await make());

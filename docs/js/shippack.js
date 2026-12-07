@@ -93,7 +93,7 @@ export function keywords(wf, pid) {
 }
 
 export function keywordsTxt(list) {
-  return `Keywords derived from the product graph. Search volumes not measured.\n\n${list.map(k => `${k.term}\t(${k.from})`).join('\n')}\n`;
+  return `Keywords derived from the product graph. Search volumes not measured.\nDiet words come from the facts in the graph; they are not a certification.\n\n${list.map(k => `${k.term}\t(${k.from})`).join('\n')}\n`;
 }
 
 export function jsonld(f, name, market) {

@@ -2,15 +2,15 @@
 
 **Drag to design a product page. Every claim on it stays true.**
 
-Whyform builds a product page, its ads, its Google snippet, its schema, its AI-answer text and its launch email from one Relate graph. Drag a cursor across a map of real web page sections and the page rebuilds itself from the sections Relate retrieves. Change one ingredient and every line that depends on it rewrites itself, with the path that explains why.
-
-Shown on food, where a wrong claim can hurt someone: a supplier switches the US protein bar from pea protein to whey protein isolate, and ten lines are rewritten, including every line that said "Vegan" or "Dairy-free". The page re-orders itself to warn a parent buying for a child with a milk allergy, and the path is on screen. Milk is two levels up:
+A supplier switches a protein bar from pea protein to whey protein isolate. The product page still says "Vegan" and "Dairy-free", and so do the ads, the Google snippet and the launch email. Those claims are now false, and on food a false claim can hurt someone. Whyform builds every one of those lines from one Relate graph, so the change rewrites the ten lines it touches, including every line that said "Vegan" or "Dairy-free", and shows the path that explains why. Milk is two levels up:
 
 ```
 recipe -> en:whey-protein-isolate -> en:whey-protein -> en:milk-proteins -> en:milk
 ```
 
-The India product tells the same story with coconut oil becoming ghee.
+The page re-orders itself to warn a parent buying for a child with a milk allergy. The India product tells the same story with coconut oil becoming ghee.
+
+And you design the page by dragging. Move a cursor across a map of real web page sections and the page rebuilds itself from the sections Relate retrieves. The same graph builds the product page, its ads, its Google snippet, its schema, its AI-answer text and its launch email.
 
 **Live: https://whyform.pages.dev** (studio: https://whyform.pages.dev/studio). Everything runs in your browser tab.
 
@@ -19,13 +19,12 @@ The India product tells the same story with coconut oil becoming ghee.
 1. Open https://whyform.pages.dev/studio?demo=whey. The graph loads into Relate (WebAssembly) in your tab. No key, no server.
 2. Press **Pea protein becomes whey protein isolate** and read **Why it changed**: one hop sees nothing, the graph finds milk two levels up, and the lines that said "Vegan" or "Dairy-free" are rewritten.
 3. Press **Same switch at a shared pea-protein supplier, across 1,000 real bars**. The same change ripples through every real Open Food Facts bar that buys from that supplier.
-4. Optional, on your machine: `bash repro.sh` reruns every test and every measurement in about a minute and a half, and ends with `REPRO OK`.
 
-Offline: `python -m http.server -d docs 8000`, then open http://localhost:8000/studio.html?demo=whey.
+On your machine, after the setup below (Python 3.12 venv, Node 22): `python3 -m http.server -d docs 8000`, then open http://localhost:8000/studio.html?demo=whey. `bash repro.sh` reruns every test and every measurement in about a minute and a half, and ends with `REPRO OK`.
 
 ## Longer tour
 
-1. Open https://whyform.pages.dev/studio (or serve the folder yourself: `python -m http.server -d docs 8000`, then http://localhost:8000/studio.html). The whole graph loads into Relate compiled to WebAssembly in your tab. No key, no server.
+1. Open https://whyform.pages.dev/studio (or serve the folder yourself: `python3 -m http.server -d docs 8000`, then http://localhost:8000/studio.html). The whole graph loads into Relate compiled to WebAssembly in your tab. No key, no server.
 2. Follow the six steps on the rail: a short brief, six quick taste pairs (or skip) and your taste profile, pick a reader and read their analysis, then **drag the ring on the design map**. Each slot of the page is retrieved from the nearest real sections; the strings show which ones. The line under the map reports how long Relate took on your machine.
 3. Open **Facts** and press **Pea protein becomes whey protein isolate**. Read the "Why it changed" panel: one hop sees nothing, the graph finds milk two levels up the taxonomy, ten lines are rewritten, the approved returns line stays.
 4. Open **Graph** for the canvas of the product's neighbourhood (eye or tree view, hops and spacing sliders).
@@ -39,7 +38,7 @@ python -m whyform show daybreak-bar-us                # every line, read from th
 python -m whyform edit daybreak-bar-us 'en:pea-protein=>en:whey-protein-isolate'
 python -m whyform plan daybreak-bar-us allergy-parent # the page order for this reader, after the facts
 python -m whyform design daybreak-bar-us student '{"density":0.9,"signal":0.8}'
-python -m unittest                                    # one test skips until scripts/fetch_off.sh has run
+python -m unittest                                    # in a fresh clone the tests that need data/off/ skip until scripts/fetch_off.sh has run
 npm test                                              # the browser engine matches Python exactly
 bash repro.sh                                         # every test and every measurement, ends with REPRO OK
 ```
@@ -152,6 +151,16 @@ Read it honestly: the flat recompute-and-diff script ties on correctness, becaus
 
 Read it honestly: (c) ties with the graph on correctness. The graph's win over (c) is cost: it recomputes 5.4% of the products (c) recomputes. In Python wall time the graph is slower than (c) at p95 (99.02 ms against 14.8 ms per change). In Relate WebAssembly (Node 22) the graph's p50 is 19.29 ms per change (n = 200 changes, 1,000 products, `results/catalogue-browser.json`, 2026-12-07). On the real recipes, an ingredient-only lookup misses 1,436 of 2,268 declared allergens (63.3%, n = 905 products); the taxonomy walk misses 490 (21.6%). 3 ingredient and property pairs have equal-depth ancestors that disagree; ties are broken alphabetically. Pass rule: **met** (all four clauses).
 
+**Which change caused each rewritten line (C3, reported only, same run).** The 200 changes are taken in 40 batches of 5 consecutive changes. Over the 40 batches, n = 12,790 lines are rewritten across the 1,000 products. A line counts when the method names at least one change that really caused it and none that did not (true causes found by leaving one change out). The rule for which change a method names was fixed after the preregistration; it is listed under Deviations in `results/CATALOGUE.md`.
+
+| Method | Rewritten lines whose cause is named correctly | Share |
+|---|---|---|
+| (b) One-hop index | 5,485 of 12,790 | 42.9% |
+| (c) Full flat recompute | 0 of 12,790 | 0.0% |
+| **Whyform on Relate** | **11,062 of 12,790** | **86.5%** |
+
+In batches of 5 changes, the graph names the correct cause for 86.5% of rewritten lines (11,062 of 12,790, n = 40 batches, 2026-12-07); the one-hop index 42.9%; the full flat recompute 0.0%. A flat recompute reruns every product and diffs the result, so it knows which lines changed but keeps no link from a line to the change behind it: it names no cause by construction.
+
 ## Where the data lives
 
 | Path | What |
@@ -172,7 +181,7 @@ Rebuild from source: `bash scripts/fetch_off.sh && python -m whyform build && py
 - Output is a draft for a person to approve. It is not a legal label and not an allergy safety check. Open Food Facts says its data "must not be used for medical purposes"; the brand's own recipe and supplier specifications stay the source of truth.
 - The held-out evaluation uses synthetic products. The catalogue evaluation uses real products with synthetic supplier links. Design retrieval has not been tested with people.
 - Recipe edits always recompute the three food facts (allergens, vegan, vegetarian), all of which depend on the recipe; price edits recompute only the facts downstream of the one changed.
-- In the browser a fresh drag position takes about 50 to 60 ms in Relate WebAssembly; positions already visited are cached.
+- A drag position not yet visited takes 61.58 ms at p50 and 70.61 ms at p95 in Relate WebAssembly (Node 22, n = 200 positions: 2 products, 4 readers, a 5 by 5 grid across the map; `node scripts/bench_design.mjs`, `results/design-browser.json`, 2026-12-07). Positions already visited are cached and run no query.
 - Reviews are never written by Whyform. Review templates show empty, labelled slots until real reviews exist, and social proof is hidden under 20 reviews.
 
 ## Prior work, tools and AI use

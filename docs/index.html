@@ -37,7 +37,7 @@
     <div><p class="n" id="sIng" style="color:var(--wf-teal)">5,895</p><p>ingredients in the taxonomy</p></div>
     <div><p class="n" id="sSec" style="color:var(--wf-blue)">1,876</p><p>real page sections</p></div>
     <div><p class="n" id="sLines" style="color:var(--wf-red)">18</p><p>lines on six surfaces</p></div>
-    <div><p class="n" id="sRel" style="color:var(--wf-plum)">16,669</p><p>relationships, live</p></div>
+    <div><p class="n" id="sRel" style="color:var(--wf-plum)">16,670</p><p>relationships, live</p></div>
   </section>
 
   <section class="hop" aria-labelledby="hopTitle">
@@ -87,6 +87,7 @@
       </tbody>
     </table>
     <p class="fine-print">The full flat recompute ties on correctness. The graph's win over it is cost: it recomputes 5.4% of the products. In Python wall time the graph is slower than the flat recompute at p95 (99.02 ms against 14.8 ms per change). In Relate WebAssembly the graph's p50 is 19.29 ms per change (n = 200 changes, 1,000 products). All four preregistered clauses are met. Every number here is in <span class="mono">results/</span> on GitHub, and <span class="mono">bash repro.sh</span> reruns them.</p>
+    <p class="fine-print">In batches of 5 changes, the graph names the correct cause for 86.5% of rewritten lines (11,062 of 12,790, n = 40 batches, 2026-12-07); the one-hop index 42.9%; the full flat recompute 0.0%. A flat recompute knows which lines changed but keeps no link from a line to the change behind it.</p>
     <p class="model-line" id="modelLine"></p>
   </section>
 

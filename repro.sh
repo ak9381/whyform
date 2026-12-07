@@ -16,13 +16,13 @@ else
   echo "results/ is saved now and restored when this script exits. Set KEEP_RESULTS=1 to keep the new numbers."
 fi
 
-step "1/5 Python tests"
+step "1/6 Python tests"
 "$PY" -m unittest 2>&1 | tail -n 3
 
-step "2/5 Browser engine tests (Node)"
+step "2/6 Browser engine tests (Node)"
 npm test --silent 2>&1 | tail -n 8
 
-step "3/5 Held-out eval (600 edits) and taxonomy depth"
+step "3/6 Held-out eval (600 edits) and taxonomy depth"
 if [ ! -f data/off/ingredients.txt ]; then
   echo "data/off/ingredients.txt is missing: downloading it once with scripts/fetch_off.sh (needs network)"
   bash scripts/fetch_off.sh
@@ -31,11 +31,14 @@ fi
 "$PY" -c "import json; d = json.load(open('results/eval-heldout.json')); print('held-out:', d['counts']['edits'], 'edits, pass rule met:', d['pass_rule']['passed'])"
 "$PY" scripts/taxonomy_depth.py | tail -n 2
 
-step "4/5 Catalogue eval (1,000 real bars, 200 changes)"
+step "4/6 Relate WASM bench (1,000 bars, 200 changes), before the eval so clause 4 reads fresh numbers"
+node scripts/bench_catalogue.mjs | tail -n 1
+
+step "5/6 Catalogue eval (1,000 real bars, 200 changes)"
 "$PY" eval/run_catalogue.py | tail -n 1
 
-step "5/5 Relate WASM bench (1,000 bars, 200 changes)"
-node scripts/bench_catalogue.mjs | tail -n 1
+step "6/6 Drag retrieval in Relate WASM (2 products, 4 readers, 5 x 5 grid)"
+node scripts/bench_design.mjs | tail -n 1
 
 echo
 echo "Counts must match the committed results/; timings vary by machine."
