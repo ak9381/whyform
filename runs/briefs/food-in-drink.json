@@ -1,0 +1,8 @@
+{
+  "domain": "food",
+  "market": "India",
+  "sells": "a bottled drink brand",
+  "example_product": null,
+  "note": "We are a food marketing agency and our new client is a bottled drink brand in India. We want to build the domain graph for its products.",
+  "test_brief": "Written for eval/PREREG-builder.md. No real client exists."
+}

@@ -1,0 +1,36 @@
+{
+  "note": "The import tools the Whyform builder has. A plan may name only these. Each tool is fixed code: the model never writes a fact.",
+  "tools": [
+    {
+      "name": "fetch_off_taxonomy",
+      "wraps": "scripts/fetch_off.sh",
+      "pinned": "openfoodfacts-server commit ebb4273df717e176456c15b48099d948163df6b9",
+      "reads": "https://raw.githubusercontent.com/openfoodfacts/openfoodfacts-server/<commit>/taxonomies/food/ingredients.txt",
+      "writes": "a snapshot of the Open Food Facts ingredient taxonomy and its sha256"
+    },
+    {
+      "name": "import_off_taxonomy",
+      "wraps": "whyform/off.py",
+      "reads": "the taxonomy snapshot: name lines (en: Name, ...), parent lines (< en:Parent), property lines (allergens:en:, vegan:en:, vegetarian:en:)",
+      "writes": "Ingredient nodes (id, vegan, vegetarian), (:Ingredient)-[:IS_A]->(:Ingredient), (:Ingredient)-[:CARRIES]->(:Allergen); each with its source line"
+    },
+    {
+      "name": "fetch_openfda_recalls",
+      "wraps": "scripts/fetch_sources.py (Task 29)",
+      "reads": "https://api.fda.gov/food/enforcement.json with a fixed query and dates",
+      "writes": "a snapshot of the FDA food enforcement records and its sha256"
+    },
+    {
+      "name": "import_openfda_recalls",
+      "wraps": "whyform/sources.py openfda_enforcement parser (Task 29)",
+      "reads": "the records snapshot: recall_number, event_id, classification, reason_for_recall, report_date, the printed ingredient list",
+      "writes": "Recall nodes (id = recall number, event_id, classification, reason, report_date, has_list), (:Recall)-[:LISTS]->(:Ingredient), (:Recall)-[:UNDECLARED]->(:Allergen); firm, address and description fields are never written"
+    },
+    {
+      "name": "load_products",
+      "wraps": "whyform/engine.py product loaders",
+      "reads": "data/catalogue/bars.json (real snack bars from Open Food Facts, by product code) and data/demo/*.json (the demo brand's products)",
+      "writes": "Product nodes with their recipe (CONTAINS ingredients), pricing facts and diet facts"
+    }
+  ]
+}

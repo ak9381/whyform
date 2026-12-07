@@ -1,0 +1,84 @@
+{
+  "note": "The hand-written food plan. plan --template builds plan.json from it with no model call. It is the fallback and the baseline Claude's plan is compared with.",
+  "domain": "food",
+  "needs": [
+    {
+      "id": "need-1",
+      "what": "What each ingredient is a kind of, with its allergens and whether it is vegan or vegetarian.",
+      "why": "The allergen, vegan and free-from lines depend on an ingredient and its parents.",
+      "note": "",
+      "sources": [
+        {
+          "source_id": "off",
+          "url": "https://raw.githubusercontent.com/openfoodfacts/openfoodfacts-server/ebb4273df717e176456c15b48099d948163df6b9/taxonomies/food/ingredients.txt",
+          "licence": "ODbL 1.0",
+          "why_this": "The Open Food Facts ingredient taxonomy names each ingredient, its parents, its allergens and its diet flags, at a pinned commit.",
+          "mapping": {
+            "tool": "import_off_taxonomy",
+            "fields": [
+              {"from": "name line (en: Name, ...)", "to": "(:Ingredient {id})"},
+              {"from": "< en:Parent line", "to": "(:Ingredient)-[:IS_A]->(:Ingredient)"},
+              {"from": "allergens:en: line", "to": "(:Ingredient)-[:CARRIES]->(:Allergen)"},
+              {"from": "vegan:en: line", "to": "Ingredient.vegan"},
+              {"from": "vegetarian:en: line", "to": "Ingredient.vegetarian"}
+            ],
+            "feeds_facts": ["allergens", "vegan", "vegetarian"],
+            "used_by_claims": ["hero.badges", "hero.tagline", "faq.allergens", "faq.vegan", "ad.diet", "seo.title", "seo.description", "jsonld.diet", "aeo.answer", "compare.rival", "email.subject"],
+            "note": ""
+          }
+        }
+      ]
+    },
+    {
+      "id": "need-2",
+      "what": "Past food recalls in the market, with the FDA's own reason and the ingredients each one lists.",
+      "why": "An ingredient change can be replayed against real recalls to see which allergen lines it would touch.",
+      "note": "",
+      "sources": [
+        {
+          "source_id": "openfda-food-enforcement",
+          "url": "https://api.fda.gov/food/enforcement.json",
+          "licence": "Public domain (openFDA)",
+          "why_this": "openFDA publishes FDA food enforcement records with a recall number and the FDA's own reason text.",
+          "mapping": {
+            "tool": "import_openfda_recalls",
+            "fields": [
+              {"from": "recall_number", "to": "(:Recall {id})"},
+              {"from": "reason_for_recall", "to": "Recall.reason"},
+              {"from": "printed ingredient list tokens", "to": "(:Recall)-[:LISTS]->(:Ingredient)"},
+              {"from": "undeclared allergen in the reason", "to": "(:Recall)-[:UNDECLARED]->(:Allergen)"}
+            ],
+            "feeds_facts": [],
+            "used_by_claims": [],
+            "note": "No page line uses recalls yet. They feed the change replay."
+          }
+        }
+      ]
+    },
+    {
+      "id": "need-3",
+      "what": "The products the brand sells and real bars in the same aisle, with recipes, prices and diet facts.",
+      "why": "Every line on the page, the ads and the schema is about one product and its recipe.",
+      "note": "",
+      "sources": [
+        {
+          "source_id": "off-products",
+          "url": "https://world.openfoodfacts.org/",
+          "licence": "ODbL 1.0",
+          "why_this": "Open Food Facts lists real snack bars by product code with their ingredient lists. The demo brand's own products are files in data/demo/.",
+          "mapping": {
+            "tool": "load_products",
+            "fields": [
+              {"from": "product code and name", "to": "(:Product {id, name})"},
+              {"from": "ingredient list", "to": "(:Product)-[:CONTAINS]->(:Ingredient)"},
+              {"from": "pricing", "to": "Product price facts"}
+            ],
+            "feeds_facts": ["name", "code_price", "mrp", "market", "savings", "savings_pct", "ships_free", "ship_threshold", "ship_fee", "emi", "emi_months", "in_stock", "certified_gluten_free"],
+            "used_by_claims": ["hero.price", "offer.savings", "offer.shipping", "pricing.emi", "jsonld.offer", "seo.title"],
+            "note": ""
+          }
+        }
+      ]
+    }
+  ]
+}
