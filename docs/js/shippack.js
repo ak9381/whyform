@@ -102,6 +102,7 @@ export function jsonld(f, name, market) {
   return JSON.stringify({ '@context': 'https://schema.org', '@type': 'Product', name, brand: 'Daybreak',
     offers: { '@type': 'Offer', price: String(f.code_price), priceCurrency: market === 'us' ? 'USD' : 'INR' },
     suitableForDiet: diets,
-    ...(f.review_count >= 20 ? { aggregateRating: { '@type': 'AggregateRating', ratingValue: f.review_avg, reviewCount: f.review_count } } : {}) }, null, 2)
+    // demo review numbers are sample data, never structured data a search engine would show as a real rating
+    ...(f.review_count >= 20 && !f.demo ? { aggregateRating: { '@type': 'AggregateRating', ratingValue: f.review_avg, reviewCount: f.review_count } } : {}) }, null, 2)
     .replace(/<\//g, '<\\/'); // page.html embeds this in a <script>; a "</script>" in a name would end it early
 }

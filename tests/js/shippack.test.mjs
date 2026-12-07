@@ -64,3 +64,14 @@ test('ship: llms.txt skips empty sections; JSON-LD cannot close its script tag',
   assert.ok(!ld.includes('</'), ld);
   assert.equal(JSON.parse(ld).name, 'Bar</script><script>x');
 });
+
+test('ship: the demo product has no aggregateRating; a real product with 20+ reviews does', async () => {
+  const wf = await load();
+  for (const p of [US, 'daybreak-bar']) {
+    const f = wf.facts(p);
+    assert.equal(f.demo, true);
+    assert.equal(JSON.parse(jsonld(f, wf.productName(p), wf.marketOf(p))).aggregateRating, undefined, p);
+  }
+  const real = JSON.parse(jsonld({ ...wf.facts(US), demo: false }, 'Bar', 'us'));
+  assert.equal(real.aggregateRating.reviewCount, 212);
+});
