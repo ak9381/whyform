@@ -1,7 +1,7 @@
 // Whyform in the browser: the same Relate graph and the same Cypher as whyform/engine.py,
 // run on Relate compiled to WebAssembly. Load docs/data/graph.json (python -m whyform.export).
 import init, { RelateDb } from '../vendor/relate/relate.js';
-import { BASE, derive } from './pricing.js';
+import { BASE, derive, pyRoundN } from './pricing.js';
 import { CLAIMS, render } from './claims.js';
 
 const FOOD = ['allergens', 'vegan', 'vegetarian'];
@@ -12,6 +12,30 @@ const BATCH = 1000;
 const repr = s => `'${s}'`; // Python's repr() of a plain string, for matching error messages
 const pretty = id => id.replace(/^en:/, '').replaceAll('-', ' ');
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+
+const DESIGN = `
+MATCH (slot:PageSlot {id: $slot})<-[:FITS]-(p:Pattern)<-[:IS]-(s:Section)
+OPTIONAL MATCH (s)-[:STYLED_WITH]->(:Technique)<-[:NAMES]-(:TastePole)<-[e:POLE]-(:TasteDim)<-[l:LEANS]-(:Client {id: $pid})
+WITH p, s, sum(CASE WHEN l IS NULL THEN 0.0 ELSE (l.value - 0.5) * 2 * (CASE e.\`end\` WHEN 1 THEN 1 ELSE -1 END) END) AS sc
+RETURN p.id AS pattern, count(s) AS sections, sum(sc) / count(s) AS score
+ORDER BY score DESC, sections DESC, pattern
+`;
+const NEAREST = `
+MATCH (e:Embedding {model: $model}) WHERE point.distance(e.loc, point({x: $x, y: $y})) < $r
+MATCH (e)-[:EMBEDS]->(s:Section)-[:IS]->(p:Pattern)-[:FITS]->(slot:PageSlot) WHERE slot.id IN $slots
+WITH slot.id AS slot_id, p, s, point.distance(e.loc, point({x: $x, y: $y})) AS d
+ORDER BY d
+WITH slot_id, p, collect(d) AS ds, collect(s.id) AS ids
+RETURN slot_id AS slot, p.id AS pattern, size(ds) AS sections,
+       reduce(a = 0.0, v IN ds[0..3] | a + v) / size(ds[0..3]) AS dist, ids[0..3] AS nearest
+ORDER BY slot, dist, sections DESC, pattern
+`;
+const RADII = [0.8, 1.6, 100.0]; // point index first, widen only for slots still empty
+const DRIVERS = `
+MATCH (:Pattern {id: $p})<-[:IS]-(s:Section)-[:STYLED_WITH]->(t:Technique)<-[:NAMES]-(:TastePole)<-[e:POLE]-(d:TasteDim)<-[l:LEANS]-(:Client {id: $pid})
+RETURN d.id AS dim, t.id AS technique, sum((l.value - 0.5) * 2 * (CASE e.\`end\` WHEN 1 THEN 1 ELSE -1 END)) AS push
+ORDER BY push DESC LIMIT 1
+`;
 
 export class Whyform {
   constructor(db) {
@@ -37,6 +61,9 @@ export class Whyform {
           { e: rows.slice(i, i + BATCH) });
       }
     }
+    // the point index the drag query seeks on (points are rebuilt from x, y; JSON has no point type)
+    wf.query('MATCH (e:Embedding) SET e.loc = point({x: e.x, y: e.y})');
+    wf.query('CREATE POINT INDEX embedding_loc IF NOT EXISTS FOR (e:Embedding) ON (e.loc)');
     return wf;
   }
 
@@ -90,6 +117,93 @@ export class Whyform {
   }
 
   // ---------- read ----------
+
+  // ---------- design retrieval: one traversal per slot (same Cypher as engine.design in Python) ----------
+  design(pid, viewerId, taste = null) {
+    if (taste) this.saveTaste(pid, taste);
+    const order = ['hero', ...this.pagePlan(pid, viewerId).map(s => s.concern)];
+    const out = {}, used = new Set();
+    for (const slot of order) {
+      const ranked = this.query(DESIGN, { slot, pid });
+      if (!ranked.length) continue;
+      const fresh = ranked.filter(r => !used.has(r.pattern));
+      const pick = (fresh.length ? fresh : ranked)[0];
+      used.add(pick.pattern);
+      let drv = this.query(DRIVERS, { p: pick.pattern, pid })[0];
+      if (!drv || !(drv.push > 0)) drv = null;
+      const sites = this.query('MATCH (x:Site)-[:HAS]->(:Section)-[:IS]->(:Pattern {id: $p}) RETURN DISTINCT x.id AS s ORDER BY s LIMIT 6', { p: pick.pattern }).map(r => r.s);
+      out[slot] = { pattern: pick.pattern, score: pyRoundN(pick.score, 4), sections: pick.sections, example_sites: sites,
+        driver: drv ? drv.dim : null, driver_technique: drv ? drv.technique : null,
+        runner_up: (ranked.find(r => r.pattern !== pick.pattern) || {}).pattern ?? null };
+    }
+    return out;
+  }
+
+  // ---------- drag-to-design on the model's latent map (same Cypher as engine.design_at) ----------
+  marketOf(pid) {
+    const r = this.query('MATCH (f:Fact {id: $id}) RETURN f.value AS v', { id: `${pid}:market` });
+    return r.length ? JSON.parse(r[0].v) : 'in';
+  }
+
+  // One query per drag frame: every slot ranks its patterns by its three nearest real sections in this market's model.
+  designAt(pid, viewerId, x, y, plan = null) {
+    const order = ['hero', ...(plan || this.pagePlan(pid, viewerId)).map(s => s.concern)];
+    const model = `whyform-latent-${this.marketOf(pid)}`;
+    const bySlot = {};
+    for (const radius of RADII) {
+      const todo = order.filter(sl => !bySlot[sl]);
+      if (!todo.length) break;
+      for (const r of this.query(NEAREST, { slots: todo, model, x: +x, y: +y, r: radius })) (bySlot[r.slot] ??= []).push(r);
+    }
+    const picks = new Map(), used = new Set();
+    for (const slot of order) {
+      const ranked = bySlot[slot];
+      if (!ranked) continue;
+      const fresh = ranked.filter(r => !used.has(r.pattern));
+      const pick = (fresh.length ? fresh : ranked)[0];
+      used.add(pick.pattern);
+      picks.set(slot, [pick, ranked]);
+    }
+    const ids = [...picks.values()].flatMap(([pick]) => pick.nearest);
+    const site = {};
+    for (const r of this.query('UNWIND $ids AS i MATCH (x:Site)-[:HAS]->(s:Section {id: i}) RETURN s.id AS id, x.id AS site', { ids })) site[r.id] = r.site;
+    const out = {};
+    for (const [slot, [pick, ranked]] of picks) {
+      const near = pick.nearest.map(i => ({ id: i, site: site[i] ?? null }));
+      out[slot] = { pattern: pick.pattern, sections: pick.sections, distance: pyRoundN(pick.dist, 4), model, nearest: near,
+        example_sites: near.map(n => n.site), runner_up: ranked.find(r => r.pattern !== pick.pattern)?.pattern ?? null };
+    }
+    return out;
+  }
+
+  // The model's decoder: how likely each canonical technique is at this point (mean + loadings . latent).
+  decodeAt(x, y, market = 'us') {
+    const out = {};
+    for (const r of this.query('MATCH (l:Loading {model: $m})-[:FOR]->(t:Technique) RETURN t.id AS t, l.mean + l.lx * $x + l.ly * $y AS p '
+      + 'ORDER BY p DESC', { m: `whyform-latent-${market}`, x: +x, y: +y })) {
+      out[r.t] = pyRoundN(Math.max(0, Math.min(1, r.p)), 4);
+    }
+    return out;
+  }
+
+  models() {
+    return this.query('MATCH (m:Model) RETURN m.id AS id, m.market AS market, m.kind AS kind, m.trained_on AS trained_on, '
+      + 'm.explained AS explained, m.heldout_error_reduction AS heldout ORDER BY id');
+  }
+
+  sectionMap(market) {
+    return this.query('MATCH (:Model {market: $m})<-[:OF_MODEL]-(e:Embedding)-[:EMBEDS]->(s:Section)-[:IS]->(p:Pattern) '
+      + 'MATCH (x:Site)-[:HAS]->(s) RETURN s.id AS id, e.x AS x, e.y AS y, p.id AS pattern, x.id AS site, x.region AS region', { m: market });
+  }
+
+  conflicts(pid, viewerId, hops = 8) {
+    const rows = this.query(`MATCH (v:Viewer {id: $v})-[:AVOIDS]->(a:Allergen) MATCH (:Product {id: $p})-[:CONTAINS*1..4]->(i:Ingredient) `
+      + `MATCH up=(i)-[:IS_A*0..${Math.trunc(hops)}]->(x:Ingredient) MATCH (x)-[:CARRIES]->(a) `
+      + 'RETURN a.id AS allergen, [n IN nodes(up) | n.id] AS path ORDER BY length(up), allergen LIMIT 20', { v: viewerId, p: pid });
+    const seen = new Set(), out = [];
+    for (const r of rows) if (!seen.has(r.allergen)) { seen.add(r.allergen); out.push(r); }
+    return out;
+  }
 
   productName(pid) {
     return this.query('MATCH (p:Product {id: $p}) RETURN p.name AS n', { p: pid })[0]?.n ?? pid;
@@ -231,13 +345,23 @@ export class Whyform {
   // ---------- viewer and client profiles ----------
 
   pagePlan(pid, viewerId) {
+    const warn = this.conflicts(pid, viewerId);
     const rows = this.query('MATCH (v:Viewer {id: $v})-[w:WORRIES]->(k:Concern)-[:ANSWERED_BY]->(cl:Claim {product: $p}) '
       + 'MATCH (k)-[:SERVES_ROLE]->(r:Role) '
-      + 'RETURN k.id AS concern, k.question AS question, k.rule AS why, r.id AS role, w.weight AS weight, '
-      + 'collect(cl.key) AS claims ORDER BY weight DESC', { v: viewerId, p: pid });
+      + 'MATCH (vegan:Fact {id: $p + ":vegan"}), (rc:Fact {id: $p + ":review_count"}) '
+      + 'WITH k, r, w, cl, CASE '
+      + '  WHEN k.id = "allergy" AND $warn THEN w.weight + 1.0 '
+      + '  WHEN k.id = "diet" AND vegan.value <> \'"yes"\' THEN w.weight * 0.3 '
+      + '  WHEN k.id = "proof" AND toInteger(rc.value) < 20 THEN w.weight * 0.2 '
+      + '  ELSE w.weight END AS weight '
+      + 'RETURN k.id AS concern, k.question AS question, k.rule AS why, r.id AS role, weight, '
+      + 'collect(cl.key) AS claims ORDER BY weight DESC, concern', { v: viewerId, p: pid, warn: warn.length > 0 });
     const shown = this.lines(pid);
-    return rows.filter(r => r.claims.some(k => shown[k]))
-      .map(r => ({ ...r, lines: Object.fromEntries(r.claims.filter(k => shown[k]).map(k => [k, shown[k]])) }));
+    return rows.filter(r => r.claims.some(k => shown[k])).map(r => {
+      const sec = { ...r, weight: pyRoundN(r.weight, 3), lines: Object.fromEntries(r.claims.filter(k => shown[k]).map(k => [k, shown[k]])) };
+      if (r.concern === 'allergy' && warn.length) sec.warning = warn;
+      return sec;
+    });
   }
 
   saveTaste(pid, values) {

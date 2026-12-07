@@ -1,223 +1,324 @@
 import { Whyform } from './engine.js';
-import { DIMS, NEUTRAL, decode, renderPage, renderSurfaces } from './page.js';
+import { NEUTRAL, decode, renderPage, renderSurfaces } from './page.js';
 import { GraphCanvas, LAYERS } from './canvas.js';
+import { DesignMap } from './map.js';
 
-const PID = 'daybreak-bar';
+const PRODUCT = { us: 'daybreak-bar-us', in: 'daybreak-bar' };
+const STYLE_DIMS = ['voice', 'colour', 'copy', 'texture'];         // set by sliders; density and signal come from the map
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const nice = id => String(id).replace(/^en:/, '').replace(/-/g, ' ');
-const store = {
-  get taste() { try { return JSON.parse(localStorage.getItem('wf.taste')); } catch { return null; } },
-  set taste(v) { localStorage.setItem('wf.taste', JSON.stringify(v)); },
-  get viewer() { return localStorage.getItem('wf.viewer'); },
-  set viewer(v) { localStorage.setItem('wf.viewer', v); },
-};
+const saved = k => { try { return JSON.parse(localStorage.getItem(`wf.${k}`)); } catch { return null; } };
+const save = (k, v) => localStorage.setItem(`wf.${k}`, JSON.stringify(v));
 
-let wf, pairs, viewers, canvas;
-let taste = { ...NEUTRAL };
-let viewer = 'allergy-parent';
-let lastEdit = null;             // result of the last edit, for marks and the why path
-let changedSet = new Set();
-let oldLines = {};
+const state = {
+  market: saved('market') || 'us',
+  viewer: saved('viewer') || 'allergy-parent',
+  style: { ...NEUTRAL, ...(saved('style') || {}) },
+  pos: saved('pos'),                     // {us: [x, y], in: [x, y]}
+  plan: null, design: {}, changed: new Set(), old: {}, lastEdit: null,
+};
+let wf, pairs, viewers, map, canvas;
+const pid = () => PRODUCT[state.market];
 
 async function boot() {
-  const status = $('#bootStatus');
   try {
     wf = await Whyform.load({ graphUrl: 'data/graph.json', wasmUrl: 'vendor/relate/relate_bg.wasm' });
   } catch (err) {
-    $('#boot').innerHTML = `<p class="boot-t">The graph did not load.</p><p class="boot-s">${esc(err.message)}. Reload the page, or run it locally with <span class="mono">python -m http.server -d docs</span>.</p>`;
+    $('#boot').innerHTML = `<p class="boot-t">The graph did not load.</p><p class="boot-s">${esc(err.message)}. Reload, or run <span class="mono">python -m http.server -d docs</span> and open localhost.</p>`;
     return;
   }
   const [{ n }] = wf.query('MATCH (x) RETURN count(x) AS n');
   const [{ r }] = wf.query('MATCH ()-[x]->() RETURN count(x) AS r');
-  status.textContent = `${n.toLocaleString()} nodes, ${r.toLocaleString()} relationships`;
+  $('#bootStatus').textContent = `${n.toLocaleString()} nodes, ${r.toLocaleString()} relationships`;
   pairs = wf.tastePairs();
   viewers = wf.viewers();
   $('#readerSelect').innerHTML = viewers.map(v => `<option value="${v.id}">${esc(v.name)}</option>`).join('');
   $('#boot').hidden = true;
-  const saved = store.taste;
-  if (saved) taste = { ...NEUTRAL, ...saved };
-  if (store.viewer) viewer = store.viewer;
-  if (!saved) startTaste();
-  else if (!store.viewer) startReader();
+  if (!saved('style')) startTaste();
+  else if (!saved('viewer')) startReader();
   else openStudio();
 }
 
-// ---------- step 1: the taste test ----------
-function startTaste() {
-  $('#stepTaste').hidden = false; $('#stepReader').hidden = true; $('#studio').hidden = true;
-  const answers = {};
-  let i = 0;
-  const progress = $('#tasteProgress');
-  progress.innerHTML = pairs.map(() => '<li></li>').join('');
-  const show = () => {
-    [...progress.children].forEach((li, j) => { li.className = j < i ? 'done' : j === i ? 'now' : ''; });
-    const p = pairs[i];
-    $('#pairQuestion').textContent = p.question;
-    const plan = wf.pagePlan(PID, viewer);
-    const lines = wf.lines(PID);
-    $('#pairOptions').innerHTML = p.poles.map(pole => {
-      const t = { ...taste, ...answers, [p.dim]: pole.end ? 0.88 : 0.12 };
-      return `<button type="button" data-end="${pole.end}" aria-label="${esc(pole.label)}">
-        <div class="thumb" aria-hidden="true">${renderPage({ name: wf.productName(PID), plan, lines, k: decode(t) })}</div>
-        <div class="cap"><b>${esc(pole.label)}</b><span class="mono">${esc(pole.technique)}</span></div></button>`;
-    }).join('');
-    $('#pairOptions').querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
-      answers[p.dim] = +b.dataset.end ? 0.85 : 0.15;
-      i += 1;
-      if (i < pairs.length) show();
-      else { taste = { ...NEUTRAL, ...answers }; store.taste = taste; wf.saveTaste(PID, taste); startReader(); }
-    }));
-    $('#pairOptions button')?.focus();
-  };
-  $('#tasteSkip').onclick = () => { taste = { ...NEUTRAL }; store.taste = taste; startReader(); };
-  show();
+// ---------- the map's geometry for the current market ----------
+function mapInfo(market = state.market) {
+  const model = wf.models().find(m => m.market === market);
+  const points = wf.sectionMap(market);
+  const load = wf.query('MATCH (l:Loading {model: $m})-[:FOR]->(t:Technique) RETURN t.id AS t, l.lx AS lx, l.ly AS ly', { m: model.id });
+  const ends = key => { const s = [...load].sort((a, b) => a[key] - b[key]); return { low: s.slice(0, 3).map(x => x.t), high: s.slice(-3).reverse().map(x => x.t) }; };
+  const xs = points.map(p => p.x), ys = points.map(p => p.y);
+  return { model, points, axes: { x: ends('lx'), y: ends('ly') }, ext: [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)] };
 }
 
-// ---------- step 2: the reader ----------
+// The model's x axis runs from packed (left) to open space (right); y from quiet (bottom) to strong hierarchy (top).
+function styleAt(x, y, info) {
+  const [x0, x1, y0, y1] = info.ext;
+  return { ...state.style, density: 1 - (x - x0) / (x1 - x0), signal: (y - y0) / (y1 - y0) };
+}
+function posFor(answers, info) {
+  const [x0, x1, y0, y1] = info.ext;
+  const d = answers.density ?? 0.5, s = answers.signal ?? 0.5;
+  return [x1 - d * (x1 - x0) * 0.8 - (x1 - x0) * 0.1, y0 + s * (y1 - y0) * 0.8 + (y1 - y0) * 0.1];
+}
+
+// ---------- step 1: taste test ----------
+function startTaste() {
+  show('stepTaste');
+  const info = mapInfo();
+  const answers = {};
+  let i = 0;
+  $('#tasteProgress').innerHTML = pairs.map(() => '<li></li>').join('');
+  const plan = wf.pagePlan(pid(), state.viewer);
+  const lines = wf.lines(pid()), facts = wf.facts(pid()), recipe = recipeFor();
+  const next = () => {
+    [...$('#tasteProgress').children].forEach((li, j) => { li.className = j < i ? 'done' : j === i ? 'now' : ''; });
+    const p = pairs[i];
+    $('#pairQuestion').textContent = p.question;
+    $('#pairOptions').innerHTML = p.poles.map(pole => {
+      const a = { ...answers, [p.dim]: pole.end ? 0.85 : 0.15 };
+      const [x, y] = posFor(a, info);
+      const design = wf.designAt(pid(), state.viewer, x, y, plan);
+      const k = decode({ ...NEUTRAL, ...a, ...styleAt(x, y, info), ...Object.fromEntries(STYLE_DIMS.map(d => [d, a[d] ?? 0.5])) });
+      return `<div class="opt" role="button" tabindex="0" data-end="${pole.end}" aria-label="${esc(pole.label)}">
+        <div class="thumb" aria-hidden="true">${renderPage({ name: wf.productName(pid()), plan, lines, facts, recipe, design, k, interactive: false, showWhy: false })}</div>
+        <div class="cap"><b>${esc(pole.label)}</b><span class="mono">${esc(pole.technique)}</span></div></div>`;
+    }).join('');
+    $('#pairOptions').querySelectorAll('.opt').forEach(o => {
+      const pick = () => {
+        answers[p.dim] = +o.dataset.end ? 0.85 : 0.15;
+        i += 1;
+        if (i < pairs.length) next(); else finishTaste(answers, info);
+      };
+      o.addEventListener('click', pick);
+      o.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); pick(); } });
+    });
+    $('#pairOptions .opt')?.focus();
+  };
+  $('#tasteSkip').onclick = () => finishTaste({}, info);
+  next();
+}
+function finishTaste(answers, info) {
+  state.style = { ...NEUTRAL, ...Object.fromEntries(STYLE_DIMS.map(d => [d, answers[d] ?? 0.5])) };
+  state.pos = { ...(state.pos || {}), [state.market]: posFor(answers, info) };
+  save('style', state.style); save('pos', state.pos);
+  wf.saveTaste(pid(), { ...state.style, density: answers.density ?? 0.5, signal: answers.signal ?? 0.5 });
+  startReader();
+}
+
+// ---------- step 2: reader ----------
 function startReader() {
-  $('#stepTaste').hidden = true; $('#stepReader').hidden = false; $('#studio').hidden = true;
+  show('stepReader');
   $('#readerOptions').innerHTML = viewers.map(v => {
-    const top = wf.pagePlan(PID, v.id).slice(0, 3).map(s => `<li>${esc(s.question)}</li>`).join('');
+    const top = wf.pagePlan(pid(), v.id).slice(0, 3).map(s => `<li>${esc(s.question)}${s.warning ? ' <b class="warn-dot">warning</b>' : ''}</li>`).join('');
     return `<button type="button" data-v="${v.id}"><b>${esc(v.name)}</b><ol>${top}</ol></button>`;
   }).join('');
   $('#readerOptions').querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
-    viewer = b.dataset.v; store.viewer = viewer; openStudio();
+    state.viewer = b.dataset.v; save('viewer', state.viewer); openStudio();
   }));
   const rules = wf.query('MATCH (k:Concern) RETURN DISTINCT k.principle AS p, k.rule AS r ORDER BY p');
-  $('#principleList').innerHTML = rules.map(x => `<li>${esc(x.r)}</li>`).join('') +
-    '<li>No countdowns or "only 3 left" unless a real fact says so.</li>';
+  $('#principleList').innerHTML = rules.map(x => `<li>${esc(x.r)}</li>`).join('');
 }
+
+function show(id) { for (const s of ['stepTaste', 'stepReader', 'studio']) $(`#${s}`).hidden = s !== id; }
 
 // ---------- the studio ----------
 function openStudio() {
-  $('#stepTaste').hidden = true; $('#stepReader').hidden = true; $('#studio').hidden = false;
-  $('#readerSelect').value = viewer;
-  wf.saveTaste(PID, taste);
-  buildTastePanel();
+  show('studio');
+  scrollTo(0, 0);
+  $('#readerSelect').value = state.viewer;
+  document.querySelectorAll('[data-market]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.market === state.market)));
+  $('#prodName').textContent = `${wf.productName(pid())}, ${state.market === 'us' ? 'US 12-pack' : 'India'}`;
+  buildSliders();
+  setupMap();
+  refreshPlan();
   renderFacts();
-  renderAll();
 }
 
-function renderAll() {
-  const lines = wf.lines(PID);
-  const plan = wf.pagePlan(PID, viewer);
-  $('#viewPage').innerHTML = renderPage({ name: wf.productName(PID), plan, lines, k: decode(taste), changed: changedSet, old: oldLines });
-  $('#surfaces').innerHTML = renderSurfaces({ name: wf.productName(PID), lines, changed: changedSet, old: oldLines });
-  const n = wf.claims(PID).length;
-  $('#statusLine').textContent = `${n} lines · reading order for ${viewers.find(v => v.id === viewer)?.name.toLowerCase()}`;
-  if (!$('#viewGraph').hidden) drawGraph();
+function setupMap() {
+  const info = mapInfo();
+  state.info = info;
+  if (!map) map = new DesignMap($('#mapHost'), { onMove: (x, y) => schedule(x, y) });
+  map.setData(info.points, info.axes);
+  const m = info.model;
+  $('#modelCard').innerHTML = `<b class="mono">${esc(m.id)}</b>, our own model: a ${esc(m.kind)}, trained on ${esc(m.trained_on)}.
+    On held-out sections it rebuilds a section's techniques with ${Math.round(m.heldout * 100)}% less error than guessing the average section.`;
+  const p = state.pos?.[state.market] || posFor({}, info);
+  map.place(p[0], p[1], { emit: false });
+  schedule(p[0], p[1]);
 }
 
-function recipeTag(id) {
+let frame = 0, pending = null;
+function schedule(x, y) {
+  pending = [x, y];
+  if (frame) return;
+  frame = requestAnimationFrame(() => { frame = 0; const [a, b] = pending; draw(a, b); });
+}
+
+// Each map cell is computed by Relate once per plan; revisits are instant.
+const cache = new Map();
+let planVersion = 0;
+const CELL = 0.03;
+function designFor(x, y) {
+  const key = `${pid()}|${state.viewer}|${planVersion}|${Math.round(x / CELL)}|${Math.round(y / CELL)}`;
+  if (cache.has(key)) return [cache.get(key), true];
+  const d = wf.designAt(pid(), state.viewer, Math.round(x / CELL) * CELL, Math.round(y / CELL) * CELL, state.plan);
+  if (cache.size > 4000) cache.clear();
+  cache.set(key, d);
+  return [d, false];
+}
+
+function draw(x, y) {
+  const t0 = performance.now();
+  const [design, cached] = designFor(x, y);
+  state.design = design;
+  const t1 = performance.now();
+  const k = decode(styleAt(x, y, state.info));
+  const lines = wf.lines(pid());
+  $('#viewPage').innerHTML = renderPage({ name: wf.productName(pid()), plan: state.plan, lines, facts: wf.facts(pid()), recipe: recipeFor(),
+    design: state.design, k, changed: state.changed, old: state.old });
+  $('#surfaces').innerHTML = renderSurfaces({ lines, changed: state.changed, old: state.old });
+  map.strings(state.design);
+  const t2 = performance.now();
+  $('#latency').textContent = cached
+    ? `${Object.keys(state.design).length} slots, this spot already retrieved; page rebuilt in ${(t2 - t1).toFixed(1)} ms`
+    : `${Object.keys(state.design).length} slots retrieved by Relate in ${(t1 - t0).toFixed(0)} ms, page rebuilt in ${(t2 - t1).toFixed(1)} ms, on your machine`;
+  state.pos = { ...(state.pos || {}), [state.market]: [x, y] };
+  save('pos', state.pos);
+}
+
+function refreshPlan() {
+  state.plan = wf.pagePlan(pid(), state.viewer);
+  planVersion += 1;
+  const p = state.pos?.[state.market] || posFor({}, state.info);
+  draw(p[0], p[1]);
+}
+
+function recipeFor() {
+  return wf.recipe(pid()).map(r => r.kind === 'part' ? r : { ...r, note: allergenOf(r.id)?.label || '' });
+}
+
+function allergenOf(id) {
   const rows = wf.query('MATCH p=(i:Ingredient {id: $i})-[:IS_A*0..8]->(a:Ingredient) WHERE a.allergens IS NOT NULL ' +
     'RETURN a.allergens AS al, length(p) AS d ORDER BY d LIMIT 1', { i: id });
-  if (!rows.length) return '';
-  const hop = rows[0].d ? ` (${rows[0].d} hop${rows[0].d > 1 ? 's' : ''} up)` : '';
-  return `<span class="tag warn" title="Allergen found on the ingredient or an ancestor in the taxonomy">${esc(nice(rows[0].al))}${hop}</span>`;
+  if (!rows.length) return null;
+  return { label: `${nice(rows[0].al)}${rows[0].d ? `, ${rows[0].d} hop${rows[0].d > 1 ? 's' : ''} up the taxonomy` : ''}`, hops: rows[0].d };
 }
 
+// ---------- style sliders (voice, colour, copy, finish); the map sets density and loudness ----------
+function buildSliders() {
+  $('#tasteSliders').innerHTML = pairs.filter(p => STYLE_DIMS.includes(p.dim)).map(p => `<label class="slider"><span>${esc(p.poles[0].label)}</span>
+    <input type="range" min="0" max="100" value="${Math.round(state.style[p.dim] * 100)}" data-dim="${p.dim}" aria-label="${esc(p.question)}">
+    <span>${esc(p.poles[1].label)}</span></label>`).join('');
+  $('#tasteSliders').querySelectorAll('input').forEach(inp => inp.addEventListener('input', () => {
+    state.style[inp.dataset.dim] = inp.value / 100;
+    save('style', state.style);
+    const [x, y] = state.pos[state.market];
+    schedule(x, y);
+  }));
+}
+
+// ---------- facts ----------
 function renderFacts() {
-  const recipe = wf.recipe(PID);
-  const changedIng = lastEdit?.change?.with || lastEdit?.change?.add;
-  const row = (ing, part) => `<li class="${part ? 'in-part' : ''}${ing.id === changedIng ? ' changed' : ''}" data-id="${ing.id}" data-part="${esc(part || '')}">
-    <span>${esc(ing.name)}</span>${recipeTag(ing.id)}
+  const recipe = wf.recipe(pid());
+  const changedIng = state.lastEdit?.change?.with || state.lastEdit?.change?.add;
+  const row = (ing, part) => {
+    const a = allergenOf(ing.id);
+    return `<li class="${part ? 'in-part' : ''}${ing.id === changedIng ? ' changed' : ''}" data-id="${ing.id}" data-part="${esc(part || '')}">
+    <span>${esc(ing.name)}</span>${a ? `<span class="tag warn" title="Found on the ingredient or an ancestor in the taxonomy">${esc(a.label)}</span>` : '<span></span>'}
     <span><button type="button" data-act="swap" aria-label="Swap ${esc(ing.name)}">Swap</button><button type="button" data-act="remove" aria-label="Remove ${esc(ing.name)}">Remove</button></span></li>`;
+  };
   $('#recipe').innerHTML = recipe.map(x => x.kind === 'part'
     ? `<li class="part">${esc(x.name)}</li>${x.children.map(c => row(c, x.name)).join('')}` : row(x)).join('');
   $('#addPart').innerHTML = '<option value="">to the bar</option>' +
     recipe.filter(x => x.kind === 'part').map(x => `<option value="${esc(x.name)}">to ${esc(x.name)}</option>`).join('');
-  const f = wf.facts(PID);
-  const nums = [['mrp', 'MRP (₹)'], ['sale_pct', 'Sale (% off)'], ['code_pct', 'Code (% off)'], ['ship_threshold', 'Free shipping over (₹)'],
-    ['ship_fee', 'Shipping fee (₹)'], ['emi_months', 'EMI months'], ['return_days', 'Return days'], ['review_count', 'Reviews'], ['rival_price', 'Rival price (₹)']];
+  const f = wf.facts(pid());
+  const cur = state.market === 'us' ? '$' : '₹';
+  const nums = [['mrp', state.market === 'us' ? 'List price ($)' : 'MRP (₹)'], ['sale_pct', 'Sale (% off)'], ['code_pct', 'Code (% off)'],
+    ['ship_threshold', `Free shipping over (${cur})`], ['ship_fee', `Shipping fee (${cur})`], ['emi_months', state.market === 'us' ? 'Payments' : 'EMI months'],
+    ['return_days', 'Return days'], ['review_count', 'Reviews'], ['rival_price', `Rival price (${cur})`]];
   $('#nums').innerHTML = nums.map(([k, lab]) => `<label for="n-${k}">${lab}</label><input id="n-${k}" data-fact="${k}" type="number" min="0" value="${f[k]}">`).join('');
-  $('#rivalNote').innerHTML = `${esc(f.rival_name)} at ₹${f.rival_price}. Its recipe is walked through the same taxonomy: contains ${esc((f.rival_allergens || []).map(nice).join(', ') || 'no listed allergens')}.`;
+  $('#rivalNote').innerHTML = `${esc(f.rival_name)} at ${cur}${f.rival_price}. Its recipe is walked through the same taxonomy: contains ${esc((f.rival_allergens || []).map(nice).join(', ') || 'no listed allergens')}.`;
 }
 
 function doEdit(change) {
-  oldLines = wf.lines(PID);
+  if (change.value === 'low') change = { ...change, value: Math.round(wf.facts(pid()).mrp * 0.75) };
+  state.old = wf.lines(pid());
+  const before = wf.conflicts(pid(), state.viewer, 0);
   let res;
-  try { res = wf.edit(PID, change); } catch (err) { flash(err.message); return; }
-  lastEdit = { ...res, change };
-  changedSet = new Set(res.lines.map(l => l.claim));
+  try { res = wf.edit(pid(), change); } catch (err) { whyMessage(err.message); return; }
+  state.lastEdit = { ...res, change };
+  state.changed = new Set(res.lines.map(l => l.claim));
+  const planBefore = state.plan.map(s => s.concern);
+  refreshPlan();
   renderFacts();
-  renderAll();
-  renderWhy(res, change);
+  renderWhy(res, change, { planBefore, oneHop: before, deep: wf.conflicts(pid(), state.viewer) , oneHopAfter: wf.conflicts(pid(), state.viewer, 0) });
   if (!$('#viewGraph').hidden && res.lines[0]) rippleFor(res.lines[0], change);
 }
 
-function flash(msg) {
-  const why = $('#why');
+function whyMessage(msg) {
+  const why = $('#why'); why.hidden = false;
   why.innerHTML = `<h2>Why it changed</h2><p class="why-empty">${esc(msg)}</p>`;
 }
 
-// ---------- why: an Iris-like string from the change to the line ----------
-const REL = { food: 'is a kind of', fact: 'feeds', claim: 'is written into' };
-
+// ---------- why: an Iris-like string, plus the depth flip ----------
 function stepsFor(line, change) {
-  const p = line.path;
-  const steps = [];
+  const p = line.path, steps = [];
   if ('fact' in change) {
-    p.forEach((k, i) => steps.push(i === p.length - 1 ? { kind: 'claim', label: k, rel: 'is written into this line' }
+    p.forEach((k, i) => steps.push(i === p.length - 1 ? { kind: 'claim', label: k, rel: 'is rewritten' }
       : { kind: 'price', label: k, rel: i === 0 ? 'you changed it' : 'is derived from the one above' }));
   } else {
     p.forEach((k, i) => {
       if (i === 0) steps.push({ kind: 'hub', label: k === 'recipe' ? 'The recipe' : k, rel: 'you changed it' });
       else if (i === p.length - 1) steps.push({ kind: 'claim', label: k, rel: 'is rewritten' });
       else {
-        const al = wf.query('MATCH (a:Ingredient {id: $i}) RETURN a.allergens AS al, a.vegan AS ve', { i: k })[0] || {};
-        const rel = i === 1 ? 'now contains' : 'is a kind of';
-        const carry = al.al ? `, carries ${nice(al.al)}` : al.ve === 'no' ? ', not vegan' : '';
-        steps.push({ kind: 'food', label: k, rel: rel + carry });
+        const a = wf.query('MATCH (a:Ingredient {id: $i}) RETURN a.allergens AS al, a.vegan AS ve', { i: k })[0] || {};
+        steps.push({ kind: 'food', label: k, rel: (i === 1 ? 'now contains' : 'is a kind of') + (a.al ? `, carries ${nice(a.al)}` : a.ve === 'no' ? ', not vegan' : '') });
       }
     });
   }
   return steps;
 }
 
-function renderWhy(res, change) {
-  const why = $('#why');
+function renderWhy(res, change, ctx) {
+  const why = $('#why'); why.hidden = false;
+  const flip = !('fact' in change) && ctx.deep.length && !ctx.oneHopAfter.length
+    ? `<div class="flip"><p><b>One hop</b> looks at <span class="mono">${esc(change.with || change.add)}</span> alone: no allergen, page unchanged.</p>
+       <p><b>The graph</b> follows <span class="mono">${esc(ctx.deep[0].path.join(' → '))}</span> to <span class="mono">${esc(ctx.deep[0].allergen)}</span>:
+       the page now warns ${esc(viewers.find(v => v.id === state.viewer)?.name.toLowerCase())} first.</p></div>` : '';
+  const moved = ctx.planBefore.join() !== state.plan.map(s => s.concern).join()
+    ? `<p class="moved">Page order for this reader: <span class="mono">${esc(ctx.planBefore.join(', '))}</span> → <span class="mono">${esc(state.plan.map(s => s.concern).join(', '))}</span></p>` : '';
   if (!res.lines.length) {
-    why.innerHTML = `<h2>Why it changed</h2><p class="why-empty">Nothing on the page reads differently, so nothing was rewritten.
-      ${res.changed_facts.length ? `Facts that moved: <span class="mono">${res.changed_facts.join(', ')}</span>.` : ''}</p>`;
+    why.innerHTML = `<h2>Why it changed</h2>${flip}${moved}<p class="why-empty">No line reads differently, so nothing was rewritten.${res.changed_facts.length ? ` Facts that moved: <span class="mono">${res.changed_facts.join(', ')}</span>.` : ''}</p>`;
     return;
   }
   const pick = res.lines.find(l => l.claim === 'faq.allergens') || res.lines[0];
-  const list = res.lines.map(l => `<button class="pill small${l === pick ? ' dark' : ''}" type="button" data-claim="${l.claim}">${l.claim}</button>`).join('');
-  why.innerHTML = `<h2>Why it changed</h2><div class="why-list" role="group" aria-label="Lines that changed">${list}</div>
+  why.innerHTML = `<div class="why-head"><h2>Why it changed</h2><button class="pill small ghost" type="button" id="whyClose">Close</button></div>${flip}${moved}
+    <div class="why-list" role="group" aria-label="Lines that changed">${res.lines.map(l => `<button class="pill small${l === pick ? ' dark' : ''}" type="button" data-claim="${l.claim}">${l.claim}</button>`).join('')}</div>
     <div class="why-path" id="whyPath"></div>
-    <div class="why-sum">${res.lines.length} line${res.lines.length > 1 ? 's' : ''} rewritten${res.untouched_approved.length ? `, approved wording kept on ${res.untouched_approved.join(', ')}` : ''}.
-    ${res.lines.some(l => l.was_approved) ? ' An approved line became untrue, so it was replaced and needs a fresh approval.' : ''}
-    <code>${esc(cypherFor(change))}</code></div>`;
+    <div class="why-sum">${res.lines.length} line${res.lines.length > 1 ? 's' : ''} rewritten${res.untouched_approved.length ? `; approved wording kept on ${res.untouched_approved.join(', ')}` : ''}.
+    ${res.lines.some(l => l.was_approved) ? ' An approved line became untrue, so it was replaced and needs a fresh approval.' : ''}</div>`;
   why.querySelectorAll('.why-list button').forEach(b => b.addEventListener('click', () => {
     why.querySelectorAll('.why-list button').forEach(x => x.classList.toggle('dark', x === b));
     const l = res.lines.find(x => x.claim === b.dataset.claim);
     drawPath(l, change);
     if (!$('#viewGraph').hidden) rippleFor(l, change);
   }));
+  $('#whyClose').onclick = () => { why.hidden = true; state.changed = new Set(); const [x, y] = state.pos[state.market]; draw(x, y); };
   drawPath(pick, change);
-}
-
-function cypherFor(change) {
-  if ('fact' in change) return `MATCH (s:Fact {key: '${change.fact}'})<-[:DERIVES_FROM*1..10]-(d:Fact)\nRETURN d.key`;
-  const ing = change.with || change.add || change.remove;
-  return `MATCH p=(:Ingredient {id: '${ing}'})-[:IS_A*0..8]->(a)\nWHERE a.allergens IS NOT NULL\nRETURN [n IN nodes(p) | n.id]`;
 }
 
 function drawPath(line, change) {
   const host = $('#whyPath');
-  const steps = stepsFor(line, change);
-  host.innerHTML = steps.map(s => `<div class="why-step ${s.kind}${s.kind === 'price' || s.kind === 'claim' ? ' box' : ''}">
+  host.innerHTML = stepsFor(line, change).map(s => `<div class="why-step ${s.kind}${s.kind === 'price' || s.kind === 'claim' ? ' box' : ''}">
     <span class="node" aria-hidden="true"></span><span class="lab"><span class="${s.kind === 'hub' ? '' : 'mono'}">${esc(s.label)}</span><span class="rel">${esc(s.rel)}</span></span></div>`).join('') +
     `<p class="why-line"><del>${esc(line.before ?? 'hidden')}</del><br><mark>${esc(line.after ?? 'Line removed')}</mark></p>`;
-  // the string: an S-curve between successive nodes
   const nodes = [...host.querySelectorAll('.node')];
   const hb = host.getBoundingClientRect();
   const pts = nodes.map(n => { const r = n.getBoundingClientRect(); return [r.left - hb.left + r.width / 2, r.top - hb.top + r.height / 2]; });
   let d = '';
   for (let i = 1; i < pts.length; i++) {
     const [x0, y0] = pts[i - 1], [x1, y1] = pts[i];
-    const bend = (i % 2 ? 18 : -18);
+    const bend = i % 2 ? 18 : -18;
     d += `M${x0},${y0 + 15} C${x0 + bend},${(y0 + y1) / 2} ${x1 + bend},${(y0 + y1) / 2} ${x1},${y1 - 15} `;
   }
   host.insertAdjacentHTML('afterbegin', `<svg width="100%" height="${hb.height}" aria-hidden="true"><path d="${d}"/></svg>`);
@@ -227,72 +328,27 @@ function drawPath(line, change) {
 function drawGraph() {
   if (!canvas) {
     canvas = new GraphCanvas($('#graphHost'), { onSelect: showNode });
-    $('#legend').innerHTML = Object.entries(LAYERS).filter(([k]) => k !== 'hub' && k !== 'taste')
-      .map(([k, v]) => `<span class="l-${k}">${v.name}</span>`).join('');
+    $('#legend').innerHTML = Object.entries(LAYERS).filter(([k]) => k !== 'hub' && k !== 'taste').map(([k, v]) => `<span class="l-${k}">${v.name}</span>`).join('');
   }
-  canvas.setData(wf.neighbourhood(PID, +$('#hops').value));
-  if (lastEdit?.lines[0]) rippleFor(lastEdit.lines[0], lastEdit.change);
+  canvas.setData(wf.neighbourhood(pid(), +$('#hops').value));
+  if (state.lastEdit?.lines[0]) rippleFor(state.lastEdit.lines[0], state.lastEdit.change);
 }
-
 function keysFor(line, change) {
-  const p = line.path;
-  const keys = [];
-  if ('fact' in change) {
-    p.slice(0, -1).forEach(k => keys.push(`Fact|${PID}:${k}`));
-  } else {
-    keys.push(p[0] === 'recipe' ? `Product|${PID}` : `Part|${PID}/${p[0]}`);
+  const p = line.path, keys = [], P = pid();
+  if ('fact' in change) p.slice(0, -1).forEach(k => keys.push(`Fact|${P}:${k}`));
+  else {
+    keys.push(p[0] === 'recipe' ? `Product|${P}` : `Part|${P}/${p[0]}`);
     p.slice(1, -1).forEach(k => keys.push(`Ingredient|${k}`));
-    keys.push(`Fact|${PID}:${line.claim.includes('allergen') || line.claim.startsWith('seo') ? 'allergens' : 'vegan'}`);
+    keys.push(`Fact|${P}:${/allergen|seo|badges|diet/.test(line.claim) ? 'allergens' : 'vegan'}`);
   }
-  keys.push(`Claim|${PID}:${line.claim}`);
+  keys.push(`Claim|${P}:${line.claim}`);
   return keys;
 }
 function rippleFor(line, change) { canvas?.ripple(keysFor(line, change)); }
-
 function showNode(n, near) {
   if (!n) return;
   const props = Object.entries(n).filter(([k, v]) => !['key', 'label', 'x', 'y', 'a', 'dist', 'parent', 'layer'].includes(k) && v != null && v !== '');
-  $('#nodeInfo').innerHTML = `<b>${esc(n.label)}</b> ${props.map(([k, v]) => `<span class="mono">${esc(k)}</span> ${esc(typeof v === 'object' ? JSON.stringify(v) : v)}`).join(' · ')}
-    · ${near.length} neighbour${near.length === 1 ? '' : 's'}`;
-}
-
-// ---------- taste panel: a pad you drag and six sliders ----------
-function buildTastePanel() {
-  $('#tasteSliders').innerHTML = pairs.map(p => `<label class="slider"><span>${esc(p.poles[0].label)}</span>
-    <input type="range" min="0" max="100" value="${Math.round(taste[p.dim] * 100)}" data-dim="${p.dim}" aria-label="${esc(p.question)}">
-    <span>${esc(p.poles[1].label)}</span></label>`).join('');
-  $('#tasteSliders').querySelectorAll('input').forEach(inp => inp.addEventListener('input', () => setTaste({ [inp.dataset.dim]: inp.value / 100 })));
-  const pad = $('#pad');
-  const fromEvent = ev => {
-    const r = pad.getBoundingClientRect();
-    const x = Math.min(1, Math.max(0, (ev.clientX - r.left) / r.width));
-    const y = Math.min(1, Math.max(0, 1 - (ev.clientY - r.top) / r.height));
-    setTaste({ density: x, signal: y });
-  };
-  pad.addEventListener('pointerdown', ev => { pad.setPointerCapture(ev.pointerId); fromEvent(ev); });
-  pad.addEventListener('pointermove', ev => { if (ev.buttons) fromEvent(ev); });
-  pad.addEventListener('keydown', ev => {
-    const step = 0.05, m = { ArrowLeft: ['density', -step], ArrowRight: ['density', step], ArrowUp: ['signal', step], ArrowDown: ['signal', -step] }[ev.key];
-    if (m) { ev.preventDefault(); setTaste({ [m[0]]: Math.min(1, Math.max(0, taste[m[0]] + m[1])) }); }
-  });
-  syncTaste();
-}
-
-let tasteFrame = 0;
-function setTaste(part) {
-  Object.assign(taste, part);
-  store.taste = taste;
-  cancelAnimationFrame(tasteFrame);
-  tasteFrame = requestAnimationFrame(() => { syncTaste(); renderAll(); });
-}
-
-function syncTaste() {
-  $('#padDot').style.left = `${taste.density * 100}%`;
-  $('#padDot').style.top = `${(1 - taste.signal) * 100}%`;
-  $('#pad').setAttribute('aria-valuetext', `density ${Math.round(taste.density * 100)}, loudness ${Math.round(taste.signal * 100)}`);
-  $('#tasteSliders').querySelectorAll('input').forEach(i => { i.value = Math.round(taste[i.dataset.dim] * 100); });
-  const leans = wf.saveTaste(PID, taste);
-  $('#techs').innerHTML = 'Leans toward ' + DIMS.map(d => `<span class="mono" title="${d}">${esc(leans[d]?.technique || '')}</span>`).join('');
+  $('#nodeInfo').innerHTML = `<b>${esc(n.label)}</b> ${props.map(([k, v]) => `<span class="mono">${esc(k)}</span> ${esc(typeof v === 'object' ? JSON.stringify(v) : v)}`).join(' · ')} · ${near.length} neighbour${near.length === 1 ? '' : 's'}`;
 }
 
 // ---------- events ----------
@@ -301,40 +357,34 @@ document.addEventListener('click', ev => {
   if (t) { doEdit(JSON.parse(t.dataset.try)); return; }
   const act = ev.target.closest('[data-act]');
   if (act) {
-    const li = act.closest('li');
-    const part = li.dataset.part || undefined;
+    const li = act.closest('li'), part = li.dataset.part || undefined;
     if (act.dataset.act === 'remove') doEdit({ remove: li.dataset.id, ...(part ? { part } : {}) });
     else swapInline(li, part);
   }
+  const mk = ev.target.closest('[data-market]');
+  if (mk && mk.dataset.market !== state.market) {
+    state.market = mk.dataset.market; save('market', state.market);
+    state.changed = new Set(); state.old = {}; state.lastEdit = null; $('#why').hidden = true;
+    openStudio();
+    if (!$('#viewGraph').hidden) drawGraph();
+  }
 });
-
 function swapInline(li, part) {
   const old = li.dataset.id;
   li.innerHTML = `<input list="ingList" aria-label="Swap ${esc(nice(old))} for" placeholder="Swap ${esc(nice(old))} for">`;
   const inp = li.querySelector('input');
   inp.focus();
+  const go = () => { const id = toId(inp.value); if (id) doEdit({ swap: old, with: id, ...(part ? { part } : {}) }); };
   inp.addEventListener('input', () => fillList(inp.value));
-  inp.addEventListener('keydown', ev => {
-    if (ev.key === 'Escape') renderFacts();
-    if (ev.key === 'Enter') { ev.preventDefault(); const id = toId(inp.value); if (id) doEdit({ swap: old, with: id, ...(part ? { part } : {}) }); }
-  });
-  inp.addEventListener('change', () => { const id = toId(inp.value); if (id) doEdit({ swap: old, with: id, ...(part ? { part } : {}) }); });
+  inp.addEventListener('keydown', ev => { if (ev.key === 'Escape') renderFacts(); if (ev.key === 'Enter') { ev.preventDefault(); go(); } });
+  inp.addEventListener('change', go);
 }
-
-function toId(v) {
-  v = v.trim().toLowerCase();
-  if (!v) return null;
-  return v.startsWith('en:') ? v : 'en:' + v.replace(/\s+/g, '-');
-}
-function fillList(text) {
-  $('#ingList').innerHTML = wf.searchIngredients(text || '', 12).map(x => `<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('');
-}
-
+const toId = v => { v = v.trim().toLowerCase(); return v ? (v.startsWith('en:') ? v : 'en:' + v.replace(/\s+/g, '-')) : null; };
+const fillList = text => { $('#ingList').innerHTML = wf.searchIngredients(text || '', 12).map(x => `<option value="${esc(x.id)}">${esc(x.name)}</option>`).join(''); };
 $('#addInput').addEventListener('input', ev => fillList(ev.target.value));
 $('#addForm').addEventListener('submit', ev => {
   ev.preventDefault();
-  const id = toId($('#addInput').value);
-  if (!id) return;
+  const id = toId($('#addInput').value); if (!id) return;
   const part = $('#addPart').value;
   doEdit({ add: id, ...(part ? { part } : {}) });
   $('#addInput').value = '';
@@ -343,15 +393,12 @@ document.addEventListener('change', ev => {
   const inp = ev.target.closest('[data-fact]');
   if (inp && inp.value !== '') doEdit({ fact: inp.dataset.fact, value: +inp.value });
 });
-$('#readerSelect').addEventListener('change', ev => { viewer = ev.target.value; store.viewer = viewer; renderAll(); });
-$('#tasteBtn').addEventListener('click', () => {
-  const p = $('#tastePanel'); p.hidden = !p.hidden; $('#tasteBtn').setAttribute('aria-expanded', String(!p.hidden));
-});
-$('#resetBtn').addEventListener('click', () => { localStorage.removeItem('wf.taste'); localStorage.removeItem('wf.viewer'); location.reload(); });
-for (const [tab, view, other, otherView] of [['#tabPage', '#viewPage', '#tabGraph', '#viewGraph'], ['#tabGraph', '#viewGraph', '#tabPage', '#viewPage']]) {
+$('#readerSelect').addEventListener('change', ev => { state.viewer = ev.target.value; save('viewer', state.viewer); refreshPlan(); });
+$('#resetBtn').addEventListener('click', () => { for (const k of ['style', 'viewer', 'pos', 'market']) localStorage.removeItem(`wf.${k}`); location.reload(); });
+const TABS = [['#tabMap', '#viewMap'], ['#tabFacts', '#viewFacts'], ['#tabGraph', '#viewGraph']];
+for (const [tab, view] of TABS) {
   $(tab).addEventListener('click', () => {
-    $(tab).setAttribute('aria-selected', 'true'); $(other).setAttribute('aria-selected', 'false');
-    $(view).hidden = false; $(otherView).hidden = true;
+    for (const [t, v] of TABS) { $(t).setAttribute('aria-selected', String(t === tab)); $(v).hidden = v !== view; }
     if (view === '#viewGraph') drawGraph();
   });
 }

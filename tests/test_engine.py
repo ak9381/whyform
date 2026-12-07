@@ -15,8 +15,9 @@ def fresh():
     engine.load_viewers(c, os.path.join(PACKS, 'viewers.json'))
     engine.load_taste(c, os.path.join(PACKS, 'taste.json'))
     engine.load_sections(c, os.path.join(HERE, '..', 'data', 'sections', 'slice.json'), os.path.join(PACKS, 'slots.json'))
-    with open(DEMO) as fh:
-        engine.add_product(c, json.load(fh))
+    for demo in (DEMO, DEMO.replace('daybreak-bar.json', 'daybreak-bar-us.json')):
+        with open(demo) as fh:
+            engine.add_product(c, json.load(fh))
     return c
 
 
@@ -102,7 +103,10 @@ class Profiles(unittest.TestCase):
         c = fresh()
         self.assertEqual(engine.page_plan(c, 'daybreak-bar', 'allergy-parent')[0]['concern'], 'allergy')
         self.assertEqual(engine.page_plan(c, 'daybreak-bar', 'student')[0]['concern'], 'price')
-        self.assertEqual(engine.page_plan(c, 'daybreak-bar', 'gift-buyer')[0]['role'], 'risk-reversal')
+        gift = engine.page_plan(c, 'daybreak-bar', 'gift-buyer')  # avoids nuts; the bar has almonds
+        self.assertEqual(gift[0]['concern'], 'allergy')
+        self.assertEqual(gift[0]['warning'][0]['allergen'], 'en:nuts')
+        self.assertEqual(gift[1]['role'], 'risk-reversal')
 
     def test_rival_recipe_is_walked_too(self):
         lines = engine.lines(fresh(), 'daybreak-bar')
@@ -129,19 +133,79 @@ class Profiles(unittest.TestCase):
         self.assertEqual(engine.lines(c, 'daybreak-bar')['hero.price'], '₹559 (MRP ₹699)')
 
 
+NEUTRAL = {d: 0.5 for d in ('voice', 'density', 'colour', 'copy', 'texture', 'signal')}
+
+
 class DesignRetrieval(unittest.TestCase):
     def test_the_taste_sliders_retrieve_different_real_patterns(self):
         c = fresh()
-        slots = engine.slots_for(c, 'daybreak-bar', 'allergy-parent')
-        self.assertEqual(list(slots)[:2], ['hero', 'allergy'])  # hero first, then this reader's top worry
-        airy = engine.design(c, {'density': 0.1, 'signal': 0.1, 'voice': 0.1}, slots)
-        packed = engine.design(c, {'density': 0.9, 'signal': 0.9, 'voice': 0.9}, slots)
+        airy = engine.design(c, 'daybreak-bar', 'allergy-parent', {**NEUTRAL, 'density': 0.1, 'signal': 0.1, 'voice': 0.1})
+        packed = engine.design(c, 'daybreak-bar', 'allergy-parent', {**NEUTRAL, 'density': 0.9, 'signal': 0.9, 'voice': 0.9})
+        self.assertEqual(list(airy)[:2], ['hero', 'allergy'])  # hero first, then this reader's top worry
         self.assertEqual(airy['hero']['pattern'], 'statement-hero')
         self.assertEqual(packed['hero']['pattern'], 'split-hero')
         self.assertGreater(packed['hero']['sections'], 20)  # chosen from real captured sections
         self.assertEqual(packed['hero']['driver_technique'], 'scale-contrast')
         picked = [d['pattern'] for d in packed.values()]
         self.assertEqual(len(picked), len(set(picked)))  # no pattern twice on one page
+
+
+class LatentModel(unittest.TestCase):
+    def test_opposite_corners_of_the_map_retrieve_different_heroes(self):
+        c = fresh()
+        xs = [r['x'] for r in engine.q(c, 'MATCH (e:Embedding {model: "whyform-latent-in"}) RETURN e.x AS x')]
+        left = engine.design_at(c, 'daybreak-bar', 'student', min(xs), 0)
+        right = engine.design_at(c, 'daybreak-bar', 'student', max(xs), 0)
+        self.assertNotEqual(left['hero']['pattern'], right['hero']['pattern'])
+        self.assertEqual(len(left['hero']['nearest']), 3)  # three real sections back each pick
+        self.assertEqual(left['hero']['model'], 'whyform-latent-in')
+
+    def test_the_us_model_never_retrieves_india_sections(self):
+        c = fresh()
+        for x, y in ((-1.1, -0.8), (0.6, 0.9), (0, 0)):
+            d = engine.design_at(c, 'daybreak-bar-us', 'student', x, y)
+            sites = {s for v in d.values() for s in v['example_sites']}
+            regions = {r['g'] for r in engine.q(c, 'UNWIND $s AS s MATCH (x:Site {id: s}) RETURN x.region AS g', s=sorted(sites))}
+            self.assertTrue(regions <= {'us', 'global'}, regions)
+
+    def test_decoder_returns_technique_probabilities(self):
+        dec = engine.decode_at(fresh(), 0, 0, 'us')
+        self.assertIn('maximal-density', dec)
+        self.assertTrue(all(0 <= v <= 1 for v in dec.values()))
+
+
+class UsMarket(unittest.TestCase):
+    def test_us_lines_use_dollars_and_pay_in_four(self):
+        lines = engine.lines(fresh(), 'daybreak-bar-us')
+        self.assertEqual(lines['hero.price'], '$32 (was $40)')
+        self.assertEqual(lines['offer.shipping'], 'Shipping $6 (free over $35)')
+        self.assertEqual(lines['pricing.emi'], 'Or 4 interest-free payments of $9.50')
+        self.assertIn('"priceCurrency": "USD"', lines['jsonld.offer'])
+
+
+class FactsReshapeThePage(unittest.TestCase):
+    def test_ghee_reaches_milk_only_through_the_taxonomy(self):
+        c = fresh()
+        self.assertEqual(engine.conflicts(c, 'daybreak-bar', 'allergy-parent'), [])
+        engine.edit(c, 'daybreak-bar', {'swap': 'en:coconut-oil', 'with': 'en:ghee'})
+        self.assertEqual(engine.conflicts(c, 'daybreak-bar', 'allergy-parent', hops=0), [])  # one hop sees nothing
+        deep = engine.conflicts(c, 'daybreak-bar', 'allergy-parent')
+        self.assertEqual(deep[0]['allergen'], 'en:milk')
+        self.assertEqual(deep[0]['path'][-4:], ['en:ghee', 'en:butterfat', 'en:milkfat', 'en:dairy'])
+
+    def test_a_recipe_change_restructures_the_page_for_this_reader(self):
+        c = fresh()
+        before = [s['concern'] for s in engine.page_plan(c, 'daybreak-bar', 'allergy-parent')]
+        engine.edit(c, 'daybreak-bar', {'swap': 'en:coconut-oil', 'with': 'en:ghee'})
+        plan = engine.page_plan(c, 'daybreak-bar', 'allergy-parent')
+        after = [s['concern'] for s in plan]
+        self.assertEqual(after[0], 'allergy')
+        self.assertIn('warning', plan[0])
+        self.assertLess(after.index('diet') if 'diet' in after else 99, 99)
+        self.assertGreater(after.index('diet'), before.index('diet'))  # no longer vegan: diet sinks
+        self.assertNotEqual(before, after)
+        student = [s['concern'] for s in engine.page_plan(c, 'daybreak-bar', 'student')]
+        self.assertEqual(student[0], 'price')  # a reader who avoids nothing is not warned
 
 
 if __name__ == '__main__':

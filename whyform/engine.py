@@ -40,6 +40,8 @@ def load_taxonomy(c, off_path):
     q(c, 'UNWIND $r AS r CREATE (:Ingredient {id: r.id, allergens: r.al, vegan: r.ve, vegetarian: r.vg})', r=rows)
     edges = [{'a': n, 'b': p} for n, v in nodes.items() for p in v['parents'] if p in nodes]
     q(c, 'UNWIND $e AS e MATCH (a:Ingredient {id: e.a}), (b:Ingredient {id: e.b}) CREATE (a)-[:IS_A]->(b)', e=edges)
+    carries = [{'i': n, 'a': a.strip()} for n, v in nodes.items() for a in (v['props'].get('allergens') or '').split(',') if a.strip()]
+    q(c, 'UNWIND $e AS e MATCH (i:Ingredient {id: e.i}) MERGE (a:Allergen {id: e.a}) CREATE (i)-[:CARRIES]->(a)', e=carries)
     return len(nodes), len(edges)
 
 
@@ -66,7 +68,7 @@ def add_product(c, product):
         q(c, 'MATCH (p:Product {id: $p}) CREATE (:Fact {id: $id, product: $p, key: $k, base: false})-[:DERIVES_FROM]->(p)',
           id=f'{pid}:{k}', p=pid, k=k)
     proof, rival = product.get('proof', {}), product.get('rival')
-    extra = {'review_avg': proof.get('review_avg', 0), 'review_count': proof.get('review_count', 0),
+    extra = {'market': product.get('market', 'in'), 'review_avg': proof.get('review_avg', 0), 'review_count': proof.get('review_count', 0),
              'rival_price': rival['price'] if rival else 0, 'rival_name': rival['name'] if rival else ''}
     if rival:
         rid = f'{pid}~rival'
@@ -240,6 +242,8 @@ def load_viewers(c, path):
           rule=pack['principles'][k['principle']], cl=k['claims'])
     for vid, v in pack['viewers'].items():
         q(c, 'CREATE (:Viewer {id: $id, name: $n})', id=vid, n=v['name'])
+        for a in v.get('avoids', []):
+            q(c, 'MATCH (v:Viewer {id: $v}) MERGE (a:Allergen {id: $a}) CREATE (v)-[:AVOIDS]->(a)', v=vid, a=a)
         for cid, w in v['worries'].items():
             q(c, 'MATCH (v:Viewer {id: $v}), (k:Concern {id: $k}) CREATE (v)-[:WORRIES {weight: $w}]->(k)', v=vid, k=cid, w=w)
     return len(pack['viewers'])
@@ -250,14 +254,29 @@ def link_concerns(c, pid):
 
 
 def page_plan(c, pid, viewer):
-    """Sections in the order this viewer needs them: heaviest worry first. Lines that render empty are skipped."""
+    """Sections in the order this reader needs them. A worry's weight is the reader's weight, moved by the facts:
+    an avoided allergen reached through the recipe and taxonomy puts the allergy section first, as a warning;
+    a product that is not vegan stops leading with diet; too few reviews drops proof. Empty sections are skipped."""
+    warn = conflicts(c, pid, viewer)
     rows = q(c, 'MATCH (v:Viewer {id: $v})-[w:WORRIES]->(k:Concern)-[:ANSWERED_BY]->(cl:Claim {product: $p}) '
                 'MATCH (k)-[:SERVES_ROLE]->(r:Role) '
-                'RETURN k.id AS concern, k.question AS question, k.rule AS why, r.id AS role, w.weight AS weight, '
-                'collect(cl.key) AS claims ORDER BY weight DESC', v=viewer, p=pid)
+                'MATCH (vegan:Fact {id: $p + ":vegan"}), (rc:Fact {id: $p + ":review_count"}) '
+                'WITH k, r, w, cl, CASE '
+                '  WHEN k.id = "allergy" AND $warn THEN w.weight + 1.0 '
+                '  WHEN k.id = "diet" AND vegan.value <> \'"yes"\' THEN w.weight * 0.3 '
+                '  WHEN k.id = "proof" AND toInteger(rc.value) < 20 THEN w.weight * 0.2 '
+                '  ELSE w.weight END AS weight '
+                'RETURN k.id AS concern, k.question AS question, k.rule AS why, r.id AS role, weight, '
+                'collect(cl.key) AS claims ORDER BY weight DESC, concern', v=viewer, p=pid, warn=bool(warn))
     shown = lines(c, pid)
-    return [dict(r, lines={k: shown[k] for k in r['claims'] if shown.get(k)}) for r in rows
-            if any(shown.get(k) for k in r['claims'])]
+    out = []
+    for r in rows:
+        if any(shown.get(k) for k in r['claims']):
+            sec = dict(r, weight=round(r['weight'], 3), lines={k: shown[k] for k in r['claims'] if shown.get(k)})
+            if r['concern'] == 'allergy' and warn:
+                sec['warning'] = warn
+            out.append(sec)
+    return out
 
 
 def load_taste(c, path):
@@ -306,76 +325,150 @@ def load_sections(c, slice_path, slots_path):
     links += [{'pattern': p, 'role': concern_role[k], 'source': 'whyform'} for k, ps in slots['concerns'].items() for p in ps]
     q(c, 'UNWIND $l AS l MERGE (p:Pattern {id: l.pattern}) MERGE (r:Role {id: l.role}) MERGE (p)-[s:SERVES]->(r) '
          'ON CREATE SET s.source = l.source', l=links)
-    for k, ps in slots['concerns'].items():
-        q(c, 'MATCH (k:Concern {id: $k}) SET k.patterns = $ps', k=k, ps=ps)
-    q(c, 'MERGE (h:Slot {id: "hero"}) SET h.patterns = $ps, h.role = $r', ps=slots['hero']['patterns'], r=slots['hero']['role'])
+    latent = os.path.join(os.path.dirname(slice_path), 'latent.json')
+    if os.path.exists(latent):
+        load_latent(c, latent)
+    fits = [{'p': p, 'k': k} for k, ps in slots['concerns'].items() for p in ps]
+    q(c, 'UNWIND $f AS f MATCH (k:Concern {id: f.k}) MERGE (p:Pattern {id: f.p}) CREATE (p)-[:FITS {source: "whyform"}]->(k)', f=fits)
+    q(c, 'MATCH (r:Role {id: $r}) CREATE (h:Slot {id: "hero"})-[:SERVES_ROLE]->(r)', r=slots['hero']['role'])
+    q(c, 'UNWIND $ps AS pid MATCH (h:Slot {id: "hero"}) MERGE (p:Pattern {id: pid}) CREATE (p)-[:FITS {source: "whyform"}]->(h)',
+      ps=slots['hero']['patterns'])
+    q(c, 'MATCH (n) WHERE n:Slot OR n:Concern SET n:PageSlot')  # one label to seek page slots by id
     return len(sl['sections'])
 
 
-def _technique_shares(c, patterns, techniques):
-    rows = q(c, 'MATCH (p:Pattern)<-[:IS]-(s:Section) WHERE p.id IN $ps '
-                'OPTIONAL MATCH (s)-[:STYLED_WITH]->(t:Technique) WHERE t.id IN $ts '
-                'RETURN p.id AS p, s.id AS s, collect(t.id) AS ts', ps=patterns, ts=techniques)
-    per = {}
-    for r in rows:
-        d = per.setdefault(r['p'], {'n': 0, 'hits': {}})
-        d['n'] += 1
-        for t in r['ts']:
-            d['hits'][t] = d['hits'].get(t, 0) + 1
-    return per
+DESIGN = """
+MATCH (slot:PageSlot {id: $slot})<-[:FITS]-(p:Pattern)<-[:IS]-(s:Section)
+OPTIONAL MATCH (s)-[:STYLED_WITH]->(:Technique)<-[:NAMES]-(:TastePole)<-[e:POLE]-(:TasteDim)<-[l:LEANS]-(:Client {id: $pid})
+WITH p, s, sum(CASE WHEN l IS NULL THEN 0.0 ELSE (l.value - 0.5) * 2 * (CASE e.`end` WHEN 1 THEN 1 ELSE -1 END) END) AS sc
+RETURN p.id AS pattern, count(s) AS sections, sum(sc) / count(s) AS score
+ORDER BY score DESC, sections DESC, pattern
+"""
+DRIVERS = """
+MATCH (:Pattern {id: $p})<-[:IS]-(s:Section)-[:STYLED_WITH]->(t:Technique)<-[:NAMES]-(:TastePole)<-[e:POLE]-(d:TasteDim)<-[l:LEANS]-(:Client {id: $pid})
+RETURN d.id AS dim, t.id AS technique, sum((l.value - 0.5) * 2 * (CASE e.`end` WHEN 1 THEN 1 ELSE -1 END)) AS push
+ORDER BY push DESC LIMIT 1
+"""
 
 
-def design(c, taste, slot_patterns):
-    """Pick one pattern per slot. taste: {dim: 0..1}. slot_patterns: {slot: [pattern ids]}.
-
-    Each dim leans (v - 0.5) * 2 toward its second pole's technique and away from its first. A pattern scores the
-    sum over dims of lean x (share of its real sections using the second technique minus the share using the first),
-    each share measured against the share across all sections. Patterns with no real sections are not chosen.
-    """
-    poles = q(c, 'MATCH (d:TasteDim)-[e:POLE]->(:TastePole)-[:NAMES]->(t:Technique) RETURN d.id AS d, e.end AS end, t.id AS t')
-    tech = {}
-    for r in poles:
-        tech.setdefault(r['d'], [None, None])[r['end']] = r['t']
-    techs = sorted({t for pair in tech.values() for t in pair})
-    allp = sorted({p for ps in slot_patterns.values() for p in ps})
-    per = _technique_shares(c, allp, techs)
-    total = q(c, 'MATCH (s:Section) RETURN count(s) AS n')[0]['n'] or 1
-    base = {r['t']: r['n'] / total for r in q(c, 'MATCH (s:Section)-[:STYLED_WITH]->(t:Technique) WHERE t.id IN $ts '
-                                                 'RETURN t.id AS t, count(DISTINCT s) AS n', ts=techs)}
+def design(c, pid, viewer, taste=None):
+    """Pick one section pattern per page slot with one traversal per slot:
+    Client -LEANS-> TasteDim -POLE-> TastePole -NAMES-> Technique <-STYLED_WITH- Section -IS-> Pattern -FITS-> slot.
+    A section scores the client's lean toward each technique it shows; a pattern scores the mean over its real sections.
+    Slots are the hero, then the reader's worries in page_plan order (which itself depends on the facts)."""
+    if taste is not None:
+        save_taste(c, pid, taste)
+    order = ['hero'] + [sec['concern'] for sec in page_plan(c, pid, viewer)]
     out, used = {}, set()
-    for slot, ps in slot_patterns.items():
-        scored = []
-        for p in ps:
-            d = per.get(p)
-            if not d or not d['n']:
-                continue
-            share = lambda t: d['hits'].get(t, 0) / d['n'] - base.get(t, 0)
-            parts = {dim: (taste.get(dim, 0.5) - 0.5) * 2 * (share(t1) - share(t0)) for dim, (t0, t1) in tech.items()}
-            scored.append((sum(parts.values()), d['n'], p, parts))
-        if not scored:
+    for slot in order:
+        ranked = q(c, DESIGN, slot=slot, pid=pid)
+        if not ranked:
             continue
-        scored.sort(key=lambda x: (-round(x[0], 9), -x[1], x[2]))
-        fresh = [x for x in scored if x[2] not in used]  # one pattern once per page, while there is a choice
-        score, n, p, parts = (fresh or scored)[0]
-        used.add(p)
-        top = max(parts, key=lambda k: parts[k]) if any(v > 0 for v in parts.values()) else None
+        fresh = [r for r in ranked if r['pattern'] not in used]  # one pattern once per page, while there is a choice
+        pick = (fresh or ranked)[0]
+        used.add(pick['pattern'])
+        drv = q(c, DRIVERS, p=pick['pattern'], pid=pid)
+        drv = drv[0] if drv and drv[0]['push'] > 0 else None
         sites = [r['s'] for r in q(c, 'MATCH (x:Site)-[:HAS]->(:Section)-[:IS]->(:Pattern {id: $p}) '
-                                      'RETURN DISTINCT x.id AS s ORDER BY s LIMIT 6', p=p)]
-        out[slot] = {'pattern': p, 'score': round(score, 4), 'sections': n, 'example_sites': sites, 'driver': top,
-                     'driver_technique': tech[top][1 if taste.get(top, 0.5) >= 0.5 else 0] if top else None,
-                     'runner_up': next((x[2] for x in scored if x[2] != p), None)}
+                                      'RETURN DISTINCT x.id AS s ORDER BY s LIMIT 6', p=pick['pattern'])]
+        out[slot] = {'pattern': pick['pattern'], 'score': round(pick['score'], 4), 'sections': pick['sections'],
+                     'example_sites': sites, 'driver': drv['dim'] if drv else None,
+                     'driver_technique': drv['technique'] if drv else None,
+                     'runner_up': next((r['pattern'] for r in ranked if r['pattern'] != pick['pattern']), None)}
     return out
 
 
-def slots_for(c, pid, viewer):
-    """The hero slot, then one slot per worry, in this reader's order."""
-    hero = q(c, 'MATCH (h:Slot {id: "hero"}) RETURN h.patterns AS ps')
-    slots = {'hero': hero[0]['ps']} if hero else {}
-    for sec in page_plan(c, pid, viewer):
-        ps = q(c, 'MATCH (k:Concern {id: $k}) RETURN k.patterns AS ps', k=sec['concern'])
-        if ps and ps[0]['ps']:
-            slots[sec['concern']] = ps[0]['ps']
-    return slots
+def load_latent(c, path):
+    """Our design models (scripts/train_latent.py), one per market, stored in the graph:
+    (:Model {market})<-[:OF_MODEL]-(:Embedding {x, y})-[:EMBEDS]->(:Section) and (:Loading {mean, lx, ly})-[:FOR]->(:Technique).
+    Embedding and Loading get an id (model/section, model/technique) so the JSON export can key their edges."""
+    with open(path) as fh:
+        models = json.load(fh)['models']
+    for market, m in models.items():
+        q(c, 'CREATE (:Model {id: $id, market: $mk, kind: $k, trained_on: $t, explained: $e, heldout_error_reduction: $h})',
+          id=m['model'], mk=market, k=m['kind'], t=m['trained_on'], e=m['explained_variance'], h=m['heldout']['error_reduction'])
+        q(c, 'MATCH (md:Model {id: $id}) UNWIND $r AS r MATCH (s:Section {id: r.id}) '
+             'CREATE (md)<-[:OF_MODEL]-(:Embedding {id: $id + "/" + r.id, model: $id, x: r.x, y: r.y})-[:EMBEDS]->(s)',
+          id=m['model'], r=[{'id': k, 'x': v[0], 'y': v[1]} for k, v in m['coords'].items()])
+        q(c, 'MATCH (e:Embedding {model: $id}) SET e.loc = point({x: e.x, y: e.y})', id=m['model'])
+        q(c, 'MATCH (md:Model {id: $id}) UNWIND $r AS r MERGE (t:Technique {id: r.t}) '
+             'CREATE (md)<-[:OF_MODEL]-(:Loading {id: $id + "/" + r.t, model: $id, mean: r.m, lx: r.lx, ly: r.ly})-[:FOR]->(t)',
+          id=m['model'], r=[{'t': t, 'm': m['mean'][i], 'lx': m['components'][0][i], 'ly': m['components'][1][i]}
+                            for i, t in enumerate(m['techniques'])])
+    q(c, 'CREATE POINT INDEX embedding_loc IF NOT EXISTS FOR (e:Embedding) ON (e.loc)')
+    return {k: len(v['coords']) for k, v in models.items()}
+
+
+NEAREST = """
+MATCH (e:Embedding {model: $model}) WHERE point.distance(e.loc, point({x: $x, y: $y})) < $r
+MATCH (e)-[:EMBEDS]->(s:Section)-[:IS]->(p:Pattern)-[:FITS]->(slot:PageSlot) WHERE slot.id IN $slots
+WITH slot.id AS slot_id, p, s, point.distance(e.loc, point({x: $x, y: $y})) AS d
+ORDER BY d
+WITH slot_id, p, collect(d) AS ds, collect(s.id) AS ids
+RETURN slot_id AS slot, p.id AS pattern, size(ds) AS sections,
+       reduce(a = 0.0, v IN ds[0..3] | a + v) / size(ds[0..3]) AS dist, ids[0..3] AS nearest
+ORDER BY slot, dist, sections DESC, pattern
+"""
+RADII = (0.8, 1.6, 100.0)  # search near the cursor first (point index), widen only for slots still empty
+
+
+def market_of(c, pid):
+    r = q(c, 'MATCH (f:Fact {id: $id}) RETURN f.value AS v', id=f'{pid}:market')
+    return json.loads(r[0]['v']) if r else 'in'
+
+
+def design_at(c, pid, viewer, x, y, plan=None):
+    """Drag-to-design: the cursor is a point in this market's model space. In one query, every page slot (hero, then
+    this reader's worries in fact-driven order) ranks its patterns by how close their three nearest real sections are."""
+    order = ['hero'] + [sec['concern'] for sec in (plan or page_plan(c, pid, viewer))]
+    model = f'whyform-latent-{market_of(c, pid)}'
+    by_slot = {}
+    for radius in RADII:
+        todo = [sl for sl in order if sl not in by_slot]
+        if not todo:
+            break
+        for r in q(c, NEAREST, slots=todo, model=model, x=float(x), y=float(y), r=radius):
+            by_slot.setdefault(r['slot'], []).append(r)
+    picks, used = {}, set()
+    for slot in order:
+        ranked = by_slot.get(slot)
+        if not ranked:
+            continue
+        fresh = [r for r in ranked if r['pattern'] not in used]
+        pick = (fresh or ranked)[0]
+        used.add(pick['pattern'])
+        picks[slot] = (pick, ranked)
+    ids = [i for pick, _ in picks.values() for i in pick['nearest']]
+    site = {r['id']: r['site'] for r in q(c, 'UNWIND $ids AS i MATCH (x:Site)-[:HAS]->(s:Section {id: i}) RETURN s.id AS id, x.id AS site', ids=ids)}
+    out = {}
+    for slot, (pick, ranked) in picks.items():
+        near = [{'id': i, 'site': site.get(i)} for i in pick['nearest']]
+        out[slot] = {'pattern': pick['pattern'], 'sections': pick['sections'], 'distance': round(pick['dist'], 4), 'model': model,
+                     'nearest': near, 'example_sites': [n['site'] for n in near],
+                     'runner_up': next((r['pattern'] for r in ranked if r['pattern'] != pick['pattern']), None)}
+    return out
+
+
+def decode_at(c, x, y, market='us'):
+    """The model's decoder: how likely each canonical technique is at this point (mean + loadings . latent)."""
+    rows = q(c, 'MATCH (l:Loading {model: $m})-[:FOR]->(t:Technique) RETURN t.id AS t, l.mean + l.lx * $x + l.ly * $y AS p '
+                'ORDER BY p DESC', m=f'whyform-latent-{market}', x=float(x), y=float(y))
+    return {r['t']: round(max(0.0, min(1.0, r['p'])), 4) for r in rows}
+
+
+def conflicts(c, pid, viewer, hops=8):
+    """Allergens this reader avoids that the recipe reaches: CONTAINS* then IS_A* (0..hops) then CARRIES.
+    hops=0 is the one-hop reading: only what an ingredient carries itself."""
+    rows = q(c, f'MATCH (v:Viewer {{id: $v}})-[:AVOIDS]->(a:Allergen) '
+                f'MATCH (:Product {{id: $p}})-[:CONTAINS*1..4]->(i:Ingredient) '
+                f'MATCH up=(i)-[:IS_A*0..{int(hops)}]->(x:Ingredient) MATCH (x)-[:CARRIES]->(a) '
+                'RETURN a.id AS allergen, [n IN nodes(up) | n.id] AS path ORDER BY length(up), allergen LIMIT 20', v=viewer, p=pid)
+    seen, out = set(), []
+    for r in rows:
+        if r['allergen'] not in seen:
+            seen.add(r['allergen'])
+            out.append(r)
+    return out
 
 
 def lines(c, pid):

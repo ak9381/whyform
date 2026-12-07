@@ -10,7 +10,8 @@ DERIVED = {
     'savings_pct': (['savings', 'mrp'], lambda f: round(100 * f['savings'] / f['mrp'])),
     'ships_free': (['code_price', 'ship_threshold'], lambda f: f['code_price'] >= f['ship_threshold']),
     'delivered': (['code_price', 'ships_free', 'ship_fee'], lambda f: f['code_price'] + (0 if f['ships_free'] else f['ship_fee'])),
-    'emi': (['delivered', 'emi_months'], lambda f: round(f['delivered'] / f['emi_months'])),
+    'emi': (['delivered', 'emi_months', 'market'],
+            lambda f: round(f['delivered'] / f['emi_months'], 2) if f.get('market') == 'us' else round(f['delivered'] / f['emi_months'])),
 }
 
 

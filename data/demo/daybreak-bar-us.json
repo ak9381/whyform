@@ -1,0 +1,58 @@
+{
+  "id": "daybreak-bar-us",
+  "name": "Daybreak Choco Almond Bar",
+  "note": "Fictional demo brand, US market (12-pack, USD). Ingredient ids are real Open Food Facts taxonomy ids.",
+  "recipe": [
+    "en:oat-flakes",
+    "en:almond",
+    "en:date",
+    "en:coconut-sugar",
+    "en:coconut-oil",
+    "en:sea-salt",
+    {
+      "part": "chocolate chips",
+      "contains": [
+        "en:cocoa-paste",
+        "en:coconut-sugar",
+        "en:cocoa-butter",
+        "en:sunflower-lecithin"
+      ]
+    }
+  ],
+  "pricing": {
+    "mrp": 40,
+    "sale_pct": 20,
+    "code_pct": 0,
+    "ship_threshold": 35,
+    "ship_fee": 6,
+    "emi_months": 4,
+    "return_days": 30
+  },
+  "approved": {
+    "hero.badges": {
+      "value_text": "Vegan · Dairy-free · Gluten-free",
+      "wording": "Vegan. Dairy-free. Gluten-free. Seriously good."
+    },
+    "faq.returns": {
+      "value_text": "30-day easy returns.",
+      "wording": "30 days to change your mind, no questions asked."
+    }
+  },
+  "proof": {
+    "review_avg": 4.6,
+    "review_count": 212,
+    "note": "demo numbers for a fictional brand"
+  },
+  "rival": {
+    "name": "The usual protein bar",
+    "price": 30,
+    "recipe": [
+      "en:whey-protein",
+      "en:sugar",
+      "en:peanut",
+      "en:soya-lecithin"
+    ],
+    "note": "a hand-entered competitor sheet, fictional"
+  },
+  "market": "us"
+}

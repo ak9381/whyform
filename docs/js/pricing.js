@@ -8,6 +8,12 @@ export function pyRound(x) {
   return Math.abs(x % 1) === 0.5 && r % 2 !== 0 ? r - 1 : r;
 }
 
+// Python's round(x, n) on a float: the exact value rounded, exact ties to even (toFixed breaks ties upward).
+export function pyRoundN(x, n) {
+  const e = x.toFixed(n + 25); // enough exact digits to tell a true tie (2.5e-3) from a near one (2.675)
+  return /^50*$/.test(e.slice(e.indexOf('.') + n + 1)) ? pyRound(x * 10 ** n) / 10 ** n : Number(x.toFixed(n));
+}
+
 // name: [inputs, formula]. Order is topological: each formula only reads facts above it.
 export const DERIVED = {
   sale_price: [['mrp', 'sale_pct'], f => pyRound(f.mrp * (1 - f.sale_pct / 100))],
@@ -16,7 +22,8 @@ export const DERIVED = {
   savings_pct: [['savings', 'mrp'], f => pyRound(100 * f.savings / f.mrp)],
   ships_free: [['code_price', 'ship_threshold'], f => f.code_price >= f.ship_threshold],
   delivered: [['code_price', 'ships_free', 'ship_fee'], f => f.code_price + (f.ships_free ? 0 : f.ship_fee)],
-  emi: [['delivered', 'emi_months'], f => pyRound(f.delivered / f.emi_months)],
+  emi: [['delivered', 'emi_months', 'market'],
+    f => f.market === 'us' ? pyRoundN(f.delivered / f.emi_months, 2) : pyRound(f.delivered / f.emi_months)],
 };
 
 // Fill derived facts in order. `only`: recompute just these names (the reachable set).

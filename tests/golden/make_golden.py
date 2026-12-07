@@ -2,7 +2,7 @@
 
   python tests/golden/make_golden.py      writes tests/golden/graph.json and tests/golden/expected.json
 
-Each scenario starts from a fresh store (tests/test_engine.py fresh()) and runs its steps in order.
+Each scenario starts from a fresh store (tests/test_engine.py fresh(), both demo products) and runs its steps in order.
 """
 import json, os, sys
 
@@ -12,50 +12,68 @@ from tests.test_engine import fresh  # noqa: E402
 from whyform import engine  # noqa: E402
 from whyform.export import write  # noqa: E402
 
-PID = 'daybreak-bar'
+IN, US = 'daybreak-bar', 'daybreak-bar-us'
 SCENARIOS = {
-    'start': [],
-    'ghee-for-coconut-oil': [{'edit': {'swap': 'en:coconut-oil', 'with': 'en:ghee'}}],
-    'milk-solids-in-chips': [{'edit': {'add': 'en:milk-solids', 'part': 'chocolate chips'}}],
-    'mrp-449': [{'edit': {'fact': 'mrp', 'value': 449}}],
-    'ship-fee-59': [{'edit': {'fact': 'ship_fee', 'value': 59}}],
-    'review-count-7': [{'edit': {'fact': 'review_count', 'value': 7}}],
-    'rival-price-599': [{'edit': {'fact': 'rival_price', 'value': 599}}],
-    'remove-almond': [{'edit': {'remove': 'en:almond'}}],
-    'approve-then-edit': [{'approve': ['hero.price', 'Just ₹479. Worth it.']}, {'edit': {'fact': 'ship_fee', 'value': 59}},
-                          {'edit': {'fact': 'mrp', 'value': 699}}, {'approve': ['hero.price', None]}],
-    'odd-prices': [{'edit': {'fact': 'mrp', 'value': 625}}, {'edit': {'fact': 'sale_pct', 'value': 10}},
-                   {'edit': {'fact': 'emi_months', 'value': 4}}],  # 562.5 -> 562 checks Python's half-to-even round
-    'swap-in-part': [{'edit': {'swap': 'en:cocoa-butter', 'with': 'en:butterfat', 'part': 'chocolate chips'}}],
-    'refused': [{'edit': {'add': 'en:unicorn-dust'}}, {'edit': {'swap': 'en:coconut-oil', 'with': 'en:unicorn-dust'}},
-                {'edit': {'remove': 'en:milk'}}, {'edit': {'fact': 'savings', 'value': 1}}, {'approve': ['no.such', None]}],
-    'taste': [{'taste': {'density': 0.9, 'voice': 0.2, 'colour': 0.5, 'copy': 2}}, {'taste': {'density': 0.1}}],
+    'start': (IN, []),
+    'ghee-for-coconut-oil': (IN, [{'edit': {'swap': 'en:coconut-oil', 'with': 'en:ghee'}}]),
+    'milk-solids-in-chips': (IN, [{'edit': {'add': 'en:milk-solids', 'part': 'chocolate chips'}}]),
+    'mrp-449': (IN, [{'edit': {'fact': 'mrp', 'value': 449}}]),
+    'ship-fee-59': (IN, [{'edit': {'fact': 'ship_fee', 'value': 59}}]),
+    'review-count-7': (IN, [{'edit': {'fact': 'review_count', 'value': 7}}]),
+    'rival-price-599': (IN, [{'edit': {'fact': 'rival_price', 'value': 599}}]),
+    'remove-almond': (IN, [{'edit': {'remove': 'en:almond'}}]),
+    'approve-then-edit': (IN, [{'approve': ['hero.price', 'Just ₹479. Worth it.']}, {'edit': {'fact': 'ship_fee', 'value': 59}},
+                               {'edit': {'fact': 'mrp', 'value': 699}}, {'approve': ['hero.price', None]}]),
+    'odd-prices': (IN, [{'edit': {'fact': 'mrp', 'value': 625}}, {'edit': {'fact': 'sale_pct', 'value': 10}},
+                        {'edit': {'fact': 'emi_months', 'value': 4}}]),  # 562.5 -> 562 checks Python's half-to-even round
+    'swap-in-part': (IN, [{'edit': {'swap': 'en:cocoa-butter', 'with': 'en:butterfat', 'part': 'chocolate chips'}}]),
+    'refused': (IN, [{'edit': {'add': 'en:unicorn-dust'}}, {'edit': {'swap': 'en:coconut-oil', 'with': 'en:unicorn-dust'}},
+                     {'edit': {'remove': 'en:milk'}}, {'edit': {'fact': 'savings', 'value': 1}}, {'approve': ['no.such', None]}]),
+    'taste': (IN, [{'taste': {'density': 0.9, 'voice': 0.2, 'colour': 0.5, 'copy': 2}}, {'taste': {'density': 0.1}}]),
+    'us-start': (US, []),
+    'us-mrp-37': (US, [{'edit': {'fact': 'mrp', 'value': 37}}, {'edit': {'fact': 'emi_months', 'value': 7}},
+                       {'edit': {'fact': 'rival_price', 'value': 32}}]),  # odd cents in the US pay-in-N line
+    'us-ghee-for-coconut-oil': (US, [{'edit': {'swap': 'en:coconut-oil', 'with': 'en:ghee'}}]),
 }
+POINTS = [(-0.8, 0.0), (0.4, -0.3), (0.0, 1.2), (-0.25, 0.5)]
+DECODE = [(0.0, 0.0), (-0.6, 0.9)]
 
 
-def run(c, step):
+def run(c, pid, step):
     try:
         if 'edit' in step:
-            return engine.edit(c, PID, step['edit'])
+            return engine.edit(c, pid, step['edit'])
         if 'approve' in step:
-            return engine.approve(c, PID, *step['approve'])
-        return engine.save_taste(c, PID, step['taste'])
+            return engine.approve(c, pid, *step['approve'])
+        return engine.save_taste(c, pid, step['taste'])
     except ValueError as e:
         return {'error': str(e)}
 
 
 def main():
-    write(fresh(), os.path.join(HERE, 'graph.json'))
-    viewers = [r['id'] for r in engine.q(fresh(), 'MATCH (v:Viewer) RETURN v.id AS id')]
-    out = {}
-    for name, steps in SCENARIOS.items():
+    c0 = fresh()
+    write(c0, os.path.join(HERE, 'graph.json'))
+    viewers = [r['id'] for r in engine.q(c0, 'MATCH (v:Viewer) RETURN v.id AS id')]
+    scen = {}
+    for name, (pid, steps) in SCENARIOS.items():
         c = fresh()
-        results = [run(c, s) for s in steps]
-        out[name] = {'steps': steps, 'results': results, 'lines': engine.lines(c, PID), 'facts': engine.stored_facts(c, PID),
-                     'plans': {v: engine.page_plan(c, PID, v) for v in viewers}}
+        results = [run(c, pid, s) for s in steps]
+        scen[name] = {'pid': pid, 'steps': steps, 'results': results, 'lines': engine.lines(c, pid),
+                      'facts': engine.stored_facts(c, pid), 'plans': {v: engine.page_plan(c, pid, v) for v in viewers}}
+    pids = [IN, US]
+    out = {
+        'scenarios': scen,
+        'market': {p: engine.market_of(c0, p) for p in pids},
+        'design_at': [{'pid': p, 'viewer': v, 'x': x, 'y': y, 'out': engine.design_at(c0, p, v, x, y)}
+                      for p in pids for v in ('student', 'allergy-parent') for x, y in POINTS],
+        'decode_at': [{'market': m, 'x': x, 'y': y, 'out': engine.decode_at(c0, x, y, m)} for m in ('in', 'us') for x, y in DECODE],
+        'conflicts': [{'pid': p, 'viewer': v, 'hops': h, 'out': engine.conflicts(c0, p, v, hops=h)}
+                      for p in pids for v in viewers for h in (0, 8)],
+    }
     with open(os.path.join(HERE, 'expected.json'), 'w', encoding='utf-8') as fh:
         json.dump(out, fh, ensure_ascii=False, indent=1)
-    print(f'wrote {len(out)} scenarios for {len(viewers)} viewers')
+    print(f"wrote {len(scen)} scenarios for {len(viewers)} viewers, {len(out['design_at'])} design_at, "
+          f"{len(out['decode_at'])} decode_at, {len(out['conflicts'])} conflicts")
 
 
 if __name__ == '__main__':

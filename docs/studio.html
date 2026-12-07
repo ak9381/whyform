@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Whyform studio</title>
-<meta name="description" content="Build a product page, ads and search snippets from a graph of facts. Change one fact and every line that depends on it rewrites itself.">
+<meta name="description" content="Drag across a map of real homepage sections and watch a product page rebuild itself, with every claim kept true by a Relate graph.">
 <link rel="icon" href="img/mark.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Public+Sans:wght@400..800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -14,12 +14,13 @@
 <body>
 <header class="bar">
   <a class="logo" href="./"><img src="img/mark.svg" alt="" width="28" height="28">Whyform</a>
-  <span class="prod" id="prodName">Daybreak Choco Almond Bar</span>
+  <div class="seg" role="group" aria-label="Market">
+    <button class="pill small" type="button" data-market="us" aria-pressed="true">United States</button>
+    <button class="pill small" type="button" data-market="in" aria-pressed="false">India</button>
+  </div>
+  <span class="prod" id="prodName"></span>
   <span class="spacer"></span>
-  <label class="reader">Reading now
-    <select id="readerSelect" aria-label="Who is reading the page"></select>
-  </label>
-  <button class="pill small" id="tasteBtn" type="button" aria-expanded="false" aria-controls="tastePanel">Taste</button>
+  <label class="reader">Reading now <select id="readerSelect" aria-label="Who is reading the page"></select></label>
   <button class="pill small ghost" id="resetBtn" type="button">Start over</button>
 </header>
 
@@ -28,83 +29,79 @@
   <p class="boot-s mono" id="bootStatus">relate-wasm 1.5.0</p>
 </div>
 
-<!-- Step 1: taste test -->
 <section id="stepTaste" class="step" hidden aria-labelledby="tasteTitle">
   <div class="step-head">
     <p class="step-n">Step 1 of 2</p>
     <h1 id="tasteTitle">Pick the one that feels like your brand.</h1>
-    <p class="step-sub">Six quick pairs. Each answer sets a slider you can move later.</p>
+    <p class="step-sub">Six quick pairs. Your answers place you on the design map and set your style. You can move both later.</p>
     <ol class="progress" id="tasteProgress" aria-label="Pairs answered"></ol>
   </div>
   <h2 class="pair-q" id="pairQuestion"></h2>
   <div class="pair" id="pairOptions"></div>
-  <button class="pill ghost small skip" id="tasteSkip" type="button">Skip and use a neutral taste</button>
+  <button class="pill ghost small skip" id="tasteSkip" type="button">Skip and start in the middle</button>
 </section>
 
-<!-- Step 2: reader -->
 <section id="stepReader" class="step" hidden aria-labelledby="readerTitle">
   <div class="step-head">
     <p class="step-n">Step 2 of 2</p>
     <h1 id="readerTitle">Who is reading this page?</h1>
-    <p class="step-sub">The page answers their biggest worry first. You can switch readers any time.</p>
+    <p class="step-sub">The page answers their biggest worry first, and warns them when the recipe reaches something they avoid.</p>
   </div>
   <div class="readers" id="readerOptions"></div>
-  <details class="principles">
-    <summary>How the order is decided</summary>
-    <ul id="principleList"></ul>
-  </details>
+  <details class="principles"><summary>How the order is decided</summary><ul id="principleList"></ul></details>
 </section>
 
-<!-- The studio -->
-<main id="studio" class="studio" hidden>
-  <aside class="facts" aria-labelledby="factsTitle">
-    <h2 id="factsTitle">Facts</h2>
-    <div class="try">
-      <p>Try one change</p>
-      <button class="pill small" type="button" data-try='{"swap":"en:coconut-oil","with":"en:ghee"}'>Coconut oil becomes ghee</button>
-      <button class="pill small" type="button" data-try='{"add":"en:milk-solids","part":"chocolate chips"}'>Chips now have milk solids</button>
-      <button class="pill small" type="button" data-try='{"fact":"mrp","value":449}'>MRP drops to ₹449</button>
-    </div>
-    <h3>What's in it</h3>
-    <ul class="recipe" id="recipe"></ul>
-    <form class="add" id="addForm">
-      <label for="addInput" class="sr-only">Add an ingredient</label>
-      <input id="addInput" list="ingList" placeholder="Add an ingredient, e.g. honey" autocomplete="off">
-      <select id="addPart" aria-label="Where to add it"></select>
-      <button class="pill small dark" type="submit">Add</button>
-    </form>
-    <datalist id="ingList"></datalist>
-    <h3>Price and proof</h3>
-    <div class="nums" id="nums"></div>
-    <h3>Competitor sheet</h3>
-    <p class="rival" id="rivalNote"></p>
-  </aside>
-
-  <section class="centre" aria-label="Page and graph">
+<main id="studio" class="studio2" hidden>
+  <section class="left" aria-label="Controls">
     <div class="tabs" role="tablist">
-      <button class="pill small" role="tab" id="tabPage" aria-selected="true" aria-controls="viewPage">Page</button>
+      <button class="pill small" role="tab" id="tabMap" aria-selected="true" aria-controls="viewMap">Design map</button>
+      <button class="pill small" role="tab" id="tabFacts" aria-selected="false" aria-controls="viewFacts">Facts</button>
       <button class="pill small" role="tab" id="tabGraph" aria-selected="false" aria-controls="viewGraph">Graph</button>
-      <span class="spacer"></span>
-      <span class="count mono" id="statusLine"></span>
     </div>
-    <div id="tastePanel" class="taste-panel" hidden>
-      <div class="pad" id="pad" role="slider" tabindex="0" aria-label="Taste pad: left airy, right packed; down quiet, up bold"
-           aria-valuetext="">
-        <span class="pad-x0">Room to breathe</span><span class="pad-x1">Everything at a glance</span>
-        <span class="pad-y1">Say it big</span><span class="pad-y0">Whisper it</span>
-        <i class="pad-dot" id="padDot"></i>
+
+    <div id="viewMap" role="tabpanel" aria-labelledby="tabMap">
+      <div class="map-host dots" id="mapHost"></div>
+      <div class="map-legend" aria-hidden="true">
+        <span class="f-hero">Hero sections</span><span class="f-offer">Offer and features</span><span class="f-answer">Answers</span>
+        <span class="f-proof">Proof</span><span class="f-other">Other</span>
       </div>
-      <div class="taste-sliders" id="tasteSliders"></div>
-      <p class="techs" id="techs"></p>
+      <p class="model-card" id="modelCard"></p>
+      <p class="latency mono" id="latency" aria-live="off"></p>
+      <details class="fine" open>
+        <summary>Style</summary>
+        <div class="taste-sliders" id="tasteSliders"></div>
+      </details>
     </div>
-    <div id="viewPage" role="tabpanel" aria-labelledby="tabPage" class="view-page"></div>
+
+    <div id="viewFacts" role="tabpanel" aria-labelledby="tabFacts" hidden>
+      <div class="try">
+        <p>Try one change</p>
+        <button class="pill small" type="button" data-try='{"swap":"en:coconut-oil","with":"en:ghee"}'>Coconut oil becomes ghee</button>
+        <button class="pill small" type="button" data-try='{"add":"en:milk-solids","part":"chocolate chips"}'>Chips now have milk solids</button>
+        <button class="pill small" type="button" data-try='{"fact":"mrp","value":"low"}'>Drop the list price</button>
+      </div>
+      <h3>What's in it</h3>
+      <ul class="recipe" id="recipe"></ul>
+      <form class="add" id="addForm">
+        <label for="addInput" class="sr-only">Add an ingredient</label>
+        <input id="addInput" list="ingList" placeholder="Add an ingredient, e.g. honey" autocomplete="off">
+        <select id="addPart" aria-label="Where to add it"></select>
+        <button class="pill small dark" type="submit">Add</button>
+      </form>
+      <datalist id="ingList"></datalist>
+      <h3>Price and proof</h3>
+      <div class="nums" id="nums"></div>
+      <h3>Competitor sheet</h3>
+      <p class="rival" id="rivalNote"></p>
+    </div>
+
     <div id="viewGraph" role="tabpanel" aria-labelledby="tabGraph" class="view-graph" hidden>
       <div class="graph-tools">
         <div class="seg" role="group" aria-label="Layout">
           <button class="pill small" type="button" data-mode="eye" aria-pressed="true">Eye view</button>
           <button class="pill small" type="button" data-mode="tree" aria-pressed="false">Tree view</button>
         </div>
-        <label class="mini">Hops <input type="range" id="hops" min="1" max="7" value="4" aria-describedby="hopsVal"> <b id="hopsVal">4</b></label>
+        <label class="mini">Hops <input type="range" id="hops" min="1" max="7" value="4"> <b id="hopsVal">4</b></label>
         <label class="mini">Spacing <input type="range" id="spacing" min="50" max="200" value="100"> <b id="spacingVal">100%</b></label>
         <button class="pill small" type="button" id="fitBtn">Fit to view</button>
         <button class="pill small ghost" type="button" id="restoreBtn">Restore layout</button>
@@ -115,14 +112,12 @@
     </div>
   </section>
 
-  <aside class="right" aria-label="Why it changed, and every other surface">
-    <section class="why" id="why" aria-live="polite">
-      <h2>Why it changed</h2>
-      <p class="why-empty">Change a fact on the left. The path from your change to each line shows up here.</p>
-    </section>
+  <section class="right2" aria-label="The page Whyform built">
+    <section class="why" id="why" aria-live="polite" hidden></section>
+    <div id="viewPage" class="view-page"></div>
     <h2 class="sf-title">Every other surface</h2>
-    <div id="surfaces"></div>
-  </aside>
+    <div id="surfaces" class="surfaces"></div>
+  </section>
 </main>
 
 <script type="module" src="js/studio.js"></script>

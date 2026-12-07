@@ -72,8 +72,8 @@ def main(argv):
             for k, v in sec['lines'].items():
                 print(f'  {k:16} {v}')
     elif cmd == 'design':
-        taste = json.loads(argv[3]) if len(argv) > 3 else {}
-        for slot, d in engine.design(c, taste, engine.slots_for(c, argv[1], argv[2])).items():
+        taste = {**{d: 0.5 for d in ('voice', 'density', 'colour', 'copy', 'texture', 'signal')}, **(json.loads(argv[3]) if len(argv) > 3 else {})}
+        for slot, d in engine.design(c, argv[1], argv[2], taste).items():
             print(f"{slot:9} {d['pattern']:16} from {d['sections']} real sections, e.g. {', '.join(d['example_sites'][:3])}"
                   f"  (driver: {d['driver']} -> {d['driver_technique']}, runner-up {d['runner_up']})")
     elif cmd == 'edit':

@@ -1,0 +1,128 @@
+// The design map: every real section the market's model was trained on, placed at its latent point.
+// Drag the ring: the cursor is a point in model space; strings run to the real sections behind each pick.
+
+const NS = 'http://www.w3.org/2000/svg';
+const el = (tag, attrs = {}, parent) => {
+  const n = document.createElementNS(NS, tag);
+  for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+  if (parent) parent.appendChild(n);
+  return n;
+};
+
+export const FAMILY = p => /hero/.test(p) ? 'hero'
+  : /review|testimonial|rail|logo-wall|proof/.test(p) ? 'proof'
+  : /faq|compare|risk/.test(p) ? 'answer'
+  : /grid|bento|zigzag|pricing|cta|stats|steps|trust|feature/.test(p) ? 'offer' : 'other';
+
+export const SLOT_COLOUR = {
+  hero: 'var(--wf-red)', allergy: 'var(--wf-teal)', diet: 'var(--wf-teal)', compare: 'var(--wf-grey)',
+  proof: 'var(--wf-plum)', delivery: 'var(--wf-ochre)', price: 'var(--wf-blue)',
+};
+
+export class DesignMap {
+  constructor(host, { onMove, label } = {}) {
+    this.host = host;
+    this.onMove = onMove;
+    this.svg = el('svg', { class: 'dm', viewBox: '0 0 1000 700', role: 'application', tabindex: 0,
+      'aria-label': label || 'Design map. Drag, or use the arrow keys, to move through the model.' }, host);
+    this.gDots = el('g', { class: 'dm-dots' }, this.svg);
+    this.gStrings = el('g', { class: 'dm-strings' }, this.svg);
+    this.gAxes = el('g', { class: 'dm-axes' }, this.svg);
+    this.cursor = el('g', { class: 'dm-cursor' }, this.svg);
+    el('circle', { r: 26, class: 'dm-halo' }, this.cursor);
+    el('circle', { r: 9, class: 'dm-core' }, this.cursor);
+    this.tip = el('text', { class: 'dm-tip', x: 0, y: 0 }, this.svg);
+    this.#wire();
+  }
+
+  setData(points, axes) {
+    this.points = points;
+    const xs = points.map(p => p.x), ys = points.map(p => p.y);
+    const pad = 0.12;
+    const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+    this.ext = { x0: x0 - (x1 - x0) * pad, x1: x1 + (x1 - x0) * pad, y0: y0 - (y1 - y0) * pad, y1: y1 + (y1 - y0) * pad };
+    this.gDots.replaceChildren();
+    this.dotById = new Map();
+    // Sections with identical technique sets share a latent point; spread them a few pixels so each is visible.
+    // Display only: retrieval uses the exact positions.
+    const jitter = id => { let h = 0; for (const ch of id) h = (h * 31 + ch.charCodeAt(0)) | 0; return [((h & 255) / 255 - .5) * 14, (((h >> 8) & 255) / 255 - .5) * 14]; };
+    for (const p of points) {
+      const [bx, by] = this.toScreen(p.x, p.y);
+      const [jx, jy] = jitter(p.id);
+      const [sx, sy] = [bx + jx, by + jy];
+      const c = el('circle', { cx: sx, cy: sy, r: 3.2, class: `dm-dot f-${FAMILY(p.pattern)}` }, this.gDots);
+      c.dataset.id = p.id;
+      this.dotById.set(p.id, c);
+    }
+    this.gAxes.replaceChildren();
+    if (axes) {
+      const t = (x, y, txt, anchor = 'middle') => { const n = el('text', { x, y, 'text-anchor': anchor, class: 'dm-axis' }, this.gAxes); n.textContent = txt; };
+      t(16, 692, `\u2190 ${axes.x.low.join(', ')}`, 'start'); t(984, 692, `${axes.x.high.join(', ')} \u2192`, 'end');
+      t(984, 22, `\u2191 ${axes.y.high.join(', ')}`, 'end'); t(984, 672, `\u2193 ${axes.y.low.join(', ')}`, 'end');
+      el('path', { d: 'M500 30 V670 M30 350 H970', class: 'dm-cross' }, this.gAxes);
+    }
+  }
+
+  toScreen(x, y) {
+    const { x0, x1, y0, y1 } = this.ext;
+    return [30 + (x - x0) / (x1 - x0) * 940, 670 - (y - y0) / (y1 - y0) * 640];
+  }
+  toModel(sx, sy) {
+    const { x0, x1, y0, y1 } = this.ext;
+    return [x0 + (sx - 30) / 940 * (x1 - x0), y0 + (670 - sy) / 640 * (y1 - y0)];
+  }
+
+  place(x, y, { emit = true } = {}) {
+    const { x0, x1, y0, y1 } = this.ext;
+    this.pos = [Math.min(x1, Math.max(x0, x)), Math.min(y1, Math.max(y0, y))];
+    const [sx, sy] = this.toScreen(...this.pos);
+    this.cursor.setAttribute('transform', `translate(${sx},${sy})`);
+    if (emit) this.onMove?.(...this.pos);
+  }
+
+  // strings from the cursor to the real sections behind each slot's pick
+  strings(design) {
+    this.gStrings.replaceChildren();
+    for (const d of this.dotById.values()) d.classList.remove('on');
+    if (!this.pos) return;
+    const [cx, cy] = this.toScreen(...this.pos);
+    for (const [slot, pick] of Object.entries(design)) {
+      for (const [i, n] of (pick.nearest || []).entries()) {
+        const dot = this.dotById.get(n.id);
+        if (!dot) continue;
+        dot.classList.add('on');
+        const tx = +dot.getAttribute('cx'), ty = +dot.getAttribute('cy');
+        const mx = (cx + tx) / 2, my = (cy + ty) / 2 - 30;
+        el('path', { d: `M${cx},${cy} Q${mx},${my} ${tx},${ty}`, class: 'dm-string', style: `stroke:${SLOT_COLOUR[slot] || 'var(--wf-ink)'}` }, this.gStrings);
+        if (i === 0) {
+          const lab = el('text', { x: tx + 7, y: ty - 6, class: 'dm-label', style: `fill:${SLOT_COLOUR[slot] || 'var(--wf-ink)'}` }, this.gStrings);
+          lab.textContent = `${slot}: ${pick.pattern}`;
+        }
+      }
+    }
+  }
+
+  #wire() {
+    const at = ev => {
+      const r = this.svg.getBoundingClientRect();
+      const sx = (ev.clientX - r.left) / r.width * 1000, sy = (ev.clientY - r.top) / r.height * 700;
+      return this.toModel(sx, sy);
+    };
+    this.svg.addEventListener('pointerdown', ev => { this.svg.setPointerCapture(ev.pointerId); this.dragging = true; this.place(...at(ev)); });
+    this.svg.addEventListener('pointermove', ev => {
+      if (this.dragging) { this.place(...at(ev)); return; }
+      const dot = ev.target.closest?.('.dm-dot');
+      const p = dot && this.points.find(q => q.id === dot.dataset.id);
+      if (p) {
+        this.tip.textContent = `${p.site}: ${p.pattern}`;
+        this.tip.setAttribute('x', +dot.getAttribute('cx') + 8); this.tip.setAttribute('y', +dot.getAttribute('cy') - 8);
+      } else this.tip.textContent = '';
+    });
+    this.svg.addEventListener('pointerup', () => { this.dragging = false; });
+    this.svg.addEventListener('keydown', ev => {
+      const { x0, x1, y0, y1 } = this.ext;
+      const step = { ArrowLeft: [-(x1 - x0) / 40, 0], ArrowRight: [(x1 - x0) / 40, 0], ArrowUp: [0, (y1 - y0) / 40], ArrowDown: [0, -(y1 - y0) / 40] }[ev.key];
+      if (step && this.pos) { ev.preventDefault(); this.place(this.pos[0] + step[0], this.pos[1] + step[1]); }
+    });
+  }
+}

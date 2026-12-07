@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Whyform: drag to design a product page that never says anything untrue</title>
+<meta name="description" content="Whyform builds a product page, its ads and its search snippets from a Relate graph. Drag across a map of real homepage sections to redesign it. Change one ingredient and every claim that depends on it rewrites itself.">
+<link rel="icon" href="img/mark.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Public+Sans:wght@400..800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/whyform.css">
+<link rel="stylesheet" href="css/landing.css">
+</head>
+<body>
+<header class="bar">
+  <a class="logo" href="./"><img src="img/mark.svg" alt="" width="28" height="28">Whyform</a>
+  <span class="spacer"></span>
+  <nav aria-label="Main">
+    <a class="pill ghost small" href="#how">How it works</a>
+    <a class="pill ghost small" href="#results">Results</a>
+    <a class="pill ghost small" href="https://github.com/ak9381/whyform">Code</a>
+    <a class="pill dark small" href="studio.html">Open the studio</a>
+  </nav>
+</header>
+
+<main>
+  <section class="hero">
+    <h1>Drag to design the page.<br>Every claim stays true.</h1>
+    <p class="lede">Whyform builds a product page, its ads and its search snippets from a Relate graph.
+      Move across a map of real homepage sections and the page rebuilds itself. Change one ingredient and every line that depends on it rewrites itself, with the path that explains why.</p>
+    <p><a class="pill red" href="studio.html">Open the studio</a></p>
+    <div class="hero-map dots" id="heroMap" aria-label="Live design map. Real homepage sections placed by Whyform's model."></div>
+    <p class="hero-note" id="heroNote">Loading the graph into Relate in your browser</p>
+  </section>
+
+  <section class="stats" aria-label="What is in the graph">
+    <div><p class="n" id="sIng" style="color:var(--wf-teal)">5,895</p><p>ingredients in the taxonomy</p></div>
+    <div><p class="n" id="sSec" style="color:var(--wf-blue)">1,380</p><p>real homepage sections</p></div>
+    <div><p class="n" id="sLines" style="color:var(--wf-red)">18</p><p>lines on six surfaces</p></div>
+    <div><p class="n" id="sRel" style="color:var(--wf-plum)">0</p><p>relationships, live</p></div>
+  </section>
+
+  <section class="hop" aria-labelledby="hopTitle">
+    <div class="hop-copy">
+      <h2 id="hopTitle">One more hop changes the page.</h2>
+      <p>The new batch uses ghee instead of coconut oil. Read ghee on its own and nothing looks wrong. Follow the taxonomy one level at a time and the milk appears four hops up. For a parent buying for a child with a milk allergy, that is the line that matters.</p>
+      <label class="hop-ctl">Hops followed <input type="range" id="hopRange" min="0" max="4" value="0" aria-describedby="hopOut"> <b id="hopN">0</b></label>
+      <p class="hop-out" id="hopOut" aria-live="polite"></p>
+      <pre class="cypher" id="hopCypher"></pre>
+    </div>
+    <div class="hop-path" id="hopPath" aria-hidden="true"></div>
+  </section>
+
+  <section class="how" id="how" aria-labelledby="howTitle">
+    <h2 id="howTitle">How it works</h2>
+    <ol class="how-steps">
+      <li><b>A quick taste test</b><span>Six pairs place your brand on the design map and set its voice, colour and finish.</span></li>
+      <li><b>Pick who is reading</b><span>An allergy parent, a gym regular, a gift buyer or a student. Their worries set the order of the page.</span></li>
+      <li><b>Drag across the map</b><span>Our own model places 1,380 real homepage sections by the techniques they use. Wherever you stand, Relate retrieves the nearest real sections for every slot of the page.</span></li>
+      <li><b>Change a fact</b><span>Swap an ingredient or a price. Relate walks the recipe and the Open Food Facts taxonomy, re-derives only what changed, and rewrites the page, the ads, the Google snippet, the schema, the AI answer and the email.</span></li>
+    </ol>
+  </section>
+
+  <section class="results" id="results" aria-labelledby="resTitle">
+    <h2 id="resTitle">Measured, and the ties are published</h2>
+    <p>Preregistered before the code was written. Held-out: 20 synthetic products made of real Open Food Facts ingredients, 600 edits, 18 lines each.</p>
+    <table>
+      <thead><tr><th scope="col">Method</th><th scope="col">Wrong lines left</th><th scope="col">Approved lines rewritten for nothing</th><th scope="col">Facts recomputed</th></tr></thead>
+      <tbody>
+        <tr><td>Find and replace</td><td>1,208</td><td>60</td><td>0</td></tr>
+        <tr><td>One-hop lookup</td><td>2,562</td><td>555</td><td>1,163</td></tr>
+        <tr><td>Regenerate everything</td><td>0</td><td>3,060</td><td>6,000</td></tr>
+        <tr><td>Recompute every fact, then diff (flat)</td><td>0</td><td>0</td><td>6,000</td></tr>
+        <tr class="us"><td>Whyform on Relate</td><td>0</td><td>0</td><td>1,652</td></tr>
+      </tbody>
+    </table>
+    <p class="fine-print">A flat script that recomputes every fact ties on correctness, because the facts here are computable. The graph recomputes less than a third as much, gives the path for every change, and is one store you can query. 95% of allergen facts and 93% of not-vegan facts in the taxonomy sit only on an ancestor, which is why the one-hop lookup misses so much. Design retrieval is not yet tested with people.</p>
+    <p class="model-line" id="modelLine"></p>
+  </section>
+
+  <section class="relate" aria-labelledby="relTitle">
+    <h2 id="relTitle">How it uses Relate</h2>
+    <div class="rel-grid">
+      <p><b>Single file.</b> <span class="mono">whyform.rl</span> is committed, so you can open it and query it. The same graph loads here, in your browser, on <span class="mono">@relate/relate-wasm</span>.</p>
+      <p><b>One graph, five layers.</b> The ingredient taxonomy, the brand's recipe, the facts and their formulas, the readers and their worries, and the design model's embeddings of real sections.</p>
+      <p><b>Every decision is a traversal.</b> Allergens: <span class="mono">CONTAINS*</span> then <span class="mono">IS_A*</span> then <span class="mono">CARRIES</span>. Design: the cursor's nearest <span class="mono">Embedding</span> nodes, through <span class="mono">Section</span> and <span class="mono">Pattern</span> to the slot it <span class="mono">FITS</span>.</p>
+      <p><b>Agents too.</b> An MCP server exposes eight tools, including a read-only Cypher tool, so a coding agent can grow the page through the same graph.</p>
+    </div>
+  </section>
+
+  <section class="faq" aria-labelledby="faqTitle">
+    <h2 id="faqTitle">Questions</h2>
+    <details><summary>Is this an allergy checker?</summary><p>No. Whyform writes the page, ads and snippets, and keeps them consistent with the facts you give it. Its output is a draft for a person to approve. It is not a legal label and not an allergy safety check; Open Food Facts says its data must not be used for medical purposes.</p></details>
+    <details><summary>Where do the designs come from?</summary><p>From the structure of 1,380 sections on 115 public homepages: which section pattern each uses and which visual techniques it shows. No copy, headlines or images are stored. Each section on the page is drawn fresh in your brand's style.</p></details>
+    <details><summary>What is the model?</summary><p>A small linear autoencoder we trained on those sections, one per market. It places every section on a two-dimensional map. It runs in your browser and needs no key.</p></details>
+    <details><summary>Does it need an API key or a server?</summary><p>No. Everything on this site runs in your browser. The command line and the MCP server run on your machine.</p></details>
+  </section>
+</main>
+
+<footer class="foot">
+  <p>Whyform, an entry to the Relate by Neo4j Hackathon. Code: Apache-2.0. Ingredient data: Open Food Facts, ODbL. Built on prior work: the Iris visual taxonomy (<span class="mono">visual-taxonomy</span> at <span class="mono">d5b077c</span>), whose canonical pattern, role and technique ids are used here.</p>
+</footer>
+<script type="module" src="js/landing.js"></script>
+</body>
+</html>

@@ -131,3 +131,56 @@
   .taste-sliders { grid-template-columns: 1fr; }
   .bar { flex-wrap: wrap; }
 }
+
+/* ---------- smart canvas studio ---------- */
+.studio2 { display: grid; grid-template-columns: minmax(380px, 44%) minmax(0, 1fr); min-height: calc(100vh - 57px); }
+.left { border-right: 1px solid var(--wf-line); padding: 14px 20px 24px; position: sticky; top: 0; max-height: 100vh; overflow: auto; }
+.right2 { padding: 18px 26px 40px; min-width: 0; background: #faf9f7; }
+.left .tabs { margin-bottom: 12px; }
+.left h3 { font: 600 14px var(--sans); margin: 20px 0 8px; }
+.map-host { border: 1px solid var(--wf-line); border-radius: 14px; overflow: hidden; background-color: #fff; aspect-ratio: 10 / 7; }
+.dm { width: 100%; height: 100%; display: block; cursor: crosshair; touch-action: none; user-select: none; }
+.dm:focus-visible { outline: 2px solid var(--wf-blue); outline-offset: -2px; }
+.dm-dot { fill: #fff; stroke-width: 1.2; opacity: .75; transition: r .2s; }
+.dm-dot.f-hero { stroke: var(--wf-red); } .dm-dot.f-offer { stroke: var(--wf-blue); } .dm-dot.f-answer { stroke: var(--wf-teal); }
+.dm-dot.f-proof { stroke: var(--wf-plum); } .dm-dot.f-other { stroke: #c9c3bc; opacity: .5; }
+.dm-dot.on { r: 6; opacity: 1; stroke-width: 2.2; fill: var(--wf-hot); }
+.dm-string { fill: none; stroke-width: 1.5; opacity: .8; }
+.dm-label { font: 11px var(--mono); paint-order: stroke; stroke: #fff; stroke-width: 4px; }
+.dm-axis { font: 11px var(--mono); fill: var(--wf-ink-soft); }
+.dm-cross { stroke: var(--wf-line); stroke-dasharray: 3 5; }
+.dm-halo { fill: rgba(181, 52, 31, .08); stroke: var(--wf-red); stroke-width: 1.4; }
+.dm-core { fill: var(--wf-red); stroke: #fff; stroke-width: 3; }
+.dm-tip { font: 12px var(--sans); fill: var(--wf-ink); paint-order: stroke; stroke: #fff; stroke-width: 4px; pointer-events: none; }
+.map-legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: 12px; color: var(--wf-ink-soft); margin: 8px 0 0; }
+.map-legend span::before { content: ''; display: inline-block; width: 9px; height: 9px; border-radius: 50%; border: 1.6px solid; margin-right: 6px; vertical-align: -1px; }
+.map-legend .f-hero::before { border-color: var(--wf-red); } .map-legend .f-offer::before { border-color: var(--wf-blue); }
+.map-legend .f-answer::before { border-color: var(--wf-teal); } .map-legend .f-proof::before { border-color: var(--wf-plum); }
+.map-legend .f-other::before { border-color: #c9c3bc; }
+.model-card { font-size: 13px; color: var(--wf-ink-soft); margin: 12px 0 4px; max-width: 62ch; }
+.model-card b { color: var(--wf-ink); font-weight: 500; }
+.latency { font-size: 11px; color: var(--wf-teal); margin: 0 0 10px; min-height: 16px; }
+.fine summary { cursor: pointer; font-weight: 600; font-size: 14px; margin-bottom: 8px; }
+.fine .taste-sliders { grid-template-columns: 1fr; }
+.right2 .view-page { max-width: none; }
+.right2 .surfaces { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
+.right2 .surfaces .sf { margin: 0; }
+.right2 .sf-title { margin: 28px 0 12px; }
+.why { background: #fff; border: 1px solid var(--wf-line); border-radius: 14px; padding: 16px 18px; margin-bottom: 18px; }
+.why-head { display: flex; justify-content: space-between; align-items: center; }
+.why h2 { font: 400 26px/1 var(--serif); margin: 0 0 10px; }
+.flip { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 0 0 12px; }
+.flip p { margin: 0; padding: 12px; border-radius: 10px; font-size: 14px; background: #f6f3ef; }
+.flip p:last-child { background: #fff4f1; border: 1.5px solid var(--wf-red); }
+.moved { font-size: 13px; color: var(--wf-ink-soft); margin: 0 0 10px; }
+.why-line { font-size: 14px; margin: 0; }
+.why-line mark { background: var(--wf-hot); }
+.pair .opt { cursor: pointer; display: block; border-radius: 16px; outline-offset: 6px; }
+.pair .opt:focus-visible { outline: 2px solid var(--wf-blue); }
+.pair .opt:hover .thumb { transform: translateY(-3px); box-shadow: 0 14px 30px rgba(30, 20, 10, .1); }
+.warn-dot { color: var(--wf-red); font-weight: 600; }
+@media (max-width: 980px) {
+  .studio2 { grid-template-columns: 1fr; }
+  .left { position: static; max-height: none; border-right: 0; border-bottom: 1px solid var(--wf-line); }
+  .flip { grid-template-columns: 1fr; }
+}

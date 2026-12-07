@@ -9,17 +9,112 @@
     "no-false-urgency": "No countdowns or 'only 3 left' unless a real fact says so (India CCPA dark-pattern guidelines, 2023)."
   },
   "concerns": {
-    "allergy": {"question": "Is it safe for someone with an allergy?", "role": "objection-handling", "claims": ["faq.allergens", "hero.badges"], "principle": "be-specific"},
-    "diet": {"question": "Does it fit how I eat?", "role": "offer", "claims": ["faq.vegan", "hero.badges"], "principle": "answer-first"},
-    "price": {"question": "What does it cost me, really?", "role": "offer", "claims": ["hero.price", "offer.savings", "pricing.emi"], "principle": "show-the-saving"},
-    "delivery": {"question": "Will it reach me, and what if I don't like it?", "role": "risk-reversal", "claims": ["offer.shipping", "faq.returns"], "principle": "take-the-risk"},
-    "proof": {"question": "Has anyone like me liked it?", "role": "proof-testimonials", "claims": ["proof.reviews"], "principle": "real-proof-only"},
-    "compare": {"question": "Why this and not the usual one?", "role": "objection-handling", "claims": ["compare.rival"], "principle": "be-specific"}
+    "allergy": {
+      "question": "Is it safe for someone with an allergy?",
+      "role": "objection-handling",
+      "claims": [
+        "faq.allergens",
+        "hero.badges"
+      ],
+      "principle": "be-specific"
+    },
+    "diet": {
+      "question": "Does it fit how I eat?",
+      "role": "offer",
+      "claims": [
+        "faq.vegan",
+        "hero.badges"
+      ],
+      "principle": "answer-first"
+    },
+    "price": {
+      "question": "What does it cost me, really?",
+      "role": "offer",
+      "claims": [
+        "hero.price",
+        "offer.savings",
+        "pricing.emi"
+      ],
+      "principle": "show-the-saving"
+    },
+    "delivery": {
+      "question": "Will it reach me, and what if I don't like it?",
+      "role": "risk-reversal",
+      "claims": [
+        "offer.shipping",
+        "faq.returns"
+      ],
+      "principle": "take-the-risk"
+    },
+    "proof": {
+      "question": "Has anyone like me liked it?",
+      "role": "proof-testimonials",
+      "claims": [
+        "proof.reviews"
+      ],
+      "principle": "real-proof-only"
+    },
+    "compare": {
+      "question": "Why this and not the usual one?",
+      "role": "objection-handling",
+      "claims": [
+        "compare.rival"
+      ],
+      "principle": "be-specific"
+    }
   },
   "viewers": {
-    "allergy-parent": {"name": "A parent buying for a child with a milk allergy", "worries": {"allergy": 1.0, "diet": 0.6, "compare": 0.5, "proof": 0.4, "delivery": 0.3, "price": 0.2}},
-    "gym-regular": {"name": "Someone who snacks after the gym", "worries": {"diet": 0.9, "compare": 0.7, "proof": 0.6, "price": 0.5, "allergy": 0.3, "delivery": 0.2}},
-    "gift-buyer": {"name": "Someone sending a festive gift box", "worries": {"delivery": 1.0, "proof": 0.7, "allergy": 0.5, "price": 0.4, "diet": 0.3, "compare": 0.2}},
-    "student": {"name": "A student watching every rupee", "worries": {"price": 1.0, "delivery": 0.6, "proof": 0.5, "compare": 0.4, "diet": 0.3, "allergy": 0.2}}
+    "allergy-parent": {
+      "name": "A parent buying for a child with a milk allergy",
+      "worries": {
+        "allergy": 1.0,
+        "diet": 0.6,
+        "compare": 0.5,
+        "proof": 0.4,
+        "delivery": 0.3,
+        "price": 0.2
+      },
+      "avoids": [
+        "en:milk"
+      ]
+    },
+    "gym-regular": {
+      "name": "Someone who snacks after the gym",
+      "worries": {
+        "diet": 0.9,
+        "compare": 0.7,
+        "proof": 0.6,
+        "price": 0.5,
+        "allergy": 0.3,
+        "delivery": 0.2
+      },
+      "avoids": []
+    },
+    "gift-buyer": {
+      "name": "Someone sending a festive gift box",
+      "worries": {
+        "delivery": 1.0,
+        "proof": 0.7,
+        "allergy": 0.5,
+        "price": 0.4,
+        "diet": 0.3,
+        "compare": 0.2
+      },
+      "avoids": [
+        "en:nuts"
+      ]
+    },
+    "student": {
+      "name": "A student watching every rupee",
+      "worries": {
+        "price": 1.0,
+        "delivery": 0.6,
+        "proof": 0.5,
+        "compare": 0.4,
+        "diet": 0.3,
+        "allergy": 0.2
+      },
+      "avoids": []
+    }
   }
 }

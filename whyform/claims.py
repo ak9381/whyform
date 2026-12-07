@@ -1,6 +1,13 @@
 """Every line Whyform writes, per surface, and the facts it uses. A render returning None hides the line."""
 
 
+def money(f, v):
+    """$32, $9.50 in the US; ₹479 in India."""
+    if f.get('market') == 'us':
+        return f'${v:.2f}' if v != int(v) else f'${int(v)}'
+    return f'₹{int(v)}'
+
+
 def _allergens(f):
     a = f['allergens']
     return ', '.join(x.split(':', 1)[1] for x in a) if a else ''
@@ -35,18 +42,20 @@ def _rival(f):
     if f['vegan'] == 'yes' and f['rival_vegan'] != 'yes':
         bits.append('fully plant-based')
     if not bits:
-        return f"Same allergens as {f['rival_name']}, ₹{f['code_price'] - f['rival_price']:+d} on price." if f['code_price'] != f['rival_price'] else None
-    return f"Unlike {f['rival_name']} (₹{f['rival_price']}): " + ' and '.join(bits) + '.'
+        return f"Same allergens as {f['rival_name']}, {'+' if f['code_price'] > f['rival_price'] else '-'}{money(f, abs(f['code_price'] - f['rival_price']))} on price." if f['code_price'] != f['rival_price'] else None
+    return f"Unlike {f['rival_name']} ({money(f, f['rival_price'])}): " + ' and '.join(bits) + '.'
 
 
 # id: (surface, facts used, render)
 CLAIMS = {
     'hero.badges': ('page', ['vegan', 'allergens'], _badges),
-    'hero.price': ('page', ['code_price', 'mrp'], lambda f: f"₹{f['code_price']} (MRP ₹{f['mrp']})"),
-    'offer.savings': ('page', ['savings', 'savings_pct'], lambda f: f"You save ₹{f['savings']} ({f['savings_pct']}% off)"),
-    'offer.shipping': ('page', ['ships_free', 'ship_threshold', 'ship_fee'],
-                       lambda f: 'Ships free' if f['ships_free'] else f"Shipping ₹{f['ship_fee']} (free over ₹{f['ship_threshold']})"),
-    'pricing.emi': ('page', ['emi', 'emi_months'], lambda f: f"Or ₹{f['emi']}/month for {f['emi_months']} months"),
+    'hero.price': ('page', ['code_price', 'mrp', 'market'], lambda f: f"{money(f, f['code_price'])} ("
+                   + ('was' if f.get('market') == 'us' else 'MRP') + f" {money(f, f['mrp'])})"),
+    'offer.savings': ('page', ['savings', 'savings_pct', 'market'], lambda f: f"You save {money(f, f['savings'])} ({f['savings_pct']}% off)"),
+    'offer.shipping': ('page', ['ships_free', 'ship_threshold', 'ship_fee', 'market'],
+                       lambda f: 'Ships free' if f['ships_free'] else f"Shipping {money(f, f['ship_fee'])} (free over {money(f, f['ship_threshold'])})"),
+    'pricing.emi': ('page', ['emi', 'emi_months', 'market'], lambda f: f"Or {f['emi_months']} interest-free payments of {money(f, f['emi'])}"
+                    if f.get('market') == 'us' else f"Or {money(f, f['emi'])}/month for {f['emi_months']} months"),
     'faq.allergens': ('page', ['allergens'], lambda f: f"Contains: {_allergens(f)}." if _allergens(f) else 'Contains no major allergens listed in our recipe.'),
     'faq.vegan': ('page', ['vegan'], lambda f: 'Yes, every ingredient is plant-based.' if f['vegan'] == 'yes'
                   else 'No. Some ingredients are not plant-based, or may not be.'),
@@ -54,15 +63,16 @@ CLAIMS = {
     'ad.diet': ('ads', ['vegan', 'allergens'], lambda f: (_badges(f) + '. Snack without the guesswork.') if _badges(f) else None),
     'ad.price': ('ads', ['savings_pct', 'ships_free'], lambda f: f"{f['savings_pct']}% off today." + (' Ships free.' if f['ships_free'] else '')),
     'seo.title': ('seo', ['vegan', 'allergens'], lambda f: '{name}' + (f" | {_badges(f)}" if _badges(f) else '')),
-    'seo.description': ('seo', ['code_price', 'allergens'],
-                        lambda f: f"₹{f['code_price']}." + (f" Contains {_allergens(f)}." if _allergens(f) else '')),
-    'jsonld.offer': ('schema', ['code_price'], lambda f: f'"offers": {{"@type": "Offer", "price": "{f["code_price"]}", "priceCurrency": "INR"}}'),
+    'seo.description': ('seo', ['code_price', 'allergens', 'market'],
+                        lambda f: f"{money(f, f['code_price'])}." + (f" Contains {_allergens(f)}." if _allergens(f) else '')),
+    'jsonld.offer': ('schema', ['code_price', 'market'], lambda f: f'"offers": {{"@type": "Offer", "price": "{f["code_price"]}", '
+                     f'"priceCurrency": "{"USD" if f.get("market") == "us" else "INR"}"}}'),
     'jsonld.diet': ('schema', ['vegan', 'vegetarian', 'allergens'], lambda f: f'"suitableForDiet": [{_diet_types(f)}]'),
     'aeo.answer': ('aeo', ['vegan', 'allergens'], lambda f: f"Is {{name}} vegan? {'Yes' if f['vegan'] == 'yes' else 'No'}. "
                    + (f"It contains {_allergens(f)}." if _allergens(f) else 'No major allergens in the recipe.')),
     'proof.reviews': ('page', ['review_avg', 'review_count'],
                       lambda f: f"Rated {f['review_avg']} out of 5 by {f['review_count']} buyers" if f['review_count'] >= 20 else None),
-    'compare.rival': ('page', ['allergens', 'vegan', 'rival_allergens', 'rival_vegan', 'rival_price', 'code_price', 'rival_name'], _rival),
+    'compare.rival': ('page', ['allergens', 'vegan', 'rival_allergens', 'rival_vegan', 'rival_price', 'code_price', 'rival_name', 'market'], _rival),
     'email.subject': ('email', ['savings_pct', 'vegan'], lambda f: f"{f['savings_pct']}% off {{name}}"
                       + (' (vegan)' if f['vegan'] == 'yes' else '')),
 }

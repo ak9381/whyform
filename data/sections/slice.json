@@ -1,580 +1,1079 @@
 {
-"note": "Structure only, derived from Whyform v12 captures of 115 public homepages (Nov to Dec 2026): which section pattern each homepage uses, in order, and which canonical Iris technique ids it shows. No copy, headlines or images. Pattern, role and technique ids are canonical Iris taxonomy ids (prior work, visual-taxonomy d5b077c).",
+"note": "Structure only, derived from Whyform v12 captures of 179 public pages (homepages, pricing, product and more) (Nov to Dec 2026): which section pattern each homepage uses, in order, and which canonical Iris technique ids it shows. No copy, headlines or images. Pattern, role and technique ids are canonical Iris taxonomy ids (prior work, visual-taxonomy d5b077c).",
 "sites": [
 {
 "id": "1mg",
 "industry": "healthcare",
-"region": "in"
+"region": "in",
+"page_type": "homepage"
 },
 {
 "id": "1password",
 "industry": "security_infra",
-"region": "global"
+"region": "global",
+"page_type": "homepage"
+},
+{
+"id": "adminlte-demo",
+"industry": "saas",
+"region": "global",
+"page_type": "dashboard"
+},
+{
+"id": "ag-grid-demo",
+"industry": "saas",
+"region": "global",
+"page_type": "product-dashboard"
+},
+{
+"id": "allbirds-tree-runners",
+"industry": "d2c",
+"region": "us",
+"page_type": "product"
 },
 {
 "id": "allbirds",
 "industry": "d2c",
-"region": "us"
+"region": "us",
+"page_type": "homepage"
 },
 {
 "id": "anthropic",
 "industry": "ai_saas",
-"region": "global"
+"region": "global",
+"page_type": "homepage"
 },
 {
 "id": "apollo",
 "industry": "sales_crm",
-"region": "global"
+"region": "global",
+"page_type": "homepage"
 },
 {
 "id": "arc",
 "industry": "product_dev",
-"region": "global"
+"region": "global",
+"page_type": "homepage"
 },
 {
 "id": "asana",
 "industry": "productivity",
-"region": "global"
+"region": "global",
+"page_type": "homepage"
+},
+{
+"id": "ather",
+"industry": "automotive",
+"region": "in",
+"page_type": "homepage"
 },
 {
 "id": "attio",
 "industry": "sales_crm",
-"region": "global"
+"region": "global",
+"page_type": "homepage"
 },
 {
 "id": "basic-agency",
 "industry": "agency",
-"region": "global"
+"region": "global",
+"page_type": "homepage"
 },
 {
 "id": "bmw",
 "industry": "automotive",
-"region": "global"
+"region": "global",
+"page_type": "homepage"
+},
+{
+"id": "boat-airdopes-131",
+"industry": "d2c",
+"region": "in",
+"page_type": "product"
 },
 {
 "id": "boat",
 "industry": "d2c",
-"region": "in"
+"region": "in",
+"page_type": "homepage"
 },
 {
 "id": "bombay-shaving-company",
 "industry": "d2c",
-"region": "in"
+"region": "in",
+"page_type": "homepage"
 },
 {
 "id": "booking",
 "industry": "travel",
-"region": "global"
+"region": "global",
+"page_type": "homepage"
 },
 {
 "id": "byjus",
 "industry": "edtech",
-"region": "in"
+"region": "in",
+"page_type": "homepage"
 },
 {
 "id": "canva",
 "industry": "marketing",
-"region": "global"
+"region": "global",
+"page_type": "homepage"
 },
 {
 "id": "century-21",
 "industry": "real_estate",
-"region": "us"
+"region": "us",
+"page_type": "homepage"
 },
 {
 "id": "clickup",
 "industry": "productivity",
-"region": "global"
+"region": "global",
+"page_type": "homepage"
 },
 {
 "id": "cloudflare",
 "industry": "security_infra",
-"region": "global"
+"region": "global",
+"page_type": "homepage"
+},
+{
+"id": "codepen-pen",
+"industry": "product_dev",
+"region": "global",
+"page_type": "editor"
 },
 {
 "id": "coinbase",
 "industry": "crypto",
-"region": "global"
+"region": "global",
+"page_type": "homepage"
 },
 {
 "id": "compass",
 "industry": "real_estate",
-"region": "us"
+"region": "us",
+"page_type": "homepage"
 },
 {
 "id": "coursera",
 "industry": "edtech",
-"region": "global"
+"region": "global",
+"page_type": "homepage"
 },
 {
 "id": "cred",
 "industry": "fintech",
-"region": "in"
+"region": "in",
+"page_type": "homepage"
+},
+{
+"id": "daft",
+"industry": "real_estate",
+"region": "eu",
+"page_type": "homepage"
 },
 {
 "id": "darwinbox",
 "industry": "hr_recruiting",
-"region": "in"
+"region": "in",
+"page_type": "homepage"
 },
 {
 "id": "datadog",
 "industry": "security_infra",
-"region": "global"
+"region": "global",
+"page_type": "homepage"
 },
 {
 "id": "deliveroo",
 "industry": "food_delivery",
-"region": "global"
+"region": "global",
+"page_type": "homepage"
+},
+{
+"id": "diagrams-net-blank",
+"industry": "product_dev",
+"region": "global",
+"page_type": "whiteboard"
+},
+{
+"id": "diagrams-net",
+"industry": "product_dev",
+"region": "global",
+"page_type": "editor"
 },
 {
 "id": "dlf",
 "industry": "real_estate",
-"region": "in"
+"region": "in",
+"page_type": "homepage"
+},
+{
+"id": "duolingo",
+"industry": "edtech",
+"region": "global",
+"page_type": "homepage"
+},
+{
+"id": "ebay",
+"industry": "ecommerce",
+"region": "global",
+"page_type": "homepage"
 },
 {
 "id": "elevenlabs",
 "industry": "ai_saas",
-"region": "global"
+"region": "global",
+"page_type": "homepage"
 },
 {
 "id": "engel-voelkers",
 "industry": "real_estate",
-"region": "eu"
+"region": "eu",
+"page_type": "homepage"
 },
 {
 "id": "ethereum",
 "industry": "crypto",
-"region": "global"
+"region": "global",
+"page_type": "homepage"
+},
+{
+"id": "etsy",
+"industry": "ecommerce",
+"region": "global",
+"page_type": "homepage"
+},
+{
+"id": "expedia",
+"industry": "travel",
+"region": "global",
+"page_type": "homepage"
+},
+{
+"id": "figma-pricing",
+"industry": "saas",
+"region": "global",
+"page_type": "pricing"
 },
 {
 "id": "figma",
 "industry": "saas",
-"region": "global"
+"region": "global",
+"page_type": "homepage"
 },
 {
 "id": "flipkart",
 "industry": "ecommerce",
-"region": "in"
+"region": "in",
+"page_type": "homepage"
 },
 {
 "id": "foxtons",
 "industry": "real_estate",
-"region": "eu"
+"region": "eu",
+"page_type": "homepage"
 },
 {
 "id": "framer",
 "industry": "saas",
-"region": "global"
+"region": "global",
+"page_type": "homepage"
+},
+{
+"id": "funda",
+"industry": "real_estate",
+"region": "eu",
+"page_type": "homepage"
+},
+{
+"id": "gemini-app",
+"industry": "ai_saas",
+"region": "global",
+"page_type": "chat"
+},
+{
+"id": "github-blog",
+"industry": "product_dev",
+"region": "global",
+"page_type": "blog"
+},
+{
+"id": "github-docs",
+"industry": "product_dev",
+"region": "global",
+"page_type": "docs"
+},
+{
+"id": "github-login",
+"industry": "product_dev",
+"region": "global",
+"page_type": "auth"
 },
 {
 "id": "github",
 "industry": "product_dev",
-"region": "global"
+"region": "global",
+"page_type": "homepage"
 },
 {
 "id": "giveindia",
 "industry": "nonprofit",
-"region": "in"
+"region": "in",
+"page_type": "homepage"
+},
+{
+"id": "glossier-boy-brow",
+"industry": "d2c",
+"region": "us",
+"page_type": "product"
+},
+{
+"id": "glossier-cart",
+"industry": "d2c",
+"region": "us",
+"page_type": "cart"
+},
+{
+"id": "glossier-cloud-paint",
+"industry": "d2c",
+"region": "us",
+"page_type": "product"
 },
 {
 "id": "glossier",
 "industry": "d2c",
-"region": "us"
+"region": "us",
+"page_type": "homepage"
 },
 {
 "id": "gong",
 "industry": "sales_crm",
-"region": "global"
+"region": "global",
+"page_type": "homepage"
 },
 {
 "id": "govuk",
 "industry": "nonprofit",
-"region": "global"
+"region": "global",
+"page_type": "homepage"
+},
+{
+"id": "grafana-play",
+"industry": "saas",
+"region": "global",
+"page_type": "dashboard"
 },
 {
 "id": "greenhouse",
 "industry": "hr_recruiting",
-"region": "global"
+"region": "global",
+"page_type": "homepage"
 },
 {
 "id": "grubhub",
 "industry": "food_delivery",
-"region": "us"
+"region": "us",
+"page_type": "homepage"
 },
 {
 "id": "hashicorp",
 "industry": "security_infra",
-"region": "global"
+"region": "global",
+"page_type": "homepage"
 },
 {
 "id": "headspace",
 "industry": "healthcare",
-"region": "global"
+"region": "global",
+"page_type": "homepage"
+},
+{
+"id": "hemnet",
+"industry": "real_estate",
+"region": "eu",
+"page_type": "homepage"
+},
+{
+"id": "hf-chat",
+"industry": "ai_saas",
+"region": "global",
+"page_type": "chat"
 },
 {
 "id": "homelight",
 "industry": "real_estate",
-"region": "us"
+"region": "us",
+"page_type": "homepage"
+},
+{
+"id": "hubspot-pricing",
+"industry": "marketing",
+"region": "global",
+"page_type": "pricing"
 },
 {
 "id": "hubspot",
 "industry": "marketing",
-"region": "global"
+"region": "global",
+"page_type": "homepage"
 },
 {
 "id": "huge",
 "industry": "agency",
-"region": "global"
+"region": "global",
+"page_type": "homepage"
+},
+{
+"id": "idealista",
+"industry": "real_estate",
+"region": "eu",
+"page_type": "homepage"
 },
 {
 "id": "ideo",
 "industry": "agency",
-"region": "global"
+"region": "global",
+"page_type": "homepage"
 },
 {
 "id": "immoscout24",
 "industry": "real_estate",
-"region": "eu"
+"region": "eu",
+"page_type": "homepage"
 },
 {
 "id": "instrument",
 "industry": "agency",
-"region": "global"
+"region": "global",
+"page_type": "homepage"
 },
 {
 "id": "just-eat",
 "industry": "food_delivery",
-"region": "global"
+"region": "global",
+"page_type": "homepage"
 },
 {
 "id": "kayak",
 "industry": "travel",
-"region": "global"
+"region": "global",
+"page_type": "homepage"
 },
 {
 "id": "khan-academy",
 "industry": "edtech",
-"region": "global"
+"region": "global",
+"page_type": "homepage"
 },
 {
 "id": "kiva",
 "industry": "nonprofit",
-"region": "global"
+"region": "global",
+"page_type": "homepage"
+},
+{
+"id": "landor",
+"industry": "agency",
+"region": "global",
+"page_type": "homepage"
 },
 {
 "id": "lever",
 "industry": "hr_recruiting",
-"region": "global"
+"region": "global",
+"page_type": "homepage"
+},
+{
+"id": "linear-changelog",
+"industry": "saas",
+"region": "global",
+"page_type": "changelog"
+},
+{
+"id": "linear-login",
+"industry": "saas",
+"region": "global",
+"page_type": "auth"
+},
+{
+"id": "linear-pricing",
+"industry": "saas",
+"region": "global",
+"page_type": "pricing"
 },
 {
 "id": "linear",
 "industry": "saas",
-"region": "global"
+"region": "global",
+"page_type": "homepage"
 },
 {
 "id": "loom",
 "industry": "product_dev",
-"region": "global"
+"region": "global",
+"page_type": "homepage"
+},
+{
+"id": "magicbricks-listing",
+"industry": "real_estate",
+"region": "in",
+"page_type": "listing"
 },
 {
 "id": "magicbricks",
 "industry": "real_estate",
-"region": "in"
+"region": "in",
+"page_type": "homepage"
 },
 {
 "id": "mailchimp",
 "industry": "marketing",
-"region": "global"
+"region": "global",
+"page_type": "homepage"
 },
 {
 "id": "mamaearth",
 "industry": "d2c",
-"region": "in"
+"region": "in",
+"page_type": "homepage"
 },
 {
 "id": "masterclass",
 "industry": "edtech",
-"region": "global"
+"region": "global",
+"page_type": "homepage"
+},
+{
+"id": "mdn-web",
+"industry": "product_dev",
+"region": "global",
+"page_type": "docs"
+},
+{
+"id": "medium",
+"industry": "media",
+"region": "global",
+"page_type": "homepage"
 },
 {
 "id": "mercury",
 "industry": "fintech",
-"region": "us"
+"region": "us",
+"page_type": "homepage"
+},
+{
+"id": "metronic-demo",
+"industry": "saas",
+"region": "global",
+"page_type": "dashboard"
 },
 {
 "id": "midjourney",
 "industry": "ai_saas",
-"region": "global"
+"region": "global",
+"page_type": "homepage"
 },
 {
 "id": "miro",
 "industry": "productivity",
-"region": "global"
+"region": "global",
+"page_type": "homepage"
 },
 {
 "id": "moengage",
 "industry": "marketing",
-"region": "in"
+"region": "in",
+"page_type": "homepage"
 },
 {
 "id": "monday",
 "industry": "productivity",
-"region": "global"
+"region": "global",
+"page_type": "homepage"
+},
+{
+"id": "nobroker-listing",
+"industry": "real_estate",
+"region": "in",
+"page_type": "listing"
 },
 {
 "id": "nobroker",
 "industry": "real_estate",
-"region": "in"
+"region": "in",
+"page_type": "homepage"
+},
+{
+"id": "notion-careers",
+"industry": "saas",
+"region": "global",
+"page_type": "careers"
+},
+{
+"id": "notion-pricing",
+"industry": "saas",
+"region": "global",
+"page_type": "pricing"
 },
 {
 "id": "notion",
 "industry": "saas",
-"region": "global"
+"region": "global",
+"page_type": "homepage"
 },
 {
 "id": "offerpad",
 "industry": "real_estate",
-"region": "us"
+"region": "us",
+"page_type": "homepage"
 },
 {
 "id": "okta",
 "industry": "security_infra",
-"region": "global"
+"region": "global",
+"page_type": "homepage"
 },
 {
 "id": "ola-electric",
 "industry": "automotive",
-"region": "in"
+"region": "in",
+"page_type": "homepage"
 },
 {
 "id": "onthemarket",
 "industry": "real_estate",
-"region": "eu"
+"region": "eu",
+"page_type": "homepage"
 },
 {
 "id": "openai",
 "industry": "ai_saas",
-"region": "global"
+"region": "global",
+"page_type": "homepage"
 },
 {
 "id": "opendoor",
 "industry": "real_estate",
-"region": "us"
+"region": "us",
+"page_type": "homepage"
 },
 {
 "id": "pentagram",
 "industry": "agency",
-"region": "global"
+"region": "global",
+"page_type": "homepage"
+},
+{
+"id": "perplexity",
+"industry": "ai_saas",
+"region": "global",
+"page_type": "homepage"
 },
 {
 "id": "phantom",
 "industry": "crypto",
-"region": "global"
+"region": "global",
+"page_type": "homepage"
+},
+{
+"id": "photopea",
+"industry": "product_dev",
+"region": "global",
+"page_type": "editor"
 },
 {
 "id": "pipedrive",
 "industry": "sales_crm",
-"region": "global"
+"region": "global",
+"page_type": "homepage"
+},
+{
+"id": "plausible-demo",
+"industry": "saas",
+"region": "global",
+"page_type": "dashboard"
+},
+{
+"id": "polestar",
+"industry": "automotive",
+"region": "global",
+"page_type": "homepage"
 },
 {
 "id": "polygon",
 "industry": "crypto",
-"region": "global"
+"region": "global",
+"page_type": "homepage"
 },
 {
 "id": "posthog",
 "industry": "product_dev",
-"region": "global"
+"region": "global",
+"page_type": "homepage"
+},
+{
+"id": "practo",
+"industry": "healthcare",
+"region": "in",
+"page_type": "homepage"
 },
 {
 "id": "purplebricks",
 "industry": "real_estate",
-"region": "eu"
+"region": "eu",
+"page_type": "homepage"
 },
 {
 "id": "raycast",
 "industry": "product_dev",
-"region": "global"
+"region": "global",
+"page_type": "homepage"
+},
+{
+"id": "razorpay-pricing",
+"industry": "fintech",
+"region": "in",
+"page_type": "pricing"
 },
 {
 "id": "razorpay",
 "industry": "fintech",
-"region": "in"
+"region": "in",
+"page_type": "homepage"
 },
 {
 "id": "re-max",
 "industry": "real_estate",
-"region": "us"
+"region": "us",
+"page_type": "homepage"
 },
 {
 "id": "realtor",
 "industry": "real_estate",
-"region": "us"
+"region": "us",
+"page_type": "homepage"
 },
 {
 "id": "revolut",
 "industry": "fintech",
-"region": "global"
+"region": "global",
+"page_type": "homepage"
 },
 {
 "id": "rightmove",
 "industry": "real_estate",
-"region": "eu"
+"region": "eu",
+"page_type": "homepage"
 },
 {
 "id": "rippling",
 "industry": "hr_recruiting",
-"region": "global"
+"region": "global",
+"page_type": "homepage"
 },
 {
 "id": "rivian",
 "industry": "automotive",
-"region": "us"
+"region": "us",
+"page_type": "homepage"
 },
 {
 "id": "runway",
 "industry": "ai_saas",
-"region": "global"
+"region": "global",
+"page_type": "homepage"
 },
 {
 "id": "sarvam",
 "industry": "ai_saas",
-"region": "in"
+"region": "in",
+"page_type": "homepage"
 },
 {
 "id": "savills",
 "industry": "real_estate",
-"region": "eu"
+"region": "eu",
+"page_type": "homepage"
 },
 {
 "id": "scroll",
 "industry": "media",
-"region": "in"
+"region": "in",
+"page_type": "homepage"
+},
+{
+"id": "seloger",
+"industry": "real_estate",
+"region": "eu",
+"page_type": "homepage"
 },
 {
 "id": "semrush",
 "industry": "marketing",
-"region": "global"
+"region": "global",
+"page_type": "homepage"
+},
+{
+"id": "shadcn-auth",
+"industry": "saas",
+"region": "global",
+"page_type": "auth"
+},
+{
+"id": "shadcn-dashboard",
+"industry": "saas",
+"region": "global",
+"page_type": "dashboard"
+},
+{
+"id": "shadcn-playground",
+"industry": "saas",
+"region": "global",
+"page_type": "settings"
+},
+{
+"id": "shadcn-tasks",
+"industry": "saas",
+"region": "global",
+"page_type": "product-dashboard"
 },
 {
 "id": "shopify",
 "industry": "ecommerce",
-"region": "global"
+"region": "global",
+"page_type": "homepage"
 },
 {
 "id": "slack",
 "industry": "productivity",
-"region": "global"
+"region": "global",
+"page_type": "homepage"
 },
 {
 "id": "snyk",
 "industry": "security_infra",
-"region": "global"
+"region": "global",
+"page_type": "homepage"
+},
+{
+"id": "stackblitz-vite",
+"industry": "product_dev",
+"region": "global",
+"page_type": "editor"
+},
+{
+"id": "stripe-about",
+"industry": "saas",
+"region": "global",
+"page_type": "about"
+},
+{
+"id": "stripe-blog",
+"industry": "saas",
+"region": "global",
+"page_type": "blog"
+},
+{
+"id": "stripe-docs",
+"industry": "saas",
+"region": "global",
+"page_type": "docs"
 },
 {
 "id": "stripe",
 "industry": "saas",
-"region": "global"
+"region": "global",
+"page_type": "homepage"
 },
 {
 "id": "substack",
 "industry": "media",
-"region": "global"
+"region": "global",
+"page_type": "homepage"
 },
 {
 "id": "sugar-cosmetics",
 "industry": "d2c",
-"region": "in"
+"region": "in",
+"page_type": "homepage"
+},
+{
+"id": "supabase-docs",
+"industry": "product_dev",
+"region": "global",
+"page_type": "docs"
+},
+{
+"id": "supabase-signin",
+"industry": "product_dev",
+"region": "global",
+"page_type": "auth"
 },
 {
 "id": "supabase",
 "industry": "product_dev",
-"region": "global"
+"region": "global",
+"page_type": "homepage"
+},
+{
+"id": "tabler-preview",
+"industry": "saas",
+"region": "global",
+"page_type": "dashboard"
+},
+{
+"id": "tailwind-docs",
+"industry": "product_dev",
+"region": "global",
+"page_type": "docs"
+},
+{
+"id": "tanstack-table-basic",
+"industry": "saas",
+"region": "global",
+"page_type": "docs"
 },
 {
 "id": "teladoc",
 "industry": "healthcare",
-"region": "us"
+"region": "us",
+"page_type": "homepage"
 },
 {
 "id": "thehindu",
 "industry": "media",
-"region": "in"
+"region": "in",
+"page_type": "homepage"
 },
 {
 "id": "theverge",
 "industry": "media",
-"region": "global"
+"region": "global",
+"page_type": "homepage"
 },
 {
 "id": "toast",
 "industry": "food_delivery",
-"region": "us"
+"region": "us",
+"page_type": "homepage"
 },
 {
 "id": "tripadvisor",
 "industry": "travel",
-"region": "global"
+"region": "global",
+"page_type": "homepage"
 },
 {
 "id": "ubereats",
 "industry": "food_delivery",
-"region": "global"
+"region": "global",
+"page_type": "homepage"
 },
 {
 "id": "unacademy",
 "industry": "edtech",
-"region": "in"
+"region": "in",
+"page_type": "homepage"
 },
 {
 "id": "unicef",
 "industry": "nonprofit",
-"region": "global"
+"region": "global",
+"page_type": "homepage"
+},
+{
+"id": "vercel-blog",
+"industry": "saas",
+"region": "global",
+"page_type": "blog"
+},
+{
+"id": "vercel-docs",
+"industry": "saas",
+"region": "global",
+"page_type": "docs"
+},
+{
+"id": "vercel-login",
+"industry": "saas",
+"region": "global",
+"page_type": "auth"
+},
+{
+"id": "vercel-pricing",
+"industry": "saas",
+"region": "global",
+"page_type": "pricing"
 },
 {
 "id": "vercel",
 "industry": "saas",
-"region": "global"
+"region": "global",
+"page_type": "homepage"
+},
+{
+"id": "volt-dashboard",
+"industry": "saas",
+"region": "global",
+"page_type": "dashboard"
 },
 {
 "id": "wazirx",
 "industry": "crypto",
-"region": "in"
+"region": "in",
+"page_type": "homepage"
 },
 {
 "id": "webflow",
 "industry": "marketing",
-"region": "global"
+"region": "global",
+"page_type": "homepage"
 },
 {
 "id": "wellfound",
 "industry": "hr_recruiting",
-"region": "global"
+"region": "global",
+"page_type": "homepage"
 },
 {
 "id": "whoop",
 "industry": "healthcare",
-"region": "global"
+"region": "global",
+"page_type": "homepage"
+},
+{
+"id": "wikipedia",
+"industry": "nonprofit",
+"region": "global",
+"page_type": "homepage"
 },
 {
 "id": "wise",
 "industry": "fintech",
-"region": "global"
+"region": "global",
+"page_type": "homepage"
 },
 {
 "id": "zerion",
 "industry": "crypto",
-"region": "global"
+"region": "global",
+"page_type": "homepage"
 },
 {
 "id": "zerodha",
 "industry": "fintech",
-"region": "in"
+"region": "in",
+"page_type": "homepage"
 },
 {
 "id": "zoho",
 "industry": "sales_crm",
-"region": "in"
+"region": "in",
+"page_type": "homepage"
 }
 ],
 "sections": [
@@ -584,12 +1083,12 @@
 "ord": 0,
 "pattern": "split-hero",
 "techniques": [
-"maximal-density",
-"repetition",
-"typographic-hierarchy",
 "gaze-direction",
+"maximal-density",
+"reading-path",
+"repetition",
 "scale-contrast",
-"reading-path"
+"typographic-hierarchy"
 ]
 },
 {
@@ -598,10 +1097,10 @@
 "ord": 1,
 "pattern": "logo-wall",
 "techniques": [
-"maximal-density",
 "grid-discipline",
-"similarity-echo",
-"repetition"
+"maximal-density",
+"repetition",
+"similarity-echo"
 ]
 },
 {
@@ -632,10 +1131,10 @@
 "ord": 4,
 "pattern": "logo-wall",
 "techniques": [
-"maximal-density",
 "grid-discipline",
-"similarity-echo",
-"repetition"
+"maximal-density",
+"repetition",
+"similarity-echo"
 ]
 },
 {
@@ -767,6 +1266,244 @@
 "techniques": []
 },
 {
+"id": "adminlte-demo:0",
+"site": "adminlte-demo",
+"ord": 0,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "adminlte-demo:1",
+"site": "adminlte-demo",
+"ord": 1,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "adminlte-demo:2",
+"site": "adminlte-demo",
+"ord": 2,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "adminlte-demo:3",
+"site": "adminlte-demo",
+"ord": 3,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "adminlte-demo:4",
+"site": "adminlte-demo",
+"ord": 4,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "adminlte-demo:5",
+"site": "adminlte-demo",
+"ord": 5,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "adminlte-demo:6",
+"site": "adminlte-demo",
+"ord": 6,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "adminlte-demo:7",
+"site": "adminlte-demo",
+"ord": 7,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "adminlte-demo:8",
+"site": "adminlte-demo",
+"ord": 8,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "adminlte-demo:9",
+"site": "adminlte-demo",
+"ord": 9,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "adminlte-demo:10",
+"site": "adminlte-demo",
+"ord": 10,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "adminlte-demo:11",
+"site": "adminlte-demo",
+"ord": 11,
+"pattern": "gallery-section",
+"techniques": []
+},
+{
+"id": "adminlte-demo:12",
+"site": "adminlte-demo",
+"ord": 12,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "ag-grid-demo:0",
+"site": "ag-grid-demo",
+"ord": 0,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "ag-grid-demo:1",
+"site": "ag-grid-demo",
+"ord": 1,
+"pattern": "zigzag-features",
+"techniques": [
+"maximal-density",
+"reading-path",
+"repetition",
+"single-focus"
+]
+},
+{
+"id": "allbirds-tree-runners:0",
+"site": "allbirds-tree-runners",
+"ord": 0,
+"pattern": "announcement-bar",
+"techniques": [
+"repetition"
+]
+},
+{
+"id": "allbirds-tree-runners:1",
+"site": "allbirds-tree-runners",
+"ord": 1,
+"pattern": "site-header",
+"techniques": []
+},
+{
+"id": "allbirds-tree-runners:2",
+"site": "allbirds-tree-runners",
+"ord": 2,
+"pattern": "cart-drawer",
+"techniques": [
+"colour-contrast",
+"common-region"
+]
+},
+{
+"id": "allbirds-tree-runners:3",
+"site": "allbirds-tree-runners",
+"ord": 3,
+"pattern": "split-hero",
+"techniques": [
+"gaze-direction",
+"reading-path",
+"repetition",
+"scale-contrast"
+]
+},
+{
+"id": "allbirds-tree-runners:4",
+"site": "allbirds-tree-runners",
+"ord": 4,
+"pattern": "gallery-section",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "allbirds-tree-runners:5",
+"site": "allbirds-tree-runners",
+"ord": 5,
+"pattern": "content",
+"techniques": [
+"repetition",
+"typographic-hierarchy"
+]
+},
+{
+"id": "allbirds-tree-runners:6",
+"site": "allbirds-tree-runners",
+"ord": 6,
+"pattern": "horizontal-rail",
+"techniques": [
+"negative-space-figure",
+"proximity-grouping",
+"repetition"
+]
+},
+{
+"id": "allbirds-tree-runners:7",
+"site": "allbirds-tree-runners",
+"ord": 7,
+"pattern": "content",
+"techniques": [
+"negative-space-figure",
+"repetition"
+]
+},
+{
+"id": "allbirds-tree-runners:8",
+"site": "allbirds-tree-runners",
+"ord": 8,
+"pattern": "product-grid",
+"techniques": [
+"grid-discipline",
+"negative-space-figure",
+"pattern-break",
+"repetition",
+"similarity-echo",
+"typographic-hierarchy"
+]
+},
+{
+"id": "allbirds-tree-runners:9",
+"site": "allbirds-tree-runners",
+"ord": 9,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "allbirds-tree-runners:10",
+"site": "allbirds-tree-runners",
+"ord": 10,
+"pattern": "footer",
+"techniques": []
+},
+{
+"id": "allbirds-tree-runners:11",
+"site": "allbirds-tree-runners",
+"ord": 11,
+"pattern": "footer",
+"techniques": [
+"typographic-hierarchy"
+]
+},
+{
+"id": "allbirds-tree-runners:12",
+"site": "allbirds-tree-runners",
+"ord": 12,
+"pattern": "footer",
+"techniques": []
+},
+{
 "id": "allbirds:0",
 "site": "allbirds",
 "ord": 0,
@@ -798,11 +1535,11 @@
 "ord": 3,
 "pattern": "split-hero",
 "techniques": [
-"negative-space-figure",
-"repetition",
 "gaze-direction",
-"scale-contrast",
-"reading-path"
+"negative-space-figure",
+"reading-path",
+"repetition",
+"scale-contrast"
 ]
 },
 {
@@ -882,9 +1619,9 @@
 "ord": 0,
 "pattern": "campaign-hero",
 "techniques": [
-"semantic-contrast",
+"cultural-reference",
 "festive-codes",
-"cultural-reference"
+"semantic-contrast"
 ]
 },
 {
@@ -988,11 +1725,11 @@
 "ord": 0,
 "pattern": "split-hero",
 "techniques": [
-"negative-space-figure",
-"typographic-hierarchy",
 "gaze-direction",
+"negative-space-figure",
+"reading-path",
 "scale-contrast",
-"reading-path"
+"typographic-hierarchy"
 ]
 },
 {
@@ -1001,9 +1738,9 @@
 "ord": 1,
 "pattern": "timeline",
 "techniques": [
-"maximal-density",
 "colour-contrast",
-"continuation"
+"continuation",
+"maximal-density"
 ]
 },
 {
@@ -1083,11 +1820,11 @@
 "ord": 0,
 "pattern": "statement-hero",
 "techniques": [
-"negative-space-figure",
-"single-focus",
 "crop-tension",
 "isolation",
-"scale-contrast"
+"negative-space-figure",
+"scale-contrast",
+"single-focus"
 ]
 },
 {
@@ -1114,10 +1851,10 @@
 "pattern": "horizontal-rail",
 "techniques": [
 "maximal-density",
-"typographic-hierarchy",
-"scale-contrast",
 "proximity-grouping",
-"repetition"
+"repetition",
+"scale-contrast",
+"typographic-hierarchy"
 ]
 },
 {
@@ -1127,10 +1864,10 @@
 "pattern": "logo-wall",
 "techniques": [
 "maximal-density",
-"typographic-hierarchy",
+"repetition",
 "scale-contrast",
 "similarity-echo",
-"repetition"
+"typographic-hierarchy"
 ]
 },
 {
@@ -1149,8 +1886,8 @@
 "pattern": "content",
 "techniques": [
 "negative-space-figure",
-"typographic-hierarchy",
-"scale-contrast"
+"scale-contrast",
+"typographic-hierarchy"
 ]
 },
 {
@@ -1166,8 +1903,8 @@
 "ord": 8,
 "pattern": "content:proof",
 "techniques": [
-"typographic-hierarchy",
-"scale-contrast"
+"scale-contrast",
+"typographic-hierarchy"
 ]
 },
 {
@@ -1181,15 +1918,26 @@
 ]
 },
 {
+"id": "ather:0",
+"site": "ather",
+"ord": 0,
+"pattern": "horizontal-rail",
+"techniques": [
+"negative-space-figure",
+"proximity-grouping",
+"repetition"
+]
+},
+{
 "id": "attio:0",
 "site": "attio",
 "ord": 0,
 "pattern": "split-hero",
 "techniques": [
-"negative-space-figure",
 "gaze-direction",
-"scale-contrast",
-"reading-path"
+"negative-space-figure",
+"reading-path",
+"scale-contrast"
 ]
 },
 {
@@ -1304,10 +2052,10 @@
 "ord": 1,
 "pattern": "split-hero",
 "techniques": [
-"typographic-hierarchy",
 "gaze-direction",
+"reading-path",
 "scale-contrast",
-"reading-path"
+"typographic-hierarchy"
 ]
 },
 {
@@ -1367,15 +2115,176 @@
 "techniques": []
 },
 {
+"id": "boat-airdopes-131:0",
+"site": "boat-airdopes-131",
+"ord": 0,
+"pattern": "split-hero",
+"techniques": [
+"gaze-direction",
+"reading-path",
+"scale-contrast",
+"typographic-hierarchy"
+]
+},
+{
+"id": "boat-airdopes-131:1",
+"site": "boat-airdopes-131",
+"ord": 1,
+"pattern": "gallery-section",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "boat-airdopes-131:2",
+"site": "boat-airdopes-131",
+"ord": 2,
+"pattern": "faq-accordion",
+"techniques": [
+"typographic-hierarchy"
+]
+},
+{
+"id": "boat-airdopes-131:3",
+"site": "boat-airdopes-131",
+"ord": 3,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "boat-airdopes-131:4",
+"site": "boat-airdopes-131",
+"ord": 4,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "boat-airdopes-131:5",
+"site": "boat-airdopes-131",
+"ord": 5,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "boat-airdopes-131:6",
+"site": "boat-airdopes-131",
+"ord": 6,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "boat-airdopes-131:7",
+"site": "boat-airdopes-131",
+"ord": 7,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "boat-airdopes-131:8",
+"site": "boat-airdopes-131",
+"ord": 8,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "boat-airdopes-131:9",
+"site": "boat-airdopes-131",
+"ord": 9,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "boat-airdopes-131:10",
+"site": "boat-airdopes-131",
+"ord": 10,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "boat-airdopes-131:11",
+"site": "boat-airdopes-131",
+"ord": 11,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "boat-airdopes-131:12",
+"site": "boat-airdopes-131",
+"ord": 12,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "boat-airdopes-131:13",
+"site": "boat-airdopes-131",
+"ord": 13,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "boat-airdopes-131:14",
+"site": "boat-airdopes-131",
+"ord": 14,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "boat-airdopes-131:15",
+"site": "boat-airdopes-131",
+"ord": 15,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "boat-airdopes-131:16",
+"site": "boat-airdopes-131",
+"ord": 16,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "boat-airdopes-131:17",
+"site": "boat-airdopes-131",
+"ord": 17,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
 "id": "boat:0",
 "site": "boat",
 "ord": 0,
 "pattern": "split-hero",
 "techniques": [
-"maximal-density",
 "gaze-direction",
-"scale-contrast",
-"reading-path"
+"maximal-density",
+"reading-path",
+"scale-contrast"
 ]
 },
 {
@@ -1424,8 +2333,8 @@
 "pattern": "logo-wall",
 "techniques": [
 "negative-space-figure",
-"similarity-echo",
-"repetition"
+"repetition",
+"similarity-echo"
 ]
 },
 {
@@ -1611,12 +2520,12 @@
 "ord": 5,
 "pattern": "horizontal-rail",
 "techniques": [
-"maximal-density",
-"typographic-hierarchy",
-"scale-contrast",
 "grid-discipline",
+"maximal-density",
 "proximity-grouping",
-"repetition"
+"repetition",
+"scale-contrast",
+"typographic-hierarchy"
 ]
 },
 {
@@ -1651,8 +2560,8 @@
 "ord": 9,
 "pattern": "feature-grid",
 "techniques": [
-"scale-contrast",
-"grid-discipline"
+"grid-discipline",
+"scale-contrast"
 ]
 },
 {
@@ -1686,8 +2595,8 @@
 "pattern": "logo-wall",
 "techniques": [
 "maximal-density",
-"similarity-echo",
-"repetition"
+"repetition",
+"similarity-echo"
 ]
 },
 {
@@ -1712,10 +2621,10 @@
 "ord": 0,
 "pattern": "split-hero",
 "techniques": [
-"negative-space-figure",
 "gaze-direction",
-"scale-contrast",
-"reading-path"
+"negative-space-figure",
+"reading-path",
+"scale-contrast"
 ]
 },
 {
@@ -1852,9 +2761,9 @@
 "ord": 0,
 "pattern": "horizontal-rail",
 "techniques": [
-"typographic-hierarchy",
 "proximity-grouping",
-"repetition"
+"repetition",
+"typographic-hierarchy"
 ]
 },
 {
@@ -1878,9 +2787,9 @@
 "pattern": "horizontal-rail",
 "techniques": [
 "negative-space-figure",
-"typographic-hierarchy",
 "proximity-grouping",
-"repetition"
+"repetition",
+"typographic-hierarchy"
 ]
 },
 {
@@ -1899,8 +2808,8 @@
 "pattern": "split-hero",
 "techniques": [
 "gaze-direction",
-"scale-contrast",
-"reading-path"
+"reading-path",
+"scale-contrast"
 ]
 },
 {
@@ -1999,9 +2908,9 @@
 "ord": 0,
 "pattern": "statement-hero",
 "techniques": [
-"negative-space-figure",
 "crop-tension",
 "isolation",
+"negative-space-figure",
 "scale-contrast"
 ]
 },
@@ -2056,9 +2965,9 @@
 "pattern": "zigzag-features",
 "techniques": [
 "negative-space-figure",
-"single-focus",
+"reading-path",
 "repetition",
-"reading-path"
+"single-focus"
 ]
 },
 {
@@ -2067,9 +2976,9 @@
 "ord": 0,
 "pattern": "statement-hero",
 "techniques": [
-"negative-space-figure",
 "crop-tension",
 "isolation",
+"negative-space-figure",
 "scale-contrast"
 ]
 },
@@ -2172,8 +3081,8 @@
 "pattern": "split-hero",
 "techniques": [
 "gaze-direction",
-"scale-contrast",
-"reading-path"
+"reading-path",
+"scale-contrast"
 ]
 },
 {
@@ -2246,11 +3155,11 @@
 "ord": 8,
 "pattern": "pricing-table",
 "techniques": [
-"negative-space-figure",
-"typographic-hierarchy",
 "alignment-axis",
 "colour-contrast",
-"pattern-break"
+"negative-space-figure",
+"pattern-break",
+"typographic-hierarchy"
 ]
 },
 {
@@ -2284,6 +3193,128 @@
 "id": "cloudflare:12",
 "site": "cloudflare",
 "ord": 12,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "codepen-pen:0",
+"site": "codepen-pen",
+"ord": 0,
+"pattern": "site-header",
+"techniques": []
+},
+{
+"id": "codepen-pen:1",
+"site": "codepen-pen",
+"ord": 1,
+"pattern": "content",
+"techniques": [
+"negative-space-figure",
+"typographic-hierarchy"
+]
+},
+{
+"id": "codepen-pen:2",
+"site": "codepen-pen",
+"ord": 2,
+"pattern": "content",
+"techniques": [
+"negative-space-figure",
+"typographic-hierarchy"
+]
+},
+{
+"id": "codepen-pen:3",
+"site": "codepen-pen",
+"ord": 3,
+"pattern": "content",
+"techniques": [
+"negative-space-figure",
+"typographic-hierarchy"
+]
+},
+{
+"id": "codepen-pen:4",
+"site": "codepen-pen",
+"ord": 4,
+"pattern": "content",
+"techniques": [
+"typographic-hierarchy"
+]
+},
+{
+"id": "codepen-pen:5",
+"site": "codepen-pen",
+"ord": 5,
+"pattern": "content:media",
+"techniques": [
+"typographic-hierarchy"
+]
+},
+{
+"id": "codepen-pen:6",
+"site": "codepen-pen",
+"ord": 6,
+"pattern": "content",
+"techniques": [
+"typographic-hierarchy"
+]
+},
+{
+"id": "codepen-pen:7",
+"site": "codepen-pen",
+"ord": 7,
+"pattern": "content",
+"techniques": [
+"negative-space-figure",
+"typographic-hierarchy"
+]
+},
+{
+"id": "codepen-pen:8",
+"site": "codepen-pen",
+"ord": 8,
+"pattern": "content",
+"techniques": [
+"typographic-hierarchy"
+]
+},
+{
+"id": "codepen-pen:9",
+"site": "codepen-pen",
+"ord": 9,
+"pattern": "content",
+"techniques": [
+"typographic-hierarchy"
+]
+},
+{
+"id": "codepen-pen:10",
+"site": "codepen-pen",
+"ord": 10,
+"pattern": "footer",
+"techniques": []
+},
+{
+"id": "codepen-pen:11",
+"site": "codepen-pen",
+"ord": 11,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "codepen-pen:12",
+"site": "codepen-pen",
+"ord": 12,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "codepen-pen:13",
+"site": "codepen-pen",
+"ord": 13,
 "pattern": "content",
 "techniques": [
 "negative-space-figure"
@@ -2392,9 +3423,9 @@
 "pattern": "zigzag-features",
 "techniques": [
 "negative-space-figure",
-"single-focus",
+"reading-path",
 "repetition",
-"reading-path"
+"single-focus"
 ]
 },
 {
@@ -2429,8 +3460,8 @@
 "pattern": "split-hero",
 "techniques": [
 "gaze-direction",
-"scale-contrast",
-"reading-path"
+"reading-path",
+"scale-contrast"
 ]
 },
 {
@@ -2439,8 +3470,8 @@
 "ord": 1,
 "pattern": "feature-grid",
 "techniques": [
-"maximal-density",
-"grid-discipline"
+"grid-discipline",
+"maximal-density"
 ]
 },
 {
@@ -2493,11 +3524,11 @@
 "ord": 0,
 "pattern": "split-hero",
 "techniques": [
-"maximal-density",
-"typographic-hierarchy",
 "gaze-direction",
+"maximal-density",
+"reading-path",
 "scale-contrast",
-"reading-path"
+"typographic-hierarchy"
 ]
 },
 {
@@ -2507,9 +3538,9 @@
 "pattern": "logo-wall",
 "techniques": [
 "maximal-density",
-"typographic-hierarchy",
+"repetition",
 "similarity-echo",
-"repetition"
+"typographic-hierarchy"
 ]
 },
 {
@@ -2519,8 +3550,8 @@
 "pattern": "logo-wall",
 "techniques": [
 "maximal-density",
-"similarity-echo",
-"repetition"
+"repetition",
+"similarity-echo"
 ]
 },
 {
@@ -2529,9 +3560,9 @@
 "ord": 3,
 "pattern": "logo-wall",
 "techniques": [
-"typographic-hierarchy",
+"repetition",
 "similarity-echo",
-"repetition"
+"typographic-hierarchy"
 ]
 },
 {
@@ -2559,9 +3590,9 @@
 "pattern": "logo-wall",
 "techniques": [
 "maximal-density",
-"typographic-hierarchy",
+"repetition",
 "similarity-echo",
-"repetition"
+"typographic-hierarchy"
 ]
 },
 {
@@ -2585,8 +3616,8 @@
 "pattern": "review-summary",
 "techniques": [
 "grid-discipline",
-"typographic-hierarchy",
-"repetition"
+"repetition",
+"typographic-hierarchy"
 ]
 },
 {
@@ -2622,9 +3653,9 @@
 "pattern": "faq-accordion",
 "techniques": [
 "maximal-density",
-"typographic-hierarchy",
+"progressive-disclosure",
 "reduction",
-"progressive-disclosure"
+"typographic-hierarchy"
 ]
 },
 {
@@ -2685,8 +3716,8 @@
 "pattern": "logo-wall",
 "techniques": [
 "negative-space-figure",
-"similarity-echo",
-"repetition"
+"repetition",
+"similarity-echo"
 ]
 },
 {
@@ -2739,15 +3770,24 @@
 "techniques": []
 },
 {
+"id": "daft:0",
+"site": "daft",
+"ord": 0,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
 "id": "darwinbox:0",
 "site": "darwinbox",
 "ord": 0,
 "pattern": "split-hero",
 "techniques": [
-"negative-space-figure",
 "gaze-direction",
-"scale-contrast",
-"reading-path"
+"negative-space-figure",
+"reading-path",
+"scale-contrast"
 ]
 },
 {
@@ -2770,10 +3810,10 @@
 "ord": 3,
 "pattern": "split-hero",
 "techniques": [
-"typographic-hierarchy",
 "gaze-direction",
+"reading-path",
 "scale-contrast",
-"reading-path"
+"typographic-hierarchy"
 ]
 },
 {
@@ -2974,8 +4014,8 @@
 "pattern": "faq-accordion",
 "techniques": [
 "maximal-density",
-"reduction",
-"progressive-disclosure"
+"progressive-disclosure",
+"reduction"
 ]
 },
 {
@@ -2984,9 +4024,9 @@
 "ord": 12,
 "pattern": "zigzag-features",
 "techniques": [
-"single-focus",
+"reading-path",
 "repetition",
-"reading-path"
+"single-focus"
 ]
 },
 {
@@ -3003,8 +4043,8 @@
 "pattern": "split-hero",
 "techniques": [
 "gaze-direction",
-"scale-contrast",
-"reading-path"
+"reading-path",
+"scale-contrast"
 ]
 },
 {
@@ -3033,6 +4073,20 @@
 "site": "deliveroo",
 "ord": 4,
 "pattern": "content:identity",
+"techniques": []
+},
+{
+"id": "diagrams-net-blank:0",
+"site": "diagrams-net-blank",
+"ord": 0,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "diagrams-net:0",
+"site": "diagrams-net",
+"ord": 0,
+"pattern": "content",
 "techniques": []
 },
 {
@@ -3110,17 +4164,46 @@
 ]
 },
 {
+"id": "duolingo:0",
+"site": "duolingo",
+"ord": 0,
+"pattern": "statement-hero",
+"techniques": [
+"crop-tension",
+"isolation",
+"negative-space-figure",
+"scale-contrast",
+"single-focus"
+]
+},
+{
+"id": "ebay:0",
+"site": "ebay",
+"ord": 0,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "ebay:1",
+"site": "ebay",
+"ord": 1,
+"pattern": "footer",
+"techniques": []
+},
+{
 "id": "elevenlabs:0",
 "site": "elevenlabs",
 "ord": 0,
 "pattern": "statement-hero",
 "techniques": [
-"negative-space-figure",
-"typographic-hierarchy",
-"grid-discipline",
 "crop-tension",
+"grid-discipline",
 "isolation",
-"scale-contrast"
+"negative-space-figure",
+"scale-contrast",
+"typographic-hierarchy"
 ]
 },
 {
@@ -3138,8 +4221,8 @@
 "ord": 2,
 "pattern": "content",
 "techniques": [
-"maximal-density",
-"grid-discipline"
+"grid-discipline",
+"maximal-density"
 ]
 },
 {
@@ -3166,9 +4249,9 @@
 "ord": 5,
 "pattern": "cta-band",
 "techniques": [
+"grid-discipline",
 "negative-space-figure",
-"typographic-hierarchy",
-"grid-discipline"
+"typographic-hierarchy"
 ]
 },
 {
@@ -3177,9 +4260,9 @@
 "ord": 6,
 "pattern": "bento-grid",
 "techniques": [
-"scale-contrast",
+"grid-discipline",
 "pattern-break",
-"grid-discipline"
+"scale-contrast"
 ]
 },
 {
@@ -3195,9 +4278,9 @@
 "ord": 8,
 "pattern": "cta-band",
 "techniques": [
+"grid-discipline",
 "negative-space-figure",
-"typographic-hierarchy",
-"grid-discipline"
+"typographic-hierarchy"
 ]
 },
 {
@@ -3206,10 +4289,10 @@
 "ord": 9,
 "pattern": "bento-grid",
 "techniques": [
+"grid-discipline",
 "negative-space-figure",
-"scale-contrast",
 "pattern-break",
-"grid-discipline"
+"scale-contrast"
 ]
 },
 {
@@ -3227,8 +4310,8 @@
 "ord": 11,
 "pattern": "cta-band",
 "techniques": [
-"negative-space-figure",
-"grid-discipline"
+"grid-discipline",
+"negative-space-figure"
 ]
 },
 {
@@ -3237,8 +4320,8 @@
 "ord": 12,
 "pattern": "content",
 "techniques": [
-"typographic-hierarchy",
-"grid-discipline"
+"grid-discipline",
+"typographic-hierarchy"
 ]
 },
 {
@@ -3247,8 +4330,8 @@
 "ord": 13,
 "pattern": "content",
 "techniques": [
-"typographic-hierarchy",
-"grid-discipline"
+"grid-discipline",
+"typographic-hierarchy"
 ]
 },
 {
@@ -3257,8 +4340,8 @@
 "ord": 14,
 "pattern": "content",
 "techniques": [
-"typographic-hierarchy",
-"grid-discipline"
+"grid-discipline",
+"typographic-hierarchy"
 ]
 },
 {
@@ -3402,8 +4485,8 @@
 "pattern": "split-hero",
 "techniques": [
 "gaze-direction",
-"scale-contrast",
-"reading-path"
+"reading-path",
+"scale-contrast"
 ]
 },
 {
@@ -3475,16 +4558,90 @@
 ]
 },
 {
+"id": "etsy:0",
+"site": "etsy",
+"ord": 0,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "expedia:0",
+"site": "expedia",
+"ord": 0,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "figma-pricing:0",
+"site": "figma-pricing",
+"ord": 0,
+"pattern": "statement-hero",
+"techniques": [
+"crop-tension",
+"grid-discipline",
+"isolation",
+"maximal-density",
+"scale-contrast",
+"typographic-hierarchy"
+]
+},
+{
+"id": "figma-pricing:1",
+"site": "figma-pricing",
+"ord": 1,
+"pattern": "statement-hero",
+"techniques": [
+"crop-tension",
+"isolation",
+"negative-space-figure",
+"scale-contrast",
+"typographic-hierarchy"
+]
+},
+{
+"id": "figma-pricing:2",
+"site": "figma-pricing",
+"ord": 2,
+"pattern": "content",
+"techniques": [
+"scale-contrast"
+]
+},
+{
+"id": "figma-pricing:3",
+"site": "figma-pricing",
+"ord": 3,
+"pattern": "faq-accordion",
+"techniques": [
+"negative-space-figure",
+"progressive-disclosure",
+"reduction",
+"scale-contrast",
+"typographic-hierarchy"
+]
+},
+{
+"id": "figma-pricing:4",
+"site": "figma-pricing",
+"ord": 4,
+"pattern": "gallery-section",
+"techniques": [
+"maximal-density"
+]
+},
+{
 "id": "figma:0",
 "site": "figma",
 "ord": 0,
 "pattern": "statement-hero",
 "techniques": [
-"negative-space-figure",
-"single-focus",
 "crop-tension",
 "isolation",
-"scale-contrast"
+"negative-space-figure",
+"scale-contrast",
+"single-focus"
 ]
 },
 {
@@ -3502,9 +4659,9 @@
 "ord": 2,
 "pattern": "content",
 "techniques": [
+"grid-discipline",
 "negative-space-figure",
-"typographic-hierarchy",
-"grid-discipline"
+"typographic-hierarchy"
 ]
 },
 {
@@ -3532,9 +4689,9 @@
 "pattern": "logo-wall",
 "techniques": [
 "maximal-density",
+"repetition",
 "scale-contrast",
-"similarity-echo",
-"repetition"
+"similarity-echo"
 ]
 },
 {
@@ -3649,10 +4806,10 @@
 "ord": 0,
 "pattern": "statement-hero",
 "techniques": [
-"typographic-hierarchy",
 "crop-tension",
 "isolation",
-"scale-contrast"
+"scale-contrast",
+"typographic-hierarchy"
 ]
 },
 {
@@ -3661,8 +4818,8 @@
 "ord": 1,
 "pattern": "statement-hero",
 "techniques": [
-"grid-discipline",
 "crop-tension",
+"grid-discipline",
 "isolation",
 "scale-contrast"
 ]
@@ -3673,9 +4830,9 @@
 "ord": 2,
 "pattern": "statement-hero",
 "techniques": [
-"negative-space-figure",
 "crop-tension",
 "isolation",
+"negative-space-figure",
 "scale-contrast"
 ]
 },
@@ -3714,8 +4871,8 @@
 "ord": 6,
 "pattern": "horizontal-rail",
 "techniques": [
-"maximal-density",
 "grid-discipline",
+"maximal-density",
 "proximity-grouping",
 "repetition"
 ]
@@ -3726,8 +4883,8 @@
 "ord": 7,
 "pattern": "logo-wall",
 "techniques": [
-"similarity-echo",
-"repetition"
+"repetition",
+"similarity-echo"
 ]
 },
 {
@@ -3752,10 +4909,10 @@
 "ord": 0,
 "pattern": "split-hero",
 "techniques": [
-"negative-space-figure",
 "gaze-direction",
-"scale-contrast",
-"reading-path"
+"negative-space-figure",
+"reading-path",
+"scale-contrast"
 ]
 },
 {
@@ -3765,11 +4922,11 @@
 "pattern": "zigzag-features",
 "techniques": [
 "negative-space-figure",
-"typographic-hierarchy",
+"reading-path",
+"repetition",
 "scale-contrast",
 "single-focus",
-"repetition",
-"reading-path"
+"typographic-hierarchy"
 ]
 },
 {
@@ -3778,11 +4935,11 @@
 "ord": 2,
 "pattern": "bento-grid",
 "techniques": [
+"grid-discipline",
 "negative-space-figure",
-"typographic-hierarchy",
-"scale-contrast",
 "pattern-break",
-"grid-discipline"
+"scale-contrast",
+"typographic-hierarchy"
 ]
 },
 {
@@ -3801,9 +4958,9 @@
 "ord": 4,
 "pattern": "logo-wall",
 "techniques": [
+"repetition",
 "scale-contrast",
-"similarity-echo",
-"repetition"
+"similarity-echo"
 ]
 },
 {
@@ -3832,6 +4989,144 @@
 "techniques": []
 },
 {
+"id": "funda:0",
+"site": "funda",
+"ord": 0,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "funda:1",
+"site": "funda",
+"ord": 1,
+"pattern": "footer",
+"techniques": []
+},
+{
+"id": "gemini-app:0",
+"site": "gemini-app",
+"ord": 0,
+"pattern": "statement-hero",
+"techniques": [
+"crop-tension",
+"isolation",
+"scale-contrast"
+]
+},
+{
+"id": "github-blog:0",
+"site": "github-blog",
+"ord": 0,
+"pattern": "logo-wall",
+"techniques": [
+"negative-space-figure",
+"repetition",
+"similarity-echo"
+]
+},
+{
+"id": "github-blog:1",
+"site": "github-blog",
+"ord": 1,
+"pattern": "newsletter-signup",
+"techniques": []
+},
+{
+"id": "github-blog:2",
+"site": "github-blog",
+"ord": 2,
+"pattern": "feature-grid",
+"techniques": [
+"grid-discipline",
+"negative-space-figure",
+"typographic-hierarchy"
+]
+},
+{
+"id": "github-blog:3",
+"site": "github-blog",
+"ord": 3,
+"pattern": "content",
+"techniques": [
+"typographic-hierarchy"
+]
+},
+{
+"id": "github-blog:4",
+"site": "github-blog",
+"ord": 4,
+"pattern": "gallery-section",
+"techniques": [
+"negative-space-figure",
+"typographic-hierarchy"
+]
+},
+{
+"id": "github-blog:5",
+"site": "github-blog",
+"ord": 5,
+"pattern": "gallery-section",
+"techniques": [
+"typographic-hierarchy"
+]
+},
+{
+"id": "github-blog:6",
+"site": "github-blog",
+"ord": 6,
+"pattern": "logo-wall",
+"techniques": [
+"negative-space-figure",
+"repetition",
+"similarity-echo"
+]
+},
+{
+"id": "github-docs:0",
+"site": "github-docs",
+"ord": 0,
+"pattern": "site-header",
+"techniques": []
+},
+{
+"id": "github-docs:1",
+"site": "github-docs",
+"ord": 1,
+"pattern": "cta-band",
+"techniques": []
+},
+{
+"id": "github-docs:2",
+"site": "github-docs",
+"ord": 2,
+"pattern": "content",
+"techniques": [
+"maximal-density",
+"typographic-hierarchy"
+]
+},
+{
+"id": "github-docs:3",
+"site": "github-docs",
+"ord": 3,
+"pattern": "content",
+"techniques": [
+"typographic-hierarchy"
+]
+},
+{
+"id": "github-login:0",
+"site": "github-login",
+"ord": 0,
+"pattern": "statement-hero",
+"techniques": [
+"crop-tension",
+"isolation",
+"maximal-density",
+"scale-contrast"
+]
+},
+{
 "id": "github:0",
 "site": "github",
 "ord": 0,
@@ -3844,10 +5139,10 @@
 "ord": 1,
 "pattern": "split-hero",
 "techniques": [
-"negative-space-figure",
 "gaze-direction",
-"scale-contrast",
-"reading-path"
+"negative-space-figure",
+"reading-path",
+"scale-contrast"
 ]
 },
 {
@@ -3931,8 +5226,8 @@
 "pattern": "logo-wall",
 "techniques": [
 "negative-space-figure",
-"similarity-echo",
-"repetition"
+"repetition",
+"similarity-echo"
 ]
 },
 {
@@ -3976,9 +5271,9 @@
 "pattern": "faq-accordion",
 "techniques": [
 "maximal-density",
-"typographic-hierarchy",
+"progressive-disclosure",
 "reduction",
-"progressive-disclosure"
+"typographic-hierarchy"
 ]
 },
 {
@@ -3987,6 +5282,503 @@
 "ord": 2,
 "pattern": "content",
 "techniques": []
+},
+{
+"id": "glossier-boy-brow:0",
+"site": "glossier-boy-brow",
+"ord": 0,
+"pattern": "content",
+"techniques": [
+"maximal-density",
+"repetition"
+]
+},
+{
+"id": "glossier-boy-brow:1",
+"site": "glossier-boy-brow",
+"ord": 1,
+"pattern": "site-header",
+"techniques": []
+},
+{
+"id": "glossier-boy-brow:2",
+"site": "glossier-boy-brow",
+"ord": 2,
+"pattern": "gallery-section",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "glossier-boy-brow:3",
+"site": "glossier-boy-brow",
+"ord": 3,
+"pattern": "search-suggestions",
+"techniques": [
+"progressive-disclosure"
+]
+},
+{
+"id": "glossier-boy-brow:4",
+"site": "glossier-boy-brow",
+"ord": 4,
+"pattern": "product-grid",
+"techniques": [
+"grid-discipline",
+"maximal-density",
+"pattern-break",
+"repetition",
+"similarity-echo",
+"typographic-hierarchy"
+]
+},
+{
+"id": "glossier-boy-brow:5",
+"site": "glossier-boy-brow",
+"ord": 5,
+"pattern": "review-summary",
+"techniques": [
+"negative-space-figure",
+"repetition",
+"typographic-hierarchy"
+]
+},
+{
+"id": "glossier-boy-brow:6",
+"site": "glossier-boy-brow",
+"ord": 6,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "glossier-boy-brow:7",
+"site": "glossier-boy-brow",
+"ord": 7,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "glossier-boy-brow:8",
+"site": "glossier-boy-brow",
+"ord": 8,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "glossier-boy-brow:9",
+"site": "glossier-boy-brow",
+"ord": 9,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "glossier-boy-brow:10",
+"site": "glossier-boy-brow",
+"ord": 10,
+"pattern": "product-grid",
+"techniques": [
+"grid-discipline",
+"maximal-density",
+"pattern-break",
+"repetition",
+"similarity-echo",
+"typographic-hierarchy"
+]
+},
+{
+"id": "glossier-boy-brow:11",
+"site": "glossier-boy-brow",
+"ord": 11,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "glossier-boy-brow:12",
+"site": "glossier-boy-brow",
+"ord": 12,
+"pattern": "content",
+"techniques": [
+"repetition"
+]
+},
+{
+"id": "glossier-boy-brow:13",
+"site": "glossier-boy-brow",
+"ord": 13,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "glossier-boy-brow:14",
+"site": "glossier-boy-brow",
+"ord": 14,
+"pattern": "review-summary",
+"techniques": [
+"negative-space-figure",
+"repetition",
+"typographic-hierarchy"
+]
+},
+{
+"id": "glossier-boy-brow:15",
+"site": "glossier-boy-brow",
+"ord": 15,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "glossier-boy-brow:16",
+"site": "glossier-boy-brow",
+"ord": 16,
+"pattern": "footer",
+"techniques": [
+"typographic-hierarchy"
+]
+},
+{
+"id": "glossier-boy-brow:17",
+"site": "glossier-boy-brow",
+"ord": 17,
+"pattern": "content",
+"techniques": [
+"typographic-hierarchy"
+]
+},
+{
+"id": "glossier-boy-brow:18",
+"site": "glossier-boy-brow",
+"ord": 18,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "glossier-boy-brow:19",
+"site": "glossier-boy-brow",
+"ord": 19,
+"pattern": "stats-band",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "glossier-boy-brow:20",
+"site": "glossier-boy-brow",
+"ord": 20,
+"pattern": "newsletter-signup",
+"techniques": []
+},
+{
+"id": "glossier-boy-brow:21",
+"site": "glossier-boy-brow",
+"ord": 21,
+"pattern": "content:risk",
+"techniques": []
+},
+{
+"id": "glossier-boy-brow:22",
+"site": "glossier-boy-brow",
+"ord": 22,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "glossier-boy-brow:23",
+"site": "glossier-boy-brow",
+"ord": 23,
+"pattern": "horizontal-rail",
+"techniques": [
+"negative-space-figure",
+"proximity-grouping",
+"repetition"
+]
+},
+{
+"id": "glossier-cart:0",
+"site": "glossier-cart",
+"ord": 0,
+"pattern": "content",
+"techniques": [
+"maximal-density",
+"repetition"
+]
+},
+{
+"id": "glossier-cart:1",
+"site": "glossier-cart",
+"ord": 1,
+"pattern": "site-header",
+"techniques": []
+},
+{
+"id": "glossier-cart:2",
+"site": "glossier-cart",
+"ord": 2,
+"pattern": "gallery-section",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "glossier-cart:3",
+"site": "glossier-cart",
+"ord": 3,
+"pattern": "search-suggestions",
+"techniques": [
+"progressive-disclosure"
+]
+},
+{
+"id": "glossier-cart:4",
+"site": "glossier-cart",
+"ord": 4,
+"pattern": "footer",
+"techniques": [
+"typographic-hierarchy"
+]
+},
+{
+"id": "glossier-cart:5",
+"site": "glossier-cart",
+"ord": 5,
+"pattern": "content",
+"techniques": [
+"typographic-hierarchy"
+]
+},
+{
+"id": "glossier-cart:6",
+"site": "glossier-cart",
+"ord": 6,
+"pattern": "stats-band",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "glossier-cart:7",
+"site": "glossier-cart",
+"ord": 7,
+"pattern": "newsletter-signup",
+"techniques": []
+},
+{
+"id": "glossier-cart:8",
+"site": "glossier-cart",
+"ord": 8,
+"pattern": "content:risk",
+"techniques": []
+},
+{
+"id": "glossier-cloud-paint:0",
+"site": "glossier-cloud-paint",
+"ord": 0,
+"pattern": "content",
+"techniques": [
+"maximal-density",
+"repetition"
+]
+},
+{
+"id": "glossier-cloud-paint:1",
+"site": "glossier-cloud-paint",
+"ord": 1,
+"pattern": "site-header",
+"techniques": []
+},
+{
+"id": "glossier-cloud-paint:2",
+"site": "glossier-cloud-paint",
+"ord": 2,
+"pattern": "gallery-section",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "glossier-cloud-paint:3",
+"site": "glossier-cloud-paint",
+"ord": 3,
+"pattern": "search-suggestions",
+"techniques": [
+"progressive-disclosure"
+]
+},
+{
+"id": "glossier-cloud-paint:4",
+"site": "glossier-cloud-paint",
+"ord": 4,
+"pattern": "product-grid",
+"techniques": [
+"grid-discipline",
+"maximal-density",
+"pattern-break",
+"repetition",
+"similarity-echo",
+"typographic-hierarchy"
+]
+},
+{
+"id": "glossier-cloud-paint:5",
+"site": "glossier-cloud-paint",
+"ord": 5,
+"pattern": "review-summary",
+"techniques": [
+"negative-space-figure",
+"repetition",
+"typographic-hierarchy"
+]
+},
+{
+"id": "glossier-cloud-paint:6",
+"site": "glossier-cloud-paint",
+"ord": 6,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "glossier-cloud-paint:7",
+"site": "glossier-cloud-paint",
+"ord": 7,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "glossier-cloud-paint:8",
+"site": "glossier-cloud-paint",
+"ord": 8,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "glossier-cloud-paint:9",
+"site": "glossier-cloud-paint",
+"ord": 9,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "glossier-cloud-paint:10",
+"site": "glossier-cloud-paint",
+"ord": 10,
+"pattern": "product-grid",
+"techniques": [
+"grid-discipline",
+"maximal-density",
+"pattern-break",
+"repetition",
+"similarity-echo",
+"typographic-hierarchy"
+]
+},
+{
+"id": "glossier-cloud-paint:11",
+"site": "glossier-cloud-paint",
+"ord": 11,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "glossier-cloud-paint:12",
+"site": "glossier-cloud-paint",
+"ord": 12,
+"pattern": "horizontal-rail",
+"techniques": [
+"proximity-grouping",
+"repetition"
+]
+},
+{
+"id": "glossier-cloud-paint:13",
+"site": "glossier-cloud-paint",
+"ord": 13,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "glossier-cloud-paint:14",
+"site": "glossier-cloud-paint",
+"ord": 14,
+"pattern": "review-summary",
+"techniques": [
+"negative-space-figure",
+"repetition",
+"typographic-hierarchy"
+]
+},
+{
+"id": "glossier-cloud-paint:15",
+"site": "glossier-cloud-paint",
+"ord": 15,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "glossier-cloud-paint:16",
+"site": "glossier-cloud-paint",
+"ord": 16,
+"pattern": "footer",
+"techniques": [
+"typographic-hierarchy"
+]
+},
+{
+"id": "glossier-cloud-paint:17",
+"site": "glossier-cloud-paint",
+"ord": 17,
+"pattern": "content",
+"techniques": [
+"typographic-hierarchy"
+]
+},
+{
+"id": "glossier-cloud-paint:18",
+"site": "glossier-cloud-paint",
+"ord": 18,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "glossier-cloud-paint:19",
+"site": "glossier-cloud-paint",
+"ord": 19,
+"pattern": "stats-band",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "glossier-cloud-paint:20",
+"site": "glossier-cloud-paint",
+"ord": 20,
+"pattern": "newsletter-signup",
+"techniques": []
+},
+{
+"id": "glossier-cloud-paint:21",
+"site": "glossier-cloud-paint",
+"ord": 21,
+"pattern": "content:risk",
+"techniques": []
+},
+{
+"id": "glossier-cloud-paint:22",
+"site": "glossier-cloud-paint",
+"ord": 22,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "glossier-cloud-paint:23",
+"site": "glossier-cloud-paint",
+"ord": 23,
+"pattern": "horizontal-rail",
+"techniques": [
+"negative-space-figure",
+"proximity-grouping",
+"repetition"
+]
 },
 {
 "id": "glossier:0",
@@ -4029,12 +5821,12 @@
 "ord": 4,
 "pattern": "product-grid",
 "techniques": [
-"maximal-density",
-"repetition",
-"typographic-hierarchy",
-"pattern-break",
 "grid-discipline",
-"similarity-echo"
+"maximal-density",
+"pattern-break",
+"repetition",
+"similarity-echo",
+"typographic-hierarchy"
 ]
 },
 {
@@ -4125,11 +5917,11 @@
 "ord": 0,
 "pattern": "split-hero",
 "techniques": [
-"negative-space-figure",
-"single-focus",
 "gaze-direction",
+"negative-space-figure",
+"reading-path",
 "scale-contrast",
-"reading-path"
+"single-focus"
 ]
 },
 {
@@ -4199,8 +5991,8 @@
 "pattern": "logo-wall",
 "techniques": [
 "negative-space-figure",
-"similarity-echo",
-"repetition"
+"repetition",
+"similarity-echo"
 ]
 },
 {
@@ -4263,10 +6055,10 @@
 "pattern": "zigzag-features",
 "techniques": [
 "negative-space-figure",
-"typographic-hierarchy",
-"single-focus",
+"reading-path",
 "repetition",
-"reading-path"
+"single-focus",
+"typographic-hierarchy"
 ]
 },
 {
@@ -4295,14 +6087,114 @@
 "techniques": []
 },
 {
+"id": "grafana-play:0",
+"site": "grafana-play",
+"ord": 0,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "grafana-play:1",
+"site": "grafana-play",
+"ord": 1,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "grafana-play:2",
+"site": "grafana-play",
+"ord": 2,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "grafana-play:3",
+"site": "grafana-play",
+"ord": 3,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "grafana-play:4",
+"site": "grafana-play",
+"ord": 4,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "grafana-play:5",
+"site": "grafana-play",
+"ord": 5,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "grafana-play:6",
+"site": "grafana-play",
+"ord": 6,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "grafana-play:7",
+"site": "grafana-play",
+"ord": 7,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "grafana-play:8",
+"site": "grafana-play",
+"ord": 8,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "grafana-play:9",
+"site": "grafana-play",
+"ord": 9,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "grafana-play:10",
+"site": "grafana-play",
+"ord": 10,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "grafana-play:11",
+"site": "grafana-play",
+"ord": 11,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "grafana-play:12",
+"site": "grafana-play",
+"ord": 12,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "grafana-play:13",
+"site": "grafana-play",
+"ord": 13,
+"pattern": "content",
+"techniques": [
+"maximal-density"
+]
+},
+{
 "id": "greenhouse:0",
 "site": "greenhouse",
 "ord": 0,
 "pattern": "split-hero",
 "techniques": [
 "gaze-direction",
-"scale-contrast",
-"reading-path"
+"reading-path",
+"scale-contrast"
 ]
 },
 {
@@ -4363,8 +6255,8 @@
 "pattern": "logo-wall",
 "techniques": [
 "maximal-density",
-"similarity-echo",
-"repetition"
+"repetition",
+"similarity-echo"
 ]
 },
 {
@@ -4373,8 +6265,8 @@
 "ord": 8,
 "pattern": "logo-wall",
 "techniques": [
-"similarity-echo",
-"repetition"
+"repetition",
+"similarity-echo"
 ]
 },
 {
@@ -4418,10 +6310,10 @@
 "ord": 0,
 "pattern": "split-hero",
 "techniques": [
-"negative-space-figure",
 "gaze-direction",
-"scale-contrast",
-"reading-path"
+"negative-space-figure",
+"reading-path",
+"scale-contrast"
 ]
 },
 {
@@ -4430,10 +6322,10 @@
 "ord": 1,
 "pattern": "split-hero",
 "techniques": [
-"single-focus",
 "gaze-direction",
+"reading-path",
 "scale-contrast",
-"reading-path"
+"single-focus"
 ]
 },
 {
@@ -4443,8 +6335,8 @@
 "pattern": "split-hero",
 "techniques": [
 "gaze-direction",
-"scale-contrast",
-"reading-path"
+"reading-path",
+"scale-contrast"
 ]
 },
 {
@@ -4467,11 +6359,11 @@
 "ord": 1,
 "pattern": "campaign-hero",
 "techniques": [
-"negative-space-figure",
-"single-focus",
-"semantic-contrast",
+"cultural-reference",
 "festive-codes",
-"cultural-reference"
+"negative-space-figure",
+"semantic-contrast",
+"single-focus"
 ]
 },
 {
@@ -4481,8 +6373,8 @@
 "pattern": "logo-wall",
 "techniques": [
 "maximal-density",
-"similarity-echo",
-"repetition"
+"repetition",
+"similarity-echo"
 ]
 },
 {
@@ -4647,10 +6539,10 @@
 "ord": 7,
 "pattern": "zigzag-features",
 "techniques": [
-"scale-contrast",
-"single-focus",
+"reading-path",
 "repetition",
-"reading-path"
+"scale-contrast",
+"single-focus"
 ]
 },
 {
@@ -4659,9 +6551,9 @@
 "ord": 8,
 "pattern": "faq-accordion",
 "techniques": [
-"scale-contrast",
+"progressive-disclosure",
 "reduction",
-"progressive-disclosure"
+"scale-contrast"
 ]
 },
 {
@@ -4681,15 +6573,37 @@
 "techniques": []
 },
 {
+"id": "hemnet:0",
+"site": "hemnet",
+"ord": 0,
+"pattern": "split-hero",
+"techniques": [
+"gaze-direction",
+"negative-space-figure",
+"reading-path",
+"scale-contrast",
+"typographic-hierarchy"
+]
+},
+{
+"id": "hf-chat:0",
+"site": "hf-chat",
+"ord": 0,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
 "id": "homelight:0",
 "site": "homelight",
 "ord": 0,
 "pattern": "campaign-hero",
 "techniques": [
-"scale-contrast",
-"semantic-contrast",
+"cultural-reference",
 "festive-codes",
-"cultural-reference"
+"scale-contrast",
+"semantic-contrast"
 ]
 },
 {
@@ -4723,8 +6637,8 @@
 "ord": 4,
 "pattern": "testimonial-wall",
 "techniques": [
-"negative-space-figure",
-"grid-discipline"
+"grid-discipline",
+"negative-space-figure"
 ]
 },
 {
@@ -4734,8 +6648,8 @@
 "pattern": "logo-wall",
 "techniques": [
 "negative-space-figure",
-"similarity-echo",
-"repetition"
+"repetition",
+"similarity-echo"
 ]
 },
 {
@@ -4792,14 +6706,211 @@
 "techniques": []
 },
 {
+"id": "hubspot-pricing:0",
+"site": "hubspot-pricing",
+"ord": 0,
+"pattern": "site-header",
+"techniques": [
+"typographic-hierarchy"
+]
+},
+{
+"id": "hubspot-pricing:1",
+"site": "hubspot-pricing",
+"ord": 1,
+"pattern": "site-header",
+"techniques": [
+"typographic-hierarchy"
+]
+},
+{
+"id": "hubspot-pricing:2",
+"site": "hubspot-pricing",
+"ord": 2,
+"pattern": "site-header",
+"techniques": []
+},
+{
+"id": "hubspot-pricing:3",
+"site": "hubspot-pricing",
+"ord": 3,
+"pattern": "gallery-section",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "hubspot-pricing:4",
+"site": "hubspot-pricing",
+"ord": 4,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "hubspot-pricing:5",
+"site": "hubspot-pricing",
+"ord": 5,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "hubspot-pricing:6",
+"site": "hubspot-pricing",
+"ord": 6,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "hubspot-pricing:7",
+"site": "hubspot-pricing",
+"ord": 7,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "hubspot-pricing:8",
+"site": "hubspot-pricing",
+"ord": 8,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "hubspot-pricing:9",
+"site": "hubspot-pricing",
+"ord": 9,
+"pattern": "pricing-table",
+"techniques": [
+"alignment-axis",
+"colour-contrast",
+"negative-space-figure",
+"pattern-break"
+]
+},
+{
+"id": "hubspot-pricing:10",
+"site": "hubspot-pricing",
+"ord": 10,
+"pattern": "gallery-section",
+"techniques": [
+"negative-space-figure",
+"typographic-hierarchy"
+]
+},
+{
+"id": "hubspot-pricing:11",
+"site": "hubspot-pricing",
+"ord": 11,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "hubspot-pricing:12",
+"site": "hubspot-pricing",
+"ord": 12,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "hubspot-pricing:13",
+"site": "hubspot-pricing",
+"ord": 13,
+"pattern": "logo-wall",
+"techniques": [
+"negative-space-figure",
+"repetition",
+"similarity-echo"
+]
+},
+{
+"id": "hubspot-pricing:14",
+"site": "hubspot-pricing",
+"ord": 14,
+"pattern": "faq-accordion",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "hubspot-pricing:15",
+"site": "hubspot-pricing",
+"ord": 15,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "hubspot-pricing:16",
+"site": "hubspot-pricing",
+"ord": 16,
+"pattern": "footer",
+"techniques": []
+},
+{
+"id": "hubspot-pricing:17",
+"site": "hubspot-pricing",
+"ord": 17,
+"pattern": "footer",
+"techniques": []
+},
+{
+"id": "hubspot-pricing:18",
+"site": "hubspot-pricing",
+"ord": 18,
+"pattern": "footer",
+"techniques": []
+},
+{
+"id": "hubspot-pricing:19",
+"site": "hubspot-pricing",
+"ord": 19,
+"pattern": "footer",
+"techniques": []
+},
+{
+"id": "hubspot-pricing:20",
+"site": "hubspot-pricing",
+"ord": 20,
+"pattern": "footer",
+"techniques": []
+},
+{
+"id": "hubspot-pricing:21",
+"site": "hubspot-pricing",
+"ord": 21,
+"pattern": "footer",
+"techniques": []
+},
+{
+"id": "hubspot-pricing:22",
+"site": "hubspot-pricing",
+"ord": 22,
+"pattern": "footer",
+"techniques": []
+},
+{
 "id": "hubspot:0",
 "site": "hubspot",
 "ord": 0,
 "pattern": "statement-hero",
 "techniques": [
-"negative-space-figure",
 "crop-tension",
 "isolation",
+"negative-space-figure",
 "scale-contrast"
 ]
 },
@@ -4809,11 +6920,11 @@
 "ord": 1,
 "pattern": "split-hero",
 "techniques": [
-"negative-space-figure",
-"repetition",
 "gaze-direction",
-"scale-contrast",
-"reading-path"
+"negative-space-figure",
+"reading-path",
+"repetition",
+"scale-contrast"
 ]
 },
 {
@@ -4832,8 +6943,8 @@
 "pattern": "logo-wall",
 "techniques": [
 "negative-space-figure",
-"similarity-echo",
-"repetition"
+"repetition",
+"similarity-echo"
 ]
 },
 {
@@ -4843,10 +6954,10 @@
 "pattern": "logo-wall",
 "techniques": [
 "negative-space-figure",
-"typographic-hierarchy",
+"repetition",
 "scale-contrast",
 "similarity-echo",
-"repetition"
+"typographic-hierarchy"
 ]
 },
 {
@@ -4855,10 +6966,10 @@
 "ord": 5,
 "pattern": "horizontal-rail",
 "techniques": [
-"typographic-hierarchy",
-"scale-contrast",
 "proximity-grouping",
-"repetition"
+"repetition",
+"scale-contrast",
+"typographic-hierarchy"
 ]
 },
 {
@@ -4965,8 +7076,8 @@
 "ord": 0,
 "pattern": "sticky-header",
 "techniques": [
-"reduction",
-"alignment-axis"
+"alignment-axis",
+"reduction"
 ]
 },
 {
@@ -4993,8 +7104,8 @@
 "ord": 3,
 "pattern": "logo-wall",
 "techniques": [
-"similarity-echo",
-"repetition"
+"repetition",
+"similarity-echo"
 ]
 },
 {
@@ -5004,8 +7115,8 @@
 "pattern": "logo-wall",
 "techniques": [
 "negative-space-figure",
-"similarity-echo",
-"repetition"
+"repetition",
+"similarity-echo"
 ]
 },
 {
@@ -5028,6 +7139,19 @@
 "ord": 7,
 "pattern": "content",
 "techniques": []
+},
+{
+"id": "idealista:0",
+"site": "idealista",
+"ord": 0,
+"pattern": "split-hero",
+"techniques": [
+"gaze-direction",
+"negative-space-figure",
+"reading-path",
+"scale-contrast",
+"typographic-hierarchy"
+]
 },
 {
 "id": "ideo:0",
@@ -5163,10 +7287,10 @@
 "ord": 0,
 "pattern": "split-hero",
 "techniques": [
-"negative-space-figure",
 "gaze-direction",
-"scale-contrast",
-"reading-path"
+"negative-space-figure",
+"reading-path",
+"scale-contrast"
 ]
 },
 {
@@ -5224,8 +7348,8 @@
 "ord": 0,
 "pattern": "feature-grid",
 "techniques": [
-"maximal-density",
-"grid-discipline"
+"grid-discipline",
+"maximal-density"
 ]
 },
 {
@@ -5268,8 +7392,8 @@
 "ord": 5,
 "pattern": "feature-grid",
 "techniques": [
-"maximal-density",
-"grid-discipline"
+"grid-discipline",
+"maximal-density"
 ]
 },
 {
@@ -5278,12 +7402,12 @@
 "ord": 0,
 "pattern": "split-hero",
 "techniques": [
-"single-focus",
-"repetition",
-"typographic-hierarchy",
 "gaze-direction",
+"reading-path",
+"repetition",
 "scale-contrast",
-"reading-path"
+"single-focus",
+"typographic-hierarchy"
 ]
 },
 {
@@ -5336,8 +7460,8 @@
 "ord": 1,
 "pattern": "logo-wall",
 "techniques": [
-"similarity-echo",
-"repetition"
+"repetition",
+"similarity-echo"
 ]
 },
 {
@@ -5463,10 +7587,10 @@
 "ord": 0,
 "pattern": "split-hero",
 "techniques": [
-"typographic-hierarchy",
 "gaze-direction",
+"reading-path",
 "scale-contrast",
-"reading-path"
+"typographic-hierarchy"
 ]
 },
 {
@@ -5476,8 +7600,8 @@
 "pattern": "content:media",
 "techniques": [
 "negative-space-figure",
-"typographic-hierarchy",
-"scale-contrast"
+"scale-contrast",
+"typographic-hierarchy"
 ]
 },
 {
@@ -5534,8 +7658,8 @@
 "pattern": "logo-wall",
 "techniques": [
 "negative-space-figure",
-"similarity-echo",
-"repetition"
+"repetition",
+"similarity-echo"
 ]
 },
 {
@@ -5544,9 +7668,9 @@
 "ord": 0,
 "pattern": "statement-hero",
 "techniques": [
-"negative-space-figure",
 "crop-tension",
 "isolation",
+"negative-space-figure",
 "scale-contrast"
 ]
 },
@@ -5556,9 +7680,9 @@
 "ord": 1,
 "pattern": "horizontal-rail",
 "techniques": [
-"typographic-hierarchy",
 "proximity-grouping",
-"repetition"
+"repetition",
+"typographic-hierarchy"
 ]
 },
 {
@@ -5575,8 +7699,8 @@
 "pattern": "logo-wall",
 "techniques": [
 "negative-space-figure",
-"similarity-echo",
-"repetition"
+"repetition",
+"similarity-echo"
 ]
 },
 {
@@ -5622,14 +7746,21 @@
 "techniques": []
 },
 {
+"id": "landor:0",
+"site": "landor",
+"ord": 0,
+"pattern": "content",
+"techniques": []
+},
+{
 "id": "lever:0",
 "site": "lever",
 "ord": 0,
 "pattern": "statement-hero",
 "techniques": [
-"negative-space-figure",
 "crop-tension",
 "isolation",
+"negative-space-figure",
 "scale-contrast"
 ]
 },
@@ -5676,8 +7807,8 @@
 "pattern": "faq-accordion",
 "techniques": [
 "negative-space-figure",
-"reduction",
-"progressive-disclosure"
+"progressive-disclosure",
+"reduction"
 ]
 },
 {
@@ -5690,16 +7821,375 @@
 ]
 },
 {
+"id": "linear-changelog:0",
+"site": "linear-changelog",
+"ord": 0,
+"pattern": "content",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "linear-changelog:1",
+"site": "linear-changelog",
+"ord": 1,
+"pattern": "testimonial-wall",
+"techniques": [
+"typographic-hierarchy"
+]
+},
+{
+"id": "linear-changelog:2",
+"site": "linear-changelog",
+"ord": 2,
+"pattern": "content",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "linear-changelog:3",
+"site": "linear-changelog",
+"ord": 3,
+"pattern": "content",
+"techniques": [
+"maximal-density",
+"typographic-hierarchy"
+]
+},
+{
+"id": "linear-changelog:4",
+"site": "linear-changelog",
+"ord": 4,
+"pattern": "content",
+"techniques": [
+"negative-space-figure",
+"typographic-hierarchy"
+]
+},
+{
+"id": "linear-changelog:5",
+"site": "linear-changelog",
+"ord": 5,
+"pattern": "content:media",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "linear-changelog:6",
+"site": "linear-changelog",
+"ord": 6,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "linear-changelog:7",
+"site": "linear-changelog",
+"ord": 7,
+"pattern": "content",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "linear-changelog:8",
+"site": "linear-changelog",
+"ord": 8,
+"pattern": "content:media",
+"techniques": []
+},
+{
+"id": "linear-changelog:9",
+"site": "linear-changelog",
+"ord": 9,
+"pattern": "content",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "linear-login:0",
+"site": "linear-login",
+"ord": 0,
+"pattern": "statement-hero",
+"techniques": [
+"crop-tension",
+"isolation",
+"negative-space-figure",
+"scale-contrast"
+]
+},
+{
+"id": "linear-pricing:0",
+"site": "linear-pricing",
+"ord": 0,
+"pattern": "statement-hero",
+"techniques": [
+"crop-tension",
+"isolation",
+"scale-contrast",
+"typographic-hierarchy"
+]
+},
+{
+"id": "linear-pricing:1",
+"site": "linear-pricing",
+"ord": 1,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "linear-pricing:2",
+"site": "linear-pricing",
+"ord": 2,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "linear-pricing:3",
+"site": "linear-pricing",
+"ord": 3,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "linear-pricing:4",
+"site": "linear-pricing",
+"ord": 4,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "linear-pricing:5",
+"site": "linear-pricing",
+"ord": 5,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "linear-pricing:6",
+"site": "linear-pricing",
+"ord": 6,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "linear-pricing:7",
+"site": "linear-pricing",
+"ord": 7,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "linear-pricing:8",
+"site": "linear-pricing",
+"ord": 8,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "linear-pricing:9",
+"site": "linear-pricing",
+"ord": 9,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "linear-pricing:10",
+"site": "linear-pricing",
+"ord": 10,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "linear-pricing:11",
+"site": "linear-pricing",
+"ord": 11,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "linear-pricing:12",
+"site": "linear-pricing",
+"ord": 12,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "linear-pricing:13",
+"site": "linear-pricing",
+"ord": 13,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "linear-pricing:14",
+"site": "linear-pricing",
+"ord": 14,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "linear-pricing:15",
+"site": "linear-pricing",
+"ord": 15,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "linear-pricing:16",
+"site": "linear-pricing",
+"ord": 16,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "linear-pricing:17",
+"site": "linear-pricing",
+"ord": 17,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "linear-pricing:18",
+"site": "linear-pricing",
+"ord": 18,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "linear-pricing:19",
+"site": "linear-pricing",
+"ord": 19,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "linear-pricing:20",
+"site": "linear-pricing",
+"ord": 20,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "linear-pricing:21",
+"site": "linear-pricing",
+"ord": 21,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "linear-pricing:22",
+"site": "linear-pricing",
+"ord": 22,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "linear-pricing:23",
+"site": "linear-pricing",
+"ord": 23,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "linear-pricing:24",
+"site": "linear-pricing",
+"ord": 24,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "linear-pricing:25",
+"site": "linear-pricing",
+"ord": 25,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "linear-pricing:26",
+"site": "linear-pricing",
+"ord": 26,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "linear-pricing:27",
+"site": "linear-pricing",
+"ord": 27,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "linear-pricing:28",
+"site": "linear-pricing",
+"ord": 28,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "linear-pricing:29",
+"site": "linear-pricing",
+"ord": 29,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "linear-pricing:30",
+"site": "linear-pricing",
+"ord": 30,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "linear-pricing:31",
+"site": "linear-pricing",
+"ord": 31,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "linear-pricing:32",
+"site": "linear-pricing",
+"ord": 32,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "linear-pricing:33",
+"site": "linear-pricing",
+"ord": 33,
+"pattern": "content:proof",
+"techniques": []
+},
+{
+"id": "linear-pricing:34",
+"site": "linear-pricing",
+"ord": 34,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "linear-pricing:35",
+"site": "linear-pricing",
+"ord": 35,
+"pattern": "content",
+"techniques": []
+},
+{
 "id": "linear:0",
 "site": "linear",
 "ord": 0,
 "pattern": "split-hero",
 "techniques": [
-"negative-space-figure",
-"typographic-hierarchy",
 "gaze-direction",
+"negative-space-figure",
+"reading-path",
 "scale-contrast",
-"reading-path"
+"typographic-hierarchy"
 ]
 },
 {
@@ -5802,11 +8292,11 @@
 "ord": 0,
 "pattern": "statement-hero",
 "techniques": [
-"negative-space-figure",
-"single-focus",
 "crop-tension",
 "isolation",
-"scale-contrast"
+"negative-space-figure",
+"scale-contrast",
+"single-focus"
 ]
 },
 {
@@ -5816,8 +8306,8 @@
 "pattern": "logo-wall",
 "techniques": [
 "maximal-density",
-"similarity-echo",
-"repetition"
+"repetition",
+"similarity-echo"
 ]
 },
 {
@@ -5898,8 +8388,8 @@
 "ord": 10,
 "pattern": "logo-wall",
 "techniques": [
-"similarity-echo",
-"repetition"
+"repetition",
+"similarity-echo"
 ]
 },
 {
@@ -5919,6 +8409,284 @@
 ]
 },
 {
+"id": "magicbricks-listing:0",
+"site": "magicbricks-listing",
+"ord": 0,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "magicbricks-listing:1",
+"site": "magicbricks-listing",
+"ord": 1,
+"pattern": "feature-grid",
+"techniques": []
+},
+{
+"id": "magicbricks-listing:2",
+"site": "magicbricks-listing",
+"ord": 2,
+"pattern": "feature-grid",
+"techniques": []
+},
+{
+"id": "magicbricks-listing:3",
+"site": "magicbricks-listing",
+"ord": 3,
+"pattern": "feature-grid",
+"techniques": []
+},
+{
+"id": "magicbricks-listing:4",
+"site": "magicbricks-listing",
+"ord": 4,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "magicbricks-listing:5",
+"site": "magicbricks-listing",
+"ord": 5,
+"pattern": "feature-grid",
+"techniques": []
+},
+{
+"id": "magicbricks-listing:6",
+"site": "magicbricks-listing",
+"ord": 6,
+"pattern": "emi-calculator",
+"techniques": [
+"progressive-disclosure",
+"typographic-hierarchy"
+]
+},
+{
+"id": "magicbricks-listing:7",
+"site": "magicbricks-listing",
+"ord": 7,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "magicbricks-listing:8",
+"site": "magicbricks-listing",
+"ord": 8,
+"pattern": "emi-calculator",
+"techniques": [
+"progressive-disclosure",
+"typographic-hierarchy"
+]
+},
+{
+"id": "magicbricks-listing:9",
+"site": "magicbricks-listing",
+"ord": 9,
+"pattern": "emi-calculator",
+"techniques": [
+"progressive-disclosure",
+"typographic-hierarchy"
+]
+},
+{
+"id": "magicbricks-listing:10",
+"site": "magicbricks-listing",
+"ord": 10,
+"pattern": "horizontal-rail",
+"techniques": [
+"maximal-density",
+"proximity-grouping",
+"repetition"
+]
+},
+{
+"id": "magicbricks-listing:11",
+"site": "magicbricks-listing",
+"ord": 11,
+"pattern": "feature-grid",
+"techniques": []
+},
+{
+"id": "magicbricks-listing:12",
+"site": "magicbricks-listing",
+"ord": 12,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "magicbricks-listing:13",
+"site": "magicbricks-listing",
+"ord": 13,
+"pattern": "feature-grid",
+"techniques": []
+},
+{
+"id": "magicbricks-listing:14",
+"site": "magicbricks-listing",
+"ord": 14,
+"pattern": "horizontal-rail",
+"techniques": [
+"maximal-density",
+"proximity-grouping",
+"repetition"
+]
+},
+{
+"id": "magicbricks-listing:15",
+"site": "magicbricks-listing",
+"ord": 15,
+"pattern": "feature-grid",
+"techniques": []
+},
+{
+"id": "magicbricks-listing:16",
+"site": "magicbricks-listing",
+"ord": 16,
+"pattern": "feature-grid",
+"techniques": []
+},
+{
+"id": "magicbricks-listing:17",
+"site": "magicbricks-listing",
+"ord": 17,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "magicbricks-listing:18",
+"site": "magicbricks-listing",
+"ord": 18,
+"pattern": "feature-grid",
+"techniques": []
+},
+{
+"id": "magicbricks-listing:19",
+"site": "magicbricks-listing",
+"ord": 19,
+"pattern": "feature-grid",
+"techniques": []
+},
+{
+"id": "magicbricks-listing:20",
+"site": "magicbricks-listing",
+"ord": 20,
+"pattern": "feature-grid",
+"techniques": []
+},
+{
+"id": "magicbricks-listing:21",
+"site": "magicbricks-listing",
+"ord": 21,
+"pattern": "feature-grid",
+"techniques": []
+},
+{
+"id": "magicbricks-listing:22",
+"site": "magicbricks-listing",
+"ord": 22,
+"pattern": "feature-grid",
+"techniques": []
+},
+{
+"id": "magicbricks-listing:23",
+"site": "magicbricks-listing",
+"ord": 23,
+"pattern": "feature-grid",
+"techniques": []
+},
+{
+"id": "magicbricks-listing:24",
+"site": "magicbricks-listing",
+"ord": 24,
+"pattern": "feature-grid",
+"techniques": []
+},
+{
+"id": "magicbricks-listing:25",
+"site": "magicbricks-listing",
+"ord": 25,
+"pattern": "feature-grid",
+"techniques": []
+},
+{
+"id": "magicbricks-listing:26",
+"site": "magicbricks-listing",
+"ord": 26,
+"pattern": "emi-calculator",
+"techniques": [
+"progressive-disclosure",
+"typographic-hierarchy"
+]
+},
+{
+"id": "magicbricks-listing:27",
+"site": "magicbricks-listing",
+"ord": 27,
+"pattern": "feature-grid",
+"techniques": []
+},
+{
+"id": "magicbricks-listing:28",
+"site": "magicbricks-listing",
+"ord": 28,
+"pattern": "emi-calculator",
+"techniques": [
+"progressive-disclosure",
+"typographic-hierarchy"
+]
+},
+{
+"id": "magicbricks-listing:29",
+"site": "magicbricks-listing",
+"ord": 29,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "magicbricks-listing:30",
+"site": "magicbricks-listing",
+"ord": 30,
+"pattern": "feature-grid",
+"techniques": []
+},
+{
+"id": "magicbricks-listing:31",
+"site": "magicbricks-listing",
+"ord": 31,
+"pattern": "emi-calculator",
+"techniques": [
+"progressive-disclosure",
+"typographic-hierarchy"
+]
+},
+{
+"id": "magicbricks-listing:32",
+"site": "magicbricks-listing",
+"ord": 32,
+"pattern": "feature-grid",
+"techniques": []
+},
+{
+"id": "magicbricks-listing:33",
+"site": "magicbricks-listing",
+"ord": 33,
+"pattern": "feature-grid",
+"techniques": []
+},
+{
+"id": "magicbricks-listing:34",
+"site": "magicbricks-listing",
+"ord": 34,
+"pattern": "feature-grid",
+"techniques": []
+},
+{
+"id": "magicbricks-listing:35",
+"site": "magicbricks-listing",
+"ord": 35,
+"pattern": "feature-grid",
+"techniques": []
+},
+{
 "id": "magicbricks:0",
 "site": "magicbricks",
 "ord": 0,
@@ -5931,8 +8699,8 @@
 "ord": 1,
 "pattern": "product-grid",
 "techniques": [
-"pattern-break",
 "grid-discipline",
+"pattern-break",
 "similarity-echo"
 ]
 },
@@ -5942,8 +8710,8 @@
 "ord": 2,
 "pattern": "horizontal-rail",
 "techniques": [
-"negative-space-figure",
 "grid-discipline",
+"negative-space-figure",
 "proximity-grouping",
 "repetition"
 ]
@@ -5954,10 +8722,10 @@
 "ord": 3,
 "pattern": "logo-wall",
 "techniques": [
-"negative-space-figure",
 "grid-discipline",
-"similarity-echo",
-"repetition"
+"negative-space-figure",
+"repetition",
+"similarity-echo"
 ]
 },
 {
@@ -5975,8 +8743,8 @@
 "ord": 5,
 "pattern": "logo-wall",
 "techniques": [
-"similarity-echo",
-"repetition"
+"repetition",
+"similarity-echo"
 ]
 },
 {
@@ -5985,8 +8753,8 @@
 "ord": 6,
 "pattern": "logo-wall",
 "techniques": [
-"similarity-echo",
-"repetition"
+"repetition",
+"similarity-echo"
 ]
 },
 {
@@ -6002,8 +8770,8 @@
 "ord": 8,
 "pattern": "review-summary",
 "techniques": [
-"typographic-hierarchy",
-"repetition"
+"repetition",
+"typographic-hierarchy"
 ]
 },
 {
@@ -6124,8 +8892,8 @@
 "pattern": "split-hero",
 "techniques": [
 "gaze-direction",
-"scale-contrast",
-"reading-path"
+"reading-path",
+"scale-contrast"
 ]
 },
 {
@@ -6176,8 +8944,8 @@
 "ord": 7,
 "pattern": "logo-wall",
 "techniques": [
-"similarity-echo",
-"repetition"
+"repetition",
+"similarity-echo"
 ]
 },
 {
@@ -6204,9 +8972,9 @@
 "ord": 0,
 "pattern": "sticky-header",
 "techniques": [
-"repetition",
+"alignment-axis",
 "reduction",
-"alignment-axis"
+"repetition"
 ]
 },
 {
@@ -6296,8 +9064,8 @@
 "pattern": "logo-wall",
 "techniques": [
 "maximal-density",
-"similarity-echo",
-"repetition"
+"repetition",
+"similarity-echo"
 ]
 },
 {
@@ -6588,9 +9356,9 @@
 "ord": 27,
 "pattern": "horizontal-rail",
 "techniques": [
-"typographic-hierarchy",
 "proximity-grouping",
-"repetition"
+"repetition",
+"typographic-hierarchy"
 ]
 },
 {
@@ -6633,9 +9401,9 @@
 "ord": 32,
 "pattern": "zigzag-features",
 "techniques": [
-"single-focus",
+"reading-path",
 "repetition",
-"reading-path"
+"single-focus"
 ]
 },
 {
@@ -6651,9 +9419,118 @@
 "ord": 34,
 "pattern": "faq-accordion",
 "techniques": [
-"typographic-hierarchy",
+"progressive-disclosure",
 "reduction",
-"progressive-disclosure"
+"typographic-hierarchy"
+]
+},
+{
+"id": "mdn-web:0",
+"site": "mdn-web",
+"ord": 0,
+"pattern": "content",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "mdn-web:1",
+"site": "mdn-web",
+"ord": 1,
+"pattern": "content",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "mdn-web:2",
+"site": "mdn-web",
+"ord": 2,
+"pattern": "content",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "mdn-web:3",
+"site": "mdn-web",
+"ord": 3,
+"pattern": "content",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "mdn-web:4",
+"site": "mdn-web",
+"ord": 4,
+"pattern": "content",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "mdn-web:5",
+"site": "mdn-web",
+"ord": 5,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "mdn-web:6",
+"site": "mdn-web",
+"ord": 6,
+"pattern": "content",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "mdn-web:7",
+"site": "mdn-web",
+"ord": 7,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "mdn-web:8",
+"site": "mdn-web",
+"ord": 8,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "mdn-web:9",
+"site": "mdn-web",
+"ord": 9,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "mdn-web:10",
+"site": "mdn-web",
+"ord": 10,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "mdn-web:11",
+"site": "mdn-web",
+"ord": 11,
+"pattern": "footer",
+"techniques": []
+},
+{
+"id": "medium:0",
+"site": "medium",
+"ord": 0,
+"pattern": "split-hero",
+"techniques": [
+"gaze-direction",
+"negative-space-figure",
+"reading-path",
+"scale-contrast",
+"typographic-hierarchy"
 ]
 },
 {
@@ -6662,9 +9539,9 @@
 "ord": 0,
 "pattern": "video-hero",
 "techniques": [
+"motion-cue",
 "negative-space-figure",
-"sequenced-reveal",
-"motion-cue"
+"sequenced-reveal"
 ]
 },
 {
@@ -6766,9 +9643,9 @@
 "ord": 12,
 "pattern": "pricing-table",
 "techniques": [
-"negative-space-figure",
 "alignment-axis",
 "colour-contrast",
+"negative-space-figure",
 "pattern-break"
 ]
 },
@@ -6782,15 +9659,88 @@
 ]
 },
 {
+"id": "metronic-demo:0",
+"site": "metronic-demo",
+"ord": 0,
+"pattern": "split-hero",
+"techniques": [
+"gaze-direction",
+"reading-path",
+"scale-contrast",
+"typographic-hierarchy"
+]
+},
+{
+"id": "metronic-demo:1",
+"site": "metronic-demo",
+"ord": 1,
+"pattern": "gallery-section",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "metronic-demo:2",
+"site": "metronic-demo",
+"ord": 2,
+"pattern": "pricing-table",
+"techniques": [
+"alignment-axis",
+"colour-contrast",
+"negative-space-figure",
+"pattern-break",
+"typographic-hierarchy"
+]
+},
+{
+"id": "metronic-demo:3",
+"site": "metronic-demo",
+"ord": 3,
+"pattern": "gallery-section",
+"techniques": [
+"typographic-hierarchy"
+]
+},
+{
+"id": "metronic-demo:4",
+"site": "metronic-demo",
+"ord": 4,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "metronic-demo:5",
+"site": "metronic-demo",
+"ord": 5,
+"pattern": "gallery-section",
+"techniques": []
+},
+{
+"id": "metronic-demo:6",
+"site": "metronic-demo",
+"ord": 6,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "metronic-demo:7",
+"site": "metronic-demo",
+"ord": 7,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
 "id": "midjourney:0",
 "site": "midjourney",
 "ord": 0,
 "pattern": "statement-hero",
 "techniques": [
-"single-focus",
 "crop-tension",
 "isolation",
-"scale-contrast"
+"scale-contrast",
+"single-focus"
 ]
 },
 {
@@ -6800,8 +9750,8 @@
 "pattern": "split-hero",
 "techniques": [
 "gaze-direction",
-"scale-contrast",
-"reading-path"
+"reading-path",
+"scale-contrast"
 ]
 },
 {
@@ -6824,9 +9774,9 @@
 "ord": 0,
 "pattern": "statement-hero",
 "techniques": [
-"maximal-density",
 "crop-tension",
 "isolation",
+"maximal-density",
 "scale-contrast"
 ]
 },
@@ -6836,10 +9786,10 @@
 "ord": 1,
 "pattern": "split-hero",
 "techniques": [
-"negative-space-figure",
 "gaze-direction",
-"scale-contrast",
-"reading-path"
+"negative-space-figure",
+"reading-path",
+"scale-contrast"
 ]
 },
 {
@@ -6848,9 +9798,9 @@
 "ord": 2,
 "pattern": "statement-hero",
 "techniques": [
-"negative-space-figure",
 "crop-tension",
 "isolation",
+"negative-space-figure",
 "scale-contrast"
 ]
 },
@@ -6870,10 +9820,10 @@
 "ord": 0,
 "pattern": "split-hero",
 "techniques": [
-"negative-space-figure",
 "gaze-direction",
-"scale-contrast",
-"reading-path"
+"negative-space-figure",
+"reading-path",
+"scale-contrast"
 ]
 },
 {
@@ -6883,8 +9833,8 @@
 "pattern": "logo-wall",
 "techniques": [
 "maximal-density",
-"similarity-echo",
-"repetition"
+"repetition",
+"similarity-echo"
 ]
 },
 {
@@ -6908,8 +9858,8 @@
 "pattern": "logo-wall",
 "techniques": [
 "maximal-density",
-"similarity-echo",
-"repetition"
+"repetition",
+"similarity-echo"
 ]
 },
 {
@@ -6918,9 +9868,9 @@
 "ord": 5,
 "pattern": "logo-wall",
 "techniques": [
-"typographic-hierarchy",
+"repetition",
 "similarity-echo",
-"repetition"
+"typographic-hierarchy"
 ]
 },
 {
@@ -6963,8 +9913,8 @@
 "pattern": "split-hero",
 "techniques": [
 "gaze-direction",
-"scale-contrast",
-"reading-path"
+"reading-path",
+"scale-contrast"
 ]
 },
 {
@@ -6974,8 +9924,8 @@
 "pattern": "logo-wall",
 "techniques": [
 "maximal-density",
-"similarity-echo",
-"repetition"
+"repetition",
+"similarity-echo"
 ]
 },
 {
@@ -6984,9 +9934,9 @@
 "ord": 3,
 "pattern": "zigzag-features",
 "techniques": [
-"single-focus",
+"reading-path",
 "repetition",
-"reading-path"
+"single-focus"
 ]
 },
 {
@@ -7083,9 +10033,9 @@
 "pattern": "logo-wall",
 "techniques": [
 "negative-space-figure",
-"typographic-hierarchy",
+"repetition",
 "similarity-echo",
-"repetition"
+"typographic-hierarchy"
 ]
 },
 {
@@ -7126,8 +10076,8 @@
 "ord": 18,
 "pattern": "logo-wall",
 "techniques": [
-"similarity-echo",
-"repetition"
+"repetition",
+"similarity-echo"
 ]
 },
 {
@@ -7168,15 +10118,27 @@
 "techniques": []
 },
 {
+"id": "nobroker-listing:0",
+"site": "nobroker-listing",
+"ord": 0,
+"pattern": "split-hero",
+"techniques": [
+"gaze-direction",
+"grid-discipline",
+"reading-path",
+"scale-contrast"
+]
+},
+{
 "id": "nobroker:0",
 "site": "nobroker",
 "ord": 0,
 "pattern": "split-hero",
 "techniques": [
-"maximal-density",
 "gaze-direction",
-"scale-contrast",
-"reading-path"
+"maximal-density",
+"reading-path",
+"scale-contrast"
 ]
 },
 {
@@ -7192,11 +10154,11 @@
 "ord": 2,
 "pattern": "zigzag-features",
 "techniques": [
-"maximal-density",
 "grid-discipline",
-"single-focus",
+"maximal-density",
+"reading-path",
 "repetition",
-"reading-path"
+"single-focus"
 ]
 },
 {
@@ -7270,14 +10232,270 @@
 "techniques": []
 },
 {
+"id": "notion-careers:0",
+"site": "notion-careers",
+"ord": 0,
+"pattern": "campaign-hero",
+"techniques": [
+"cultural-reference",
+"festive-codes",
+"negative-space-figure",
+"semantic-contrast"
+]
+},
+{
+"id": "notion-careers:1",
+"site": "notion-careers",
+"ord": 1,
+"pattern": "zigzag-features",
+"techniques": [
+"negative-space-figure",
+"reading-path",
+"repetition",
+"single-focus"
+]
+},
+{
+"id": "notion-careers:2",
+"site": "notion-careers",
+"ord": 2,
+"pattern": "content:identity",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "notion-careers:3",
+"site": "notion-careers",
+"ord": 3,
+"pattern": "content",
+"techniques": [
+"negative-space-figure",
+"typographic-hierarchy"
+]
+},
+{
+"id": "notion-careers:4",
+"site": "notion-careers",
+"ord": 4,
+"pattern": "content",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "notion-careers:5",
+"site": "notion-careers",
+"ord": 5,
+"pattern": "content",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "notion-careers:6",
+"site": "notion-careers",
+"ord": 6,
+"pattern": "content",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "notion-careers:7",
+"site": "notion-careers",
+"ord": 7,
+"pattern": "content",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "notion-careers:8",
+"site": "notion-careers",
+"ord": 8,
+"pattern": "content",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "notion-careers:9",
+"site": "notion-careers",
+"ord": 9,
+"pattern": "content",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "notion-careers:10",
+"site": "notion-careers",
+"ord": 10,
+"pattern": "content",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "notion-careers:11",
+"site": "notion-careers",
+"ord": 11,
+"pattern": "content",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "notion-careers:12",
+"site": "notion-careers",
+"ord": 12,
+"pattern": "content",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "notion-careers:13",
+"site": "notion-careers",
+"ord": 13,
+"pattern": "content",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "notion-careers:14",
+"site": "notion-careers",
+"ord": 14,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "notion-pricing:0",
+"site": "notion-pricing",
+"ord": 0,
+"pattern": "gallery-section",
+"techniques": []
+},
+{
+"id": "notion-pricing:1",
+"site": "notion-pricing",
+"ord": 1,
+"pattern": "pricing-table",
+"techniques": [
+"alignment-axis",
+"colour-contrast",
+"negative-space-figure",
+"pattern-break",
+"typographic-hierarchy"
+]
+},
+{
+"id": "notion-pricing:2",
+"site": "notion-pricing",
+"ord": 2,
+"pattern": "pricing-table",
+"techniques": [
+"alignment-axis",
+"colour-contrast",
+"negative-space-figure",
+"pattern-break",
+"typographic-hierarchy"
+]
+},
+{
+"id": "notion-pricing:3",
+"site": "notion-pricing",
+"ord": 3,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "notion-pricing:4",
+"site": "notion-pricing",
+"ord": 4,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "notion-pricing:5",
+"site": "notion-pricing",
+"ord": 5,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "notion-pricing:6",
+"site": "notion-pricing",
+"ord": 6,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "notion-pricing:7",
+"site": "notion-pricing",
+"ord": 7,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "notion-pricing:8",
+"site": "notion-pricing",
+"ord": 8,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "notion-pricing:9",
+"site": "notion-pricing",
+"ord": 9,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "notion-pricing:10",
+"site": "notion-pricing",
+"ord": 10,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "notion-pricing:11",
+"site": "notion-pricing",
+"ord": 11,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
 "id": "notion:0",
 "site": "notion",
 "ord": 0,
 "pattern": "video-hero",
 "techniques": [
+"motion-cue",
 "negative-space-figure",
-"sequenced-reveal",
-"motion-cue"
+"sequenced-reveal"
 ]
 },
 {
@@ -7302,9 +10520,9 @@
 "ord": 0,
 "pattern": "statement-hero",
 "techniques": [
-"negative-space-figure",
 "crop-tension",
 "isolation",
+"negative-space-figure",
 "scale-contrast"
 ]
 },
@@ -7314,11 +10532,11 @@
 "ord": 1,
 "pattern": "statement-hero",
 "techniques": [
-"typographic-hierarchy",
-"grid-discipline",
 "crop-tension",
+"grid-discipline",
 "isolation",
-"scale-contrast"
+"scale-contrast",
+"typographic-hierarchy"
 ]
 },
 {
@@ -7337,8 +10555,8 @@
 "ord": 3,
 "pattern": "content",
 "techniques": [
-"typographic-hierarchy",
-"scale-contrast"
+"scale-contrast",
+"typographic-hierarchy"
 ]
 },
 {
@@ -7347,8 +10565,8 @@
 "ord": 4,
 "pattern": "content",
 "techniques": [
-"typographic-hierarchy",
-"scale-contrast"
+"scale-contrast",
+"typographic-hierarchy"
 ]
 },
 {
@@ -7357,8 +10575,8 @@
 "ord": 5,
 "pattern": "stats-band",
 "techniques": [
-"scale-contrast",
-"grid-discipline"
+"grid-discipline",
+"scale-contrast"
 ]
 },
 {
@@ -7376,8 +10594,8 @@
 "ord": 7,
 "pattern": "content",
 "techniques": [
-"scale-contrast",
-"grid-discipline"
+"grid-discipline",
+"scale-contrast"
 ]
 },
 {
@@ -7475,10 +10693,10 @@
 "ord": 0,
 "pattern": "product-grid",
 "techniques": [
-"maximal-density",
-"repetition",
-"pattern-break",
 "grid-discipline",
+"maximal-density",
+"pattern-break",
+"repetition",
 "similarity-echo"
 ]
 },
@@ -7488,11 +10706,11 @@
 "ord": 1,
 "pattern": "split-hero",
 "techniques": [
-"negative-space-figure",
-"repetition",
 "gaze-direction",
-"scale-contrast",
-"reading-path"
+"negative-space-figure",
+"reading-path",
+"repetition",
+"scale-contrast"
 ]
 },
 {
@@ -7502,8 +10720,8 @@
 "pattern": "split-hero",
 "techniques": [
 "gaze-direction",
-"scale-contrast",
-"reading-path"
+"reading-path",
+"scale-contrast"
 ]
 },
 {
@@ -7513,8 +10731,8 @@
 "pattern": "logo-wall",
 "techniques": [
 "negative-space-figure",
-"similarity-echo",
-"repetition"
+"repetition",
+"similarity-echo"
 ]
 },
 {
@@ -7523,10 +10741,10 @@
 "ord": 4,
 "pattern": "feature-grid",
 "techniques": [
+"grid-discipline",
 "negative-space-figure",
-"typographic-hierarchy",
 "scale-contrast",
-"grid-discipline"
+"typographic-hierarchy"
 ]
 },
 {
@@ -7536,8 +10754,8 @@
 "pattern": "emi-calculator",
 "techniques": [
 "negative-space-figure",
-"scale-contrast",
 "progressive-disclosure",
+"scale-contrast",
 "typographic-hierarchy"
 ]
 },
@@ -7567,12 +10785,12 @@
 "ord": 8,
 "pattern": "horizontal-rail",
 "techniques": [
-"negative-space-figure",
-"typographic-hierarchy",
-"scale-contrast",
 "grid-discipline",
+"negative-space-figure",
 "proximity-grouping",
-"repetition"
+"repetition",
+"scale-contrast",
+"typographic-hierarchy"
 ]
 },
 {
@@ -7582,9 +10800,9 @@
 "pattern": "horizontal-rail",
 "techniques": [
 "negative-space-figure",
-"scale-contrast",
 "proximity-grouping",
-"repetition"
+"repetition",
+"scale-contrast"
 ]
 },
 {
@@ -7619,8 +10837,8 @@
 "pattern": "logo-wall",
 "techniques": [
 "negative-space-figure",
-"similarity-echo",
-"repetition"
+"repetition",
+"similarity-echo"
 ]
 },
 {
@@ -7630,9 +10848,9 @@
 "pattern": "horizontal-rail",
 "techniques": [
 "negative-space-figure",
-"scale-contrast",
 "proximity-grouping",
-"repetition"
+"repetition",
+"scale-contrast"
 ]
 },
 {
@@ -7664,11 +10882,11 @@
 "ord": 0,
 "pattern": "statement-hero",
 "techniques": [
-"negative-space-figure",
-"typographic-hierarchy",
 "crop-tension",
 "isolation",
-"scale-contrast"
+"negative-space-figure",
+"scale-contrast",
+"typographic-hierarchy"
 ]
 },
 {
@@ -7677,10 +10895,10 @@
 "ord": 1,
 "pattern": "split-hero",
 "techniques": [
-"negative-space-figure",
 "gaze-direction",
-"scale-contrast",
-"reading-path"
+"negative-space-figure",
+"reading-path",
+"scale-contrast"
 ]
 },
 {
@@ -7708,9 +10926,9 @@
 "ord": 4,
 "pattern": "content",
 "techniques": [
+"grid-discipline",
 "negative-space-figure",
-"scale-contrast",
-"grid-discipline"
+"scale-contrast"
 ]
 },
 {
@@ -7789,11 +11007,11 @@
 "ord": 0,
 "pattern": "split-hero",
 "techniques": [
-"negative-space-figure",
-"single-focus",
 "gaze-direction",
+"negative-space-figure",
+"reading-path",
 "scale-contrast",
-"reading-path"
+"single-focus"
 ]
 },
 {
@@ -7866,9 +11084,9 @@
 "ord": 8,
 "pattern": "faq-accordion",
 "techniques": [
-"typographic-hierarchy",
+"progressive-disclosure",
 "reduction",
-"progressive-disclosure"
+"typographic-hierarchy"
 ]
 },
 {
@@ -7922,9 +11140,9 @@
 "ord": 2,
 "pattern": "horizontal-rail",
 "techniques": [
-"typographic-hierarchy",
 "proximity-grouping",
-"repetition"
+"repetition",
+"typographic-hierarchy"
 ]
 },
 {
@@ -7943,9 +11161,9 @@
 "pattern": "zigzag-features",
 "techniques": [
 "maximal-density",
-"single-focus",
+"reading-path",
 "repetition",
-"reading-path"
+"single-focus"
 ]
 },
 {
@@ -7963,9 +11181,9 @@
 "ord": 6,
 "pattern": "horizontal-rail",
 "techniques": [
-"typographic-hierarchy",
 "proximity-grouping",
-"repetition"
+"repetition",
+"typographic-hierarchy"
 ]
 },
 {
@@ -7984,9 +11202,9 @@
 "pattern": "zigzag-features",
 "techniques": [
 "negative-space-figure",
-"single-focus",
+"reading-path",
 "repetition",
-"reading-path"
+"single-focus"
 ]
 },
 {
@@ -8004,9 +11222,9 @@
 "ord": 10,
 "pattern": "horizontal-rail",
 "techniques": [
-"typographic-hierarchy",
 "proximity-grouping",
-"repetition"
+"repetition",
+"typographic-hierarchy"
 ]
 },
 {
@@ -8024,9 +11242,9 @@
 "ord": 12,
 "pattern": "horizontal-rail",
 "techniques": [
-"typographic-hierarchy",
 "proximity-grouping",
-"repetition"
+"repetition",
+"typographic-hierarchy"
 ]
 },
 {
@@ -8044,9 +11262,9 @@
 "ord": 14,
 "pattern": "zigzag-features",
 "techniques": [
-"single-focus",
+"reading-path",
 "repetition",
-"reading-path"
+"single-focus"
 ]
 },
 {
@@ -8084,16 +11302,36 @@
 "techniques": []
 },
 {
+"id": "perplexity:0",
+"site": "perplexity",
+"ord": 0,
+"pattern": "statement-hero",
+"techniques": [
+"crop-tension",
+"isolation",
+"scale-contrast"
+]
+},
+{
+"id": "perplexity:1",
+"site": "perplexity",
+"ord": 1,
+"pattern": "newsletter-signup",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
 "id": "phantom:0",
 "site": "phantom",
 "ord": 0,
 "pattern": "split-hero",
 "techniques": [
-"negative-space-figure",
-"typographic-hierarchy",
 "gaze-direction",
+"negative-space-figure",
+"reading-path",
 "scale-contrast",
-"reading-path"
+"typographic-hierarchy"
 ]
 },
 {
@@ -8146,14 +11384,42 @@
 ]
 },
 {
+"id": "photopea:0",
+"site": "photopea",
+"ord": 0,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "photopea:1",
+"site": "photopea",
+"ord": 1,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "photopea:2",
+"site": "photopea",
+"ord": 2,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "photopea:3",
+"site": "photopea",
+"ord": 3,
+"pattern": "content",
+"techniques": []
+},
+{
 "id": "pipedrive:0",
 "site": "pipedrive",
 "ord": 0,
 "pattern": "statement-hero",
 "techniques": [
-"negative-space-figure",
 "crop-tension",
 "isolation",
+"negative-space-figure",
 "scale-contrast"
 ]
 },
@@ -8163,9 +11429,9 @@
 "ord": 1,
 "pattern": "statement-hero",
 "techniques": [
-"repetition",
 "crop-tension",
 "isolation",
+"repetition",
 "scale-contrast"
 ]
 },
@@ -8193,9 +11459,9 @@
 "ord": 4,
 "pattern": "pricing-table",
 "techniques": [
-"negative-space-figure",
 "alignment-axis",
 "colour-contrast",
+"negative-space-figure",
 "pattern-break"
 ]
 },
@@ -8205,9 +11471,9 @@
 "ord": 5,
 "pattern": "content",
 "techniques": [
-"typographic-hierarchy",
+"grid-discipline",
 "scale-contrast",
-"grid-discipline"
+"typographic-hierarchy"
 ]
 },
 {
@@ -8216,8 +11482,8 @@
 "ord": 6,
 "pattern": "content",
 "techniques": [
-"negative-space-figure",
-"grid-discipline"
+"grid-discipline",
+"negative-space-figure"
 ]
 },
 {
@@ -8244,8 +11510,8 @@
 "ord": 9,
 "pattern": "content",
 "techniques": [
-"scale-contrast",
-"grid-discipline"
+"grid-discipline",
+"scale-contrast"
 ]
 },
 {
@@ -8264,9 +11530,9 @@
 "ord": 11,
 "pattern": "content",
 "techniques": [
-"typographic-hierarchy",
+"grid-discipline",
 "scale-contrast",
-"grid-discipline"
+"typographic-hierarchy"
 ]
 },
 {
@@ -8275,9 +11541,9 @@
 "ord": 12,
 "pattern": "feature-grid",
 "techniques": [
-"typographic-hierarchy",
+"grid-discipline",
 "scale-contrast",
-"grid-discipline"
+"typographic-hierarchy"
 ]
 },
 {
@@ -8286,9 +11552,9 @@
 "ord": 13,
 "pattern": "faq-accordion",
 "techniques": [
-"scale-contrast",
+"progressive-disclosure",
 "reduction",
-"progressive-disclosure"
+"scale-contrast"
 ]
 },
 {
@@ -8302,14 +11568,108 @@
 ]
 },
 {
+"id": "plausible-demo:0",
+"site": "plausible-demo",
+"ord": 0,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "plausible-demo:1",
+"site": "plausible-demo",
+"ord": 1,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "plausible-demo:2",
+"site": "plausible-demo",
+"ord": 2,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "plausible-demo:3",
+"site": "plausible-demo",
+"ord": 3,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "plausible-demo:4",
+"site": "plausible-demo",
+"ord": 4,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "plausible-demo:5",
+"site": "plausible-demo",
+"ord": 5,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "plausible-demo:6",
+"site": "plausible-demo",
+"ord": 6,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "plausible-demo:7",
+"site": "plausible-demo",
+"ord": 7,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "plausible-demo:8",
+"site": "plausible-demo",
+"ord": 8,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "polestar:0",
+"site": "polestar",
+"ord": 0,
+"pattern": "statement-hero",
+"techniques": [
+"crop-tension",
+"isolation",
+"maximal-density",
+"scale-contrast",
+"typographic-hierarchy"
+]
+},
+{
 "id": "polygon:0",
 "site": "polygon",
 "ord": 0,
 "pattern": "statement-hero",
 "techniques": [
-"negative-space-figure",
 "crop-tension",
 "isolation",
+"negative-space-figure",
 "scale-contrast"
 ]
 },
@@ -8319,10 +11679,10 @@
 "ord": 1,
 "pattern": "split-hero",
 "techniques": [
-"negative-space-figure",
 "gaze-direction",
-"scale-contrast",
-"reading-path"
+"negative-space-figure",
+"reading-path",
+"scale-contrast"
 ]
 },
 {
@@ -8343,8 +11703,8 @@
 "pattern": "gallery-section",
 "techniques": [
 "negative-space-figure",
-"typographic-hierarchy",
-"scale-contrast"
+"scale-contrast",
+"typographic-hierarchy"
 ]
 },
 {
@@ -8354,10 +11714,10 @@
 "pattern": "zigzag-features",
 "techniques": [
 "negative-space-figure",
-"typographic-hierarchy",
-"single-focus",
+"reading-path",
 "repetition",
-"reading-path"
+"single-focus",
+"typographic-hierarchy"
 ]
 },
 {
@@ -8373,10 +11733,10 @@
 "ord": 6,
 "pattern": "bento-grid",
 "techniques": [
+"grid-discipline",
 "negative-space-figure",
-"scale-contrast",
 "pattern-break",
-"grid-discipline"
+"scale-contrast"
 ]
 },
 {
@@ -8419,12 +11779,12 @@
 "ord": 0,
 "pattern": "statement-hero",
 "techniques": [
-"maximal-density",
-"typographic-hierarchy",
-"grid-discipline",
 "crop-tension",
+"grid-discipline",
 "isolation",
-"scale-contrast"
+"maximal-density",
+"scale-contrast",
+"typographic-hierarchy"
 ]
 },
 {
@@ -8478,17 +11838,31 @@
 ]
 },
 {
+"id": "practo:0",
+"site": "practo",
+"ord": 0,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "practo:1",
+"site": "practo",
+"ord": 1,
+"pattern": "content",
+"techniques": []
+},
+{
 "id": "purplebricks:0",
 "site": "purplebricks",
 "ord": 0,
 "pattern": "campaign-hero",
 "techniques": [
-"typographic-hierarchy",
-"scale-contrast",
-"grid-discipline",
-"semantic-contrast",
+"cultural-reference",
 "festive-codes",
-"cultural-reference"
+"grid-discipline",
+"scale-contrast",
+"semantic-contrast",
+"typographic-hierarchy"
 ]
 },
 {
@@ -8506,10 +11880,10 @@
 "ord": 2,
 "pattern": "split-hero",
 "techniques": [
-"single-focus",
 "gaze-direction",
+"reading-path",
 "scale-contrast",
-"reading-path"
+"single-focus"
 ]
 },
 {
@@ -8527,8 +11901,8 @@
 "ord": 4,
 "pattern": "content",
 "techniques": [
-"typographic-hierarchy",
-"grid-discipline"
+"grid-discipline",
+"typographic-hierarchy"
 ]
 },
 {
@@ -8555,8 +11929,8 @@
 "ord": 7,
 "pattern": "logo-wall",
 "techniques": [
-"similarity-echo",
-"repetition"
+"repetition",
+"similarity-echo"
 ]
 },
 {
@@ -8565,9 +11939,9 @@
 "ord": 8,
 "pattern": "content",
 "techniques": [
+"grid-discipline",
 "negative-space-figure",
-"scale-contrast",
-"grid-discipline"
+"scale-contrast"
 ]
 },
 {
@@ -8649,10 +12023,10 @@
 "ord": 17,
 "pattern": "content",
 "techniques": [
+"grid-discipline",
 "maximal-density",
-"typographic-hierarchy",
 "scale-contrast",
-"grid-discipline"
+"typographic-hierarchy"
 ]
 },
 {
@@ -8661,9 +12035,9 @@
 "ord": 0,
 "pattern": "statement-hero",
 "techniques": [
-"negative-space-figure",
 "crop-tension",
 "isolation",
+"negative-space-figure",
 "scale-contrast"
 ]
 },
@@ -8830,15 +12204,139 @@
 ]
 },
 {
+"id": "razorpay-pricing:0",
+"site": "razorpay-pricing",
+"ord": 0,
+"pattern": "content",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "razorpay-pricing:1",
+"site": "razorpay-pricing",
+"ord": 1,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "razorpay-pricing:2",
+"site": "razorpay-pricing",
+"ord": 2,
+"pattern": "split-hero",
+"techniques": [
+"gaze-direction",
+"reading-path",
+"scale-contrast"
+]
+},
+{
+"id": "razorpay-pricing:3",
+"site": "razorpay-pricing",
+"ord": 3,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "razorpay-pricing:4",
+"site": "razorpay-pricing",
+"ord": 4,
+"pattern": "logo-wall",
+"techniques": [
+"repetition",
+"similarity-echo"
+]
+},
+{
+"id": "razorpay-pricing:5",
+"site": "razorpay-pricing",
+"ord": 5,
+"pattern": "pricing-table",
+"techniques": [
+"alignment-axis",
+"colour-contrast",
+"pattern-break"
+]
+},
+{
+"id": "razorpay-pricing:6",
+"site": "razorpay-pricing",
+"ord": 6,
+"pattern": "gallery-section",
+"techniques": [
+"scale-contrast"
+]
+},
+{
+"id": "razorpay-pricing:7",
+"site": "razorpay-pricing",
+"ord": 7,
+"pattern": "gallery-section",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "razorpay-pricing:8",
+"site": "razorpay-pricing",
+"ord": 8,
+"pattern": "logo-wall",
+"techniques": [
+"maximal-density",
+"repetition",
+"similarity-echo"
+]
+},
+{
+"id": "razorpay-pricing:9",
+"site": "razorpay-pricing",
+"ord": 9,
+"pattern": "pricing-table",
+"techniques": [
+"alignment-axis",
+"colour-contrast",
+"negative-space-figure",
+"pattern-break"
+]
+},
+{
+"id": "razorpay-pricing:10",
+"site": "razorpay-pricing",
+"ord": 10,
+"pattern": "horizontal-rail",
+"techniques": [
+"proximity-grouping",
+"repetition"
+]
+},
+{
+"id": "razorpay-pricing:11",
+"site": "razorpay-pricing",
+"ord": 11,
+"pattern": "faq-accordion",
+"techniques": [
+"progressive-disclosure",
+"reduction",
+"typographic-hierarchy"
+]
+},
+{
+"id": "razorpay-pricing:12",
+"site": "razorpay-pricing",
+"ord": 12,
+"pattern": "content",
+"techniques": []
+},
+{
 "id": "razorpay:0",
 "site": "razorpay",
 "ord": 0,
 "pattern": "split-hero",
 "techniques": [
-"maximal-density",
 "gaze-direction",
-"scale-contrast",
-"reading-path"
+"maximal-density",
+"reading-path",
+"scale-contrast"
 ]
 },
 {
@@ -8918,8 +12416,8 @@
 "ord": 8,
 "pattern": "gallery-section",
 "techniques": [
-"typographic-hierarchy",
-"scale-contrast"
+"scale-contrast",
+"typographic-hierarchy"
 ]
 },
 {
@@ -8928,12 +12426,12 @@
 "ord": 9,
 "pattern": "pricing-table",
 "techniques": [
-"repetition",
-"typographic-hierarchy",
-"scale-contrast",
 "alignment-axis",
 "colour-contrast",
-"pattern-break"
+"pattern-break",
+"repetition",
+"scale-contrast",
+"typographic-hierarchy"
 ]
 },
 {
@@ -8943,8 +12441,8 @@
 "pattern": "content",
 "techniques": [
 "negative-space-figure",
-"typographic-hierarchy",
-"scale-contrast"
+"scale-contrast",
+"typographic-hierarchy"
 ]
 },
 {
@@ -8954,8 +12452,8 @@
 "pattern": "content",
 "techniques": [
 "repetition",
-"typographic-hierarchy",
-"scale-contrast"
+"scale-contrast",
+"typographic-hierarchy"
 ]
 },
 {
@@ -8973,10 +12471,10 @@
 "ord": 13,
 "pattern": "faq-accordion",
 "techniques": [
-"typographic-hierarchy",
-"scale-contrast",
+"progressive-disclosure",
 "reduction",
-"progressive-disclosure"
+"scale-contrast",
+"typographic-hierarchy"
 ]
 },
 {
@@ -9142,9 +12640,9 @@
 "ord": 13,
 "pattern": "horizontal-rail",
 "techniques": [
-"typographic-hierarchy",
 "proximity-grouping",
-"repetition"
+"repetition",
+"typographic-hierarchy"
 ]
 },
 {
@@ -9192,10 +12690,10 @@
 "ord": 19,
 "pattern": "zigzag-features",
 "techniques": [
-"typographic-hierarchy",
-"single-focus",
+"reading-path",
 "repetition",
-"reading-path"
+"single-focus",
+"typographic-hierarchy"
 ]
 },
 {
@@ -9218,11 +12716,11 @@
 "ord": 0,
 "pattern": "campaign-hero",
 "techniques": [
-"negative-space-figure",
-"typographic-hierarchy",
-"semantic-contrast",
+"cultural-reference",
 "festive-codes",
-"cultural-reference"
+"negative-space-figure",
+"semantic-contrast",
+"typographic-hierarchy"
 ]
 },
 {
@@ -9295,10 +12793,10 @@
 "ord": 9,
 "pattern": "pricing-table",
 "techniques": [
-"typographic-hierarchy",
 "alignment-axis",
 "colour-contrast",
-"pattern-break"
+"pattern-break",
+"typographic-hierarchy"
 ]
 },
 {
@@ -9323,10 +12821,10 @@
 "ord": 0,
 "pattern": "split-hero",
 "techniques": [
-"typographic-hierarchy",
 "gaze-direction",
+"reading-path",
 "scale-contrast",
-"reading-path"
+"typographic-hierarchy"
 ]
 },
 {
@@ -9336,9 +12834,9 @@
 "pattern": "zigzag-features",
 "techniques": [
 "grid-discipline",
-"single-focus",
+"reading-path",
 "repetition",
-"reading-path"
+"single-focus"
 ]
 },
 {
@@ -9363,9 +12861,9 @@
 "ord": 0,
 "pattern": "campaign-hero",
 "techniques": [
-"semantic-contrast",
+"cultural-reference",
 "festive-codes",
-"cultural-reference"
+"semantic-contrast"
 ]
 },
 {
@@ -9417,10 +12915,10 @@
 "ord": 6,
 "pattern": "faq-accordion",
 "techniques": [
-"repetition",
-"typographic-hierarchy",
+"progressive-disclosure",
 "reduction",
-"progressive-disclosure"
+"repetition",
+"typographic-hierarchy"
 ]
 },
 {
@@ -9467,8 +12965,8 @@
 "pattern": "split-hero",
 "techniques": [
 "gaze-direction",
-"scale-contrast",
-"reading-path"
+"reading-path",
+"scale-contrast"
 ]
 },
 {
@@ -9523,10 +13021,10 @@
 "ord": 0,
 "pattern": "campaign-hero",
 "techniques": [
-"scale-contrast",
-"semantic-contrast",
+"cultural-reference",
 "festive-codes",
-"cultural-reference"
+"scale-contrast",
+"semantic-contrast"
 ]
 },
 {
@@ -9542,11 +13040,11 @@
 "ord": 2,
 "pattern": "statement-hero",
 "techniques": [
-"typographic-hierarchy",
-"grid-discipline",
 "crop-tension",
+"grid-discipline",
 "isolation",
-"scale-contrast"
+"scale-contrast",
+"typographic-hierarchy"
 ]
 },
 {
@@ -9555,8 +13053,8 @@
 "ord": 3,
 "pattern": "content",
 "techniques": [
-"negative-space-figure",
-"grid-discipline"
+"grid-discipline",
+"negative-space-figure"
 ]
 },
 {
@@ -9604,11 +13102,11 @@
 "ord": 0,
 "pattern": "split-hero",
 "techniques": [
-"negative-space-figure",
-"repetition",
 "gaze-direction",
-"scale-contrast",
-"reading-path"
+"negative-space-figure",
+"reading-path",
+"repetition",
+"scale-contrast"
 ]
 },
 {
@@ -9724,10 +13222,10 @@
 "ord": 1,
 "pattern": "split-hero",
 "techniques": [
-"negative-space-figure",
 "gaze-direction",
-"scale-contrast",
-"reading-path"
+"negative-space-figure",
+"reading-path",
+"scale-contrast"
 ]
 },
 {
@@ -9770,10 +13268,10 @@
 "pattern": "horizontal-rail",
 "techniques": [
 "maximal-density",
-"typographic-hierarchy",
-"scale-contrast",
 "proximity-grouping",
-"repetition"
+"repetition",
+"scale-contrast",
+"typographic-hierarchy"
 ]
 },
 {
@@ -9791,10 +13289,10 @@
 "ord": 0,
 "pattern": "split-hero",
 "techniques": [
-"typographic-hierarchy",
 "gaze-direction",
+"reading-path",
 "scale-contrast",
-"reading-path"
+"typographic-hierarchy"
 ]
 },
 {
@@ -9967,14 +13465,23 @@
 "techniques": []
 },
 {
+"id": "seloger:0",
+"site": "seloger",
+"ord": 0,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
 "id": "semrush:0",
 "site": "semrush",
 "ord": 0,
 "pattern": "statement-hero",
 "techniques": [
-"maximal-density",
 "crop-tension",
 "isolation",
+"maximal-density",
 "scale-contrast"
 ]
 },
@@ -9999,8 +13506,8 @@
 "pattern": "logo-wall",
 "techniques": [
 "maximal-density",
-"similarity-echo",
-"repetition"
+"repetition",
+"similarity-echo"
 ]
 },
 {
@@ -10019,9 +13526,9 @@
 "pattern": "horizontal-rail",
 "techniques": [
 "negative-space-figure",
-"typographic-hierarchy",
 "proximity-grouping",
-"repetition"
+"repetition",
+"typographic-hierarchy"
 ]
 },
 {
@@ -10153,16 +13660,91 @@
 ]
 },
 {
+"id": "shadcn-auth:0",
+"site": "shadcn-auth",
+"ord": 0,
+"pattern": "statement-hero",
+"techniques": [
+"crop-tension",
+"isolation",
+"scale-contrast",
+"single-focus"
+]
+},
+{
+"id": "shadcn-auth:1",
+"site": "shadcn-auth",
+"ord": 1,
+"pattern": "testimonial-wall",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "shadcn-dashboard:0",
+"site": "shadcn-dashboard",
+"ord": 0,
+"pattern": "statement-hero",
+"techniques": [
+"crop-tension",
+"isolation",
+"scale-contrast",
+"single-focus"
+]
+},
+{
+"id": "shadcn-dashboard:1",
+"site": "shadcn-dashboard",
+"ord": 1,
+"pattern": "pricing-table",
+"techniques": [
+"alignment-axis",
+"colour-contrast",
+"pattern-break"
+]
+},
+{
+"id": "shadcn-playground:0",
+"site": "shadcn-playground",
+"ord": 0,
+"pattern": "statement-hero",
+"techniques": [
+"crop-tension",
+"isolation",
+"scale-contrast",
+"single-focus"
+]
+},
+{
+"id": "shadcn-playground:1",
+"site": "shadcn-playground",
+"ord": 1,
+"pattern": "stats-band",
+"techniques": []
+},
+{
+"id": "shadcn-tasks:0",
+"site": "shadcn-tasks",
+"ord": 0,
+"pattern": "statement-hero",
+"techniques": [
+"crop-tension",
+"isolation",
+"scale-contrast",
+"single-focus"
+]
+},
+{
 "id": "shopify:0",
 "site": "shopify",
 "ord": 0,
 "pattern": "video-hero",
 "techniques": [
+"motion-cue",
 "negative-space-figure",
-"typographic-hierarchy",
 "scale-contrast",
 "sequenced-reveal",
-"motion-cue"
+"typographic-hierarchy"
 ]
 },
 {
@@ -10178,11 +13760,11 @@
 "ord": 2,
 "pattern": "split-hero",
 "techniques": [
-"negative-space-figure",
-"grid-discipline",
 "gaze-direction",
-"scale-contrast",
-"reading-path"
+"grid-discipline",
+"negative-space-figure",
+"reading-path",
+"scale-contrast"
 ]
 },
 {
@@ -10191,8 +13773,8 @@
 "ord": 3,
 "pattern": "feature-grid",
 "techniques": [
-"typographic-hierarchy",
-"scale-contrast"
+"scale-contrast",
+"typographic-hierarchy"
 ]
 },
 {
@@ -10201,12 +13783,12 @@
 "ord": 4,
 "pattern": "product-grid",
 "techniques": [
-"repetition",
-"typographic-hierarchy",
-"scale-contrast",
-"pattern-break",
 "grid-discipline",
-"similarity-echo"
+"pattern-break",
+"repetition",
+"scale-contrast",
+"similarity-echo",
+"typographic-hierarchy"
 ]
 },
 {
@@ -10215,10 +13797,10 @@
 "ord": 5,
 "pattern": "content:media",
 "techniques": [
+"grid-discipline",
 "negative-space-figure",
-"typographic-hierarchy",
 "scale-contrast",
-"grid-discipline"
+"typographic-hierarchy"
 ]
 },
 {
@@ -10227,10 +13809,10 @@
 "ord": 6,
 "pattern": "testimonial-wall",
 "techniques": [
+"grid-discipline",
 "negative-space-figure",
-"typographic-hierarchy",
 "scale-contrast",
-"grid-discipline"
+"typographic-hierarchy"
 ]
 },
 {
@@ -10249,8 +13831,8 @@
 "ord": 8,
 "pattern": "feature-grid",
 "techniques": [
-"scale-contrast",
-"grid-discipline"
+"grid-discipline",
+"scale-contrast"
 ]
 },
 {
@@ -10268,10 +13850,10 @@
 "ord": 10,
 "pattern": "product-grid",
 "techniques": [
-"negative-space-figure",
-"scale-contrast",
-"pattern-break",
 "grid-discipline",
+"negative-space-figure",
+"pattern-break",
+"scale-contrast",
 "similarity-echo"
 ]
 },
@@ -10281,12 +13863,12 @@
 "ord": 11,
 "pattern": "product-grid",
 "techniques": [
-"negative-space-figure",
-"typographic-hierarchy",
-"scale-contrast",
-"pattern-break",
 "grid-discipline",
-"similarity-echo"
+"negative-space-figure",
+"pattern-break",
+"scale-contrast",
+"similarity-echo",
+"typographic-hierarchy"
 ]
 },
 {
@@ -10295,9 +13877,9 @@
 "ord": 12,
 "pattern": "gallery-section",
 "techniques": [
+"grid-discipline",
 "negative-space-figure",
-"scale-contrast",
-"grid-discipline"
+"scale-contrast"
 ]
 },
 {
@@ -10313,11 +13895,11 @@
 "ord": 1,
 "pattern": "split-hero",
 "techniques": [
-"negative-space-figure",
-"repetition",
 "gaze-direction",
-"scale-contrast",
-"reading-path"
+"negative-space-figure",
+"reading-path",
+"repetition",
+"scale-contrast"
 ]
 },
 {
@@ -10336,9 +13918,9 @@
 "ord": 3,
 "pattern": "horizontal-rail",
 "techniques": [
-"typographic-hierarchy",
 "proximity-grouping",
-"repetition"
+"repetition",
+"typographic-hierarchy"
 ]
 },
 {
@@ -10358,9 +13940,9 @@
 "pattern": "logo-wall",
 "techniques": [
 "negative-space-figure",
-"typographic-hierarchy",
+"repetition",
 "similarity-echo",
-"repetition"
+"typographic-hierarchy"
 ]
 },
 {
@@ -10417,8 +13999,8 @@
 "pattern": "logo-wall",
 "techniques": [
 "maximal-density",
-"similarity-echo",
-"repetition"
+"repetition",
+"similarity-echo"
 ]
 },
 {
@@ -10428,8 +14010,8 @@
 "pattern": "logo-wall",
 "techniques": [
 "maximal-density",
-"similarity-echo",
-"repetition"
+"repetition",
+"similarity-echo"
 ]
 },
 {
@@ -10463,16 +14045,198 @@
 "techniques": []
 },
 {
+"id": "stackblitz-vite:0",
+"site": "stackblitz-vite",
+"ord": 0,
+"pattern": "cta-band",
+"techniques": [
+"typographic-hierarchy"
+]
+},
+{
+"id": "stackblitz-vite:1",
+"site": "stackblitz-vite",
+"ord": 1,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "stackblitz-vite:2",
+"site": "stackblitz-vite",
+"ord": 2,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "stripe-about:0",
+"site": "stripe-about",
+"ord": 0,
+"pattern": "site-header",
+"techniques": []
+},
+{
+"id": "stripe-about:1",
+"site": "stripe-about",
+"ord": 1,
+"pattern": "footer",
+"techniques": []
+},
+{
+"id": "stripe-blog:0",
+"site": "stripe-blog",
+"ord": 0,
+"pattern": "split-hero",
+"techniques": [
+"gaze-direction",
+"maximal-density",
+"reading-path",
+"scale-contrast"
+]
+},
+{
+"id": "stripe-blog:1",
+"site": "stripe-blog",
+"ord": 1,
+"pattern": "split-hero",
+"techniques": [
+"gaze-direction",
+"reading-path",
+"scale-contrast",
+"typographic-hierarchy"
+]
+},
+{
+"id": "stripe-blog:2",
+"site": "stripe-blog",
+"ord": 2,
+"pattern": "statement-hero",
+"techniques": [
+"crop-tension",
+"isolation",
+"negative-space-figure",
+"scale-contrast"
+]
+},
+{
+"id": "stripe-blog:3",
+"site": "stripe-blog",
+"ord": 3,
+"pattern": "feature-grid",
+"techniques": [
+"typographic-hierarchy"
+]
+},
+{
+"id": "stripe-blog:4",
+"site": "stripe-blog",
+"ord": 4,
+"pattern": "newsletter-signup",
+"techniques": []
+},
+{
+"id": "stripe-blog:5",
+"site": "stripe-blog",
+"ord": 5,
+"pattern": "gallery-section",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "stripe-blog:6",
+"site": "stripe-blog",
+"ord": 6,
+"pattern": "content",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "stripe-blog:7",
+"site": "stripe-blog",
+"ord": 7,
+"pattern": "content",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "stripe-blog:8",
+"site": "stripe-blog",
+"ord": 8,
+"pattern": "content",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "stripe-blog:9",
+"site": "stripe-blog",
+"ord": 9,
+"pattern": "content",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "stripe-blog:10",
+"site": "stripe-blog",
+"ord": 10,
+"pattern": "content",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "stripe-blog:11",
+"site": "stripe-blog",
+"ord": 11,
+"pattern": "content",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "stripe-blog:12",
+"site": "stripe-blog",
+"ord": 12,
+"pattern": "content",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "stripe-blog:13",
+"site": "stripe-blog",
+"ord": 13,
+"pattern": "newsletter-signup",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "stripe-docs:0",
+"site": "stripe-docs",
+"ord": 0,
+"pattern": "statement-hero",
+"techniques": [
+"crop-tension",
+"isolation",
+"scale-contrast",
+"typographic-hierarchy"
+]
+},
+{
 "id": "stripe:0",
 "site": "stripe",
 "ord": 0,
 "pattern": "split-hero",
 "techniques": [
-"single-focus",
-"repetition",
 "gaze-direction",
+"reading-path",
+"repetition",
 "scale-contrast",
-"reading-path"
+"single-focus"
 ]
 },
 {
@@ -10481,11 +14245,11 @@
 "ord": 1,
 "pattern": "bento-grid",
 "techniques": [
+"grid-discipline",
 "negative-space-figure",
-"typographic-hierarchy",
-"scale-contrast",
 "pattern-break",
-"grid-discipline"
+"scale-contrast",
+"typographic-hierarchy"
 ]
 },
 {
@@ -10512,12 +14276,12 @@
 "ord": 4,
 "pattern": "product-grid",
 "techniques": [
-"negative-space-figure",
-"repetition",
-"typographic-hierarchy",
-"pattern-break",
 "grid-discipline",
-"similarity-echo"
+"negative-space-figure",
+"pattern-break",
+"repetition",
+"similarity-echo",
+"typographic-hierarchy"
 ]
 },
 {
@@ -10527,9 +14291,9 @@
 "pattern": "horizontal-rail",
 "techniques": [
 "negative-space-figure",
-"typographic-hierarchy",
 "proximity-grouping",
-"repetition"
+"repetition",
+"typographic-hierarchy"
 ]
 },
 {
@@ -10549,12 +14313,12 @@
 "ord": 7,
 "pattern": "product-grid",
 "techniques": [
-"negative-space-figure",
-"repetition",
-"typographic-hierarchy",
-"pattern-break",
 "grid-discipline",
-"similarity-echo"
+"negative-space-figure",
+"pattern-break",
+"repetition",
+"similarity-echo",
+"typographic-hierarchy"
 ]
 },
 {
@@ -10870,8 +14634,8 @@
 "ord": 0,
 "pattern": "sticky-header",
 "techniques": [
-"reduction",
-"alignment-axis"
+"alignment-axis",
+"reduction"
 ]
 },
 {
@@ -10899,8 +14663,8 @@
 "pattern": "review-summary",
 "techniques": [
 "maximal-density",
-"typographic-hierarchy",
-"repetition"
+"repetition",
+"typographic-hierarchy"
 ]
 },
 {
@@ -10910,8 +14674,8 @@
 "pattern": "review-summary",
 "techniques": [
 "maximal-density",
-"typographic-hierarchy",
-"repetition"
+"repetition",
+"typographic-hierarchy"
 ]
 },
 {
@@ -10921,8 +14685,8 @@
 "pattern": "review-summary",
 "techniques": [
 "maximal-density",
-"typographic-hierarchy",
-"repetition"
+"repetition",
+"typographic-hierarchy"
 ]
 },
 {
@@ -10939,8 +14703,8 @@
 "pattern": "review-summary",
 "techniques": [
 "maximal-density",
-"typographic-hierarchy",
-"repetition"
+"repetition",
+"typographic-hierarchy"
 ]
 },
 {
@@ -10966,8 +14730,8 @@
 "pattern": "review-summary",
 "techniques": [
 "maximal-density",
-"typographic-hierarchy",
-"repetition"
+"repetition",
+"typographic-hierarchy"
 ]
 },
 {
@@ -10992,6 +14756,186 @@
 "ord": 13,
 "pattern": "footer",
 "techniques": []
+},
+{
+"id": "supabase-docs:0",
+"site": "supabase-docs",
+"ord": 0,
+"pattern": "content",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "supabase-docs:1",
+"site": "supabase-docs",
+"ord": 1,
+"pattern": "content",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "supabase-docs:2",
+"site": "supabase-docs",
+"ord": 2,
+"pattern": "content",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "supabase-docs:3",
+"site": "supabase-docs",
+"ord": 3,
+"pattern": "content",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "supabase-docs:4",
+"site": "supabase-docs",
+"ord": 4,
+"pattern": "content",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "supabase-docs:5",
+"site": "supabase-docs",
+"ord": 5,
+"pattern": "content",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "supabase-docs:6",
+"site": "supabase-docs",
+"ord": 6,
+"pattern": "content",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "supabase-docs:7",
+"site": "supabase-docs",
+"ord": 7,
+"pattern": "content",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "supabase-docs:8",
+"site": "supabase-docs",
+"ord": 8,
+"pattern": "content",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "supabase-docs:9",
+"site": "supabase-docs",
+"ord": 9,
+"pattern": "content",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "supabase-docs:10",
+"site": "supabase-docs",
+"ord": 10,
+"pattern": "content",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "supabase-docs:11",
+"site": "supabase-docs",
+"ord": 11,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "supabase-docs:12",
+"site": "supabase-docs",
+"ord": 12,
+"pattern": "gallery-section",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "supabase-docs:13",
+"site": "supabase-docs",
+"ord": 13,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "supabase-docs:14",
+"site": "supabase-docs",
+"ord": 14,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "supabase-docs:15",
+"site": "supabase-docs",
+"ord": 15,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "supabase-docs:16",
+"site": "supabase-docs",
+"ord": 16,
+"pattern": "gallery-section",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "supabase-docs:17",
+"site": "supabase-docs",
+"ord": 17,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "supabase-docs:18",
+"site": "supabase-docs",
+"ord": 18,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "supabase-docs:19",
+"site": "supabase-docs",
+"ord": 19,
+"pattern": "footer",
+"techniques": []
+},
+{
+"id": "supabase-signin:0",
+"site": "supabase-signin",
+"ord": 0,
+"pattern": "split-hero",
+"techniques": [
+"gaze-direction",
+"reading-path",
+"scale-contrast",
+"typographic-hierarchy"
+]
 },
 {
 "id": "supabase:0",
@@ -11040,9 +14984,9 @@
 "ord": 5,
 "pattern": "logo-wall",
 "techniques": [
-"typographic-hierarchy",
+"repetition",
 "similarity-echo",
-"repetition"
+"typographic-hierarchy"
 ]
 },
 {
@@ -11052,8 +14996,8 @@
 "pattern": "logo-wall",
 "techniques": [
 "negative-space-figure",
-"similarity-echo",
-"repetition"
+"repetition",
+"similarity-echo"
 ]
 },
 {
@@ -11082,15 +15026,232 @@
 "techniques": []
 },
 {
+"id": "tabler-preview:0",
+"site": "tabler-preview",
+"ord": 0,
+"pattern": "statement-hero",
+"techniques": [
+"crop-tension",
+"isolation",
+"negative-space-figure",
+"scale-contrast",
+"typographic-hierarchy"
+]
+},
+{
+"id": "tabler-preview:1",
+"site": "tabler-preview",
+"ord": 1,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "tabler-preview:2",
+"site": "tabler-preview",
+"ord": 2,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "tailwind-docs:0",
+"site": "tailwind-docs",
+"ord": 0,
+"pattern": "content",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "tailwind-docs:1",
+"site": "tailwind-docs",
+"ord": 1,
+"pattern": "content",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "tailwind-docs:2",
+"site": "tailwind-docs",
+"ord": 2,
+"pattern": "content",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "tailwind-docs:3",
+"site": "tailwind-docs",
+"ord": 3,
+"pattern": "content",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "tailwind-docs:4",
+"site": "tailwind-docs",
+"ord": 4,
+"pattern": "content",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "tailwind-docs:5",
+"site": "tailwind-docs",
+"ord": 5,
+"pattern": "content",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "tailwind-docs:6",
+"site": "tailwind-docs",
+"ord": 6,
+"pattern": "content",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "tailwind-docs:7",
+"site": "tailwind-docs",
+"ord": 7,
+"pattern": "content",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "tailwind-docs:8",
+"site": "tailwind-docs",
+"ord": 8,
+"pattern": "content",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "tailwind-docs:9",
+"site": "tailwind-docs",
+"ord": 9,
+"pattern": "content",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "tailwind-docs:10",
+"site": "tailwind-docs",
+"ord": 10,
+"pattern": "content",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "tailwind-docs:11",
+"site": "tailwind-docs",
+"ord": 11,
+"pattern": "content",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "tailwind-docs:12",
+"site": "tailwind-docs",
+"ord": 12,
+"pattern": "content",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "tailwind-docs:13",
+"site": "tailwind-docs",
+"ord": 13,
+"pattern": "content",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "tailwind-docs:14",
+"site": "tailwind-docs",
+"ord": 14,
+"pattern": "content",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "tailwind-docs:15",
+"site": "tailwind-docs",
+"ord": 15,
+"pattern": "content",
+"techniques": [
+"negative-space-figure",
+"typographic-hierarchy"
+]
+},
+{
+"id": "tanstack-table-basic:0",
+"site": "tanstack-table-basic",
+"ord": 0,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "tanstack-table-basic:1",
+"site": "tanstack-table-basic",
+"ord": 1,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "tanstack-table-basic:2",
+"site": "tanstack-table-basic",
+"ord": 2,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "tanstack-table-basic:3",
+"site": "tanstack-table-basic",
+"ord": 3,
+"pattern": "cta-band",
+"techniques": []
+},
+{
+"id": "tanstack-table-basic:4",
+"site": "tanstack-table-basic",
+"ord": 4,
+"pattern": "content",
+"techniques": [
+"maximal-density"
+]
+},
+{
 "id": "teladoc:0",
 "site": "teladoc",
 "ord": 0,
 "pattern": "split-hero",
 "techniques": [
-"single-focus",
 "gaze-direction",
+"reading-path",
 "scale-contrast",
-"reading-path"
+"single-focus"
 ]
 },
 {
@@ -11122,8 +15283,8 @@
 "ord": 4,
 "pattern": "logo-wall",
 "techniques": [
-"similarity-echo",
-"repetition"
+"repetition",
+"similarity-echo"
 ]
 },
 {
@@ -11173,10 +15334,10 @@
 "ord": 3,
 "pattern": "split-hero",
 "techniques": [
-"typographic-hierarchy",
 "gaze-direction",
+"reading-path",
 "scale-contrast",
-"reading-path"
+"typographic-hierarchy"
 ]
 },
 {
@@ -11204,9 +15365,9 @@
 "pattern": "horizontal-rail",
 "techniques": [
 "maximal-density",
-"typographic-hierarchy",
 "proximity-grouping",
-"repetition"
+"repetition",
+"typographic-hierarchy"
 ]
 },
 {
@@ -11253,9 +15414,9 @@
 "ord": 11,
 "pattern": "horizontal-rail",
 "techniques": [
-"typographic-hierarchy",
 "proximity-grouping",
-"repetition"
+"repetition",
+"typographic-hierarchy"
 ]
 },
 {
@@ -11363,9 +15524,9 @@
 "ord": 23,
 "pattern": "horizontal-rail",
 "techniques": [
-"typographic-hierarchy",
 "proximity-grouping",
-"repetition"
+"repetition",
+"typographic-hierarchy"
 ]
 },
 {
@@ -11680,12 +15841,12 @@
 "ord": 0,
 "pattern": "split-hero",
 "techniques": [
-"negative-space-figure",
-"typographic-hierarchy",
-"grid-discipline",
 "gaze-direction",
+"grid-discipline",
+"negative-space-figure",
+"reading-path",
 "scale-contrast",
-"reading-path"
+"typographic-hierarchy"
 ]
 },
 {
@@ -11703,12 +15864,12 @@
 "ord": 2,
 "pattern": "split-hero",
 "techniques": [
-"negative-space-figure",
-"typographic-hierarchy",
-"grid-discipline",
 "gaze-direction",
+"grid-discipline",
+"negative-space-figure",
+"reading-path",
 "scale-contrast",
-"reading-path"
+"typographic-hierarchy"
 ]
 },
 {
@@ -11717,9 +15878,9 @@
 "ord": 3,
 "pattern": "content",
 "techniques": [
-"typographic-hierarchy",
+"grid-discipline",
 "scale-contrast",
-"grid-discipline"
+"typographic-hierarchy"
 ]
 },
 {
@@ -11728,10 +15889,10 @@
 "ord": 4,
 "pattern": "zigzag-features",
 "techniques": [
-"scale-contrast",
-"single-focus",
+"reading-path",
 "repetition",
-"reading-path"
+"scale-contrast",
+"single-focus"
 ]
 },
 {
@@ -11749,10 +15910,10 @@
 "ord": 6,
 "pattern": "logo-wall",
 "techniques": [
-"typographic-hierarchy",
+"repetition",
 "scale-contrast",
 "similarity-echo",
-"repetition"
+"typographic-hierarchy"
 ]
 },
 {
@@ -11770,9 +15931,9 @@
 "ord": 8,
 "pattern": "gallery-section",
 "techniques": [
-"typographic-hierarchy",
+"grid-discipline",
 "scale-contrast",
-"grid-discipline"
+"typographic-hierarchy"
 ]
 },
 {
@@ -11826,8 +15987,8 @@
 "pattern": "logo-wall",
 "techniques": [
 "negative-space-figure",
-"similarity-echo",
-"repetition"
+"repetition",
+"similarity-echo"
 ]
 },
 {
@@ -11929,9 +16090,9 @@
 "ord": 1,
 "pattern": "statement-hero",
 "techniques": [
-"maximal-density",
 "crop-tension",
 "isolation",
+"maximal-density",
 "scale-contrast"
 ]
 },
@@ -11964,11 +16125,11 @@
 "ord": 0,
 "pattern": "split-hero",
 "techniques": [
-"negative-space-figure",
-"typographic-hierarchy",
 "gaze-direction",
+"negative-space-figure",
+"reading-path",
 "scale-contrast",
-"reading-path"
+"typographic-hierarchy"
 ]
 },
 {
@@ -11977,11 +16138,11 @@
 "ord": 1,
 "pattern": "zigzag-features",
 "techniques": [
-"maximal-density",
 "grid-discipline",
-"single-focus",
+"maximal-density",
+"reading-path",
 "repetition",
-"reading-path"
+"single-focus"
 ]
 },
 {
@@ -11999,8 +16160,8 @@
 "ord": 3,
 "pattern": "feature-grid",
 "techniques": [
-"typographic-hierarchy",
-"scale-contrast"
+"scale-contrast",
+"typographic-hierarchy"
 ]
 },
 {
@@ -12081,15 +16242,506 @@
 "techniques": []
 },
 {
+"id": "vercel-blog:0",
+"site": "vercel-blog",
+"ord": 0,
+"pattern": "statement-hero",
+"techniques": [
+"crop-tension",
+"isolation",
+"maximal-density",
+"scale-contrast"
+]
+},
+{
+"id": "vercel-blog:1",
+"site": "vercel-blog",
+"ord": 1,
+"pattern": "gallery-section",
+"techniques": [
+"typographic-hierarchy"
+]
+},
+{
+"id": "vercel-blog:2",
+"site": "vercel-blog",
+"ord": 2,
+"pattern": "content",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "vercel-blog:3",
+"site": "vercel-blog",
+"ord": 3,
+"pattern": "content",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "vercel-blog:4",
+"site": "vercel-blog",
+"ord": 4,
+"pattern": "content",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "vercel-blog:5",
+"site": "vercel-blog",
+"ord": 5,
+"pattern": "footer",
+"techniques": []
+},
+{
+"id": "vercel-blog:6",
+"site": "vercel-blog",
+"ord": 6,
+"pattern": "footer",
+"techniques": []
+},
+{
+"id": "vercel-blog:7",
+"site": "vercel-blog",
+"ord": 7,
+"pattern": "footer",
+"techniques": []
+},
+{
+"id": "vercel-blog:8",
+"site": "vercel-blog",
+"ord": 8,
+"pattern": "footer",
+"techniques": []
+},
+{
+"id": "vercel-blog:9",
+"site": "vercel-blog",
+"ord": 9,
+"pattern": "footer",
+"techniques": []
+},
+{
+"id": "vercel-blog:10",
+"site": "vercel-blog",
+"ord": 10,
+"pattern": "content",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "vercel-blog:11",
+"site": "vercel-blog",
+"ord": 11,
+"pattern": "footer",
+"techniques": []
+},
+{
+"id": "vercel-blog:12",
+"site": "vercel-blog",
+"ord": 12,
+"pattern": "footer",
+"techniques": []
+},
+{
+"id": "vercel-blog:13",
+"site": "vercel-blog",
+"ord": 13,
+"pattern": "content",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "vercel-docs:0",
+"site": "vercel-docs",
+"ord": 0,
+"pattern": "statement-hero",
+"techniques": [
+"crop-tension",
+"isolation",
+"scale-contrast"
+]
+},
+{
+"id": "vercel-docs:1",
+"site": "vercel-docs",
+"ord": 1,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "vercel-docs:2",
+"site": "vercel-docs",
+"ord": 2,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "vercel-docs:3",
+"site": "vercel-docs",
+"ord": 3,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "vercel-docs:4",
+"site": "vercel-docs",
+"ord": 4,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "vercel-docs:5",
+"site": "vercel-docs",
+"ord": 5,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "vercel-docs:6",
+"site": "vercel-docs",
+"ord": 6,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "vercel-docs:7",
+"site": "vercel-docs",
+"ord": 7,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "vercel-docs:8",
+"site": "vercel-docs",
+"ord": 8,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "vercel-login:0",
+"site": "vercel-login",
+"ord": 0,
+"pattern": "split-hero",
+"techniques": [
+"gaze-direction",
+"reading-path",
+"repetition",
+"scale-contrast"
+]
+},
+{
+"id": "vercel-pricing:0",
+"site": "vercel-pricing",
+"ord": 0,
+"pattern": "pricing-table",
+"techniques": [
+"alignment-axis",
+"colour-contrast",
+"negative-space-figure",
+"pattern-break"
+]
+},
+{
+"id": "vercel-pricing:1",
+"site": "vercel-pricing",
+"ord": 1,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "vercel-pricing:2",
+"site": "vercel-pricing",
+"ord": 2,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "vercel-pricing:3",
+"site": "vercel-pricing",
+"ord": 3,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "vercel-pricing:4",
+"site": "vercel-pricing",
+"ord": 4,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "vercel-pricing:5",
+"site": "vercel-pricing",
+"ord": 5,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "vercel-pricing:6",
+"site": "vercel-pricing",
+"ord": 6,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "vercel-pricing:7",
+"site": "vercel-pricing",
+"ord": 7,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "vercel-pricing:8",
+"site": "vercel-pricing",
+"ord": 8,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "vercel-pricing:9",
+"site": "vercel-pricing",
+"ord": 9,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "vercel-pricing:10",
+"site": "vercel-pricing",
+"ord": 10,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "vercel-pricing:11",
+"site": "vercel-pricing",
+"ord": 11,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "vercel-pricing:12",
+"site": "vercel-pricing",
+"ord": 12,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "vercel-pricing:13",
+"site": "vercel-pricing",
+"ord": 13,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "vercel-pricing:14",
+"site": "vercel-pricing",
+"ord": 14,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "vercel-pricing:15",
+"site": "vercel-pricing",
+"ord": 15,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "vercel-pricing:16",
+"site": "vercel-pricing",
+"ord": 16,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "vercel-pricing:17",
+"site": "vercel-pricing",
+"ord": 17,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "vercel-pricing:18",
+"site": "vercel-pricing",
+"ord": 18,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "vercel-pricing:19",
+"site": "vercel-pricing",
+"ord": 19,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "vercel-pricing:20",
+"site": "vercel-pricing",
+"ord": 20,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "vercel-pricing:21",
+"site": "vercel-pricing",
+"ord": 21,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "vercel-pricing:22",
+"site": "vercel-pricing",
+"ord": 22,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "vercel-pricing:23",
+"site": "vercel-pricing",
+"ord": 23,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "vercel-pricing:24",
+"site": "vercel-pricing",
+"ord": 24,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "vercel-pricing:25",
+"site": "vercel-pricing",
+"ord": 25,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "vercel-pricing:26",
+"site": "vercel-pricing",
+"ord": 26,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "vercel-pricing:27",
+"site": "vercel-pricing",
+"ord": 27,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "vercel-pricing:28",
+"site": "vercel-pricing",
+"ord": 28,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "vercel-pricing:29",
+"site": "vercel-pricing",
+"ord": 29,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "vercel-pricing:30",
+"site": "vercel-pricing",
+"ord": 30,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "vercel-pricing:31",
+"site": "vercel-pricing",
+"ord": 31,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "vercel-pricing:32",
+"site": "vercel-pricing",
+"ord": 32,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "vercel-pricing:33",
+"site": "vercel-pricing",
+"ord": 33,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "vercel-pricing:34",
+"site": "vercel-pricing",
+"ord": 34,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "vercel-pricing:35",
+"site": "vercel-pricing",
+"ord": 35,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
 "id": "vercel:0",
 "site": "vercel",
 "ord": 0,
 "pattern": "campaign-hero",
 "techniques": [
-"negative-space-figure",
-"semantic-contrast",
+"cultural-reference",
 "festive-codes",
-"cultural-reference"
+"negative-space-figure",
+"semantic-contrast"
 ]
 },
 {
@@ -12122,8 +16774,107 @@
 "pattern": "logo-wall",
 "techniques": [
 "maximal-density",
-"similarity-echo",
-"repetition"
+"repetition",
+"similarity-echo"
+]
+},
+{
+"id": "volt-dashboard:0",
+"site": "volt-dashboard",
+"ord": 0,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "volt-dashboard:1",
+"site": "volt-dashboard",
+"ord": 1,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "volt-dashboard:2",
+"site": "volt-dashboard",
+"ord": 2,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "volt-dashboard:3",
+"site": "volt-dashboard",
+"ord": 3,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "volt-dashboard:4",
+"site": "volt-dashboard",
+"ord": 4,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "volt-dashboard:5",
+"site": "volt-dashboard",
+"ord": 5,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "volt-dashboard:6",
+"site": "volt-dashboard",
+"ord": 6,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "volt-dashboard:7",
+"site": "volt-dashboard",
+"ord": 7,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "volt-dashboard:8",
+"site": "volt-dashboard",
+"ord": 8,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "volt-dashboard:9",
+"site": "volt-dashboard",
+"ord": 9,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "volt-dashboard:10",
+"site": "volt-dashboard",
+"ord": 10,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
 ]
 },
 {
@@ -12133,8 +16884,8 @@
 "pattern": "split-hero",
 "techniques": [
 "gaze-direction",
-"scale-contrast",
-"reading-path"
+"reading-path",
+"scale-contrast"
 ]
 },
 {
@@ -12212,12 +16963,12 @@
 "ord": 0,
 "pattern": "split-hero",
 "techniques": [
-"maximal-density",
-"typographic-hierarchy",
-"grid-discipline",
 "gaze-direction",
+"grid-discipline",
+"maximal-density",
+"reading-path",
 "scale-contrast",
-"reading-path"
+"typographic-hierarchy"
 ]
 },
 {
@@ -12227,8 +16978,8 @@
 "pattern": "logo-wall",
 "techniques": [
 "negative-space-figure",
-"similarity-echo",
-"repetition"
+"repetition",
+"similarity-echo"
 ]
 },
 {
@@ -12247,8 +16998,8 @@
 "pattern": "logo-wall",
 "techniques": [
 "negative-space-figure",
-"similarity-echo",
-"repetition"
+"repetition",
+"similarity-echo"
 ]
 },
 {
@@ -12277,8 +17028,8 @@
 "ord": 0,
 "pattern": "site-header",
 "techniques": [
-"typographic-hierarchy",
-"scale-contrast"
+"scale-contrast",
+"typographic-hierarchy"
 ]
 },
 {
@@ -12288,8 +17039,8 @@
 "pattern": "logo-wall",
 "techniques": [
 "maximal-density",
-"similarity-echo",
-"repetition"
+"repetition",
+"similarity-echo"
 ]
 },
 {
@@ -12298,8 +17049,8 @@
 "ord": 2,
 "pattern": "content",
 "techniques": [
-"typographic-hierarchy",
-"grid-discipline"
+"grid-discipline",
+"typographic-hierarchy"
 ]
 },
 {
@@ -12308,9 +17059,9 @@
 "ord": 3,
 "pattern": "content",
 "techniques": [
+"grid-discipline",
 "negative-space-figure",
-"typographic-hierarchy",
-"grid-discipline"
+"typographic-hierarchy"
 ]
 },
 {
@@ -12326,8 +17077,8 @@
 "ord": 5,
 "pattern": "testimonial-wall",
 "techniques": [
-"negative-space-figure",
-"grid-discipline"
+"grid-discipline",
+"negative-space-figure"
 ]
 },
 {
@@ -12336,8 +17087,8 @@
 "ord": 6,
 "pattern": "faq-accordion",
 "techniques": [
-"reduction",
-"progressive-disclosure"
+"progressive-disclosure",
+"reduction"
 ]
 },
 {
@@ -12390,10 +17141,10 @@
 "ord": 0,
 "pattern": "split-hero",
 "techniques": [
-"single-focus",
 "gaze-direction",
+"reading-path",
 "scale-contrast",
-"reading-path"
+"single-focus"
 ]
 },
 {
@@ -12419,8 +17170,8 @@
 "ord": 3,
 "pattern": "feature-grid",
 "techniques": [
-"negative-space-figure",
-"grid-discipline"
+"grid-discipline",
+"negative-space-figure"
 ]
 },
 {
@@ -12428,6 +17179,26 @@
 "site": "whoop",
 "ord": 4,
 "pattern": "content",
+"techniques": []
+},
+{
+"id": "wikipedia:0",
+"site": "wikipedia",
+"ord": 0,
+"pattern": "statement-hero",
+"techniques": [
+"crop-tension",
+"isolation",
+"maximal-density",
+"scale-contrast",
+"typographic-hierarchy"
+]
+},
+{
+"id": "wikipedia:1",
+"site": "wikipedia",
+"ord": 1,
+"pattern": "footer",
 "techniques": []
 },
 {
@@ -12479,9 +17250,9 @@
 "ord": 5,
 "pattern": "horizontal-rail",
 "techniques": [
-"typographic-hierarchy",
 "proximity-grouping",
-"repetition"
+"repetition",
+"typographic-hierarchy"
 ]
 },
 {
@@ -12702,8 +17473,8 @@
 "ord": 0,
 "pattern": "sticky-header",
 "techniques": [
-"reduction",
-"alignment-axis"
+"alignment-axis",
+"reduction"
 ]
 },
 {
@@ -12712,10 +17483,10 @@
 "ord": 1,
 "pattern": "split-hero",
 "techniques": [
-"negative-space-figure",
 "gaze-direction",
-"scale-contrast",
-"reading-path"
+"negative-space-figure",
+"reading-path",
+"scale-contrast"
 ]
 },
 {
@@ -12813,9 +17584,9 @@
 "ord": 12,
 "pattern": "faq-accordion",
 "techniques": [
-"typographic-hierarchy",
+"progressive-disclosure",
 "reduction",
-"progressive-disclosure"
+"typographic-hierarchy"
 ]
 },
 {
@@ -12900,8 +17671,8 @@
 "ord": 1,
 "pattern": "logo-wall",
 "techniques": [
-"similarity-echo",
-"repetition"
+"repetition",
+"similarity-echo"
 ]
 },
 {
@@ -13067,8 +17838,8 @@
 "pattern": "logo-wall",
 "techniques": [
 "maximal-density",
-"similarity-echo",
-"repetition"
+"repetition",
+"similarity-echo"
 ]
 },
 {

@@ -17,7 +17,8 @@ def export(c):
     nodes = q(c, 'MATCH (n) RETURN id(n) AS i, labels(n) AS l, properties(n) AS p ORDER BY i')
     rels = q(c, 'MATCH (a)-[r]->(b) RETURN id(r) AS i, type(r) AS t, labels(a)[0] AS la, a.id AS a, '
                 'labels(b)[0] AS lb, b.id AS b, properties(r) AS p ORDER BY i')
-    return {'nodes': [[n['l'], n['p']] for n in nodes],
+    # points (Embedding.loc) are dropped: JSON has no point type, and the browser rebuilds them from x, y
+    return {'nodes': [[n['l'], {k: v for k, v in n['p'].items() if k != 'loc'}] for n in nodes],
             'rels': [[r['t'], f"{r['la']}|{r['a']}", f"{r['lb']}|{r['b']}", r['p']] for r in rels]}
 
 
