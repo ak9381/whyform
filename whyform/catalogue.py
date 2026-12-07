@@ -5,7 +5,7 @@ are synthetic links on real products: (:Part {id: 'supplier/<id>', supplier: tru
 
   python -m whyform.catalogue export [n]   write docs/data/catalogue.json from data/catalogue/bars.json
 """
-import json, os, random, shutil, sys, tempfile
+import atexit, json, os, random, shutil, sys, tempfile
 from . import engine
 from .claims import CLAIMS, render
 
@@ -34,7 +34,9 @@ def keep(raw, known):
 def open_store():
     """A cursor on a temp copy of whyform.rl (Relate rewrites a store file on open)."""
     src = os.path.join(ROOT, 'whyform.rl')
-    dst = os.path.join(tempfile.mkdtemp(prefix='whyform-cat-'), 'whyform.rl')
+    tmp = tempfile.mkdtemp(prefix='whyform-cat-')
+    atexit.register(shutil.rmtree, tmp, ignore_errors=True)  # a run leaves no temp copies
+    dst = os.path.join(tmp, 'whyform.rl')
     (shutil.copytree if os.path.isdir(src) else shutil.copy)(src, dst)
     return engine.connect(dst)
 

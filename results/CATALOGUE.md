@@ -1,6 +1,6 @@
 # Catalogue eval: taxonomy and supplier changes across 1000 real bars
 
-Run 2026-12-07, seed 13, `python eval/run_catalogue.py` (28s on an 8 GB laptop). Preregistration: `eval/PREREG-catalogue.md`. Raw numbers: `results/catalogue.json`.
+Run 2026-12-07, seed 13, `python eval/run_catalogue.py` (27s on an 8 GB laptop). Preregistration: `eval/PREREG-catalogue.md`. Raw numbers: `results/catalogue.json`.
 
 Data: 1000 Open Food Facts cereal and energy bars (Open Food Facts Search-a-licious API, categories cereal-bars, energy-bars, fetched 2026-12-07, ODbL 1.0 (database), DbCL 1.0 (contents)). Recipes are real. The 20 shared supplier parts are **synthetic links on real products** (seed 13, ids listed by 2% to 15% of the 1000 products).
 
@@ -10,28 +10,28 @@ Changes: n = 200 (34 set_allergen, 33 clear_allergen, 33 flip_vegan, 100 supplie
 
 | Method | C1 wrong lines left | products recomputed (per change) | p50 ms | p95 ms |
 |---|---|---|---|---|
-| **graph** (Relate) | 0 | 1145 (5.72) | 5.12 | 11.98 |
-| (a) per-product trigger | 1217 | 448 (2.24) | 0.01 | 0.64 |
-| (b) one-hop index | 881 | 696 (3.48) | 0.27 | 0.73 |
-| (c) full flat recompute | 0 | 20000 (100.0) | 3.07 | 3.22 |
+| **graph** (Relate) | 0 | 1145 (5.72) | 4.6 | 12.21 |
+| (a) per-product trigger | 1217 | 448 (2.24) | 0.01 | 0.65 |
+| (b) one-hop index | 881 | 696 (3.48) | 0.27 | 0.71 |
+| (c) full flat recompute | 0 | 20000 (100.0) | 3.03 | 3.29 |
 
 ## 300 products, n = 200 changes, 420000 line checks
 
 | Method | C1 wrong lines left | products recomputed (per change) | p50 ms | p95 ms |
 |---|---|---|---|---|
-| **graph** (Relate) | 0 | 3275 (16.38) | 6.81 | 27.62 |
-| (a) per-product trigger | 3491 | 1315 (6.58) | 0.03 | 1.19 |
-| (b) one-hop index | 2496 | 1996 (9.98) | 0.49 | 1.32 |
-| (c) full flat recompute | 0 | 60000 (300.0) | 5.91 | 6.16 |
+| **graph** (Relate) | 0 | 3275 (16.38) | 5.56 | 27.33 |
+| (a) per-product trigger | 3491 | 1315 (6.58) | 0.04 | 1.25 |
+| (b) one-hop index | 2496 | 1996 (9.98) | 0.51 | 1.34 |
+| (c) full flat recompute | 0 | 60000 (300.0) | 6.0 | 6.81 |
 
 ## 1000 products, n = 200 changes, 1400000 line checks
 
 | Method | C1 wrong lines left | products recomputed (per change) | p50 ms | p95 ms |
 |---|---|---|---|---|
-| **graph** (Relate) | 0 | 10822 (54.11) | 12.74 | 99.59 |
-| (a) per-product trigger | 11737 | 4323 (21.61) | 0.12 | 2.3 |
-| (b) one-hop index | 8390 | 6552 (32.76) | 0.99 | 2.45 |
-| (c) full flat recompute | 0 | 200000 (1000.0) | 13.94 | 14.78 |
+| **graph** (Relate) | 0 | 10822 (54.11) | 12.33 | 98.49 |
+| (a) per-product trigger | 11737 | 4323 (21.61) | 0.13 | 2.47 |
+| (b) one-hop index | 8390 | 6552 (32.76) | 0.99 | 2.54 |
+| (c) full flat recompute | 0 | 200000 (1000.0) | 14.0 | 15.42 |
 
 Times are Python wall time per change (n = 200 each). Graph time covers `apply`, `touched`, `facts` and `lines` in Relate 1.5.0 (Python); the flat methods are timed on lookup, recompute and render. 
 
@@ -72,7 +72,7 @@ Pass rule: **pending** (clauses 1 to 3 MET, clause 4 pending).
 
 ## Stated limits
 
-- (c) ties with the graph on C1. The graph's win over (c) is cost (products recomputed), not correctness. In Python wall time (c) is about as fast as the graph at p50 and faster at p95 at 1,000 products.
+- (c) ties with the graph on C1. The graph's win over (c) is cost (products recomputed), not correctness. In Python wall time the graph is slower than (c) at p95 at every size (12.21 vs 3.29, 27.33 vs 6.81, 98.49 vs 15.42 ms at 100/300/1000 products) and at p50 at 100; its win is products recomputed (5.4% of (c) at 1000), not Python speed.
 - (a) and (b) tie on supplier changes (see the by-kind table).
 - A hand-built closure table (ancestor to products) would match the graph.
 - Open Food Facts data is crowd-sourced. Supplier parts are synthetic links.
@@ -83,4 +83,6 @@ Pass rule: **pending** (clauses 1 to 3 MET, clause 4 pending).
 - The 200 changes are shuffled once (same seed) after sampling, so the C3 batches of 5 consecutive changes mix kinds. Order does not affect C1 or C2 (each change is scored alone).
 - In a C3 batch, a later swap on a part already swapped earlier in the batch swaps whatever the part holds by then (otherwise it could not apply).
 - C3 needs a rule for which change a method names per line; the rule used is stated in the C3 section. C3 is run at the largest size only.
+- 1 of 34 set_allergen changes sets the value the node already has (a no-op), as drawn by the preregistered uniform sampling; it is kept.
+- `run()` takes `n_parts` and `band` keywords so the unit test can use a 6-product fixture (whose 2% to 15% band is empty); this run uses the preregistered values (20, 2% to 15%).
 - The API's `allergens` field stands in for `allergens_tags` (see the prereg deviations), and the miss rate uses the raw recipe ids (before supplier parts).

@@ -152,7 +152,9 @@ def run(connect=catalogue.open_store, products=None, sizes=(100, 300, 1000), n_c
     c = connect()
     tax = engine.q(c, TAX_Q)
     parts, changes = sample(tax, products, seed, n_changes, n_parts, band)
-    res = {'seed': seed, 'n_products': len(products), 'parts': parts, 'changes': changes, 'sizes': {}, 'per_change': {}}
+    own = {r['id']: r['al'] for r in tax}
+    res = {'seed': seed, 'n_products': len(products), 'parts': parts, 'changes': changes, 'sizes': {}, 'per_change': {},
+           'noop_set_allergen': sum(ch['kind'] == 'set_allergen' and own[ch['node']] == ch['set']['allergens'] for ch in changes)}
     for n in sizes:
         c = c if n == sizes[0] else connect()
         res['sizes'][str(n)], res['per_change'][str(n)], extra = one_size(c, tax, products[:n], parts, changes, c3 and n == max(sizes))
@@ -360,7 +362,12 @@ def report(res, secs, bars):
             f"({'clauses 1 to 3 MET, clause 4 pending' if ps['all'] == 'pending' else 'a clause above is NOT MET'}).", '',
             '## Stated limits', '',
             '- (c) ties with the graph on C1. The graph\'s win over (c) is cost (products recomputed), not correctness. '
-            'In Python wall time (c) is about as fast as the graph at p50 and faster at p95 at 1,000 products.',
+            'In Python wall time the graph is slower than (c) at p95 at every size ('
+            + ', '.join(f"{v['graph']['p95_ms']} vs {v['c_flat']['p95_ms']}" for v in res['sizes'].values())
+            + ' ms at ' + '/'.join(res['sizes']) + ' products) and at p50 at '
+            + (' and '.join(n for n, v in res['sizes'].items() if v['graph']['p50_ms'] > v['c_flat']['p50_ms']) or 'no size')
+            + f"; its win is products recomputed ({res['sizes'][big]['graph']['recomputed'] / res['sizes'][big]['c_flat']['recomputed']:.1%} "
+            f"of (c) at {big}), not Python speed.",
             '- (a) and (b) tie on supplier changes (see the by-kind table).',
             '- A hand-built closure table (ancestor to products) would match the graph.',
             '- Open Food Facts data is crowd-sourced. Supplier parts are synthetic links.', '',
@@ -373,6 +380,10 @@ def report(res, secs, bars):
             'then (otherwise it could not apply).',
             '- C3 needs a rule for which change a method names per line; the rule used is stated in the C3 section. '
             'C3 is run at the largest size only.',
+            f"- {res['noop_set_allergen']} of {kinds['set_allergen']} set_allergen changes sets the value the node already "
+            'has (a no-op), as drawn by the preregistered uniform sampling; it is kept.',
+            '- `run()` takes `n_parts` and `band` keywords so the unit test can use a 6-product fixture (whose 2% to 15% band '
+            'is empty); this run uses the preregistered values (20, 2% to 15%).',
             '- The API\'s `allergens` field stands in for `allergens_tags` (see the prereg deviations), and the miss rate '
             'uses the raw recipe ids (before supplier parts).', '']
     return '\n'.join(out)
@@ -392,7 +403,7 @@ def main():
     with open(os.path.join(ROOT, 'results', 'CATALOGUE.md'), 'w') as fh:
         fh.write(report(res, secs, bars))
     ok = res['pass']['all'] != False  # noqa: E712 ('pending' counts until Task 4)
-    print(f"{'PASS' if ok else 'FAIL'} (WASM clause pending) in {secs:.0f}s: " +
+    print(f"Clauses 1-3 {'PASS' if ok else 'FAIL'}; WASM clause pending (Task 4). {secs:.0f}s: " +
           ', '.join(f'{k}={v}' for k, v in res['pass'].items()))
 
 

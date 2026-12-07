@@ -1332,29 +1332,29 @@
     "wrong_lines": 0,
     "recomputed": 1145,
     "recomputed_per_change": 5.72,
-    "p50_ms": 5.12,
-    "p95_ms": 11.98
+    "p50_ms": 4.6,
+    "p95_ms": 12.21
    },
    "a_trigger": {
     "wrong_lines": 1217,
     "recomputed": 448,
     "recomputed_per_change": 2.24,
     "p50_ms": 0.01,
-    "p95_ms": 0.64
+    "p95_ms": 0.65
    },
    "b_one_hop": {
     "wrong_lines": 881,
     "recomputed": 696,
     "recomputed_per_change": 3.48,
     "p50_ms": 0.27,
-    "p95_ms": 0.73
+    "p95_ms": 0.71
    },
    "c_flat": {
     "wrong_lines": 0,
     "recomputed": 20000,
     "recomputed_per_change": 100.0,
-    "p50_ms": 3.07,
-    "p95_ms": 3.22
+    "p50_ms": 3.03,
+    "p95_ms": 3.29
    }
   },
   "300": {
@@ -1362,29 +1362,29 @@
     "wrong_lines": 0,
     "recomputed": 3275,
     "recomputed_per_change": 16.38,
-    "p50_ms": 6.81,
-    "p95_ms": 27.62
+    "p50_ms": 5.56,
+    "p95_ms": 27.33
    },
    "a_trigger": {
     "wrong_lines": 3491,
     "recomputed": 1315,
     "recomputed_per_change": 6.58,
-    "p50_ms": 0.03,
-    "p95_ms": 1.19
+    "p50_ms": 0.04,
+    "p95_ms": 1.25
    },
    "b_one_hop": {
     "wrong_lines": 2496,
     "recomputed": 1996,
     "recomputed_per_change": 9.98,
-    "p50_ms": 0.49,
-    "p95_ms": 1.32
+    "p50_ms": 0.51,
+    "p95_ms": 1.34
    },
    "c_flat": {
     "wrong_lines": 0,
     "recomputed": 60000,
     "recomputed_per_change": 300.0,
-    "p50_ms": 5.91,
-    "p95_ms": 6.16
+    "p50_ms": 6.0,
+    "p95_ms": 6.81
    }
   },
   "1000": {
@@ -1392,29 +1392,29 @@
     "wrong_lines": 0,
     "recomputed": 10822,
     "recomputed_per_change": 54.11,
-    "p50_ms": 12.74,
-    "p95_ms": 99.59
+    "p50_ms": 12.33,
+    "p95_ms": 98.49
    },
    "a_trigger": {
     "wrong_lines": 11737,
     "recomputed": 4323,
     "recomputed_per_change": 21.61,
-    "p50_ms": 0.12,
-    "p95_ms": 2.3
+    "p50_ms": 0.13,
+    "p95_ms": 2.47
    },
    "b_one_hop": {
     "wrong_lines": 8390,
     "recomputed": 6552,
     "recomputed_per_change": 32.76,
     "p50_ms": 0.99,
-    "p95_ms": 2.45
+    "p95_ms": 2.54
    },
    "c_flat": {
     "wrong_lines": 0,
     "recomputed": 200000,
     "recomputed_per_change": 1000.0,
-    "p50_ms": 13.94,
-    "p95_ms": 14.78
+    "p50_ms": 14.0,
+    "p95_ms": 15.42
    }
   }
  },
@@ -10426,6 +10426,7 @@
    }
   ]
  },
+ "noop_set_allergen": 1,
  "by_kind": {
   "set_allergen": {
    "n": 34,
@@ -10548,5 +10549,5 @@
   "recipes": false,
   "supplier_parts": true
  },
- "runtime_s": 27.6
+ "runtime_s": 27.2
 }
