@@ -1,12 +1,12 @@
 import { Whyform } from './engine.js';
-import { NEUTRAL, decode, renderPage, renderSurfaces } from './page.js';
+import { NEUTRAL, decode, renderPage, renderSurfaces, cleanPage as cleanHtml } from './page.js';
 import { GraphCanvas, LAYERS } from './canvas.js';
 import { DesignMap } from './map.js';
 import { loadCatalogue, touched, facts, lines, apply, cause, allergenPath, barSets, oneHopMiss } from './catalogue.js';
 import { drawRipple } from './ripple.js';
 import { money } from './claims.js';
 import { metaTags, sitemapXml, robotsTxt, llmsTxt, brandKit, keywords, keywordsTxt, jsonld as shipJsonld } from './shippack.js';
-import { STEPS, NEXT, BECAUSE } from './journey.js';
+import { STEPS, NEXT, BECAUSE, clearStale } from './journey.js';
 
 const PRODUCT = { us: 'daybreak-bar-us', in: 'daybreak-bar' };
 const STYLE_DIMS = ['voice', 'colour', 'copy', 'texture'];         // set by sliders; density and signal come from the map
@@ -23,7 +23,7 @@ const state = {
   viewer: saved('viewer') || 'allergy-parent',
   style: { ...NEUTRAL, ...(saved('style') || {}) },
   pos: saved('pos'),                     // {us: [x, y], in: [x, y]}
-  plan: null, design: {}, changed: new Set(), old: {}, lastEdit: null,
+  plan: null, design: {}, changed: new Set(), old: {}, lastEdit: null, showWhy: false,
 };
 let wf, pairs, viewers, map, canvas;
 const pid = () => PRODUCT[state.market];
@@ -60,30 +60,17 @@ let stepAt = 0;
 function setStep(name) {
   const at = stepAt = STEPS.indexOf(name);
   document.querySelectorAll('.journey li').forEach((li, i) => {
-    li.className = i < at ? 'done' : i === at ? 'now' : '';
+    li.className = i < at ? 'done' : i === at ? 'now' : i === at + 1 && NEXT[name] ? 'next' : ''; // the next step pulses instead of a "Next:" line
     li.setAttribute('aria-current', i === at ? 'step' : 'false');
+    li.title = [i === at + 1 ? NEXT[name] : '', BECAUSE[li.dataset.step] || ''].filter(Boolean).join('. '); // the graph path each step walks
   });
   const ol = $('.journey ol'), now = ol.children[at]; // on a phone the rail scrolls: keep the current step in view
   if (now) ol.scrollLeft += now.getBoundingClientRect().left - ol.getBoundingClientRect().left - 12;
   document.documentElement.style.setProperty('--rail', `${$('.journey').offsetHeight}px`); // the sticky panel starts below the rail
-  $('#journeyNext').textContent = NEXT[name] || '';
-  $('#journeyNext').hidden = !NEXT[name];
-  document.querySelectorAll('.because').forEach(p => { p.textContent = `Because: ${BECAUSE[name] || ''}`; p.hidden = !BECAUSE[name]; });
-  chips();
-}
-
-// Header chips: what has been decided so far, as plain text.
-function chips() {
-  const info = state.info?.model.market === state.market ? state.info : null;
-  const words = stepAt > 1 ? tasteWords(info || mapInfo())?.join(', ') ?? 'balanced taste' : '';
-  const items = [['Market', state.market === 'us' ? 'United States' : 'India'],
-    words && ['Taste', words[0].toUpperCase() + words.slice(1)],
-    stepAt > 2 && ['Reader', viewers.find(v => v.id === state.viewer)?.name]].filter(Boolean);
-  $('#ctxChips').innerHTML = items.map(([k, v]) => `<li class="chip" title="${k}: ${esc(v)}"><span class="sr-only">${k}: </span>${esc(v)}</li>`).join('');
 }
 document.querySelector('.journey').addEventListener('click', ev => {
   const li = ev.target.closest('li[data-step]');
-  if (!li || li.className === '') return;            // only steps already reached
+  if (!li || !['done', 'now'].includes(li.className)) return; // only steps already reached
   const go = li.dataset.step;
   if (go === 'brief') startBrief();
   else if (go === 'taste') startProfile();
@@ -105,9 +92,9 @@ function startBrief() {
       <p class="brief-price">${esc(lines['hero.price'])}. ${esc(lines['offer.shipping'])}.</p>
       <p><b>Recipe.</b> ${esc(items.join(', '))}.</p>
       <p><b>What the graph already knows.</b> ${esc(lines['faq.allergens'])} ${esc(lines['faq.vegan'])} Rival: ${esc(f.rival_name)}.</p>
-      <p class="brief-note">Your own product would come in the same shape: a recipe of Open Food Facts ingredient ids and a few prices.</p>`;
+`;
   };
-  document.querySelectorAll('[data-brief-market]').forEach(b => { b.onclick = () => { state.market = b.dataset.briefMarket; save('market', state.market); syncPills(); paint(); chips(); }; });
+  document.querySelectorAll('[data-brief-market]').forEach(b => { b.onclick = () => { state.market = b.dataset.briefMarket; save('market', state.market); syncPills(); paint(); }; });
   $('#briefNext').onclick = startTaste;
   paint();
 }
@@ -253,14 +240,13 @@ function show(id) { for (const s of ['stepBrief', 'stepTaste', 'stepProfile', 's
 // ---------- the studio ----------
 function openStudio() {
   show('studio'); restart = null;
-  setStep(TABS.find(([t]) => $(t).getAttribute('aria-selected') === 'true')[2]); // the Because line follows the open tab
+  setStep(TABS.find(([t]) => $(t).getAttribute('aria-selected') === 'true')[2]); // the rail follows the open tab
   scrollTo(0, 0);
   $('#readerSelect').value = state.viewer;
   syncPills();
   catLabel();
-  $('#prodName').textContent = `${wf.productName(pid())}, ${state.market === 'us' ? 'US 12-pack' : 'India'}`;
-  const [tryEdit, tryText] = state.market === 'us' ? [{ swap: 'en:pea-protein', with: 'en:whey-protein-isolate' }, 'Pea protein becomes whey protein isolate']
-    : [{ swap: 'en:coconut-oil', with: 'en:ghee' }, 'Coconut oil becomes ghee'];
+  const [tryEdit, tryText] = state.market === 'us' ? [{ swap: 'en:pea-protein', with: 'en:whey-protein-isolate' }, 'Pea protein to whey']
+    : [{ swap: 'en:coconut-oil', with: 'en:ghee' }, 'Coconut oil to ghee'];
   $('#tryFirst').dataset.try = JSON.stringify(tryEdit); $('#tryFirst').textContent = tryText;
   buildSliders();
   setupMap();
@@ -275,7 +261,8 @@ function setupMap() {
   map.setData(info.points, info.axes);
   const m = info.model;
   $('#modelCard').innerHTML = `<b class="mono">${esc(m.id)}</b>, our own model: a ${esc(m.kind)}, trained on ${esc(m.trained_on)}.
-    On held-out sections it rebuilds a section's techniques with ${Math.round(m.heldout * 100)}% less error than guessing the average section.`;
+    On held-out sections it rebuilds a section's techniques with ${Math.round(m.heldout * 100)}% less error than guessing the average section.
+    Sites are sources of page structure only: no copy or images are used, and there is no affiliation.`;
   const p = state.pos?.[state.market] || posFor({}, info);
   map.place(p[0], p[1], { emit: false });
   schedule(p[0], p[1]);
@@ -309,16 +296,15 @@ function draw(x, y) {
   const k = decode(styleAt(x, y, state.info));
   const lines = wf.lines(pid());
   $('#viewPage').innerHTML = renderPage({ name: wf.productName(pid()), plan: state.plan, lines, facts: wf.facts(pid()), recipe: recipeFor(),
-    design: state.design, k, changed: state.changed, old: state.old });
+    design: state.design, k, changed: state.changed, old: state.old, showWhy: state.showWhy });
   $('#surfaces').innerHTML = renderSurfaces({ lines, changed: state.changed, old: state.old });
   map.strings(state.design);
   const t2 = performance.now();
   $('#latency').textContent = cached
-    ? `${Object.keys(state.design).length} slots, this spot already retrieved; page rebuilt in ${(t2 - t1).toFixed(1)} ms`
-    : `${Object.keys(state.design).length} slots retrieved by Relate in ${(t1 - t0).toFixed(0)} ms, page rebuilt in ${(t2 - t1).toFixed(1)} ms, on your machine`;
+    ? `${Object.keys(state.design).length} slots, cached`
+    : `${Object.keys(state.design).length} slots, ${(t1 - t0).toFixed(0)} ms in Relate`;
   state.pos = { ...(state.pos || {}), [state.market]: [x, y] };
   save('pos', state.pos);
-  chips(); // the map and the sliders move the taste words
 }
 
 function refreshPlan() {
@@ -423,21 +409,20 @@ function stepsFor(line, change) {
 function renderWhy(res, change, ctx) {
   const why = $('#why'); why.hidden = false;
   const flip = !('fact' in change) && ctx.deep.length && !ctx.oneHopAfter.length
-    ? `<div class="flip"><p><b>One hop</b> looks at <span class="mono">${esc(change.with || change.add)}</span> alone: no allergen, page unchanged.</p>
-       <p><b>The graph</b> follows <span class="mono">${esc(ctx.deep[0].path.join(' → '))}</span> to <span class="mono">${esc(ctx.deep[0].allergen)}</span>:
-       the page now warns ${esc(viewers.find(v => v.id === state.viewer)?.name.toLowerCase())} first.</p></div>` : '';
+    ? `<p class="flip"><span>One hop: no allergen</span><span>Graph: ${esc(nice(ctx.deep[0].allergen))}, ${ctx.deep[0].path.length - 1} hops up</span></p>` : '';
   const moved = ctx.planBefore.join() !== state.plan.map(s => s.concern).join()
-    ? `<p class="moved">Page order for this reader: <span class="mono">${esc(ctx.planBefore.join(', '))}</span> → <span class="mono">${esc(state.plan.map(s => s.concern).join(', '))}</span></p>` : '';
+    ? `<p class="moved">The page now leads with <span class="mono">${esc(state.plan[0]?.concern)}</span></p>` : '';
   if (!res.lines.length) {
-    why.innerHTML = `<h2>Why it changed</h2>${flip}${moved}<p class="why-empty">No line reads differently, so nothing was rewritten.${res.changed_facts.length ? ` Facts that moved: <span class="mono">${res.changed_facts.join(', ')}</span>.` : ''}</p>`;
+    why.innerHTML = `${flip}${moved}<p class="why-empty">No line reads differently.${res.changed_facts.length ? ` Facts that moved: <span class="mono">${res.changed_facts.join(', ')}</span>.` : ''}</p>`;
     return;
   }
   const pick = res.lines.find(l => l.claim === 'faq.allergens') || res.lines[0];
-  why.innerHTML = `<div class="why-head"><h2>Why it changed</h2><button class="pill small ghost" type="button" id="whyClose">Close</button></div>${flip}${moved}
+  const kept = res.untouched_approved.length;
+  why.innerHTML = `<div class="why-head"><p class="why-sum">${res.lines.length} line${res.lines.length > 1 ? 's' : ''} rewritten${kept ? `, ${kept} approved kept` : ''}</p>
+    <button class="pill small ghost" type="button" id="whyClose">Close</button></div>${flip}${moved}
     <div class="why-list" role="group" aria-label="Lines that changed">${res.lines.map(l => `<button class="pill small${l === pick ? ' dark' : ''}" type="button" data-claim="${l.claim}">${l.claim}</button>`).join('')}</div>
     <div class="why-path" id="whyPath"></div>
-    <div class="why-sum">${res.lines.length} line${res.lines.length > 1 ? 's' : ''} rewritten${res.untouched_approved.length ? `; approved wording kept on ${res.untouched_approved.join(', ')}` : ''}.
-    ${res.lines.some(l => l.was_approved) ? ' An approved line became untrue, so it was replaced and needs a fresh approval.' : ''}</div>`;
+    ${res.lines.some(l => l.was_approved) ? '<p class="why-note">An approved line became untrue: it was replaced and needs a fresh approval.</p>' : ''}`;
   why.querySelectorAll('.why-list button').forEach(b => b.addEventListener('click', () => {
     why.querySelectorAll('.why-list button').forEach(x => x.classList.toggle('dark', x === b));
     const l = res.lines.find(x => x.claim === b.dataset.claim);
@@ -469,6 +454,7 @@ function drawPath(line, change) {
 function drawGraph() {
   if (!canvas) {
     canvas = new GraphCanvas($('#graphHost'), { onSelect: showNode });
+    $('#legendPath').textContent = BECAUSE.true;
     $('#legend').innerHTML = Object.entries(LAYERS).filter(([k]) => k !== 'hub' && k !== 'taste').map(([k, v]) => `<span class="l-${k}">${v.name}</span>`).join('');
   }
   canvas.setData(wf.neighbourhood(pid(), +$('#hops').value));
@@ -498,13 +484,10 @@ let runId = 0; // bumped when the market or reader changes; a slower result from
 // The catalogue story is the US one (pea protein to whey), so India labels it as the US example.
 function catLabel() {
   const part = cat ? cat.data.demo.part.replace(/^en:/, '') : 'pea-protein', n = cat ? cat.data.n.toLocaleString('en-US') : '1,000';
-  $('#catBtn').textContent = `${state.market === 'us' ? 'Same' : 'US example: the same'} switch at a shared ${part} supplier, across ${n} real bars`;
+  $('#catBtn').textContent = `${state.market === 'us' ? 'Same switch' : 'US example'} across ${n} real bars`;
+  $('#catBtn').title = `A shared ${part} supplier switches to ${cat ? bare(cat.data.demo.with) : 'whey-protein-isolate'}`;
 }
-function clearOutputs() {
-  runId += 1;
-  $('#catCount').textContent = ''; $('#catRipple').innerHTML = '';
-  $('#barOut').innerHTML = ''; $('#barList').innerHTML = ''; $('#barSearch').value = '';
-}
+function clearOutputs() { runId += 1; clearStale($); } // a slower result from before is dropped too
 function loadCat() {
   catLoad ??= (async () => {
     const data = await (await fetch('data/catalogue.json')).json();
@@ -516,12 +499,12 @@ function loadCat() {
   return catLoad;
 }
 const bare = id => id.replace(/^[a-z]{2}:/, '');
-// The switch is hypothetical, so the real bar is named by its Open Food Facts code, never its brand name, e.g.
-// "Cause, if a shared pea-protein supplier switched: whey-protein-isolate, a kind of whey-protein and milk-proteins (milk), in a real bar (Open Food Facts code 0013764001336)."
-function whyLine({ path, allergens }, part, pid) {
-  const [x, ...up] = path.map(bare), tags = allergens.split(',').map(a => bare(a.trim())).join(', ');
-  return `Cause, if a shared ${bare(part)} supplier switched: ${x}${up.length ? `, a kind of ${up.join(' and ')}` : ''} (${tags}), `
-    + `in a real bar (Open Food Facts code ${pid.replace(/^off:/, '')}).`;
+// The cause, drawn: the bar (by its Open Food Facts code, never its brand) <- the supplier <- the new ingredient -> ... -> the allergen.
+function causeHtml(path, why) {
+  const [, part, bar] = path, up = why ? why.path.slice(1) : [];
+  const nodes = [['rect teal', `bar ${bare(bar)}`], ['rect teal', part], ['circle teal', path[0]], ...up.map(id => ['circle plum', id]),
+    ...(why ? why.allergens.split(',').map(a => ['circle ochre', a.trim()]) : [])];
+  return nodes.map(([cls, id]) => `<li class="${cls}"><i aria-hidden="true"></i><span class="mono">${esc(id)}</span></li>`).join('');
 }
 async function runCatalogue() {
   const btn = $('#catBtn');
@@ -551,9 +534,8 @@ async function runCatalogue() {
     } catch (err) { $('#catCount').textContent = `The switch did not run: ${err.message}`; return; }
     let rewritten = 0;
     for (const p of hit) { const was = text(old, p); for (const k in after[p]) if (after[p][k] !== was[k]) rewritten++; }
-    $('#catCount').innerHTML = esc(`${hit.length} of ${data.n.toLocaleString('en-US')} products touched. ${rewritten} lines rewritten. ${Math.round(ms)} ms in this tab.`)
-      + (path.length ? `<br>${esc(`Each rewritten line keeps its cause: ${path.join(' -> ')}`)}` : '')
-      + (why ? `<br>${esc(whyLine(why, change.swap, hit[0]))}` : '');
+    $('#catCount').textContent = `${hit.length} of ${data.n.toLocaleString('en-US')} bars touched · ${rewritten} lines rewritten · ${Math.round(ms)} ms`;
+    $('#catPath').innerHTML = path.length ? causeHtml(path, why) : '';
     drawRipple($('#catRipple'), data.n, hit.map(p => index.get(p)[0]));
   } finally {
     catBusy = false; btn.removeAttribute('aria-busy');
@@ -571,13 +553,12 @@ function showBar(bar, sets = barSets(wf, bar)) {
   });
   const all = Object.entries(lines(facts(wf, ['off:' + code])['off:' + code], `Bar ${code}`));
   const drafts = all.filter(([, v]) => v && !v.endsWith('[]')); // no text, or a JSON-LD list with nothing in it
-  $('#barOut').innerHTML = `<h4>Open Food Facts code ${esc(code)}</h4>`
-    + `<div class="bar-cols">${[['On its label (declared)', declared], ['Found by one hop', oneHop], ['Found by the graph walk', walk]]
+  $('#barOut').innerHTML = `<h4>Bar <span class="mono">${esc(code)}</span></h4>`
+    + `<div class="bar-cols">${[['Label', declared], ['One hop', oneHop], ['Graph walk', walk]]
       .map(([h, xs]) => `<div><h4>${h}</h4>${tagList(xs)}</div>`).join('')}</div>`
-    + (paths.length ? `<h4>How the graph finds what one hop misses</h4><ul>${paths.map(p => `<li class="mono">${esc(p)}</li>`).join('')}</ul>` : '')
-    + `<h4>Draft lines Whyform would write from these facts</h4><ol>${drafts
-      .map(([k, v]) => `<li><span class="mono">${esc(k)}</span> ${esc(v)}</li>`).join('')}</ol>`
-    + `<p>${drafts.length} of ${all.length} lines apply to this bar.</p>`;
+    + (paths.length ? `<ul class="bar-paths">${paths.map(p => `<li class="mono">${esc(p)}</li>`).join('')}</ul>` : '')
+    + `<details><summary>${drafts.length} of ${all.length} draft lines apply</summary><ol>${drafts
+      .map(([k, v]) => `<li><span class="mono">${esc(k)}</span> ${esc(v)}</li>`).join('')}</ol></details>`;
 }
 async function barData() {
   try { await loadCat(); return cat.data; } catch (err) { $('#barOut').textContent = `The bars did not load: ${err.message}. Reload to try again.`; return null; }
@@ -654,8 +635,8 @@ document.addEventListener('change', ev => {
 });
 $('#readerSelect').addEventListener('change', ev => {
   state.viewer = ev.target.value; save('viewer', state.viewer); clearOutputs();
-  if ($('#studio').hidden) { chips(); if (!$('#audienceAnalysis').hidden) analyse(); return; } // no page yet to replan
-  refreshPlan(); chips();
+  if ($('#studio').hidden) { if (!$('#audienceAnalysis').hidden) analyse(); return; } // no page yet to replan
+  refreshPlan();
   if (!$('#viewShip').hidden) renderShip();
 });
 $('#resetBtn').addEventListener('click', () => {
@@ -689,11 +670,10 @@ function shipKit() {
   const p = state.pos?.[state.market] || posFor({}, state.info);
   return brandKit(decode(styleAt(p[0], p[1], state.info)), wf.productName(pid()));
 }
-// The page as shipped: current wording only, no struck-out old lines, highlights or retrieval notes.
 function cleanPage() {
   const p = state.pos?.[state.market] || posFor({}, state.info);
-  return renderPage({ name: wf.productName(pid()), plan: state.plan, lines: wf.lines(pid()), facts: wf.facts(pid()), recipe: recipeFor(),
-    design: state.design, k: decode(styleAt(p[0], p[1], state.info)), interactive: false, showWhy: false });
+  return cleanHtml({ name: wf.productName(pid()), plan: state.plan, lines: wf.lines(pid()), facts: wf.facts(pid()), recipe: recipeFor(),
+    design: state.design, k: decode(styleAt(p[0], p[1], state.info)) });
 }
 async function pageHtml() {
   const css = await fetch('css/whyform.css').then(r => { if (!r.ok) throw new Error(`css/whyform.css: HTTP ${r.status}`); return r.text(); });
@@ -751,6 +731,11 @@ document.querySelectorAll('[data-mode]').forEach(b => b.addEventListener('click'
 }));
 $('#hops').addEventListener('input', ev => { $('#hopsVal').textContent = ev.target.value; drawGraph(); });
 $('#spacing').addEventListener('input', ev => { $('#spacingVal').textContent = `${ev.target.value}%`; canvas?.setSpacing(ev.target.value / 100); });
+$('#srcBtn').addEventListener('click', ev => {
+  state.showWhy = !state.showWhy;
+  ev.currentTarget.setAttribute('aria-pressed', String(state.showWhy));
+  const [x, y] = state.pos[state.market]; draw(x, y);
+});
 $('#fitBtn').addEventListener('click', () => canvas?.fit());
 $('#restoreBtn').addEventListener('click', () => { $('#spacing').value = 100; $('#spacingVal').textContent = '100%'; canvas?.resetPlacements(); });
 
