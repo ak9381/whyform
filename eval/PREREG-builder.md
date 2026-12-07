@@ -125,3 +125,38 @@ published the same way as passes.
 
 ## Deviations
 None yet.
+
+## Clarifications before any code (8 Dec 2026)
+Added after review, before any builder or harness code exists and before any model is run. The text above is unchanged.
+
+1. The second brief is a test brief. It was written by the implementer for this preregistration. No real client
+   exists. Read "our new client" in its note as "a hypothetical client". It is published as a test brief.
+2. Fixed targets for the seeded faults, so no target is chosen after seeing the data. "Sorted" means plain string order.
+   1. The first `IS_A` edge sorted by (child id, parent id). New parent: the first `Ingredient` by id that is not the
+      child and is not named by a `<` line in the child's block.
+   2. The first `CARRIES` edge sorted by (ingredient id, allergen id).
+   3. The first `IS_A` edge sorted by (child id, parent id). Its `line` becomes the start line of the next block.
+   4. The `Source` node with id `off`. The first hex character of `sha256` is changed to the next one (`f` becomes `0`).
+   5. New `Source` id `invented`, URL `https://example.org/invented-source`. The first `Ingredient` by id gets
+      `src: "invented"`.
+   6. The first line, in file order, of `approvals.jsonl` that approves the `off` source.
+   7. The first claim by id. Fact name added to `uses`: `no_such_fact`.
+   8. The `trust.sources` template. Slot added: `{no_such_fact}`.
+   9. The first `Recall` node by id (recall number). Property added: `firm`, holding that record's `recalling_firm`.
+   10. The first `Recall` by id with `has_list` true. Target: the first `Ingredient` by id that no token of its printed
+       list maps to.
+   11. The first `Ingredient` by id. New id: the old id with " X" appended (a space and a capital).
+   12. The taxonomy snapshot under `data/sources/`. The byte at offset (file size divided by 2, rounded down) is XORed
+       with 1.
+3. The checks named for faults 2 and 11:
+   - Fault 2 is caught by a completeness check, not by precision over present facts. For every `Ingredient` with
+     `src: "off"`, each allergen id on an `allergens:xx:` line in its cited block must have a `CARRIES` edge. The same
+     check covers `<` parent lines and `IS_A` edges. Each missing edge is a failure. Completeness is also reported as
+     a count, edges expected and edges found.
+   - Fault 11 is caught by an id check. Every `Ingredient` id must equal an id that the name-to-id rule above gives
+     from a name line in its cited block, and that id must exist in the cited source. This is the same rule H1 uses
+     for nodes.
+4. "Both engines" in pack binding rule 3 means the Python engine (`whyform/engine.py` and `whyform/claims.py`) and the
+   browser JS engine on relate-wasm (`docs/js/engine.js` and `docs/js/claims.js`).
+5. If `food-001` does not complete (a failed step, a failed check, or no owner approval), the second brief is not run.
+   D2 is then published as "not run", with the reason. H1 to H4, D1 and C1 are published on whatever the run produced.
