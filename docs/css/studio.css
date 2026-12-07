@@ -166,3 +166,61 @@
   .left { position: static; max-height: none; border-right: 0; border-bottom: 1px solid var(--wf-line); }
   .flip { grid-template-columns: 1fr; }
 }
+
+/* ---------- the journey rail ---------- */
+.journey { border-bottom: 1px solid var(--wf-line); padding: 8px 24px; background: #fff; position: sticky; top: 0; z-index: 5; }
+.journey ol { list-style: none; display: flex; gap: 0; margin: 0; padding: 0; counter-reset: j; overflow-x: auto; }
+.journey li { counter-increment: j; flex: 1 1 0; min-width: 110px; font: 400 18px/1 var(--serif); color: #b4ada6; padding: 8px 10px 10px;
+  border-top: 2px solid var(--wf-line); white-space: nowrap; }
+.journey li::before { content: counter(j) ' '; font: 500 11px var(--mono); margin-right: 4px; vertical-align: 2px; }
+.journey li.done { color: var(--wf-ink-soft); border-top-color: var(--wf-ochre); cursor: pointer; }
+.journey li.done:hover { color: var(--wf-ink); }
+.journey li.now { color: var(--wf-ink); border-top-color: var(--wf-red); }
+.step-actions { text-align: center; margin-top: 28px; display: flex; gap: 10px; justify-content: center; }
+
+/* brief */
+.brief { display: grid; grid-template-columns: 300px 1fr; gap: 24px; max-width: 980px; margin: 0 auto; }
+.brief-markets { display: grid; gap: 12px; align-content: start; }
+.brief-mk { all: unset; cursor: pointer; border: 1px solid var(--wf-line); border-radius: 14px; padding: 16px; display: grid; gap: 6px; background: #fff; }
+.brief-mk b { font: 400 24px/1 var(--serif); }
+.brief-mk span { font-size: 13px; color: var(--wf-ink-soft); }
+.brief-mk[aria-pressed="true"] { border-color: var(--wf-ink); box-shadow: 0 0 0 1px var(--wf-ink); }
+.brief-mk:focus-visible { outline: 2px solid var(--wf-blue); outline-offset: 3px; }
+.brief-card { border: 1px solid var(--wf-line); border-radius: 14px; padding: 20px 24px; background: #fff; }
+.brief-card h2 { font: 400 34px/1.05 var(--serif); margin: 0 0 8px; }
+.brief-card p { margin: 0 0 10px; color: var(--wf-ink-soft); max-width: 70ch; }
+.brief-card b { color: var(--wf-ink); font-weight: 600; }
+.brief-price { font-size: 18px; color: var(--wf-ink) !important; }
+.brief-note { font-size: 13px; }
+
+/* taste profile */
+.profile { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 28px; align-items: start; }
+.profile-map { border: 1px solid var(--wf-line); border-radius: 14px; overflow: hidden; background-color: #fff; aspect-ratio: 10 / 7; }
+.profile-dims { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; }
+.profile-dims li { display: grid; gap: 6px; }
+.pd-q { font-weight: 600; }
+.pd-bar { position: relative; height: 2px; background: var(--wf-ink); margin: 8px 0 2px; }
+.pd-bar i { position: absolute; top: -6px; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; background: var(--wf-ochre); border: 2px solid #fff; box-shadow: 0 0 0 1.5px var(--wf-ochre); }
+.pd-ends { display: flex; justify-content: space-between; font-size: 13px; color: var(--wf-ink-soft); }
+.pd-tech { font-size: 12px; color: var(--wf-ink-soft); }
+.pd-tech .mono { color: var(--wf-ochre); }
+
+/* audience analysis */
+.analysis { max-width: 860px; margin: 0 auto; border: 1px solid var(--wf-line); border-radius: 16px; padding: 22px 26px; background: #fff; }
+.analysis h2 { font: 400 36px/1.05 var(--serif); margin: 0 0 8px; }
+.an-lead { color: var(--wf-ink-soft); margin: 0 0 16px; }
+.an-worries { margin: 0; padding-left: 22px; display: grid; gap: 12px; }
+.an-row { display: grid; grid-template-columns: minmax(0, 1fr) 180px; gap: 14px; align-items: center; }
+.an-w { height: 8px; background: #f0ece7; border-radius: 4px; overflow: hidden; }
+.an-w i { display: block; height: 100%; width: var(--w); background: var(--wf-plum); border-radius: 4px; }
+.an-worries p { margin: 2px 0 0; font-size: 13px; color: var(--wf-ink-soft); }
+.an-worries .mono { color: var(--wf-plum); }
+.an-next { margin: 18px 0 0; }
+
+/* ship */
+.ship-note { font-size: 13px; color: var(--wf-ink-soft); }
+.ship { display: grid; gap: 14px; }
+.ship-item { border: 1px solid var(--wf-line); border-radius: 12px; padding: 14px; display: grid; gap: 8px; justify-items: start; }
+.ship-item p { margin: 0; font-size: 14px; color: var(--wf-ink-soft); }
+.ship-item pre { width: 100%; max-height: 200px; overflow: auto; }
+@media (max-width: 820px) { .brief, .profile { grid-template-columns: 1fr; } .an-row { grid-template-columns: 1fr; } }

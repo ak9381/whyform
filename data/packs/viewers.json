@@ -2,8 +2,8 @@
   "note": "Who is reading. Each viewer weights the worries a page must answer; the page answers the heaviest worry first. Role ids are canonical ids from the Iris taxonomy (prior work, visual-taxonomy d5b077c); the questions are written for Whyform.",
   "principles": {
     "answer-first": "Processing fluency: the worry on the reader's mind goes first, in plain words, so the page feels easy to trust.",
-    "be-specific": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
-    "show-the-saving": "Loss aversion: a budget reader feels the rupees saved more than the percent off.",
+    "be-specific": "Concrete beats vague: exact allergens and exact prices, never 'may contain goodness'.",
+    "show-the-saving": "Loss aversion: a budget reader feels the money saved more than the percent off.",
     "take-the-risk": "Risk reversal: returns and free shipping lower the cost of trying for a first-time or gift buyer.",
     "real-proof-only": "Social proof only from a real review count (20 or more); none is invented.",
     "no-false-urgency": "No countdowns or 'only 3 left' unless a real fact says so (India CCPA dark-pattern guidelines, 2023)."

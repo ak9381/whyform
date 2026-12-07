@@ -63,7 +63,7 @@
 
   <section class="results" id="results" aria-labelledby="resTitle">
     <h2 id="resTitle">Measured, and the ties are published</h2>
-    <p>Preregistered before the code was written. Held-out: 20 synthetic products made of real Open Food Facts ingredients, 600 edits, 18 lines each.</p>
+    <p>Metrics and pass rule written down before the evaluation code (both landed in one commit, so git cannot prove the order). Held-out: 20 synthetic products made of real Open Food Facts ingredients, 600 edits, 18 lines each.</p>
     <table>
       <thead><tr><th scope="col">Method</th><th scope="col">Wrong lines left</th><th scope="col">Approved lines rewritten for nothing</th><th scope="col">Facts recomputed</th></tr></thead>
       <tbody>
@@ -74,7 +74,7 @@
         <tr class="us"><td>Whyform on Relate</td><td>0</td><td>0</td><td>1,652</td></tr>
       </tbody>
     </table>
-    <p class="fine-print">A flat script that recomputes every fact ties on correctness, because the facts here are computable. The graph recomputes less than a third as much, gives the path for every change, and is one store you can query. 95% of allergen facts and 93% of not-vegan facts in the taxonomy sit only on an ancestor, which is why the one-hop lookup misses so much. Design retrieval is not yet tested with people.</p>
+    <p class="fine-print">A flat script that recomputes every fact ties on correctness, because the facts here are computable. The graph recomputes about a quarter as much (27.5%), gives the path for every change, and is one store you can query. 1,386 of 1,462 allergen facts (94.8%) and 1,457 of 1,560 not-vegan facts (93.4%) in the taxonomy sit only on an ancestor, which is why the one-hop lookup misses so much. Design retrieval is not yet tested with people.</p>
     <p class="model-line" id="modelLine"></p>
   </section>
 

@@ -61,7 +61,7 @@
      {
       "concern": "allergy",
       "question": "Is it safe for someone with an allergy?",
-      "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+      "why": "Concrete beats vague: exact allergens and exact prices, never 'may contain goodness'.",
       "role": "objection-handling",
       "weight": 1.0,
       "claims": [
@@ -91,7 +91,7 @@
      {
       "concern": "compare",
       "question": "Why this and not the usual one?",
-      "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+      "why": "Concrete beats vague: exact allergens and exact prices, never 'may contain goodness'.",
       "role": "objection-handling",
       "weight": 0.5,
       "claims": [
@@ -132,7 +132,7 @@
      {
       "concern": "price",
       "question": "What does it cost me, really?",
-      "why": "Loss aversion: a budget reader feels the rupees saved more than the percent off.",
+      "why": "Loss aversion: a budget reader feels the money saved more than the percent off.",
       "role": "offer",
       "weight": 0.2,
       "claims": [
@@ -166,7 +166,7 @@
      {
       "concern": "compare",
       "question": "Why this and not the usual one?",
-      "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+      "why": "Concrete beats vague: exact allergens and exact prices, never 'may contain goodness'.",
       "role": "objection-handling",
       "weight": 0.7,
       "claims": [
@@ -192,7 +192,7 @@
      {
       "concern": "price",
       "question": "What does it cost me, really?",
-      "why": "Loss aversion: a budget reader feels the rupees saved more than the percent off.",
+      "why": "Loss aversion: a budget reader feels the money saved more than the percent off.",
       "role": "offer",
       "weight": 0.5,
       "claims": [
@@ -209,7 +209,7 @@
      {
       "concern": "allergy",
       "question": "Is it safe for someone with an allergy?",
-      "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+      "why": "Concrete beats vague: exact allergens and exact prices, never 'may contain goodness'.",
       "role": "objection-handling",
       "weight": 0.3,
       "claims": [
@@ -241,7 +241,7 @@
      {
       "concern": "allergy",
       "question": "Is it safe for someone with an allergy?",
-      "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+      "why": "Concrete beats vague: exact allergens and exact prices, never 'may contain goodness'.",
       "role": "objection-handling",
       "weight": 1.5,
       "claims": [
@@ -293,7 +293,7 @@
      {
       "concern": "price",
       "question": "What does it cost me, really?",
-      "why": "Loss aversion: a budget reader feels the rupees saved more than the percent off.",
+      "why": "Loss aversion: a budget reader feels the money saved more than the percent off.",
       "role": "offer",
       "weight": 0.4,
       "claims": [
@@ -325,7 +325,7 @@
      {
       "concern": "compare",
       "question": "Why this and not the usual one?",
-      "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+      "why": "Concrete beats vague: exact allergens and exact prices, never 'may contain goodness'.",
       "role": "objection-handling",
       "weight": 0.2,
       "claims": [
@@ -340,7 +340,7 @@
      {
       "concern": "price",
       "question": "What does it cost me, really?",
-      "why": "Loss aversion: a budget reader feels the rupees saved more than the percent off.",
+      "why": "Loss aversion: a budget reader feels the money saved more than the percent off.",
       "role": "offer",
       "weight": 1.0,
       "claims": [
@@ -385,7 +385,7 @@
      {
       "concern": "compare",
       "question": "Why this and not the usual one?",
-      "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+      "why": "Concrete beats vague: exact allergens and exact prices, never 'may contain goodness'.",
       "role": "objection-handling",
       "weight": 0.4,
       "claims": [
@@ -413,7 +413,7 @@
      {
       "concern": "allergy",
       "question": "Is it safe for someone with an allergy?",
-      "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+      "why": "Concrete beats vague: exact allergens and exact prices, never 'may contain goodness'.",
       "role": "objection-handling",
       "weight": 0.2,
       "claims": [
@@ -650,7 +650,7 @@
      {
       "concern": "allergy",
       "question": "Is it safe for someone with an allergy?",
-      "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+      "why": "Concrete beats vague: exact allergens and exact prices, never 'may contain goodness'.",
       "role": "objection-handling",
       "weight": 2.0,
       "claims": [
@@ -676,7 +676,7 @@
      {
       "concern": "compare",
       "question": "Why this and not the usual one?",
-      "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+      "why": "Concrete beats vague: exact allergens and exact prices, never 'may contain goodness'.",
       "role": "objection-handling",
       "weight": 0.5,
       "claims": [
@@ -717,7 +717,7 @@
      {
       "concern": "price",
       "question": "What does it cost me, really?",
-      "why": "Loss aversion: a budget reader feels the rupees saved more than the percent off.",
+      "why": "Loss aversion: a budget reader feels the money saved more than the percent off.",
       "role": "offer",
       "weight": 0.2,
       "claims": [
@@ -751,7 +751,7 @@
      {
       "concern": "compare",
       "question": "Why this and not the usual one?",
-      "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+      "why": "Concrete beats vague: exact allergens and exact prices, never 'may contain goodness'.",
       "role": "objection-handling",
       "weight": 0.7,
       "claims": [
@@ -777,7 +777,7 @@
      {
       "concern": "price",
       "question": "What does it cost me, really?",
-      "why": "Loss aversion: a budget reader feels the rupees saved more than the percent off.",
+      "why": "Loss aversion: a budget reader feels the money saved more than the percent off.",
       "role": "offer",
       "weight": 0.5,
       "claims": [
@@ -794,7 +794,7 @@
      {
       "concern": "allergy",
       "question": "Is it safe for someone with an allergy?",
-      "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+      "why": "Concrete beats vague: exact allergens and exact prices, never 'may contain goodness'.",
       "role": "objection-handling",
       "weight": 0.3,
       "claims": [
@@ -841,7 +841,7 @@
      {
       "concern": "allergy",
       "question": "Is it safe for someone with an allergy?",
-      "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+      "why": "Concrete beats vague: exact allergens and exact prices, never 'may contain goodness'.",
       "role": "objection-handling",
       "weight": 1.5,
       "claims": [
@@ -893,7 +893,7 @@
      {
       "concern": "price",
       "question": "What does it cost me, really?",
-      "why": "Loss aversion: a budget reader feels the rupees saved more than the percent off.",
+      "why": "Loss aversion: a budget reader feels the money saved more than the percent off.",
       "role": "offer",
       "weight": 0.4,
       "claims": [
@@ -910,7 +910,7 @@
      {
       "concern": "compare",
       "question": "Why this and not the usual one?",
-      "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+      "why": "Concrete beats vague: exact allergens and exact prices, never 'may contain goodness'.",
       "role": "objection-handling",
       "weight": 0.2,
       "claims": [
@@ -940,7 +940,7 @@
      {
       "concern": "price",
       "question": "What does it cost me, really?",
-      "why": "Loss aversion: a budget reader feels the rupees saved more than the percent off.",
+      "why": "Loss aversion: a budget reader feels the money saved more than the percent off.",
       "role": "offer",
       "weight": 1.0,
       "claims": [
@@ -985,7 +985,7 @@
      {
       "concern": "compare",
       "question": "Why this and not the usual one?",
-      "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+      "why": "Concrete beats vague: exact allergens and exact prices, never 'may contain goodness'.",
       "role": "objection-handling",
       "weight": 0.4,
       "claims": [
@@ -998,7 +998,7 @@
      {
       "concern": "allergy",
       "question": "Is it safe for someone with an allergy?",
-      "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+      "why": "Concrete beats vague: exact allergens and exact prices, never 'may contain goodness'.",
       "role": "objection-handling",
       "weight": 0.2,
       "claims": [
@@ -1232,7 +1232,7 @@
      {
       "concern": "allergy",
       "question": "Is it safe for someone with an allergy?",
-      "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+      "why": "Concrete beats vague: exact allergens and exact prices, never 'may contain goodness'.",
       "role": "objection-handling",
       "weight": 2.0,
       "claims": [
@@ -1256,7 +1256,7 @@
      {
       "concern": "compare",
       "question": "Why this and not the usual one?",
-      "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+      "why": "Concrete beats vague: exact allergens and exact prices, never 'may contain goodness'.",
       "role": "objection-handling",
       "weight": 0.5,
       "claims": [
@@ -1297,7 +1297,7 @@
      {
       "concern": "price",
       "question": "What does it cost me, really?",
-      "why": "Loss aversion: a budget reader feels the rupees saved more than the percent off.",
+      "why": "Loss aversion: a budget reader feels the money saved more than the percent off.",
       "role": "offer",
       "weight": 0.2,
       "claims": [
@@ -1331,7 +1331,7 @@
      {
       "concern": "compare",
       "question": "Why this and not the usual one?",
-      "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+      "why": "Concrete beats vague: exact allergens and exact prices, never 'may contain goodness'.",
       "role": "objection-handling",
       "weight": 0.7,
       "claims": [
@@ -1357,7 +1357,7 @@
      {
       "concern": "price",
       "question": "What does it cost me, really?",
-      "why": "Loss aversion: a budget reader feels the rupees saved more than the percent off.",
+      "why": "Loss aversion: a budget reader feels the money saved more than the percent off.",
       "role": "offer",
       "weight": 0.5,
       "claims": [
@@ -1374,7 +1374,7 @@
      {
       "concern": "allergy",
       "question": "Is it safe for someone with an allergy?",
-      "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+      "why": "Concrete beats vague: exact allergens and exact prices, never 'may contain goodness'.",
       "role": "objection-handling",
       "weight": 0.3,
       "claims": [
@@ -1421,7 +1421,7 @@
      {
       "concern": "allergy",
       "question": "Is it safe for someone with an allergy?",
-      "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+      "why": "Concrete beats vague: exact allergens and exact prices, never 'may contain goodness'.",
       "role": "objection-handling",
       "weight": 1.5,
       "claims": [
@@ -1473,7 +1473,7 @@
      {
       "concern": "price",
       "question": "What does it cost me, really?",
-      "why": "Loss aversion: a budget reader feels the rupees saved more than the percent off.",
+      "why": "Loss aversion: a budget reader feels the money saved more than the percent off.",
       "role": "offer",
       "weight": 0.4,
       "claims": [
@@ -1490,7 +1490,7 @@
      {
       "concern": "compare",
       "question": "Why this and not the usual one?",
-      "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+      "why": "Concrete beats vague: exact allergens and exact prices, never 'may contain goodness'.",
       "role": "objection-handling",
       "weight": 0.2,
       "claims": [
@@ -1520,7 +1520,7 @@
      {
       "concern": "price",
       "question": "What does it cost me, really?",
-      "why": "Loss aversion: a budget reader feels the rupees saved more than the percent off.",
+      "why": "Loss aversion: a budget reader feels the money saved more than the percent off.",
       "role": "offer",
       "weight": 1.0,
       "claims": [
@@ -1565,7 +1565,7 @@
      {
       "concern": "compare",
       "question": "Why this and not the usual one?",
-      "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+      "why": "Concrete beats vague: exact allergens and exact prices, never 'may contain goodness'.",
       "role": "objection-handling",
       "weight": 0.4,
       "claims": [
@@ -1578,7 +1578,7 @@
      {
       "concern": "allergy",
       "question": "Is it safe for someone with an allergy?",
-      "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+      "why": "Concrete beats vague: exact allergens and exact prices, never 'may contain goodness'.",
       "role": "objection-handling",
       "weight": 0.2,
       "claims": [
@@ -1786,7 +1786,7 @@
      {
       "concern": "allergy",
       "question": "Is it safe for someone with an allergy?",
-      "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+      "why": "Concrete beats vague: exact allergens and exact prices, never 'may contain goodness'.",
       "role": "objection-handling",
       "weight": 1.0,
       "claims": [
@@ -1816,7 +1816,7 @@
      {
       "concern": "compare",
       "question": "Why this and not the usual one?",
-      "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+      "why": "Concrete beats vague: exact allergens and exact prices, never 'may contain goodness'.",
       "role": "objection-handling",
       "weight": 0.5,
       "claims": [
@@ -1857,7 +1857,7 @@
      {
       "concern": "price",
       "question": "What does it cost me, really?",
-      "why": "Loss aversion: a budget reader feels the rupees saved more than the percent off.",
+      "why": "Loss aversion: a budget reader feels the money saved more than the percent off.",
       "role": "offer",
       "weight": 0.2,
       "claims": [
@@ -1891,7 +1891,7 @@
      {
       "concern": "compare",
       "question": "Why this and not the usual one?",
-      "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+      "why": "Concrete beats vague: exact allergens and exact prices, never 'may contain goodness'.",
       "role": "objection-handling",
       "weight": 0.7,
       "claims": [
@@ -1917,7 +1917,7 @@
      {
       "concern": "price",
       "question": "What does it cost me, really?",
-      "why": "Loss aversion: a budget reader feels the rupees saved more than the percent off.",
+      "why": "Loss aversion: a budget reader feels the money saved more than the percent off.",
       "role": "offer",
       "weight": 0.5,
       "claims": [
@@ -1934,7 +1934,7 @@
      {
       "concern": "allergy",
       "question": "Is it safe for someone with an allergy?",
-      "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+      "why": "Concrete beats vague: exact allergens and exact prices, never 'may contain goodness'.",
       "role": "objection-handling",
       "weight": 0.3,
       "claims": [
@@ -1966,7 +1966,7 @@
      {
       "concern": "allergy",
       "question": "Is it safe for someone with an allergy?",
-      "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+      "why": "Concrete beats vague: exact allergens and exact prices, never 'may contain goodness'.",
       "role": "objection-handling",
       "weight": 1.5,
       "claims": [
@@ -2018,7 +2018,7 @@
      {
       "concern": "price",
       "question": "What does it cost me, really?",
-      "why": "Loss aversion: a budget reader feels the rupees saved more than the percent off.",
+      "why": "Loss aversion: a budget reader feels the money saved more than the percent off.",
       "role": "offer",
       "weight": 0.4,
       "claims": [
@@ -2050,7 +2050,7 @@
      {
       "concern": "compare",
       "question": "Why this and not the usual one?",
-      "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+      "why": "Concrete beats vague: exact allergens and exact prices, never 'may contain goodness'.",
       "role": "objection-handling",
       "weight": 0.2,
       "claims": [
@@ -2065,7 +2065,7 @@
      {
       "concern": "price",
       "question": "What does it cost me, really?",
-      "why": "Loss aversion: a budget reader feels the rupees saved more than the percent off.",
+      "why": "Loss aversion: a budget reader feels the money saved more than the percent off.",
       "role": "offer",
       "weight": 1.0,
       "claims": [
@@ -2110,7 +2110,7 @@
      {
       "concern": "compare",
       "question": "Why this and not the usual one?",
-      "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+      "why": "Concrete beats vague: exact allergens and exact prices, never 'may contain goodness'.",
       "role": "objection-handling",
       "weight": 0.4,
       "claims": [
@@ -2138,7 +2138,7 @@
      {
       "concern": "allergy",
       "question": "Is it safe for someone with an allergy?",
-      "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+      "why": "Concrete beats vague: exact allergens and exact prices, never 'may contain goodness'.",
       "role": "objection-handling",
       "weight": 0.2,
       "claims": [
@@ -2236,7 +2236,7 @@
      {
       "concern": "allergy",
       "question": "Is it safe for someone with an allergy?",
-      "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+      "why": "Concrete beats vague: exact allergens and exact prices, never 'may contain goodness'.",
       "role": "objection-handling",
       "weight": 1.0,
       "claims": [
@@ -2266,7 +2266,7 @@
      {
       "concern": "compare",
       "question": "Why this and not the usual one?",
-      "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+      "why": "Concrete beats vague: exact allergens and exact prices, never 'may contain goodness'.",
       "role": "objection-handling",
       "weight": 0.5,
       "claims": [
@@ -2307,7 +2307,7 @@
      {
       "concern": "price",
       "question": "What does it cost me, really?",
-      "why": "Loss aversion: a budget reader feels the rupees saved more than the percent off.",
+      "why": "Loss aversion: a budget reader feels the money saved more than the percent off.",
       "role": "offer",
       "weight": 0.2,
       "claims": [
@@ -2341,7 +2341,7 @@
      {
       "concern": "compare",
       "question": "Why this and not the usual one?",
-      "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+      "why": "Concrete beats vague: exact allergens and exact prices, never 'may contain goodness'.",
       "role": "objection-handling",
       "weight": 0.7,
       "claims": [
@@ -2367,7 +2367,7 @@
      {
       "concern": "price",
       "question": "What does it cost me, really?",
-      "why": "Loss aversion: a budget reader feels the rupees saved more than the percent off.",
+      "why": "Loss aversion: a budget reader feels the money saved more than the percent off.",
       "role": "offer",
       "weight": 0.5,
       "claims": [
@@ -2384,7 +2384,7 @@
      {
       "concern": "allergy",
       "question": "Is it safe for someone with an allergy?",
-      "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+      "why": "Concrete beats vague: exact allergens and exact prices, never 'may contain goodness'.",
       "role": "objection-handling",
       "weight": 0.3,
       "claims": [
@@ -2416,7 +2416,7 @@
      {
       "concern": "allergy",
       "question": "Is it safe for someone with an allergy?",
-      "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+      "why": "Concrete beats vague: exact allergens and exact prices, never 'may contain goodness'.",
       "role": "objection-handling",
       "weight": 1.5,
       "claims": [
@@ -2468,7 +2468,7 @@
      {
       "concern": "price",
       "question": "What does it cost me, really?",
-      "why": "Loss aversion: a budget reader feels the rupees saved more than the percent off.",
+      "why": "Loss aversion: a budget reader feels the money saved more than the percent off.",
       "role": "offer",
       "weight": 0.4,
       "claims": [
@@ -2500,7 +2500,7 @@
      {
       "concern": "compare",
       "question": "Why this and not the usual one?",
-      "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+      "why": "Concrete beats vague: exact allergens and exact prices, never 'may contain goodness'.",
       "role": "objection-handling",
       "weight": 0.2,
       "claims": [
@@ -2515,7 +2515,7 @@
      {
       "concern": "price",
       "question": "What does it cost me, really?",
-      "why": "Loss aversion: a budget reader feels the rupees saved more than the percent off.",
+      "why": "Loss aversion: a budget reader feels the money saved more than the percent off.",
       "role": "offer",
       "weight": 1.0,
       "claims": [
@@ -2560,7 +2560,7 @@
      {
       "concern": "compare",
       "question": "Why this and not the usual one?",
-      "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+      "why": "Concrete beats vague: exact allergens and exact prices, never 'may contain goodness'.",
       "role": "objection-handling",
       "weight": 0.4,
       "claims": [
@@ -2588,7 +2588,7 @@
      {
       "concern": "allergy",
       "question": "Is it safe for someone with an allergy?",
-      "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+      "why": "Concrete beats vague: exact allergens and exact prices, never 'may contain goodness'.",
       "role": "objection-handling",
       "weight": 0.2,
       "claims": [
@@ -2694,7 +2694,7 @@
      {
       "concern": "allergy",
       "question": "Is it safe for someone with an allergy?",
-      "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+      "why": "Concrete beats vague: exact allergens and exact prices, never 'may contain goodness'.",
       "role": "objection-handling",
       "weight": 1.0,
       "claims": [
@@ -2724,7 +2724,7 @@
      {
       "concern": "compare",
       "question": "Why this and not the usual one?",
-      "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+      "why": "Concrete beats vague: exact allergens and exact prices, never 'may contain goodness'.",
       "role": "objection-handling",
       "weight": 0.5,
       "claims": [
@@ -2752,7 +2752,7 @@
      {
       "concern": "price",
       "question": "What does it cost me, really?",
-      "why": "Loss aversion: a budget reader feels the rupees saved more than the percent off.",
+      "why": "Loss aversion: a budget reader feels the money saved more than the percent off.",
       "role": "offer",
       "weight": 0.2,
       "claims": [
@@ -2786,7 +2786,7 @@
      {
       "concern": "compare",
       "question": "Why this and not the usual one?",
-      "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+      "why": "Concrete beats vague: exact allergens and exact prices, never 'may contain goodness'.",
       "role": "objection-handling",
       "weight": 0.7,
       "claims": [
@@ -2799,7 +2799,7 @@
      {
       "concern": "price",
       "question": "What does it cost me, really?",
-      "why": "Loss aversion: a budget reader feels the rupees saved more than the percent off.",
+      "why": "Loss aversion: a budget reader feels the money saved more than the percent off.",
       "role": "offer",
       "weight": 0.5,
       "claims": [
@@ -2816,7 +2816,7 @@
      {
       "concern": "allergy",
       "question": "Is it safe for someone with an allergy?",
-      "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+      "why": "Concrete beats vague: exact allergens and exact prices, never 'may contain goodness'.",
       "role": "objection-handling",
       "weight": 0.3,
       "claims": [
@@ -2848,7 +2848,7 @@
      {
       "concern": "allergy",
       "question": "Is it safe for someone with an allergy?",
-      "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+      "why": "Concrete beats vague: exact allergens and exact prices, never 'may contain goodness'.",
       "role": "objection-handling",
       "weight": 1.5,
       "claims": [
@@ -2887,7 +2887,7 @@
      {
       "concern": "price",
       "question": "What does it cost me, really?",
-      "why": "Loss aversion: a budget reader feels the rupees saved more than the percent off.",
+      "why": "Loss aversion: a budget reader feels the money saved more than the percent off.",
       "role": "offer",
       "weight": 0.4,
       "claims": [
@@ -2919,7 +2919,7 @@
      {
       "concern": "compare",
       "question": "Why this and not the usual one?",
-      "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+      "why": "Concrete beats vague: exact allergens and exact prices, never 'may contain goodness'.",
       "role": "objection-handling",
       "weight": 0.2,
       "claims": [
@@ -2934,7 +2934,7 @@
      {
       "concern": "price",
       "question": "What does it cost me, really?",
-      "why": "Loss aversion: a budget reader feels the rupees saved more than the percent off.",
+      "why": "Loss aversion: a budget reader feels the money saved more than the percent off.",
       "role": "offer",
       "weight": 1.0,
       "claims": [
@@ -2966,7 +2966,7 @@
      {
       "concern": "compare",
       "question": "Why this and not the usual one?",
-      "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+      "why": "Concrete beats vague: exact allergens and exact prices, never 'may contain goodness'.",
       "role": "objection-handling",
       "weight": 0.4,
       "claims": [
@@ -2994,7 +2994,7 @@
      {
       "concern": "allergy",
       "question": "Is it safe for someone with an allergy?",
-      "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+      "why": "Concrete beats vague: exact allergens and exact prices, never 'may contain goodness'.",
       "role": "objection-handling",
       "weight": 0.2,
       "claims": [
@@ -3100,7 +3100,7 @@
      {
       "concern": "allergy",
       "question": "Is it safe for someone with an allergy?",
-      "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+      "why": "Concrete beats vague: exact allergens and exact prices, never 'may contain goodness'.",
       "role": "objection-handling",
       "weight": 1.0,
       "claims": [
@@ -3130,7 +3130,7 @@
      {
       "concern": "compare",
       "question": "Why this and not the usual one?",
-      "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+      "why": "Concrete beats vague: exact allergens and exact prices, never 'may contain goodness'.",
       "role": "objection-handling",
       "weight": 0.5,
       "claims": [
@@ -3171,7 +3171,7 @@
      {
       "concern": "price",
       "question": "What does it cost me, really?",
-      "why": "Loss aversion: a budget reader feels the rupees saved more than the percent off.",
+      "why": "Loss aversion: a budget reader feels the money saved more than the percent off.",
       "role": "offer",
       "weight": 0.2,
       "claims": [
@@ -3205,7 +3205,7 @@
      {
       "concern": "compare",
       "question": "Why this and not the usual one?",
-      "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+      "why": "Concrete beats vague: exact allergens and exact prices, never 'may contain goodness'.",
       "role": "objection-handling",
       "weight": 0.7,
       "claims": [
@@ -3231,7 +3231,7 @@
      {
       "concern": "price",
       "question": "What does it cost me, really?",
-      "why": "Loss aversion: a budget reader feels the rupees saved more than the percent off.",
+      "why": "Loss aversion: a budget reader feels the money saved more than the percent off.",
       "role": "offer",
       "weight": 0.5,
       "claims": [
@@ -3248,7 +3248,7 @@
      {
       "concern": "allergy",
       "question": "Is it safe for someone with an allergy?",
-      "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+      "why": "Concrete beats vague: exact allergens and exact prices, never 'may contain goodness'.",
       "role": "objection-handling",
       "weight": 0.3,
       "claims": [
@@ -3280,7 +3280,7 @@
      {
       "concern": "allergy",
       "question": "Is it safe for someone with an allergy?",
-      "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+      "why": "Concrete beats vague: exact allergens and exact prices, never 'may contain goodness'.",
       "role": "objection-handling",
       "weight": 1.5,
       "claims": [
@@ -3332,7 +3332,7 @@
      {
       "concern": "price",
       "question": "What does it cost me, really?",
-      "why": "Loss aversion: a budget reader feels the rupees saved more than the percent off.",
+      "why": "Loss aversion: a budget reader feels the money saved more than the percent off.",
       "role": "offer",
       "weight": 0.4,
       "claims": [
@@ -3364,7 +3364,7 @@
      {
       "concern": "compare",
       "question": "Why this and not the usual one?",
-      "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+      "why": "Concrete beats vague: exact allergens and exact prices, never 'may contain goodness'.",
       "role": "objection-handling",
       "weight": 0.2,
       "claims": [
@@ -3379,7 +3379,7 @@
      {
       "concern": "price",
       "question": "What does it cost me, really?",
-      "why": "Loss aversion: a budget reader feels the rupees saved more than the percent off.",
+      "why": "Loss aversion: a budget reader feels the money saved more than the percent off.",
       "role": "offer",
       "weight": 1.0,
       "claims": [
@@ -3424,7 +3424,7 @@
      {
       "concern": "compare",
       "question": "Why this and not the usual one?",
-      "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+      "why": "Concrete beats vague: exact allergens and exact prices, never 'may contain goodness'.",
       "role": "objection-handling",
       "weight": 0.4,
       "claims": [
@@ -3452,7 +3452,7 @@
      {
       "concern": "allergy",
       "question": "Is it safe for someone with an allergy?",
-      "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+      "why": "Concrete beats vague: exact allergens and exact prices, never 'may contain goodness'.",
       "role": "objection-handling",
       "weight": 0.2,
       "claims": [
@@ -3620,7 +3620,7 @@
      {
       "concern": "allergy",
       "question": "Is it safe for someone with an allergy?",
-      "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+      "why": "Concrete beats vague: exact allergens and exact prices, never 'may contain goodness'.",
       "role": "objection-handling",
       "weight": 1.0,
       "claims": [
@@ -3650,7 +3650,7 @@
      {
       "concern": "compare",
       "question": "Why this and not the usual one?",
-      "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+      "why": "Concrete beats vague: exact allergens and exact prices, never 'may contain goodness'.",
       "role": "objection-handling",
       "weight": 0.5,
       "claims": [
@@ -3691,7 +3691,7 @@
      {
       "concern": "price",
       "question": "What does it cost me, really?",
-      "why": "Loss aversion: a budget reader feels the rupees saved more than the percent off.",
+      "why": "Loss aversion: a budget reader feels the money saved more than the percent off.",
       "role": "offer",
       "weight": 0.2,
       "claims": [
@@ -3725,7 +3725,7 @@
      {
       "concern": "compare",
       "question": "Why this and not the usual one?",
-      "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+      "why": "Concrete beats vague: exact allergens and exact prices, never 'may contain goodness'.",
       "role": "objection-handling",
       "weight": 0.7,
       "claims": [
@@ -3751,7 +3751,7 @@
      {
       "concern": "price",
       "question": "What does it cost me, really?",
-      "why": "Loss aversion: a budget reader feels the rupees saved more than the percent off.",
+      "why": "Loss aversion: a budget reader feels the money saved more than the percent off.",
       "role": "offer",
       "weight": 0.5,
       "claims": [
@@ -3768,7 +3768,7 @@
      {
       "concern": "allergy",
       "question": "Is it safe for someone with an allergy?",
-      "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+      "why": "Concrete beats vague: exact allergens and exact prices, never 'may contain goodness'.",
       "role": "objection-handling",
       "weight": 0.3,
       "claims": [
@@ -3828,7 +3828,7 @@
      {
       "concern": "allergy",
       "question": "Is it safe for someone with an allergy?",
-      "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+      "why": "Concrete beats vague: exact allergens and exact prices, never 'may contain goodness'.",
       "role": "objection-handling",
       "weight": 0.5,
       "claims": [
@@ -3843,7 +3843,7 @@
      {
       "concern": "price",
       "question": "What does it cost me, really?",
-      "why": "Loss aversion: a budget reader feels the rupees saved more than the percent off.",
+      "why": "Loss aversion: a budget reader feels the money saved more than the percent off.",
       "role": "offer",
       "weight": 0.4,
       "claims": [
@@ -3875,7 +3875,7 @@
      {
       "concern": "compare",
       "question": "Why this and not the usual one?",
-      "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+      "why": "Concrete beats vague: exact allergens and exact prices, never 'may contain goodness'.",
       "role": "objection-handling",
       "weight": 0.2,
       "claims": [
@@ -3890,7 +3890,7 @@
      {
       "concern": "price",
       "question": "What does it cost me, really?",
-      "why": "Loss aversion: a budget reader feels the rupees saved more than the percent off.",
+      "why": "Loss aversion: a budget reader feels the money saved more than the percent off.",
       "role": "offer",
       "weight": 1.0,
       "claims": [
@@ -3935,7 +3935,7 @@
      {
       "concern": "compare",
       "question": "Why this and not the usual one?",
-      "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+      "why": "Concrete beats vague: exact allergens and exact prices, never 'may contain goodness'.",
       "role": "objection-handling",
       "weight": 0.4,
       "claims": [
@@ -3963,7 +3963,7 @@
      {
       "concern": "allergy",
       "question": "Is it safe for someone with an allergy?",
-      "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+      "why": "Concrete beats vague: exact allergens and exact prices, never 'may contain goodness'.",
       "role": "objection-handling",
       "weight": 0.2,
       "claims": [
@@ -4166,7 +4166,7 @@
      {
       "concern": "allergy",
       "question": "Is it safe for someone with an allergy?",
-      "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+      "why": "Concrete beats vague: exact allergens and exact prices, never 'may contain goodness'.",
       "role": "objection-handling",
       "weight": 1.0,
       "claims": [
@@ -4196,7 +4196,7 @@
      {
       "concern": "compare",
       "question": "Why this and not the usual one?",
-      "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+      "why": "Concrete beats vague: exact allergens and exact prices, never 'may contain goodness'.",
       "role": "objection-handling",
       "weight": 0.5,
       "claims": [
@@ -4237,7 +4237,7 @@
      {
       "concern": "price",
       "question": "What does it cost me, really?",
-      "why": "Loss aversion: a budget reader feels the rupees saved more than the percent off.",
+      "why": "Loss aversion: a budget reader feels the money saved more than the percent off.",
       "role": "offer",
       "weight": 0.2,
       "claims": [
@@ -4271,7 +4271,7 @@
      {
       "concern": "compare",
       "question": "Why this and not the usual one?",
-      "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+      "why": "Concrete beats vague: exact allergens and exact prices, never 'may contain goodness'.",
       "role": "objection-handling",
       "weight": 0.7,
       "claims": [
@@ -4297,7 +4297,7 @@
      {
       "concern": "price",
       "question": "What does it cost me, really?",
-      "why": "Loss aversion: a budget reader feels the rupees saved more than the percent off.",
+      "why": "Loss aversion: a budget reader feels the money saved more than the percent off.",
       "role": "offer",
       "weight": 0.5,
       "claims": [
@@ -4314,7 +4314,7 @@
      {
       "concern": "allergy",
       "question": "Is it safe for someone with an allergy?",
-      "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+      "why": "Concrete beats vague: exact allergens and exact prices, never 'may contain goodness'.",
       "role": "objection-handling",
       "weight": 0.3,
       "claims": [
@@ -4346,7 +4346,7 @@
      {
       "concern": "allergy",
       "question": "Is it safe for someone with an allergy?",
-      "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+      "why": "Concrete beats vague: exact allergens and exact prices, never 'may contain goodness'.",
       "role": "objection-handling",
       "weight": 1.5,
       "claims": [
@@ -4398,7 +4398,7 @@
      {
       "concern": "price",
       "question": "What does it cost me, really?",
-      "why": "Loss aversion: a budget reader feels the rupees saved more than the percent off.",
+      "why": "Loss aversion: a budget reader feels the money saved more than the percent off.",
       "role": "offer",
       "weight": 0.4,
       "claims": [
@@ -4430,7 +4430,7 @@
      {
       "concern": "compare",
       "question": "Why this and not the usual one?",
-      "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+      "why": "Concrete beats vague: exact allergens and exact prices, never 'may contain goodness'.",
       "role": "objection-handling",
       "weight": 0.2,
       "claims": [
@@ -4445,7 +4445,7 @@
      {
       "concern": "price",
       "question": "What does it cost me, really?",
-      "why": "Loss aversion: a budget reader feels the rupees saved more than the percent off.",
+      "why": "Loss aversion: a budget reader feels the money saved more than the percent off.",
       "role": "offer",
       "weight": 1.0,
       "claims": [
@@ -4490,7 +4490,7 @@
      {
       "concern": "compare",
       "question": "Why this and not the usual one?",
-      "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+      "why": "Concrete beats vague: exact allergens and exact prices, never 'may contain goodness'.",
       "role": "objection-handling",
       "weight": 0.4,
       "claims": [
@@ -4518,7 +4518,7 @@
      {
       "concern": "allergy",
       "question": "Is it safe for someone with an allergy?",
-      "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+      "why": "Concrete beats vague: exact allergens and exact prices, never 'may contain goodness'.",
       "role": "objection-handling",
       "weight": 0.2,
       "claims": [
@@ -4839,7 +4839,7 @@
      {
       "concern": "allergy",
       "question": "Is it safe for someone with an allergy?",
-      "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+      "why": "Concrete beats vague: exact allergens and exact prices, never 'may contain goodness'.",
       "role": "objection-handling",
       "weight": 1.0,
       "claims": [
@@ -4869,7 +4869,7 @@
      {
       "concern": "compare",
       "question": "Why this and not the usual one?",
-      "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+      "why": "Concrete beats vague: exact allergens and exact prices, never 'may contain goodness'.",
       "role": "objection-handling",
       "weight": 0.5,
       "claims": [
@@ -4910,7 +4910,7 @@
      {
       "concern": "price",
       "question": "What does it cost me, really?",
-      "why": "Loss aversion: a budget reader feels the rupees saved more than the percent off.",
+      "why": "Loss aversion: a budget reader feels the money saved more than the percent off.",
       "role": "offer",
       "weight": 0.2,
       "claims": [
@@ -4944,7 +4944,7 @@
      {
       "concern": "compare",
       "question": "Why this and not the usual one?",
-      "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+      "why": "Concrete beats vague: exact allergens and exact prices, never 'may contain goodness'.",
       "role": "objection-handling",
       "weight": 0.7,
       "claims": [
@@ -4970,7 +4970,7 @@
      {
       "concern": "price",
       "question": "What does it cost me, really?",
-      "why": "Loss aversion: a budget reader feels the rupees saved more than the percent off.",
+      "why": "Loss aversion: a budget reader feels the money saved more than the percent off.",
       "role": "offer",
       "weight": 0.5,
       "claims": [
@@ -4987,7 +4987,7 @@
      {
       "concern": "allergy",
       "question": "Is it safe for someone with an allergy?",
-      "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+      "why": "Concrete beats vague: exact allergens and exact prices, never 'may contain goodness'.",
       "role": "objection-handling",
       "weight": 0.3,
       "claims": [
@@ -5019,7 +5019,7 @@
      {
       "concern": "allergy",
       "question": "Is it safe for someone with an allergy?",
-      "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+      "why": "Concrete beats vague: exact allergens and exact prices, never 'may contain goodness'.",
       "role": "objection-handling",
       "weight": 1.5,
       "claims": [
@@ -5071,7 +5071,7 @@
      {
       "concern": "price",
       "question": "What does it cost me, really?",
-      "why": "Loss aversion: a budget reader feels the rupees saved more than the percent off.",
+      "why": "Loss aversion: a budget reader feels the money saved more than the percent off.",
       "role": "offer",
       "weight": 0.4,
       "claims": [
@@ -5103,7 +5103,7 @@
      {
       "concern": "compare",
       "question": "Why this and not the usual one?",
-      "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+      "why": "Concrete beats vague: exact allergens and exact prices, never 'may contain goodness'.",
       "role": "objection-handling",
       "weight": 0.2,
       "claims": [
@@ -5118,7 +5118,7 @@
      {
       "concern": "price",
       "question": "What does it cost me, really?",
-      "why": "Loss aversion: a budget reader feels the rupees saved more than the percent off.",
+      "why": "Loss aversion: a budget reader feels the money saved more than the percent off.",
       "role": "offer",
       "weight": 1.0,
       "claims": [
@@ -5163,7 +5163,7 @@
      {
       "concern": "compare",
       "question": "Why this and not the usual one?",
-      "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+      "why": "Concrete beats vague: exact allergens and exact prices, never 'may contain goodness'.",
       "role": "objection-handling",
       "weight": 0.4,
       "claims": [
@@ -5191,7 +5191,7 @@
      {
       "concern": "allergy",
       "question": "Is it safe for someone with an allergy?",
-      "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+      "why": "Concrete beats vague: exact allergens and exact prices, never 'may contain goodness'.",
       "role": "objection-handling",
       "weight": 0.2,
       "claims": [
@@ -5419,7 +5419,7 @@
      {
       "concern": "allergy",
       "question": "Is it safe for someone with an allergy?",
-      "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+      "why": "Concrete beats vague: exact allergens and exact prices, never 'may contain goodness'.",
       "role": "objection-handling",
       "weight": 2.0,
       "claims": [
@@ -5444,7 +5444,7 @@
      {
       "concern": "compare",
       "question": "Why this and not the usual one?",
-      "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+      "why": "Concrete beats vague: exact allergens and exact prices, never 'may contain goodness'.",
       "role": "objection-handling",
       "weight": 0.5,
       "claims": [
@@ -5485,7 +5485,7 @@
      {
       "concern": "price",
       "question": "What does it cost me, really?",
-      "why": "Loss aversion: a budget reader feels the rupees saved more than the percent off.",
+      "why": "Loss aversion: a budget reader feels the money saved more than the percent off.",
       "role": "offer",
       "weight": 0.2,
       "claims": [
@@ -5519,7 +5519,7 @@
      {
       "concern": "compare",
       "question": "Why this and not the usual one?",
-      "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+      "why": "Concrete beats vague: exact allergens and exact prices, never 'may contain goodness'.",
       "role": "objection-handling",
       "weight": 0.7,
       "claims": [
@@ -5545,7 +5545,7 @@
      {
       "concern": "price",
       "question": "What does it cost me, really?",
-      "why": "Loss aversion: a budget reader feels the rupees saved more than the percent off.",
+      "why": "Loss aversion: a budget reader feels the money saved more than the percent off.",
       "role": "offer",
       "weight": 0.5,
       "claims": [
@@ -5562,7 +5562,7 @@
      {
       "concern": "allergy",
       "question": "Is it safe for someone with an allergy?",
-      "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+      "why": "Concrete beats vague: exact allergens and exact prices, never 'may contain goodness'.",
       "role": "objection-handling",
       "weight": 0.3,
       "claims": [
@@ -5609,7 +5609,7 @@
      {
       "concern": "allergy",
       "question": "Is it safe for someone with an allergy?",
-      "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+      "why": "Concrete beats vague: exact allergens and exact prices, never 'may contain goodness'.",
       "role": "objection-handling",
       "weight": 1.5,
       "claims": [
@@ -5661,7 +5661,7 @@
      {
       "concern": "price",
       "question": "What does it cost me, really?",
-      "why": "Loss aversion: a budget reader feels the rupees saved more than the percent off.",
+      "why": "Loss aversion: a budget reader feels the money saved more than the percent off.",
       "role": "offer",
       "weight": 0.4,
       "claims": [
@@ -5678,7 +5678,7 @@
      {
       "concern": "compare",
       "question": "Why this and not the usual one?",
-      "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+      "why": "Concrete beats vague: exact allergens and exact prices, never 'may contain goodness'.",
       "role": "objection-handling",
       "weight": 0.2,
       "claims": [
@@ -5708,7 +5708,7 @@
      {
       "concern": "price",
       "question": "What does it cost me, really?",
-      "why": "Loss aversion: a budget reader feels the rupees saved more than the percent off.",
+      "why": "Loss aversion: a budget reader feels the money saved more than the percent off.",
       "role": "offer",
       "weight": 1.0,
       "claims": [
@@ -5753,7 +5753,7 @@
      {
       "concern": "compare",
       "question": "Why this and not the usual one?",
-      "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+      "why": "Concrete beats vague: exact allergens and exact prices, never 'may contain goodness'.",
       "role": "objection-handling",
       "weight": 0.4,
       "claims": [
@@ -5766,7 +5766,7 @@
      {
       "concern": "allergy",
       "question": "Is it safe for someone with an allergy?",
-      "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+      "why": "Concrete beats vague: exact allergens and exact prices, never 'may contain goodness'.",
       "role": "objection-handling",
       "weight": 0.2,
       "claims": [
@@ -5902,7 +5902,7 @@
      {
       "concern": "allergy",
       "question": "Is it safe for someone with an allergy?",
-      "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+      "why": "Concrete beats vague: exact allergens and exact prices, never 'may contain goodness'.",
       "role": "objection-handling",
       "weight": 1.0,
       "claims": [
@@ -5932,7 +5932,7 @@
      {
       "concern": "compare",
       "question": "Why this and not the usual one?",
-      "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+      "why": "Concrete beats vague: exact allergens and exact prices, never 'may contain goodness'.",
       "role": "objection-handling",
       "weight": 0.5,
       "claims": [
@@ -5973,7 +5973,7 @@
      {
       "concern": "price",
       "question": "What does it cost me, really?",
-      "why": "Loss aversion: a budget reader feels the rupees saved more than the percent off.",
+      "why": "Loss aversion: a budget reader feels the money saved more than the percent off.",
       "role": "offer",
       "weight": 0.2,
       "claims": [
@@ -6007,7 +6007,7 @@
      {
       "concern": "compare",
       "question": "Why this and not the usual one?",
-      "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+      "why": "Concrete beats vague: exact allergens and exact prices, never 'may contain goodness'.",
       "role": "objection-handling",
       "weight": 0.7,
       "claims": [
@@ -6033,7 +6033,7 @@
      {
       "concern": "price",
       "question": "What does it cost me, really?",
-      "why": "Loss aversion: a budget reader feels the rupees saved more than the percent off.",
+      "why": "Loss aversion: a budget reader feels the money saved more than the percent off.",
       "role": "offer",
       "weight": 0.5,
       "claims": [
@@ -6050,7 +6050,7 @@
      {
       "concern": "allergy",
       "question": "Is it safe for someone with an allergy?",
-      "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+      "why": "Concrete beats vague: exact allergens and exact prices, never 'may contain goodness'.",
       "role": "objection-handling",
       "weight": 0.3,
       "claims": [
@@ -6082,7 +6082,7 @@
      {
       "concern": "allergy",
       "question": "Is it safe for someone with an allergy?",
-      "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+      "why": "Concrete beats vague: exact allergens and exact prices, never 'may contain goodness'.",
       "role": "objection-handling",
       "weight": 1.5,
       "claims": [
@@ -6134,7 +6134,7 @@
      {
       "concern": "price",
       "question": "What does it cost me, really?",
-      "why": "Loss aversion: a budget reader feels the rupees saved more than the percent off.",
+      "why": "Loss aversion: a budget reader feels the money saved more than the percent off.",
       "role": "offer",
       "weight": 0.4,
       "claims": [
@@ -6166,7 +6166,7 @@
      {
       "concern": "compare",
       "question": "Why this and not the usual one?",
-      "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+      "why": "Concrete beats vague: exact allergens and exact prices, never 'may contain goodness'.",
       "role": "objection-handling",
       "weight": 0.2,
       "claims": [
@@ -6181,7 +6181,7 @@
      {
       "concern": "price",
       "question": "What does it cost me, really?",
-      "why": "Loss aversion: a budget reader feels the rupees saved more than the percent off.",
+      "why": "Loss aversion: a budget reader feels the money saved more than the percent off.",
       "role": "offer",
       "weight": 1.0,
       "claims": [
@@ -6226,7 +6226,7 @@
      {
       "concern": "compare",
       "question": "Why this and not the usual one?",
-      "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+      "why": "Concrete beats vague: exact allergens and exact prices, never 'may contain goodness'.",
       "role": "objection-handling",
       "weight": 0.4,
       "claims": [
@@ -6254,7 +6254,7 @@
      {
       "concern": "allergy",
       "question": "Is it safe for someone with an allergy?",
-      "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+      "why": "Concrete beats vague: exact allergens and exact prices, never 'may contain goodness'.",
       "role": "objection-handling",
       "weight": 0.2,
       "claims": [
@@ -6374,7 +6374,7 @@
      {
       "concern": "allergy",
       "question": "Is it safe for someone with an allergy?",
-      "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+      "why": "Concrete beats vague: exact allergens and exact prices, never 'may contain goodness'.",
       "role": "objection-handling",
       "weight": 1.0,
       "claims": [
@@ -6404,7 +6404,7 @@
      {
       "concern": "compare",
       "question": "Why this and not the usual one?",
-      "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+      "why": "Concrete beats vague: exact allergens and exact prices, never 'may contain goodness'.",
       "role": "objection-handling",
       "weight": 0.5,
       "claims": [
@@ -6445,7 +6445,7 @@
      {
       "concern": "price",
       "question": "What does it cost me, really?",
-      "why": "Loss aversion: a budget reader feels the rupees saved more than the percent off.",
+      "why": "Loss aversion: a budget reader feels the money saved more than the percent off.",
       "role": "offer",
       "weight": 0.2,
       "claims": [
@@ -6479,7 +6479,7 @@
      {
       "concern": "compare",
       "question": "Why this and not the usual one?",
-      "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+      "why": "Concrete beats vague: exact allergens and exact prices, never 'may contain goodness'.",
       "role": "objection-handling",
       "weight": 0.7,
       "claims": [
@@ -6505,7 +6505,7 @@
      {
       "concern": "price",
       "question": "What does it cost me, really?",
-      "why": "Loss aversion: a budget reader feels the rupees saved more than the percent off.",
+      "why": "Loss aversion: a budget reader feels the money saved more than the percent off.",
       "role": "offer",
       "weight": 0.5,
       "claims": [
@@ -6522,7 +6522,7 @@
      {
       "concern": "allergy",
       "question": "Is it safe for someone with an allergy?",
-      "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+      "why": "Concrete beats vague: exact allergens and exact prices, never 'may contain goodness'.",
       "role": "objection-handling",
       "weight": 0.3,
       "claims": [
@@ -6554,7 +6554,7 @@
      {
       "concern": "allergy",
       "question": "Is it safe for someone with an allergy?",
-      "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+      "why": "Concrete beats vague: exact allergens and exact prices, never 'may contain goodness'.",
       "role": "objection-handling",
       "weight": 1.5,
       "claims": [
@@ -6606,7 +6606,7 @@
      {
       "concern": "price",
       "question": "What does it cost me, really?",
-      "why": "Loss aversion: a budget reader feels the rupees saved more than the percent off.",
+      "why": "Loss aversion: a budget reader feels the money saved more than the percent off.",
       "role": "offer",
       "weight": 0.4,
       "claims": [
@@ -6638,7 +6638,7 @@
      {
       "concern": "compare",
       "question": "Why this and not the usual one?",
-      "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+      "why": "Concrete beats vague: exact allergens and exact prices, never 'may contain goodness'.",
       "role": "objection-handling",
       "weight": 0.2,
       "claims": [
@@ -6653,7 +6653,7 @@
      {
       "concern": "price",
       "question": "What does it cost me, really?",
-      "why": "Loss aversion: a budget reader feels the rupees saved more than the percent off.",
+      "why": "Loss aversion: a budget reader feels the money saved more than the percent off.",
       "role": "offer",
       "weight": 1.0,
       "claims": [
@@ -6698,7 +6698,7 @@
      {
       "concern": "compare",
       "question": "Why this and not the usual one?",
-      "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+      "why": "Concrete beats vague: exact allergens and exact prices, never 'may contain goodness'.",
       "role": "objection-handling",
       "weight": 0.4,
       "claims": [
@@ -6726,7 +6726,7 @@
      {
       "concern": "allergy",
       "question": "Is it safe for someone with an allergy?",
-      "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+      "why": "Concrete beats vague: exact allergens and exact prices, never 'may contain goodness'.",
       "role": "objection-handling",
       "weight": 0.2,
       "claims": [
@@ -6802,7 +6802,7 @@
      {
       "concern": "allergy",
       "question": "Is it safe for someone with an allergy?",
-      "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+      "why": "Concrete beats vague: exact allergens and exact prices, never 'may contain goodness'.",
       "role": "objection-handling",
       "weight": 1.0,
       "claims": [
@@ -6832,7 +6832,7 @@
      {
       "concern": "compare",
       "question": "Why this and not the usual one?",
-      "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+      "why": "Concrete beats vague: exact allergens and exact prices, never 'may contain goodness'.",
       "role": "objection-handling",
       "weight": 0.5,
       "claims": [
@@ -6873,7 +6873,7 @@
      {
       "concern": "price",
       "question": "What does it cost me, really?",
-      "why": "Loss aversion: a budget reader feels the rupees saved more than the percent off.",
+      "why": "Loss aversion: a budget reader feels the money saved more than the percent off.",
       "role": "offer",
       "weight": 0.2,
       "claims": [
@@ -6907,7 +6907,7 @@
      {
       "concern": "compare",
       "question": "Why this and not the usual one?",
-      "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+      "why": "Concrete beats vague: exact allergens and exact prices, never 'may contain goodness'.",
       "role": "objection-handling",
       "weight": 0.7,
       "claims": [
@@ -6933,7 +6933,7 @@
      {
       "concern": "price",
       "question": "What does it cost me, really?",
-      "why": "Loss aversion: a budget reader feels the rupees saved more than the percent off.",
+      "why": "Loss aversion: a budget reader feels the money saved more than the percent off.",
       "role": "offer",
       "weight": 0.5,
       "claims": [
@@ -6950,7 +6950,7 @@
      {
       "concern": "allergy",
       "question": "Is it safe for someone with an allergy?",
-      "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+      "why": "Concrete beats vague: exact allergens and exact prices, never 'may contain goodness'.",
       "role": "objection-handling",
       "weight": 0.3,
       "claims": [
@@ -6982,7 +6982,7 @@
      {
       "concern": "allergy",
       "question": "Is it safe for someone with an allergy?",
-      "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+      "why": "Concrete beats vague: exact allergens and exact prices, never 'may contain goodness'.",
       "role": "objection-handling",
       "weight": 1.5,
       "claims": [
@@ -7034,7 +7034,7 @@
      {
       "concern": "price",
       "question": "What does it cost me, really?",
-      "why": "Loss aversion: a budget reader feels the rupees saved more than the percent off.",
+      "why": "Loss aversion: a budget reader feels the money saved more than the percent off.",
       "role": "offer",
       "weight": 0.4,
       "claims": [
@@ -7066,7 +7066,7 @@
      {
       "concern": "compare",
       "question": "Why this and not the usual one?",
-      "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+      "why": "Concrete beats vague: exact allergens and exact prices, never 'may contain goodness'.",
       "role": "objection-handling",
       "weight": 0.2,
       "claims": [
@@ -7081,7 +7081,7 @@
      {
       "concern": "price",
       "question": "What does it cost me, really?",
-      "why": "Loss aversion: a budget reader feels the rupees saved more than the percent off.",
+      "why": "Loss aversion: a budget reader feels the money saved more than the percent off.",
       "role": "offer",
       "weight": 1.0,
       "claims": [
@@ -7126,7 +7126,7 @@
      {
       "concern": "compare",
       "question": "Why this and not the usual one?",
-      "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+      "why": "Concrete beats vague: exact allergens and exact prices, never 'may contain goodness'.",
       "role": "objection-handling",
       "weight": 0.4,
       "claims": [
@@ -7154,7 +7154,7 @@
      {
       "concern": "allergy",
       "question": "Is it safe for someone with an allergy?",
-      "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+      "why": "Concrete beats vague: exact allergens and exact prices, never 'may contain goodness'.",
       "role": "objection-handling",
       "weight": 0.2,
       "claims": [
@@ -7404,7 +7404,7 @@
      {
       "concern": "allergy",
       "question": "Is it safe for someone with an allergy?",
-      "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+      "why": "Concrete beats vague: exact allergens and exact prices, never 'may contain goodness'.",
       "role": "objection-handling",
       "weight": 1.0,
       "claims": [
@@ -7434,7 +7434,7 @@
      {
       "concern": "compare",
       "question": "Why this and not the usual one?",
-      "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+      "why": "Concrete beats vague: exact allergens and exact prices, never 'may contain goodness'.",
       "role": "objection-handling",
       "weight": 0.5,
       "claims": [
@@ -7475,7 +7475,7 @@
      {
       "concern": "price",
       "question": "What does it cost me, really?",
-      "why": "Loss aversion: a budget reader feels the rupees saved more than the percent off.",
+      "why": "Loss aversion: a budget reader feels the money saved more than the percent off.",
       "role": "offer",
       "weight": 0.2,
       "claims": [
@@ -7509,7 +7509,7 @@
      {
       "concern": "compare",
       "question": "Why this and not the usual one?",
-      "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+      "why": "Concrete beats vague: exact allergens and exact prices, never 'may contain goodness'.",
       "role": "objection-handling",
       "weight": 0.7,
       "claims": [
@@ -7535,7 +7535,7 @@
      {
       "concern": "price",
       "question": "What does it cost me, really?",
-      "why": "Loss aversion: a budget reader feels the rupees saved more than the percent off.",
+      "why": "Loss aversion: a budget reader feels the money saved more than the percent off.",
       "role": "offer",
       "weight": 0.5,
       "claims": [
@@ -7552,7 +7552,7 @@
      {
       "concern": "allergy",
       "question": "Is it safe for someone with an allergy?",
-      "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+      "why": "Concrete beats vague: exact allergens and exact prices, never 'may contain goodness'.",
       "role": "objection-handling",
       "weight": 0.3,
       "claims": [
@@ -7584,7 +7584,7 @@
      {
       "concern": "allergy",
       "question": "Is it safe for someone with an allergy?",
-      "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+      "why": "Concrete beats vague: exact allergens and exact prices, never 'may contain goodness'.",
       "role": "objection-handling",
       "weight": 1.5,
       "claims": [
@@ -7636,7 +7636,7 @@
      {
       "concern": "price",
       "question": "What does it cost me, really?",
-      "why": "Loss aversion: a budget reader feels the rupees saved more than the percent off.",
+      "why": "Loss aversion: a budget reader feels the money saved more than the percent off.",
       "role": "offer",
       "weight": 0.4,
       "claims": [
@@ -7668,7 +7668,7 @@
      {
       "concern": "compare",
       "question": "Why this and not the usual one?",
-      "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+      "why": "Concrete beats vague: exact allergens and exact prices, never 'may contain goodness'.",
       "role": "objection-handling",
       "weight": 0.2,
       "claims": [
@@ -7683,7 +7683,7 @@
      {
       "concern": "price",
       "question": "What does it cost me, really?",
-      "why": "Loss aversion: a budget reader feels the rupees saved more than the percent off.",
+      "why": "Loss aversion: a budget reader feels the money saved more than the percent off.",
       "role": "offer",
       "weight": 1.0,
       "claims": [
@@ -7728,7 +7728,7 @@
      {
       "concern": "compare",
       "question": "Why this and not the usual one?",
-      "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+      "why": "Concrete beats vague: exact allergens and exact prices, never 'may contain goodness'.",
       "role": "objection-handling",
       "weight": 0.4,
       "claims": [
@@ -7756,7 +7756,7 @@
      {
       "concern": "allergy",
       "question": "Is it safe for someone with an allergy?",
-      "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+      "why": "Concrete beats vague: exact allergens and exact prices, never 'may contain goodness'.",
       "role": "objection-handling",
       "weight": 0.2,
       "claims": [
@@ -7993,7 +7993,7 @@
      {
       "concern": "allergy",
       "question": "Is it safe for someone with an allergy?",
-      "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+      "why": "Concrete beats vague: exact allergens and exact prices, never 'may contain goodness'.",
       "role": "objection-handling",
       "weight": 2.0,
       "claims": [
@@ -8019,7 +8019,7 @@
      {
       "concern": "compare",
       "question": "Why this and not the usual one?",
-      "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+      "why": "Concrete beats vague: exact allergens and exact prices, never 'may contain goodness'.",
       "role": "objection-handling",
       "weight": 0.5,
       "claims": [
@@ -8060,7 +8060,7 @@
      {
       "concern": "price",
       "question": "What does it cost me, really?",
-      "why": "Loss aversion: a budget reader feels the rupees saved more than the percent off.",
+      "why": "Loss aversion: a budget reader feels the money saved more than the percent off.",
       "role": "offer",
       "weight": 0.2,
       "claims": [
@@ -8094,7 +8094,7 @@
      {
       "concern": "compare",
       "question": "Why this and not the usual one?",
-      "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+      "why": "Concrete beats vague: exact allergens and exact prices, never 'may contain goodness'.",
       "role": "objection-handling",
       "weight": 0.7,
       "claims": [
@@ -8120,7 +8120,7 @@
      {
       "concern": "price",
       "question": "What does it cost me, really?",
-      "why": "Loss aversion: a budget reader feels the rupees saved more than the percent off.",
+      "why": "Loss aversion: a budget reader feels the money saved more than the percent off.",
       "role": "offer",
       "weight": 0.5,
       "claims": [
@@ -8137,7 +8137,7 @@
      {
       "concern": "allergy",
       "question": "Is it safe for someone with an allergy?",
-      "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+      "why": "Concrete beats vague: exact allergens and exact prices, never 'may contain goodness'.",
       "role": "objection-handling",
       "weight": 0.3,
       "claims": [
@@ -8184,7 +8184,7 @@
      {
       "concern": "allergy",
       "question": "Is it safe for someone with an allergy?",
-      "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+      "why": "Concrete beats vague: exact allergens and exact prices, never 'may contain goodness'.",
       "role": "objection-handling",
       "weight": 1.5,
       "claims": [
@@ -8236,7 +8236,7 @@
      {
       "concern": "price",
       "question": "What does it cost me, really?",
-      "why": "Loss aversion: a budget reader feels the rupees saved more than the percent off.",
+      "why": "Loss aversion: a budget reader feels the money saved more than the percent off.",
       "role": "offer",
       "weight": 0.4,
       "claims": [
@@ -8253,7 +8253,7 @@
      {
       "concern": "compare",
       "question": "Why this and not the usual one?",
-      "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+      "why": "Concrete beats vague: exact allergens and exact prices, never 'may contain goodness'.",
       "role": "objection-handling",
       "weight": 0.2,
       "claims": [
@@ -8283,7 +8283,7 @@
      {
       "concern": "price",
       "question": "What does it cost me, really?",
-      "why": "Loss aversion: a budget reader feels the rupees saved more than the percent off.",
+      "why": "Loss aversion: a budget reader feels the money saved more than the percent off.",
       "role": "offer",
       "weight": 1.0,
       "claims": [
@@ -8328,7 +8328,7 @@
      {
       "concern": "compare",
       "question": "Why this and not the usual one?",
-      "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+      "why": "Concrete beats vague: exact allergens and exact prices, never 'may contain goodness'.",
       "role": "objection-handling",
       "weight": 0.4,
       "claims": [
@@ -8341,7 +8341,7 @@
      {
       "concern": "allergy",
       "question": "Is it safe for someone with an allergy?",
-      "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+      "why": "Concrete beats vague: exact allergens and exact prices, never 'may contain goodness'.",
       "role": "objection-handling",
       "weight": 0.2,
       "claims": [

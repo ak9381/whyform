@@ -35,9 +35,45 @@ async function boot() {
   viewers = wf.viewers();
   $('#readerSelect').innerHTML = viewers.map(v => `<option value="${v.id}">${esc(v.name)}</option>`).join('');
   $('#boot').hidden = true;
-  if (!saved('style')) startTaste();
-  else if (!saved('viewer')) startReader();
-  else openStudio();
+  const step = saved('step') || 'brief';
+  ({ brief: startBrief, taste: startTaste, profile: startProfile, audience: startReader }[step] || openStudio)();
+}
+
+// ---------- the journey rail ----------
+const STEPS = ['brief', 'taste', 'audience', 'design', 'true', 'ship'];
+function setStep(name) {
+  const at = STEPS.indexOf(name);
+  document.querySelectorAll('.journey li').forEach((li, i) => {
+    li.className = i < at ? 'done' : i === at ? 'now' : '';
+    li.setAttribute('aria-current', i === at ? 'step' : 'false');
+  });
+}
+document.querySelector('.journey').addEventListener('click', ev => {
+  const li = ev.target.closest('li[data-step]');
+  if (!li || li.className === '') return;            // only steps already reached
+  const go = li.dataset.step;
+  if (go === 'brief') startBrief();
+  else if (go === 'taste') startProfile();
+  else if (go === 'audience') startReader();
+  else { openStudio(); $({ design: '#tabMap', true: '#tabFacts', ship: '#tabShip' }[go]).click(); }
+});
+
+// ---------- step 1: the brief ----------
+function startBrief() {
+  show('stepBrief'); setStep('brief'); save('step', 'brief');
+  const paint = () => {
+    document.querySelectorAll('[data-brief-market]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.briefMarket === state.market)));
+    const f = wf.facts(pid()), lines = wf.lines(pid());
+    const items = wf.recipe(pid()).flatMap(r => r.kind === 'part' ? [`${r.name} (${r.children.map(c => c.name).join(', ')})`] : [r.name]);
+    $('#briefCard').innerHTML = `<h2>${esc(wf.productName(pid()))}</h2>
+      <p class="brief-price">${esc(lines['hero.price'])}. ${esc(lines['offer.shipping'])}.</p>
+      <p><b>Recipe.</b> ${esc(items.join(', '))}.</p>
+      <p><b>What the graph already knows.</b> ${esc(lines['faq.allergens'])} ${esc(lines['faq.vegan'])} Rival: ${esc(f.rival_name)}.</p>
+      <p class="brief-note">Your own product would come in the same shape: a recipe of Open Food Facts ingredient ids and a few prices.</p>`;
+  };
+  document.querySelectorAll('[data-brief-market]').forEach(b => { b.onclick = () => { state.market = b.dataset.briefMarket; save('market', state.market); paint(); }; });
+  $('#briefNext').onclick = startTaste;
+  paint();
 }
 
 // ---------- the map's geometry for the current market ----------
@@ -63,7 +99,7 @@ function posFor(answers, info) {
 
 // ---------- step 1: taste test ----------
 function startTaste() {
-  show('stepTaste');
+  show('stepTaste'); setStep('taste'); save('step', 'taste');
   const info = mapInfo();
   const answers = {};
   let i = 0;
@@ -102,28 +138,79 @@ function finishTaste(answers, info) {
   state.pos = { ...(state.pos || {}), [state.market]: posFor(answers, info) };
   save('style', state.style); save('pos', state.pos);
   wf.saveTaste(pid(), { ...state.style, density: answers.density ?? 0.5, signal: answers.signal ?? 0.5 });
-  startReader();
+  startProfile();
+}
+
+// ---------- step 2 result: the taste profile ----------
+let profileMap;
+function startProfile() {
+  show('stepProfile'); setStep('taste'); save('step', 'profile');
+  const info = mapInfo();
+  const p = state.pos?.[state.market] || posFor({}, info);
+  const t = styleAt(p[0], p[1], info);
+  const word = (v, a, b) => v >= 0.5 ? b : a;
+  $('#profileTitle').textContent = `You lean ${word(t.signal, 'quiet', 'bold')}, ${word(t.density, 'airy', 'packed')} and ${word(t.voice, 'editorial', 'plain-spoken')}.`;
+  const leans = wf.saveTaste(pid(), t);
+  $('#profileDims').innerHTML = pairs.map(pr => {
+    const v = t[pr.dim] ?? 0.5;
+    return `<li><span class="pd-q">${esc(pr.question)}</span>
+      <span class="pd-bar" aria-hidden="true"><i style="left:${Math.round(v * 100)}%"></i></span>
+      <span class="pd-ends"><span>${esc(pr.poles[0].label)}</span><span>${esc(pr.poles[1].label)}</span></span>
+      <span class="pd-tech">${['density', 'signal'].includes(pr.dim) ? 'Set by your place on the map. ' : ''}Leans to <span class="mono">${esc(leans[pr.dim]?.technique || '')}</span></span></li>`;
+  }).join('');
+  if (!profileMap) profileMap = new DesignMap($('#profileMap'), { onMove: (x, y) => {
+    state.pos = { ...(state.pos || {}), [state.market]: [x, y] }; save('pos', state.pos);
+    profileMap.strings(wf.designAt(pid(), state.viewer, x, y));
+  } });
+  profileMap.setData(info.points, info.axes);
+  profileMap.place(p[0], p[1]);
+  $('#profileRedo').onclick = startTaste;
+  $('#profileNext').onclick = startReader;
 }
 
 // ---------- step 2: reader ----------
 function startReader() {
-  show('stepReader');
+  show('stepReader'); setStep('audience'); save('step', 'audience');
+  $('#audienceAnalysis').hidden = true;
+  $('#readerOptions').hidden = false;
   $('#readerOptions').innerHTML = viewers.map(v => {
     const top = wf.pagePlan(pid(), v.id).slice(0, 3).map(s => `<li>${esc(s.question)}${s.warning ? ' <b class="warn-dot">warning</b>' : ''}</li>`).join('');
     return `<button type="button" data-v="${v.id}"><b>${esc(v.name)}</b><ol>${top}</ol></button>`;
   }).join('');
   $('#readerOptions').querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
-    state.viewer = b.dataset.v; save('viewer', state.viewer); openStudio();
+    state.viewer = b.dataset.v; save('viewer', state.viewer); analyse();
   }));
   const rules = wf.query('MATCH (k:Concern) RETURN DISTINCT k.principle AS p, k.rule AS r ORDER BY p');
   $('#principleList').innerHTML = rules.map(x => `<li>${esc(x.r)}</li>`).join('');
 }
 
-function show(id) { for (const s of ['stepTaste', 'stepReader', 'studio']) $(`#${s}`).hidden = s !== id; }
+// ---------- step 3 result: what we learned about the reader ----------
+function analyse() {
+  const v = viewers.find(x => x.id === state.viewer);
+  $('#readerSelect').value = state.viewer;
+  const plan = wf.pagePlan(pid(), state.viewer);
+  const avoids = wf.query('MATCH (:Viewer {id: $v})-[:AVOIDS]->(a:Allergen) RETURN a.id AS a', { v: state.viewer }).map(r => r.a);
+  const warn = wf.conflicts(pid(), state.viewer);
+  const max = Math.max(...plan.map(s => s.weight), 1);
+  $('#readerOptions').hidden = true;
+  const box = $('#audienceAnalysis'); box.hidden = false;
+  box.innerHTML = `<h2>${esc(v.name)}</h2>
+    <p class="an-lead">${avoids.length ? `Avoids <b>${esc(avoids.map(nice).join(', '))}</b>. ` : 'Avoids nothing in particular. '}
+    ${warn.length ? `<span class="warn-dot">Today's recipe reaches ${esc(nice(warn[0].allergen))}</span> through <span class="mono">${esc(warn[0].path.join(' → '))}</span>, so the page will open with a warning.`
+      : 'Nothing in today\'s recipe conflicts with that.'}</p>
+    <ol class="an-worries">${plan.map(s => `<li><div class="an-row"><b>${esc(s.question)}</b><span class="an-w" style="--w:${Math.round(s.weight / max * 100)}%"><i></i></span></div>
+      <p>${esc(s.why)} <span class="mono">${esc(s.role)}</span></p></li>`).join('')}</ol>
+    <p class="an-next">The page will lead with: <b>${esc(plan[0]?.question || '')}</b></p>
+    <p class="step-actions"><button class="pill ghost" type="button" id="anBack">Pick another reader</button> <button class="pill red" type="button" id="anNext">Next: design the page</button></p>`;
+  $('#anBack').onclick = startReader;
+  $('#anNext').onclick = () => { save('step', 'studio'); openStudio(); };
+}
+
+function show(id) { for (const s of ['stepBrief', 'stepTaste', 'stepProfile', 'stepReader', 'studio']) $(`#${s}`).hidden = s !== id; }
 
 // ---------- the studio ----------
 function openStudio() {
-  show('studio');
+  show('studio'); setStep('design');
   scrollTo(0, 0);
   $('#readerSelect').value = state.viewer;
   document.querySelectorAll('[data-market]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.market === state.market)));
@@ -394,13 +481,53 @@ document.addEventListener('change', ev => {
   if (inp && inp.value !== '') doEdit({ fact: inp.dataset.fact, value: +inp.value });
 });
 $('#readerSelect').addEventListener('change', ev => { state.viewer = ev.target.value; save('viewer', state.viewer); refreshPlan(); });
-$('#resetBtn').addEventListener('click', () => { for (const k of ['style', 'viewer', 'pos', 'market']) localStorage.removeItem(`wf.${k}`); location.reload(); });
-const TABS = [['#tabMap', '#viewMap'], ['#tabFacts', '#viewFacts'], ['#tabGraph', '#viewGraph']];
-for (const [tab, view] of TABS) {
+$('#resetBtn').addEventListener('click', () => { for (const k of ['style', 'viewer', 'pos', 'market', 'step']) localStorage.removeItem(`wf.${k}`); location.reload(); });
+const TABS = [['#tabMap', '#viewMap', 'design'], ['#tabFacts', '#viewFacts', 'true'], ['#tabGraph', '#viewGraph', 'true'], ['#tabShip', '#viewShip', 'ship']];
+for (const [tab, view, step] of TABS) {
   $(tab).addEventListener('click', () => {
     for (const [t, v] of TABS) { $(t).setAttribute('aria-selected', String(t === tab)); $(v).hidden = v !== view; }
+    setStep(step);
     if (view === '#viewGraph') drawGraph();
+    if (view === '#viewShip') renderShip();
   });
+}
+
+// ---------- step 6: ship ----------
+function download(name, type, text) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([text], { type }));
+  a.download = name; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+function jsonld() {
+  const f = wf.facts(pid());
+  const diets = [f.vegan === 'yes' && 'https://schema.org/VeganDiet', f.vegetarian === 'yes' && 'https://schema.org/VegetarianDiet',
+    !(f.allergens || []).includes('en:gluten') && 'https://schema.org/GlutenFreeDiet'].filter(Boolean);
+  return JSON.stringify({ '@context': 'https://schema.org', '@type': 'Product', name: wf.productName(pid()), brand: 'Daybreak',
+    offers: { '@type': 'Offer', price: String(f.code_price), priceCurrency: state.market === 'us' ? 'USD' : 'INR' },
+    suitableForDiet: diets,
+    ...(f.review_count >= 20 ? { aggregateRating: { '@type': 'AggregateRating', ratingValue: f.review_avg, reviewCount: f.review_count } } : {}) }, null, 2);
+}
+async function pageHtml() {
+  const css = await fetch('css/whyform.css').then(r => r.text());
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(wf.productName(pid()))}</title><meta name="description" content="${esc(wf.lines(pid())['seo.description'] || '')}">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Public+Sans:wght@400..800&display=swap" rel="stylesheet">
+<script type="application/ld+json">${jsonld()}<\/script><style>${css}body{padding:24px}</style></head>
+<body>${$('#viewPage').innerHTML.replace(/<p class="pg-why">[\s\S]*?<\/p>/g, '')}</body></html>`;
+}
+function renderShip() {
+  const l = wf.lines(pid());
+  const copy = `Ad: ${l['ad.diet'] || ''}\nAd: ${l['ad.price'] || ''}\nGoogle title: ${l['seo.title']}\nGoogle description: ${l['seo.description']}\nAnswer engines: ${l['aeo.answer']}\nEmail subject: ${l['email.subject']}\n`;
+  const mcp = JSON.stringify({ mcpServers: { whyform: { command: 'python', args: ['-m', 'whyform.mcp'], cwd: '/path/to/whyform' } } }, null, 2);
+  $('#ship').innerHTML = `
+    <div class="ship-item"><b>The page</b><p>One HTML file in your current design and wording, with the product schema inside.</p><button class="pill small dark" type="button" id="dlPage">Download page.html</button></div>
+    <div class="ship-item"><b>Product schema</b><pre class="sf-code">${esc(jsonld())}</pre><button class="pill small" type="button" id="dlLd">Download schema.json</button></div>
+    <div class="ship-item"><b>Ads, search and email copy</b><pre class="sf-code">${esc(copy)}</pre><button class="pill small" type="button" id="dlCopy">Download copy.txt</button></div>
+    <div class="ship-item"><b>Hand it to an agent</b><p>Run Whyform as an MCP server so a coding agent can grow the page through the same graph.</p><pre class="sf-code">${esc(mcp)}</pre></div>`;
+  $('#dlPage').onclick = async () => download('page.html', 'text/html', await pageHtml());
+  $('#dlLd').onclick = () => download('schema.json', 'application/ld+json', jsonld());
+  $('#dlCopy').onclick = () => download('copy.txt', 'text/plain', copy);
 }
 document.querySelectorAll('[data-mode]').forEach(b => b.addEventListener('click', () => {
   document.querySelectorAll('[data-mode]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));

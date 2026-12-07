@@ -24,14 +24,37 @@
   <button class="pill small ghost" id="resetBtn" type="button">Start over</button>
 </header>
 
+<nav class="journey" aria-label="Your progress">
+  <ol>
+    <li data-step="brief">Brief</li><li data-step="taste">Taste</li><li data-step="audience">Audience</li>
+    <li data-step="design">Design</li><li data-step="true">Keep it true</li><li data-step="ship">Ship</li>
+  </ol>
+</nav>
+
 <div id="boot" class="boot" role="status">
   <p class="boot-t">Loading the graph into Relate, in your browser</p>
   <p class="boot-s mono" id="bootStatus">relate-wasm 1.5.0</p>
 </div>
 
+<section id="stepBrief" class="step" hidden aria-labelledby="briefTitle">
+  <div class="step-head">
+    <p class="step-n">Step 1 of 6</p>
+    <h1 id="briefTitle">What are you selling, and where?</h1>
+    <p class="step-sub">Whyform builds the page from your facts. Pick a market; the demo product is a fictional snack bar made of real ingredients.</p>
+  </div>
+  <div class="brief">
+    <div class="brief-markets" role="group" aria-label="Market">
+      <button type="button" class="brief-mk" data-brief-market="us"><b>United States</b><span>Dollars, pay in 4, 30-day returns. Model trained on US and global pages.</span></button>
+      <button type="button" class="brief-mk" data-brief-market="in"><b>India</b><span>Rupees, MRP and EMI, 7-day returns. Model trained on India and global pages.</span></button>
+    </div>
+    <div class="brief-card" id="briefCard"></div>
+  </div>
+  <p class="step-actions"><button class="pill red" type="button" id="briefNext">Next: your taste</button></p>
+</section>
+
 <section id="stepTaste" class="step" hidden aria-labelledby="tasteTitle">
   <div class="step-head">
-    <p class="step-n">Step 1 of 2</p>
+    <p class="step-n">Step 2 of 6</p>
     <h1 id="tasteTitle">Pick the one that feels like your brand.</h1>
     <p class="step-sub">Six quick pairs. Your answers place you on the design map and set your style. You can move both later.</p>
     <ol class="progress" id="tasteProgress" aria-label="Pairs answered"></ol>
@@ -41,13 +64,27 @@
   <button class="pill ghost small skip" id="tasteSkip" type="button">Skip and start in the middle</button>
 </section>
 
+<section id="stepProfile" class="step" hidden aria-labelledby="profileTitle">
+  <div class="step-head">
+    <p class="step-n">Step 2 of 6: your taste profile</p>
+    <h1 id="profileTitle"></h1>
+    <p class="step-sub">Six answers became six numbers. Two of them place you on the design map; four set your style. Every one names a canonical technique.</p>
+  </div>
+  <div class="profile">
+    <div class="profile-map dots" id="profileMap" aria-label="Where your taste lands on the design map"></div>
+    <ul class="profile-dims" id="profileDims"></ul>
+  </div>
+  <p class="step-actions"><button class="pill ghost" type="button" id="profileRedo">Take the pairs again</button> <button class="pill red" type="button" id="profileNext">Next: your audience</button></p>
+</section>
+
 <section id="stepReader" class="step" hidden aria-labelledby="readerTitle">
   <div class="step-head">
-    <p class="step-n">Step 2 of 2</p>
+    <p class="step-n">Step 3 of 6</p>
     <h1 id="readerTitle">Who is reading this page?</h1>
     <p class="step-sub">The page answers their biggest worry first, and warns them when the recipe reaches something they avoid.</p>
   </div>
   <div class="readers" id="readerOptions"></div>
+  <div class="analysis" id="audienceAnalysis" hidden></div>
   <details class="principles"><summary>How the order is decided</summary><ul id="principleList"></ul></details>
 </section>
 
@@ -57,6 +94,7 @@
       <button class="pill small" role="tab" id="tabMap" aria-selected="true" aria-controls="viewMap">Design map</button>
       <button class="pill small" role="tab" id="tabFacts" aria-selected="false" aria-controls="viewFacts">Facts</button>
       <button class="pill small" role="tab" id="tabGraph" aria-selected="false" aria-controls="viewGraph">Graph</button>
+      <button class="pill small" role="tab" id="tabShip" aria-selected="false" aria-controls="viewShip">Ship</button>
     </div>
 
     <div id="viewMap" role="tabpanel" aria-labelledby="tabMap">
@@ -93,6 +131,12 @@
       <div class="nums" id="nums"></div>
       <h3>Competitor sheet</h3>
       <p class="rival" id="rivalNote"></p>
+    </div>
+
+    <div id="viewShip" role="tabpanel" aria-labelledby="tabShip" hidden>
+      <h3>Take it with you</h3>
+      <p class="ship-note">Everything below is generated from the graph as it is now. Approved wording is kept; anything that became untrue was replaced.</p>
+      <div class="ship" id="ship"></div>
     </div>
 
     <div id="viewGraph" role="tabpanel" aria-labelledby="tabGraph" class="view-graph" hidden>

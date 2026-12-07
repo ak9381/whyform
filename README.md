@@ -4,7 +4,7 @@
 
 Whyform builds a product page, its ads, its Google snippet, its schema, its AI-answer text and its launch email from one Relate graph. Drag a cursor across a map of real web page sections and the page rebuilds itself from the sections Relate retrieves. Change one ingredient and every line that depends on it rewrites itself, with the path that explains why.
 
-Shown on food, where a wrong claim can hurt someone: swap coconut oil for ghee and "Vegan" and "Dairy-free" come off ten lines, the page re-orders itself to warn a parent buying for a child with a milk allergy, and the path is on screen:
+Shown on food, where a wrong claim can hurt someone: swap coconut oil for ghee and ten lines are rewritten, including every line that said "Vegan" or "Dairy-free"; the page re-orders itself to warn a parent buying for a child with a milk allergy, and the path is on screen:
 
 ```
 recipe -> en:ghee -> en:butterfat -> en:milkfat -> en:dairy -> en:milk
@@ -13,7 +13,7 @@ recipe -> en:ghee -> en:butterfat -> en:milkfat -> en:dairy -> en:milk
 ## Review it in three minutes
 
 1. Open the studio in a browser: `docs/studio.html` (serve the folder: `python -m http.server -d docs 8000`, then http://localhost:8000/studio.html). The whole graph loads into Relate compiled to WebAssembly in your tab. No key, no server.
-2. Answer six quick pairs (or skip), pick a reader, then **drag the ring on the design map**. Each slot of the page is retrieved from the nearest real sections; the strings show which ones. The line under the map reports how long Relate took on your machine.
+2. Follow the six steps on the rail: a short brief, six quick taste pairs (or skip) and your taste profile, pick a reader and read their analysis, then **drag the ring on the design map**. Each slot of the page is retrieved from the nearest real sections; the strings show which ones. The line under the map reports how long Relate took on your machine.
 3. Open **Facts** and press **Coconut oil becomes ghee**. Read the "Why it changed" panel: one hop sees nothing, the graph finds milk three levels up the taxonomy, ten lines are rewritten, the approved returns line stays.
 4. Open **Graph** for the canvas of the product's neighbourhood (eye or tree view, hops and spacing sliders).
 
@@ -26,7 +26,7 @@ python -m whyform show daybreak-bar-us                # every line, read from th
 python -m whyform edit daybreak-bar-us 'en:coconut-oil=>en:ghee'
 python -m whyform plan daybreak-bar-us allergy-parent # the page order for this reader, after the facts
 python -m whyform design daybreak-bar-us student '{"density":0.9,"signal":0.8}'
-python -m unittest                                    # 26 tests
+python -m unittest                                    # 26 tests (one skips until scripts/fetch_off.sh has run)
 npm test                                              # 19 tests: the browser engine matches Python exactly
 ```
 
@@ -85,14 +85,14 @@ MATCH (s:Fact {id: 'daybreak-bar-us:mrp'})<-[:DERIVES_FROM*1..10]-(d:Fact) RETUR
 
 | Model | Trained on | Held-out reconstruction error vs predicting the average section |
 |---|---|---|
-| `whyform-latent-us` | 865 sections from 103 US and global English-language marketing pages | 41% lower |
-| `whyform-latent-in` | 978 sections from 113 India and global marketing pages | 40% lower |
+| `whyform-latent-us` | 865 sections from 103 US and global English-language marketing pages | 41% lower (173 held-out sections) |
+| `whyform-latent-in` | 978 sections from 113 India and global marketing pages | 40% lower (196 held-out sections) |
 
 It is small on purpose: it trains in seconds, runs in a browser tab, and each axis is described by canonical technique ids. It has not been tested with people: we have no preference study showing that its layouts beat a simpler choice.
 
 ## Results (preregistered)
 
-`eval/PREREG.md` was written before the evaluation code. `python eval/run_eval.py` reruns it in about four seconds. Held out: 20 synthetic products built from real Open Food Facts ingredient ids, 600 edits (ingredient swaps, additions, removals, price, review and rival changes), 18 lines each, 30% of lines approved with custom wording.
+`eval/PREREG.md` states the metrics and pass rule; it was written before the evaluation code, and both landed in the same commit (`64f5df0`), so git alone cannot prove the order. Rerun: `bash scripts/fetch_off.sh && python eval/run_eval.py` (about four seconds). Held out: 20 synthetic products built from real Open Food Facts ingredient ids, 600 edits (ingredient swaps, additions, removals, price, review and rival changes), 18 lines each, 30% of lines approved with custom wording.
 
 | Method | Wrong lines left | Approved lines rewritten for nothing | Facts recomputed per edit |
 |---|---|---|---|
@@ -102,7 +102,7 @@ It is small on purpose: it trains in seconds, runs in a browser tab, and each ax
 | Recompute every fact, then diff (flat script) | 0 | 0 | 10 |
 | **Whyform on Relate** | **0** | **0** | **2.75** |
 
-Read it honestly: the flat recompute-and-diff script ties on correctness, because these facts can all be computed. The graph recomputes about a quarter as much, returns the path for every change, and is one store you can query. 95% of allergen facts and 93% of not-vegan facts in the Open Food Facts taxonomy sit only on an ancestor, which is why the one-hop lookup misses so much. Full tables: `results/SUMMARY.md`.
+Read it honestly: the flat recompute-and-diff script ties on correctness, because these facts can all be computed. The graph recomputes about a quarter as much (27.5%), returns the path for every change, and is one store you can query. In the Open Food Facts taxonomy, 1,386 of 1,462 allergen facts (94.8%) and 1,457 of 1,560 not-vegan facts (93.4%) sit only on an ancestor (`python scripts/taxonomy_depth.py`), which is why the one-hop lookup misses so much. Full tables: `results/SUMMARY.md`.
 
 ## Where the data lives
 
@@ -122,6 +122,7 @@ Rebuild from source: `bash scripts/fetch_off.sh && python -m whyform build && py
 
 - Output is a draft for a person to approve. It is not a legal label and not an allergy safety check. Open Food Facts says its data "must not be used for medical purposes"; the brand's own recipe and supplier specifications stay the source of truth.
 - The evaluation uses synthetic products. Design retrieval has not been tested with people.
+- Recipe edits always recompute the three food facts (allergens, vegan, vegetarian), all of which depend on the recipe; price edits recompute only the facts downstream of the one changed.
 - In the browser a fresh drag position takes about 50 to 60 ms in Relate WebAssembly; positions already visited are cached.
 - Reviews are never written by Whyform. Review templates show empty, labelled slots until real reviews exist, and social proof is hidden under 20 reviews.
 

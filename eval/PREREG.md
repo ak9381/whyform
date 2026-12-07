@@ -41,3 +41,7 @@ facts, report M1 for methods 4 and 5 separately.
 
 ## Publish everything
 All runs, dev and held-out, including failures, go in `results/`.
+
+
+---
+Note on references (added 7 Dec 2026, after the run; the text above is unchanged): "v13 preregistration" and "the food spike" refer to the author's private planning notes from the same day, which this file adapts. The preregistration and `eval/run_eval.py` were committed together in `64f5df0`.
