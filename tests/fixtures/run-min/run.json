@@ -1,0 +1,14 @@
+{
+  "id": "run-min",
+  "domain": "food",
+  "started_at": "2026-12-08T00:00:00Z",
+  "status": "planned",
+  "scripted": false,
+  "model_calls": 2,
+  "models": [
+    "claude-opus-5-5",
+    "claude-sonnet-5-5"
+  ],
+  "builder_version": "1",
+  "fixture": "hand-written responses; not a real Claude run"
+}
