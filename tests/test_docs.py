@@ -160,6 +160,20 @@ class Docs(unittest.TestCase):
         g = json.loads(read('docs', 'data', 'graph.json'))
         self.has(README, re.escape(f"{n(len(g['nodes']))} nodes, {n(len(g['rels']))} relationships"), 'node and relationship count')
 
+    def test_recall_and_store_numbers(self):
+        import shutil, tempfile
+        from whyform import engine
+        g = json.loads(read('docs', 'data', 'graph.json'))
+        records = json.loads(read('data', 'sources', 'openfda-food-enforcement', 'records.json'))
+        with tempfile.TemporaryDirectory() as d:  # Relate rewrites a store file on open: query a copy
+            shutil.copy(os.path.join(ROOT, 'whyform.rl'), os.path.join(d, 'w.rl'))
+            store = engine.q(engine.connect(os.path.join(d, 'w.rl')), 'MATCH (x) RETURN count(x) AS n')[0]['n']
+        self.has(README, re.escape(f"1,574 `Recall` in `whyform.rl` ({n(store)} nodes in all)"), 'store recall and node count')
+        self.assertEqual(len(records), 1574)
+        self.has(README, re.escape(f"keeps the {sum(l == ['Recall'] for l, _ in g['nodes'])} with a printed list"), 'exported recalls')
+        self.has(README, re.escape(f"`docs/data/graph.json` is {n(os.path.getsize(os.path.join(ROOT, 'docs', 'data', 'graph.json')))} bytes"),
+                 'export size')
+
     def test_readme_leads_with_the_real_data_result_and_two_result_tables(self):
         doc = self.docs[README]
         self.assertLess(doc.index('Bar 00102469 declares milk'), doc.index('## Why this matters'))

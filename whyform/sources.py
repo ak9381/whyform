@@ -29,8 +29,9 @@ SOURCES = {  # fixed facts per source; fetch() adds fetched_at, bytes and sha256
 }
 OFF_TXT = DIR / SOURCES['off']['file']
 
-# Recall properties that may enter the graph. Firm, address, brand and product description fields never do.
-RECALL_PROPS = ('id', 'event_id', 'classification', 'reason', 'report_date', 'has_list')
+# Recall properties that may enter the graph. No free text from FDA ever does: not the reason, the product description,
+# the firm or the address. The verbatim records stay only in the snapshot file, which the recall eval reads directly.
+RECALL_PROPS = ('id', 'event_id', 'classification', 'report_date', 'has_list')
 
 
 # ---------- fetch (network; never called by the build or the tests) ----------
@@ -119,24 +120,6 @@ LIST_START = re.compile(r'\bingredients\b:?', re.I)  # clarification (f)
 LIST_END = re.compile(r'contains:|allergens:|net wt|upc', re.I)
 
 
-# Firm, brand and address text that FDA wrote into some reasons, found by reading every distinct reason in the
-# committed snapshot (788 texts). The graph keeps FDA's reason with these replaced; the snapshot keeps it verbatim.
-# None of them holds a word that section 4 of eval/PREREG-recalls.md matches (tests/test_sources.py checks).
-NAMES = ('Fairfield Gourmet Food Corp. d/b/a David s Cookies', 'Markside', 'Corim Industries', "Rao's", 'Shirakiku',
-         "Reser's", 'Reser s', 'TFSW', 'ALBSWY', "Johnny's", 'Aldi', 'Mondelz Global LLC', 'Mondelz', 'belVita',
-         'Paleo Java', "Anthony's", 'Savannah Bee Company', 'Ocular Plus', 'Vista MAX', 'High Valley Orchard')
-ADDRESSES = ('28 Industrial Road, Fairfield NJ 07004', '1112 Industrial Parkway, Brick, NJ 08724')
-
-
-def redact(reason):
-    """FDA's reason text with known firm, brand and address text replaced by [name] or [address]."""
-    for a in ADDRESSES:
-        reason = re.sub(re.escape(a), '[address]', reason, flags=re.I)
-    for n in NAMES:
-        reason = re.sub(rf'(?<!\w){re.escape(n)}(?!\w)', '[name]', reason, flags=re.I)
-    return reason
-
-
 def undeclared(reason):
     """[(allergen id, the word that named it)] for FDA's reason text, whole words, ignoring case."""
     text = reason.lower()
@@ -214,7 +197,7 @@ def recall_rows(records, names, ingredients):
     for r in records:
         text = printed_list(r.get('product_description'))
         recalls.append({'id': r['recall_number'], 'event_id': r['event_id'], 'classification': r['classification'],
-                        'reason': redact(r['reason_for_recall']), 'report_date': r['report_date'], 'has_list': text is not None})
+                        'report_date': r['report_date'], 'has_list': text is not None})
         for pos, tok in enumerate(tokens(text) if text is not None else [], 1):
             i = names.get(off.norm('en', tok))
             if i in ingredients:
@@ -232,7 +215,7 @@ def openfda_enforcement(c, entry, lock):
     assert all(set(r) == set(RECALL_PROPS) for r in recalls)
     # one UNWIND per type, after everything else, so earlier ids and the browser's load batches do not move
     engine.q(c, 'UNWIND $r AS r CREATE (:Recall {id: r.id, event_id: r.event_id, classification: r.classification, '
-                'reason: r.reason, report_date: r.report_date, has_list: r.has_list})', r=recalls)
+                'report_date: r.report_date, has_list: r.has_list})', r=recalls)
     engine.q(c, 'UNWIND $r AS r MATCH (x:Recall {id: r.id}), (s:Source {id: $s}) CREATE (x)-[:CITED_IN {record: r.id}]->(s)',
              r=recalls, s=entry['id'])
     engine.q(c, 'UNWIND $e AS e MATCH (x:Recall {id: e.r}), (i:Ingredient {id: e.i}) CREATE (x)-[:LISTS {token: e.token, pos: e.pos}]->(i)',

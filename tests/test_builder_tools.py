@@ -12,7 +12,7 @@ class BuilderTools(unittest.TestCase):
         a = tools.import_off_taxonomy(c)
         b = tools.import_openfda_recalls(c)
         self.assertEqual((a['nodes'], a['rels']), (5895, 6348 + 76))
-        self.assertEqual(b['nodes'], len(json.load(open(RECORDS))))
+        self.assertEqual(b['nodes'], len(json.loads(RECORDS.read_text(encoding='utf-8'))))
         self.assertEqual(b['sha256'], sources.read_lock()[1]['sha256'])
         n = engine.q(c, 'MATCH (r:Recall)-[:CITED_IN]->(:Source {id: "fda"}) RETURN count(r) AS n')[0]['n']
         self.assertEqual(n, b['nodes'])

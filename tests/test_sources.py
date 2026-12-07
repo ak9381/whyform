@@ -62,16 +62,24 @@ class Parse(unittest.TestCase):
 class Rebuild(unittest.TestCase):
     def test_two_offline_builds_give_the_committed_export(self):
         with tempfile.TemporaryDirectory() as d:
-            shas = []
+            shas, stores = [], []
             for k in (1, 2):
                 rl, out = os.path.join(d, f'{k}.rl'), os.path.join(d, f'{k}.json')
-                code = NO_NET + ('from whyform import __main__ as m, export; m.STORE = sys.argv[1]; m.build(); '
-                                 'export.write(m.engine.connect(sys.argv[1]), sys.argv[2])')
+                # the full store, every recall included, as rows: Relate's .rl bytes differ between two identical
+                # builds (file layout), so the store is compared by content and the export by bytes
+                code = NO_NET + ('import json; from whyform import __main__ as m, export; m.STORE = sys.argv[1]; m.build(); '
+                                 'c = m.engine.connect(sys.argv[1]); export.write(c, sys.argv[2]); '
+                                 'q = lambda x: [r for r in m.engine.q(c, x)]; '
+                                 'open(sys.argv[2] + ".store", "w").write(json.dumps([q("MATCH (n) RETURN id(n) AS i, labels(n) AS l, '
+                                 'properties(n) AS p ORDER BY i"), q("MATCH (a)-[r]->(b) RETURN id(r) AS i, type(r) AS t, a.id AS a, '
+                                 'b.id AS b, properties(r) AS p ORDER BY i")], default=str))')
                 r = subprocess.run([sys.executable, '-c', 'import sys\n' + code, rl, out], cwd=ROOT, capture_output=True,
                                    text=True, env={k: v for k, v in os.environ.items() if k != 'ANTHROPIC_API_KEY'})
                 self.assertEqual(r.returncode, 0, r.stderr)
                 shas.append(sha(out))
+                stores.append(sha(out + '.store'))
         self.assertEqual(shas, [sha(GRAPH)] * 2)
+        self.assertEqual(stores[0], stores[1])
 
 
 class Citations(unittest.TestCase):
@@ -80,7 +88,7 @@ class Citations(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
-        g = json.load(open(GRAPH, encoding='utf-8'))
+        g = json.loads(open(GRAPH, encoding='utf-8').read())
         cls.nodes, cls.rels = g['nodes'], g['rels']
         cls.lines = sources.OFF_TXT.read_text(encoding='utf-8').split('\n')
         cls.names = off.parse_cited(sources.OFF_TXT)[1]
@@ -126,25 +134,13 @@ class Citations(unittest.TestCase):
     def test_every_recall_cites_its_record_and_keeps_only_allowed_fields(self):
         recalls = [p for l, p in self.nodes if l == ['Recall']]
         cited = {a: p['record'] for t, a, b, p in self.rels if t == 'CITED_IN'}
-        listed = [r for r in json.load(open(RECORDS)) if sources.printed_list(r.get('product_description')) is not None]
+        listed = [r for r in json.loads(RECORDS.read_text(encoding='utf-8')) if sources.printed_list(r.get('product_description')) is not None]
         self.assertEqual(sorted(p['id'] for p in recalls), sorted(r['recall_number'] for r in listed))  # size guard: export only these
         self.assertLess(os.path.getsize(GRAPH), 2_600_000)
         for p in recalls:
             self.assertEqual(set(p), set(sources.RECALL_PROPS))
             self.assertEqual(cited[f'Recall|{p["id"]}'], p['id'])
         self.assertEqual({b for t, a, b, p in self.rels if t == 'CITED_IN'}, {'Source|fda'})
-
-    def test_no_firm_or_address_text_reaches_the_graph(self):
-        records = {r['recall_number']: r for r in json.load(open(RECORDS))}
-        text = json.dumps([p for l, p in self.nodes if l == ['Recall']] + [r for r in self.rels if r[0] in ('LISTS', 'UNDECLARED')])
-        for n in sources.NAMES + sources.ADDRESSES:
-            self.assertNotIn(n.lower(), text.lower())
-        for p in (p for l, p in self.nodes if l == ['Recall']):
-            r = records[p['id']]
-            for field in ('recalling_firm', 'address_1', 'product_description'):
-                core = re.sub(r'[,.]?\s*\b(inc|llc|corp|co|ltd|company|corporation)\b\.?', '', r[field], flags=re.I).strip()
-                if len(core) > 6:
-                    self.assertNotIn(core.lower(), p['reason'].lower(), p['id'])
 
     def test_provenance_nodes(self):
         src = {p['id']: p for l, p in self.nodes if l == ['Source']}
@@ -162,6 +158,70 @@ class Citations(unittest.TestCase):
         rtypes = [t for t, *_ in self.rels]
         first = rtypes.index('CITED_IN')
         self.assertEqual(rtypes[first:], sorted(rtypes[first:], key=['CITED_IN', 'LISTS', 'UNDECLARED', 'DECIDED', 'OF', 'IMPORTED'].index))
+
+
+class NoFreeText(unittest.TestCase):
+    """No free text from FDA reaches either store or any MCP tool output: only allowed keys, and no string value that
+    equals a reason, product description, firm, address or code text from the snapshot."""
+
+    @classmethod
+    def setUpClass(cls):
+        from whyform import mcp
+        cls.tmp = tempfile.mkdtemp()
+        copy = os.path.join(cls.tmp, 'whyform.rl')
+        __import__('shutil').copy(os.path.join(ROOT, 'whyform.rl'), copy)
+        cls.server = mcp.Server(copy)
+        cls.free = {str(r.get(k)).strip() for r in json.loads(RECORDS.read_text(encoding='utf-8'))
+                    for k in ('reason_for_recall', 'product_description', 'recalling_firm', 'address_1', 'address_2',
+                              'code_info', 'more_code_info', 'distribution_pattern', 'product_quantity')}
+        cls.free = {x for x in cls.free if len(x) >= 8 and x != 'None'}  # short values such as '35' are not text
+        cls.names = off.parse_cited(sources.OFF_TXT)[1]
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.server.conn.close()
+        __import__('shutil').rmtree(cls.tmp, ignore_errors=True)
+
+    def strings(self, x):
+        if isinstance(x, str):
+            yield x
+        elif isinstance(x, dict):
+            for v in x.values():
+                yield from self.strings(v)
+        elif isinstance(x, list):
+            for v in x:
+                yield from self.strings(v)
+
+    def check(self, recalls, lists, undecl):
+        self.assertTrue(recalls)
+        for p in recalls:
+            self.assertEqual(set(p), set(sources.RECALL_PROPS))
+        words = {w for ws in sources.UNDECLARED.values() for w in ws}
+        for p in lists:
+            self.assertEqual(set(p), {'token', 'pos'})
+            self.assertIn(off.norm('en', p['token']), self.names)  # an exact taxonomy name
+        for p in undecl:
+            self.assertEqual(set(p), {'text'})
+            self.assertIn(p['text'], words)
+
+    def test_the_store_through_the_mcp_cypher_tool(self):
+        q = self.server.cypher
+        self.check([r['p'] for r in q('MATCH (r:Recall) RETURN properties(r) AS p')],
+                   [r['p'] for r in q('MATCH ()-[x:LISTS]->() RETURN properties(x) AS p')],
+                   [r['p'] for r in q('MATCH ()-[x:UNDECLARED]->() RETURN properties(x) AS p')])
+        everything = q('MATCH (n) RETURN properties(n) AS p') + q('MATCH ()-[x]->() RETURN properties(x) AS p')
+        self.assertFalse(set(self.strings(everything)) & self.free)
+
+    def test_every_other_mcp_tool_output(self):
+        out = [self.server.grow('daybreak-bar-us'), self.server.plan_page('daybreak-bar-us', 'allergy-parent'),
+               self.server.why('daybreak-bar-us', 'hero.badges')]
+        self.assertFalse(set(self.strings(out)) & self.free)
+
+    def test_the_browser_export(self):
+        g = json.loads(open(GRAPH, encoding='utf-8').read())
+        self.check([p for l, p in g['nodes'] if l == ['Recall']], [p for t, _, _, p in g['rels'] if t == 'LISTS'],
+                   [p for t, _, _, p in g['rels'] if t == 'UNDECLARED'])
+        self.assertFalse(set(self.strings(g)) & self.free)
 
 
 class RecallRules(unittest.TestCase):
@@ -182,14 +242,6 @@ class RecallRules(unittest.TestCase):
         self.assertEqual(sources.undeclared('Undeclared milk and wheat'), [('en:milk', 'milk'), ('en:gluten', 'wheat')])
         self.assertEqual(sources.undeclared('undeclared peanut butter'), [])  # clarification (a)
         self.assertEqual(sources.undeclared('Undeclared EGGS; buttermilk'), [('en:eggs', 'eggs')])  # whole words only
-
-    def test_redaction_changes_no_allergen_match(self):
-        for r in json.load(open(RECORDS)):
-            raw, red = r['reason_for_recall'], sources.redact(r['reason_for_recall'])
-            self.assertEqual(sources.undeclared(raw), sources.undeclared(red), r['recall_number'])
-            self.assertEqual(bool(re.search('sulfit|sulphit', raw, re.I)), bool(re.search('sulfit|sulphit', red, re.I)))
-            self.assertEqual(re.findall(r'\b(?:nuts?|almonds?|walnuts?|pecans?|cashews?|hazelnuts?|pistachios?)\b', raw.lower()),
-                             re.findall(r'\b(?:nuts?|almonds?|walnuts?|pecans?|cashews?|hazelnuts?|pistachios?)\b', red.lower()))
 
     def test_tokens_map_by_exact_name_only(self):
         nodes, names = off.parse_cited(os.path.join(ROOT, 'tests', 'fixtures', 'ingredients-min.txt'))

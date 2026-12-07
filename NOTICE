@@ -17,8 +17,9 @@ by scripts/fetch_sources.py and committed verbatim as data/sources/openfda-food-
 openFDA data is in the public domain (CC0 1.0, https://open.fda.gov/license/). openFDA states:
 "Do not rely on openFDA to make decisions regarding medical care. While we make every effort to ensure that data
 is accurate, you should assume all results are unvalidated."
-Whyform uses only the recall number, event id, classification, report date and FDA's reason text. Known firm, brand
-and address text in a reason is replaced by [name] or [address] in the graph. Not affiliated with or endorsed by FDA.
+The graph holds only the recall number, event id, classification, report date, the allergen words FDA's reason names
+and printed tokens that match a taxonomy name exactly. No free text from a record is stored or shown. Not affiliated
+with or endorsed by FDA.
 
 Product catalogue: data/catalogue/bars.json and docs/data/catalogue.json hold a slice of Open Food Facts
 products (categories en:cereal-bars and en:energy-bars: code, name, ingredient ids, declared

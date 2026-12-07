@@ -115,7 +115,7 @@ Not generated: brand names, logos beyond a wordmark, search volumes, backlinks o
 | Layer | Nodes and relationships |
 |---|---|
 | Ingredient taxonomy (Open Food Facts) | 5,895 `Ingredient`, 6,348 `IS_A`, `CARRIES` to `Allergen`. Each one has `src` and `line`: the source and the line of the file that states it |
-| FDA recall records (openFDA) | 1,574 `Recall` in `whyform.rl` (recall number, event, class, FDA's reason text, report date); the browser export keeps the 221 with a printed ingredient list, to stay under 2.6 MB; `Recall -CITED_IN-> Source`, `Recall -LISTS-> Ingredient` (printed tokens that match a name exactly), `Recall -UNDECLARED-> Allergen` |
+| FDA recall records (openFDA) | 1,574 `Recall` in `whyform.rl` (11,649 nodes in all): recall number, event id, class, report date and whether a printed ingredient list exists. No free text from FDA is stored. The browser export keeps the 221 with a printed list, to stay under 2.6 MB; `Recall -CITED_IN-> Source`, `Recall -LISTS-> Ingredient` (printed tokens that match a name exactly), `Recall -UNDECLARED-> Allergen` |
 | Sources | `Source` (url, pinned ref, licence, sha256), `Run -IMPORTED {nodes, rels}-> Source`, `Run -DECIDED-> Approval -OF-> Source` |
 | The brand's recipe | `Product -CONTAINS-> Part -CONTAINS-> Ingredient`, a rival `Product` via `COMPETES_WITH` |
 | Facts | `Fact -DERIVES_FROM-> Fact` (list price, sale, code, savings, ships free, delivered, instalments) and food facts derived from the recipe |
@@ -211,7 +211,7 @@ More tables (by change kind, every size, timings, the miss causes, C3 for every 
 | `data/sections/slice.json` | Structure only for 1,876 sections on 179 public pages: page type, region, pattern id and technique ids per section. No copy, headlines or images |
 | `data/sections/latent.json` | The trained design models |
 | `data/sources/off-ingredients/ingredients.txt` | The Open Food Facts ingredient taxonomy at a pinned commit (ODbL) |
-| `data/sources/openfda-food-enforcement/records.json` | 1,574 openFDA food enforcement records with "undeclared" in the reason, report dates 2023-01-04 to 2026-11-25, verbatim (public domain). Only the recall number, event, class, reason and date enter the graph; firm, brand and address text never does |
+| `data/sources/openfda-food-enforcement/records.json` | 1,574 openFDA food enforcement records with "undeclared" in the reason, report dates 2023-01-04 to 2026-11-25, verbatim (public domain). Only the recall number, event id, class, report date, the allergen words that FDA's reason names and the printed tokens that match a taxonomy name exactly enter the graph. No free text from a record (reason, product description, firm, address, codes) is stored in the graph or shown. The recall eval reads the reason from this file |
 | `data/sources.lock.json` | Each source's url, pinned ref, licence, parser, fetch time, bytes and sha256 |
 | `tests/fixtures/ingredients-min.txt` | A small cut of the Open Food Facts taxonomy for tests |
 
@@ -224,7 +224,7 @@ Rebuild from source, offline: `python -m whyform build && python -m whyform.expo
 - Recipe edits always recompute the three food facts (allergens, vegan, vegetarian), all of which depend on the recipe; price edits recompute only the facts downstream of the one changed.
 - A drag position not yet visited takes 61.58 ms at p50 and 70.61 ms at p95 in Relate WebAssembly (Node 22, n = 200 positions: 2 products, 4 readers, a 5 by 5 grid across the map; `node scripts/bench_design.mjs`, `results/design-browser.json`, 2026-12-07). Positions already visited are cached and run no query.
 - The pinned Open Food Facts file comments out the barley malt extract parent of barley malt syrup, so the walk draws no gluten from it. 17 of the 1,000 bars list it. Whyform never writes Gluten-free without a certificate, so no free-from line is affected; the allergy answer omits gluten from that ingredient. This is the upstream file's state, not a statement about any bar's label.
-- The browser graph loads more slowly since the sources were added. The food slice (no design sections) loads in 678 ms against 424 ms before (+60%), and the full export in 2,440 ms against 2,178 ms (+12%). Both are medians of 5 loads in Node 22, 2026-12-08. `docs/data/graph.json` is 2,294,818 bytes.
+- The browser graph loads more slowly since the sources were added. Measured 2026-12-08 in Node 22, median of 5 loads: the food slice (no design sections) loads in 659 ms against 408 ms before (+62%), and the full export in 2,403 ms against 2,210 ms (+9%). `docs/data/graph.json` is 2,278,197 bytes.
 - Reviews are never written by Whyform. Review templates show empty, labelled slots until real reviews exist, and social proof is hidden under 20 reviews.
 
 ## Prior work, tools and AI use
