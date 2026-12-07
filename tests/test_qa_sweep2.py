@@ -22,6 +22,11 @@ class Tagline(unittest.TestCase):
         self.assertEqual(line['path'][:2], ['recipe', 'en:whey-protein-isolate'])
         self.assertEqual(line['path'][-1], 'hero.tagline')
 
+    def test_tagline_maybe_when_an_ingredient_has_no_vegan_value(self):
+        c = fresh()
+        engine.edit(c, US, {'add': 'en:sugar'})
+        self.assertEqual(engine.lines(c, US)['hero.tagline'], 'Some ingredients may come from an animal.')
+
     def test_allergen_lines_read_as_words(self):
         f = {'allergens': ['en:sesame-seeds'], 'vegan': 'yes'}
         self.assertEqual(CLAIMS['faq.allergens'][2](f), 'Contains: sesame seeds.')

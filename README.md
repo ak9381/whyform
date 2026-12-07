@@ -155,6 +155,8 @@ It is small on purpose: it trains in seconds, runs in a browser tab, and each ax
 
 Two evaluations, each preregistered. `bash repro.sh` reruns both. Every number below is copied from a file in `results/`; `tests/test_docs.py` checks that it still matches.
 
+On 7 Dec the page tagline became a line like every other, built from the recipe, so each product now has 19 lines in the held-out eval and 8 in the catalogue eval, and both were rerun once; the counts that moved are listed in the dated notes at the end of `eval/PREREG.md` and `eval/PREREG-catalogue.md`.
+
 ### 1. Held-out edits (n = 600 edits, run 2026-12-07)
 
 `eval/PREREG.md` states the metrics and pass rule; it was written before the evaluation code, and both landed in the same commit (`64f5df0`), so git alone cannot prove the order. Rerun: `python eval/run_eval.py` (about four seconds). Raw numbers: `results/eval-heldout.json`. Held out: 20 synthetic products built from real Open Food Facts ingredient ids, 600 edits (ingredient swaps, additions, removals, price, review and rival changes), 19 lines each, 30% of lines approved with custom wording.
