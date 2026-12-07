@@ -208,5 +208,16 @@ class FactsReshapeThePage(unittest.TestCase):
         self.assertEqual(student[0], 'price')  # a reader who avoids nothing is not warned
 
 
+    def test_us_whey_isolate_reaches_milk_two_levels_up(self):
+        c = fresh()
+        engine.edit(c, 'daybreak-bar-us', {'swap': 'en:pea-protein', 'with': 'en:whey-protein-isolate'})
+        self.assertEqual(engine.conflicts(c, 'daybreak-bar-us', 'allergy-parent', hops=0), [])
+        deep = engine.conflicts(c, 'daybreak-bar-us', 'allergy-parent', hops=8)
+        self.assertEqual(deep[0]['path'][-3:], ['en:whey-protein-isolate', 'en:whey-protein', 'en:milk-proteins'])
+        plan = engine.page_plan(c, 'daybreak-bar-us', 'allergy-parent')
+        self.assertEqual(plan[0]['concern'], 'allergy')
+        self.assertIn('warning', plan[0])
+        self.assertEqual(engine.lines(c, 'daybreak-bar-us')['faq.allergens'], 'Contains: milk, nuts.')
+
 if __name__ == '__main__':
     unittest.main()

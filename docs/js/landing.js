@@ -55,7 +55,7 @@ if (wf) {
   $('#modelLine').textContent = `The design model is ours: ${model.id}, a ${model.kind}, trained on ${model.trained_on}. On held-out sections it rebuilds a section's techniques with ${Math.round(model.heldout * 100)}% less error than guessing the average section.`;
 
   // one more hop: real Cypher on the taxonomy, one level at a time
-  const chain = wf.query("MATCH p=(:Ingredient {id: 'en:ghee'})-[:IS_A*0..8]->(a:Ingredient) WHERE a.allergens IS NOT NULL RETURN [n IN nodes(p) | n.id] AS ids, a.allergens AS al ORDER BY length(p) LIMIT 1")[0];
+  const chain = wf.query("MATCH p=(:Ingredient {id: 'en:whey-protein-isolate'})-[:IS_A*0..8]->(a:Ingredient) WHERE a.allergens IS NOT NULL RETURN [n IN nodes(p) | n.id] AS ids, a.allergens AS al ORDER BY length(p) LIMIT 1")[0];
   const ids = chain.ids, allergen = chain.al;
   const svg = document.createElementNS(NS, 'svg');
   svg.setAttribute('viewBox', '0 0 420 440');
@@ -72,8 +72,8 @@ if (wf) {
   svg.innerHTML = html;
   const setHop = h => {
     $('#hopN').textContent = h;
-    const rows = wf.query(`MATCH up=(:Ingredient {id: 'en:ghee'})-[:IS_A*0..${h}]->(x:Ingredient) MATCH (x)-[:CARRIES]->(a:Allergen) RETURN a.id AS a, [n IN nodes(up) | n.id] AS path LIMIT 1`);
-    $('#hopCypher').textContent = `MATCH up=(:Ingredient {id: 'en:ghee'})-[:IS_A*0..${h}]->(x)\nMATCH (x)-[:CARRIES]->(a:Allergen)\nRETURN a.id, [n IN nodes(up) | n.id]\n-- ${rows.length ? `${rows[0].a} via ${rows[0].path.join(' -> ')}` : 'no rows'}`;
+    const rows = wf.query(`MATCH up=(:Ingredient {id: 'en:whey-protein-isolate'})-[:IS_A*0..${h}]->(x:Ingredient) MATCH (x)-[:CARRIES]->(a:Allergen) RETURN a.id AS a, [n IN nodes(up) | n.id] AS path LIMIT 1`);
+    $('#hopCypher').textContent = `MATCH up=(:Ingredient {id: 'en:whey-protein-isolate'})-[:IS_A*0..${h}]->(x)\nMATCH (x)-[:CARRIES]->(a:Allergen)\nRETURN a.id, [n IN nodes(up) | n.id]\n-- ${rows.length ? `${rows[0].a} via ${rows[0].path.join(' -> ')}` : 'no rows'}`;
     $('#hopOut').innerHTML = rows.length
       ? `<span class="bad">Milk found ${h} level${h > 1 ? 's' : ''} up.</span> "Dairy-free" comes off every line that said it, and the allergy parent's page now opens with a warning.`
       : `Looking ${h} hop${h === 1 ? '' : 's'} up: no allergen yet. A page built on this would still say "Dairy-free".`;

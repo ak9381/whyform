@@ -143,9 +143,13 @@ def export(n=None, path=os.path.join(ROOT, 'docs', 'data', 'catalogue.json')):
         for i in set(p['recipe']):
             count[i] = count.get(i, 0) + 1
     band = [i for i, k in count.items() if 0.02 * len(prods) <= k <= 0.15 * len(prods)]
-    part = 'en:coconut-oil' if count.get('en:coconut-oil', 0) >= 10 else max(band, key=lambda i: (count[i], i), default=None)
+    if 'en:pea-protein' in band:  # the US story: a supplier swaps pea protein for whey protein isolate
+        demo = {'part': 'en:pea-protein', 'with': 'en:whey-protein-isolate'}
+    else:
+        part = 'en:coconut-oil' if count.get('en:coconut-oil', 0) >= 10 else max(band, key=lambda i: (count[i], i), default=None)
+        demo = {'part': part, 'with': 'en:ghee'}
     out = {'source': bars['source'], 'fetched': bars['fetched'], 'synthetic': bars['synthetic'], 'n': len(prods),
-           'products': [[p['code'], p['name'], p['recipe']] for p in prods], 'demo': {'part': part, 'with': 'en:ghee'}}
+           'products': [[p['code'], p['name'], p['recipe']] for p in prods], 'demo': demo}
     with open(path, 'w') as fh:
         json.dump(out, fh, separators=(',', ':'), ensure_ascii=False)
     return out

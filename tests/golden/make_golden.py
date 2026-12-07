@@ -34,6 +34,7 @@ SCENARIOS = {
     'us-mrp-37': (US, [{'edit': {'fact': 'mrp', 'value': 37}}, {'edit': {'fact': 'emi_months', 'value': 7}},
                        {'edit': {'fact': 'rival_price', 'value': 32}}]),  # odd cents in the US pay-in-N line
     'us-ghee-for-coconut-oil': (US, [{'edit': {'swap': 'en:coconut-oil', 'with': 'en:ghee'}}]),
+    'us_whey_isolate': (US, [{'edit': {'swap': 'en:pea-protein', 'with': 'en:whey-protein-isolate'}}]),
 }
 POINTS = [(-0.8, 0.0), (0.4, -0.3), (0.0, 1.2), (-0.25, 0.5)]
 DECODE = [(0.0, 0.0), (-0.6, 0.9)]

@@ -2221,6 +2221,58 @@ wikidata:en: Q8054
 #wikidata:en: Q21296145 - is specifically for proteins-as-human-nutrients
 
 < en: protein
+en: plant protein, vegetable protein, vegetal protein
+bg: растителен протеин, растителни протеини
+ca: Proteïna vegetal
+cs: rostlinné proteiny, rostlinné bílkoviny
+da: vegetabilsk protein
+de: pflanzliches Eiweiß, Pflanzenprotein, Pflanzenproteine, pflanzliche Protein, pflanzliche Eiweißextrakte, pflanzliches Eiweiss, pflanzliche Proteine
+es: proteína vegetal
+fi: kasviproteiini
+fr: protéines végétales, protéine végétale
+hr: biljni proteini, biljne bjelančevine
+hu: növényi fehérje, növényi fehérjék
+it: proteine vegetali
+ja: 植物性蛋白, 植物性たん白
+lv: augu proteīns
+nb: vegetabilsk protein
+nl: plantaardige eiwit, plantaardig eiwit
+pl: białko roślinne, białka roślinnego
+pt: Proteína vegetal
+ro: proteină vegetală, proteine vegetale
+ru: растительный белок
+sv: grönsaksprotein
+vegan:en: yes
+vegetarian:en: yes
+
+< en: plant protein
+en: pea protein
+bg: грахов протеин
+ca: Proteïna de pèsol
+cs: hrachový protein, hrachová bílkovina
+da: Ærteprotein
+de: Erbsenprotein, erbseneiweiß, Erbseneiweiss
+el: πρωτεΐνη αρακά, πρωτεΐνη μπιζελιού
+es: Proteína de guisante
+et: hernevalk
+fi: herneproteiini
+fr: protéines de pois, protéine de pois, matières protéiques de pois, matière protéique de pois, concentré de protéines de pois, concentrat de protéines de pois
+hr: bjelančevine graška, bjelančevina graška, protein graška, proteini graška
+hu: borsófehérje
+it: proteine di piselli
+lv: zirņu proteīns
+nb: erteprotein
+nl: boneneiwit, erwteiwit, erwteneiwit, erwteneiwitten
+pl: białko grochu, białka grochu, białka grochowego, białko grochowe
+pt: Proteína de ervilha
+ro: proteină de mazăre, proteină din mazăre, proteine din mazăre
+ru: Гороховый протеин, гороховый белок, белок гороховый
+sk: hrachová bielkovina
+sr: protein graška
+sv: Ärtprotein, protein från ärtor
+wikipedia:en: https://en.wikipedia.org/wiki/Pea_protein
+
+< en: protein
 en: animal protein
 bg: животински протеин
 ca: Proteïna animal, proteïnes animals
@@ -2333,6 +2385,20 @@ zh: 乳清蛋白
 description:en: WHEY PROTEIN is a mixture of globular proteins isolated from whey, the liquid material created as a by-product of cheese production.
 # ckb:پڕۆتینی پاڵاوتەی شیر
 wikipedia:en: https://en.wikipedia.org/wiki/Whey_protein
+
+< en: whey protein
+en: whey protein isolate, whey isolate
+de: Molkenprotein-Isolat , Whey Protein Isolat, Whey Isolat, Molkenproteinisolat
+es: Proteína de suero aislada
+fi: heraproteiini-isolaatti
+fr: Isolat de protéine de lactosérum
+hr: izolat proteina sirutke
+hu: izolált savófehérje, izolált tejsavófehérje, savófehérje izolátum, tejsavófehérje izolátum
+it: Isolato proteico di siero
+nl: wei-eiwitisolaat
+pl: izolat serwatki
+sv: vassleproteinisolat
+wikidata:en: Q7993541
 
 < en: plant
 en: cocoa, cacao

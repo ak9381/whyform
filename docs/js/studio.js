@@ -215,6 +215,9 @@ function openStudio() {
   $('#readerSelect').value = state.viewer;
   document.querySelectorAll('[data-market]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.market === state.market)));
   $('#prodName').textContent = `${wf.productName(pid())}, ${state.market === 'us' ? 'US 12-pack' : 'India'}`;
+  const [tryEdit, tryText] = state.market === 'us' ? [{ swap: 'en:pea-protein', with: 'en:whey-protein-isolate' }, 'Pea protein becomes whey protein isolate']
+    : [{ swap: 'en:coconut-oil', with: 'en:ghee' }, 'Coconut oil becomes ghee'];
+  $('#tryFirst').dataset.try = JSON.stringify(tryEdit); $('#tryFirst').textContent = tryText;
   buildSliders();
   setupMap();
   refreshPlan();

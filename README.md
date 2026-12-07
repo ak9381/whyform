@@ -4,11 +4,13 @@
 
 Whyform builds a product page, its ads, its Google snippet, its schema, its AI-answer text and its launch email from one Relate graph. Drag a cursor across a map of real web page sections and the page rebuilds itself from the sections Relate retrieves. Change one ingredient and every line that depends on it rewrites itself, with the path that explains why.
 
-Shown on food, where a wrong claim can hurt someone: swap coconut oil for ghee and ten lines are rewritten, including every line that said "Vegan" or "Dairy-free"; the page re-orders itself to warn a parent buying for a child with a milk allergy, and the path is on screen:
+Shown on food, where a wrong claim can hurt someone: a supplier switches the US protein bar from pea protein to whey protein isolate, and ten lines are rewritten, including every line that said "Vegan" or "Dairy-free". The page re-orders itself to warn a parent buying for a child with a milk allergy, and the path is on screen. Milk is two levels up:
 
 ```
-recipe -> en:ghee -> en:butterfat -> en:milkfat -> en:dairy -> en:milk
+recipe -> en:whey-protein-isolate -> en:whey-protein -> en:milk-proteins -> en:milk
 ```
+
+The India product tells the same story with coconut oil becoming ghee.
 
 **Live: https://whyform.pages.dev** (studio: https://whyform.pages.dev/studio). Everything runs in your browser tab.
 
@@ -16,7 +18,7 @@ recipe -> en:ghee -> en:butterfat -> en:milkfat -> en:dairy -> en:milk
 
 1. Open https://whyform.pages.dev/studio (or serve the folder yourself: `python -m http.server -d docs 8000`, then http://localhost:8000/studio.html). The whole graph loads into Relate compiled to WebAssembly in your tab. No key, no server.
 2. Follow the six steps on the rail: a short brief, six quick taste pairs (or skip) and your taste profile, pick a reader and read their analysis, then **drag the ring on the design map**. Each slot of the page is retrieved from the nearest real sections; the strings show which ones. The line under the map reports how long Relate took on your machine.
-3. Open **Facts** and press **Coconut oil becomes ghee**. Read the "Why it changed" panel: one hop sees nothing, the graph finds milk three levels up the taxonomy, ten lines are rewritten, the approved returns line stays.
+3. Open **Facts** and press **Pea protein becomes whey protein isolate** (India: **Coconut oil becomes ghee**). Read the "Why it changed" panel: one hop sees nothing, the graph finds milk two levels up the taxonomy, ten lines are rewritten, the approved returns line stays.
 4. Open **Graph** for the canvas of the product's neighbourhood (eye or tree view, hops and spacing sliders).
 
 Or from a terminal (Python 3.12):
@@ -25,7 +27,7 @@ Or from a terminal (Python 3.12):
 python -m venv .venv && . .venv/bin/activate
 pip install -r requirements.txt                       # relate-db==1.5.0, nothing else
 python -m whyform show daybreak-bar-us                # every line, read from the committed whyform.rl
-python -m whyform edit daybreak-bar-us 'en:coconut-oil=>en:ghee'
+python -m whyform edit daybreak-bar-us 'en:pea-protein=>en:whey-protein-isolate'
 python -m whyform plan daybreak-bar-us allergy-parent # the page order for this reader, after the facts
 python -m whyform design daybreak-bar-us student '{"density":0.9,"signal":0.8}'
 python -m unittest                                    # 26 tests (one skips until scripts/fetch_off.sh has run)
@@ -36,7 +38,7 @@ npm test                                              # 19 tests: the browser en
 
 ## Use case
 
-D2C brands keep the same facts in many places: the product page, ads, the Google result, the product schema, answers that AI assistants quote, emails. When a fact changes (a supplier swaps an ingredient, the price drops, the shipping threshold moves), derived claims go stale: "Dairy-free" stays on a bar that now contains ghee, "Ships free" stays after the price fell under the threshold. Today teams use find-and-replace or regenerate everything.
+D2C brands keep the same facts in many places: the product page, ads, the Google result, the product schema, answers that AI assistants quote, emails. When a fact changes (a supplier swaps an ingredient, the price drops, the shipping threshold moves), derived claims go stale: "Dairy-free" stays on a bar that now contains whey, "Ships free" stays after the price fell under the threshold. Today teams use find-and-replace or regenerate everything.
 
 Whyform is a builder, not a checker. It generates every line from the graph, so a change re-derives exactly the lines it touches and leaves approved wording alone unless it became untrue. The same graph designs the page: the client's taste, the reader's worries and the product's facts decide which real section patterns fill each slot and in what order.
 
