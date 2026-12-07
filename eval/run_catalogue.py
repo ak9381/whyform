@@ -171,6 +171,20 @@ def run(connect=catalogue.open_store, products=None, sizes=(100, 300, 1000), n_c
     return res
 
 
+def wasm(res, path=os.path.join(ROOT, 'results', 'catalogue-browser.json')):
+    """Clause 4 from node scripts/bench_catalogue.mjs. Only a 1,000-product, 200-change file counts; else it stays pending."""
+    b = None
+    if os.path.exists(path):
+        with open(path) as fh:
+            b = json.load(fh)
+    if not b or b.get('n_products') != 1000 or b.get('n_changes') != len(res['changes']) or len(res['changes']) != 200:
+        return res
+    res['wasm'] = b
+    res['pass']['wasm_p50'] = b['p50_ms'] < 200
+    res['pass']['all'] = all(v is True for k, v in res['pass'].items() if k != 'all')
+    return res
+
+
 def one_size(c, tax, products, parts, changes, big):
     catalogue.load(c, products, parts)
     m = Model(tax, products, parts)
@@ -311,6 +325,18 @@ def mark(v):
     return 'MET' if v is True else ('pending' if v == 'pending' else 'NOT MET')
 
 
+def clause4(res):
+    w = res.get('wasm')
+    if not w:
+        return '4. Graph p50 under 200 ms in Relate WASM (Node 22) at 1,000: **pending** (run `node scripts/bench_catalogue.mjs`).'
+    return (f"4. Graph p50 under 200 ms in Relate WASM (Node 22) at 1,000: **{mark(res['pass']['wasm_p50'])}** "
+            f"({w['p50_ms']} ms p50, {w['p95_ms']} ms p95, n = {w['n_changes']} changes on {w['n_products']} products, "
+            f"Node {w['node']}, {w['date']}, `node scripts/bench_catalogue.mjs`; the {w['load_ms']} ms catalogue load is not in p50; "
+            'raw numbers in `results/catalogue-browser.json`). In the studio tab the demo button (31 products) read 18 to 129 ms over '
+            'n = 6 presses in Chrome on the 8 GB laptop: it times the same span (apply, touched, facts, lines) on a live page, '
+            'so it differs from the Node p50.')
+
+
 def report(res, secs, bars):
     N, C, big = res['n_products'], len(res['changes']), str(max(int(k) for k in res['sizes']))
     kinds = {k: sum(ch['kind'] == k for ch in res['changes']) for k in KINDS}
@@ -357,9 +383,10 @@ def report(res, secs, bars):
             f"3. Graph recomputes at most 10% of what (c) recomputes at {big}: **{mark(ps['cost_10pct'])}** "
             f"({res['sizes'][big]['graph']['recomputed']} of {res['sizes'][big]['c_flat']['recomputed']}, "
             f"{res['sizes'][big]['graph']['recomputed'] / res['sizes'][big]['c_flat']['recomputed']:.1%}).",
-            '4. Graph p50 under 200 ms in Relate WASM (Node 22) at 1,000: **pending** (measured in Task 4).', '',
-            f"Pass rule: **{'NOT MET' if ps['all'] is False else 'pending'}** "
-            f"({'clauses 1 to 3 MET, clause 4 pending' if ps['all'] == 'pending' else 'a clause above is NOT MET'}).", '',
+            clause4(res), '',
+            f"Pass rule: **{mark(ps['all'])}** ("
+            + ('all four clauses MET' if ps['all'] is True else 'clauses 1 to 3 MET, clause 4 pending' if ps['all'] == 'pending'
+               else 'a clause above is NOT MET') + ').', '',
             '## Stated limits', '',
             '- (c) ties with the graph on C1. The graph\'s win over (c) is cost (products recomputed), not correctness. '
             'In Python wall time the graph is slower than (c) at p95 at every size ('
@@ -393,7 +420,7 @@ def main():
     with open(catalogue.BARS) as fh:
         bars = json.load(fh)
     t0 = time.time()
-    res = run(products=bars['products'])
+    res = wasm(run(products=bars['products']))
     secs = time.time() - t0
     res = {'date': datetime.date.today().isoformat(), **res,
            'synthetic': {'recipes': bool(bars['synthetic']), 'supplier_parts': True}, 'runtime_s': round(secs, 1)}
@@ -402,8 +429,8 @@ def main():
         json.dump(res, fh, indent=1)
     with open(os.path.join(ROOT, 'results', 'CATALOGUE.md'), 'w') as fh:
         fh.write(report(res, secs, bars))
-    ok = res['pass']['all'] != False  # noqa: E712 ('pending' counts until Task 4)
-    print(f"Clauses 1-3 {'PASS' if ok else 'FAIL'}; WASM clause pending (Task 4). {secs:.0f}s: " +
+    ok = res['pass']['all']
+    print(f"{'PASS' if ok is True else 'FAIL' if ok is False else 'Clauses 1-3 PASS; WASM clause pending'}. {secs:.0f}s: " +
           ', '.join(f'{k}={v}' for k, v in res['pass'].items()))
 
 

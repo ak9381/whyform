@@ -32,3 +32,15 @@ class CatalogueEval(unittest.TestCase):
 
     def test_same_seed_same_changes(self):
         self.assertEqual(run()['changes'], self.res['changes'])
+
+    def test_wasm_clause_needs_a_full_size_bench(self):
+        import tempfile
+        res = {'changes': [{}] * 200, 'pass': {'c1': True, 'a_10x': True, 'b_10x': True, 'cost_10pct': True,
+                                                'wasm_p50': 'pending', 'all': 'pending'}}
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, 'b.json')
+            for n, p50, want in ((300, 10.0, 'pending'), (1000, 250.0, False), (1000, 19.0, True)):
+                with open(path, 'w') as fh:
+                    json.dump({'n_products': n, 'n_changes': 200, 'p50_ms': p50}, fh)
+                r = run_catalogue.wasm(json.loads(json.dumps(res)), path)
+                self.assertEqual((r['pass']['wasm_p50'], r['pass']['all']), (want, want), n)

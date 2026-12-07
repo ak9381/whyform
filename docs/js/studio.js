@@ -450,39 +450,46 @@ function showNode(n, near) {
 }
 
 // ---------- one supplier change across the real catalogue ----------
-let cat; // loaded on the first press, never at boot
+let cat, catLoad, catBusy = false; // loaded on the first press, never at boot; one load even if presses overlap
+function loadCat() {
+  catLoad ??= (async () => {
+    const data = await (await fetch('data/catalogue.json')).json();
+    loadCatalogue(wf, data, [data.demo.part]);
+    const index = new Map(data.products.map(([code, name], i) => ['off:' + code, [i, name]]));
+    cat = { data, index, change: { part: `supplier/${data.demo.part}`, swap: data.demo.part, with: data.demo.with } };
+    $('#catBtn').textContent = `Same switch at a shared ${data.demo.part.replace(/^en:/, '')} supplier, across ${data.n.toLocaleString('en-US')} real bars`;
+  })(); // a failed load keeps its rejection: products may be half in the graph, so it is not loaded twice
+  return catLoad;
+}
 async function runCatalogue() {
   const btn = $('#catBtn');
-  btn.disabled = true;
+  if (catBusy) return;
+  catBusy = true; btn.setAttribute('aria-busy', 'true'); // not disabled, so keyboard focus stays on the button
   try {
-    if (!cat) {
-      $('#catCount').textContent = 'Loading real bars...';
-      const data = await (await fetch('data/catalogue.json')).json();
-      loadCatalogue(wf, data, [data.demo.part]);
-      const index = new Map(data.products.map(([code, name], i) => ['off:' + code, [i, name]]));
-      const change = { part: `supplier/${data.demo.part}`, swap: data.demo.part, with: data.demo.with };
-      cat = { data, index, change };
-      btn.textContent = `Same switch at a shared ${data.demo.part.replace(/^en:/, '')} supplier, across ${data.n.toLocaleString('en-US')} real bars`;
-    }
+    if (!cat) $('#catCount').textContent = 'Loading real bars...';
+    try { await loadCat(); } catch (err) { $('#catCount').textContent = `The catalogue did not load: ${err.message}. Reload to try again.`; return; }
     const { data, index, change } = cat;
     const text = (f, p) => lines(f[p], index.get(p)[1]);
-    const pids = touched(wf, change);
-    const old = facts(wf, pids);
-    const t0 = performance.now();
-    const undo = apply(wf, change);
-    const hit = touched(wf, change);
-    const now = facts(wf, hit);
-    const after = Object.fromEntries(hit.map(p => [p, text(now, p)]));
-    const ms = performance.now() - t0;
-    apply(wf, undo);
+    let hit, old, after, ms;
+    try {
+      old = facts(wf, touched(wf, change));
+      const t0 = performance.now();
+      const undo = apply(wf, change);
+      try {
+        hit = touched(wf, change);
+        const now = facts(wf, hit);
+        after = Object.fromEntries(hit.map(p => [p, text(now, p)]));
+        ms = performance.now() - t0;
+      } finally {
+        apply(wf, undo); // the switch is a preview: the graph always goes back
+      }
+    } catch (err) { $('#catCount').textContent = `The switch did not run: ${err.message}`; return; }
     let rewritten = 0;
     for (const p of hit) { const was = text(old, p); for (const k in after[p]) if (after[p][k] !== was[k]) rewritten++; }
     $('#catCount').textContent = `${hit.length} of ${data.n.toLocaleString('en-US')} products touched. ${rewritten} lines rewritten. ${Math.round(ms)} ms in this tab.`;
     drawRipple($('#catRipple'), data.n, hit.map(p => index.get(p)[0]));
-  } catch (err) {
-    $('#catCount').textContent = `The catalogue did not load: ${err.message}`;
   } finally {
-    btn.disabled = false;
+    catBusy = false; btn.removeAttribute('aria-busy');
   }
 }
 $('#catBtn').addEventListener('click', runCatalogue);
