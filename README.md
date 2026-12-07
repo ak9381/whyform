@@ -8,7 +8,7 @@ On 905 real Open Food Facts bars, an ingredient-only lookup misses 1,436 of 2,26
 en:buttermilk -> en:dairy -> carries en:milk
 ```
 
-The same walk keeps a brand's own lines true. A supplier switches a protein bar from pea protein to whey protein isolate. The product page still says "Vegan" and "Dairy-free", and so do the ads, the Google snippet and the launch email. Whyform builds every one of those lines from the graph, so the change rewrites the eleven lines it touches, the tagline among them, and shows the path. Milk is two levels up:
+The same walk keeps a brand's own lines true. A supplier switches a protein bar from pea protein to whey protein isolate. The product page still says "Vegan" and "No dairy ingredients", and so do the ads, the Google snippet and the launch email. Whyform builds every one of those lines from the graph, so the change rewrites the eleven lines it touches, the tagline among them, and shows the path. Milk is two levels up:
 
 ```
 recipe -> en:whey-protein-isolate -> en:whey-protein -> en:milk-proteins -> en:milk
@@ -42,8 +42,8 @@ Move a cursor across a map of real web page sections and the page rebuilds itsel
 ## Longer tour
 
 1. Open https://whyform.pages.dev/studio (or serve the folder yourself: `python3 -m http.server -d docs 8000`, then http://localhost:8000/studio.html). The whole graph loads into Relate compiled to WebAssembly in your tab. No key, no server.
-2. Follow the six steps on the rail: a short brief, six quick taste pairs (or skip) and your taste profile, pick a reader and read their analysis, then **drag the ring on the design map**. Each slot of the page is retrieved from the nearest real sections; the strings show which ones. The line under the map reports how long Relate took on your machine.
-3. Open **Facts** and press **Pea protein to whey**. The panel under it reads: one hop finds nothing, the graph finds milk 2 hops up, 11 lines rewritten, 1 approved line kept (the returns line).
+2. Follow the six steps on the rail: a short brief (your product name and market), six quick taste pairs (or skip) and your taste profile, pick a reader and read their analysis, then **drag the ring on the design map**. Each slot of the page is retrieved from the nearest real sections; the strings show which ones. The line under the map reports how long Relate took on your machine.
+3. Open **Facts** and press **Pea protein to whey**. The panel under it reads: one hop finds nothing, the graph finds milk 2 hops up, 11 lines rewritten, and the returns answer was approved and is still true, so it is kept.
 4. Open **Graph** for the canvas of the product's neighbourhood (eye or tree view, hops and spacing sliders).
 
 Or from a terminal (Python 3.12):
@@ -78,11 +78,11 @@ Without `WHYFORM_RL`, `show`, `plan`, `design` and `edit` work on a temporary co
 
 ## Use case
 
-D2C brands keep the same facts in many places: the product page, ads, the Google result, the product schema, answers that AI assistants quote, emails. When a fact changes (a supplier swaps an ingredient, the price drops, the shipping threshold moves), derived claims go stale: "Dairy-free" stays on a bar that now contains whey, "Ships free" stays after the price fell under the threshold. Today teams use find-and-replace or regenerate everything.
+D2C brands keep the same facts in many places: the product page, ads, the Google result, the product schema, answers that AI assistants quote, emails. When a fact changes (a supplier swaps an ingredient, the price drops, the shipping threshold moves), derived claims go stale: "No dairy ingredients" stays on a bar that now contains whey, "Ships free" stays after the price fell under the threshold. Today teams use find-and-replace or regenerate everything.
 
 Whyform is a builder, not a checker. It generates every line from the graph, so a change re-derives exactly the lines it touches and leaves approved wording alone unless it became untrue. The same graph designs the page: the client's taste, the reader's worries and the product's facts decide which real section patterns fill each slot and in what order.
 
-Readers in the demo: a parent buying for a child with a milk allergy, a gym regular, a gift buyer who avoids nuts (tree nuts and peanuts, the same set as the Nut-free badge), a student. Markets: the United States (dollars, pay in four, 30-day returns) and India (rupees, MRP, EMI).
+Readers in the demo: a parent buying for a child with a milk allergy, a gym regular, a gift buyer who avoids nuts (tree nuts and peanuts, the same set as the "No nut ingredients" badge), a student. Markets: the United States (dollars, pay in four, 30-day returns) and India (rupees, MRP, EMI).
 
 ## What Whyform generates
 
@@ -105,7 +105,7 @@ Not generated: brand names, logos beyond a wordmark, search volumes, backlinks o
 
 **Mode: single file.** `whyform.rl` is committed (built by `python -m whyform build`), so judges can open it and query it. The same graph is exported to `docs/data/graph.json` and loaded into `@relate/relate-wasm` 1.5.0 in the browser, where every edit and every drag runs as Cypher. Why single file: one portable artefact a judge can inspect, the same data in CLI, MCP and browser.
 
-**What the graph models (10,066 nodes, 16,683 relationships):**
+**What the graph models (10,068 nodes, 16,689 relationships):**
 
 | Layer | Nodes and relationships |
 |---|---|
@@ -163,9 +163,9 @@ On 7 Dec the page tagline became a line like every other, built from the recipe,
 
 | Method | Wrong lines left | Approved lines rewritten for nothing | Facts recomputed (all 600 edits) |
 |---|---|---|---|
-| Find and replace | 1,203 | 68 | 0 |
-| One-hop lookup | 2,284 | 428 | 1,160 |
-| Regenerate everything | 0 | 3,233 | 6,000 |
+| Find and replace | 1,147 | 69 | 0 |
+| One-hop lookup | 2,212 | 420 | 1,160 |
+| Regenerate everything | 0 | 3,247 | 6,000 |
 | Recompute every fact, then diff (flat script) | 0 | 0 | 6,000 |
 | **Whyform on Relate** | **0** | **0** | **1,678** |
 
@@ -177,18 +177,18 @@ Read it honestly: the flat recompute-and-diff script ties on correctness, becaus
 
 | Method | Wrong lines left | Products recomputed (200 changes) |
 |---|---|---|
-| (a) Per-product trigger | 11,923 | 4,323 |
-| (b) One-hop index | 8,250 | 6,552 |
+| (a) Per-product trigger | 10,044 | 4,323 |
+| (b) One-hop index | 6,856 | 6,552 |
 | (c) Full flat recompute | 0 | 200,000 |
 | **Whyform on Relate** | **0** | **10,822** |
 
-Read it honestly: (c) ties with the graph on correctness. The graph's win over (c) is cost: it recomputes 5.4% of the products (c) recomputes. In Python wall time the graph is slower than (c) at p95 (97.41 ms against 17.34 ms per change). In Relate WebAssembly (Node 22) the graph's p50 is 19.29 ms per change (n = 200 changes, 1,000 products, `results/catalogue-browser.json`, 2026-12-07). On the real recipes, an ingredient-only lookup misses 1,436 of 2,268 declared allergens (63.3%, n = 905 products); the taxonomy walk misses 490 (21.6%). 3 ingredient and property pairs have equal-depth ancestors that disagree; ties are broken alphabetically. Pass rule: **met** (all four clauses).
+Read it honestly: (c) ties with the graph on correctness. The graph's win over (c) is cost: it recomputes 5.4% of the products (c) recomputes. In Python wall time the graph is slower than (c) at p95 (99.09 ms against 16.01 ms per change). In Relate WebAssembly (Node 22) the graph's p50 is 19.29 ms per change (n = 200 changes, 1,000 products, `results/catalogue-browser.json`, 2026-12-07). On the real recipes, an ingredient-only lookup misses 1,436 of 2,268 declared allergens (63.3%, n = 905 products); the taxonomy walk misses 490 (21.6%). 3 ingredient and property pairs have equal-depth ancestors that disagree; ties are broken alphabetically. Pass rule: **met** (all four clauses).
 
 Why the walk misses those 490 (`scripts/miss_causes.py`, `results/miss-causes.json`): 267 come from listed ids that are not in the taxonomy, 39 from taxonomy gaps, and 184 from declared tags with no source in the taxonomy (label-only text such as fr:avoine).
 
-**Which change caused each rewritten line (C3, reported only, same run).** The 200 changes are taken in 40 batches of 5 consecutive changes. Over the 40 batches, n = 12,922 lines are rewritten across the 1,000 products. A line counts when the method names at least one change that really caused it and none that did not (true causes found by leaving one change out). The naming rule and the flat-per-change baseline were added after the preregistration; both are listed under Deviations in `results/CATALOGUE.md` and `eval/PREREG-catalogue.md`.
+**Which change caused each rewritten line (C3, reported only, same run).** The 200 changes are taken in 40 batches of 5 consecutive changes. Over the 40 batches, n = 11,138 lines are rewritten across the 1,000 products. A line counts when the method names at least one change that really caused it and none that did not (true causes found by leaving one change out). The naming rule and the flat-per-change baseline were added after the preregistration; both are listed under Deviations in `results/CATALOGUE.md` and `eval/PREREG-catalogue.md`.
 
-In batches of 5 changes, the graph names the correct cause for 87.4% of rewritten lines (11,299 of 12,922, n = 40 batches, 2026-12-07); the one-hop index 44.2%; the full flat recompute 0.0%. A full flat recompute keeps no link from a line to the change behind it, so it names no cause. Running the flat recompute once per change, each change alone from the base, names the correct cause for 98.8% (12,768 of 12,922), more than the graph, at 5,000 products recomputed per batch against the graph's 229.7. Against that baseline the graph wins on cost (about 22 times fewer products recomputed), not on accuracy.
+In batches of 5 changes, the graph names the correct cause for 87.7% of rewritten lines (9,770 of 11,138, n = 40 batches, 2026-12-07); the one-hop index 45.6%; the full flat recompute 0.0%. A full flat recompute keeps no link from a line to the change behind it, so it names no cause. Running the flat recompute once per change, each change alone from the base, names the correct cause for 98.8% (11,005 of 11,138), more than the graph, at 5,000 products recomputed per batch against the graph's 229.7. Against that baseline the graph wins on cost (about 22 times fewer products recomputed), not on accuracy.
 
 More tables (by change kind, every size, timings, the miss causes, C3 for every method): `results/SUMMARY.md` and `results/CATALOGUE.md`.
 

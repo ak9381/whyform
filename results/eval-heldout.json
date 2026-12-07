@@ -4,7 +4,7 @@
   "edits": 600,
   "lines_scored": 11400,
   "approved_lines_at_edit": 3682,
-  "lines_that_had_to_change": 1283,
+  "lines_that_had_to_change": 1227,
   "edits_by_kind": {
    "recipe": 308,
    "pricing": 208,
@@ -13,18 +13,18 @@
  },
  "totals": {
   "find_replace": {
-   "M1": 1203,
-   "M2": 68,
+   "M1": 1147,
+   "M2": 69,
    "M3": 0
   },
   "one_hop": {
-   "M1": 2284,
-   "M2": 428,
+   "M1": 2212,
+   "M2": 420,
    "M3": 1160
   },
   "regenerate_all": {
    "M1": 0,
-   "M2": 3233,
+   "M2": 3247,
    "M3": 6000
   },
   "recompute_flat": {
@@ -41,18 +41,18 @@
  "by_edit_kind": {
   "recipe": {
    "find_replace": {
-    "M1": 505,
+    "M1": 449,
     "M2": 0,
     "M3": 0
    },
    "one_hop": {
-    "M1": 1703,
-    "M2": 409,
+    "M1": 1631,
+    "M2": 401,
     "M3": 924
    },
    "regenerate_all": {
     "M1": 0,
-    "M2": 1719,
+    "M2": 1733,
     "M3": 3080
    },
    "recompute_flat": {
@@ -69,7 +69,7 @@
   "pricing": {
    "find_replace": {
     "M1": 664,
-    "M2": 37,
+    "M2": 38,
     "M3": 0
    },
    "one_hop": {
@@ -157,5 +157,5 @@
   "eval-39"
  ],
  "pool_size": 40,
- "seconds": 3.9
+ "seconds": 4.0
 }

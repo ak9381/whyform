@@ -1,6 +1,6 @@
 # Catalogue eval: taxonomy and supplier changes across 1000 real bars
 
-Run 2026-12-07, seed 13, `python eval/run_catalogue.py` (31s on an 8 GB laptop). Preregistration: `eval/PREREG-catalogue.md`. Raw numbers: `results/catalogue.json`.
+Run 2026-12-07, seed 13, `python eval/run_catalogue.py` (30s on an 8 GB laptop). Preregistration: `eval/PREREG-catalogue.md`. Raw numbers: `results/catalogue.json`.
 
 Data: 1000 Open Food Facts cereal and energy bars (Open Food Facts Search-a-licious API, categories cereal-bars, energy-bars, fetched 2026-12-07, ODbL 1.0 (database), DbCL 1.0 (contents)). Recipes are real. The 20 shared supplier parts are **synthetic links on real products** (seed 13, ids listed by 2% to 15% of the 1000 products).
 
@@ -10,28 +10,28 @@ Changes: n = 200 (34 set_allergen, 33 clear_allergen, 33 flip_vegan, 100 supplie
 
 | Method | C1 wrong lines left | products recomputed (per change) | p50 ms | p95 ms |
 |---|---|---|---|---|
-| **graph** (Relate) | 0 | 1145 (5.72) | 4.32 | 11.35 |
-| (a) per-product trigger | 1238 | 448 (2.24) | 0.01 | 0.67 |
-| (b) one-hop index | 871 | 696 (3.48) | 0.27 | 0.76 |
-| (c) full flat recompute | 0 | 20000 (100.0) | 3.27 | 3.46 |
+| **graph** (Relate) | 0 | 1145 (5.72) | 4.34 | 11.76 |
+| (a) per-product trigger | 1037 | 448 (2.24) | 0.01 | 0.63 |
+| (b) one-hop index | 726 | 696 (3.48) | 0.28 | 0.72 |
+| (c) full flat recompute | 0 | 20000 (100.0) | 3.12 | 3.24 |
 
 ## 300 products, n = 200 changes, 480000 line checks
 
 | Method | C1 wrong lines left | products recomputed (per change) | p50 ms | p95 ms |
 |---|---|---|---|---|
-| **graph** (Relate) | 0 | 3275 (16.38) | 6.31 | 27.73 |
-| (a) per-product trigger | 3551 | 1315 (6.58) | 0.03 | 1.26 |
-| (b) one-hop index | 2471 | 1996 (9.98) | 0.52 | 1.39 |
-| (c) full flat recompute | 0 | 60000 (300.0) | 6.55 | 7.22 |
+| **graph** (Relate) | 0 | 3275 (16.38) | 6.04 | 27.72 |
+| (a) per-product trigger | 3002 | 1315 (6.58) | 0.04 | 1.18 |
+| (b) one-hop index | 2063 | 1996 (9.98) | 0.5 | 1.33 |
+| (c) full flat recompute | 0 | 60000 (300.0) | 6.05 | 6.41 |
 
 ## 1000 products, n = 200 changes, 1600000 line checks
 
 | Method | C1 wrong lines left | products recomputed (per change) | p50 ms | p95 ms |
 |---|---|---|---|---|
-| **graph** (Relate) | 0 | 10822 (54.11) | 12.27 | 97.41 |
-| (a) per-product trigger | 11923 | 4323 (21.61) | 0.12 | 2.55 |
-| (b) one-hop index | 8250 | 6552 (32.76) | 1.04 | 2.68 |
-| (c) full flat recompute | 0 | 200000 (1000.0) | 15.98 | 17.34 |
+| **graph** (Relate) | 0 | 10822 (54.11) | 12.08 | 99.09 |
+| (a) per-product trigger | 10044 | 4323 (21.61) | 0.13 | 2.41 |
+| (b) one-hop index | 6856 | 6552 (32.76) | 1.04 | 2.64 |
+| (c) full flat recompute | 0 | 200000 (1000.0) | 14.63 | 16.01 |
 
 Times are Python wall time per change (n = 200 each). Graph time covers `apply`, `touched`, `facts` and `lines` in Relate 1.5.0 (Python); the flat methods are timed on lookup, recompute and render. 
 
@@ -39,24 +39,24 @@ Times are Python wall time per change (n = 200 each). Graph time covers `apply`,
 
 | Kind | n | graph wrong / recomputed | (a) | (b) | (c) |
 |---|---|---|---|---|---|
-| set_allergen | 34 | 0 / 2908 | 5134 / 0 | 3057 / 716 | 0 / 34000 |
-| clear_allergen | 33 | 0 / 2219 | 5477 / 0 | 4571 / 677 | 0 / 33000 |
+| set_allergen | 34 | 0 / 2908 | 4267 / 0 | 2436 / 716 | 0 / 34000 |
+| clear_allergen | 33 | 0 / 2219 | 4465 / 0 | 3798 / 677 | 0 / 33000 |
 | flip_vegan | 33 | 0 / 1372 | 1312 / 0 | 622 / 836 | 0 / 33000 |
 | supplier | 100 | 0 / 4323 | 0 / 4323 | 0 / 4323 | 0 / 100000 |
 
 ## C3 cause naming (reported only), at 1000 products
 
-40 batches of 5 consecutive changes, n = 12922 changed lines. A line scores when the method names at least one true cause (leave one out) and no false one. A method names change k for a line when it would recompute the product for k and k moves a property the line reads (a supplier swap moves all three).
+40 batches of 5 consecutive changes, n = 11138 changed lines. A line scores when the method names at least one true cause (leave one out) and no false one. A method names change k for a line when it would recompute the product for k and k moves a property the line reads (a supplier swap moves all three).
 
 (e) flat per change (added after the round 4 review, a stronger baseline): one full flat recompute per change in the batch, each applied alone from the base, naming the changes whose single-change diff moves the line. Cost is products recomputed per batch (finding which lines moved in the batch also needs one more full recompute for every flat method; not counted).
 
 | Method | lines scored | share | products recomputed per batch |
 |---|---|---|---|
-| **graph** (Relate) | 11299 / 12922 | 0.874 | 229.7 |
-| (a) per-product trigger | 2319 / 12922 | 0.179 | 100.0 |
-| (b) one-hop index | 5707 / 12922 | 0.442 | 148.6 |
-| (c) full flat recompute | 0 / 12922 | 0.0 | 1000.0 |
-| (e) flat per change | 12768 / 12922 | 0.988 | 5000.0 |
+| **graph** (Relate) | 9770 / 11138 | 0.877 | 229.7 |
+| (a) per-product trigger | 2141 / 11138 | 0.192 | 100.0 |
+| (b) one-hop index | 5082 / 11138 | 0.456 | 148.6 |
+| (c) full flat recompute | 0 / 11138 | 0.0 | 1000.0 |
+| (e) flat per change | 11005 / 11138 | 0.988 | 5000.0 |
 
 ## Real-data one-hop miss rate (reported only)
 
@@ -67,7 +67,7 @@ Ties (equal-depth ancestors with different values, broken alphabetically): 3 ing
 ## Pass rule
 
 1. Graph C1 = 0 at 1000: **MET** (0 wrong lines, n = 200 changes).
-2. (a) leaves at least 10x the graph (at least 10 with the graph at 0): **MET** (11923). (b): **MET** (8250).
+2. (a) leaves at least 10x the graph (at least 10 with the graph at 0): **MET** (10044). (b): **MET** (6856).
 3. Graph recomputes at most 10% of what (c) recomputes at 1000: **MET** (10822 of 200000, 5.4%).
 4. Graph p50 under 200 ms in Relate WASM (Node 22) at 1,000: **MET** (19.29 ms p50, 178.87 ms p95, n = 200 changes on 1000 products, Node v22.23.4, 2026-12-07, `node scripts/bench_catalogue.mjs`; the 497.7 ms catalogue load is not in p50; raw numbers in `results/catalogue-browser.json`). In the studio tab the demo button (31 products) read 18 to 130 ms over n = 9 presses in Chrome on the 8 GB laptop on 2026-12-07: it times the same span (apply, touched, facts, lines) on a live page, so it differs from the Node p50.
 
@@ -75,7 +75,7 @@ Pass rule: **MET** (all four clauses MET).
 
 ## Stated limits
 
-- (c) ties with the graph on C1. The graph's win over (c) is cost (products recomputed), not correctness. In Python wall time the graph is slower than (c) at p95 at every size (11.35 vs 3.46, 27.73 vs 7.22, 97.41 vs 17.34 ms at 100/300/1000 products) and at p50 at 100; its win is products recomputed (5.4% of (c) at 1000), not Python speed.
+- (c) ties with the graph on C1. The graph's win over (c) is cost (products recomputed), not correctness. In Python wall time the graph is slower than (c) at p95 at every size (11.76 vs 3.24, 27.72 vs 6.41, 99.09 vs 16.01 ms at 100/300/1000 products) and at p50 at 100; its win is products recomputed (5.4% of (c) at 1000), not Python speed.
 - (a) and (b) tie on supplier changes (see the by-kind table).
 - A hand-built closure table (ancestor to products) would match the graph.
 - Open Food Facts data is crowd-sourced. Supplier parts are synthetic links.

@@ -67,3 +67,13 @@ approval draw, so the edit sequence shifted (316/195/89 recipe/pricing/proof edi
 find_replace M1 1,225 -> 1,203 and M2 63 -> 68; one_hop M1 2,448 -> 2,284, M2 498 -> 428, M3 1,162 -> 1,160;
 regenerate_all M2 2,960 -> 3,233; graph M3 1,661 -> 1,678 (27.7% -> 28.0% of the flat recompute). Graph M1 and M2 stay
 0 and the pass rule is still met. Old numbers are in git history.
+
+---
+Deviation (added 7 Dec 2026, after QA sweep 4; the text above is unchanged): three wording changes. The free-from badges
+read "No dairy ingredients" and "No nut ingredients" (was "Dairy-free" and "Nut-free"): the graph holds the recipe, not
+cross-contact facts. `aeo.answer` gives only animal-derived allergens as the reason for "No" (was every allergen). The
+product name became an editable fact (`name`) that three lines use; no eval edit changes it. The eval was rerun once.
+Lines scored, edits and the seeded approval draw are unchanged. The `aeo.answer` rule means fewer lines have to change
+(1,283 -> 1,227 held-out), so the baselines moved: find_replace M1 1,203 -> 1,147 and M2 68 -> 69; one_hop M1
+2,284 -> 2,212 and M2 428 -> 420; regenerate_all M2 3,233 -> 3,247. Graph M1 and M2 stay 0, graph M3 stays 1,678, and
+the pass rule is still met. Old numbers are in git history.

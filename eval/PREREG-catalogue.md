@@ -112,3 +112,12 @@ no comparison. The whole eval was rerun once, so every timing is fresh. Moved at
 12,001 -> 12,922; graph 10,459 -> 11,299 (87.2% -> 87.4%); one-hop 42.3% -> 44.2%; flat per change 11,852 -> 12,768
 (98.8%). Graph C1 stays 0, products recomputed are unchanged, and all four clauses are still met. The Relate WASM bench
 (`results/catalogue-browser.json`) was not rerun: it measures time, not lines.
+
+Deviation (added 7 Dec 2026, after QA sweep 4): the free-from badges read "No dairy ingredients" and "No nut
+ingredients", and `aeo.answer` gives only animal-derived allergens as the reason for "No" (was every allergen). The
+product name became a fact that `seo.title` and `aeo.answer` also read, so `FOOD_LINES` admits it: still 8 lines per
+product. The whole eval was rerun once, so every timing is fresh. Fewer `aeo.answer` lines move, so at 1,000 products:
+(a) wrong lines 11,923 -> 10,044; (b) 8,250 -> 6,856; graph p95 97.41 -> 99.09 ms, (c) p95 17.34 -> 16.01 ms. C3:
+changed lines 12,922 -> 11,138; graph 11,299 -> 9,770 (87.4% -> 87.7%); one-hop 44.2% -> 45.6%; flat per change
+12,768 -> 11,005 (98.8%). Graph C1 stays 0, products recomputed are unchanged, and all four clauses are still met. The
+Relate WASM bench was not rerun: it measures time, not lines.
