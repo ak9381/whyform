@@ -140,6 +140,8 @@
   .taste-panel { grid-template-columns: 1fr; }
   .taste-sliders { grid-template-columns: 1fr; }
   .bar { flex-wrap: wrap; }
+  .reader { max-width: 100%; min-width: 0; }
+  .reader select { min-width: 0; max-width: 100%; text-overflow: ellipsis; }
 }
 
 /* ---------- smart canvas studio ---------- */

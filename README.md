@@ -54,6 +54,23 @@ Whyform is a builder, not a checker. It generates every line from the graph, so 
 
 Readers in the demo: a parent buying for a child with a milk allergy, a gym regular, a gift buyer who avoids nuts, a student. Markets: the United States (dollars, pay in four, 30-day returns) and India (rupees, MRP, EMI).
 
+## What Whyform generates
+
+All of it is derived from the graph in your browser, and the Ship step downloads each file:
+
+- the product page, as one HTML file
+- ads
+- the Google title and description
+- Open Graph and Twitter tags
+- the product schema
+- an answer for AI assistants, and `llms.txt`
+- `sitemap.xml` and `robots.txt`
+- the launch email subject
+- a brand kit from your taste profile: palette, type, voice rules and a wordmark
+- keywords derived from the graph
+
+Not generated: brand names, logos beyond a wordmark, search volumes, backlinks or rankings.
+
 ## How it uses Relate
 
 **Mode: single file.** `whyform.rl` is committed (built by `python -m whyform build`), so judges can open it and query it. The same graph is exported to `docs/data/graph.json` and loaded into `@relate/relate-wasm` 1.5.0 in the browser, where every edit and every drag runs as Cypher. Why single file: one portable artefact a judge can inspect, the same data in CLI, MCP and browser.

@@ -87,5 +87,14 @@ class Catalogue(unittest.TestCase):
             self.assertEqual(catalogue.facts(c, [p])[p], engine.food_facts(c, p))
 
 
+    def test_fetch_normalises_a_search_hit(self):
+        import sys
+        sys.path.insert(0, os.path.join(HERE, '..', 'scripts'))
+        import fetch_catalogue
+        hit = {'code': '1', 'product_name': 'Bar', 'ingredients_tags': ['en:oat'], 'allergens': ['en:milk'],
+               'ingredients': [{'id': 'en:chocolate', 'ingredients': [{'id': 'en:milk-powder'}]}, {'id': 'en:oat'}]}
+        self.assertEqual(fetch_catalogue.norm(hit), {'code': '1', 'product_name': 'Bar', 'ingredients_tags': ['en:oat'],
+                         'allergens_tags': ['en:milk'], 'ingredients_original_tags': ['en:chocolate', 'en:milk-powder', 'en:oat']})
+
 if __name__ == '__main__':
     unittest.main()

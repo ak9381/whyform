@@ -23,17 +23,21 @@ export function sitemapXml(url, today = new Date().toISOString().slice(0, 10)) {
 `;
 }
 
+// Assumes the sitemap sits at the site root, next to robots.txt.
 export function robotsTxt(url) {
   return `User-agent: *\nAllow: /\n\nSitemap: ${new URL('/sitemap.xml', url).href}\n`;
 }
 
 // llmstxt.org shape: a title, a quoted summary, then sections of plain lines.
 export function llmsTxt(lines, facts, name) {
-  const sec = (h, keys) => `## ${h}\n\n${keys.filter(k => lines[k]).map(k => `- ${lines[k]}`).join('\n')}\n`;
+  const sec = (h, keys) => {
+    const items = keys.filter(k => lines[k]).map(k => `- ${lines[k]}`);
+    return items.length ? `## ${h}\n\n${items.join('\n')}\n` : '';
+  };
   return [`# ${name}\n`, `> ${lines['aeo.answer'] || name}\n`,
     sec('Ingredients and allergens', ['faq.allergens', 'faq.vegan']),
     sec('Price', ['hero.price', 'offer.shipping', 'pricing.emi']),
-    sec('Returns', ['faq.returns'])].join('\n');
+    sec('Returns', ['faq.returns'])].filter(Boolean).join('\n');
 }
 
 const family = css => css.split(',')[0].replace(/['"]/g, '').trim();
@@ -42,6 +46,7 @@ export function brandKit(k, name) {
   const v = k.v || {};
   const size = 40, width = Math.ceil(name.length * size * 0.56) + 24;
   const wordmarkSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} 60" width="${width}" height="60" role="img" aria-label="${esc(name)}">
+  <title>${esc(name)}</title>
   <text x="12" y="44" fill="${k.brand}" font-family="${esc(k.display.replace(/"/g, "'"))}" font-size="${size}" font-weight="${k.displayWeight}">${esc(name)}</text>
 </svg>
 `;
@@ -97,5 +102,6 @@ export function jsonld(f, name, market) {
   return JSON.stringify({ '@context': 'https://schema.org', '@type': 'Product', name, brand: 'Daybreak',
     offers: { '@type': 'Offer', price: String(f.code_price), priceCurrency: market === 'us' ? 'USD' : 'INR' },
     suitableForDiet: diets,
-    ...(f.review_count >= 20 ? { aggregateRating: { '@type': 'AggregateRating', ratingValue: f.review_avg, reviewCount: f.review_count } } : {}) }, null, 2);
+    ...(f.review_count >= 20 ? { aggregateRating: { '@type': 'AggregateRating', ratingValue: f.review_avg, reviewCount: f.review_count } } : {}) }, null, 2)
+    .replace(/<\//g, '<\\/'); // page.html embeds this in a <script>; a "</script>" in a name would end it early
 }

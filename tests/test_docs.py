@@ -101,9 +101,11 @@ class Docs(unittest.TestCase):
         import taxonomy_depth
         from whyform.off import parse
         nodes = parse(os.path.join(ROOT, 'data', 'off', 'ingredients.txt'))
-        hits = [taxonomy_depth.nearest(nodes, i, 'allergens') for i in nodes]
-        hits = [h for h in hits if h[0]]
-        self.assertEqual(sum(h[1] == 'ancestor' for h in hits), res('taxonomy-depth.json')['allergens']['ancestor_only'])
+        d = res('taxonomy-depth.json')
+        for key, want in (('allergens', None), ('vegan', 'no')):
+            hits = [taxonomy_depth.nearest(nodes, i, key) for i in nodes]
+            hits = [h for h in hits if h[0] and (want is None or h[0] == want)]
+            self.assertEqual((sum(h[1] == 'ancestor' for h in hits), len(hits)), (d[key]['ancestor_only'], d[key]['total']), key)
 
 
 if __name__ == '__main__':

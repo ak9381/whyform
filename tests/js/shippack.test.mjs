@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { Whyform } from '../../docs/js/engine.js';
 import { decode } from '../../docs/js/page.js';
-import { metaTags, sitemapXml, robotsTxt, llmsTxt, brandKit, keywords, keywordsTxt } from '../../docs/js/shippack.js';
+import { metaTags, sitemapXml, robotsTxt, llmsTxt, brandKit, keywords, keywordsTxt, jsonld } from '../../docs/js/shippack.js';
 
 const root = new URL('../../', import.meta.url);
 const read = p => fs.readFileSync(new URL(p, root));
@@ -54,4 +54,12 @@ test('ship: keywords follow the recipe (whey and ghee drop vegan and dairy-free)
   assert.ok(!terms(keywords(wf, 'daybreak-bar')).includes('dairy-free'));
   assert.ok(!llmsTxt(wf.lines('daybreak-bar'), wf.facts('daybreak-bar'), 'x').includes('dairy-free'));
   assert.ok(keywordsTxt([]).startsWith('Keywords derived from the product graph. Search volumes not measured.\n'));
+});
+
+test('ship: llms.txt skips empty sections; JSON-LD cannot close its script tag', () => {
+  const txt = llmsTxt({ 'aeo.answer': 'A bar.', 'faq.returns': '30-day returns.' }, {}, 'Bar');
+  assert.equal(txt, '# Bar\n\n> A bar.\n\n## Returns\n\n- 30-day returns.\n');
+  const ld = jsonld({ code_price: 2 }, 'Bar</script><script>x', 'us');
+  assert.ok(!ld.includes('</'), ld);
+  assert.equal(JSON.parse(ld).name, 'Bar</script><script>x');
 });
