@@ -62,7 +62,24 @@ class Catalogue(unittest.TestCase):
                              [p for p in catalogue.touched(c, change) if moved[p] != base[p]])
             catalogue.apply(c, undo)
             self.assertEqual(catalogue.facts(c, ALL), base, change)
+        part = "MATCH (:Part {id: 'supplier/en:coconut-oil'})-[:CONTAINS]->(i:Ingredient) RETURN i.id AS i"
+        self.assertEqual(engine.q(c, part), [{'i': 'en:coconut-oil'}])  # the original link, once
+        same = {'part': 'supplier/en:coconut-oil', 'swap': 'en:coconut-oil', 'with': 'en:coconut-oil'}
+        catalogue.apply(c, catalogue.apply(c, same))
+        self.assertEqual(engine.q(c, part), [{'i': 'en:coconut-oil'}])  # a no-op swap adds no duplicate edge
         self.assertEqual(engine.q(c, "MATCH (:Ingredient {id: 'en:date'})-[:CARRIES]->(a:Allergen) RETURN a.id AS a"), [])
+
+    def test_tie_at_equal_depth_takes_the_alphabetically_smallest_value(self):
+        c = fresh()
+        engine.q(c, "CREATE (x:Ingredient {id: 'en:tie-x'})-[:IS_A]->(:Ingredient {id: 'en:tie-b', allergens: 'en:sesame', vegan: 'yes'}), "
+                    "(x)-[:IS_A]->(:Ingredient {id: 'en:tie-a', allergens: 'en:celery', vegan: 'no'})")
+        catalogue.load(c, [{'code': 'tie', 'name': 'Tie bar', 'recipe': ['en:tie-x']}])
+        f = catalogue.facts(c, ['off:tie'])['off:tie']
+        self.assertEqual((f['allergens'], f['vegan']), (['en:celery'], 'no'))  # 'en:celery' < 'en:sesame', 'no' < 'yes'
+        engine.q(c, "MATCH (a:Ingredient {id: 'en:tie-a'}) SET a.allergens = 'en:wheat', a.vegan = 'yes', a.vegetarian = 'yes'")
+        engine.q(c, "MATCH (b:Ingredient {id: 'en:tie-b'}) SET b.vegan = 'no'")
+        f = catalogue.facts(c, ['off:tie'])['off:tie']
+        self.assertEqual((f['allergens'], f['vegan']), (['en:sesame'], 'no'))  # order of creation does not decide
 
     def test_facts_match_engine_food_facts_on_demo_recipe(self):
         c = fresh()

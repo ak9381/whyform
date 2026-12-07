@@ -85,17 +85,20 @@ def main(argv):
     kept = keep(raw, known)
     kept = sorted({p['code']: p for p in old['products'] + kept}.values(), key=lambda p: p['code'])[:WANT]
     urls = old['urls'] + urls
+    today = datetime.date.today().isoformat()
     if syn:
         for p in kept:
             p['src'] = 'synthetic'
     tags = lambda p: p.get('ingredients_original_tags') or p.get('ingredients_tags') or []
     out = {'source': 'synthetic recipes from real Open Food Facts ingredient ids' if syn else
            'Open Food Facts Search-a-licious API, categories ' + ', '.join(dict.fromkeys(re.search(r'en:([a-z-]+)', u).group(1) for u in urls)),
-           'license': 'ODbL 1.0 (database), DbCL 1.0 (contents)', 'fetched': datetime.date.today().isoformat(),
+           'license': 'ODbL 1.0 (database), DbCL 1.0 (contents)', 'fetched': old.get('fetched', today),
            'urls': urls, 'synthetic': syn, 'raw': old['raw'] + len(raw), 'n': len(kept),
            'ids_listed': old['ids_listed'] + sum(len(set(tags(p))) for p in raw),
            'ids_kept': old['ids_kept'] + sum(len(set(tags(p)) & known) for p in raw),
            'products': kept}
+    if '--more' in argv:
+        out['fetched_more'] = today
     os.makedirs(os.path.dirname(BARS), exist_ok=True)
     with open(BARS, 'w') as fh:
         json.dump(out, fh, separators=(',', ':'), ensure_ascii=False)

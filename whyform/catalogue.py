@@ -68,16 +68,16 @@ def facts(c, pids):
                 'MATCH path=(i)-[:IS_A*0..8]->(a:Ingredient) '
                 'RETURN DISTINCT pid, i.id AS i, a.allergens AS al, a.vegan AS ve, a.vegetarian AS vg, length(path) AS d',
              pids=list(pids))
-    best, ings = {}, {pid: set() for pid in pids}
+    best, ings = {pid: {} for pid in pids}, {pid: set() for pid in pids}
     for r in rows:
         ings[r['pid']].add(r['i'])
         for col, key in (('al', 'allergens'), ('ve', 'vegan'), ('vg', 'vegetarian')):
             if r[col]:
-                k = (r['pid'], r['i'], key)
-                best[k] = min(best.get(k, (r['d'], r[col])), (r['d'], r[col]))
+                b, k = best[r['pid']], (r['i'], key)
+                b[k] = min(b.get(k, (r['d'], r[col])), (r['d'], r[col]))
     out = {}
     for pid in pids:
-        near = {(i, key): v for (p, i, key), (_, v) in best.items() if p == pid}
+        near = {k: v for k, (_, v) in best[pid].items()}
         f = {'allergens': sorted({x.strip() for (i, k), v in near.items() if k == 'allergens' for x in v.split(',')})}
         for key in ('vegan', 'vegetarian'):
             vals = {near.get((i, key)) for i in ings[pid]}
@@ -97,6 +97,10 @@ def apply(c, change):
     if 'part' in change:
         if not q(c, 'MATCH (i:Ingredient {id: $i}) RETURN i.id AS id', i=change['with']):  # refuse before deleting
             raise ValueError(f"unknown ingredient {change['with']!r}")
+        if change['with'] == change['swap']:  # a no-op swap; its undo is itself
+            return dict(change)
+        if q(c, 'MATCH (:Part {id: $s})-[:CONTAINS]->(i:Ingredient {id: $i}) RETURN i.id AS id', s=change['part'], i=change['with']):
+            raise ValueError(f"{change['with']!r} is already in {change['part']}")  # its undo could not restore both links
         gone = q(c, 'MATCH (:Part {id: $s})-[r:CONTAINS]->(:Ingredient {id: $i}) DELETE r RETURN count(*) AS n',
                  s=change['part'], i=change['swap'])
         if not gone or not gone[0]['n']:
