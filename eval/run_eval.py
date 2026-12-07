@@ -14,7 +14,7 @@ from whyform import engine, pricing  # noqa: E402
 from whyform.claims import CLAIMS, render  # noqa: E402
 from whyform.off import parse  # noqa: E402
 
-OFF = os.path.join(ROOT, 'data', 'off', 'ingredients.txt')
+OFF = os.path.join(ROOT, 'data', 'sources', 'off-ingredients', 'ingredients.txt')
 SEED = 13
 N_PRODUCTS, N_EDITS, APPROVE_SHARE = 40, 30, 0.3
 METHODS = ['find_replace', 'one_hop', 'regenerate_all', 'recompute_flat', 'graph']
@@ -256,7 +256,7 @@ def kind_table(res):
 
 def main():
     if not os.path.exists(OFF):
-        raise SystemExit('missing data/off/ingredients.txt: run bash scripts/fetch_off.sh')
+        raise SystemExit('missing data/sources/off-ingredients/ingredients.txt: it is committed; restore it with git')
     t0 = time.time()
     nodes = parse(OFF)
     missing = [p for p in POOL if p not in nodes]

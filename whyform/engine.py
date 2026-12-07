@@ -17,7 +17,7 @@ import os
 import relate
 from . import pricing
 from .claims import CLAIMS, render
-from .off import parse
+from .off import parse_cited
 
 FOOD = ['allergens', 'vegan', 'vegetarian']
 EXTRA = ['review_avg', 'review_count', 'rival_price', 'in_stock']  # editable base facts beside pricing
@@ -71,15 +71,21 @@ def connect(path):
 
 # ---------- build ----------
 
-def load_taxonomy(c, off_path):
-    nodes = parse(off_path)
-    rows = [{'id': n, 'al': v['props'].get('allergens'), 've': v['props'].get('vegan'), 'vg': v['props'].get('vegetarian')}
-            for n, v in nodes.items()]
-    q(c, 'UNWIND $r AS r CREATE (:Ingredient {id: r.id, allergens: r.al, vegan: r.ve, vegetarian: r.vg})', r=rows)
-    edges = [{'a': n, 'b': p} for n, v in nodes.items() for p in v['parents'] if p in nodes]
-    q(c, 'UNWIND $e AS e MATCH (a:Ingredient {id: e.a}), (b:Ingredient {id: e.b}) CREATE (a)-[:IS_A]->(b)', e=edges)
-    carries = [{'i': n, 'a': a.strip()} for n, v in nodes.items() for a in (v['props'].get('allergens') or '').split(',') if a.strip()]
-    q(c, 'UNWIND $e AS e MATCH (i:Ingredient {id: e.i}) MERGE (a:Allergen {id: e.a}) CREATE (i)-[:CARRIES]->(a)', e=carries)
+def load_taxonomy(c, off_path, src='off'):
+    """Ingredient, IS_A and CARRIES from an Open Food Facts taxonomy file. Each carries src (the source id) and line
+    (the file line that states it: the name line, the < parent line, the allergens line)."""
+    nodes = parse_cited(off_path)[0]
+    rows = [{'id': n, 'al': v['props'].get('allergens'), 've': v['props'].get('vegan'), 'vg': v['props'].get('vegetarian'),
+             'ln': v['line']} for n, v in nodes.items()]
+    q(c, 'UNWIND $r AS r CREATE (:Ingredient {id: r.id, allergens: r.al, vegan: r.ve, vegetarian: r.vg, src: $s, line: r.ln})',
+      r=rows, s=src)
+    edges = [{'a': n, 'b': p, 'ln': ln} for n, v in nodes.items() for p, ln in zip(v['parents'], v['parent_lines']) if p in nodes]
+    q(c, 'UNWIND $e AS e MATCH (a:Ingredient {id: e.a}), (b:Ingredient {id: e.b}) CREATE (a)-[:IS_A {src: $s, line: e.ln}]->(b)',
+      e=edges, s=src)
+    carries = [{'i': n, 'a': a.strip(), 'ln': v['prop_lines'].get('allergens')}
+               for n, v in nodes.items() for a in (v['props'].get('allergens') or '').split(',') if a.strip()]
+    q(c, 'UNWIND $e AS e MATCH (i:Ingredient {id: e.i}) MERGE (a:Allergen {id: e.a}) CREATE (i)-[:CARRIES {src: $s, line: e.ln}]->(a)',
+      e=carries, s=src)
     return len(nodes), len(edges)
 
 

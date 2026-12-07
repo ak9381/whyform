@@ -1,5 +1,5 @@
 """Reproduce the taxonomy-depth figures quoted in the README: how often an allergen or 'not vegan' fact sits only
-on an ancestor, so a lookup on the ingredient itself misses it. Needs data/off/ingredients.txt (scripts/fetch_off.sh).
+on an ancestor, so a lookup on the ingredient itself misses it. Reads the committed data/sources/off-ingredients/ingredients.txt.
 Writes results/taxonomy-depth.json."""
 import json, os, sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -24,7 +24,7 @@ def nearest(nodes, nid, key):
 
 
 def main():
-    nodes = parse(os.path.join(ROOT, 'data', 'off', 'ingredients.txt'))
+    nodes = parse(os.path.join(ROOT, 'data', 'sources', 'off-ingredients', 'ingredients.txt'))
     print(f'{len(nodes)} ingredients, {sum(len(n["parents"]) for n in nodes.values())} parent links')
     out = {}
     for key, want in (('allergens', None), ('vegan', 'no')):

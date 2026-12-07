@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Rerun every test and every measurement. Offline once data/off/ingredients.txt exists.
+# Rerun every test and every measurement. Offline: every source is committed in data/sources/ (see data/sources.lock.json).
 # The committed results/ are restored at the end (timings vary by machine); KEEP_RESULTS=1 keeps the new ones.
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -23,10 +23,7 @@ step "2/6 Browser engine tests (Node)"
 npm test --silent 2>&1 | tail -n 8
 
 step "3/6 Held-out eval (600 edits) and taxonomy depth"
-if [ ! -f data/off/ingredients.txt ]; then
-  echo "data/off/ingredients.txt is missing: downloading it once with scripts/fetch_off.sh (needs network)"
-  bash scripts/fetch_off.sh
-fi
+"$PY" scripts/fetch_sources.py --verify
 "$PY" eval/run_eval.py > /dev/null
 "$PY" -c "import json; d = json.load(open('results/eval-heldout.json')); print('held-out:', d['counts']['edits'], 'edits, pass rule met:', d['pass_rule']['passed'])"
 "$PY" scripts/taxonomy_depth.py | tail -n 2

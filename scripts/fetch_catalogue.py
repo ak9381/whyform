@@ -72,7 +72,7 @@ def synthetic():
 
 
 def main(argv):
-    known = set(parse(os.path.join(ROOT, 'data', 'off', 'ingredients.txt')))
+    known = set(parse(os.path.join(ROOT, 'data', 'sources', 'off-ingredients', 'ingredients.txt')))
     syn = '--synthetic' in argv
     old = {'raw': 0, 'ids_listed': 0, 'ids_kept': 0, 'urls': [], 'products': []}
     if '--more' in argv:  # extend the real fetch already on disk with the categories it did not reach

@@ -1,6 +1,6 @@
 """Whyform CLI.
 
-  python -m whyform build                          rebuild whyform.rl (needs data/off/ingredients.txt: scripts/fetch_off.sh)
+  python -m whyform build                          rebuild whyform.rl offline from data/sources/ (checked against data/sources.lock.json)
   python -m whyform show daybreak-bar-us           print every line on every surface
   python -m whyform plan daybreak-bar-us allergy-parent   page sections in the order this reader needs them
   python -m whyform design daybreak-bar-us student '{"density":0.9,"signal":0.8}'   the section patterns this taste retrieves
@@ -10,7 +10,7 @@
   python -m whyform edit daybreak-bar-us en:date=>en:honey                  swap an ingredient
 """
 import glob, json, os, shutil, sys
-from . import engine
+from . import engine, sources
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 STORE = os.environ.get('WHYFORM_RL', os.path.join(ROOT, 'whyform.rl'))
@@ -78,19 +78,29 @@ def main(argv):
 
 
 def build():
-    off = os.path.join(ROOT, 'data', 'off', 'ingredients.txt')
-    if not os.path.exists(off):
-        raise SystemExit('missing data/off/ingredients.txt: run scripts/fetch_off.sh first')
+    """Offline: every source comes from data/sources/ and must match data/sources.lock.json. No network call."""
+    try:
+        lock = sources.verify()
+    except ValueError as e:
+        raise SystemExit(f'{e}. Refetch with python scripts/fetch_sources.py (needs network).') from None
+    by_parser = {e['parser']: e for e in lock}
     if os.path.exists(STORE):
         (shutil.rmtree if os.path.isdir(STORE) else os.remove)(STORE)
     c = engine.connect(STORE)
-    n, e = engine.load_taxonomy(c, off)
+    counts = {by_parser['off_taxonomy']['id']: sources.off_taxonomy(c, by_parser['off_taxonomy'], lock)}
     engine.load_viewers(c, os.path.join(ROOT, 'data', 'packs', 'viewers.json'))
     engine.load_taste(c, os.path.join(ROOT, 'data', 'packs', 'taste.json'))
     engine.load_sections(c, os.path.join(ROOT, 'data', 'sections', 'slice.json'), os.path.join(ROOT, 'data', 'packs', 'slots.json'))
     for f in sorted(glob.glob(os.path.join(ROOT, 'data', 'demo', '*.json'))):
         engine.add_product(c, json.load(open(f)))
-    print(f'built {STORE}: {n} ingredients, {e} IS_A edges, demo products from data/demo/')
+    # new node and edge types go after everything above, so earlier ids and row order do not move
+    sources.write_sources(c, lock)
+    for e in lock:
+        if e['parser'] != 'off_taxonomy':
+            counts[e['id']] = sources.PARSERS[e['parser']](c, e, lock)
+    sources.write_run(c, lock, counts)
+    print(f'built {STORE} from {len(lock)} verified sources: '
+          + '; '.join(f'{k} {n} nodes, {r} relationships' for k, (n, r) in counts.items()))
 
 
 def run(c, cmd, argv):

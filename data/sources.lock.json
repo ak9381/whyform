@@ -1,0 +1,28 @@
+{
+  "sources": [
+    {
+      "id": "off",
+      "name": "Open Food Facts ingredients taxonomy",
+      "url": "https://raw.githubusercontent.com/openfoodfacts/openfoodfacts-server/ebb4273df717e176456c15b48099d948163df6b9/taxonomies/food/ingredients.txt",
+      "pinned": "ebb4273df717e176456c15b48099d948163df6b9",
+      "licence": "ODbL 1.0",
+      "parser": "off_taxonomy",
+      "file": "off-ingredients/ingredients.txt",
+      "fetched_at": "2026-12-07T20:14:12Z",
+      "bytes": 3171053,
+      "sha256": "89402aa615dc7647b370f64d9199941302a74e557fa2ed11af7e5f93cd64313b"
+    },
+    {
+      "id": "openfda-food-enforcement",
+      "name": "openFDA food enforcement reports",
+      "url": "https://api.fda.gov/food/enforcement.json",
+      "pinned": "search=report_date:[20230101+TO+20261125]+AND+reason_for_recall:\"undeclared\"",
+      "licence": "Public domain (openFDA, CC0 1.0)",
+      "parser": "openfda_enforcement",
+      "file": "openfda-food-enforcement/records.json",
+      "fetched_at": "2026-12-07T20:14:20Z",
+      "bytes": 1841361,
+      "sha256": "5c160546f6b639bee7e506e808fcb1078d8167a083bc10775dbe9be98c3020d9"
+    }
+  ]
+}

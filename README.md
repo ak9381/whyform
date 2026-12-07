@@ -59,7 +59,7 @@ cp whyform.rl /tmp/wf.rl                              # one scratch copy, so edi
 WHYFORM_RL=/tmp/wf.rl python -m whyform edit daybreak-bar-us 'en:pea-protein=>en:whey-protein-isolate'
 WHYFORM_RL=/tmp/wf.rl python -m whyform plan daybreak-bar-us allergy-parent
 python -m whyform design daybreak-bar-us student '{"density":0.9,"signal":0.8}'
-python -m unittest                                    # in a fresh clone the tests that need data/off/ skip until scripts/fetch_off.sh has run
+python -m unittest                                    # offline: every source is committed in data/sources/
 npm test                                              # the browser engine matches Python exactly
 bash repro.sh                                         # every test and every measurement, ends with REPRO OK
 ```
@@ -110,11 +110,13 @@ Not generated: brand names, logos beyond a wordmark, search volumes, backlinks o
 
 **Mode: single file.** `whyform.rl` is committed (built by `python -m whyform build`), so judges can open it and query it. The same graph is exported to `docs/data/graph.json` and loaded into `@relate/relate-wasm` 1.5.0 in the browser, where every edit and every drag runs as Cypher. Why single file: one portable artefact a judge can inspect, the same data in CLI, MCP and browser.
 
-**What the graph models (10,068 nodes, 16,689 relationships):**
+**What the graph models (11,649 nodes, 20,836 relationships):**
 
 | Layer | Nodes and relationships |
 |---|---|
-| Ingredient taxonomy (Open Food Facts) | 5,895 `Ingredient`, 6,348 `IS_A`, `CARRIES` to `Allergen` |
+| Ingredient taxonomy (Open Food Facts) | 5,895 `Ingredient`, 6,348 `IS_A`, `CARRIES` to `Allergen`. Each one has `src` and `line`: the source and the line of the file that states it |
+| FDA recall records (openFDA) | 1,574 `Recall` (recall number, event, class, FDA's reason text, report date), `Recall -CITED_IN-> Source`, `Recall -LISTS-> Ingredient` (printed tokens that match a name exactly), `Recall -UNDECLARED-> Allergen` |
+| Sources | `Source` (url, pinned ref, licence, sha256), `Run -IMPORTED {nodes, rels}-> Source`, `Run -DECIDED-> Approval -OF-> Source` |
 | The brand's recipe | `Product -CONTAINS-> Part -CONTAINS-> Ingredient`, a rival `Product` via `COMPETES_WITH` |
 | Facts | `Fact -DERIVES_FROM-> Fact` (list price, sale, code, savings, ships free, delivered, instalments) and food facts derived from the recipe |
 | Lines | `Claim -USES-> Fact` for 19 lines on six surfaces |
@@ -208,9 +210,12 @@ More tables (by change kind, every size, timings, the miss causes, C3 for every 
 | `data/packs/` | Readers and their worries, taste dimensions, page slots |
 | `data/sections/slice.json` | Structure only for 1,876 sections on 179 public pages: page type, region, pattern id and technique ids per section. No copy, headlines or images |
 | `data/sections/latent.json` | The trained design models |
+| `data/sources/off-ingredients/ingredients.txt` | The Open Food Facts ingredient taxonomy at a pinned commit (ODbL) |
+| `data/sources/openfda-food-enforcement/records.json` | 1,574 openFDA food enforcement records with "undeclared" in the reason, report dates 2023-01-04 to 2026-11-25, verbatim (public domain). Only the recall number, event, class, reason and date enter the graph; firm, brand and address text never does |
+| `data/sources.lock.json` | Each source's url, pinned ref, licence, parser, fetch time, bytes and sha256 |
 | `tests/fixtures/ingredients-min.txt` | A small cut of the Open Food Facts taxonomy for tests |
 
-Rebuild from source: `bash scripts/fetch_off.sh && python -m whyform build && python -m whyform.export`.
+Rebuild from source, offline: `python -m whyform build && python -m whyform.export`. The build checks every snapshot against its sha256 in the lock file and makes no network call. Two builds give the same `docs/data/graph.json`, byte for byte. To refetch the snapshots (needs network): `python scripts/fetch_sources.py`.
 
 ## Limits
 
@@ -224,7 +229,7 @@ Rebuild from source: `bash scripts/fetch_off.sh && python -m whyform build && py
 ## Prior work, tools and AI use
 
 - **Prior work (disclosed):** the Iris visual taxonomy in `ak9381/visual-taxonomy` at commit `d5b077c` (before the contest), whose canonical pattern, role and technique ids are reused here, and the anatomy captures of public pages it produced. Everything in this repository was built during the contest.
-- **Third-party:** Relate (`relate-db` 1.5.0 and `@relate/relate-wasm` 1.5.0, Apache-2.0, Neo4j). Open Food Facts ingredient taxonomy (ODbL 1.0, see NOTICE). Google Fonts (Instrument Serif, Public Sans, IBM Plex Mono).
+- **Third-party:** Relate (`relate-db` 1.5.0 and `@relate/relate-wasm` 1.5.0, Apache-2.0, Neo4j). Open Food Facts ingredient taxonomy (ODbL 1.0, see NOTICE). openFDA food enforcement records (public domain, see NOTICE). Google Fonts (Instrument Serif, Public Sans, IBM Plex Mono).
 - **AI tools:** the code, tests and copy were written with Claude Code (Anthropic) under the author's direction and review. No AI model runs inside Whyform: no API key is needed and nothing is sent anywhere.
 
 ## Licence

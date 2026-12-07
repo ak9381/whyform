@@ -4,7 +4,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'eval'))
 import run_eval  # noqa: E402
 
 
-@unittest.skipUnless(os.path.exists(run_eval.OFF), 'needs data/off/ingredients.txt (scripts/fetch_off.sh)')
+@unittest.skipUnless(os.path.exists(run_eval.OFF), 'needs data/sources/off-ingredients/ingredients.txt')
 class EvalHarness(unittest.TestCase):
     def test_python_walk_and_graph_agree_on_a_small_split(self):
         nodes = run_eval.parse(run_eval.OFF)

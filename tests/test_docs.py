@@ -175,14 +175,14 @@ class Docs(unittest.TestCase):
         for doc in (README,):
             self.has(doc, re.escape(quote), 'taxonomy depth')
 
-    @unittest.skipUnless(os.path.exists(os.path.join(ROOT, 'data', 'off', 'ingredients.txt')),
-                         'needs data/off/ingredients.txt (scripts/fetch_off.sh) to recompute the taxonomy depth')
+    @unittest.skipUnless(os.path.exists(os.path.join(ROOT, 'data', 'sources', 'off-ingredients', 'ingredients.txt')),
+                         'needs data/sources/off-ingredients/ingredients.txt to recompute the taxonomy depth')
     def test_taxonomy_depth_json_matches_the_taxonomy(self):
         import sys
         sys.path.insert(0, os.path.join(ROOT, 'scripts'))
         import taxonomy_depth
         from whyform.off import parse
-        nodes = parse(os.path.join(ROOT, 'data', 'off', 'ingredients.txt'))
+        nodes = parse(os.path.join(ROOT, 'data', 'sources', 'off-ingredients', 'ingredients.txt'))
         d = res('taxonomy-depth.json')
         for key, want in (('allergens', None), ('vegan', 'no')):
             hits = [taxonomy_depth.nearest(nodes, i, key) for i in nodes]
