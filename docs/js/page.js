@@ -74,7 +74,7 @@ T['faq-accordion'] = c => {
   const first = Object.keys(c.sec.lines).find(k => qa.some(([, key]) => key === k));
   qa.sort((a, b) => (b[1] === first) - (a[1] === first));
   return `<div class="t-faq">${head(c)}${qa.map(([q, key], i) => `<details ${i === 0 ? 'open' : ''}><summary>${esc(q)}</summary>
-    <p>${key ? c.mark(key) : esc(c.recipe.map(r => r.name).join(', '))}</p></details>`).join('')}</div>`;
+    <p>${key ? c.mark(key) : esc(c.recipe.map(r => r.part ? `${r.name} (${r.note})` : r.name).join(', '))}</p></details>`).join('')}</div>`;
 };
 
 T['feature-grid'] = c => `<div class="t-grid">${head(c)}<div class="t-grid-in">${c.recipe.slice(0, 6).map(r =>
@@ -137,7 +137,7 @@ function badges(c, cls = '') {
   const list = (c.lines['hero.badges'] || '').split(/\s*[.·]\s*/).filter(b => b && !/seriously/i.test(b));
   const changed = c.changed.has('hero.badges');
   const gone = changed ? (c.old['hero.badges'] || '').split(/\s*[.·]\s*/).filter(b => b && !/seriously/i.test(b) && !list.includes(b)) : [];
-  return `<ul class="pg-badges ${c.k.badgeFill ? 'fill' : ''} ${cls}" aria-label="Diet and allergen badges">${list.map(b => `<li>${esc(b)}</li>`).join('')}
+  return `<ul class="pg-badges ${c.k.badgeFill ? 'fill' : ''} ${cls}" aria-label="Diet and allergen badges" data-claim="hero.badges">${list.map(b => `<li>${esc(b)}</li>`).join('')}
     ${gone.map(b => `<li class="gone"><del>${esc(b)}</del></li>`).join('')}${list.length || gone.length ? '' : '<li class="none">No diet badges</li>'}</ul>`;
 }
 function listAllergens(a) { return a && a.length ? 'Contains ' + a.map(nice).join(', ') : 'No major allergens'; }
@@ -154,7 +154,7 @@ export function renderPage({ name, plan, lines, facts, recipe, design, k, change
     if (changed.has(key)) return `<span class="pg-new" data-claim="${key}">${old[key] ? `<del>${esc(old[key])}</del> ` : ''}${esc(v ?? 'Line removed')}</span>`;
     return v == null ? '' : `<span data-claim="${key}">${esc(v)}</span>`;
   };
-  const flatRecipe = recipe.flatMap(r => r.kind === 'part' ? [{ name: r.name, note: r.children.map(x => x.name).join(', ') }] : [{ name: r.name, note: r.note || '' }]);
+  const flatRecipe = recipe.flatMap(r => r.kind === 'part' ? [{ name: r.name, note: r.children.map(x => x.name).join(', '), part: true }] : [{ name: r.name, note: r.note || '' }]);
   const site = s => s[0].toUpperCase() + s.slice(1);
   const chip = d => showWhy && d ? `<p class="pg-why"><span title="${esc(d.pattern)}">${esc(nice(d.pattern))}</span> ${d.nearest
     ? `from the 3 nearest real sections on the map: ${esc([...new Set(d.example_sites)].map(site).join(', '))}`

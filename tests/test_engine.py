@@ -34,7 +34,7 @@ class Grow(unittest.TestCase):
     def test_lines_from_the_recipe_and_prices(self):
         c = fresh()
         lines = engine.lines(c, 'daybreak-bar')
-        self.assertEqual(lines['hero.badges'], 'Vegan. Dairy-free. Gluten-free. Seriously good.')  # approved wording kept
+        self.assertEqual(lines['hero.badges'], 'Vegan. No dairy ingredients. Gluten-free. Seriously good.')  # approved wording kept
         self.assertEqual(lines['faq.allergens'], 'Contains: nuts.')  # almond -> nuts, only on an ancestor
         self.assertEqual(lines['hero.price'], '₹479 (MRP ₹599)')
         self.assertEqual(lines['offer.shipping'], 'Ships free')
@@ -95,7 +95,7 @@ class EditPrice(unittest.TestCase):
         c = fresh()
         res = engine.edit(c, 'daybreak-bar', {'fact': 'ship_fee', 'value': 59})  # still ships free: no line changes
         self.assertEqual(res['lines'], [])
-        self.assertEqual(engine.lines(c, 'daybreak-bar')['hero.badges'], 'Vegan. Dairy-free. Gluten-free. Seriously good.')
+        self.assertEqual(engine.lines(c, 'daybreak-bar')['hero.badges'], 'Vegan. No dairy ingredients. Gluten-free. Seriously good.')
 
 
 class Profiles(unittest.TestCase):

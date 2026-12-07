@@ -42,17 +42,17 @@ test('ship: brand kit palette equals decode() for a fixed taste', () => {
   assert.ok(kit.wordmarkSvg.includes('>Daybreak Choco Almond Bar</text>'));
 });
 
-test('ship: keywords follow the recipe (whey and ghee drop vegan and dairy-free)', async () => {
+test('ship: keywords follow the recipe (whey and ghee drop vegan and no dairy ingredients)', async () => {
   const wf = await load();
   const before = terms(keywords(wf, US));
-  assert.ok(before.includes('vegan chocolate almond bar') && before.includes('dairy-free snack bar'), before);
+  assert.ok(before.includes('vegan chocolate almond bar') && before.includes('snack bar with no dairy ingredients') && !before.includes('dairy-free'), before);
   assert.ok(!/volume|rank/i.test(before));
   wf.edit(US, { swap: 'en:pea-protein', with: 'en:whey-protein-isolate' });
   const after = terms(keywords(wf, US));
-  assert.ok(!after.includes('dairy-free') && !after.includes('vegan'), after);
+  assert.ok(!after.includes('no dairy') && !after.includes('vegan'), after);
   wf.edit('daybreak-bar', { swap: 'en:coconut-oil', with: 'en:ghee' });
-  assert.ok(!terms(keywords(wf, 'daybreak-bar')).includes('dairy-free'));
-  assert.ok(!llmsTxt(wf.lines('daybreak-bar'), wf.facts('daybreak-bar'), 'x').includes('dairy-free'));
+  assert.ok(!terms(keywords(wf, 'daybreak-bar')).includes('no dairy'));
+  assert.ok(!llmsTxt(wf.lines('daybreak-bar'), wf.facts('daybreak-bar'), 'x').includes('no dairy'));
   assert.ok(keywordsTxt([]).startsWith('Keywords derived from the product graph. Search volumes not measured.\n'));
   assert.ok(keywordsTxt([]).includes('Diet words come from the facts in the graph; they are not a certification.\n'));
 });

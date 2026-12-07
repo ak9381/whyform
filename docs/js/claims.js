@@ -18,10 +18,20 @@ function allergens(f) {
 // No gluten in the walk is not proof (oats are often cross-contaminated): the claim also needs the product's certificate.
 const glutenFree = f => !f.allergens.includes('en:gluten') && Boolean(f.certified_gluten_free);
 
+// Animal allergens: the only reasons the vegan answer gives for "No" (Python: claims.ANIMAL).
+const ANIMAL = ['en:milk', 'en:eggs', 'en:fish', 'en:crustaceans', 'en:molluscs'];
+
+// "No ... ingredients", never "...-free": the graph holds the recipe, not cross-contact facts.
 function badges(f) {
-  return [['Vegan', f.vegan === 'yes'], ['Dairy-free', !f.allergens.includes('en:milk')],
-    ['Nut-free', !f.allergens.includes('en:nuts') && !f.allergens.includes('en:peanuts')],
+  return [['Vegan', f.vegan === 'yes'], ['No dairy ingredients', !f.allergens.includes('en:milk')],
+    ['No nut ingredients', !f.allergens.includes('en:nuts') && !f.allergens.includes('en:peanuts')],
     ['Gluten-free', glutenFree(f)]].filter(([, ok]) => ok).map(([b]) => b).join(' · ');
+}
+
+function veganAnswer(f) {
+  if (f.vegan === 'yes') return 'Yes. ' + (allergens(f) ? `It contains ${allergens(f)}.` : 'No major allergens in the recipe.');
+  const animal = f.allergens.filter(a => ANIMAL.includes(a)).map(tail);
+  return 'No. ' + (animal.length ? `It contains ${animal.join(', ')}.` : 'Some ingredients are not plant-based, or may not be.');
 }
 
 function dietTypes(f) {
@@ -67,18 +77,17 @@ export const CLAIMS = {
   'ad.diet': ['ads', ['vegan', 'allergens', 'certified_gluten_free'], f => badges(f) ? badges(f) + '. Snack without the guesswork.' : null],
   'ad.price': ['ads', ['savings_pct', 'ships_free'],
     f => [f.savings_pct > 0 && `${f.savings_pct}% off today.`, f.ships_free && 'Ships free.'].filter(Boolean).join(' ') || null],
-  'seo.title': ['seo', ['vegan', 'allergens', 'certified_gluten_free'], f => '{name}' + (badges(f) ? ` | ${badges(f)}` : '')],
+  'seo.title': ['seo', ['vegan', 'allergens', 'certified_gluten_free', 'name'], f => '{name}' + (badges(f) ? ` | ${badges(f)}` : '')],
   'seo.description': ['seo', ['code_price', 'allergens', 'market'],
     f => `${money(f, f.code_price)}.` + (allergens(f) ? ` Contains ${allergens(f)}.` : '')],
   'jsonld.offer': ['schema', ['code_price', 'market'],
     f => `"offers": {"@type": "Offer", "price": "${f.code_price}", "priceCurrency": "${us(f) ? 'USD' : 'INR'}"}`],
   'jsonld.diet': ['schema', ['vegan', 'vegetarian', 'allergens', 'certified_gluten_free'], f => `"suitableForDiet": [${dietTypes(f)}]`],
-  'aeo.answer': ['aeo', ['vegan', 'allergens'], f => `Is {name} vegan? ${f.vegan === 'yes' ? 'Yes' : 'No'}. `
-    + (allergens(f) ? `It contains ${allergens(f)}.` : 'No major allergens in the recipe.')],
+  'aeo.answer': ['aeo', ['vegan', 'allergens', 'name'], f => 'Is {name} vegan? ' + veganAnswer(f)],
   'proof.reviews': ['page', ['review_avg', 'review_count', 'demo'],
     f => f.review_count >= 20 ? `${f.demo ? 'Sample numbers for a fictional brand: rated' : 'Rated'} ${f.review_avg} out of 5 by ${f.review_count} buyers` : null],
   'compare.rival': ['page', ['allergens', 'vegan', 'rival_allergens', 'rival_vegan', 'rival_price', 'code_price', 'rival_name', 'market'], rival],
-  'email.subject': ['email', ['savings_pct', 'vegan'], f => (f.savings_pct > 0 ? `${f.savings_pct}% off ` : '') + '{name}' + (f.vegan === 'yes' ? ' (vegan)' : '')],
+  'email.subject': ['email', ['savings_pct', 'vegan', 'name'], f => (f.savings_pct > 0 ? `${f.savings_pct}% off ` : '') + '{name}' + (f.vegan === 'yes' ? ' (vegan)' : '')],
 };
 
 export function render(cid, facts, name) {

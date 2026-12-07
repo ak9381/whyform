@@ -24,16 +24,26 @@ def _gluten_free(f):
     return 'en:gluten' not in f['allergens'] and bool(f.get('certified_gluten_free'))
 
 
-# The Nut-free badge's allergens. Every reader who avoids nuts avoids exactly these (data/packs/viewers.json, AVOIDS in the
-# graph), so the badge and the reader's warning cannot disagree; tests/test_qa_wave2.py checks it on the graph.
+# The "No nut ingredients" badge's allergens. Every reader who avoids nuts avoids exactly these (data/packs/viewers.json, AVOIDS
+# in the graph), so the badge and the reader's warning cannot disagree; tests/test_qa_wave2.py checks it on the graph.
+# The badge names the recipe only: the graph holds no cross-contact facts, so it never says "free".
 NUTS = ('en:nuts', 'en:peanuts')
+# Allergens that come from an animal: the only reasons the vegan answer gives for "No".
+ANIMAL = ('en:milk', 'en:eggs', 'en:fish', 'en:crustaceans', 'en:molluscs')
 
 
 def _badges(f):
-    out = [b for b, ok in (('Vegan', f['vegan'] == 'yes'), ('Dairy-free', 'en:milk' not in f['allergens']),
-                           ('Nut-free', not set(NUTS) & set(f['allergens'])),
+    out = [b for b, ok in (('Vegan', f['vegan'] == 'yes'), ('No dairy ingredients', 'en:milk' not in f['allergens']),
+                           ('No nut ingredients', not set(NUTS) & set(f['allergens'])),
                            ('Gluten-free', _gluten_free(f))) if ok]
     return ' · '.join(out)
+
+
+def _vegan_answer(f):
+    if f['vegan'] == 'yes':
+        return 'Yes. ' + (f"It contains {_allergens(f)}." if _allergens(f) else 'No major allergens in the recipe.')
+    animal = [_word(x) for x in f['allergens'] if x in ANIMAL]
+    return 'No. ' + (f"It contains {', '.join(animal)}." if animal else 'Some ingredients are not plant-based, or may not be.')
 
 
 def _diet_types(f):
@@ -83,19 +93,18 @@ CLAIMS = {
     'ad.diet': ('ads', ['vegan', 'allergens', 'certified_gluten_free'], lambda f: (_badges(f) + '. Snack without the guesswork.') if _badges(f) else None),
     'ad.price': ('ads', ['savings_pct', 'ships_free'], lambda f: ' '.join(
         ([f"{f['savings_pct']}% off today."] if f['savings_pct'] > 0 else []) + (['Ships free.'] if f['ships_free'] else [])) or None),
-    'seo.title': ('seo', ['vegan', 'allergens', 'certified_gluten_free'], lambda f: '{name}' + (f" | {_badges(f)}" if _badges(f) else '')),
+    'seo.title': ('seo', ['vegan', 'allergens', 'certified_gluten_free', 'name'], lambda f: '{name}' + (f" | {_badges(f)}" if _badges(f) else '')),
     'seo.description': ('seo', ['code_price', 'allergens', 'market'],
                         lambda f: f"{money(f, f['code_price'])}." + (f" Contains {_allergens(f)}." if _allergens(f) else '')),
     'jsonld.offer': ('schema', ['code_price', 'market'], lambda f: f'"offers": {{"@type": "Offer", "price": "{f["code_price"]}", '
                      f'"priceCurrency": "{"USD" if f.get("market") == "us" else "INR"}"}}'),
     'jsonld.diet': ('schema', ['vegan', 'vegetarian', 'allergens', 'certified_gluten_free'], lambda f: f'"suitableForDiet": [{_diet_types(f)}]'),
-    'aeo.answer': ('aeo', ['vegan', 'allergens'], lambda f: f"Is {{name}} vegan? {'Yes' if f['vegan'] == 'yes' else 'No'}. "
-                   + (f"It contains {_allergens(f)}." if _allergens(f) else 'No major allergens in the recipe.')),
+    'aeo.answer': ('aeo', ['vegan', 'allergens', 'name'], lambda f: 'Is {name} vegan? ' + _vegan_answer(f)),
     'proof.reviews': ('page', ['review_avg', 'review_count', 'demo'],
                       lambda f: ('Sample numbers for a fictional brand: rated' if f.get('demo') else 'Rated')
                       + f" {f['review_avg']} out of 5 by {f['review_count']} buyers" if f['review_count'] >= 20 else None),
     'compare.rival': ('page', ['allergens', 'vegan', 'rival_allergens', 'rival_vegan', 'rival_price', 'code_price', 'rival_name', 'market'], _rival),
-    'email.subject': ('email', ['savings_pct', 'vegan'], lambda f: (f"{f['savings_pct']}% off " if f['savings_pct'] > 0 else '') + '{name}'
+    'email.subject': ('email', ['savings_pct', 'vegan', 'name'], lambda f: (f"{f['savings_pct']}% off " if f['savings_pct'] > 0 else '') + '{name}'
                       + (' (vegan)' if f['vegan'] == 'yes' else '')),
 }
 

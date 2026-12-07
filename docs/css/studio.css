@@ -213,6 +213,11 @@
 .brief-mk span { font-size: 13px; color: var(--wf-ink-soft); }
 .brief-mk[aria-pressed="true"] { border-color: var(--wf-ink); box-shadow: 0 0 0 1px var(--wf-ink); }
 .brief-mk:focus-visible { outline: 2px solid var(--wf-blue); outline-offset: 3px; }
+.brief-name { display: grid; gap: 6px; font-size: 13px; color: var(--wf-ink-soft); }
+.brief-name input { font: 16px var(--sans); color: var(--wf-ink); border: 1px solid var(--wf-line); border-radius: 999px; padding: 10px 14px; background: #fff; }
+.brief-err { margin: 0; font-size: 13px; color: var(--wf-red); }
+.brief-err:empty { display: none; }
+.map-hint { margin: 0 0 8px; font-size: 13px; color: var(--wf-ink-soft); }
 .brief-card { border: 1px solid var(--wf-line); border-radius: 14px; padding: 20px 24px; background: #fff; }
 .brief-card h2 { font: 400 34px/1.05 var(--serif); margin: 0 0 8px; }
 .brief-card p { margin: 0 0 10px; color: var(--wf-ink-soft); max-width: 70ch; }

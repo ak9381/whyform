@@ -157,7 +157,7 @@ function setupGraph() {
     const s = cg.dataset.state;
     $('#cgOut').textContent = s === 'before' ? 'Pea protein carries no allergen.'
       : hops >= chain.length - 1 ? `Milk found ${chain.length - 1} hops up. ${res.lines.length} lines rewritten.`
-        : hops ? `Milk not reached in ${hops} hop${hops === 1 ? '' : 's'}. The page keeps “Dairy-free”.` : 'Whey protein isolate alone: no milk.';
+        : hops ? `Milk not reached in ${hops} hop${hops === 1 ? '' : 's'}. The page keeps “No dairy ingredients”.` : 'Whey protein isolate alone: no milk.';
   };
   const set = s => {
     cg.dataset.state = s;

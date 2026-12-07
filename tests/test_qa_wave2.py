@@ -224,7 +224,7 @@ class ReaderWarningsMatchTheBadges(unittest.TestCase):
     def test_the_gift_buyer_is_warned_about_peanuts(self):
         c = fresh()
         engine.edit(c, US, {'swap': 'en:almond', 'with': 'en:peanut'})
-        self.assertNotIn('Nut-free', engine.lines(c, US)['hero.badges'])
+        self.assertNotIn('No nut ingredients', engine.lines(c, US)['hero.badges'])
         self.assertEqual([w['allergen'] for w in engine.conflicts(c, US, 'gift-buyer')], ['en:peanuts'])
         self.assertIn('warning', engine.page_plan(c, US, 'gift-buyer')[0])
 
@@ -241,7 +241,7 @@ class ReaderWarningsMatchTheBadges(unittest.TestCase):
             c = fresh()
             if nut != 'en:almond':
                 engine.edit(c, US, {'swap': 'en:almond', 'with': nut})
-            badge = 'Nut-free' in (engine.lines(c, US)['hero.badges'] or '')
+            badge = 'No nut ingredients' in (engine.lines(c, US)['hero.badges'] or '')
             warned = bool(engine.conflicts(c, US, 'gift-buyer'))
             self.assertNotEqual(badge, warned, nut)
 

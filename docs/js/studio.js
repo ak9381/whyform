@@ -1,4 +1,4 @@
-import { Whyform } from './engine.js';
+import { Whyform, checkFact } from './engine.js';
 import { NEUTRAL, decode, renderPage, renderSurfaces, cleanPage as cleanHtml } from './page.js';
 import { GraphCanvas, LAYERS } from './canvas.js';
 import { DesignMap } from './map.js';
@@ -12,8 +12,8 @@ import { esc, recipeNotes, recipeRows, rivalNote, audienceHtml, whyParts, pathHt
 const PRODUCT = { us: 'daybreak-bar-us', in: 'daybreak-bar' };
 const STYLE_DIMS = ['voice', 'colour', 'copy', 'texture'];         // set by sliders; density and signal come from the map
 const $ = s => document.querySelector(s);
-// ?demo=whey (or the older ?demo=ghee) lands on the US whey change; it ignores and never writes saved state.
-const DEMO = ['whey', 'ghee'].includes(new URLSearchParams(location.search).get('demo'));
+// ?demo=whey lands on the US whey change, ?demo=ghee on the India ghee one; a demo ignores and never writes saved state.
+const DEMO_AT = new URLSearchParams(location.search).get('demo'), DEMO = ['whey', 'ghee'].includes(DEMO_AT);
 const saved = k => { if (DEMO) return null; try { return JSON.parse(localStorage.getItem(`wf.${k}`)); } catch { return null; } };
 const save = (k, v) => { if (!DEMO) try { localStorage.setItem(`wf.${k}`, JSON.stringify(v)); } catch { /* storage blocked: the journey still works */ } };
 
@@ -42,8 +42,9 @@ async function boot() {
   viewers = wf.viewers();
   $('#readerSelect').innerHTML = viewers.map(v => `<option value="${v.id}">${esc(v.name)}</option>`).join('');
   $('#boot').hidden = true;
+  try { if (saved('name')) rename(saved('name')); } catch { /* a stored name that no longer passes stays out */ }
   if (DEMO) {
-    state.market = 'us'; state.viewer = 'allergy-parent';
+    state.market = DEMO_AT === 'ghee' ? 'in' : 'us'; state.viewer = 'allergy-parent';
     finishTaste({}, mapInfo());
     openStudio();
     $('#tabFacts').click();
@@ -82,6 +83,13 @@ document.querySelector('.journey').addEventListener('click', ev => {
 let restart = null; // the early step on screen, re-run when the market changes there
 function syncPills() { document.querySelectorAll('[data-market]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.market === state.market))); }
 
+// The name is a fact in the graph: an edit through the engine, so every line and download that uses it is rewritten.
+function rename(value) {
+  const name = checkFact('name', value);
+  for (const p of Object.values(PRODUCT)) if (wf.productName(p) !== name) wf.edit(p, { fact: 'name', value: name });
+  save('name', name);
+}
+
 function startBrief() {
   show('stepBrief'); setStep('brief'); save('step', 'brief'); restart = startBrief;
   const paint = () => {
@@ -95,6 +103,13 @@ function startBrief() {
 `;
   };
   document.querySelectorAll('[data-brief-market]').forEach(b => { b.onclick = () => { state.market = b.dataset.briefMarket; save('market', state.market); syncPills(); paint(); }; });
+  const nameIn = $('#briefName');
+  nameIn.value = wf.productName(pid());
+  nameIn.onchange = () => {
+    try { rename(nameIn.value); $('#briefNameErr').textContent = ''; } catch (err) { $('#briefNameErr').textContent = plainError(err.message); }
+    nameIn.value = wf.productName(pid());
+    paint();
+  };
   $('#briefNext').onclick = startTaste;
   paint();
 }
@@ -434,7 +449,8 @@ function catLabel() {
 function clearOutputs() { runId += 1; clearStale($); } // a slower result from before is dropped too
 function loadCat() {
   catLoad ??= (async () => {
-    const data = await (await fetch('data/catalogue.json')).json();
+    let data;
+    try { data = await (await fetch('data/catalogue.json')).json(); } catch (err) { catLoad = null; throw err; } // nothing loaded yet: the next press retries
     loadCatalogue(wf, data, [data.demo.part]);
     const index = new Map(data.products.map(([code, name], i) => ['off:' + code, [i, name]]));
     cat = { data, index, change: { part: `supplier/${data.demo.part}`, swap: data.demo.part, with: data.demo.with } };
@@ -569,7 +585,7 @@ $('#readerSelect').addEventListener('change', ev => {
   if (!$('#viewShip').hidden) renderShip();
 });
 $('#resetBtn').addEventListener('click', () => {
-  if (!DEMO) try { for (const k of ['style', 'viewer', 'pos', 'market', 'step']) localStorage.removeItem(`wf.${k}`); } catch { /* storage blocked */ } // demo never touches a saved journey
+  if (!DEMO) try { for (const k of ['style', 'viewer', 'pos', 'market', 'step', 'name']) localStorage.removeItem(`wf.${k}`); } catch { /* storage blocked */ } // demo never touches a saved journey
   location.replace(location.pathname + (DEMO ? location.search : '')); // the demo resets to the demo
 });
 const TABS = [['#tabMap', '#viewMap', 'design'], ['#tabFacts', '#viewFacts', 'true'], ['#tabGraph', '#viewGraph', 'true'], ['#tabShip', '#viewShip', 'ship']];
@@ -622,7 +638,7 @@ function renderShip() {
   const kw = keywordsTxt(keywords(wf, pid()));
   const swatches = Object.entries(kit.palette).map(([n, c]) => `<span class="ship-sw" style="background:${c}" title="${n} ${c}"></span>`).join('');
   const row = (file, what, preview = '') => `<li class="ship-row"><div><b>${file}</b><p>${what}</p>${preview}</div>
-    <button class="pill small" type="button" data-dl="${file}">Download</button></li>`;
+    <button class="pill small" type="button" data-dl="${file}" aria-label="Download ${file}">Download</button></li>`;
   const files = {
     'page.html': ['text/html', pageHtml],
     'schema.json': ['application/ld+json', jsonld],

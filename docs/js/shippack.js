@@ -28,13 +28,16 @@ export function robotsTxt(url) {
   return `User-agent: *\nAllow: /\n\nSitemap: ${new URL('/sitemap.xml', url).href}\n`;
 }
 
+// Markdown punctuation in a user-typed name stays text (CommonMark backslash escapes), never a tag, link or heading.
+const md = s => String(s).replace(/[\\`*_[\]<>#&!|]/g, '\\$&');
+
 // llmstxt.org shape: a title, a quoted summary, then sections of plain lines.
 export function llmsTxt(lines, facts, name) {
   const sec = (h, keys) => {
-    const items = keys.filter(k => lines[k]).map(k => `- ${lines[k]}`);
+    const items = keys.filter(k => lines[k]).map(k => `- ${md(lines[k])}`);
     return items.length ? `## ${h}\n\n${items.join('\n')}\n` : '';
   };
-  return [`# ${name}\n`, `> ${lines['aeo.answer'] || name}\n`,
+  return [`# ${md(name)}\n`, `> ${md(lines['aeo.answer'] || name)}\n`,
     sec('Ingredients and allergens', ['faq.allergens', 'faq.vegan']),
     sec('Price', ['hero.price', 'offer.shipping', 'pricing.emi']),
     sec('Returns', ['faq.returns'])].filter(Boolean).join('\n');
@@ -76,13 +79,13 @@ const WORRY = {
 export function keywords(wf, pid) {
   const f = wf.facts(pid), name = wf.productName(pid), n = name.toLowerCase();
   const al = f.allergens || [];
-  const diets = [['vegan', f.vegan === 'yes', 'vegan'], ['dairy-free', !al.includes('en:milk'), 'allergens'],
-    ['gluten-free', !al.includes('en:gluten') && Boolean(f.certified_gluten_free), 'allergens'],
-    ['nut-free', !al.includes('en:nuts') && !al.includes('en:peanuts'), 'allergens']].filter(d => d[1]);
+  const diets = [[x => `vegan ${x}`, f.vegan === 'yes', 'vegan'], [x => `${x} with no dairy ingredients`, !al.includes('en:milk'), 'allergens'],
+    [x => `gluten-free ${x}`, !al.includes('en:gluten') && Boolean(f.certified_gluten_free), 'allergens'],
+    [x => `${x} with no nut ingredients`, !al.includes('en:nuts') && !al.includes('en:peanuts'), 'allergens']].filter(d => d[1]);
   const nouns = [/choco/i.test(name) && /almond/i.test(name) && 'chocolate almond bar',
     /bar\b/i.test(name) && 'snack bar', /protein/i.test(name) && 'protein bar'].filter(Boolean);
   const out = [{ term: n, from: 'name' }];
-  for (const [d, , from] of diets) for (const noun of nouns) out.push({ term: `${d} ${noun}`, from });
+  for (const [d, , from] of diets) for (const noun of nouns) out.push({ term: d(noun), from });
   const seen = new Set();
   for (const viewer of wf.viewers()) for (const s of wf.pagePlan(pid, viewer.id)) {
     if (seen.has(s.concern)) continue;
@@ -100,7 +103,7 @@ export function keywordsTxt(list) {
 export function jsonld(f, name, market) {
   const diets = [f.vegan === 'yes' && 'https://schema.org/VeganDiet', f.vegetarian === 'yes' && 'https://schema.org/VegetarianDiet',
     !(f.allergens || []).includes('en:gluten') && f.certified_gluten_free && 'https://schema.org/GlutenFreeDiet'].filter(Boolean);
-  return JSON.stringify({ '@context': 'https://schema.org', '@type': 'Product', name, brand: 'Daybreak',
+  return JSON.stringify({ '@context': 'https://schema.org', '@type': 'Product', name, ...(name.startsWith('Daybreak ') ? { brand: 'Daybreak' } : {}), // a renamed product has no known brand
     offers: { '@type': 'Offer', price: String(f.code_price), priceCurrency: market === 'us' ? 'USD' : 'INR' },
     suitableForDiet: diets,
     // demo review numbers are sample data, never structured data a search engine would show as a real rating

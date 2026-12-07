@@ -23,7 +23,7 @@ test('cleanPage: no struck-out, highlighted or captioned markup, even right afte
   const clean = cleanPage(args);
   for (const bad of ['<del', '<s>', '<strike', '<mark', 'pg-new', 'pg-why', 'class="gone"']) assert.ok(!clean.includes(bad), `cleanPage has ${bad}`);
   assert.ok(clean.includes('Contains: milk, nuts.'), 'current wording is there');
-  assert.ok(!clean.includes('Dairy-free'), 'old wording is gone');
+  assert.ok(!clean.includes('No dairy ingredients'), 'old wording is gone');
 });
 
 test('market or reader switch: catalogue and real-bar output are emptied', () => {

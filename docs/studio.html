@@ -38,12 +38,16 @@
 <section id="stepBrief" class="step" hidden aria-labelledby="briefTitle">
   <div class="step-head">
     <h1 id="briefTitle">What are you selling, and where?</h1>
-    <p class="step-sub">Pick a market. The demo bar is fictional; its ingredients are real.</p>
+    <p class="step-sub">Name it, pick a market. The demo bar is fictional; its ingredients are real.</p>
   </div>
   <div class="brief">
+    <div class="brief-markets">
+    <label class="brief-name">Product name <input id="briefName" maxlength="60" autocomplete="off" spellcheck="false"></label>
+    <p class="brief-err" id="briefNameErr" aria-live="polite"></p>
     <div class="brief-markets" role="group" aria-label="Market">
       <button type="button" class="brief-mk" data-brief-market="us"><b>United States</b><span>Dollars, pay in 4, 30-day returns</span></button>
       <button type="button" class="brief-mk" data-brief-market="in"><b>India</b><span>Rupees, MRP and EMI, 7-day returns</span></button>
+    </div>
     </div>
     <div class="brief-card" id="briefCard"></div>
   </div>
@@ -93,6 +97,7 @@
     </div>
 
     <div id="viewMap" role="tabpanel" aria-labelledby="tabMap">
+      <p class="map-hint">Ingredients and prices are under Facts.</p>
       <div class="map-host dots" id="mapHost"></div>
       <div class="map-legend" aria-hidden="true">
         <span class="f-hero">Hero sections</span><span class="f-offer">Offer and features</span><span class="f-answer">Answers</span>

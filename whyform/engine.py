@@ -20,7 +20,8 @@ from .off import parse
 
 FOOD = ['allergens', 'vegan', 'vegetarian']
 EXTRA = ['review_avg', 'review_count', 'rival_price']  # editable base facts beside pricing
-EDITABLE = pricing.BASE + EXTRA
+EDITABLE = pricing.BASE + EXTRA + ['name']
+NAME_MAX = 60
 # What each editable fact may hold: (test, plain words). Checked before any write, so a bad value changes nothing.
 VALID = {
     'mrp': (lambda v: v > 0, 'a price above 0'),
@@ -41,6 +42,11 @@ def check_fact(key, v):
     """The value to store for an editable fact, or ValueError in plain words."""
     if key not in EDITABLE:
         raise ValueError(f"{key!r} is derived or unknown; edit one of {EDITABLE}")
+    if key == 'name':  # plain text on one line; every surface escapes it where it lands
+        v = v.strip() if isinstance(v, str) else ''
+        if not 0 < len(v) <= NAME_MAX or any(ord(ch) < 32 or ord(ch) == 127 for ch in v):
+            raise ValueError(f'The product name must be 1 to {NAME_MAX} characters on one line. Nothing was changed.')
+        return v
     ok, words = VALID[key]
     if not (isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v) and ok(v)):
         raise ValueError(f'{key} must be {words}. Nothing was changed.')
@@ -93,7 +99,7 @@ def add_product(c, product):
         q(c, 'MATCH (p:Product {id: $p}) CREATE (:Fact {id: $id, product: $p, key: $k, base: false})-[:DERIVES_FROM]->(p)',
           id=f'{pid}:{k}', p=pid, k=k)
     proof, rival = product.get('proof', {}), product.get('rival')
-    extra = {'market': product.get('market', 'in'), 'review_avg': proof.get('review_avg', 0), 'review_count': proof.get('review_count', 0),
+    extra = {'name': product['name'], 'market': product.get('market', 'in'), 'review_avg': proof.get('review_avg', 0), 'review_count': proof.get('review_count', 0),
              'demo': bool(proof.get('demo')),
              'certified_gluten_free': bool(product.get('labels', {}).get('certified_gluten_free')),
              'rival_price': rival['price'] if rival else 0, 'rival_name': rival['name'] if rival else ''}
@@ -193,6 +199,8 @@ def edit(c, pid, change):
         start = f"{pid}:{change['fact']}"
         value = check_fact(change['fact'], change['value'])
         q(c, 'MATCH (f:Fact {id: $id}) SET f.value = $v', id=start, v=json.dumps(value))
+        if change['fact'] == 'name':  # every reader of the name (pages, downloads, CLI) reads the product node
+            q(c, 'MATCH (p:Product {id: $p}) SET p.name = $n', p=pid, n=value)
         reach = {r['k'] for r in q(c, 'MATCH (s:Fact {id: $s})<-[:DERIVES_FROM*1..10]-(d:Fact) RETURN DISTINCT d.key AS k', s=start)}
         new_vals = {k: v for k, v in _derived_values(c, pid, only=reach).items() if k in reach}
     else:

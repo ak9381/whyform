@@ -31,8 +31,8 @@
   },
   "approved": {
     "hero.badges": {
-      "value_text": "Vegan · Dairy-free · Gluten-free",
-      "wording": "Vegan. Dairy-free. Gluten-free. Seriously good."
+      "value_text": "Vegan · No dairy ingredients · Gluten-free",
+      "wording": "Vegan. No dairy ingredients. Gluten-free. Seriously good."
     },
     "faq.returns": {
       "value_text": "30-day easy returns.",

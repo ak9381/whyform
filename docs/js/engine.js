@@ -6,7 +6,8 @@ import { CLAIMS, render } from './claims.js';
 
 const FOOD = ['allergens', 'vegan', 'vegetarian'];
 const EXTRA = ['review_avg', 'review_count', 'rival_price'];
-const EDITABLE = [...BASE, ...EXTRA];
+const EDITABLE = [...BASE, ...EXTRA, 'name'];
+const NAME_MAX = 60;
 // What each editable fact may hold: [test, plain words]. Checked before any write (Python: engine.VALID).
 const VALID = {
   mrp: [v => v > 0, 'a price above 0'],
@@ -22,6 +23,11 @@ const VALID = {
 };
 export function checkFact(key, v) {
   if (!EDITABLE.includes(key)) throw new Error(`${repr(key)} is derived or unknown; edit one of [${EDITABLE.map(repr).join(', ')}]`);
+  if (key === 'name') { // plain text on one line; every surface escapes it where it lands
+    const n = typeof v === 'string' ? v.trim() : '';
+    if (!(n && [...n].length <= NAME_MAX) || /[\x00-\x1f\x7f]/.test(n)) throw new Error(`The product name must be 1 to ${NAME_MAX} characters on one line. Nothing was changed.`);
+    return n;
+  }
   const [ok, words] = VALID[key];
   if (!(typeof v === 'number' && Number.isFinite(v) && ok(v))) throw new Error(`${key} must be ${words}. Nothing was changed.`);
   return v;
@@ -284,7 +290,9 @@ export class Whyform {
     let reach, newVals;
     if ('fact' in change) {
       const start = `${pid}:${change.fact}`;
-      this.query('MATCH (f:Fact {id: $id}) SET f.value = $v', { id: start, v: JSON.stringify(checkFact(change.fact, change.value)) });
+      const value = checkFact(change.fact, change.value);
+      this.query('MATCH (f:Fact {id: $id}) SET f.value = $v', { id: start, v: JSON.stringify(value) });
+      if (change.fact === 'name') this.query('MATCH (p:Product {id: $p}) SET p.name = $n', { p: pid, n: value }); // pages and downloads read the product node
       reach = new Set(this.query('MATCH (s:Fact {id: $s})<-[:DERIVES_FROM*1..10]-(d:Fact) RETURN DISTINCT d.key AS k', { s: start })
         .map(r => r.k));
       newVals = Object.fromEntries(Object.entries(derive(this.facts(pid), reach)).filter(([k]) => reach.has(k)));

@@ -27,7 +27,7 @@ def parse_change(arg):
     elif '=' in arg:
         k, v = (x.strip() for x in arg.split('=', 1))
         try:
-            ch = {'fact': k, 'value': json.loads(v)}
+            ch = {'fact': k, 'value': v if k == 'name' else json.loads(v)}
         except ValueError:
             raise ValueError(f'{k} needs a number, not {v!r}') from None
     else:

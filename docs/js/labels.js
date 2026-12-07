@@ -30,14 +30,14 @@ export const FACT_NAMES = {
   savings_pct: 'Savings percent', ships_free: 'Free shipping', delivered: 'Delivered price', emi: 'Monthly payment',
   allergens: 'Allergens', vegan: 'Vegan', vegetarian: 'Vegetarian', market: 'Market', review_avg: 'Rating', review_count: 'Reviews',
   demo: 'Sample data', certified_gluten_free: 'Gluten free certificate', rival_price: 'Rival price', rival_name: 'Rival',
-  rival_allergens: 'Rival allergens', rival_vegan: 'Rival vegan',
+  rival_allergens: 'Rival allergens', rival_vegan: 'Rival vegan', name: 'Product name',
 };
 export const factName = k => FACT_NAMES[k] ?? nice(k);
 // A price path, fact by fact: the first one changed, each next one is worked out from the one before.
 export const factSteps = path => path.map((k, i) => ({ id: k, label: factName(k), rel: i ? `worked out from ${factName(path[i - 1]).toLowerCase()}` : 'changed' }));
 // An engine error in a reader's words: names for fact keys and ingredient ids, "the bar" for the product id.
 // shortcut: product ids are matched by the two demo ids; a third product needs its id here.
-const FACT_RE = new RegExp(`\\b(${Object.keys(FACT_NAMES).join('|')})\\b`, 'g');
+const FACT_RE = new RegExp(`\\b(${Object.keys(FACT_NAMES).filter(k => k !== 'name').join('|')})\\b`, 'g');
 export function plainError(msg) {
   const s = String(msg).replace(/'([^']*)'/g, (_, x) => nice(x)).replace(/\bdaybreak-bar(?:-us)?\/([^.:]+)/g, 'the $1')
     .replace(/\bdaybreak-bar(?:-us)?\b/g, 'the bar').replace(FACT_RE, k => factName(k));

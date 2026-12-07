@@ -9,9 +9,9 @@ export const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;',
 // ---------- recipe ----------
 export function allergenOf(wf, id) {
   const rows = wf.query('MATCH p=(i:Ingredient {id: $i})-[:IS_A*0..8]->(a:Ingredient) WHERE a.allergens IS NOT NULL ' +
-    'RETURN a.allergens AS al, length(p) AS d ORDER BY d LIMIT 1', { i: id });
+    'RETURN a.allergens AS al, a.id AS a, length(p) AS d ORDER BY d LIMIT 1', { i: id });
   if (!rows.length) return null;
-  return { name: nice(rows[0].al), label: `${nice(rows[0].al)}${rows[0].d ? `, ${rows[0].d} hop${rows[0].d > 1 ? 's' : ''} up the taxonomy` : ''}`, hops: rows[0].d };
+  return { name: nice(rows[0].al), label: `${nice(rows[0].al)}${rows[0].d ? ` (from ${nice(rows[0].a)})` : ''}`, hops: rows[0].d };
 }
 
 // The recipe with a short note per ingredient, for the page templates.
@@ -31,13 +31,13 @@ export function recipeRows(wf, pid, changedIng) {
     const a = allergenOf(wf, ing.id);
     return `<li class="${part ? 'in-part' : ''}${ing.id === changedIng ? ' changed' : ''}" data-id="${ing.id}" data-part="${esc(part || '')}">
     <span>${esc(ing.name)}</span>${a ? `<span class="tag warn" title="Found on the ingredient or an ancestor in the taxonomy">${esc(a.label)}</span>` : '<span></span>'}
-    <span><button type="button" data-act="swap" aria-label="Swap ${esc(ing.name)}">Swap</button><button type="button" data-act="remove" aria-label="Remove ${esc(ing.name)}">Remove</button></span></li>`;
+    <span><button type="button" data-act="swap" aria-label="Swap ${esc(ing.name)}${part ? ` in ${esc(part)}` : ''}">Swap</button><button type="button" data-act="remove" aria-label="Remove ${esc(ing.name)}${part ? ` in ${esc(part)}` : ''}">Remove</button></span></li>`;
   };
   return wf.recipe(pid).map(x => x.kind === 'part'
     ? `<li class="part">${esc(x.name)}</li>${x.children.map(c => row(c, x.name)).join('')}` : row(x)).join('');
 }
 
-export const rivalNote = f => `${esc(f.rival_name)} at ${esc(money(f, f.rival_price))}. Its recipe is walked through the same taxonomy: contains ${esc((f.rival_allergens || []).map(nice).join(', ') || 'no listed allergens')}.`;
+export const rivalNote = f => `${esc(f.rival_name)} at ${esc(money(f, f.rival_price))}. Contains ${esc((f.rival_allergens || []).map(nice).join(', ') || 'no listed allergens')}.`;
 
 // ---------- audience ----------
 export function audienceHtml(wf, pid, v) {
@@ -92,15 +92,17 @@ export function whyParts(res, change, ctx, plan) {
       body: `${flip}${moved}${res.changed_facts.length ? `<p class="why-empty">Moved: ${esc(res.changed_facts.map(factName).join(', '))}.</p>` : ''}` };
   }
   const pick = res.lines.find(l => l.claim === 'faq.allergens') || res.lines[0];
-  const kept = res.untouched_approved.length, n = res.lines.length;
+  const kept = res.untouched_approved.map(lineName), n = res.lines.length;
+  const low = s => /^(Google|AI)\b/.test(s) ? s : s[0].toLowerCase() + s.slice(1);
   const untrue = res.lines.filter(l => l.was_approved).map(l => lineName(l.claim));
   return {
     pick,
-    sum: `${n} line${n > 1 ? 's' : ''} rewritten.${kept ? ` ${kept} approved line${kept > 1 ? 's' : ''} kept.` : ''}`,
+    sum: `${n} line${n > 1 ? 's' : ''} rewritten.`,
     body: `${flip}${moved}
     <div class="why-list" id="whyList" role="group" aria-label="Lines that changed" hidden>${res.lines.map(l => `<button class="pill small${l === pick ? ' dark' : ''}" type="button" data-claim="${l.claim}" title="${l.claim}">${esc(lineName(l.claim))}</button>`).join('')}</div>
     <div class="why-path" id="whyPath"></div>
-    ${untrue.length ? `<p class="why-note">Approved, now untrue: ${esc(untrue.join(', '))}.</p>` : ''}`,
+    ${untrue.length ? `<p class="why-note">Approved, now untrue: ${esc(untrue.join(', '))}.</p>` : ''}
+    ${kept.length ? `<p class="why-note">The ${esc(kept.map(low).join(', '))} ${kept.length > 1 ? 'were' : 'was'} approved and ${kept.length > 1 ? 'are' : 'is'} still true; kept.</p>` : ''}`,
     more: '<button class="pill small ghost" type="button" id="whyMore" aria-expanded="false" aria-controls="whyList">Show lines</button> ',
   };
 }
@@ -119,7 +121,7 @@ export function causeHtml(path, why) {
   return nodes.map(([cls, id, text]) => `<li class="${cls}"><i aria-hidden="true"></i><span class="mono" title="${esc(id)}">${esc(text)}</span></li>`).join('');
 }
 
-const tagList = xs => xs.length ? `<ul>${xs.map(a => `<li title="${esc(a)}">${esc(nice(a))}</li>`).join('')}</ul>` : '<p>None</p>';
+const tagList = (xs, none) => xs.length ? `<ul>${xs.map(a => `<li title="${esc(a)}">${esc(nice(a))}</li>`).join('')}</ul>` : `<p>${none}</p>`;
 // One real bar: its label, one hop and the graph walk side by side, the paths one hop misses, and its draft lines.
 export function barHtml(wf, bar, sets) {
   const [code, , recipe] = bar, { declared, oneHop, walk } = sets;
@@ -132,8 +134,8 @@ export function barHtml(wf, bar, sets) {
   const drafts = Object.entries(lines({ ...f, allergens: f.allergens.filter(a => declared.includes(a)) }, `Bar ${code}`))
     .filter(([, v]) => v && !v.endsWith('[]')); // no text, or a JSON-LD list with nothing in it
   return `<h4>Bar <span class="mono">${esc(code)}</span></h4>`
-    + `<div class="bar-cols">${[['Label', declared], ['One hop', oneHop], ['Graph walk', walk]]
-      .map(([h, xs]) => `<div><h4>${h}</h4>${tagList(xs)}</div>`).join('')}</div>`
+    + `<div class="bar-cols">${[['Label', declared, 'No allergens declared'], ['One hop', oneHop, 'None found'], ['Graph walk', walk, 'None found']]
+      .map(([h, xs, none]) => `<div><h4>${h}</h4>${tagList(xs, none)}</div>`).join('')}</div>`
     + (extra.length ? `<p class="bar-note">Found by the walk, not on the label: ${esc(extra.map(nice).join(', '))}. A person checks this.</p>` : '')
     + (paths.length ? `<ul class="bar-paths">${paths.map(([id, p]) => `<li class="mono" title="${esc(id)}">${esc(p)}</li>`).join('')}</ul>` : '')
     + `<details><summary>${drafts.length} draft lines for this bar</summary><ol>${drafts

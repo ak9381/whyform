@@ -27,7 +27,7 @@ TOOLS = [
     {'name': 'edit_fact', 'description': f'Change one base fact ({", ".join(engine.EDITABLE)}). Re-derives only the facts that '
                                          'depend on it and returns every line that changed, with the path that explains why.',
      'inputSchema': _s(product=PRODUCT, fact={'type': 'string', 'enum': engine.EDITABLE},
-                       value={'type': 'number', 'description': 'new value'})},
+                       value={'type': ['number', 'string'], 'description': 'new value: a number, or text for name'})},
     {'name': 'change_recipe', 'description': 'Swap, add or remove an ingredient (an Open Food Facts id like en:ghee), at the top '
                                              'of the recipe or inside a part. Re-walks the taxonomy and returns the lines that changed, '
                                              'each with its IS_A path.',
