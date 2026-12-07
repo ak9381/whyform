@@ -496,10 +496,12 @@ function loadCat() {
   return catLoad;
 }
 const bare = id => id.replace(/^[a-z]{2}:/, '');
-// e.g. "Cause: whey-protein-isolate, a kind of whey-protein and milk-proteins (milk), through the shared supplier part, in Bar."
-function whyLine({ path, allergens }, name) {
+// The switch is hypothetical, so the real bar is named by its Open Food Facts code, never its brand name, e.g.
+// "Cause, if a shared pea-protein supplier switched: whey-protein-isolate, a kind of whey-protein and milk-proteins (milk), in a real bar (Open Food Facts code 0013764001336)."
+function whyLine({ path, allergens }, part, pid) {
   const [x, ...up] = path.map(bare), tags = allergens.split(',').map(a => bare(a.trim())).join(', ');
-  return `Cause: ${x}${up.length ? `, a kind of ${up.join(' and ')}` : ''} (${tags}), through the shared supplier part, in ${name}.`;
+  return `Cause, if a shared ${bare(part)} supplier switched: ${x}${up.length ? `, a kind of ${up.join(' and ')}` : ''} (${tags}), `
+    + `in a real bar (Open Food Facts code ${pid.replace(/^off:/, '')}).`;
 }
 async function runCatalogue() {
   const btn = $('#catBtn');
@@ -529,7 +531,7 @@ async function runCatalogue() {
     for (const p of hit) { const was = text(old, p); for (const k in after[p]) if (after[p][k] !== was[k]) rewritten++; }
     $('#catCount').innerHTML = esc(`${hit.length} of ${data.n.toLocaleString('en-US')} products touched. ${rewritten} lines rewritten. ${Math.round(ms)} ms in this tab.`)
       + (path.length ? `<br>${esc(`Each rewritten line keeps its cause: ${path.join(' -> ')}`)}` : '')
-      + (why ? `<br>${esc(whyLine(why, index.get(hit[0])[1]))}` : '');
+      + (why ? `<br>${esc(whyLine(why, change.swap, hit[0]))}` : '');
     drawRipple($('#catRipple'), data.n, hit.map(p => index.get(p)[0]));
   } finally {
     catBusy = false; btn.removeAttribute('aria-busy');
