@@ -27,6 +27,7 @@ You also design the page by dragging. Move a cursor across a map of real web pag
 1. Open https://whyform.pages.dev/studio?demo=whey. The graph loads into Relate (WebAssembly) in your tab. No key, no server.
 2. Press **Pea protein becomes whey protein isolate** and read **Why it changed**: one hop sees nothing, the graph finds milk two levels up, and the lines that said "Vegan" or "Dairy-free" are rewritten.
 3. Press **Same switch at a shared pea-protein supplier, across 1,000 real bars**. The same change ripples through every real Open Food Facts bar that buys from that supplier.
+4. Under **Open a real bar**, press **Show a bar where one hop misses its label**. Open Food Facts bar 00102469 declares milk; one hop finds gluten, peanuts and sesame but not milk; the graph walk finds milk through buttermilk, a kind of dairy. Or search any of the 1,000 bars by code or ingredient.
 
 On your machine, after the setup below (Python 3.12 venv, Node 22): `python3 -m http.server -d docs 8000`, then open http://localhost:8000/studio.html?demo=whey. `bash repro.sh` reruns every test and every measurement in about a minute and a half, and ends with `REPRO OK`.
 

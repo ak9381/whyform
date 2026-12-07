@@ -58,6 +58,16 @@
 .cat-ripple .cat-centre { fill: var(--wf-ink); }
 .cat-note { margin: 6px 0 0; font-size: 12px; color: var(--wf-ink-soft); }
 @media (prefers-reduced-motion: reduce) { .cat-ripple .dm-dot { transition: none; } }
+.bar input { width: 100%; box-sizing: border-box; font: 14px var(--sans); border: 1px solid var(--wf-line); border-radius: 999px; padding: 7px 12px; }
+.bar-list { list-style: none; padding: 0; margin: 6px 0 8px; font-size: 12px; }
+.bar-list button { all: unset; cursor: pointer; display: block; width: 100%; box-sizing: border-box; padding: 5px 4px; border-top: 1px solid var(--wf-line); }
+.bar-list button:hover, .bar-list button:focus-visible { background: #f4f2ef; outline: 2px solid var(--wf-ink); outline-offset: -2px; }
+.bar-out { font-size: 12px; margin-top: 8px; }
+.bar-out:empty { display: none; }
+.bar-out h4 { font: 600 12px var(--sans); margin: 10px 0 4px; }
+.bar-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.bar-cols ul, .bar-out ol { margin: 0; padding-left: 14px; }
+.bar-out ol li { margin-bottom: 4px; overflow-wrap: anywhere; }
 .recipe { list-style: none; padding: 0; margin: 0; font-size: 14px; }
 .recipe li { border-top: 1px solid var(--wf-line); padding: 7px 0; display: grid; grid-template-columns: 1fr auto auto; gap: 6px; align-items: center; }
 .recipe li.part { grid-template-columns: 1fr; font-weight: 600; }

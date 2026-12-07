@@ -131,6 +131,15 @@
         <div class="cat-ripple dots" id="catRipple"></div>
         <p class="cat-note">Real Open Food Facts products. The shared supplier link is our test setup.</p>
       </div>
+      <div class="bar">
+        <h3>Open a real bar</h3>
+        <label for="barSearch" class="sr-only">Search the real bars by Open Food Facts code or ingredient</label>
+        <input type="search" id="barSearch" placeholder="Code or ingredient, e.g. whey" autocomplete="off">
+        <ul class="bar-list" id="barList"></ul>
+        <button class="pill small" type="button" id="barMiss">Show a bar where one hop misses its label</button>
+        <div class="bar-out" id="barOut" aria-live="polite"></div>
+        <p class="cat-note">Real product data from Open Food Facts (ODbL). Shown by code; brand names are left out. Drafts for a person, not a label.</p>
+      </div>
       <h3>What's in it</h3>
       <ul class="recipe" id="recipe"></ul>
       <form class="add" id="addForm">

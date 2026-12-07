@@ -151,7 +151,7 @@ def export(n=None, path=os.path.join(ROOT, 'docs', 'data', 'catalogue.json')):
         part = 'en:coconut-oil' if count.get('en:coconut-oil', 0) >= 10 else max(band, key=lambda i: (count[i], i), default=None)
         demo = {'part': part, 'with': 'en:ghee'}
     out = {'source': bars['source'], 'fetched': bars['fetched'], 'synthetic': bars['synthetic'], 'n': len(prods),
-           'products': [[p['code'], p['name'], p['recipe']] for p in prods], 'demo': demo}
+           'products': [[p['code'], p['name'], p['recipe'], p['declared_allergens']] for p in prods], 'demo': demo}
     with open(path, 'w') as fh:
         json.dump(out, fh, separators=(',', ':'), ensure_ascii=False)
     return out

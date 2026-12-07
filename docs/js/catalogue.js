@@ -6,7 +6,7 @@ const FOOD = ['allergens', 'vegan', 'vegetarian'];
 export const FOOD_LINES = Object.keys(CLAIMS).filter(k => CLAIMS[k][1].every(u => FOOD.includes(u)));
 const repr = s => `'${s}'`;
 
-// data: docs/data/catalogue.json ({products: [[code, name, [ids]]]}); parts: ingredient ids that get a shared supplier.
+// data: docs/data/catalogue.json ({products: [[code, name, [ids], [declared allergens]]]}); parts: ingredient ids that get a shared supplier.
 export function loadCatalogue(wf, data, parts = []) {
   const products = data.products;
   wf.query("UNWIND $r AS r CREATE (:Product {id: 'off:' + r.code, name: r.name, catalogue: true})",
@@ -111,4 +111,21 @@ export function allergenPath(wf, id) {
   let best = null;
   for (const r of rows) if (r.al && (!best || r.d < best.d || (r.d === best.d && r.al < best.al))) best = r;
   return best && { path: best.path, allergens: best.al };
+}
+
+// One bar's three allergen sets, as eval/run_catalogue.py miss_rate defines them: declared (the bar's own allergens_tags),
+// oneHop (tags carried directly by its listed ingredient ids, no IS_A walk) and walk (facts(), the full taxonomy walk).
+export function barSets(wf, [code, , recipe, declared]) {
+  const rows = wf.query('UNWIND $ids AS id MATCH (i:Ingredient {id: id}) RETURN i.allergens AS al', { ids: [...new Set(recipe)] });
+  const oneHop = [...new Set(rows.flatMap(r => r.al ? r.al.split(',').map(a => a.trim()) : []))].sort();
+  return { declared: [...declared].sort(), oneHop, walk: facts(wf, ['off:' + code])['off:' + code].allergens };
+}
+
+// The first bar by code where the walk finds a declared allergen that one hop misses: [bar, sets] or null.
+export function oneHopMiss(wf, products) {
+  for (const bar of [...products].sort((a, b) => (a[0] < b[0] ? -1 : 1))) {
+    const s = barSets(wf, bar);
+    if (s.declared.some(a => s.walk.includes(a) && !s.oneHop.includes(a))) return [bar, s];
+  }
+  return null;
 }

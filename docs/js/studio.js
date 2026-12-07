@@ -2,7 +2,7 @@ import { Whyform } from './engine.js';
 import { NEUTRAL, decode, renderPage, renderSurfaces } from './page.js';
 import { GraphCanvas, LAYERS } from './canvas.js';
 import { DesignMap } from './map.js';
-import { loadCatalogue, touched, facts, lines, apply, cause, allergenPath } from './catalogue.js';
+import { loadCatalogue, touched, facts, lines, apply, cause, allergenPath, barSets, oneHopMiss } from './catalogue.js';
 import { drawRipple } from './ripple.js';
 import { metaTags, sitemapXml, robotsTxt, llmsTxt, brandKit, keywords, keywordsTxt, jsonld as shipJsonld } from './shippack.js';
 import { STEPS, NEXT, BECAUSE } from './journey.js';
@@ -538,6 +538,46 @@ async function runCatalogue() {
   }
 }
 $('#catBtn').addEventListener('click', runCatalogue);
+
+// ---------- open a real bar: its label, one hop and the graph walk, side by side (by code, never by name) ----------
+const tagList = xs => xs.length ? `<ul>${xs.map(a => `<li>${esc(bare(a))}</li>`).join('')}</ul>` : '<p>None</p>';
+function showBar(bar, sets = barSets(wf, bar)) {
+  const [code, , recipe] = bar, { declared, oneHop, walk } = sets;
+  const paths = walk.filter(a => !oneHop.includes(a)).map(a => {
+    const p = recipe.map(i => allergenPath(wf, i)).find(p => p && p.allergens.split(',').map(x => x.trim()).includes(a));
+    return `${bare(a)}: ${p.path.map(bare).join(' -> ')}`;
+  });
+  const drafts = lines(facts(wf, ['off:' + code])['off:' + code], `Bar ${code}`);
+  $('#barOut').innerHTML = `<h4>Open Food Facts code ${esc(code)}</h4>`
+    + `<div class="bar-cols">${[['On its label (declared)', declared], ['Found by one hop', oneHop], ['Found by the graph walk', walk]]
+      .map(([h, xs]) => `<div><h4>${h}</h4>${tagList(xs)}</div>`).join('')}</div>`
+    + (paths.length ? `<h4>How the graph finds what one hop misses</h4><ul>${paths.map(p => `<li class="mono">${esc(p)}</li>`).join('')}</ul>` : '')
+    + `<h4>Draft lines Whyform would write from these facts</h4><ol>${Object.entries(drafts)
+      .map(([k, v]) => `<li><span class="mono">${esc(k)}</span> ${esc(v || 'No line for this bar.')}</li>`).join('')}</ol>`;
+}
+async function barData() {
+  try { await loadCat(); return cat.data; } catch (err) { $('#barOut').textContent = `The bars did not load: ${err.message}. Reload to try again.`; return null; }
+}
+$('#barSearch').addEventListener('input', async ev => {
+  const raw = ev.target.value, q = raw.trim().toLowerCase().replace(/\s+/g, '-');
+  if (!q) { $('#barList').innerHTML = ''; return; }
+  const data = await barData();
+  if (!data || ev.target.value !== raw) return; // a newer keystroke owns the list
+  const hits = data.products.filter(([code, , recipe]) => code.includes(q) || recipe.some(i => bare(i).includes(q)))
+    .sort((a, b) => (a[0] < b[0] ? -1 : 1)).slice(0, 8);
+  $('#barList').innerHTML = hits.length ? hits.map(([code, , recipe]) =>
+    `<li><button type="button" data-bar="${esc(code)}"><span class="mono">${esc(code)}</span> ${esc(recipe.slice(0, 3).map(bare).join(', '))}</button></li>`).join('')
+    : '<li>No bar matches.</li>';
+});
+$('#barList').addEventListener('click', ev => {
+  const b = ev.target.closest('[data-bar]');
+  if (b) showBar(cat.data.products.find(p => p[0] === b.dataset.bar));
+});
+$('#barMiss').addEventListener('click', async () => {
+  if (!await barData()) return;
+  const hit = oneHopMiss(wf, cat.data.products);
+  if (hit) showBar(...hit); else $('#barOut').textContent = 'No bar here has that gap.';
+});
 
 // ---------- events ----------
 document.addEventListener('click', ev => {
