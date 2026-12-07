@@ -233,6 +233,17 @@
 .ship-item { border: 1px solid var(--wf-line); border-radius: 12px; padding: 14px; display: grid; gap: 8px; justify-items: start; }
 .ship-item p { margin: 0; font-size: 14px; color: var(--wf-ink-soft); }
 .ship-item pre { width: 100%; max-height: 200px; overflow: auto; }
+.ship-url { display: grid; gap: 6px; font-size: 13px; color: var(--wf-ink-soft); }
+.ship-url input { font: 14px var(--sans); border: 1px solid var(--wf-line); border-radius: 999px; padding: 8px 14px; background: #fff; }
+.ship-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--wf-line); }
+.ship-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 14px; align-items: start; padding: 12px 0; border-bottom: 1px solid var(--wf-line); }
+.ship-row b { font: 500 13px var(--mono); }
+.ship-row p { margin: 2px 0 0; font-size: 13px; color: var(--wf-ink-soft); }
+.ship-row pre { margin: 8px 0 0; max-height: 140px; overflow: auto; font-size: 12px; }
+.ship-sws { display: flex; gap: 6px; margin-top: 8px; }
+.ship-sw { width: 22px; height: 22px; border-radius: 50%; border: 1px solid var(--wf-line); }
+.ship-wm { margin-top: 8px; }
+.ship-wm svg { max-width: 100%; height: 40px; width: auto; }
 @media (max-width: 820px) { .brief, .profile { grid-template-columns: 1fr; } .an-row { grid-template-columns: 1fr; } }
 
 /* ---------- journey signposts ---------- */

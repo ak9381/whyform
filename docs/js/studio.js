@@ -4,6 +4,7 @@ import { GraphCanvas, LAYERS } from './canvas.js';
 import { DesignMap } from './map.js';
 import { loadCatalogue, touched, facts, lines, apply } from './catalogue.js';
 import { drawRipple } from './ripple.js';
+import { metaTags, sitemapXml, robotsTxt, llmsTxt, brandKit, keywords, keywordsTxt, jsonld as shipJsonld } from './shippack.js';
 import { STEPS, NEXT, BECAUSE } from './journey.js';
 
 const PRODUCT = { us: 'daybreak-bar-us', in: 'daybreak-bar' };
@@ -591,35 +592,65 @@ function download(name, type, text) {
   a.download = name; a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 }
-function jsonld() {
-  const f = wf.facts(pid());
-  const diets = [f.vegan === 'yes' && 'https://schema.org/VeganDiet', f.vegetarian === 'yes' && 'https://schema.org/VegetarianDiet',
-    !(f.allergens || []).includes('en:gluten') && 'https://schema.org/GlutenFreeDiet'].filter(Boolean);
-  return JSON.stringify({ '@context': 'https://schema.org', '@type': 'Product', name: wf.productName(pid()), brand: 'Daybreak',
-    offers: { '@type': 'Offer', price: String(f.code_price), priceCurrency: state.market === 'us' ? 'USD' : 'INR' },
-    suitableForDiet: diets,
-    ...(f.review_count >= 20 ? { aggregateRating: { '@type': 'AggregateRating', ratingValue: f.review_avg, reviewCount: f.review_count } } : {}) }, null, 2);
+const SHIP_URL = 'https://example.com/daybreak-bar';
+const jsonld = () => shipJsonld(wf.facts(pid()), wf.productName(pid()), state.market);
+function shipUrl() {
+  const v = $('#shipUrl')?.value.trim();
+  try { return /^https?:$/.test(new URL(v).protocol) ? v : SHIP_URL; } catch { return SHIP_URL; }
+}
+function shipKit() {
+  const p = state.pos?.[state.market] || posFor({}, state.info);
+  return brandKit(decode(styleAt(p[0], p[1], state.info)), wf.productName(pid()));
 }
 async function pageHtml() {
   const css = await fetch('css/whyform.css').then(r => r.text());
+  const l = wf.lines(pid());
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${esc(wf.productName(pid()))}</title><meta name="description" content="${esc(wf.lines(pid())['seo.description'] || '')}">
+${metaTags(l, wf.facts(pid()), state.market, wf.productName(pid()), shipUrl())}
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Public+Sans:wght@400..800&display=swap" rel="stylesheet">
 <script type="application/ld+json">${jsonld()}<\/script><style>${css}body{padding:24px}</style></head>
 <body>${$('#viewPage').innerHTML.replace(/<p class="pg-why">[\s\S]*?<\/p>/g, '')}</body></html>`;
 }
 function renderShip() {
-  const l = wf.lines(pid());
+  const l = wf.lines(pid()), f = wf.facts(pid()), name = wf.productName(pid());
   const copy = `Ad: ${l['ad.diet'] || ''}\nAd: ${l['ad.price'] || ''}\nGoogle title: ${l['seo.title']}\nGoogle description: ${l['seo.description']}\nAnswer engines: ${l['aeo.answer']}\nEmail subject: ${l['email.subject']}\n`;
   const mcp = JSON.stringify({ mcpServers: { whyform: { command: 'python', args: ['-m', 'whyform.mcp'], cwd: '/path/to/whyform' } } }, null, 2);
+  const kit = shipKit(), url = shipUrl();
+  const { wordmarkSvg, ...brand } = kit;
+  const kw = keywordsTxt(keywords(wf, pid()));
+  const swatches = Object.entries(kit.palette).map(([n, c]) => `<span class="ship-sw" style="background:${c}" title="${n} ${c}"></span>`).join('');
+  const row = (file, what, preview = '') => `<li class="ship-row"><div><b>${file}</b><p>${what}</p>${preview}</div>
+    <button class="pill small" type="button" data-dl="${file}">Download</button></li>`;
+  const files = {
+    'page.html': ['text/html', pageHtml],
+    'schema.json': ['application/ld+json', jsonld],
+    'copy.txt': ['text/plain', () => copy],
+    'sitemap.xml': ['application/xml', () => sitemapXml(url)],
+    'robots.txt': ['text/plain', () => robotsTxt(url)],
+    'llms.txt': ['text/plain', () => llmsTxt(l, f, name)],
+    'brand.json': ['application/json', () => JSON.stringify(brand, null, 2)],
+    'wordmark.svg': ['image/svg+xml', () => wordmarkSvg],
+    'keywords.txt': ['text/plain', () => kw],
+  };
   $('#ship').innerHTML = `
-    <div class="ship-item"><b>The page</b><p>One HTML file in your current design and wording, with the product schema inside.</p><button class="pill small dark" type="button" id="dlPage">Download page.html</button></div>
-    <div class="ship-item"><b>Product schema</b><pre class="sf-code">${esc(jsonld())}</pre><button class="pill small" type="button" id="dlLd">Download schema.json</button></div>
-    <div class="ship-item"><b>Ads, search and email copy</b><pre class="sf-code">${esc(copy)}</pre><button class="pill small" type="button" id="dlCopy">Download copy.txt</button></div>
+    <label class="ship-url">Page address <input id="shipUrl" type="url" value="${esc(url)}" spellcheck="false"></label>
+    <ul class="ship-list">
+    ${row('page.html', 'One HTML file in your current design and wording, with search and social tags and the product schema inside.')}
+    ${row('schema.json', 'Product schema for search engines.', `<pre class="sf-code">${esc(jsonld())}</pre>`)}
+    ${row('copy.txt', 'Ads, search and email copy.', `<pre class="sf-code">${esc(copy)}</pre>`)}
+    ${row('sitemap.xml', 'One entry for the page address, dated today.')}
+    ${row('robots.txt', 'Lets every crawler in and points to the sitemap.')}
+    ${row('llms.txt', 'A plain summary for answer engines: allergens, price and returns.', `<pre class="sf-code">${esc(llmsTxt(l, f, name))}</pre>`)}
+    ${row('brand.json', `Palette, type and voice from your taste. Display face: ${esc(kit.type.display)}.`, `<div class="ship-sws">${swatches}</div>`)}
+    ${row('wordmark.svg', 'The product name in your display face and brand colour.', `<div class="ship-wm">${wordmarkSvg}</div>`)}
+    ${row('keywords.txt', 'Search phrases taken from the facts and the reader worries. Search volumes not measured.', `<pre class="sf-code">${esc(kw)}</pre>`)}
+    </ul>
     <div class="ship-item"><b>Hand it to an agent</b><p>Run Whyform as an MCP server so a coding agent can grow the page through the same graph.</p><pre class="sf-code">${esc(mcp)}</pre></div>`;
-  $('#dlPage').onclick = async () => download('page.html', 'text/html', await pageHtml());
-  $('#dlLd').onclick = () => download('schema.json', 'application/ld+json', jsonld());
-  $('#dlCopy').onclick = () => download('copy.txt', 'text/plain', copy);
+  $('#shipUrl').onchange = renderShip;
+  $('#ship').querySelectorAll('[data-dl]').forEach(b => b.onclick = async () => {
+    const [type, make] = files[b.dataset.dl];
+    download(b.dataset.dl, type, await make());
+  });
 }
 document.querySelectorAll('[data-mode]').forEach(b => b.addEventListener('click', () => {
   document.querySelectorAll('[data-mode]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));

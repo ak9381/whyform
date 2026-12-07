@@ -1,0 +1,57 @@
+// Ship pack: tags, llms.txt, brand kit and keywords derive from the graph. Run: node --test tests/js/
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { Whyform } from '../../docs/js/engine.js';
+import { decode } from '../../docs/js/page.js';
+import { metaTags, sitemapXml, robotsTxt, llmsTxt, brandKit, keywords, keywordsTxt } from '../../docs/js/shippack.js';
+
+const root = new URL('../../', import.meta.url);
+const read = p => fs.readFileSync(new URL(p, root));
+const graphJson = read('tests/golden/graph.json').toString();
+const wasmBytes = read('docs/vendor/relate/relate_bg.wasm');
+const load = () => Whyform.load({ graphJson, wasmBytes });
+const US = 'daybreak-bar-us', URL0 = 'https://example.com/daybreak-bar';
+const terms = list => list.map(k => k.term).join('\n');
+
+test('ship: tags carry the seo title and USD for the US product', async () => {
+  const wf = await load();
+  const l = wf.lines(US), html = metaTags(l, wf.facts(US), wf.marketOf(US), wf.productName(US), URL0);
+  const og = html.match(/property="og:title" content="([^"]*)"/)[1].replace(/&amp;/g, '&');
+  assert.equal(og, l['seo.title']);
+  assert.match(html, /product:price:currency" content="USD"/);
+  assert.match(html, /<link rel="canonical" href="https:\/\/example.com\/daybreak-bar">/);
+  assert.match(sitemapXml(URL0, '2026-12-07'), /<loc>https:\/\/example.com\/daybreak-bar<\/loc><lastmod>2026-12-07<\/lastmod>/);
+  assert.match(robotsTxt(URL0), /Sitemap: https:\/\/example.com\/sitemap.xml/);
+});
+
+test('ship: llms.txt has the three sections', async () => {
+  const wf = await load();
+  const txt = llmsTxt(wf.lines(US), wf.facts(US), wf.productName(US));
+  for (const h of ['## Ingredients and allergens', '## Price', '## Returns']) assert.ok(txt.includes(h), h);
+  assert.ok(txt.startsWith(`# ${wf.productName(US)}\n\n> ${wf.lines(US)['aeo.answer']}`));
+});
+
+test('ship: brand kit palette equals decode() for a fixed taste', () => {
+  const k = decode({ voice: 0.2, colour: 0.8, texture: 0.7, signal: 0.6, copy: 0.3, density: 0.4 });
+  const kit = brandKit(k, 'Daybreak Choco Almond Bar');
+  assert.deepEqual(kit.palette, { ink: k.ink, paper: k.paper, brand: k.brand, soft: k.soft });
+  assert.equal(kit.type.display, 'Instrument Serif');
+  assert.equal(kit.voice.length, 3);
+  assert.ok(kit.wordmarkSvg.includes(`fill="${k.brand}"`));
+  assert.ok(kit.wordmarkSvg.includes('>Daybreak Choco Almond Bar</text>'));
+});
+
+test('ship: keywords follow the recipe (whey and ghee drop vegan and dairy-free)', async () => {
+  const wf = await load();
+  const before = terms(keywords(wf, US));
+  assert.ok(before.includes('vegan chocolate almond bar') && before.includes('dairy-free snack bar'), before);
+  assert.ok(!/volume|rank/i.test(before));
+  wf.edit(US, { swap: 'en:pea-protein', with: 'en:whey-protein-isolate' });
+  const after = terms(keywords(wf, US));
+  assert.ok(!after.includes('dairy-free') && !after.includes('vegan'), after);
+  wf.edit('daybreak-bar', { swap: 'en:coconut-oil', with: 'en:ghee' });
+  assert.ok(!terms(keywords(wf, 'daybreak-bar')).includes('dairy-free'));
+  assert.ok(!llmsTxt(wf.lines('daybreak-bar'), wf.facts('daybreak-bar'), 'x').includes('dairy-free'));
+  assert.ok(keywordsTxt([]).startsWith('Keywords derived from the product graph. Search volumes not measured.\n'));
+});
