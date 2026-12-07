@@ -11,6 +11,7 @@ Graph (all in one Relate store):
 Role and Technique ids are canonical Iris taxonomy ids.
 """
 import json
+import os
 import relate
 from . import pricing
 from .claims import CLAIMS, render
@@ -175,6 +176,7 @@ def edit(c, pid, change):
     name = q(c, 'MATCH (p:Product {id: $p}) RETURN p.name AS n', p=pid)[0]['n']
     hits = q(c, 'MATCH (cl:Claim {product: $p})-[:USES]->(f:Fact) WHERE f.key IN $ks RETURN DISTINCT cl.id AS id, cl.key AS k',
              p=pid, ks=changed)
+    hits.sort(key=lambda h: list(CLAIMS).index(h['k']))  # row order is up to the engine; keep it stable
     out = []
     for h in hits:
         text = render(h['k'], facts, name)
@@ -191,6 +193,9 @@ def edit(c, pid, change):
 
 def _rewire(c, pid, change):
     holder, label = (f"{pid}/{change['part']}", 'Part') if change.get('part') else (pid, 'Product')
+    new = change.get('with') or change.get('add')
+    if new and not q(c, 'MATCH (i:Ingredient {id: $i}) RETURN i.id AS id', i=new):  # refuse before deleting anything
+        raise ValueError(f'unknown ingredient {new!r}: not in the Open Food Facts taxonomy')
     if 'swap' in change or 'remove' in change:
         gone = q(c, f'MATCH (a:{label} {{id: $a}})-[r:CONTAINS]->(i:Ingredient {{id: $i}}) DELETE r RETURN count(*) AS n',
                  a=holder, i=change.get('swap') or change['remove'])
@@ -280,6 +285,97 @@ def save_taste(c, pid, values):
                  'RETURN p.id AS pole, t.id AS technique', d=dim, end=1 if v >= 0.5 else 0)
         out[dim] = dict(r[0], value=v) if r else {'value': v}
     return out
+
+
+# ---------- design retrieval: the taste sliders pick real section patterns ----------
+
+def load_sections(c, slice_path, slots_path):
+    with open(slice_path) as fh:
+        sl = json.load(fh)
+    with open(slots_path) as fh:
+        slots = json.load(fh)
+    q(c, 'UNWIND $s AS s CREATE (:Site {id: s.id, industry: s.industry, region: s.region})', s=sl['sites'])
+    q(c, 'UNWIND $s AS s MATCH (x:Site {id: s.site}) MERGE (p:Pattern {id: s.pattern}) '
+         'CREATE (x)-[:HAS]->(sec:Section {id: s.id, ord: s.ord})-[:IS]->(p)', s=sl['sections'])
+    pairs = [{'s': x['id'], 't': t} for x in sl['sections'] for t in x['techniques']]
+    q(c, 'UNWIND $e AS e MATCH (s:Section {id: e.s}) MERGE (t:Technique {id: e.t}) CREATE (s)-[:STYLED_WITH]->(t)', e=pairs)
+    links = [dict(x, source='taxonomy') for x in sl['pattern_serves_role']]
+    with open(os.path.join(os.path.dirname(slots_path), 'viewers.json')) as fh:
+        concern_role = {k: v['role'] for k, v in json.load(fh)['concerns'].items()}
+    links += [{'pattern': p, 'role': slots['hero']['role'], 'source': 'whyform'} for p in slots['hero']['patterns']]
+    links += [{'pattern': p, 'role': concern_role[k], 'source': 'whyform'} for k, ps in slots['concerns'].items() for p in ps]
+    q(c, 'UNWIND $l AS l MERGE (p:Pattern {id: l.pattern}) MERGE (r:Role {id: l.role}) MERGE (p)-[s:SERVES]->(r) '
+         'ON CREATE SET s.source = l.source', l=links)
+    for k, ps in slots['concerns'].items():
+        q(c, 'MATCH (k:Concern {id: $k}) SET k.patterns = $ps', k=k, ps=ps)
+    q(c, 'MERGE (h:Slot {id: "hero"}) SET h.patterns = $ps, h.role = $r', ps=slots['hero']['patterns'], r=slots['hero']['role'])
+    return len(sl['sections'])
+
+
+def _technique_shares(c, patterns, techniques):
+    rows = q(c, 'MATCH (p:Pattern)<-[:IS]-(s:Section) WHERE p.id IN $ps '
+                'OPTIONAL MATCH (s)-[:STYLED_WITH]->(t:Technique) WHERE t.id IN $ts '
+                'RETURN p.id AS p, s.id AS s, collect(t.id) AS ts', ps=patterns, ts=techniques)
+    per = {}
+    for r in rows:
+        d = per.setdefault(r['p'], {'n': 0, 'hits': {}})
+        d['n'] += 1
+        for t in r['ts']:
+            d['hits'][t] = d['hits'].get(t, 0) + 1
+    return per
+
+
+def design(c, taste, slot_patterns):
+    """Pick one pattern per slot. taste: {dim: 0..1}. slot_patterns: {slot: [pattern ids]}.
+
+    Each dim leans (v - 0.5) * 2 toward its second pole's technique and away from its first. A pattern scores the
+    sum over dims of lean x (share of its real sections using the second technique minus the share using the first),
+    each share measured against the share across all sections. Patterns with no real sections are not chosen.
+    """
+    poles = q(c, 'MATCH (d:TasteDim)-[e:POLE]->(:TastePole)-[:NAMES]->(t:Technique) RETURN d.id AS d, e.end AS end, t.id AS t')
+    tech = {}
+    for r in poles:
+        tech.setdefault(r['d'], [None, None])[r['end']] = r['t']
+    techs = sorted({t for pair in tech.values() for t in pair})
+    allp = sorted({p for ps in slot_patterns.values() for p in ps})
+    per = _technique_shares(c, allp, techs)
+    total = q(c, 'MATCH (s:Section) RETURN count(s) AS n')[0]['n'] or 1
+    base = {r['t']: r['n'] / total for r in q(c, 'MATCH (s:Section)-[:STYLED_WITH]->(t:Technique) WHERE t.id IN $ts '
+                                                 'RETURN t.id AS t, count(DISTINCT s) AS n', ts=techs)}
+    out, used = {}, set()
+    for slot, ps in slot_patterns.items():
+        scored = []
+        for p in ps:
+            d = per.get(p)
+            if not d or not d['n']:
+                continue
+            share = lambda t: d['hits'].get(t, 0) / d['n'] - base.get(t, 0)
+            parts = {dim: (taste.get(dim, 0.5) - 0.5) * 2 * (share(t1) - share(t0)) for dim, (t0, t1) in tech.items()}
+            scored.append((sum(parts.values()), d['n'], p, parts))
+        if not scored:
+            continue
+        scored.sort(key=lambda x: (-round(x[0], 9), -x[1], x[2]))
+        fresh = [x for x in scored if x[2] not in used]  # one pattern once per page, while there is a choice
+        score, n, p, parts = (fresh or scored)[0]
+        used.add(p)
+        top = max(parts, key=lambda k: parts[k]) if any(v > 0 for v in parts.values()) else None
+        sites = [r['s'] for r in q(c, 'MATCH (x:Site)-[:HAS]->(:Section)-[:IS]->(:Pattern {id: $p}) '
+                                      'RETURN DISTINCT x.id AS s ORDER BY s LIMIT 6', p=p)]
+        out[slot] = {'pattern': p, 'score': round(score, 4), 'sections': n, 'example_sites': sites, 'driver': top,
+                     'driver_technique': tech[top][1 if taste.get(top, 0.5) >= 0.5 else 0] if top else None,
+                     'runner_up': next((x[2] for x in scored if x[2] != p), None)}
+    return out
+
+
+def slots_for(c, pid, viewer):
+    """The hero slot, then one slot per worry, in this reader's order."""
+    hero = q(c, 'MATCH (h:Slot {id: "hero"}) RETURN h.patterns AS ps')
+    slots = {'hero': hero[0]['ps']} if hero else {}
+    for sec in page_plan(c, pid, viewer):
+        ps = q(c, 'MATCH (k:Concern {id: $k}) RETURN k.patterns AS ps', k=sec['concern'])
+        if ps and ps[0]['ps']:
+            slots[sec['concern']] = ps[0]['ps']
+    return slots
 
 
 def lines(c, pid):

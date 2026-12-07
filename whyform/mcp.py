@@ -1,0 +1,173 @@
+"""Whyform as an MCP server: python -m whyform.mcp (stdio, one JSON-RPC 2.0 message per line).
+
+Store: $WHYFORM_RL, else whyform.rl at the repo root. Relate rewrites the file even when you only read it,
+so the server works on a temp copy unless WHYFORM_WRITE=1.
+"""
+import atexit, json, os, re, shutil, sys, tempfile
+from . import engine
+from .claims import CLAIMS
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+PROTOCOL = '2025-06-18'
+WRITES = re.compile(r'\b(CREATE|MERGE|SET|DELETE|REMOVE|DROP|LOAD|CALL)\b', re.IGNORECASE)
+
+_s = lambda **props: {'type': 'object', 'properties': props, 'required': list(props), 'additionalProperties': False}
+STR = {'type': 'string'}
+PRODUCT = {'type': 'string', 'description': 'product id, e.g. daybreak-bar'}
+
+TOOLS = [
+    {'name': 'grow', 'description': 'Every line Whyform has written for a product, grouped by surface '
+                                    '(page, ads, seo, schema, aeo, email). Shows approved wording where a person approved it.',
+     'inputSchema': _s(product=PRODUCT)},
+    {'name': 'plan_page', 'description': "The page sections in the order this viewer needs them (heaviest worry first), "
+                                         "each with its concern, role, reason and lines. Viewers: allergy-parent, student, gift-buyer, ...",
+     'inputSchema': _s(product=PRODUCT, viewer={'type': 'string', 'description': 'viewer id from data/packs/viewers.json'})},
+    {'name': 'edit_fact', 'description': f'Change one base fact ({", ".join(engine.EDITABLE)}). Re-derives only the facts that '
+                                         'depend on it and returns every line that changed, with the path that explains why.',
+     'inputSchema': _s(product=PRODUCT, fact={'type': 'string', 'enum': engine.EDITABLE},
+                       value={'type': 'number', 'description': 'new value'})},
+    {'name': 'change_recipe', 'description': 'Swap, add or remove an ingredient (an Open Food Facts id like en:ghee), at the top '
+                                             'of the recipe or inside a part. Re-walks the taxonomy and returns the lines that changed, '
+                                             'each with its IS_A path.',
+     'inputSchema': {'type': 'object', 'additionalProperties': False, 'required': ['product', 'action', 'ingredient'],
+                     'properties': {'product': PRODUCT, 'action': {'type': 'string', 'enum': ['swap', 'add', 'remove']},
+                                    'ingredient': {'type': 'string', 'description': 'the ingredient to add or remove, or the one swapped out'},
+                                    'with': {'type': 'string', 'description': 'swap only: the ingredient that comes in'},
+                                    'part': {'type': 'string', 'description': 'a part name, e.g. "chocolate chips"; omit for the top level'}}}},
+    {'name': 'why', 'description': 'Why a line reads the way it does: the path from the last change in this session that rewrote it, '
+                                   'or else the facts it is built from.',
+     'inputSchema': _s(product=PRODUCT, claim={'type': 'string', 'enum': sorted(CLAIMS)})},
+    {'name': 'approve_line', 'description': 'A person approves a line, optionally in their own wording. It stays as written until '
+                                            'a change makes it untrue.',
+     'inputSchema': {'type': 'object', 'additionalProperties': False, 'required': ['product', 'claim'],
+                     'properties': {'product': PRODUCT, 'claim': {'type': 'string', 'enum': sorted(CLAIMS)},
+                                    'wording': {'type': 'string', 'description': 'optional custom wording'}}}},
+    {'name': 'set_taste', 'description': "Set the client's taste leans, each 0..1 between two poles (voice, density, colour, copy, "
+                                         "texture, signal). Returns the canonical technique id each one leans to.",
+     'inputSchema': _s(product=PRODUCT, values={'type': 'object', 'additionalProperties': {'type': 'number', 'minimum': 0, 'maximum': 1}})},
+    {'name': 'cypher', 'description': 'Run a read-only Cypher query on the Relate graph (Ingredient IS_A, Product/Part CONTAINS, '
+                                      'Fact DERIVES_FROM, Claim USES, Viewer WORRIES Concern). Writes are refused.',
+     'inputSchema': {'type': 'object', 'additionalProperties': False, 'required': ['query'],
+                     'properties': {'query': STR, 'params': {'type': 'object'}}}},
+]
+
+
+class Server:
+    def __init__(self, path):
+        self.c = engine.connect(path)
+        self.last = {}  # (product, claim) -> line from the last edit that rewrote it
+
+    def _product(self, pid):
+        if not engine.q(self.c, 'MATCH (p:Product {id: $p}) RETURN p.id AS id', p=pid):
+            raise ValueError(f'no product {pid!r}')
+        return pid
+
+    def _edit(self, pid, change):
+        res = engine.edit(self.c, self._product(pid), change)
+        for l in res['lines']:
+            self.last[(pid, l['claim'])] = dict(l, change=change)
+        return res
+
+    def grow(self, product):
+        out = {}
+        for r in engine.q(self.c, 'MATCH (cl:Claim {product: $p}) RETURN cl.surface AS s, cl.key AS k, cl.shown AS shown, '
+                                  'cl.approved AS a ORDER BY s, k', p=self._product(product)):
+            out.setdefault(r['s'], {})[r['k']] = {'line': r['shown'], 'approved': r['a']}
+        return out
+
+    def plan_page(self, product, viewer):
+        return engine.page_plan(self.c, self._product(product), viewer)
+
+    def edit_fact(self, product, fact, value):
+        return self._edit(product, {'fact': fact, 'value': value})
+
+    def change_recipe(self, product, action, ingredient, part=None, **kw):
+        change = {action: ingredient}
+        if action == 'swap':
+            if not kw.get('with'):
+                raise ValueError('swap needs "with"')
+            change['with'] = kw['with']
+        if part:
+            change['part'] = part
+        return self._edit(product, change)
+
+    def why(self, product, claim):
+        if (product, claim) in self.last:
+            l = self.last[(product, claim)]
+            return {'claim': claim, 'path': l['path'], 'change': l['change'], 'before': l['before'], 'after': l['after']}
+        uses = engine.q(self.c, 'MATCH (cl:Claim {id: $c})-[:USES]->(f:Fact) RETURN f.key AS fact, f.value AS value ORDER BY fact',
+                        c=f'{self._product(product)}:{claim}')
+        return {'claim': claim, 'no_change_yet': True, 'uses': [{'fact': u['fact'], 'value': json.loads(u['value'])} for u in uses]}
+
+    def approve_line(self, product, claim, wording=None):
+        return {'claim': claim, 'shown': engine.approve(self.c, self._product(product), claim, wording)}
+
+    def set_taste(self, product, values):
+        return engine.save_taste(self.c, product, values)
+
+    def cypher(self, query, params=None):
+        bad = WRITES.search(query)
+        if bad:
+            raise ValueError(f'read-only: {bad.group(1).upper()} is not allowed')
+        return engine.q(self.c, query, **(params or {}))
+
+    def handle(self, msg):
+        """One JSON-RPC message in, one response dict out (None for notifications)."""
+        mid, method, params = msg.get('id'), msg.get('method'), msg.get('params') or {}
+        if mid is None:
+            return None  # notifications/initialized and friends need no answer
+        if method == 'initialize':
+            result = {'protocolVersion': PROTOCOL, 'capabilities': {'tools': {}},
+                      'serverInfo': {'name': 'whyform', 'version': '0.1.0'}}
+        elif method == 'ping':
+            result = {}
+        elif method == 'tools/list':
+            result = {'tools': TOOLS}
+        elif method == 'tools/call':
+            name, args = params.get('name'), params.get('arguments') or {}
+            if name not in {t['name'] for t in TOOLS}:
+                return _error(mid, -32602, f'unknown tool {name!r}')
+            try:
+                text, failed = json.dumps(getattr(self, name)(**args), ensure_ascii=False, default=str), False
+            except Exception as e:  # a tool failure is a result the agent can read, not a protocol error
+                text, failed = f'{type(e).__name__}: {e}', True
+            result = {'content': [{'type': 'text', 'text': text}], 'isError': failed}
+        else:
+            return _error(mid, -32601, f'method not found: {method}')
+        return {'jsonrpc': '2.0', 'id': mid, 'result': result}
+
+
+def _error(mid, code, message):
+    return {'jsonrpc': '2.0', 'id': mid, 'error': {'code': code, 'message': message}}
+
+
+def open_store():
+    path = os.environ.get('WHYFORM_RL', os.path.join(ROOT, 'whyform.rl'))
+    if not os.path.exists(path):
+        raise SystemExit(f'no store at {path}: run python -m whyform build')
+    if os.environ.get('WHYFORM_WRITE') == '1':
+        return path
+    tmp = tempfile.mkdtemp(prefix='whyform-mcp-')
+    atexit.register(shutil.rmtree, tmp, True)
+    copy = os.path.join(tmp, 'whyform.rl')
+    (shutil.copytree if os.path.isdir(path) else shutil.copy2)(path, copy)
+    return copy
+
+
+def main():
+    server = Server(open_store())
+    for line in sys.stdin:
+        if not line.strip():
+            continue
+        try:
+            msg = json.loads(line)
+            out = server.handle(msg) if isinstance(msg, dict) else _error(None, -32600, 'invalid request')
+        except json.JSONDecodeError as e:
+            out = _error(None, -32700, f'parse error: {e}')
+        if out is not None:
+            sys.stdout.write(json.dumps(out, ensure_ascii=False, default=str) + '\n')
+            sys.stdout.flush()
+
+
+if __name__ == '__main__':
+    main()

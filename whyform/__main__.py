@@ -3,7 +3,9 @@
   python -m whyform build                          rebuild whyform.rl (needs data/off/ingredients.txt: scripts/fetch_off.sh)
   python -m whyform show daybreak-bar              print every line on every surface
   python -m whyform plan daybreak-bar allergy-parent   page sections in the order this reader needs them
+  python -m whyform design daybreak-bar student '{"density":0.9,"signal":0.8}'   the section patterns this taste retrieves
   python -m whyform edit daybreak-bar mrp=449      change a pricing fact
+  (show, plan and edit work on a temporary copy of whyform.rl; set WHYFORM_RL to edit a store in place)
   python -m whyform edit daybreak-bar +en:milk-solids@"chocolate chips"   add an ingredient (to a part)
   python -m whyform edit daybreak-bar en:date=>en:honey                  swap an ingredient
 """
@@ -50,11 +52,17 @@ def main(argv):
         n, e = engine.load_taxonomy(c, off)
         engine.load_viewers(c, os.path.join(ROOT, 'data', 'packs', 'viewers.json'))
         engine.load_taste(c, os.path.join(ROOT, 'data', 'packs', 'taste.json'))
+        engine.load_sections(c, os.path.join(ROOT, 'data', 'sections', 'slice.json'), os.path.join(ROOT, 'data', 'packs', 'slots.json'))
         for f in sorted(glob.glob(os.path.join(ROOT, 'data', 'demo', '*.json'))):
             engine.add_product(c, json.load(open(f)))
         print(f'built {STORE}: {n} ingredients, {e} IS_A edges, demo products from data/demo/')
         return
-    c = engine.connect(STORE)
+    store = STORE
+    if 'WHYFORM_RL' not in os.environ:  # Relate rewrites the file on open; keep the committed store clean
+        import tempfile
+        store = os.path.join(tempfile.mkdtemp(prefix='whyform-'), 'whyform.rl')
+        (shutil.copytree if os.path.isdir(STORE) else shutil.copy)(STORE, store)
+    c = engine.connect(store)
     if cmd == 'show':
         for k, v in sorted(engine.lines(c, argv[1]).items()):
             print(f'{k:16} {v}')
@@ -63,6 +71,11 @@ def main(argv):
             print(f"\n{sec['question']}  [{sec['concern']}, role {sec['role']}, weight {sec['weight']}]\n  why first: {sec['why']}")
             for k, v in sec['lines'].items():
                 print(f'  {k:16} {v}')
+    elif cmd == 'design':
+        taste = json.loads(argv[3]) if len(argv) > 3 else {}
+        for slot, d in engine.design(c, taste, engine.slots_for(c, argv[1], argv[2])).items():
+            print(f"{slot:9} {d['pattern']:16} from {d['sections']} real sections, e.g. {', '.join(d['example_sites'][:3])}"
+                  f"  (driver: {d['driver']} -> {d['driver_technique']}, runner-up {d['runner_up']})")
     elif cmd == 'edit':
         res = engine.edit(c, argv[1], parse_change(argv[2]))
         print('facts changed:', ', '.join(res['changed_facts']) or 'none')

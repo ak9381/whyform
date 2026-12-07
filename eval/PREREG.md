@@ -1,0 +1,43 @@
+# Preregistration: fact and recipe edits on generated lines
+
+Written 7 Dec 2026, before the eval code (`eval/run_eval.py`). Adapted from the project's v13 preregistration and the
+7 Dec food spike to what this repo actually runs; the metrics and the pass rule are unchanged. Differences from v13:
+products are synthetic food products, not pages from the 115-site store; there is no bundle % fact; and the engine has
+no derived non-computable facts (v13's "dispatch date -> gift-ready"), so review and rival facts, which are hand-entered
+and reach lines only through written USES edges, stand in for them.
+
+## Data
+- 40 synthetic products built by the Whyform engine (`whyform/engine.py`) in an in-memory Relate store loaded from the
+  full Open Food Facts ingredient taxonomy (`data/off/ingredients.txt`). Split 20 dev / 20 held out with a fixed seed.
+  Only held-out numbers are the headline.
+- Each product: a recipe of real OFF ingredient ids from a pool of about 40 common snack ingredients (Indian ones
+  included where the taxonomy has them), with 1 or 2 nested parts; base pricing facts (MRP, sale %, code %, ship
+  threshold, ship fee, EMI months, return days); review average and count; a rival with its own recipe for about half.
+- Every line the engine writes counts as a claim (page, ads, SEO, schema, AEO, email: 18 per product).
+- 30% of lines marked approved with custom human wording.
+- 30 edits per product (seeded): ingredient swap, add and remove (top level or inside a part), pricing fact edits, and
+  review/rival fact edits. 600 held-out edits.
+
+## Methods
+1. find_replace (today): replace the edited text (old value, or ingredient name) where it appears; leave derived lines.
+2. regenerate_all (today): re-render every line, which discards approved wording.
+3. one_hop (today, partial tooling): an ingredient's own properties only; a fact edit recomputes only the facts read
+   straight from it.
+4. recompute_flat (fair flat; published, not a target to beat): full recompute in plain Python with the full ancestor
+   walk, then diff.
+5. graph (Relate): `engine.edit` walks `DERIVES_FROM*` from a fact edit, or `CONTAINS*` then `IS_A*` for a recipe
+   edit, recomputes the reachable facts, diffs, and re-renders lines whose facts changed.
+
+## Metrics
+- M1 wrong lines left after the edit (truth: full recompute).
+- M2 approved lines needlessly rewritten (the line still reads true, but its approved wording was replaced).
+- M3 facts recomputed (cost; graph should recompute fewer than a full recompute).
+
+## Pass rule (headline claim)
+graph has M1 = 0 and M2 = 0 on held-out products AND beats each of methods 1 to 3 on M1 or M2 by at least 10x (with
+graph at 0, the baseline must reach at least 10). Report method 4 next to it, with the sentence: "recompute_flat also
+reaches 0/0 on computable facts; the graph adds scoping, the why path and non-computable facts". On non-computable
+facts, report M1 for methods 4 and 5 separately.
+
+## Publish everything
+All runs, dev and held-out, including failures, go in `results/`.

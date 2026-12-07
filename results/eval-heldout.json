@@ -1,0 +1,161 @@
+{
+ "counts": {
+  "products": 20,
+  "edits": 600,
+  "lines_scored": 10800,
+  "approved_lines_at_edit": 3484,
+  "lines_that_had_to_change": 1308,
+  "edits_by_kind": {
+   "recipe": 313,
+   "pricing": 200,
+   "proof_rival": 87
+  }
+ },
+ "totals": {
+  "find_replace": {
+   "M1": 1208,
+   "M2": 60,
+   "M3": 0
+  },
+  "one_hop": {
+   "M1": 2562,
+   "M2": 555,
+   "M3": 1163
+  },
+  "regenerate_all": {
+   "M1": 0,
+   "M2": 3060,
+   "M3": 6000
+  },
+  "recompute_flat": {
+   "M1": 0,
+   "M2": 0,
+   "M3": 6000
+  },
+  "graph": {
+   "M1": 0,
+   "M2": 0,
+   "M3": 1652
+  }
+ },
+ "by_edit_kind": {
+  "recipe": {
+   "find_replace": {
+    "M1": 569,
+    "M2": 0,
+    "M3": 0
+   },
+   "one_hop": {
+    "M1": 2025,
+    "M2": 542,
+    "M3": 939
+   },
+   "regenerate_all": {
+    "M1": 0,
+    "M2": 1611,
+    "M3": 3130
+   },
+   "recompute_flat": {
+    "M1": 0,
+    "M2": 0,
+    "M3": 3130
+   },
+   "graph": {
+    "M1": 0,
+    "M2": 0,
+    "M3": 939
+   }
+  },
+  "pricing": {
+   "find_replace": {
+    "M1": 608,
+    "M2": 34,
+    "M3": 0
+   },
+   "one_hop": {
+    "M1": 537,
+    "M2": 13,
+    "M3": 224
+   },
+   "regenerate_all": {
+    "M1": 0,
+    "M2": 945,
+    "M3": 2000
+   },
+   "recompute_flat": {
+    "M1": 0,
+    "M2": 0,
+    "M3": 2000
+   },
+   "graph": {
+    "M1": 0,
+    "M2": 0,
+    "M3": 713
+   }
+  },
+  "proof_rival": {
+   "find_replace": {
+    "M1": 31,
+    "M2": 26,
+    "M3": 0
+   },
+   "one_hop": {
+    "M1": 0,
+    "M2": 0,
+    "M3": 0
+   },
+   "regenerate_all": {
+    "M1": 0,
+    "M2": 504,
+    "M3": 870
+   },
+   "recompute_flat": {
+    "M1": 0,
+    "M2": 0,
+    "M3": 870
+   },
+   "graph": {
+    "M1": 0,
+    "M2": 0,
+    "M3": 0
+   }
+  }
+ },
+ "split": "heldout",
+ "seed": 13,
+ "date": "2026-12-07",
+ "pass_rule": {
+  "graph_M1_zero": true,
+  "graph_M2_zero": true,
+  "beats_by_10x": {
+   "find_replace": true,
+   "one_hop": true,
+   "regenerate_all": true
+  },
+  "passed": true
+ },
+ "products": [
+  "eval-00",
+  "eval-02",
+  "eval-04",
+  "eval-05",
+  "eval-06",
+  "eval-08",
+  "eval-14",
+  "eval-15",
+  "eval-16",
+  "eval-18",
+  "eval-20",
+  "eval-22",
+  "eval-24",
+  "eval-25",
+  "eval-28",
+  "eval-29",
+  "eval-36",
+  "eval-37",
+  "eval-38",
+  "eval-39"
+ ],
+ "pool_size": 40,
+ "seconds": 3.6
+}

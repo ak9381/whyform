@@ -1,0 +1,6579 @@
+{
+ "start": {
+  "steps": [],
+  "results": [],
+  "lines": {
+   "hero.badges": "Vegan. Dairy-free. Gluten-free. Seriously good.",
+   "hero.price": "₹479 (MRP ₹599)",
+   "offer.savings": "You save ₹120 (20% off)",
+   "offer.shipping": "Ships free",
+   "pricing.emi": "Or ₹160/month for 3 months",
+   "faq.allergens": "Contains: nuts.",
+   "faq.vegan": "Yes, every ingredient is plant-based.",
+   "faq.returns": "7 days to change your mind, no questions asked.",
+   "ad.diet": "Vegan · Dairy-free · Gluten-free. Snack without the guesswork.",
+   "ad.price": "20% off today. Ships free.",
+   "seo.title": "Daybreak Choco Almond Bar | Vegan · Dairy-free · Gluten-free",
+   "seo.description": "₹479. Contains nuts.",
+   "jsonld.offer": "\"offers\": {\"@type\": \"Offer\", \"price\": \"479\", \"priceCurrency\": \"INR\"}",
+   "jsonld.diet": "\"suitableForDiet\": [\"https://schema.org/VeganDiet\", \"https://schema.org/VegetarianDiet\", \"https://schema.org/GlutenFreeDiet\"]",
+   "aeo.answer": "Is Daybreak Choco Almond Bar vegan? Yes. It contains nuts.",
+   "proof.reviews": "Rated 4.6 out of 5 by 212 buyers",
+   "compare.rival": "Unlike The usual protein bar (₹399): no milk, peanuts, soybeans and fully plant-based.",
+   "email.subject": "20% off Daybreak Choco Almond Bar (vegan)"
+  },
+  "facts": {
+   "mrp": 599,
+   "sale_pct": 20,
+   "code_pct": 0,
+   "ship_threshold": 399,
+   "ship_fee": 49,
+   "emi_months": 3,
+   "return_days": 7,
+   "sale_price": 479,
+   "code_price": 479,
+   "savings": 120,
+   "savings_pct": 20,
+   "ships_free": true,
+   "delivered": 479,
+   "emi": 160,
+   "allergens": [
+    "en:nuts"
+   ],
+   "vegan": "yes",
+   "vegetarian": "yes",
+   "review_avg": 4.6,
+   "review_count": 212,
+   "rival_price": 399,
+   "rival_name": "The usual protein bar",
+   "rival_allergens": [
+    "en:milk",
+    "en:peanuts",
+    "en:soybeans"
+   ],
+   "rival_vegan": "no"
+  },
+  "plans": {
+   "allergy-parent": [
+    {
+     "concern": "allergy",
+     "question": "Is it safe for someone with an allergy?",
+     "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+     "role": "objection-handling",
+     "weight": 1.0,
+     "claims": [
+      "hero.badges",
+      "faq.allergens"
+     ],
+     "lines": {
+      "hero.badges": "Vegan. Dairy-free. Gluten-free. Seriously good.",
+      "faq.allergens": "Contains: nuts."
+     }
+    },
+    {
+     "concern": "diet",
+     "question": "Does it fit how I eat?",
+     "why": "Processing fluency: the worry on the reader's mind goes first, in plain words, so the page feels easy to trust.",
+     "role": "offer",
+     "weight": 0.6,
+     "claims": [
+      "hero.badges",
+      "faq.vegan"
+     ],
+     "lines": {
+      "hero.badges": "Vegan. Dairy-free. Gluten-free. Seriously good.",
+      "faq.vegan": "Yes, every ingredient is plant-based."
+     }
+    },
+    {
+     "concern": "compare",
+     "question": "Why this and not the usual one?",
+     "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+     "role": "objection-handling",
+     "weight": 0.5,
+     "claims": [
+      "compare.rival"
+     ],
+     "lines": {
+      "compare.rival": "Unlike The usual protein bar (₹399): no milk, peanuts, soybeans and fully plant-based."
+     }
+    },
+    {
+     "concern": "proof",
+     "question": "Has anyone like me liked it?",
+     "why": "Social proof only from a real review count (20 or more); none is invented.",
+     "role": "proof-testimonials",
+     "weight": 0.4,
+     "claims": [
+      "proof.reviews"
+     ],
+     "lines": {
+      "proof.reviews": "Rated 4.6 out of 5 by 212 buyers"
+     }
+    },
+    {
+     "concern": "delivery",
+     "question": "Will it reach me, and what if I don't like it?",
+     "why": "Risk reversal: returns and free shipping lower the cost of trying for a first-time or gift buyer.",
+     "role": "risk-reversal",
+     "weight": 0.3,
+     "claims": [
+      "faq.returns",
+      "offer.shipping"
+     ],
+     "lines": {
+      "faq.returns": "7 days to change your mind, no questions asked.",
+      "offer.shipping": "Ships free"
+     }
+    },
+    {
+     "concern": "price",
+     "question": "What does it cost me, really?",
+     "why": "Loss aversion: a budget reader feels the rupees saved more than the percent off.",
+     "role": "offer",
+     "weight": 0.2,
+     "claims": [
+      "pricing.emi",
+      "offer.savings",
+      "hero.price"
+     ],
+     "lines": {
+      "pricing.emi": "Or ₹160/month for 3 months",
+      "offer.savings": "You save ₹120 (20% off)",
+      "hero.price": "₹479 (MRP ₹599)"
+     }
+    }
+   ],
+   "gym-regular": [
+    {
+     "concern": "diet",
+     "question": "Does it fit how I eat?",
+     "why": "Processing fluency: the worry on the reader's mind goes first, in plain words, so the page feels easy to trust.",
+     "role": "offer",
+     "weight": 0.9,
+     "claims": [
+      "hero.badges",
+      "faq.vegan"
+     ],
+     "lines": {
+      "hero.badges": "Vegan. Dairy-free. Gluten-free. Seriously good.",
+      "faq.vegan": "Yes, every ingredient is plant-based."
+     }
+    },
+    {
+     "concern": "compare",
+     "question": "Why this and not the usual one?",
+     "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+     "role": "objection-handling",
+     "weight": 0.7,
+     "claims": [
+      "compare.rival"
+     ],
+     "lines": {
+      "compare.rival": "Unlike The usual protein bar (₹399): no milk, peanuts, soybeans and fully plant-based."
+     }
+    },
+    {
+     "concern": "proof",
+     "question": "Has anyone like me liked it?",
+     "why": "Social proof only from a real review count (20 or more); none is invented.",
+     "role": "proof-testimonials",
+     "weight": 0.6,
+     "claims": [
+      "proof.reviews"
+     ],
+     "lines": {
+      "proof.reviews": "Rated 4.6 out of 5 by 212 buyers"
+     }
+    },
+    {
+     "concern": "price",
+     "question": "What does it cost me, really?",
+     "why": "Loss aversion: a budget reader feels the rupees saved more than the percent off.",
+     "role": "offer",
+     "weight": 0.5,
+     "claims": [
+      "pricing.emi",
+      "offer.savings",
+      "hero.price"
+     ],
+     "lines": {
+      "pricing.emi": "Or ₹160/month for 3 months",
+      "offer.savings": "You save ₹120 (20% off)",
+      "hero.price": "₹479 (MRP ₹599)"
+     }
+    },
+    {
+     "concern": "allergy",
+     "question": "Is it safe for someone with an allergy?",
+     "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+     "role": "objection-handling",
+     "weight": 0.3,
+     "claims": [
+      "hero.badges",
+      "faq.allergens"
+     ],
+     "lines": {
+      "hero.badges": "Vegan. Dairy-free. Gluten-free. Seriously good.",
+      "faq.allergens": "Contains: nuts."
+     }
+    },
+    {
+     "concern": "delivery",
+     "question": "Will it reach me, and what if I don't like it?",
+     "why": "Risk reversal: returns and free shipping lower the cost of trying for a first-time or gift buyer.",
+     "role": "risk-reversal",
+     "weight": 0.2,
+     "claims": [
+      "faq.returns",
+      "offer.shipping"
+     ],
+     "lines": {
+      "faq.returns": "7 days to change your mind, no questions asked.",
+      "offer.shipping": "Ships free"
+     }
+    }
+   ],
+   "gift-buyer": [
+    {
+     "concern": "delivery",
+     "question": "Will it reach me, and what if I don't like it?",
+     "why": "Risk reversal: returns and free shipping lower the cost of trying for a first-time or gift buyer.",
+     "role": "risk-reversal",
+     "weight": 1.0,
+     "claims": [
+      "faq.returns",
+      "offer.shipping"
+     ],
+     "lines": {
+      "faq.returns": "7 days to change your mind, no questions asked.",
+      "offer.shipping": "Ships free"
+     }
+    },
+    {
+     "concern": "proof",
+     "question": "Has anyone like me liked it?",
+     "why": "Social proof only from a real review count (20 or more); none is invented.",
+     "role": "proof-testimonials",
+     "weight": 0.7,
+     "claims": [
+      "proof.reviews"
+     ],
+     "lines": {
+      "proof.reviews": "Rated 4.6 out of 5 by 212 buyers"
+     }
+    },
+    {
+     "concern": "allergy",
+     "question": "Is it safe for someone with an allergy?",
+     "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+     "role": "objection-handling",
+     "weight": 0.5,
+     "claims": [
+      "hero.badges",
+      "faq.allergens"
+     ],
+     "lines": {
+      "hero.badges": "Vegan. Dairy-free. Gluten-free. Seriously good.",
+      "faq.allergens": "Contains: nuts."
+     }
+    },
+    {
+     "concern": "price",
+     "question": "What does it cost me, really?",
+     "why": "Loss aversion: a budget reader feels the rupees saved more than the percent off.",
+     "role": "offer",
+     "weight": 0.4,
+     "claims": [
+      "pricing.emi",
+      "offer.savings",
+      "hero.price"
+     ],
+     "lines": {
+      "pricing.emi": "Or ₹160/month for 3 months",
+      "offer.savings": "You save ₹120 (20% off)",
+      "hero.price": "₹479 (MRP ₹599)"
+     }
+    },
+    {
+     "concern": "diet",
+     "question": "Does it fit how I eat?",
+     "why": "Processing fluency: the worry on the reader's mind goes first, in plain words, so the page feels easy to trust.",
+     "role": "offer",
+     "weight": 0.3,
+     "claims": [
+      "hero.badges",
+      "faq.vegan"
+     ],
+     "lines": {
+      "hero.badges": "Vegan. Dairy-free. Gluten-free. Seriously good.",
+      "faq.vegan": "Yes, every ingredient is plant-based."
+     }
+    },
+    {
+     "concern": "compare",
+     "question": "Why this and not the usual one?",
+     "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+     "role": "objection-handling",
+     "weight": 0.2,
+     "claims": [
+      "compare.rival"
+     ],
+     "lines": {
+      "compare.rival": "Unlike The usual protein bar (₹399): no milk, peanuts, soybeans and fully plant-based."
+     }
+    }
+   ],
+   "student": [
+    {
+     "concern": "price",
+     "question": "What does it cost me, really?",
+     "why": "Loss aversion: a budget reader feels the rupees saved more than the percent off.",
+     "role": "offer",
+     "weight": 1.0,
+     "claims": [
+      "pricing.emi",
+      "offer.savings",
+      "hero.price"
+     ],
+     "lines": {
+      "pricing.emi": "Or ₹160/month for 3 months",
+      "offer.savings": "You save ₹120 (20% off)",
+      "hero.price": "₹479 (MRP ₹599)"
+     }
+    },
+    {
+     "concern": "delivery",
+     "question": "Will it reach me, and what if I don't like it?",
+     "why": "Risk reversal: returns and free shipping lower the cost of trying for a first-time or gift buyer.",
+     "role": "risk-reversal",
+     "weight": 0.6,
+     "claims": [
+      "faq.returns",
+      "offer.shipping"
+     ],
+     "lines": {
+      "faq.returns": "7 days to change your mind, no questions asked.",
+      "offer.shipping": "Ships free"
+     }
+    },
+    {
+     "concern": "proof",
+     "question": "Has anyone like me liked it?",
+     "why": "Social proof only from a real review count (20 or more); none is invented.",
+     "role": "proof-testimonials",
+     "weight": 0.5,
+     "claims": [
+      "proof.reviews"
+     ],
+     "lines": {
+      "proof.reviews": "Rated 4.6 out of 5 by 212 buyers"
+     }
+    },
+    {
+     "concern": "compare",
+     "question": "Why this and not the usual one?",
+     "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+     "role": "objection-handling",
+     "weight": 0.4,
+     "claims": [
+      "compare.rival"
+     ],
+     "lines": {
+      "compare.rival": "Unlike The usual protein bar (₹399): no milk, peanuts, soybeans and fully plant-based."
+     }
+    },
+    {
+     "concern": "diet",
+     "question": "Does it fit how I eat?",
+     "why": "Processing fluency: the worry on the reader's mind goes first, in plain words, so the page feels easy to trust.",
+     "role": "offer",
+     "weight": 0.3,
+     "claims": [
+      "hero.badges",
+      "faq.vegan"
+     ],
+     "lines": {
+      "hero.badges": "Vegan. Dairy-free. Gluten-free. Seriously good.",
+      "faq.vegan": "Yes, every ingredient is plant-based."
+     }
+    },
+    {
+     "concern": "allergy",
+     "question": "Is it safe for someone with an allergy?",
+     "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+     "role": "objection-handling",
+     "weight": 0.2,
+     "claims": [
+      "hero.badges",
+      "faq.allergens"
+     ],
+     "lines": {
+      "hero.badges": "Vegan. Dairy-free. Gluten-free. Seriously good.",
+      "faq.allergens": "Contains: nuts."
+     }
+    }
+   ]
+  }
+ },
+ "ghee-for-coconut-oil": {
+  "steps": [
+   {
+    "edit": {
+     "swap": "en:coconut-oil",
+     "with": "en:ghee"
+    }
+   }
+  ],
+  "results": [
+   {
+    "reachable_facts": [
+     "allergens",
+     "vegan",
+     "vegetarian"
+    ],
+    "changed_facts": [
+     "allergens",
+     "vegan"
+    ],
+    "lines": [
+     {
+      "claim": "hero.badges",
+      "before": "Vegan. Dairy-free. Gluten-free. Seriously good.",
+      "after": "Gluten-free",
+      "was_approved": true,
+      "path": [
+       "recipe",
+       "en:ghee",
+       "en:butterfat",
+       "en:milkfat",
+       "en:dairy",
+       "hero.badges"
+      ]
+     },
+     {
+      "claim": "faq.allergens",
+      "before": "Contains: nuts.",
+      "after": "Contains: milk, nuts.",
+      "was_approved": false,
+      "path": [
+       "recipe",
+       "en:ghee",
+       "en:butterfat",
+       "en:milkfat",
+       "en:dairy",
+       "faq.allergens"
+      ]
+     },
+     {
+      "claim": "faq.vegan",
+      "before": "Yes, every ingredient is plant-based.",
+      "after": "No. Some ingredients are not plant-based, or may not be.",
+      "was_approved": false,
+      "path": [
+       "recipe",
+       "en:ghee",
+       "en:butterfat",
+       "faq.vegan"
+      ]
+     },
+     {
+      "claim": "ad.diet",
+      "before": "Vegan · Dairy-free · Gluten-free. Snack without the guesswork.",
+      "after": "Gluten-free. Snack without the guesswork.",
+      "was_approved": false,
+      "path": [
+       "recipe",
+       "en:ghee",
+       "en:butterfat",
+       "en:milkfat",
+       "en:dairy",
+       "ad.diet"
+      ]
+     },
+     {
+      "claim": "seo.title",
+      "before": "Daybreak Choco Almond Bar | Vegan · Dairy-free · Gluten-free",
+      "after": "Daybreak Choco Almond Bar | Gluten-free",
+      "was_approved": false,
+      "path": [
+       "recipe",
+       "en:ghee",
+       "en:butterfat",
+       "en:milkfat",
+       "en:dairy",
+       "seo.title"
+      ]
+     },
+     {
+      "claim": "seo.description",
+      "before": "₹479. Contains nuts.",
+      "after": "₹479. Contains milk, nuts.",
+      "was_approved": false,
+      "path": [
+       "recipe",
+       "en:ghee",
+       "en:butterfat",
+       "en:milkfat",
+       "en:dairy",
+       "seo.description"
+      ]
+     },
+     {
+      "claim": "jsonld.diet",
+      "before": "\"suitableForDiet\": [\"https://schema.org/VeganDiet\", \"https://schema.org/VegetarianDiet\", \"https://schema.org/GlutenFreeDiet\"]",
+      "after": "\"suitableForDiet\": [\"https://schema.org/VegetarianDiet\", \"https://schema.org/GlutenFreeDiet\"]",
+      "was_approved": false,
+      "path": [
+       "recipe",
+       "en:ghee",
+       "en:butterfat",
+       "en:milkfat",
+       "en:dairy",
+       "jsonld.diet"
+      ]
+     },
+     {
+      "claim": "aeo.answer",
+      "before": "Is Daybreak Choco Almond Bar vegan? Yes. It contains nuts.",
+      "after": "Is Daybreak Choco Almond Bar vegan? No. It contains milk, nuts.",
+      "was_approved": false,
+      "path": [
+       "recipe",
+       "en:ghee",
+       "en:butterfat",
+       "en:milkfat",
+       "en:dairy",
+       "aeo.answer"
+      ]
+     },
+     {
+      "claim": "compare.rival",
+      "before": "Unlike The usual protein bar (₹399): no milk, peanuts, soybeans and fully plant-based.",
+      "after": "Unlike The usual protein bar (₹399): no peanuts, soybeans.",
+      "was_approved": false,
+      "path": [
+       "recipe",
+       "en:ghee",
+       "en:butterfat",
+       "en:milkfat",
+       "en:dairy",
+       "compare.rival"
+      ]
+     },
+     {
+      "claim": "email.subject",
+      "before": "20% off Daybreak Choco Almond Bar (vegan)",
+      "after": "20% off Daybreak Choco Almond Bar",
+      "was_approved": false,
+      "path": [
+       "recipe",
+       "en:ghee",
+       "en:butterfat",
+       "email.subject"
+      ]
+     }
+    ],
+    "untouched_approved": [
+     "faq.returns"
+    ]
+   }
+  ],
+  "lines": {
+   "hero.badges": "Gluten-free",
+   "hero.price": "₹479 (MRP ₹599)",
+   "offer.savings": "You save ₹120 (20% off)",
+   "offer.shipping": "Ships free",
+   "pricing.emi": "Or ₹160/month for 3 months",
+   "faq.allergens": "Contains: milk, nuts.",
+   "faq.vegan": "No. Some ingredients are not plant-based, or may not be.",
+   "faq.returns": "7 days to change your mind, no questions asked.",
+   "ad.diet": "Gluten-free. Snack without the guesswork.",
+   "ad.price": "20% off today. Ships free.",
+   "seo.title": "Daybreak Choco Almond Bar | Gluten-free",
+   "seo.description": "₹479. Contains milk, nuts.",
+   "jsonld.offer": "\"offers\": {\"@type\": \"Offer\", \"price\": \"479\", \"priceCurrency\": \"INR\"}",
+   "jsonld.diet": "\"suitableForDiet\": [\"https://schema.org/VegetarianDiet\", \"https://schema.org/GlutenFreeDiet\"]",
+   "aeo.answer": "Is Daybreak Choco Almond Bar vegan? No. It contains milk, nuts.",
+   "proof.reviews": "Rated 4.6 out of 5 by 212 buyers",
+   "compare.rival": "Unlike The usual protein bar (₹399): no peanuts, soybeans.",
+   "email.subject": "20% off Daybreak Choco Almond Bar"
+  },
+  "facts": {
+   "mrp": 599,
+   "sale_pct": 20,
+   "code_pct": 0,
+   "ship_threshold": 399,
+   "ship_fee": 49,
+   "emi_months": 3,
+   "return_days": 7,
+   "sale_price": 479,
+   "code_price": 479,
+   "savings": 120,
+   "savings_pct": 20,
+   "ships_free": true,
+   "delivered": 479,
+   "emi": 160,
+   "allergens": [
+    "en:milk",
+    "en:nuts"
+   ],
+   "vegan": "no",
+   "vegetarian": "yes",
+   "review_avg": 4.6,
+   "review_count": 212,
+   "rival_price": 399,
+   "rival_name": "The usual protein bar",
+   "rival_allergens": [
+    "en:milk",
+    "en:peanuts",
+    "en:soybeans"
+   ],
+   "rival_vegan": "no"
+  },
+  "plans": {
+   "allergy-parent": [
+    {
+     "concern": "allergy",
+     "question": "Is it safe for someone with an allergy?",
+     "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+     "role": "objection-handling",
+     "weight": 1.0,
+     "claims": [
+      "hero.badges",
+      "faq.allergens"
+     ],
+     "lines": {
+      "hero.badges": "Gluten-free",
+      "faq.allergens": "Contains: milk, nuts."
+     }
+    },
+    {
+     "concern": "diet",
+     "question": "Does it fit how I eat?",
+     "why": "Processing fluency: the worry on the reader's mind goes first, in plain words, so the page feels easy to trust.",
+     "role": "offer",
+     "weight": 0.6,
+     "claims": [
+      "hero.badges",
+      "faq.vegan"
+     ],
+     "lines": {
+      "hero.badges": "Gluten-free",
+      "faq.vegan": "No. Some ingredients are not plant-based, or may not be."
+     }
+    },
+    {
+     "concern": "compare",
+     "question": "Why this and not the usual one?",
+     "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+     "role": "objection-handling",
+     "weight": 0.5,
+     "claims": [
+      "compare.rival"
+     ],
+     "lines": {
+      "compare.rival": "Unlike The usual protein bar (₹399): no peanuts, soybeans."
+     }
+    },
+    {
+     "concern": "proof",
+     "question": "Has anyone like me liked it?",
+     "why": "Social proof only from a real review count (20 or more); none is invented.",
+     "role": "proof-testimonials",
+     "weight": 0.4,
+     "claims": [
+      "proof.reviews"
+     ],
+     "lines": {
+      "proof.reviews": "Rated 4.6 out of 5 by 212 buyers"
+     }
+    },
+    {
+     "concern": "delivery",
+     "question": "Will it reach me, and what if I don't like it?",
+     "why": "Risk reversal: returns and free shipping lower the cost of trying for a first-time or gift buyer.",
+     "role": "risk-reversal",
+     "weight": 0.3,
+     "claims": [
+      "faq.returns",
+      "offer.shipping"
+     ],
+     "lines": {
+      "faq.returns": "7 days to change your mind, no questions asked.",
+      "offer.shipping": "Ships free"
+     }
+    },
+    {
+     "concern": "price",
+     "question": "What does it cost me, really?",
+     "why": "Loss aversion: a budget reader feels the rupees saved more than the percent off.",
+     "role": "offer",
+     "weight": 0.2,
+     "claims": [
+      "pricing.emi",
+      "offer.savings",
+      "hero.price"
+     ],
+     "lines": {
+      "pricing.emi": "Or ₹160/month for 3 months",
+      "offer.savings": "You save ₹120 (20% off)",
+      "hero.price": "₹479 (MRP ₹599)"
+     }
+    }
+   ],
+   "gym-regular": [
+    {
+     "concern": "diet",
+     "question": "Does it fit how I eat?",
+     "why": "Processing fluency: the worry on the reader's mind goes first, in plain words, so the page feels easy to trust.",
+     "role": "offer",
+     "weight": 0.9,
+     "claims": [
+      "hero.badges",
+      "faq.vegan"
+     ],
+     "lines": {
+      "hero.badges": "Gluten-free",
+      "faq.vegan": "No. Some ingredients are not plant-based, or may not be."
+     }
+    },
+    {
+     "concern": "compare",
+     "question": "Why this and not the usual one?",
+     "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+     "role": "objection-handling",
+     "weight": 0.7,
+     "claims": [
+      "compare.rival"
+     ],
+     "lines": {
+      "compare.rival": "Unlike The usual protein bar (₹399): no peanuts, soybeans."
+     }
+    },
+    {
+     "concern": "proof",
+     "question": "Has anyone like me liked it?",
+     "why": "Social proof only from a real review count (20 or more); none is invented.",
+     "role": "proof-testimonials",
+     "weight": 0.6,
+     "claims": [
+      "proof.reviews"
+     ],
+     "lines": {
+      "proof.reviews": "Rated 4.6 out of 5 by 212 buyers"
+     }
+    },
+    {
+     "concern": "price",
+     "question": "What does it cost me, really?",
+     "why": "Loss aversion: a budget reader feels the rupees saved more than the percent off.",
+     "role": "offer",
+     "weight": 0.5,
+     "claims": [
+      "pricing.emi",
+      "offer.savings",
+      "hero.price"
+     ],
+     "lines": {
+      "pricing.emi": "Or ₹160/month for 3 months",
+      "offer.savings": "You save ₹120 (20% off)",
+      "hero.price": "₹479 (MRP ₹599)"
+     }
+    },
+    {
+     "concern": "allergy",
+     "question": "Is it safe for someone with an allergy?",
+     "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+     "role": "objection-handling",
+     "weight": 0.3,
+     "claims": [
+      "hero.badges",
+      "faq.allergens"
+     ],
+     "lines": {
+      "hero.badges": "Gluten-free",
+      "faq.allergens": "Contains: milk, nuts."
+     }
+    },
+    {
+     "concern": "delivery",
+     "question": "Will it reach me, and what if I don't like it?",
+     "why": "Risk reversal: returns and free shipping lower the cost of trying for a first-time or gift buyer.",
+     "role": "risk-reversal",
+     "weight": 0.2,
+     "claims": [
+      "faq.returns",
+      "offer.shipping"
+     ],
+     "lines": {
+      "faq.returns": "7 days to change your mind, no questions asked.",
+      "offer.shipping": "Ships free"
+     }
+    }
+   ],
+   "gift-buyer": [
+    {
+     "concern": "delivery",
+     "question": "Will it reach me, and what if I don't like it?",
+     "why": "Risk reversal: returns and free shipping lower the cost of trying for a first-time or gift buyer.",
+     "role": "risk-reversal",
+     "weight": 1.0,
+     "claims": [
+      "faq.returns",
+      "offer.shipping"
+     ],
+     "lines": {
+      "faq.returns": "7 days to change your mind, no questions asked.",
+      "offer.shipping": "Ships free"
+     }
+    },
+    {
+     "concern": "proof",
+     "question": "Has anyone like me liked it?",
+     "why": "Social proof only from a real review count (20 or more); none is invented.",
+     "role": "proof-testimonials",
+     "weight": 0.7,
+     "claims": [
+      "proof.reviews"
+     ],
+     "lines": {
+      "proof.reviews": "Rated 4.6 out of 5 by 212 buyers"
+     }
+    },
+    {
+     "concern": "allergy",
+     "question": "Is it safe for someone with an allergy?",
+     "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+     "role": "objection-handling",
+     "weight": 0.5,
+     "claims": [
+      "hero.badges",
+      "faq.allergens"
+     ],
+     "lines": {
+      "hero.badges": "Gluten-free",
+      "faq.allergens": "Contains: milk, nuts."
+     }
+    },
+    {
+     "concern": "price",
+     "question": "What does it cost me, really?",
+     "why": "Loss aversion: a budget reader feels the rupees saved more than the percent off.",
+     "role": "offer",
+     "weight": 0.4,
+     "claims": [
+      "pricing.emi",
+      "offer.savings",
+      "hero.price"
+     ],
+     "lines": {
+      "pricing.emi": "Or ₹160/month for 3 months",
+      "offer.savings": "You save ₹120 (20% off)",
+      "hero.price": "₹479 (MRP ₹599)"
+     }
+    },
+    {
+     "concern": "diet",
+     "question": "Does it fit how I eat?",
+     "why": "Processing fluency: the worry on the reader's mind goes first, in plain words, so the page feels easy to trust.",
+     "role": "offer",
+     "weight": 0.3,
+     "claims": [
+      "hero.badges",
+      "faq.vegan"
+     ],
+     "lines": {
+      "hero.badges": "Gluten-free",
+      "faq.vegan": "No. Some ingredients are not plant-based, or may not be."
+     }
+    },
+    {
+     "concern": "compare",
+     "question": "Why this and not the usual one?",
+     "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+     "role": "objection-handling",
+     "weight": 0.2,
+     "claims": [
+      "compare.rival"
+     ],
+     "lines": {
+      "compare.rival": "Unlike The usual protein bar (₹399): no peanuts, soybeans."
+     }
+    }
+   ],
+   "student": [
+    {
+     "concern": "price",
+     "question": "What does it cost me, really?",
+     "why": "Loss aversion: a budget reader feels the rupees saved more than the percent off.",
+     "role": "offer",
+     "weight": 1.0,
+     "claims": [
+      "pricing.emi",
+      "offer.savings",
+      "hero.price"
+     ],
+     "lines": {
+      "pricing.emi": "Or ₹160/month for 3 months",
+      "offer.savings": "You save ₹120 (20% off)",
+      "hero.price": "₹479 (MRP ₹599)"
+     }
+    },
+    {
+     "concern": "delivery",
+     "question": "Will it reach me, and what if I don't like it?",
+     "why": "Risk reversal: returns and free shipping lower the cost of trying for a first-time or gift buyer.",
+     "role": "risk-reversal",
+     "weight": 0.6,
+     "claims": [
+      "faq.returns",
+      "offer.shipping"
+     ],
+     "lines": {
+      "faq.returns": "7 days to change your mind, no questions asked.",
+      "offer.shipping": "Ships free"
+     }
+    },
+    {
+     "concern": "proof",
+     "question": "Has anyone like me liked it?",
+     "why": "Social proof only from a real review count (20 or more); none is invented.",
+     "role": "proof-testimonials",
+     "weight": 0.5,
+     "claims": [
+      "proof.reviews"
+     ],
+     "lines": {
+      "proof.reviews": "Rated 4.6 out of 5 by 212 buyers"
+     }
+    },
+    {
+     "concern": "compare",
+     "question": "Why this and not the usual one?",
+     "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+     "role": "objection-handling",
+     "weight": 0.4,
+     "claims": [
+      "compare.rival"
+     ],
+     "lines": {
+      "compare.rival": "Unlike The usual protein bar (₹399): no peanuts, soybeans."
+     }
+    },
+    {
+     "concern": "diet",
+     "question": "Does it fit how I eat?",
+     "why": "Processing fluency: the worry on the reader's mind goes first, in plain words, so the page feels easy to trust.",
+     "role": "offer",
+     "weight": 0.3,
+     "claims": [
+      "hero.badges",
+      "faq.vegan"
+     ],
+     "lines": {
+      "hero.badges": "Gluten-free",
+      "faq.vegan": "No. Some ingredients are not plant-based, or may not be."
+     }
+    },
+    {
+     "concern": "allergy",
+     "question": "Is it safe for someone with an allergy?",
+     "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+     "role": "objection-handling",
+     "weight": 0.2,
+     "claims": [
+      "hero.badges",
+      "faq.allergens"
+     ],
+     "lines": {
+      "hero.badges": "Gluten-free",
+      "faq.allergens": "Contains: milk, nuts."
+     }
+    }
+   ]
+  }
+ },
+ "milk-solids-in-chips": {
+  "steps": [
+   {
+    "edit": {
+     "add": "en:milk-solids",
+     "part": "chocolate chips"
+    }
+   }
+  ],
+  "results": [
+   {
+    "reachable_facts": [
+     "allergens",
+     "vegan",
+     "vegetarian"
+    ],
+    "changed_facts": [
+     "allergens",
+     "vegan"
+    ],
+    "lines": [
+     {
+      "claim": "hero.badges",
+      "before": "Vegan. Dairy-free. Gluten-free. Seriously good.",
+      "after": "Gluten-free",
+      "was_approved": true,
+      "path": [
+       "chocolate chips",
+       "en:milk-solids",
+       "en:dairy",
+       "hero.badges"
+      ]
+     },
+     {
+      "claim": "faq.allergens",
+      "before": "Contains: nuts.",
+      "after": "Contains: milk, nuts.",
+      "was_approved": false,
+      "path": [
+       "chocolate chips",
+       "en:milk-solids",
+       "en:dairy",
+       "faq.allergens"
+      ]
+     },
+     {
+      "claim": "faq.vegan",
+      "before": "Yes, every ingredient is plant-based.",
+      "after": "No. Some ingredients are not plant-based, or may not be.",
+      "was_approved": false,
+      "path": [
+       "chocolate chips",
+       "en:milk-solids",
+       "faq.vegan"
+      ]
+     },
+     {
+      "claim": "ad.diet",
+      "before": "Vegan · Dairy-free · Gluten-free. Snack without the guesswork.",
+      "after": "Gluten-free. Snack without the guesswork.",
+      "was_approved": false,
+      "path": [
+       "chocolate chips",
+       "en:milk-solids",
+       "en:dairy",
+       "ad.diet"
+      ]
+     },
+     {
+      "claim": "seo.title",
+      "before": "Daybreak Choco Almond Bar | Vegan · Dairy-free · Gluten-free",
+      "after": "Daybreak Choco Almond Bar | Gluten-free",
+      "was_approved": false,
+      "path": [
+       "chocolate chips",
+       "en:milk-solids",
+       "en:dairy",
+       "seo.title"
+      ]
+     },
+     {
+      "claim": "seo.description",
+      "before": "₹479. Contains nuts.",
+      "after": "₹479. Contains milk, nuts.",
+      "was_approved": false,
+      "path": [
+       "chocolate chips",
+       "en:milk-solids",
+       "en:dairy",
+       "seo.description"
+      ]
+     },
+     {
+      "claim": "jsonld.diet",
+      "before": "\"suitableForDiet\": [\"https://schema.org/VeganDiet\", \"https://schema.org/VegetarianDiet\", \"https://schema.org/GlutenFreeDiet\"]",
+      "after": "\"suitableForDiet\": [\"https://schema.org/VegetarianDiet\", \"https://schema.org/GlutenFreeDiet\"]",
+      "was_approved": false,
+      "path": [
+       "chocolate chips",
+       "en:milk-solids",
+       "en:dairy",
+       "jsonld.diet"
+      ]
+     },
+     {
+      "claim": "aeo.answer",
+      "before": "Is Daybreak Choco Almond Bar vegan? Yes. It contains nuts.",
+      "after": "Is Daybreak Choco Almond Bar vegan? No. It contains milk, nuts.",
+      "was_approved": false,
+      "path": [
+       "chocolate chips",
+       "en:milk-solids",
+       "en:dairy",
+       "aeo.answer"
+      ]
+     },
+     {
+      "claim": "compare.rival",
+      "before": "Unlike The usual protein bar (₹399): no milk, peanuts, soybeans and fully plant-based.",
+      "after": "Unlike The usual protein bar (₹399): no peanuts, soybeans.",
+      "was_approved": false,
+      "path": [
+       "chocolate chips",
+       "en:milk-solids",
+       "en:dairy",
+       "compare.rival"
+      ]
+     },
+     {
+      "claim": "email.subject",
+      "before": "20% off Daybreak Choco Almond Bar (vegan)",
+      "after": "20% off Daybreak Choco Almond Bar",
+      "was_approved": false,
+      "path": [
+       "chocolate chips",
+       "en:milk-solids",
+       "email.subject"
+      ]
+     }
+    ],
+    "untouched_approved": [
+     "faq.returns"
+    ]
+   }
+  ],
+  "lines": {
+   "hero.badges": "Gluten-free",
+   "hero.price": "₹479 (MRP ₹599)",
+   "offer.savings": "You save ₹120 (20% off)",
+   "offer.shipping": "Ships free",
+   "pricing.emi": "Or ₹160/month for 3 months",
+   "faq.allergens": "Contains: milk, nuts.",
+   "faq.vegan": "No. Some ingredients are not plant-based, or may not be.",
+   "faq.returns": "7 days to change your mind, no questions asked.",
+   "ad.diet": "Gluten-free. Snack without the guesswork.",
+   "ad.price": "20% off today. Ships free.",
+   "seo.title": "Daybreak Choco Almond Bar | Gluten-free",
+   "seo.description": "₹479. Contains milk, nuts.",
+   "jsonld.offer": "\"offers\": {\"@type\": \"Offer\", \"price\": \"479\", \"priceCurrency\": \"INR\"}",
+   "jsonld.diet": "\"suitableForDiet\": [\"https://schema.org/VegetarianDiet\", \"https://schema.org/GlutenFreeDiet\"]",
+   "aeo.answer": "Is Daybreak Choco Almond Bar vegan? No. It contains milk, nuts.",
+   "proof.reviews": "Rated 4.6 out of 5 by 212 buyers",
+   "compare.rival": "Unlike The usual protein bar (₹399): no peanuts, soybeans.",
+   "email.subject": "20% off Daybreak Choco Almond Bar"
+  },
+  "facts": {
+   "mrp": 599,
+   "sale_pct": 20,
+   "code_pct": 0,
+   "ship_threshold": 399,
+   "ship_fee": 49,
+   "emi_months": 3,
+   "return_days": 7,
+   "sale_price": 479,
+   "code_price": 479,
+   "savings": 120,
+   "savings_pct": 20,
+   "ships_free": true,
+   "delivered": 479,
+   "emi": 160,
+   "allergens": [
+    "en:milk",
+    "en:nuts"
+   ],
+   "vegan": "no",
+   "vegetarian": "yes",
+   "review_avg": 4.6,
+   "review_count": 212,
+   "rival_price": 399,
+   "rival_name": "The usual protein bar",
+   "rival_allergens": [
+    "en:milk",
+    "en:peanuts",
+    "en:soybeans"
+   ],
+   "rival_vegan": "no"
+  },
+  "plans": {
+   "allergy-parent": [
+    {
+     "concern": "allergy",
+     "question": "Is it safe for someone with an allergy?",
+     "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+     "role": "objection-handling",
+     "weight": 1.0,
+     "claims": [
+      "hero.badges",
+      "faq.allergens"
+     ],
+     "lines": {
+      "hero.badges": "Gluten-free",
+      "faq.allergens": "Contains: milk, nuts."
+     }
+    },
+    {
+     "concern": "diet",
+     "question": "Does it fit how I eat?",
+     "why": "Processing fluency: the worry on the reader's mind goes first, in plain words, so the page feels easy to trust.",
+     "role": "offer",
+     "weight": 0.6,
+     "claims": [
+      "hero.badges",
+      "faq.vegan"
+     ],
+     "lines": {
+      "hero.badges": "Gluten-free",
+      "faq.vegan": "No. Some ingredients are not plant-based, or may not be."
+     }
+    },
+    {
+     "concern": "compare",
+     "question": "Why this and not the usual one?",
+     "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+     "role": "objection-handling",
+     "weight": 0.5,
+     "claims": [
+      "compare.rival"
+     ],
+     "lines": {
+      "compare.rival": "Unlike The usual protein bar (₹399): no peanuts, soybeans."
+     }
+    },
+    {
+     "concern": "proof",
+     "question": "Has anyone like me liked it?",
+     "why": "Social proof only from a real review count (20 or more); none is invented.",
+     "role": "proof-testimonials",
+     "weight": 0.4,
+     "claims": [
+      "proof.reviews"
+     ],
+     "lines": {
+      "proof.reviews": "Rated 4.6 out of 5 by 212 buyers"
+     }
+    },
+    {
+     "concern": "delivery",
+     "question": "Will it reach me, and what if I don't like it?",
+     "why": "Risk reversal: returns and free shipping lower the cost of trying for a first-time or gift buyer.",
+     "role": "risk-reversal",
+     "weight": 0.3,
+     "claims": [
+      "faq.returns",
+      "offer.shipping"
+     ],
+     "lines": {
+      "faq.returns": "7 days to change your mind, no questions asked.",
+      "offer.shipping": "Ships free"
+     }
+    },
+    {
+     "concern": "price",
+     "question": "What does it cost me, really?",
+     "why": "Loss aversion: a budget reader feels the rupees saved more than the percent off.",
+     "role": "offer",
+     "weight": 0.2,
+     "claims": [
+      "pricing.emi",
+      "offer.savings",
+      "hero.price"
+     ],
+     "lines": {
+      "pricing.emi": "Or ₹160/month for 3 months",
+      "offer.savings": "You save ₹120 (20% off)",
+      "hero.price": "₹479 (MRP ₹599)"
+     }
+    }
+   ],
+   "gym-regular": [
+    {
+     "concern": "diet",
+     "question": "Does it fit how I eat?",
+     "why": "Processing fluency: the worry on the reader's mind goes first, in plain words, so the page feels easy to trust.",
+     "role": "offer",
+     "weight": 0.9,
+     "claims": [
+      "hero.badges",
+      "faq.vegan"
+     ],
+     "lines": {
+      "hero.badges": "Gluten-free",
+      "faq.vegan": "No. Some ingredients are not plant-based, or may not be."
+     }
+    },
+    {
+     "concern": "compare",
+     "question": "Why this and not the usual one?",
+     "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+     "role": "objection-handling",
+     "weight": 0.7,
+     "claims": [
+      "compare.rival"
+     ],
+     "lines": {
+      "compare.rival": "Unlike The usual protein bar (₹399): no peanuts, soybeans."
+     }
+    },
+    {
+     "concern": "proof",
+     "question": "Has anyone like me liked it?",
+     "why": "Social proof only from a real review count (20 or more); none is invented.",
+     "role": "proof-testimonials",
+     "weight": 0.6,
+     "claims": [
+      "proof.reviews"
+     ],
+     "lines": {
+      "proof.reviews": "Rated 4.6 out of 5 by 212 buyers"
+     }
+    },
+    {
+     "concern": "price",
+     "question": "What does it cost me, really?",
+     "why": "Loss aversion: a budget reader feels the rupees saved more than the percent off.",
+     "role": "offer",
+     "weight": 0.5,
+     "claims": [
+      "pricing.emi",
+      "offer.savings",
+      "hero.price"
+     ],
+     "lines": {
+      "pricing.emi": "Or ₹160/month for 3 months",
+      "offer.savings": "You save ₹120 (20% off)",
+      "hero.price": "₹479 (MRP ₹599)"
+     }
+    },
+    {
+     "concern": "allergy",
+     "question": "Is it safe for someone with an allergy?",
+     "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+     "role": "objection-handling",
+     "weight": 0.3,
+     "claims": [
+      "hero.badges",
+      "faq.allergens"
+     ],
+     "lines": {
+      "hero.badges": "Gluten-free",
+      "faq.allergens": "Contains: milk, nuts."
+     }
+    },
+    {
+     "concern": "delivery",
+     "question": "Will it reach me, and what if I don't like it?",
+     "why": "Risk reversal: returns and free shipping lower the cost of trying for a first-time or gift buyer.",
+     "role": "risk-reversal",
+     "weight": 0.2,
+     "claims": [
+      "faq.returns",
+      "offer.shipping"
+     ],
+     "lines": {
+      "faq.returns": "7 days to change your mind, no questions asked.",
+      "offer.shipping": "Ships free"
+     }
+    }
+   ],
+   "gift-buyer": [
+    {
+     "concern": "delivery",
+     "question": "Will it reach me, and what if I don't like it?",
+     "why": "Risk reversal: returns and free shipping lower the cost of trying for a first-time or gift buyer.",
+     "role": "risk-reversal",
+     "weight": 1.0,
+     "claims": [
+      "faq.returns",
+      "offer.shipping"
+     ],
+     "lines": {
+      "faq.returns": "7 days to change your mind, no questions asked.",
+      "offer.shipping": "Ships free"
+     }
+    },
+    {
+     "concern": "proof",
+     "question": "Has anyone like me liked it?",
+     "why": "Social proof only from a real review count (20 or more); none is invented.",
+     "role": "proof-testimonials",
+     "weight": 0.7,
+     "claims": [
+      "proof.reviews"
+     ],
+     "lines": {
+      "proof.reviews": "Rated 4.6 out of 5 by 212 buyers"
+     }
+    },
+    {
+     "concern": "allergy",
+     "question": "Is it safe for someone with an allergy?",
+     "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+     "role": "objection-handling",
+     "weight": 0.5,
+     "claims": [
+      "hero.badges",
+      "faq.allergens"
+     ],
+     "lines": {
+      "hero.badges": "Gluten-free",
+      "faq.allergens": "Contains: milk, nuts."
+     }
+    },
+    {
+     "concern": "price",
+     "question": "What does it cost me, really?",
+     "why": "Loss aversion: a budget reader feels the rupees saved more than the percent off.",
+     "role": "offer",
+     "weight": 0.4,
+     "claims": [
+      "pricing.emi",
+      "offer.savings",
+      "hero.price"
+     ],
+     "lines": {
+      "pricing.emi": "Or ₹160/month for 3 months",
+      "offer.savings": "You save ₹120 (20% off)",
+      "hero.price": "₹479 (MRP ₹599)"
+     }
+    },
+    {
+     "concern": "diet",
+     "question": "Does it fit how I eat?",
+     "why": "Processing fluency: the worry on the reader's mind goes first, in plain words, so the page feels easy to trust.",
+     "role": "offer",
+     "weight": 0.3,
+     "claims": [
+      "hero.badges",
+      "faq.vegan"
+     ],
+     "lines": {
+      "hero.badges": "Gluten-free",
+      "faq.vegan": "No. Some ingredients are not plant-based, or may not be."
+     }
+    },
+    {
+     "concern": "compare",
+     "question": "Why this and not the usual one?",
+     "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+     "role": "objection-handling",
+     "weight": 0.2,
+     "claims": [
+      "compare.rival"
+     ],
+     "lines": {
+      "compare.rival": "Unlike The usual protein bar (₹399): no peanuts, soybeans."
+     }
+    }
+   ],
+   "student": [
+    {
+     "concern": "price",
+     "question": "What does it cost me, really?",
+     "why": "Loss aversion: a budget reader feels the rupees saved more than the percent off.",
+     "role": "offer",
+     "weight": 1.0,
+     "claims": [
+      "pricing.emi",
+      "offer.savings",
+      "hero.price"
+     ],
+     "lines": {
+      "pricing.emi": "Or ₹160/month for 3 months",
+      "offer.savings": "You save ₹120 (20% off)",
+      "hero.price": "₹479 (MRP ₹599)"
+     }
+    },
+    {
+     "concern": "delivery",
+     "question": "Will it reach me, and what if I don't like it?",
+     "why": "Risk reversal: returns and free shipping lower the cost of trying for a first-time or gift buyer.",
+     "role": "risk-reversal",
+     "weight": 0.6,
+     "claims": [
+      "faq.returns",
+      "offer.shipping"
+     ],
+     "lines": {
+      "faq.returns": "7 days to change your mind, no questions asked.",
+      "offer.shipping": "Ships free"
+     }
+    },
+    {
+     "concern": "proof",
+     "question": "Has anyone like me liked it?",
+     "why": "Social proof only from a real review count (20 or more); none is invented.",
+     "role": "proof-testimonials",
+     "weight": 0.5,
+     "claims": [
+      "proof.reviews"
+     ],
+     "lines": {
+      "proof.reviews": "Rated 4.6 out of 5 by 212 buyers"
+     }
+    },
+    {
+     "concern": "compare",
+     "question": "Why this and not the usual one?",
+     "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+     "role": "objection-handling",
+     "weight": 0.4,
+     "claims": [
+      "compare.rival"
+     ],
+     "lines": {
+      "compare.rival": "Unlike The usual protein bar (₹399): no peanuts, soybeans."
+     }
+    },
+    {
+     "concern": "diet",
+     "question": "Does it fit how I eat?",
+     "why": "Processing fluency: the worry on the reader's mind goes first, in plain words, so the page feels easy to trust.",
+     "role": "offer",
+     "weight": 0.3,
+     "claims": [
+      "hero.badges",
+      "faq.vegan"
+     ],
+     "lines": {
+      "hero.badges": "Gluten-free",
+      "faq.vegan": "No. Some ingredients are not plant-based, or may not be."
+     }
+    },
+    {
+     "concern": "allergy",
+     "question": "Is it safe for someone with an allergy?",
+     "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+     "role": "objection-handling",
+     "weight": 0.2,
+     "claims": [
+      "hero.badges",
+      "faq.allergens"
+     ],
+     "lines": {
+      "hero.badges": "Gluten-free",
+      "faq.allergens": "Contains: milk, nuts."
+     }
+    }
+   ]
+  }
+ },
+ "mrp-449": {
+  "steps": [
+   {
+    "edit": {
+     "fact": "mrp",
+     "value": 449
+    }
+   }
+  ],
+  "results": [
+   {
+    "reachable_facts": [
+     "code_price",
+     "delivered",
+     "emi",
+     "sale_price",
+     "savings",
+     "savings_pct",
+     "ships_free"
+    ],
+    "changed_facts": [
+     "code_price",
+     "delivered",
+     "emi",
+     "mrp",
+     "sale_price",
+     "savings",
+     "ships_free"
+    ],
+    "lines": [
+     {
+      "claim": "hero.price",
+      "before": "₹479 (MRP ₹599)",
+      "after": "₹359 (MRP ₹449)",
+      "was_approved": false,
+      "path": [
+       "mrp",
+       "hero.price"
+      ]
+     },
+     {
+      "claim": "offer.savings",
+      "before": "You save ₹120 (20% off)",
+      "after": "You save ₹90 (20% off)",
+      "was_approved": false,
+      "path": [
+       "mrp",
+       "savings_pct",
+       "offer.savings"
+      ]
+     },
+     {
+      "claim": "offer.shipping",
+      "before": "Ships free",
+      "after": "Shipping ₹49 (free over ₹399)",
+      "was_approved": false,
+      "path": [
+       "mrp",
+       "sale_price",
+       "code_price",
+       "ships_free",
+       "offer.shipping"
+      ]
+     },
+     {
+      "claim": "pricing.emi",
+      "before": "Or ₹160/month for 3 months",
+      "after": "Or ₹136/month for 3 months",
+      "was_approved": false,
+      "path": [
+       "mrp",
+       "sale_price",
+       "code_price",
+       "delivered",
+       "emi",
+       "pricing.emi"
+      ]
+     },
+     {
+      "claim": "ad.price",
+      "before": "20% off today. Ships free.",
+      "after": "20% off today.",
+      "was_approved": false,
+      "path": [
+       "mrp",
+       "savings_pct",
+       "ad.price"
+      ]
+     },
+     {
+      "claim": "seo.description",
+      "before": "₹479. Contains nuts.",
+      "after": "₹359. Contains nuts.",
+      "was_approved": false,
+      "path": [
+       "mrp",
+       "sale_price",
+       "code_price",
+       "seo.description"
+      ]
+     },
+     {
+      "claim": "jsonld.offer",
+      "before": "\"offers\": {\"@type\": \"Offer\", \"price\": \"479\", \"priceCurrency\": \"INR\"}",
+      "after": "\"offers\": {\"@type\": \"Offer\", \"price\": \"359\", \"priceCurrency\": \"INR\"}",
+      "was_approved": false,
+      "path": [
+       "mrp",
+       "sale_price",
+       "code_price",
+       "jsonld.offer"
+      ]
+     }
+    ],
+    "untouched_approved": [
+     "faq.returns",
+     "hero.badges"
+    ]
+   }
+  ],
+  "lines": {
+   "hero.badges": "Vegan. Dairy-free. Gluten-free. Seriously good.",
+   "hero.price": "₹359 (MRP ₹449)",
+   "offer.savings": "You save ₹90 (20% off)",
+   "offer.shipping": "Shipping ₹49 (free over ₹399)",
+   "pricing.emi": "Or ₹136/month for 3 months",
+   "faq.allergens": "Contains: nuts.",
+   "faq.vegan": "Yes, every ingredient is plant-based.",
+   "faq.returns": "7 days to change your mind, no questions asked.",
+   "ad.diet": "Vegan · Dairy-free · Gluten-free. Snack without the guesswork.",
+   "ad.price": "20% off today.",
+   "seo.title": "Daybreak Choco Almond Bar | Vegan · Dairy-free · Gluten-free",
+   "seo.description": "₹359. Contains nuts.",
+   "jsonld.offer": "\"offers\": {\"@type\": \"Offer\", \"price\": \"359\", \"priceCurrency\": \"INR\"}",
+   "jsonld.diet": "\"suitableForDiet\": [\"https://schema.org/VeganDiet\", \"https://schema.org/VegetarianDiet\", \"https://schema.org/GlutenFreeDiet\"]",
+   "aeo.answer": "Is Daybreak Choco Almond Bar vegan? Yes. It contains nuts.",
+   "proof.reviews": "Rated 4.6 out of 5 by 212 buyers",
+   "compare.rival": "Unlike The usual protein bar (₹399): no milk, peanuts, soybeans and fully plant-based.",
+   "email.subject": "20% off Daybreak Choco Almond Bar (vegan)"
+  },
+  "facts": {
+   "mrp": 449,
+   "sale_pct": 20,
+   "code_pct": 0,
+   "ship_threshold": 399,
+   "ship_fee": 49,
+   "emi_months": 3,
+   "return_days": 7,
+   "sale_price": 359,
+   "code_price": 359,
+   "savings": 90,
+   "savings_pct": 20,
+   "ships_free": false,
+   "delivered": 408,
+   "emi": 136,
+   "allergens": [
+    "en:nuts"
+   ],
+   "vegan": "yes",
+   "vegetarian": "yes",
+   "review_avg": 4.6,
+   "review_count": 212,
+   "rival_price": 399,
+   "rival_name": "The usual protein bar",
+   "rival_allergens": [
+    "en:milk",
+    "en:peanuts",
+    "en:soybeans"
+   ],
+   "rival_vegan": "no"
+  },
+  "plans": {
+   "allergy-parent": [
+    {
+     "concern": "allergy",
+     "question": "Is it safe for someone with an allergy?",
+     "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+     "role": "objection-handling",
+     "weight": 1.0,
+     "claims": [
+      "hero.badges",
+      "faq.allergens"
+     ],
+     "lines": {
+      "hero.badges": "Vegan. Dairy-free. Gluten-free. Seriously good.",
+      "faq.allergens": "Contains: nuts."
+     }
+    },
+    {
+     "concern": "diet",
+     "question": "Does it fit how I eat?",
+     "why": "Processing fluency: the worry on the reader's mind goes first, in plain words, so the page feels easy to trust.",
+     "role": "offer",
+     "weight": 0.6,
+     "claims": [
+      "hero.badges",
+      "faq.vegan"
+     ],
+     "lines": {
+      "hero.badges": "Vegan. Dairy-free. Gluten-free. Seriously good.",
+      "faq.vegan": "Yes, every ingredient is plant-based."
+     }
+    },
+    {
+     "concern": "compare",
+     "question": "Why this and not the usual one?",
+     "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+     "role": "objection-handling",
+     "weight": 0.5,
+     "claims": [
+      "compare.rival"
+     ],
+     "lines": {
+      "compare.rival": "Unlike The usual protein bar (₹399): no milk, peanuts, soybeans and fully plant-based."
+     }
+    },
+    {
+     "concern": "proof",
+     "question": "Has anyone like me liked it?",
+     "why": "Social proof only from a real review count (20 or more); none is invented.",
+     "role": "proof-testimonials",
+     "weight": 0.4,
+     "claims": [
+      "proof.reviews"
+     ],
+     "lines": {
+      "proof.reviews": "Rated 4.6 out of 5 by 212 buyers"
+     }
+    },
+    {
+     "concern": "delivery",
+     "question": "Will it reach me, and what if I don't like it?",
+     "why": "Risk reversal: returns and free shipping lower the cost of trying for a first-time or gift buyer.",
+     "role": "risk-reversal",
+     "weight": 0.3,
+     "claims": [
+      "faq.returns",
+      "offer.shipping"
+     ],
+     "lines": {
+      "faq.returns": "7 days to change your mind, no questions asked.",
+      "offer.shipping": "Shipping ₹49 (free over ₹399)"
+     }
+    },
+    {
+     "concern": "price",
+     "question": "What does it cost me, really?",
+     "why": "Loss aversion: a budget reader feels the rupees saved more than the percent off.",
+     "role": "offer",
+     "weight": 0.2,
+     "claims": [
+      "pricing.emi",
+      "offer.savings",
+      "hero.price"
+     ],
+     "lines": {
+      "pricing.emi": "Or ₹136/month for 3 months",
+      "offer.savings": "You save ₹90 (20% off)",
+      "hero.price": "₹359 (MRP ₹449)"
+     }
+    }
+   ],
+   "gym-regular": [
+    {
+     "concern": "diet",
+     "question": "Does it fit how I eat?",
+     "why": "Processing fluency: the worry on the reader's mind goes first, in plain words, so the page feels easy to trust.",
+     "role": "offer",
+     "weight": 0.9,
+     "claims": [
+      "hero.badges",
+      "faq.vegan"
+     ],
+     "lines": {
+      "hero.badges": "Vegan. Dairy-free. Gluten-free. Seriously good.",
+      "faq.vegan": "Yes, every ingredient is plant-based."
+     }
+    },
+    {
+     "concern": "compare",
+     "question": "Why this and not the usual one?",
+     "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+     "role": "objection-handling",
+     "weight": 0.7,
+     "claims": [
+      "compare.rival"
+     ],
+     "lines": {
+      "compare.rival": "Unlike The usual protein bar (₹399): no milk, peanuts, soybeans and fully plant-based."
+     }
+    },
+    {
+     "concern": "proof",
+     "question": "Has anyone like me liked it?",
+     "why": "Social proof only from a real review count (20 or more); none is invented.",
+     "role": "proof-testimonials",
+     "weight": 0.6,
+     "claims": [
+      "proof.reviews"
+     ],
+     "lines": {
+      "proof.reviews": "Rated 4.6 out of 5 by 212 buyers"
+     }
+    },
+    {
+     "concern": "price",
+     "question": "What does it cost me, really?",
+     "why": "Loss aversion: a budget reader feels the rupees saved more than the percent off.",
+     "role": "offer",
+     "weight": 0.5,
+     "claims": [
+      "pricing.emi",
+      "offer.savings",
+      "hero.price"
+     ],
+     "lines": {
+      "pricing.emi": "Or ₹136/month for 3 months",
+      "offer.savings": "You save ₹90 (20% off)",
+      "hero.price": "₹359 (MRP ₹449)"
+     }
+    },
+    {
+     "concern": "allergy",
+     "question": "Is it safe for someone with an allergy?",
+     "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+     "role": "objection-handling",
+     "weight": 0.3,
+     "claims": [
+      "hero.badges",
+      "faq.allergens"
+     ],
+     "lines": {
+      "hero.badges": "Vegan. Dairy-free. Gluten-free. Seriously good.",
+      "faq.allergens": "Contains: nuts."
+     }
+    },
+    {
+     "concern": "delivery",
+     "question": "Will it reach me, and what if I don't like it?",
+     "why": "Risk reversal: returns and free shipping lower the cost of trying for a first-time or gift buyer.",
+     "role": "risk-reversal",
+     "weight": 0.2,
+     "claims": [
+      "faq.returns",
+      "offer.shipping"
+     ],
+     "lines": {
+      "faq.returns": "7 days to change your mind, no questions asked.",
+      "offer.shipping": "Shipping ₹49 (free over ₹399)"
+     }
+    }
+   ],
+   "gift-buyer": [
+    {
+     "concern": "delivery",
+     "question": "Will it reach me, and what if I don't like it?",
+     "why": "Risk reversal: returns and free shipping lower the cost of trying for a first-time or gift buyer.",
+     "role": "risk-reversal",
+     "weight": 1.0,
+     "claims": [
+      "faq.returns",
+      "offer.shipping"
+     ],
+     "lines": {
+      "faq.returns": "7 days to change your mind, no questions asked.",
+      "offer.shipping": "Shipping ₹49 (free over ₹399)"
+     }
+    },
+    {
+     "concern": "proof",
+     "question": "Has anyone like me liked it?",
+     "why": "Social proof only from a real review count (20 or more); none is invented.",
+     "role": "proof-testimonials",
+     "weight": 0.7,
+     "claims": [
+      "proof.reviews"
+     ],
+     "lines": {
+      "proof.reviews": "Rated 4.6 out of 5 by 212 buyers"
+     }
+    },
+    {
+     "concern": "allergy",
+     "question": "Is it safe for someone with an allergy?",
+     "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+     "role": "objection-handling",
+     "weight": 0.5,
+     "claims": [
+      "hero.badges",
+      "faq.allergens"
+     ],
+     "lines": {
+      "hero.badges": "Vegan. Dairy-free. Gluten-free. Seriously good.",
+      "faq.allergens": "Contains: nuts."
+     }
+    },
+    {
+     "concern": "price",
+     "question": "What does it cost me, really?",
+     "why": "Loss aversion: a budget reader feels the rupees saved more than the percent off.",
+     "role": "offer",
+     "weight": 0.4,
+     "claims": [
+      "pricing.emi",
+      "offer.savings",
+      "hero.price"
+     ],
+     "lines": {
+      "pricing.emi": "Or ₹136/month for 3 months",
+      "offer.savings": "You save ₹90 (20% off)",
+      "hero.price": "₹359 (MRP ₹449)"
+     }
+    },
+    {
+     "concern": "diet",
+     "question": "Does it fit how I eat?",
+     "why": "Processing fluency: the worry on the reader's mind goes first, in plain words, so the page feels easy to trust.",
+     "role": "offer",
+     "weight": 0.3,
+     "claims": [
+      "hero.badges",
+      "faq.vegan"
+     ],
+     "lines": {
+      "hero.badges": "Vegan. Dairy-free. Gluten-free. Seriously good.",
+      "faq.vegan": "Yes, every ingredient is plant-based."
+     }
+    },
+    {
+     "concern": "compare",
+     "question": "Why this and not the usual one?",
+     "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+     "role": "objection-handling",
+     "weight": 0.2,
+     "claims": [
+      "compare.rival"
+     ],
+     "lines": {
+      "compare.rival": "Unlike The usual protein bar (₹399): no milk, peanuts, soybeans and fully plant-based."
+     }
+    }
+   ],
+   "student": [
+    {
+     "concern": "price",
+     "question": "What does it cost me, really?",
+     "why": "Loss aversion: a budget reader feels the rupees saved more than the percent off.",
+     "role": "offer",
+     "weight": 1.0,
+     "claims": [
+      "pricing.emi",
+      "offer.savings",
+      "hero.price"
+     ],
+     "lines": {
+      "pricing.emi": "Or ₹136/month for 3 months",
+      "offer.savings": "You save ₹90 (20% off)",
+      "hero.price": "₹359 (MRP ₹449)"
+     }
+    },
+    {
+     "concern": "delivery",
+     "question": "Will it reach me, and what if I don't like it?",
+     "why": "Risk reversal: returns and free shipping lower the cost of trying for a first-time or gift buyer.",
+     "role": "risk-reversal",
+     "weight": 0.6,
+     "claims": [
+      "faq.returns",
+      "offer.shipping"
+     ],
+     "lines": {
+      "faq.returns": "7 days to change your mind, no questions asked.",
+      "offer.shipping": "Shipping ₹49 (free over ₹399)"
+     }
+    },
+    {
+     "concern": "proof",
+     "question": "Has anyone like me liked it?",
+     "why": "Social proof only from a real review count (20 or more); none is invented.",
+     "role": "proof-testimonials",
+     "weight": 0.5,
+     "claims": [
+      "proof.reviews"
+     ],
+     "lines": {
+      "proof.reviews": "Rated 4.6 out of 5 by 212 buyers"
+     }
+    },
+    {
+     "concern": "compare",
+     "question": "Why this and not the usual one?",
+     "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+     "role": "objection-handling",
+     "weight": 0.4,
+     "claims": [
+      "compare.rival"
+     ],
+     "lines": {
+      "compare.rival": "Unlike The usual protein bar (₹399): no milk, peanuts, soybeans and fully plant-based."
+     }
+    },
+    {
+     "concern": "diet",
+     "question": "Does it fit how I eat?",
+     "why": "Processing fluency: the worry on the reader's mind goes first, in plain words, so the page feels easy to trust.",
+     "role": "offer",
+     "weight": 0.3,
+     "claims": [
+      "hero.badges",
+      "faq.vegan"
+     ],
+     "lines": {
+      "hero.badges": "Vegan. Dairy-free. Gluten-free. Seriously good.",
+      "faq.vegan": "Yes, every ingredient is plant-based."
+     }
+    },
+    {
+     "concern": "allergy",
+     "question": "Is it safe for someone with an allergy?",
+     "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+     "role": "objection-handling",
+     "weight": 0.2,
+     "claims": [
+      "hero.badges",
+      "faq.allergens"
+     ],
+     "lines": {
+      "hero.badges": "Vegan. Dairy-free. Gluten-free. Seriously good.",
+      "faq.allergens": "Contains: nuts."
+     }
+    }
+   ]
+  }
+ },
+ "ship-fee-59": {
+  "steps": [
+   {
+    "edit": {
+     "fact": "ship_fee",
+     "value": 59
+    }
+   }
+  ],
+  "results": [
+   {
+    "reachable_facts": [
+     "delivered",
+     "emi"
+    ],
+    "changed_facts": [
+     "ship_fee"
+    ],
+    "lines": [],
+    "untouched_approved": [
+     "faq.returns",
+     "hero.badges"
+    ]
+   }
+  ],
+  "lines": {
+   "hero.badges": "Vegan. Dairy-free. Gluten-free. Seriously good.",
+   "hero.price": "₹479 (MRP ₹599)",
+   "offer.savings": "You save ₹120 (20% off)",
+   "offer.shipping": "Ships free",
+   "pricing.emi": "Or ₹160/month for 3 months",
+   "faq.allergens": "Contains: nuts.",
+   "faq.vegan": "Yes, every ingredient is plant-based.",
+   "faq.returns": "7 days to change your mind, no questions asked.",
+   "ad.diet": "Vegan · Dairy-free · Gluten-free. Snack without the guesswork.",
+   "ad.price": "20% off today. Ships free.",
+   "seo.title": "Daybreak Choco Almond Bar | Vegan · Dairy-free · Gluten-free",
+   "seo.description": "₹479. Contains nuts.",
+   "jsonld.offer": "\"offers\": {\"@type\": \"Offer\", \"price\": \"479\", \"priceCurrency\": \"INR\"}",
+   "jsonld.diet": "\"suitableForDiet\": [\"https://schema.org/VeganDiet\", \"https://schema.org/VegetarianDiet\", \"https://schema.org/GlutenFreeDiet\"]",
+   "aeo.answer": "Is Daybreak Choco Almond Bar vegan? Yes. It contains nuts.",
+   "proof.reviews": "Rated 4.6 out of 5 by 212 buyers",
+   "compare.rival": "Unlike The usual protein bar (₹399): no milk, peanuts, soybeans and fully plant-based.",
+   "email.subject": "20% off Daybreak Choco Almond Bar (vegan)"
+  },
+  "facts": {
+   "mrp": 599,
+   "sale_pct": 20,
+   "code_pct": 0,
+   "ship_threshold": 399,
+   "ship_fee": 59,
+   "emi_months": 3,
+   "return_days": 7,
+   "sale_price": 479,
+   "code_price": 479,
+   "savings": 120,
+   "savings_pct": 20,
+   "ships_free": true,
+   "delivered": 479,
+   "emi": 160,
+   "allergens": [
+    "en:nuts"
+   ],
+   "vegan": "yes",
+   "vegetarian": "yes",
+   "review_avg": 4.6,
+   "review_count": 212,
+   "rival_price": 399,
+   "rival_name": "The usual protein bar",
+   "rival_allergens": [
+    "en:milk",
+    "en:peanuts",
+    "en:soybeans"
+   ],
+   "rival_vegan": "no"
+  },
+  "plans": {
+   "allergy-parent": [
+    {
+     "concern": "allergy",
+     "question": "Is it safe for someone with an allergy?",
+     "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+     "role": "objection-handling",
+     "weight": 1.0,
+     "claims": [
+      "hero.badges",
+      "faq.allergens"
+     ],
+     "lines": {
+      "hero.badges": "Vegan. Dairy-free. Gluten-free. Seriously good.",
+      "faq.allergens": "Contains: nuts."
+     }
+    },
+    {
+     "concern": "diet",
+     "question": "Does it fit how I eat?",
+     "why": "Processing fluency: the worry on the reader's mind goes first, in plain words, so the page feels easy to trust.",
+     "role": "offer",
+     "weight": 0.6,
+     "claims": [
+      "hero.badges",
+      "faq.vegan"
+     ],
+     "lines": {
+      "hero.badges": "Vegan. Dairy-free. Gluten-free. Seriously good.",
+      "faq.vegan": "Yes, every ingredient is plant-based."
+     }
+    },
+    {
+     "concern": "compare",
+     "question": "Why this and not the usual one?",
+     "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+     "role": "objection-handling",
+     "weight": 0.5,
+     "claims": [
+      "compare.rival"
+     ],
+     "lines": {
+      "compare.rival": "Unlike The usual protein bar (₹399): no milk, peanuts, soybeans and fully plant-based."
+     }
+    },
+    {
+     "concern": "proof",
+     "question": "Has anyone like me liked it?",
+     "why": "Social proof only from a real review count (20 or more); none is invented.",
+     "role": "proof-testimonials",
+     "weight": 0.4,
+     "claims": [
+      "proof.reviews"
+     ],
+     "lines": {
+      "proof.reviews": "Rated 4.6 out of 5 by 212 buyers"
+     }
+    },
+    {
+     "concern": "delivery",
+     "question": "Will it reach me, and what if I don't like it?",
+     "why": "Risk reversal: returns and free shipping lower the cost of trying for a first-time or gift buyer.",
+     "role": "risk-reversal",
+     "weight": 0.3,
+     "claims": [
+      "faq.returns",
+      "offer.shipping"
+     ],
+     "lines": {
+      "faq.returns": "7 days to change your mind, no questions asked.",
+      "offer.shipping": "Ships free"
+     }
+    },
+    {
+     "concern": "price",
+     "question": "What does it cost me, really?",
+     "why": "Loss aversion: a budget reader feels the rupees saved more than the percent off.",
+     "role": "offer",
+     "weight": 0.2,
+     "claims": [
+      "pricing.emi",
+      "offer.savings",
+      "hero.price"
+     ],
+     "lines": {
+      "pricing.emi": "Or ₹160/month for 3 months",
+      "offer.savings": "You save ₹120 (20% off)",
+      "hero.price": "₹479 (MRP ₹599)"
+     }
+    }
+   ],
+   "gym-regular": [
+    {
+     "concern": "diet",
+     "question": "Does it fit how I eat?",
+     "why": "Processing fluency: the worry on the reader's mind goes first, in plain words, so the page feels easy to trust.",
+     "role": "offer",
+     "weight": 0.9,
+     "claims": [
+      "hero.badges",
+      "faq.vegan"
+     ],
+     "lines": {
+      "hero.badges": "Vegan. Dairy-free. Gluten-free. Seriously good.",
+      "faq.vegan": "Yes, every ingredient is plant-based."
+     }
+    },
+    {
+     "concern": "compare",
+     "question": "Why this and not the usual one?",
+     "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+     "role": "objection-handling",
+     "weight": 0.7,
+     "claims": [
+      "compare.rival"
+     ],
+     "lines": {
+      "compare.rival": "Unlike The usual protein bar (₹399): no milk, peanuts, soybeans and fully plant-based."
+     }
+    },
+    {
+     "concern": "proof",
+     "question": "Has anyone like me liked it?",
+     "why": "Social proof only from a real review count (20 or more); none is invented.",
+     "role": "proof-testimonials",
+     "weight": 0.6,
+     "claims": [
+      "proof.reviews"
+     ],
+     "lines": {
+      "proof.reviews": "Rated 4.6 out of 5 by 212 buyers"
+     }
+    },
+    {
+     "concern": "price",
+     "question": "What does it cost me, really?",
+     "why": "Loss aversion: a budget reader feels the rupees saved more than the percent off.",
+     "role": "offer",
+     "weight": 0.5,
+     "claims": [
+      "pricing.emi",
+      "offer.savings",
+      "hero.price"
+     ],
+     "lines": {
+      "pricing.emi": "Or ₹160/month for 3 months",
+      "offer.savings": "You save ₹120 (20% off)",
+      "hero.price": "₹479 (MRP ₹599)"
+     }
+    },
+    {
+     "concern": "allergy",
+     "question": "Is it safe for someone with an allergy?",
+     "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+     "role": "objection-handling",
+     "weight": 0.3,
+     "claims": [
+      "hero.badges",
+      "faq.allergens"
+     ],
+     "lines": {
+      "hero.badges": "Vegan. Dairy-free. Gluten-free. Seriously good.",
+      "faq.allergens": "Contains: nuts."
+     }
+    },
+    {
+     "concern": "delivery",
+     "question": "Will it reach me, and what if I don't like it?",
+     "why": "Risk reversal: returns and free shipping lower the cost of trying for a first-time or gift buyer.",
+     "role": "risk-reversal",
+     "weight": 0.2,
+     "claims": [
+      "faq.returns",
+      "offer.shipping"
+     ],
+     "lines": {
+      "faq.returns": "7 days to change your mind, no questions asked.",
+      "offer.shipping": "Ships free"
+     }
+    }
+   ],
+   "gift-buyer": [
+    {
+     "concern": "delivery",
+     "question": "Will it reach me, and what if I don't like it?",
+     "why": "Risk reversal: returns and free shipping lower the cost of trying for a first-time or gift buyer.",
+     "role": "risk-reversal",
+     "weight": 1.0,
+     "claims": [
+      "faq.returns",
+      "offer.shipping"
+     ],
+     "lines": {
+      "faq.returns": "7 days to change your mind, no questions asked.",
+      "offer.shipping": "Ships free"
+     }
+    },
+    {
+     "concern": "proof",
+     "question": "Has anyone like me liked it?",
+     "why": "Social proof only from a real review count (20 or more); none is invented.",
+     "role": "proof-testimonials",
+     "weight": 0.7,
+     "claims": [
+      "proof.reviews"
+     ],
+     "lines": {
+      "proof.reviews": "Rated 4.6 out of 5 by 212 buyers"
+     }
+    },
+    {
+     "concern": "allergy",
+     "question": "Is it safe for someone with an allergy?",
+     "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+     "role": "objection-handling",
+     "weight": 0.5,
+     "claims": [
+      "hero.badges",
+      "faq.allergens"
+     ],
+     "lines": {
+      "hero.badges": "Vegan. Dairy-free. Gluten-free. Seriously good.",
+      "faq.allergens": "Contains: nuts."
+     }
+    },
+    {
+     "concern": "price",
+     "question": "What does it cost me, really?",
+     "why": "Loss aversion: a budget reader feels the rupees saved more than the percent off.",
+     "role": "offer",
+     "weight": 0.4,
+     "claims": [
+      "pricing.emi",
+      "offer.savings",
+      "hero.price"
+     ],
+     "lines": {
+      "pricing.emi": "Or ₹160/month for 3 months",
+      "offer.savings": "You save ₹120 (20% off)",
+      "hero.price": "₹479 (MRP ₹599)"
+     }
+    },
+    {
+     "concern": "diet",
+     "question": "Does it fit how I eat?",
+     "why": "Processing fluency: the worry on the reader's mind goes first, in plain words, so the page feels easy to trust.",
+     "role": "offer",
+     "weight": 0.3,
+     "claims": [
+      "hero.badges",
+      "faq.vegan"
+     ],
+     "lines": {
+      "hero.badges": "Vegan. Dairy-free. Gluten-free. Seriously good.",
+      "faq.vegan": "Yes, every ingredient is plant-based."
+     }
+    },
+    {
+     "concern": "compare",
+     "question": "Why this and not the usual one?",
+     "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+     "role": "objection-handling",
+     "weight": 0.2,
+     "claims": [
+      "compare.rival"
+     ],
+     "lines": {
+      "compare.rival": "Unlike The usual protein bar (₹399): no milk, peanuts, soybeans and fully plant-based."
+     }
+    }
+   ],
+   "student": [
+    {
+     "concern": "price",
+     "question": "What does it cost me, really?",
+     "why": "Loss aversion: a budget reader feels the rupees saved more than the percent off.",
+     "role": "offer",
+     "weight": 1.0,
+     "claims": [
+      "pricing.emi",
+      "offer.savings",
+      "hero.price"
+     ],
+     "lines": {
+      "pricing.emi": "Or ₹160/month for 3 months",
+      "offer.savings": "You save ₹120 (20% off)",
+      "hero.price": "₹479 (MRP ₹599)"
+     }
+    },
+    {
+     "concern": "delivery",
+     "question": "Will it reach me, and what if I don't like it?",
+     "why": "Risk reversal: returns and free shipping lower the cost of trying for a first-time or gift buyer.",
+     "role": "risk-reversal",
+     "weight": 0.6,
+     "claims": [
+      "faq.returns",
+      "offer.shipping"
+     ],
+     "lines": {
+      "faq.returns": "7 days to change your mind, no questions asked.",
+      "offer.shipping": "Ships free"
+     }
+    },
+    {
+     "concern": "proof",
+     "question": "Has anyone like me liked it?",
+     "why": "Social proof only from a real review count (20 or more); none is invented.",
+     "role": "proof-testimonials",
+     "weight": 0.5,
+     "claims": [
+      "proof.reviews"
+     ],
+     "lines": {
+      "proof.reviews": "Rated 4.6 out of 5 by 212 buyers"
+     }
+    },
+    {
+     "concern": "compare",
+     "question": "Why this and not the usual one?",
+     "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+     "role": "objection-handling",
+     "weight": 0.4,
+     "claims": [
+      "compare.rival"
+     ],
+     "lines": {
+      "compare.rival": "Unlike The usual protein bar (₹399): no milk, peanuts, soybeans and fully plant-based."
+     }
+    },
+    {
+     "concern": "diet",
+     "question": "Does it fit how I eat?",
+     "why": "Processing fluency: the worry on the reader's mind goes first, in plain words, so the page feels easy to trust.",
+     "role": "offer",
+     "weight": 0.3,
+     "claims": [
+      "hero.badges",
+      "faq.vegan"
+     ],
+     "lines": {
+      "hero.badges": "Vegan. Dairy-free. Gluten-free. Seriously good.",
+      "faq.vegan": "Yes, every ingredient is plant-based."
+     }
+    },
+    {
+     "concern": "allergy",
+     "question": "Is it safe for someone with an allergy?",
+     "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+     "role": "objection-handling",
+     "weight": 0.2,
+     "claims": [
+      "hero.badges",
+      "faq.allergens"
+     ],
+     "lines": {
+      "hero.badges": "Vegan. Dairy-free. Gluten-free. Seriously good.",
+      "faq.allergens": "Contains: nuts."
+     }
+    }
+   ]
+  }
+ },
+ "review-count-7": {
+  "steps": [
+   {
+    "edit": {
+     "fact": "review_count",
+     "value": 7
+    }
+   }
+  ],
+  "results": [
+   {
+    "reachable_facts": [],
+    "changed_facts": [
+     "review_count"
+    ],
+    "lines": [
+     {
+      "claim": "proof.reviews",
+      "before": "Rated 4.6 out of 5 by 212 buyers",
+      "after": null,
+      "was_approved": false,
+      "path": [
+       "review_count",
+       "proof.reviews"
+      ]
+     }
+    ],
+    "untouched_approved": [
+     "faq.returns",
+     "hero.badges"
+    ]
+   }
+  ],
+  "lines": {
+   "hero.badges": "Vegan. Dairy-free. Gluten-free. Seriously good.",
+   "hero.price": "₹479 (MRP ₹599)",
+   "offer.savings": "You save ₹120 (20% off)",
+   "offer.shipping": "Ships free",
+   "pricing.emi": "Or ₹160/month for 3 months",
+   "faq.allergens": "Contains: nuts.",
+   "faq.vegan": "Yes, every ingredient is plant-based.",
+   "faq.returns": "7 days to change your mind, no questions asked.",
+   "ad.diet": "Vegan · Dairy-free · Gluten-free. Snack without the guesswork.",
+   "ad.price": "20% off today. Ships free.",
+   "seo.title": "Daybreak Choco Almond Bar | Vegan · Dairy-free · Gluten-free",
+   "seo.description": "₹479. Contains nuts.",
+   "jsonld.offer": "\"offers\": {\"@type\": \"Offer\", \"price\": \"479\", \"priceCurrency\": \"INR\"}",
+   "jsonld.diet": "\"suitableForDiet\": [\"https://schema.org/VeganDiet\", \"https://schema.org/VegetarianDiet\", \"https://schema.org/GlutenFreeDiet\"]",
+   "aeo.answer": "Is Daybreak Choco Almond Bar vegan? Yes. It contains nuts.",
+   "proof.reviews": null,
+   "compare.rival": "Unlike The usual protein bar (₹399): no milk, peanuts, soybeans and fully plant-based.",
+   "email.subject": "20% off Daybreak Choco Almond Bar (vegan)"
+  },
+  "facts": {
+   "mrp": 599,
+   "sale_pct": 20,
+   "code_pct": 0,
+   "ship_threshold": 399,
+   "ship_fee": 49,
+   "emi_months": 3,
+   "return_days": 7,
+   "sale_price": 479,
+   "code_price": 479,
+   "savings": 120,
+   "savings_pct": 20,
+   "ships_free": true,
+   "delivered": 479,
+   "emi": 160,
+   "allergens": [
+    "en:nuts"
+   ],
+   "vegan": "yes",
+   "vegetarian": "yes",
+   "review_avg": 4.6,
+   "review_count": 7,
+   "rival_price": 399,
+   "rival_name": "The usual protein bar",
+   "rival_allergens": [
+    "en:milk",
+    "en:peanuts",
+    "en:soybeans"
+   ],
+   "rival_vegan": "no"
+  },
+  "plans": {
+   "allergy-parent": [
+    {
+     "concern": "allergy",
+     "question": "Is it safe for someone with an allergy?",
+     "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+     "role": "objection-handling",
+     "weight": 1.0,
+     "claims": [
+      "hero.badges",
+      "faq.allergens"
+     ],
+     "lines": {
+      "hero.badges": "Vegan. Dairy-free. Gluten-free. Seriously good.",
+      "faq.allergens": "Contains: nuts."
+     }
+    },
+    {
+     "concern": "diet",
+     "question": "Does it fit how I eat?",
+     "why": "Processing fluency: the worry on the reader's mind goes first, in plain words, so the page feels easy to trust.",
+     "role": "offer",
+     "weight": 0.6,
+     "claims": [
+      "hero.badges",
+      "faq.vegan"
+     ],
+     "lines": {
+      "hero.badges": "Vegan. Dairy-free. Gluten-free. Seriously good.",
+      "faq.vegan": "Yes, every ingredient is plant-based."
+     }
+    },
+    {
+     "concern": "compare",
+     "question": "Why this and not the usual one?",
+     "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+     "role": "objection-handling",
+     "weight": 0.5,
+     "claims": [
+      "compare.rival"
+     ],
+     "lines": {
+      "compare.rival": "Unlike The usual protein bar (₹399): no milk, peanuts, soybeans and fully plant-based."
+     }
+    },
+    {
+     "concern": "delivery",
+     "question": "Will it reach me, and what if I don't like it?",
+     "why": "Risk reversal: returns and free shipping lower the cost of trying for a first-time or gift buyer.",
+     "role": "risk-reversal",
+     "weight": 0.3,
+     "claims": [
+      "faq.returns",
+      "offer.shipping"
+     ],
+     "lines": {
+      "faq.returns": "7 days to change your mind, no questions asked.",
+      "offer.shipping": "Ships free"
+     }
+    },
+    {
+     "concern": "price",
+     "question": "What does it cost me, really?",
+     "why": "Loss aversion: a budget reader feels the rupees saved more than the percent off.",
+     "role": "offer",
+     "weight": 0.2,
+     "claims": [
+      "pricing.emi",
+      "offer.savings",
+      "hero.price"
+     ],
+     "lines": {
+      "pricing.emi": "Or ₹160/month for 3 months",
+      "offer.savings": "You save ₹120 (20% off)",
+      "hero.price": "₹479 (MRP ₹599)"
+     }
+    }
+   ],
+   "gym-regular": [
+    {
+     "concern": "diet",
+     "question": "Does it fit how I eat?",
+     "why": "Processing fluency: the worry on the reader's mind goes first, in plain words, so the page feels easy to trust.",
+     "role": "offer",
+     "weight": 0.9,
+     "claims": [
+      "hero.badges",
+      "faq.vegan"
+     ],
+     "lines": {
+      "hero.badges": "Vegan. Dairy-free. Gluten-free. Seriously good.",
+      "faq.vegan": "Yes, every ingredient is plant-based."
+     }
+    },
+    {
+     "concern": "compare",
+     "question": "Why this and not the usual one?",
+     "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+     "role": "objection-handling",
+     "weight": 0.7,
+     "claims": [
+      "compare.rival"
+     ],
+     "lines": {
+      "compare.rival": "Unlike The usual protein bar (₹399): no milk, peanuts, soybeans and fully plant-based."
+     }
+    },
+    {
+     "concern": "price",
+     "question": "What does it cost me, really?",
+     "why": "Loss aversion: a budget reader feels the rupees saved more than the percent off.",
+     "role": "offer",
+     "weight": 0.5,
+     "claims": [
+      "pricing.emi",
+      "offer.savings",
+      "hero.price"
+     ],
+     "lines": {
+      "pricing.emi": "Or ₹160/month for 3 months",
+      "offer.savings": "You save ₹120 (20% off)",
+      "hero.price": "₹479 (MRP ₹599)"
+     }
+    },
+    {
+     "concern": "allergy",
+     "question": "Is it safe for someone with an allergy?",
+     "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+     "role": "objection-handling",
+     "weight": 0.3,
+     "claims": [
+      "hero.badges",
+      "faq.allergens"
+     ],
+     "lines": {
+      "hero.badges": "Vegan. Dairy-free. Gluten-free. Seriously good.",
+      "faq.allergens": "Contains: nuts."
+     }
+    },
+    {
+     "concern": "delivery",
+     "question": "Will it reach me, and what if I don't like it?",
+     "why": "Risk reversal: returns and free shipping lower the cost of trying for a first-time or gift buyer.",
+     "role": "risk-reversal",
+     "weight": 0.2,
+     "claims": [
+      "faq.returns",
+      "offer.shipping"
+     ],
+     "lines": {
+      "faq.returns": "7 days to change your mind, no questions asked.",
+      "offer.shipping": "Ships free"
+     }
+    }
+   ],
+   "gift-buyer": [
+    {
+     "concern": "delivery",
+     "question": "Will it reach me, and what if I don't like it?",
+     "why": "Risk reversal: returns and free shipping lower the cost of trying for a first-time or gift buyer.",
+     "role": "risk-reversal",
+     "weight": 1.0,
+     "claims": [
+      "faq.returns",
+      "offer.shipping"
+     ],
+     "lines": {
+      "faq.returns": "7 days to change your mind, no questions asked.",
+      "offer.shipping": "Ships free"
+     }
+    },
+    {
+     "concern": "allergy",
+     "question": "Is it safe for someone with an allergy?",
+     "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+     "role": "objection-handling",
+     "weight": 0.5,
+     "claims": [
+      "hero.badges",
+      "faq.allergens"
+     ],
+     "lines": {
+      "hero.badges": "Vegan. Dairy-free. Gluten-free. Seriously good.",
+      "faq.allergens": "Contains: nuts."
+     }
+    },
+    {
+     "concern": "price",
+     "question": "What does it cost me, really?",
+     "why": "Loss aversion: a budget reader feels the rupees saved more than the percent off.",
+     "role": "offer",
+     "weight": 0.4,
+     "claims": [
+      "pricing.emi",
+      "offer.savings",
+      "hero.price"
+     ],
+     "lines": {
+      "pricing.emi": "Or ₹160/month for 3 months",
+      "offer.savings": "You save ₹120 (20% off)",
+      "hero.price": "₹479 (MRP ₹599)"
+     }
+    },
+    {
+     "concern": "diet",
+     "question": "Does it fit how I eat?",
+     "why": "Processing fluency: the worry on the reader's mind goes first, in plain words, so the page feels easy to trust.",
+     "role": "offer",
+     "weight": 0.3,
+     "claims": [
+      "hero.badges",
+      "faq.vegan"
+     ],
+     "lines": {
+      "hero.badges": "Vegan. Dairy-free. Gluten-free. Seriously good.",
+      "faq.vegan": "Yes, every ingredient is plant-based."
+     }
+    },
+    {
+     "concern": "compare",
+     "question": "Why this and not the usual one?",
+     "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+     "role": "objection-handling",
+     "weight": 0.2,
+     "claims": [
+      "compare.rival"
+     ],
+     "lines": {
+      "compare.rival": "Unlike The usual protein bar (₹399): no milk, peanuts, soybeans and fully plant-based."
+     }
+    }
+   ],
+   "student": [
+    {
+     "concern": "price",
+     "question": "What does it cost me, really?",
+     "why": "Loss aversion: a budget reader feels the rupees saved more than the percent off.",
+     "role": "offer",
+     "weight": 1.0,
+     "claims": [
+      "pricing.emi",
+      "offer.savings",
+      "hero.price"
+     ],
+     "lines": {
+      "pricing.emi": "Or ₹160/month for 3 months",
+      "offer.savings": "You save ₹120 (20% off)",
+      "hero.price": "₹479 (MRP ₹599)"
+     }
+    },
+    {
+     "concern": "delivery",
+     "question": "Will it reach me, and what if I don't like it?",
+     "why": "Risk reversal: returns and free shipping lower the cost of trying for a first-time or gift buyer.",
+     "role": "risk-reversal",
+     "weight": 0.6,
+     "claims": [
+      "faq.returns",
+      "offer.shipping"
+     ],
+     "lines": {
+      "faq.returns": "7 days to change your mind, no questions asked.",
+      "offer.shipping": "Ships free"
+     }
+    },
+    {
+     "concern": "compare",
+     "question": "Why this and not the usual one?",
+     "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+     "role": "objection-handling",
+     "weight": 0.4,
+     "claims": [
+      "compare.rival"
+     ],
+     "lines": {
+      "compare.rival": "Unlike The usual protein bar (₹399): no milk, peanuts, soybeans and fully plant-based."
+     }
+    },
+    {
+     "concern": "diet",
+     "question": "Does it fit how I eat?",
+     "why": "Processing fluency: the worry on the reader's mind goes first, in plain words, so the page feels easy to trust.",
+     "role": "offer",
+     "weight": 0.3,
+     "claims": [
+      "hero.badges",
+      "faq.vegan"
+     ],
+     "lines": {
+      "hero.badges": "Vegan. Dairy-free. Gluten-free. Seriously good.",
+      "faq.vegan": "Yes, every ingredient is plant-based."
+     }
+    },
+    {
+     "concern": "allergy",
+     "question": "Is it safe for someone with an allergy?",
+     "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+     "role": "objection-handling",
+     "weight": 0.2,
+     "claims": [
+      "hero.badges",
+      "faq.allergens"
+     ],
+     "lines": {
+      "hero.badges": "Vegan. Dairy-free. Gluten-free. Seriously good.",
+      "faq.allergens": "Contains: nuts."
+     }
+    }
+   ]
+  }
+ },
+ "rival-price-599": {
+  "steps": [
+   {
+    "edit": {
+     "fact": "rival_price",
+     "value": 599
+    }
+   }
+  ],
+  "results": [
+   {
+    "reachable_facts": [],
+    "changed_facts": [
+     "rival_price"
+    ],
+    "lines": [
+     {
+      "claim": "compare.rival",
+      "before": "Unlike The usual protein bar (₹399): no milk, peanuts, soybeans and fully plant-based.",
+      "after": "Unlike The usual protein bar (₹599): no milk, peanuts, soybeans and fully plant-based.",
+      "was_approved": false,
+      "path": [
+       "rival_price",
+       "compare.rival"
+      ]
+     }
+    ],
+    "untouched_approved": [
+     "faq.returns",
+     "hero.badges"
+    ]
+   }
+  ],
+  "lines": {
+   "hero.badges": "Vegan. Dairy-free. Gluten-free. Seriously good.",
+   "hero.price": "₹479 (MRP ₹599)",
+   "offer.savings": "You save ₹120 (20% off)",
+   "offer.shipping": "Ships free",
+   "pricing.emi": "Or ₹160/month for 3 months",
+   "faq.allergens": "Contains: nuts.",
+   "faq.vegan": "Yes, every ingredient is plant-based.",
+   "faq.returns": "7 days to change your mind, no questions asked.",
+   "ad.diet": "Vegan · Dairy-free · Gluten-free. Snack without the guesswork.",
+   "ad.price": "20% off today. Ships free.",
+   "seo.title": "Daybreak Choco Almond Bar | Vegan · Dairy-free · Gluten-free",
+   "seo.description": "₹479. Contains nuts.",
+   "jsonld.offer": "\"offers\": {\"@type\": \"Offer\", \"price\": \"479\", \"priceCurrency\": \"INR\"}",
+   "jsonld.diet": "\"suitableForDiet\": [\"https://schema.org/VeganDiet\", \"https://schema.org/VegetarianDiet\", \"https://schema.org/GlutenFreeDiet\"]",
+   "aeo.answer": "Is Daybreak Choco Almond Bar vegan? Yes. It contains nuts.",
+   "proof.reviews": "Rated 4.6 out of 5 by 212 buyers",
+   "compare.rival": "Unlike The usual protein bar (₹599): no milk, peanuts, soybeans and fully plant-based.",
+   "email.subject": "20% off Daybreak Choco Almond Bar (vegan)"
+  },
+  "facts": {
+   "mrp": 599,
+   "sale_pct": 20,
+   "code_pct": 0,
+   "ship_threshold": 399,
+   "ship_fee": 49,
+   "emi_months": 3,
+   "return_days": 7,
+   "sale_price": 479,
+   "code_price": 479,
+   "savings": 120,
+   "savings_pct": 20,
+   "ships_free": true,
+   "delivered": 479,
+   "emi": 160,
+   "allergens": [
+    "en:nuts"
+   ],
+   "vegan": "yes",
+   "vegetarian": "yes",
+   "review_avg": 4.6,
+   "review_count": 212,
+   "rival_price": 599,
+   "rival_name": "The usual protein bar",
+   "rival_allergens": [
+    "en:milk",
+    "en:peanuts",
+    "en:soybeans"
+   ],
+   "rival_vegan": "no"
+  },
+  "plans": {
+   "allergy-parent": [
+    {
+     "concern": "allergy",
+     "question": "Is it safe for someone with an allergy?",
+     "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+     "role": "objection-handling",
+     "weight": 1.0,
+     "claims": [
+      "hero.badges",
+      "faq.allergens"
+     ],
+     "lines": {
+      "hero.badges": "Vegan. Dairy-free. Gluten-free. Seriously good.",
+      "faq.allergens": "Contains: nuts."
+     }
+    },
+    {
+     "concern": "diet",
+     "question": "Does it fit how I eat?",
+     "why": "Processing fluency: the worry on the reader's mind goes first, in plain words, so the page feels easy to trust.",
+     "role": "offer",
+     "weight": 0.6,
+     "claims": [
+      "hero.badges",
+      "faq.vegan"
+     ],
+     "lines": {
+      "hero.badges": "Vegan. Dairy-free. Gluten-free. Seriously good.",
+      "faq.vegan": "Yes, every ingredient is plant-based."
+     }
+    },
+    {
+     "concern": "compare",
+     "question": "Why this and not the usual one?",
+     "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+     "role": "objection-handling",
+     "weight": 0.5,
+     "claims": [
+      "compare.rival"
+     ],
+     "lines": {
+      "compare.rival": "Unlike The usual protein bar (₹599): no milk, peanuts, soybeans and fully plant-based."
+     }
+    },
+    {
+     "concern": "proof",
+     "question": "Has anyone like me liked it?",
+     "why": "Social proof only from a real review count (20 or more); none is invented.",
+     "role": "proof-testimonials",
+     "weight": 0.4,
+     "claims": [
+      "proof.reviews"
+     ],
+     "lines": {
+      "proof.reviews": "Rated 4.6 out of 5 by 212 buyers"
+     }
+    },
+    {
+     "concern": "delivery",
+     "question": "Will it reach me, and what if I don't like it?",
+     "why": "Risk reversal: returns and free shipping lower the cost of trying for a first-time or gift buyer.",
+     "role": "risk-reversal",
+     "weight": 0.3,
+     "claims": [
+      "faq.returns",
+      "offer.shipping"
+     ],
+     "lines": {
+      "faq.returns": "7 days to change your mind, no questions asked.",
+      "offer.shipping": "Ships free"
+     }
+    },
+    {
+     "concern": "price",
+     "question": "What does it cost me, really?",
+     "why": "Loss aversion: a budget reader feels the rupees saved more than the percent off.",
+     "role": "offer",
+     "weight": 0.2,
+     "claims": [
+      "pricing.emi",
+      "offer.savings",
+      "hero.price"
+     ],
+     "lines": {
+      "pricing.emi": "Or ₹160/month for 3 months",
+      "offer.savings": "You save ₹120 (20% off)",
+      "hero.price": "₹479 (MRP ₹599)"
+     }
+    }
+   ],
+   "gym-regular": [
+    {
+     "concern": "diet",
+     "question": "Does it fit how I eat?",
+     "why": "Processing fluency: the worry on the reader's mind goes first, in plain words, so the page feels easy to trust.",
+     "role": "offer",
+     "weight": 0.9,
+     "claims": [
+      "hero.badges",
+      "faq.vegan"
+     ],
+     "lines": {
+      "hero.badges": "Vegan. Dairy-free. Gluten-free. Seriously good.",
+      "faq.vegan": "Yes, every ingredient is plant-based."
+     }
+    },
+    {
+     "concern": "compare",
+     "question": "Why this and not the usual one?",
+     "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+     "role": "objection-handling",
+     "weight": 0.7,
+     "claims": [
+      "compare.rival"
+     ],
+     "lines": {
+      "compare.rival": "Unlike The usual protein bar (₹599): no milk, peanuts, soybeans and fully plant-based."
+     }
+    },
+    {
+     "concern": "proof",
+     "question": "Has anyone like me liked it?",
+     "why": "Social proof only from a real review count (20 or more); none is invented.",
+     "role": "proof-testimonials",
+     "weight": 0.6,
+     "claims": [
+      "proof.reviews"
+     ],
+     "lines": {
+      "proof.reviews": "Rated 4.6 out of 5 by 212 buyers"
+     }
+    },
+    {
+     "concern": "price",
+     "question": "What does it cost me, really?",
+     "why": "Loss aversion: a budget reader feels the rupees saved more than the percent off.",
+     "role": "offer",
+     "weight": 0.5,
+     "claims": [
+      "pricing.emi",
+      "offer.savings",
+      "hero.price"
+     ],
+     "lines": {
+      "pricing.emi": "Or ₹160/month for 3 months",
+      "offer.savings": "You save ₹120 (20% off)",
+      "hero.price": "₹479 (MRP ₹599)"
+     }
+    },
+    {
+     "concern": "allergy",
+     "question": "Is it safe for someone with an allergy?",
+     "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+     "role": "objection-handling",
+     "weight": 0.3,
+     "claims": [
+      "hero.badges",
+      "faq.allergens"
+     ],
+     "lines": {
+      "hero.badges": "Vegan. Dairy-free. Gluten-free. Seriously good.",
+      "faq.allergens": "Contains: nuts."
+     }
+    },
+    {
+     "concern": "delivery",
+     "question": "Will it reach me, and what if I don't like it?",
+     "why": "Risk reversal: returns and free shipping lower the cost of trying for a first-time or gift buyer.",
+     "role": "risk-reversal",
+     "weight": 0.2,
+     "claims": [
+      "faq.returns",
+      "offer.shipping"
+     ],
+     "lines": {
+      "faq.returns": "7 days to change your mind, no questions asked.",
+      "offer.shipping": "Ships free"
+     }
+    }
+   ],
+   "gift-buyer": [
+    {
+     "concern": "delivery",
+     "question": "Will it reach me, and what if I don't like it?",
+     "why": "Risk reversal: returns and free shipping lower the cost of trying for a first-time or gift buyer.",
+     "role": "risk-reversal",
+     "weight": 1.0,
+     "claims": [
+      "faq.returns",
+      "offer.shipping"
+     ],
+     "lines": {
+      "faq.returns": "7 days to change your mind, no questions asked.",
+      "offer.shipping": "Ships free"
+     }
+    },
+    {
+     "concern": "proof",
+     "question": "Has anyone like me liked it?",
+     "why": "Social proof only from a real review count (20 or more); none is invented.",
+     "role": "proof-testimonials",
+     "weight": 0.7,
+     "claims": [
+      "proof.reviews"
+     ],
+     "lines": {
+      "proof.reviews": "Rated 4.6 out of 5 by 212 buyers"
+     }
+    },
+    {
+     "concern": "allergy",
+     "question": "Is it safe for someone with an allergy?",
+     "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+     "role": "objection-handling",
+     "weight": 0.5,
+     "claims": [
+      "hero.badges",
+      "faq.allergens"
+     ],
+     "lines": {
+      "hero.badges": "Vegan. Dairy-free. Gluten-free. Seriously good.",
+      "faq.allergens": "Contains: nuts."
+     }
+    },
+    {
+     "concern": "price",
+     "question": "What does it cost me, really?",
+     "why": "Loss aversion: a budget reader feels the rupees saved more than the percent off.",
+     "role": "offer",
+     "weight": 0.4,
+     "claims": [
+      "pricing.emi",
+      "offer.savings",
+      "hero.price"
+     ],
+     "lines": {
+      "pricing.emi": "Or ₹160/month for 3 months",
+      "offer.savings": "You save ₹120 (20% off)",
+      "hero.price": "₹479 (MRP ₹599)"
+     }
+    },
+    {
+     "concern": "diet",
+     "question": "Does it fit how I eat?",
+     "why": "Processing fluency: the worry on the reader's mind goes first, in plain words, so the page feels easy to trust.",
+     "role": "offer",
+     "weight": 0.3,
+     "claims": [
+      "hero.badges",
+      "faq.vegan"
+     ],
+     "lines": {
+      "hero.badges": "Vegan. Dairy-free. Gluten-free. Seriously good.",
+      "faq.vegan": "Yes, every ingredient is plant-based."
+     }
+    },
+    {
+     "concern": "compare",
+     "question": "Why this and not the usual one?",
+     "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+     "role": "objection-handling",
+     "weight": 0.2,
+     "claims": [
+      "compare.rival"
+     ],
+     "lines": {
+      "compare.rival": "Unlike The usual protein bar (₹599): no milk, peanuts, soybeans and fully plant-based."
+     }
+    }
+   ],
+   "student": [
+    {
+     "concern": "price",
+     "question": "What does it cost me, really?",
+     "why": "Loss aversion: a budget reader feels the rupees saved more than the percent off.",
+     "role": "offer",
+     "weight": 1.0,
+     "claims": [
+      "pricing.emi",
+      "offer.savings",
+      "hero.price"
+     ],
+     "lines": {
+      "pricing.emi": "Or ₹160/month for 3 months",
+      "offer.savings": "You save ₹120 (20% off)",
+      "hero.price": "₹479 (MRP ₹599)"
+     }
+    },
+    {
+     "concern": "delivery",
+     "question": "Will it reach me, and what if I don't like it?",
+     "why": "Risk reversal: returns and free shipping lower the cost of trying for a first-time or gift buyer.",
+     "role": "risk-reversal",
+     "weight": 0.6,
+     "claims": [
+      "faq.returns",
+      "offer.shipping"
+     ],
+     "lines": {
+      "faq.returns": "7 days to change your mind, no questions asked.",
+      "offer.shipping": "Ships free"
+     }
+    },
+    {
+     "concern": "proof",
+     "question": "Has anyone like me liked it?",
+     "why": "Social proof only from a real review count (20 or more); none is invented.",
+     "role": "proof-testimonials",
+     "weight": 0.5,
+     "claims": [
+      "proof.reviews"
+     ],
+     "lines": {
+      "proof.reviews": "Rated 4.6 out of 5 by 212 buyers"
+     }
+    },
+    {
+     "concern": "compare",
+     "question": "Why this and not the usual one?",
+     "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+     "role": "objection-handling",
+     "weight": 0.4,
+     "claims": [
+      "compare.rival"
+     ],
+     "lines": {
+      "compare.rival": "Unlike The usual protein bar (₹599): no milk, peanuts, soybeans and fully plant-based."
+     }
+    },
+    {
+     "concern": "diet",
+     "question": "Does it fit how I eat?",
+     "why": "Processing fluency: the worry on the reader's mind goes first, in plain words, so the page feels easy to trust.",
+     "role": "offer",
+     "weight": 0.3,
+     "claims": [
+      "hero.badges",
+      "faq.vegan"
+     ],
+     "lines": {
+      "hero.badges": "Vegan. Dairy-free. Gluten-free. Seriously good.",
+      "faq.vegan": "Yes, every ingredient is plant-based."
+     }
+    },
+    {
+     "concern": "allergy",
+     "question": "Is it safe for someone with an allergy?",
+     "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+     "role": "objection-handling",
+     "weight": 0.2,
+     "claims": [
+      "hero.badges",
+      "faq.allergens"
+     ],
+     "lines": {
+      "hero.badges": "Vegan. Dairy-free. Gluten-free. Seriously good.",
+      "faq.allergens": "Contains: nuts."
+     }
+    }
+   ]
+  }
+ },
+ "remove-almond": {
+  "steps": [
+   {
+    "edit": {
+     "remove": "en:almond"
+    }
+   }
+  ],
+  "results": [
+   {
+    "reachable_facts": [
+     "allergens",
+     "vegan",
+     "vegetarian"
+    ],
+    "changed_facts": [
+     "allergens"
+    ],
+    "lines": [
+     {
+      "claim": "hero.badges",
+      "before": "Vegan. Dairy-free. Gluten-free. Seriously good.",
+      "after": "Vegan · Dairy-free · Nut-free · Gluten-free",
+      "was_approved": true,
+      "path": [
+       "recipe",
+       "en:almond",
+       "en:tree-nut",
+       "hero.badges"
+      ]
+     },
+     {
+      "claim": "faq.allergens",
+      "before": "Contains: nuts.",
+      "after": "Contains no major allergens listed in our recipe.",
+      "was_approved": false,
+      "path": [
+       "recipe",
+       "en:almond",
+       "en:tree-nut",
+       "faq.allergens"
+      ]
+     },
+     {
+      "claim": "ad.diet",
+      "before": "Vegan · Dairy-free · Gluten-free. Snack without the guesswork.",
+      "after": "Vegan · Dairy-free · Nut-free · Gluten-free. Snack without the guesswork.",
+      "was_approved": false,
+      "path": [
+       "recipe",
+       "en:almond",
+       "en:tree-nut",
+       "ad.diet"
+      ]
+     },
+     {
+      "claim": "seo.title",
+      "before": "Daybreak Choco Almond Bar | Vegan · Dairy-free · Gluten-free",
+      "after": "Daybreak Choco Almond Bar | Vegan · Dairy-free · Nut-free · Gluten-free",
+      "was_approved": false,
+      "path": [
+       "recipe",
+       "en:almond",
+       "en:tree-nut",
+       "seo.title"
+      ]
+     },
+     {
+      "claim": "seo.description",
+      "before": "₹479. Contains nuts.",
+      "after": "₹479.",
+      "was_approved": false,
+      "path": [
+       "recipe",
+       "en:almond",
+       "en:tree-nut",
+       "seo.description"
+      ]
+     },
+     {
+      "claim": "aeo.answer",
+      "before": "Is Daybreak Choco Almond Bar vegan? Yes. It contains nuts.",
+      "after": "Is Daybreak Choco Almond Bar vegan? Yes. No major allergens in the recipe.",
+      "was_approved": false,
+      "path": [
+       "recipe",
+       "en:almond",
+       "en:tree-nut",
+       "aeo.answer"
+      ]
+     }
+    ],
+    "untouched_approved": [
+     "faq.returns"
+    ]
+   }
+  ],
+  "lines": {
+   "hero.badges": "Vegan · Dairy-free · Nut-free · Gluten-free",
+   "hero.price": "₹479 (MRP ₹599)",
+   "offer.savings": "You save ₹120 (20% off)",
+   "offer.shipping": "Ships free",
+   "pricing.emi": "Or ₹160/month for 3 months",
+   "faq.allergens": "Contains no major allergens listed in our recipe.",
+   "faq.vegan": "Yes, every ingredient is plant-based.",
+   "faq.returns": "7 days to change your mind, no questions asked.",
+   "ad.diet": "Vegan · Dairy-free · Nut-free · Gluten-free. Snack without the guesswork.",
+   "ad.price": "20% off today. Ships free.",
+   "seo.title": "Daybreak Choco Almond Bar | Vegan · Dairy-free · Nut-free · Gluten-free",
+   "seo.description": "₹479.",
+   "jsonld.offer": "\"offers\": {\"@type\": \"Offer\", \"price\": \"479\", \"priceCurrency\": \"INR\"}",
+   "jsonld.diet": "\"suitableForDiet\": [\"https://schema.org/VeganDiet\", \"https://schema.org/VegetarianDiet\", \"https://schema.org/GlutenFreeDiet\"]",
+   "aeo.answer": "Is Daybreak Choco Almond Bar vegan? Yes. No major allergens in the recipe.",
+   "proof.reviews": "Rated 4.6 out of 5 by 212 buyers",
+   "compare.rival": "Unlike The usual protein bar (₹399): no milk, peanuts, soybeans and fully plant-based.",
+   "email.subject": "20% off Daybreak Choco Almond Bar (vegan)"
+  },
+  "facts": {
+   "mrp": 599,
+   "sale_pct": 20,
+   "code_pct": 0,
+   "ship_threshold": 399,
+   "ship_fee": 49,
+   "emi_months": 3,
+   "return_days": 7,
+   "sale_price": 479,
+   "code_price": 479,
+   "savings": 120,
+   "savings_pct": 20,
+   "ships_free": true,
+   "delivered": 479,
+   "emi": 160,
+   "allergens": [],
+   "vegan": "yes",
+   "vegetarian": "yes",
+   "review_avg": 4.6,
+   "review_count": 212,
+   "rival_price": 399,
+   "rival_name": "The usual protein bar",
+   "rival_allergens": [
+    "en:milk",
+    "en:peanuts",
+    "en:soybeans"
+   ],
+   "rival_vegan": "no"
+  },
+  "plans": {
+   "allergy-parent": [
+    {
+     "concern": "allergy",
+     "question": "Is it safe for someone with an allergy?",
+     "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+     "role": "objection-handling",
+     "weight": 1.0,
+     "claims": [
+      "hero.badges",
+      "faq.allergens"
+     ],
+     "lines": {
+      "hero.badges": "Vegan · Dairy-free · Nut-free · Gluten-free",
+      "faq.allergens": "Contains no major allergens listed in our recipe."
+     }
+    },
+    {
+     "concern": "diet",
+     "question": "Does it fit how I eat?",
+     "why": "Processing fluency: the worry on the reader's mind goes first, in plain words, so the page feels easy to trust.",
+     "role": "offer",
+     "weight": 0.6,
+     "claims": [
+      "hero.badges",
+      "faq.vegan"
+     ],
+     "lines": {
+      "hero.badges": "Vegan · Dairy-free · Nut-free · Gluten-free",
+      "faq.vegan": "Yes, every ingredient is plant-based."
+     }
+    },
+    {
+     "concern": "compare",
+     "question": "Why this and not the usual one?",
+     "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+     "role": "objection-handling",
+     "weight": 0.5,
+     "claims": [
+      "compare.rival"
+     ],
+     "lines": {
+      "compare.rival": "Unlike The usual protein bar (₹399): no milk, peanuts, soybeans and fully plant-based."
+     }
+    },
+    {
+     "concern": "proof",
+     "question": "Has anyone like me liked it?",
+     "why": "Social proof only from a real review count (20 or more); none is invented.",
+     "role": "proof-testimonials",
+     "weight": 0.4,
+     "claims": [
+      "proof.reviews"
+     ],
+     "lines": {
+      "proof.reviews": "Rated 4.6 out of 5 by 212 buyers"
+     }
+    },
+    {
+     "concern": "delivery",
+     "question": "Will it reach me, and what if I don't like it?",
+     "why": "Risk reversal: returns and free shipping lower the cost of trying for a first-time or gift buyer.",
+     "role": "risk-reversal",
+     "weight": 0.3,
+     "claims": [
+      "faq.returns",
+      "offer.shipping"
+     ],
+     "lines": {
+      "faq.returns": "7 days to change your mind, no questions asked.",
+      "offer.shipping": "Ships free"
+     }
+    },
+    {
+     "concern": "price",
+     "question": "What does it cost me, really?",
+     "why": "Loss aversion: a budget reader feels the rupees saved more than the percent off.",
+     "role": "offer",
+     "weight": 0.2,
+     "claims": [
+      "pricing.emi",
+      "offer.savings",
+      "hero.price"
+     ],
+     "lines": {
+      "pricing.emi": "Or ₹160/month for 3 months",
+      "offer.savings": "You save ₹120 (20% off)",
+      "hero.price": "₹479 (MRP ₹599)"
+     }
+    }
+   ],
+   "gym-regular": [
+    {
+     "concern": "diet",
+     "question": "Does it fit how I eat?",
+     "why": "Processing fluency: the worry on the reader's mind goes first, in plain words, so the page feels easy to trust.",
+     "role": "offer",
+     "weight": 0.9,
+     "claims": [
+      "hero.badges",
+      "faq.vegan"
+     ],
+     "lines": {
+      "hero.badges": "Vegan · Dairy-free · Nut-free · Gluten-free",
+      "faq.vegan": "Yes, every ingredient is plant-based."
+     }
+    },
+    {
+     "concern": "compare",
+     "question": "Why this and not the usual one?",
+     "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+     "role": "objection-handling",
+     "weight": 0.7,
+     "claims": [
+      "compare.rival"
+     ],
+     "lines": {
+      "compare.rival": "Unlike The usual protein bar (₹399): no milk, peanuts, soybeans and fully plant-based."
+     }
+    },
+    {
+     "concern": "proof",
+     "question": "Has anyone like me liked it?",
+     "why": "Social proof only from a real review count (20 or more); none is invented.",
+     "role": "proof-testimonials",
+     "weight": 0.6,
+     "claims": [
+      "proof.reviews"
+     ],
+     "lines": {
+      "proof.reviews": "Rated 4.6 out of 5 by 212 buyers"
+     }
+    },
+    {
+     "concern": "price",
+     "question": "What does it cost me, really?",
+     "why": "Loss aversion: a budget reader feels the rupees saved more than the percent off.",
+     "role": "offer",
+     "weight": 0.5,
+     "claims": [
+      "pricing.emi",
+      "offer.savings",
+      "hero.price"
+     ],
+     "lines": {
+      "pricing.emi": "Or ₹160/month for 3 months",
+      "offer.savings": "You save ₹120 (20% off)",
+      "hero.price": "₹479 (MRP ₹599)"
+     }
+    },
+    {
+     "concern": "allergy",
+     "question": "Is it safe for someone with an allergy?",
+     "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+     "role": "objection-handling",
+     "weight": 0.3,
+     "claims": [
+      "hero.badges",
+      "faq.allergens"
+     ],
+     "lines": {
+      "hero.badges": "Vegan · Dairy-free · Nut-free · Gluten-free",
+      "faq.allergens": "Contains no major allergens listed in our recipe."
+     }
+    },
+    {
+     "concern": "delivery",
+     "question": "Will it reach me, and what if I don't like it?",
+     "why": "Risk reversal: returns and free shipping lower the cost of trying for a first-time or gift buyer.",
+     "role": "risk-reversal",
+     "weight": 0.2,
+     "claims": [
+      "faq.returns",
+      "offer.shipping"
+     ],
+     "lines": {
+      "faq.returns": "7 days to change your mind, no questions asked.",
+      "offer.shipping": "Ships free"
+     }
+    }
+   ],
+   "gift-buyer": [
+    {
+     "concern": "delivery",
+     "question": "Will it reach me, and what if I don't like it?",
+     "why": "Risk reversal: returns and free shipping lower the cost of trying for a first-time or gift buyer.",
+     "role": "risk-reversal",
+     "weight": 1.0,
+     "claims": [
+      "faq.returns",
+      "offer.shipping"
+     ],
+     "lines": {
+      "faq.returns": "7 days to change your mind, no questions asked.",
+      "offer.shipping": "Ships free"
+     }
+    },
+    {
+     "concern": "proof",
+     "question": "Has anyone like me liked it?",
+     "why": "Social proof only from a real review count (20 or more); none is invented.",
+     "role": "proof-testimonials",
+     "weight": 0.7,
+     "claims": [
+      "proof.reviews"
+     ],
+     "lines": {
+      "proof.reviews": "Rated 4.6 out of 5 by 212 buyers"
+     }
+    },
+    {
+     "concern": "allergy",
+     "question": "Is it safe for someone with an allergy?",
+     "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+     "role": "objection-handling",
+     "weight": 0.5,
+     "claims": [
+      "hero.badges",
+      "faq.allergens"
+     ],
+     "lines": {
+      "hero.badges": "Vegan · Dairy-free · Nut-free · Gluten-free",
+      "faq.allergens": "Contains no major allergens listed in our recipe."
+     }
+    },
+    {
+     "concern": "price",
+     "question": "What does it cost me, really?",
+     "why": "Loss aversion: a budget reader feels the rupees saved more than the percent off.",
+     "role": "offer",
+     "weight": 0.4,
+     "claims": [
+      "pricing.emi",
+      "offer.savings",
+      "hero.price"
+     ],
+     "lines": {
+      "pricing.emi": "Or ₹160/month for 3 months",
+      "offer.savings": "You save ₹120 (20% off)",
+      "hero.price": "₹479 (MRP ₹599)"
+     }
+    },
+    {
+     "concern": "diet",
+     "question": "Does it fit how I eat?",
+     "why": "Processing fluency: the worry on the reader's mind goes first, in plain words, so the page feels easy to trust.",
+     "role": "offer",
+     "weight": 0.3,
+     "claims": [
+      "hero.badges",
+      "faq.vegan"
+     ],
+     "lines": {
+      "hero.badges": "Vegan · Dairy-free · Nut-free · Gluten-free",
+      "faq.vegan": "Yes, every ingredient is plant-based."
+     }
+    },
+    {
+     "concern": "compare",
+     "question": "Why this and not the usual one?",
+     "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+     "role": "objection-handling",
+     "weight": 0.2,
+     "claims": [
+      "compare.rival"
+     ],
+     "lines": {
+      "compare.rival": "Unlike The usual protein bar (₹399): no milk, peanuts, soybeans and fully plant-based."
+     }
+    }
+   ],
+   "student": [
+    {
+     "concern": "price",
+     "question": "What does it cost me, really?",
+     "why": "Loss aversion: a budget reader feels the rupees saved more than the percent off.",
+     "role": "offer",
+     "weight": 1.0,
+     "claims": [
+      "pricing.emi",
+      "offer.savings",
+      "hero.price"
+     ],
+     "lines": {
+      "pricing.emi": "Or ₹160/month for 3 months",
+      "offer.savings": "You save ₹120 (20% off)",
+      "hero.price": "₹479 (MRP ₹599)"
+     }
+    },
+    {
+     "concern": "delivery",
+     "question": "Will it reach me, and what if I don't like it?",
+     "why": "Risk reversal: returns and free shipping lower the cost of trying for a first-time or gift buyer.",
+     "role": "risk-reversal",
+     "weight": 0.6,
+     "claims": [
+      "faq.returns",
+      "offer.shipping"
+     ],
+     "lines": {
+      "faq.returns": "7 days to change your mind, no questions asked.",
+      "offer.shipping": "Ships free"
+     }
+    },
+    {
+     "concern": "proof",
+     "question": "Has anyone like me liked it?",
+     "why": "Social proof only from a real review count (20 or more); none is invented.",
+     "role": "proof-testimonials",
+     "weight": 0.5,
+     "claims": [
+      "proof.reviews"
+     ],
+     "lines": {
+      "proof.reviews": "Rated 4.6 out of 5 by 212 buyers"
+     }
+    },
+    {
+     "concern": "compare",
+     "question": "Why this and not the usual one?",
+     "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+     "role": "objection-handling",
+     "weight": 0.4,
+     "claims": [
+      "compare.rival"
+     ],
+     "lines": {
+      "compare.rival": "Unlike The usual protein bar (₹399): no milk, peanuts, soybeans and fully plant-based."
+     }
+    },
+    {
+     "concern": "diet",
+     "question": "Does it fit how I eat?",
+     "why": "Processing fluency: the worry on the reader's mind goes first, in plain words, so the page feels easy to trust.",
+     "role": "offer",
+     "weight": 0.3,
+     "claims": [
+      "hero.badges",
+      "faq.vegan"
+     ],
+     "lines": {
+      "hero.badges": "Vegan · Dairy-free · Nut-free · Gluten-free",
+      "faq.vegan": "Yes, every ingredient is plant-based."
+     }
+    },
+    {
+     "concern": "allergy",
+     "question": "Is it safe for someone with an allergy?",
+     "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+     "role": "objection-handling",
+     "weight": 0.2,
+     "claims": [
+      "hero.badges",
+      "faq.allergens"
+     ],
+     "lines": {
+      "hero.badges": "Vegan · Dairy-free · Nut-free · Gluten-free",
+      "faq.allergens": "Contains no major allergens listed in our recipe."
+     }
+    }
+   ]
+  }
+ },
+ "approve-then-edit": {
+  "steps": [
+   {
+    "approve": [
+     "hero.price",
+     "Just ₹479. Worth it."
+    ]
+   },
+   {
+    "edit": {
+     "fact": "ship_fee",
+     "value": 59
+    }
+   },
+   {
+    "edit": {
+     "fact": "mrp",
+     "value": 699
+    }
+   },
+   {
+    "approve": [
+     "hero.price",
+     null
+    ]
+   }
+  ],
+  "results": [
+   "Just ₹479. Worth it.",
+   {
+    "reachable_facts": [
+     "delivered",
+     "emi"
+    ],
+    "changed_facts": [
+     "ship_fee"
+    ],
+    "lines": [],
+    "untouched_approved": [
+     "faq.returns",
+     "hero.badges",
+     "hero.price"
+    ]
+   },
+   {
+    "reachable_facts": [
+     "code_price",
+     "delivered",
+     "emi",
+     "sale_price",
+     "savings",
+     "savings_pct",
+     "ships_free"
+    ],
+    "changed_facts": [
+     "code_price",
+     "delivered",
+     "emi",
+     "mrp",
+     "sale_price",
+     "savings"
+    ],
+    "lines": [
+     {
+      "claim": "hero.price",
+      "before": "Just ₹479. Worth it.",
+      "after": "₹559 (MRP ₹699)",
+      "was_approved": true,
+      "path": [
+       "mrp",
+       "hero.price"
+      ]
+     },
+     {
+      "claim": "offer.savings",
+      "before": "You save ₹120 (20% off)",
+      "after": "You save ₹140 (20% off)",
+      "was_approved": false,
+      "path": [
+       "mrp",
+       "savings_pct",
+       "offer.savings"
+      ]
+     },
+     {
+      "claim": "pricing.emi",
+      "before": "Or ₹160/month for 3 months",
+      "after": "Or ₹186/month for 3 months",
+      "was_approved": false,
+      "path": [
+       "mrp",
+       "sale_price",
+       "code_price",
+       "delivered",
+       "emi",
+       "pricing.emi"
+      ]
+     },
+     {
+      "claim": "seo.description",
+      "before": "₹479. Contains nuts.",
+      "after": "₹559. Contains nuts.",
+      "was_approved": false,
+      "path": [
+       "mrp",
+       "sale_price",
+       "code_price",
+       "seo.description"
+      ]
+     },
+     {
+      "claim": "jsonld.offer",
+      "before": "\"offers\": {\"@type\": \"Offer\", \"price\": \"479\", \"priceCurrency\": \"INR\"}",
+      "after": "\"offers\": {\"@type\": \"Offer\", \"price\": \"559\", \"priceCurrency\": \"INR\"}",
+      "was_approved": false,
+      "path": [
+       "mrp",
+       "sale_price",
+       "code_price",
+       "jsonld.offer"
+      ]
+     }
+    ],
+    "untouched_approved": [
+     "faq.returns",
+     "hero.badges"
+    ]
+   },
+   "₹559 (MRP ₹699)"
+  ],
+  "lines": {
+   "hero.badges": "Vegan. Dairy-free. Gluten-free. Seriously good.",
+   "hero.price": "₹559 (MRP ₹699)",
+   "offer.savings": "You save ₹140 (20% off)",
+   "offer.shipping": "Ships free",
+   "pricing.emi": "Or ₹186/month for 3 months",
+   "faq.allergens": "Contains: nuts.",
+   "faq.vegan": "Yes, every ingredient is plant-based.",
+   "faq.returns": "7 days to change your mind, no questions asked.",
+   "ad.diet": "Vegan · Dairy-free · Gluten-free. Snack without the guesswork.",
+   "ad.price": "20% off today. Ships free.",
+   "seo.title": "Daybreak Choco Almond Bar | Vegan · Dairy-free · Gluten-free",
+   "seo.description": "₹559. Contains nuts.",
+   "jsonld.offer": "\"offers\": {\"@type\": \"Offer\", \"price\": \"559\", \"priceCurrency\": \"INR\"}",
+   "jsonld.diet": "\"suitableForDiet\": [\"https://schema.org/VeganDiet\", \"https://schema.org/VegetarianDiet\", \"https://schema.org/GlutenFreeDiet\"]",
+   "aeo.answer": "Is Daybreak Choco Almond Bar vegan? Yes. It contains nuts.",
+   "proof.reviews": "Rated 4.6 out of 5 by 212 buyers",
+   "compare.rival": "Unlike The usual protein bar (₹399): no milk, peanuts, soybeans and fully plant-based.",
+   "email.subject": "20% off Daybreak Choco Almond Bar (vegan)"
+  },
+  "facts": {
+   "mrp": 699,
+   "sale_pct": 20,
+   "code_pct": 0,
+   "ship_threshold": 399,
+   "ship_fee": 59,
+   "emi_months": 3,
+   "return_days": 7,
+   "sale_price": 559,
+   "code_price": 559,
+   "savings": 140,
+   "savings_pct": 20,
+   "ships_free": true,
+   "delivered": 559,
+   "emi": 186,
+   "allergens": [
+    "en:nuts"
+   ],
+   "vegan": "yes",
+   "vegetarian": "yes",
+   "review_avg": 4.6,
+   "review_count": 212,
+   "rival_price": 399,
+   "rival_name": "The usual protein bar",
+   "rival_allergens": [
+    "en:milk",
+    "en:peanuts",
+    "en:soybeans"
+   ],
+   "rival_vegan": "no"
+  },
+  "plans": {
+   "allergy-parent": [
+    {
+     "concern": "allergy",
+     "question": "Is it safe for someone with an allergy?",
+     "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+     "role": "objection-handling",
+     "weight": 1.0,
+     "claims": [
+      "hero.badges",
+      "faq.allergens"
+     ],
+     "lines": {
+      "hero.badges": "Vegan. Dairy-free. Gluten-free. Seriously good.",
+      "faq.allergens": "Contains: nuts."
+     }
+    },
+    {
+     "concern": "diet",
+     "question": "Does it fit how I eat?",
+     "why": "Processing fluency: the worry on the reader's mind goes first, in plain words, so the page feels easy to trust.",
+     "role": "offer",
+     "weight": 0.6,
+     "claims": [
+      "hero.badges",
+      "faq.vegan"
+     ],
+     "lines": {
+      "hero.badges": "Vegan. Dairy-free. Gluten-free. Seriously good.",
+      "faq.vegan": "Yes, every ingredient is plant-based."
+     }
+    },
+    {
+     "concern": "compare",
+     "question": "Why this and not the usual one?",
+     "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+     "role": "objection-handling",
+     "weight": 0.5,
+     "claims": [
+      "compare.rival"
+     ],
+     "lines": {
+      "compare.rival": "Unlike The usual protein bar (₹399): no milk, peanuts, soybeans and fully plant-based."
+     }
+    },
+    {
+     "concern": "proof",
+     "question": "Has anyone like me liked it?",
+     "why": "Social proof only from a real review count (20 or more); none is invented.",
+     "role": "proof-testimonials",
+     "weight": 0.4,
+     "claims": [
+      "proof.reviews"
+     ],
+     "lines": {
+      "proof.reviews": "Rated 4.6 out of 5 by 212 buyers"
+     }
+    },
+    {
+     "concern": "delivery",
+     "question": "Will it reach me, and what if I don't like it?",
+     "why": "Risk reversal: returns and free shipping lower the cost of trying for a first-time or gift buyer.",
+     "role": "risk-reversal",
+     "weight": 0.3,
+     "claims": [
+      "faq.returns",
+      "offer.shipping"
+     ],
+     "lines": {
+      "faq.returns": "7 days to change your mind, no questions asked.",
+      "offer.shipping": "Ships free"
+     }
+    },
+    {
+     "concern": "price",
+     "question": "What does it cost me, really?",
+     "why": "Loss aversion: a budget reader feels the rupees saved more than the percent off.",
+     "role": "offer",
+     "weight": 0.2,
+     "claims": [
+      "pricing.emi",
+      "offer.savings",
+      "hero.price"
+     ],
+     "lines": {
+      "pricing.emi": "Or ₹186/month for 3 months",
+      "offer.savings": "You save ₹140 (20% off)",
+      "hero.price": "₹559 (MRP ₹699)"
+     }
+    }
+   ],
+   "gym-regular": [
+    {
+     "concern": "diet",
+     "question": "Does it fit how I eat?",
+     "why": "Processing fluency: the worry on the reader's mind goes first, in plain words, so the page feels easy to trust.",
+     "role": "offer",
+     "weight": 0.9,
+     "claims": [
+      "hero.badges",
+      "faq.vegan"
+     ],
+     "lines": {
+      "hero.badges": "Vegan. Dairy-free. Gluten-free. Seriously good.",
+      "faq.vegan": "Yes, every ingredient is plant-based."
+     }
+    },
+    {
+     "concern": "compare",
+     "question": "Why this and not the usual one?",
+     "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+     "role": "objection-handling",
+     "weight": 0.7,
+     "claims": [
+      "compare.rival"
+     ],
+     "lines": {
+      "compare.rival": "Unlike The usual protein bar (₹399): no milk, peanuts, soybeans and fully plant-based."
+     }
+    },
+    {
+     "concern": "proof",
+     "question": "Has anyone like me liked it?",
+     "why": "Social proof only from a real review count (20 or more); none is invented.",
+     "role": "proof-testimonials",
+     "weight": 0.6,
+     "claims": [
+      "proof.reviews"
+     ],
+     "lines": {
+      "proof.reviews": "Rated 4.6 out of 5 by 212 buyers"
+     }
+    },
+    {
+     "concern": "price",
+     "question": "What does it cost me, really?",
+     "why": "Loss aversion: a budget reader feels the rupees saved more than the percent off.",
+     "role": "offer",
+     "weight": 0.5,
+     "claims": [
+      "pricing.emi",
+      "offer.savings",
+      "hero.price"
+     ],
+     "lines": {
+      "pricing.emi": "Or ₹186/month for 3 months",
+      "offer.savings": "You save ₹140 (20% off)",
+      "hero.price": "₹559 (MRP ₹699)"
+     }
+    },
+    {
+     "concern": "allergy",
+     "question": "Is it safe for someone with an allergy?",
+     "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+     "role": "objection-handling",
+     "weight": 0.3,
+     "claims": [
+      "hero.badges",
+      "faq.allergens"
+     ],
+     "lines": {
+      "hero.badges": "Vegan. Dairy-free. Gluten-free. Seriously good.",
+      "faq.allergens": "Contains: nuts."
+     }
+    },
+    {
+     "concern": "delivery",
+     "question": "Will it reach me, and what if I don't like it?",
+     "why": "Risk reversal: returns and free shipping lower the cost of trying for a first-time or gift buyer.",
+     "role": "risk-reversal",
+     "weight": 0.2,
+     "claims": [
+      "faq.returns",
+      "offer.shipping"
+     ],
+     "lines": {
+      "faq.returns": "7 days to change your mind, no questions asked.",
+      "offer.shipping": "Ships free"
+     }
+    }
+   ],
+   "gift-buyer": [
+    {
+     "concern": "delivery",
+     "question": "Will it reach me, and what if I don't like it?",
+     "why": "Risk reversal: returns and free shipping lower the cost of trying for a first-time or gift buyer.",
+     "role": "risk-reversal",
+     "weight": 1.0,
+     "claims": [
+      "faq.returns",
+      "offer.shipping"
+     ],
+     "lines": {
+      "faq.returns": "7 days to change your mind, no questions asked.",
+      "offer.shipping": "Ships free"
+     }
+    },
+    {
+     "concern": "proof",
+     "question": "Has anyone like me liked it?",
+     "why": "Social proof only from a real review count (20 or more); none is invented.",
+     "role": "proof-testimonials",
+     "weight": 0.7,
+     "claims": [
+      "proof.reviews"
+     ],
+     "lines": {
+      "proof.reviews": "Rated 4.6 out of 5 by 212 buyers"
+     }
+    },
+    {
+     "concern": "allergy",
+     "question": "Is it safe for someone with an allergy?",
+     "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+     "role": "objection-handling",
+     "weight": 0.5,
+     "claims": [
+      "hero.badges",
+      "faq.allergens"
+     ],
+     "lines": {
+      "hero.badges": "Vegan. Dairy-free. Gluten-free. Seriously good.",
+      "faq.allergens": "Contains: nuts."
+     }
+    },
+    {
+     "concern": "price",
+     "question": "What does it cost me, really?",
+     "why": "Loss aversion: a budget reader feels the rupees saved more than the percent off.",
+     "role": "offer",
+     "weight": 0.4,
+     "claims": [
+      "pricing.emi",
+      "offer.savings",
+      "hero.price"
+     ],
+     "lines": {
+      "pricing.emi": "Or ₹186/month for 3 months",
+      "offer.savings": "You save ₹140 (20% off)",
+      "hero.price": "₹559 (MRP ₹699)"
+     }
+    },
+    {
+     "concern": "diet",
+     "question": "Does it fit how I eat?",
+     "why": "Processing fluency: the worry on the reader's mind goes first, in plain words, so the page feels easy to trust.",
+     "role": "offer",
+     "weight": 0.3,
+     "claims": [
+      "hero.badges",
+      "faq.vegan"
+     ],
+     "lines": {
+      "hero.badges": "Vegan. Dairy-free. Gluten-free. Seriously good.",
+      "faq.vegan": "Yes, every ingredient is plant-based."
+     }
+    },
+    {
+     "concern": "compare",
+     "question": "Why this and not the usual one?",
+     "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+     "role": "objection-handling",
+     "weight": 0.2,
+     "claims": [
+      "compare.rival"
+     ],
+     "lines": {
+      "compare.rival": "Unlike The usual protein bar (₹399): no milk, peanuts, soybeans and fully plant-based."
+     }
+    }
+   ],
+   "student": [
+    {
+     "concern": "price",
+     "question": "What does it cost me, really?",
+     "why": "Loss aversion: a budget reader feels the rupees saved more than the percent off.",
+     "role": "offer",
+     "weight": 1.0,
+     "claims": [
+      "pricing.emi",
+      "offer.savings",
+      "hero.price"
+     ],
+     "lines": {
+      "pricing.emi": "Or ₹186/month for 3 months",
+      "offer.savings": "You save ₹140 (20% off)",
+      "hero.price": "₹559 (MRP ₹699)"
+     }
+    },
+    {
+     "concern": "delivery",
+     "question": "Will it reach me, and what if I don't like it?",
+     "why": "Risk reversal: returns and free shipping lower the cost of trying for a first-time or gift buyer.",
+     "role": "risk-reversal",
+     "weight": 0.6,
+     "claims": [
+      "faq.returns",
+      "offer.shipping"
+     ],
+     "lines": {
+      "faq.returns": "7 days to change your mind, no questions asked.",
+      "offer.shipping": "Ships free"
+     }
+    },
+    {
+     "concern": "proof",
+     "question": "Has anyone like me liked it?",
+     "why": "Social proof only from a real review count (20 or more); none is invented.",
+     "role": "proof-testimonials",
+     "weight": 0.5,
+     "claims": [
+      "proof.reviews"
+     ],
+     "lines": {
+      "proof.reviews": "Rated 4.6 out of 5 by 212 buyers"
+     }
+    },
+    {
+     "concern": "compare",
+     "question": "Why this and not the usual one?",
+     "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+     "role": "objection-handling",
+     "weight": 0.4,
+     "claims": [
+      "compare.rival"
+     ],
+     "lines": {
+      "compare.rival": "Unlike The usual protein bar (₹399): no milk, peanuts, soybeans and fully plant-based."
+     }
+    },
+    {
+     "concern": "diet",
+     "question": "Does it fit how I eat?",
+     "why": "Processing fluency: the worry on the reader's mind goes first, in plain words, so the page feels easy to trust.",
+     "role": "offer",
+     "weight": 0.3,
+     "claims": [
+      "hero.badges",
+      "faq.vegan"
+     ],
+     "lines": {
+      "hero.badges": "Vegan. Dairy-free. Gluten-free. Seriously good.",
+      "faq.vegan": "Yes, every ingredient is plant-based."
+     }
+    },
+    {
+     "concern": "allergy",
+     "question": "Is it safe for someone with an allergy?",
+     "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+     "role": "objection-handling",
+     "weight": 0.2,
+     "claims": [
+      "hero.badges",
+      "faq.allergens"
+     ],
+     "lines": {
+      "hero.badges": "Vegan. Dairy-free. Gluten-free. Seriously good.",
+      "faq.allergens": "Contains: nuts."
+     }
+    }
+   ]
+  }
+ },
+ "odd-prices": {
+  "steps": [
+   {
+    "edit": {
+     "fact": "mrp",
+     "value": 625
+    }
+   },
+   {
+    "edit": {
+     "fact": "sale_pct",
+     "value": 10
+    }
+   },
+   {
+    "edit": {
+     "fact": "emi_months",
+     "value": 4
+    }
+   }
+  ],
+  "results": [
+   {
+    "reachable_facts": [
+     "code_price",
+     "delivered",
+     "emi",
+     "sale_price",
+     "savings",
+     "savings_pct",
+     "ships_free"
+    ],
+    "changed_facts": [
+     "code_price",
+     "delivered",
+     "emi",
+     "mrp",
+     "sale_price",
+     "savings"
+    ],
+    "lines": [
+     {
+      "claim": "hero.price",
+      "before": "₹479 (MRP ₹599)",
+      "after": "₹500 (MRP ₹625)",
+      "was_approved": false,
+      "path": [
+       "mrp",
+       "hero.price"
+      ]
+     },
+     {
+      "claim": "offer.savings",
+      "before": "You save ₹120 (20% off)",
+      "after": "You save ₹125 (20% off)",
+      "was_approved": false,
+      "path": [
+       "mrp",
+       "savings_pct",
+       "offer.savings"
+      ]
+     },
+     {
+      "claim": "pricing.emi",
+      "before": "Or ₹160/month for 3 months",
+      "after": "Or ₹167/month for 3 months",
+      "was_approved": false,
+      "path": [
+       "mrp",
+       "sale_price",
+       "code_price",
+       "delivered",
+       "emi",
+       "pricing.emi"
+      ]
+     },
+     {
+      "claim": "seo.description",
+      "before": "₹479. Contains nuts.",
+      "after": "₹500. Contains nuts.",
+      "was_approved": false,
+      "path": [
+       "mrp",
+       "sale_price",
+       "code_price",
+       "seo.description"
+      ]
+     },
+     {
+      "claim": "jsonld.offer",
+      "before": "\"offers\": {\"@type\": \"Offer\", \"price\": \"479\", \"priceCurrency\": \"INR\"}",
+      "after": "\"offers\": {\"@type\": \"Offer\", \"price\": \"500\", \"priceCurrency\": \"INR\"}",
+      "was_approved": false,
+      "path": [
+       "mrp",
+       "sale_price",
+       "code_price",
+       "jsonld.offer"
+      ]
+     }
+    ],
+    "untouched_approved": [
+     "faq.returns",
+     "hero.badges"
+    ]
+   },
+   {
+    "reachable_facts": [
+     "code_price",
+     "delivered",
+     "emi",
+     "sale_price",
+     "savings",
+     "savings_pct",
+     "ships_free"
+    ],
+    "changed_facts": [
+     "code_price",
+     "delivered",
+     "emi",
+     "sale_pct",
+     "sale_price",
+     "savings",
+     "savings_pct"
+    ],
+    "lines": [
+     {
+      "claim": "hero.price",
+      "before": "₹500 (MRP ₹625)",
+      "after": "₹562 (MRP ₹625)",
+      "was_approved": false,
+      "path": [
+       "sale_pct",
+       "sale_price",
+       "code_price",
+       "hero.price"
+      ]
+     },
+     {
+      "claim": "offer.savings",
+      "before": "You save ₹125 (20% off)",
+      "after": "You save ₹63 (10% off)",
+      "was_approved": false,
+      "path": [
+       "sale_pct",
+       "sale_price",
+       "code_price",
+       "savings",
+       "offer.savings"
+      ]
+     },
+     {
+      "claim": "pricing.emi",
+      "before": "Or ₹167/month for 3 months",
+      "after": "Or ₹187/month for 3 months",
+      "was_approved": false,
+      "path": [
+       "sale_pct",
+       "sale_price",
+       "code_price",
+       "delivered",
+       "emi",
+       "pricing.emi"
+      ]
+     },
+     {
+      "claim": "ad.price",
+      "before": "20% off today. Ships free.",
+      "after": "10% off today. Ships free.",
+      "was_approved": false,
+      "path": [
+       "sale_pct",
+       "sale_price",
+       "code_price",
+       "ships_free",
+       "ad.price"
+      ]
+     },
+     {
+      "claim": "seo.description",
+      "before": "₹500. Contains nuts.",
+      "after": "₹562. Contains nuts.",
+      "was_approved": false,
+      "path": [
+       "sale_pct",
+       "sale_price",
+       "code_price",
+       "seo.description"
+      ]
+     },
+     {
+      "claim": "jsonld.offer",
+      "before": "\"offers\": {\"@type\": \"Offer\", \"price\": \"500\", \"priceCurrency\": \"INR\"}",
+      "after": "\"offers\": {\"@type\": \"Offer\", \"price\": \"562\", \"priceCurrency\": \"INR\"}",
+      "was_approved": false,
+      "path": [
+       "sale_pct",
+       "sale_price",
+       "code_price",
+       "jsonld.offer"
+      ]
+     },
+     {
+      "claim": "email.subject",
+      "before": "20% off Daybreak Choco Almond Bar (vegan)",
+      "after": "10% off Daybreak Choco Almond Bar (vegan)",
+      "was_approved": false,
+      "path": [
+       "sale_pct",
+       "sale_price",
+       "code_price",
+       "savings",
+       "savings_pct",
+       "email.subject"
+      ]
+     }
+    ],
+    "untouched_approved": [
+     "faq.returns",
+     "hero.badges"
+    ]
+   },
+   {
+    "reachable_facts": [
+     "emi"
+    ],
+    "changed_facts": [
+     "emi",
+     "emi_months"
+    ],
+    "lines": [
+     {
+      "claim": "pricing.emi",
+      "before": "Or ₹187/month for 3 months",
+      "after": "Or ₹140/month for 4 months",
+      "was_approved": false,
+      "path": [
+       "emi_months",
+       "pricing.emi"
+      ]
+     }
+    ],
+    "untouched_approved": [
+     "faq.returns",
+     "hero.badges"
+    ]
+   }
+  ],
+  "lines": {
+   "hero.badges": "Vegan. Dairy-free. Gluten-free. Seriously good.",
+   "hero.price": "₹562 (MRP ₹625)",
+   "offer.savings": "You save ₹63 (10% off)",
+   "offer.shipping": "Ships free",
+   "pricing.emi": "Or ₹140/month for 4 months",
+   "faq.allergens": "Contains: nuts.",
+   "faq.vegan": "Yes, every ingredient is plant-based.",
+   "faq.returns": "7 days to change your mind, no questions asked.",
+   "ad.diet": "Vegan · Dairy-free · Gluten-free. Snack without the guesswork.",
+   "ad.price": "10% off today. Ships free.",
+   "seo.title": "Daybreak Choco Almond Bar | Vegan · Dairy-free · Gluten-free",
+   "seo.description": "₹562. Contains nuts.",
+   "jsonld.offer": "\"offers\": {\"@type\": \"Offer\", \"price\": \"562\", \"priceCurrency\": \"INR\"}",
+   "jsonld.diet": "\"suitableForDiet\": [\"https://schema.org/VeganDiet\", \"https://schema.org/VegetarianDiet\", \"https://schema.org/GlutenFreeDiet\"]",
+   "aeo.answer": "Is Daybreak Choco Almond Bar vegan? Yes. It contains nuts.",
+   "proof.reviews": "Rated 4.6 out of 5 by 212 buyers",
+   "compare.rival": "Unlike The usual protein bar (₹399): no milk, peanuts, soybeans and fully plant-based.",
+   "email.subject": "10% off Daybreak Choco Almond Bar (vegan)"
+  },
+  "facts": {
+   "mrp": 625,
+   "sale_pct": 10,
+   "code_pct": 0,
+   "ship_threshold": 399,
+   "ship_fee": 49,
+   "emi_months": 4,
+   "return_days": 7,
+   "sale_price": 562,
+   "code_price": 562,
+   "savings": 63,
+   "savings_pct": 10,
+   "ships_free": true,
+   "delivered": 562,
+   "emi": 140,
+   "allergens": [
+    "en:nuts"
+   ],
+   "vegan": "yes",
+   "vegetarian": "yes",
+   "review_avg": 4.6,
+   "review_count": 212,
+   "rival_price": 399,
+   "rival_name": "The usual protein bar",
+   "rival_allergens": [
+    "en:milk",
+    "en:peanuts",
+    "en:soybeans"
+   ],
+   "rival_vegan": "no"
+  },
+  "plans": {
+   "allergy-parent": [
+    {
+     "concern": "allergy",
+     "question": "Is it safe for someone with an allergy?",
+     "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+     "role": "objection-handling",
+     "weight": 1.0,
+     "claims": [
+      "hero.badges",
+      "faq.allergens"
+     ],
+     "lines": {
+      "hero.badges": "Vegan. Dairy-free. Gluten-free. Seriously good.",
+      "faq.allergens": "Contains: nuts."
+     }
+    },
+    {
+     "concern": "diet",
+     "question": "Does it fit how I eat?",
+     "why": "Processing fluency: the worry on the reader's mind goes first, in plain words, so the page feels easy to trust.",
+     "role": "offer",
+     "weight": 0.6,
+     "claims": [
+      "hero.badges",
+      "faq.vegan"
+     ],
+     "lines": {
+      "hero.badges": "Vegan. Dairy-free. Gluten-free. Seriously good.",
+      "faq.vegan": "Yes, every ingredient is plant-based."
+     }
+    },
+    {
+     "concern": "compare",
+     "question": "Why this and not the usual one?",
+     "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+     "role": "objection-handling",
+     "weight": 0.5,
+     "claims": [
+      "compare.rival"
+     ],
+     "lines": {
+      "compare.rival": "Unlike The usual protein bar (₹399): no milk, peanuts, soybeans and fully plant-based."
+     }
+    },
+    {
+     "concern": "proof",
+     "question": "Has anyone like me liked it?",
+     "why": "Social proof only from a real review count (20 or more); none is invented.",
+     "role": "proof-testimonials",
+     "weight": 0.4,
+     "claims": [
+      "proof.reviews"
+     ],
+     "lines": {
+      "proof.reviews": "Rated 4.6 out of 5 by 212 buyers"
+     }
+    },
+    {
+     "concern": "delivery",
+     "question": "Will it reach me, and what if I don't like it?",
+     "why": "Risk reversal: returns and free shipping lower the cost of trying for a first-time or gift buyer.",
+     "role": "risk-reversal",
+     "weight": 0.3,
+     "claims": [
+      "faq.returns",
+      "offer.shipping"
+     ],
+     "lines": {
+      "faq.returns": "7 days to change your mind, no questions asked.",
+      "offer.shipping": "Ships free"
+     }
+    },
+    {
+     "concern": "price",
+     "question": "What does it cost me, really?",
+     "why": "Loss aversion: a budget reader feels the rupees saved more than the percent off.",
+     "role": "offer",
+     "weight": 0.2,
+     "claims": [
+      "pricing.emi",
+      "offer.savings",
+      "hero.price"
+     ],
+     "lines": {
+      "pricing.emi": "Or ₹140/month for 4 months",
+      "offer.savings": "You save ₹63 (10% off)",
+      "hero.price": "₹562 (MRP ₹625)"
+     }
+    }
+   ],
+   "gym-regular": [
+    {
+     "concern": "diet",
+     "question": "Does it fit how I eat?",
+     "why": "Processing fluency: the worry on the reader's mind goes first, in plain words, so the page feels easy to trust.",
+     "role": "offer",
+     "weight": 0.9,
+     "claims": [
+      "hero.badges",
+      "faq.vegan"
+     ],
+     "lines": {
+      "hero.badges": "Vegan. Dairy-free. Gluten-free. Seriously good.",
+      "faq.vegan": "Yes, every ingredient is plant-based."
+     }
+    },
+    {
+     "concern": "compare",
+     "question": "Why this and not the usual one?",
+     "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+     "role": "objection-handling",
+     "weight": 0.7,
+     "claims": [
+      "compare.rival"
+     ],
+     "lines": {
+      "compare.rival": "Unlike The usual protein bar (₹399): no milk, peanuts, soybeans and fully plant-based."
+     }
+    },
+    {
+     "concern": "proof",
+     "question": "Has anyone like me liked it?",
+     "why": "Social proof only from a real review count (20 or more); none is invented.",
+     "role": "proof-testimonials",
+     "weight": 0.6,
+     "claims": [
+      "proof.reviews"
+     ],
+     "lines": {
+      "proof.reviews": "Rated 4.6 out of 5 by 212 buyers"
+     }
+    },
+    {
+     "concern": "price",
+     "question": "What does it cost me, really?",
+     "why": "Loss aversion: a budget reader feels the rupees saved more than the percent off.",
+     "role": "offer",
+     "weight": 0.5,
+     "claims": [
+      "pricing.emi",
+      "offer.savings",
+      "hero.price"
+     ],
+     "lines": {
+      "pricing.emi": "Or ₹140/month for 4 months",
+      "offer.savings": "You save ₹63 (10% off)",
+      "hero.price": "₹562 (MRP ₹625)"
+     }
+    },
+    {
+     "concern": "allergy",
+     "question": "Is it safe for someone with an allergy?",
+     "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+     "role": "objection-handling",
+     "weight": 0.3,
+     "claims": [
+      "hero.badges",
+      "faq.allergens"
+     ],
+     "lines": {
+      "hero.badges": "Vegan. Dairy-free. Gluten-free. Seriously good.",
+      "faq.allergens": "Contains: nuts."
+     }
+    },
+    {
+     "concern": "delivery",
+     "question": "Will it reach me, and what if I don't like it?",
+     "why": "Risk reversal: returns and free shipping lower the cost of trying for a first-time or gift buyer.",
+     "role": "risk-reversal",
+     "weight": 0.2,
+     "claims": [
+      "faq.returns",
+      "offer.shipping"
+     ],
+     "lines": {
+      "faq.returns": "7 days to change your mind, no questions asked.",
+      "offer.shipping": "Ships free"
+     }
+    }
+   ],
+   "gift-buyer": [
+    {
+     "concern": "delivery",
+     "question": "Will it reach me, and what if I don't like it?",
+     "why": "Risk reversal: returns and free shipping lower the cost of trying for a first-time or gift buyer.",
+     "role": "risk-reversal",
+     "weight": 1.0,
+     "claims": [
+      "faq.returns",
+      "offer.shipping"
+     ],
+     "lines": {
+      "faq.returns": "7 days to change your mind, no questions asked.",
+      "offer.shipping": "Ships free"
+     }
+    },
+    {
+     "concern": "proof",
+     "question": "Has anyone like me liked it?",
+     "why": "Social proof only from a real review count (20 or more); none is invented.",
+     "role": "proof-testimonials",
+     "weight": 0.7,
+     "claims": [
+      "proof.reviews"
+     ],
+     "lines": {
+      "proof.reviews": "Rated 4.6 out of 5 by 212 buyers"
+     }
+    },
+    {
+     "concern": "allergy",
+     "question": "Is it safe for someone with an allergy?",
+     "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+     "role": "objection-handling",
+     "weight": 0.5,
+     "claims": [
+      "hero.badges",
+      "faq.allergens"
+     ],
+     "lines": {
+      "hero.badges": "Vegan. Dairy-free. Gluten-free. Seriously good.",
+      "faq.allergens": "Contains: nuts."
+     }
+    },
+    {
+     "concern": "price",
+     "question": "What does it cost me, really?",
+     "why": "Loss aversion: a budget reader feels the rupees saved more than the percent off.",
+     "role": "offer",
+     "weight": 0.4,
+     "claims": [
+      "pricing.emi",
+      "offer.savings",
+      "hero.price"
+     ],
+     "lines": {
+      "pricing.emi": "Or ₹140/month for 4 months",
+      "offer.savings": "You save ₹63 (10% off)",
+      "hero.price": "₹562 (MRP ₹625)"
+     }
+    },
+    {
+     "concern": "diet",
+     "question": "Does it fit how I eat?",
+     "why": "Processing fluency: the worry on the reader's mind goes first, in plain words, so the page feels easy to trust.",
+     "role": "offer",
+     "weight": 0.3,
+     "claims": [
+      "hero.badges",
+      "faq.vegan"
+     ],
+     "lines": {
+      "hero.badges": "Vegan. Dairy-free. Gluten-free. Seriously good.",
+      "faq.vegan": "Yes, every ingredient is plant-based."
+     }
+    },
+    {
+     "concern": "compare",
+     "question": "Why this and not the usual one?",
+     "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+     "role": "objection-handling",
+     "weight": 0.2,
+     "claims": [
+      "compare.rival"
+     ],
+     "lines": {
+      "compare.rival": "Unlike The usual protein bar (₹399): no milk, peanuts, soybeans and fully plant-based."
+     }
+    }
+   ],
+   "student": [
+    {
+     "concern": "price",
+     "question": "What does it cost me, really?",
+     "why": "Loss aversion: a budget reader feels the rupees saved more than the percent off.",
+     "role": "offer",
+     "weight": 1.0,
+     "claims": [
+      "pricing.emi",
+      "offer.savings",
+      "hero.price"
+     ],
+     "lines": {
+      "pricing.emi": "Or ₹140/month for 4 months",
+      "offer.savings": "You save ₹63 (10% off)",
+      "hero.price": "₹562 (MRP ₹625)"
+     }
+    },
+    {
+     "concern": "delivery",
+     "question": "Will it reach me, and what if I don't like it?",
+     "why": "Risk reversal: returns and free shipping lower the cost of trying for a first-time or gift buyer.",
+     "role": "risk-reversal",
+     "weight": 0.6,
+     "claims": [
+      "faq.returns",
+      "offer.shipping"
+     ],
+     "lines": {
+      "faq.returns": "7 days to change your mind, no questions asked.",
+      "offer.shipping": "Ships free"
+     }
+    },
+    {
+     "concern": "proof",
+     "question": "Has anyone like me liked it?",
+     "why": "Social proof only from a real review count (20 or more); none is invented.",
+     "role": "proof-testimonials",
+     "weight": 0.5,
+     "claims": [
+      "proof.reviews"
+     ],
+     "lines": {
+      "proof.reviews": "Rated 4.6 out of 5 by 212 buyers"
+     }
+    },
+    {
+     "concern": "compare",
+     "question": "Why this and not the usual one?",
+     "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+     "role": "objection-handling",
+     "weight": 0.4,
+     "claims": [
+      "compare.rival"
+     ],
+     "lines": {
+      "compare.rival": "Unlike The usual protein bar (₹399): no milk, peanuts, soybeans and fully plant-based."
+     }
+    },
+    {
+     "concern": "diet",
+     "question": "Does it fit how I eat?",
+     "why": "Processing fluency: the worry on the reader's mind goes first, in plain words, so the page feels easy to trust.",
+     "role": "offer",
+     "weight": 0.3,
+     "claims": [
+      "hero.badges",
+      "faq.vegan"
+     ],
+     "lines": {
+      "hero.badges": "Vegan. Dairy-free. Gluten-free. Seriously good.",
+      "faq.vegan": "Yes, every ingredient is plant-based."
+     }
+    },
+    {
+     "concern": "allergy",
+     "question": "Is it safe for someone with an allergy?",
+     "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+     "role": "objection-handling",
+     "weight": 0.2,
+     "claims": [
+      "hero.badges",
+      "faq.allergens"
+     ],
+     "lines": {
+      "hero.badges": "Vegan. Dairy-free. Gluten-free. Seriously good.",
+      "faq.allergens": "Contains: nuts."
+     }
+    }
+   ]
+  }
+ },
+ "swap-in-part": {
+  "steps": [
+   {
+    "edit": {
+     "swap": "en:cocoa-butter",
+     "with": "en:butterfat",
+     "part": "chocolate chips"
+    }
+   }
+  ],
+  "results": [
+   {
+    "reachable_facts": [
+     "allergens",
+     "vegan",
+     "vegetarian"
+    ],
+    "changed_facts": [
+     "allergens",
+     "vegan"
+    ],
+    "lines": [
+     {
+      "claim": "hero.badges",
+      "before": "Vegan. Dairy-free. Gluten-free. Seriously good.",
+      "after": "Gluten-free",
+      "was_approved": true,
+      "path": [
+       "chocolate chips",
+       "en:butterfat",
+       "en:milkfat",
+       "en:dairy",
+       "hero.badges"
+      ]
+     },
+     {
+      "claim": "faq.allergens",
+      "before": "Contains: nuts.",
+      "after": "Contains: milk, nuts.",
+      "was_approved": false,
+      "path": [
+       "chocolate chips",
+       "en:butterfat",
+       "en:milkfat",
+       "en:dairy",
+       "faq.allergens"
+      ]
+     },
+     {
+      "claim": "faq.vegan",
+      "before": "Yes, every ingredient is plant-based.",
+      "after": "No. Some ingredients are not plant-based, or may not be.",
+      "was_approved": false,
+      "path": [
+       "chocolate chips",
+       "en:butterfat",
+       "faq.vegan"
+      ]
+     },
+     {
+      "claim": "ad.diet",
+      "before": "Vegan · Dairy-free · Gluten-free. Snack without the guesswork.",
+      "after": "Gluten-free. Snack without the guesswork.",
+      "was_approved": false,
+      "path": [
+       "chocolate chips",
+       "en:butterfat",
+       "en:milkfat",
+       "en:dairy",
+       "ad.diet"
+      ]
+     },
+     {
+      "claim": "seo.title",
+      "before": "Daybreak Choco Almond Bar | Vegan · Dairy-free · Gluten-free",
+      "after": "Daybreak Choco Almond Bar | Gluten-free",
+      "was_approved": false,
+      "path": [
+       "chocolate chips",
+       "en:butterfat",
+       "en:milkfat",
+       "en:dairy",
+       "seo.title"
+      ]
+     },
+     {
+      "claim": "seo.description",
+      "before": "₹479. Contains nuts.",
+      "after": "₹479. Contains milk, nuts.",
+      "was_approved": false,
+      "path": [
+       "chocolate chips",
+       "en:butterfat",
+       "en:milkfat",
+       "en:dairy",
+       "seo.description"
+      ]
+     },
+     {
+      "claim": "jsonld.diet",
+      "before": "\"suitableForDiet\": [\"https://schema.org/VeganDiet\", \"https://schema.org/VegetarianDiet\", \"https://schema.org/GlutenFreeDiet\"]",
+      "after": "\"suitableForDiet\": [\"https://schema.org/VegetarianDiet\", \"https://schema.org/GlutenFreeDiet\"]",
+      "was_approved": false,
+      "path": [
+       "chocolate chips",
+       "en:butterfat",
+       "en:milkfat",
+       "en:dairy",
+       "jsonld.diet"
+      ]
+     },
+     {
+      "claim": "aeo.answer",
+      "before": "Is Daybreak Choco Almond Bar vegan? Yes. It contains nuts.",
+      "after": "Is Daybreak Choco Almond Bar vegan? No. It contains milk, nuts.",
+      "was_approved": false,
+      "path": [
+       "chocolate chips",
+       "en:butterfat",
+       "en:milkfat",
+       "en:dairy",
+       "aeo.answer"
+      ]
+     },
+     {
+      "claim": "compare.rival",
+      "before": "Unlike The usual protein bar (₹399): no milk, peanuts, soybeans and fully plant-based.",
+      "after": "Unlike The usual protein bar (₹399): no peanuts, soybeans.",
+      "was_approved": false,
+      "path": [
+       "chocolate chips",
+       "en:butterfat",
+       "en:milkfat",
+       "en:dairy",
+       "compare.rival"
+      ]
+     },
+     {
+      "claim": "email.subject",
+      "before": "20% off Daybreak Choco Almond Bar (vegan)",
+      "after": "20% off Daybreak Choco Almond Bar",
+      "was_approved": false,
+      "path": [
+       "chocolate chips",
+       "en:butterfat",
+       "email.subject"
+      ]
+     }
+    ],
+    "untouched_approved": [
+     "faq.returns"
+    ]
+   }
+  ],
+  "lines": {
+   "hero.badges": "Gluten-free",
+   "hero.price": "₹479 (MRP ₹599)",
+   "offer.savings": "You save ₹120 (20% off)",
+   "offer.shipping": "Ships free",
+   "pricing.emi": "Or ₹160/month for 3 months",
+   "faq.allergens": "Contains: milk, nuts.",
+   "faq.vegan": "No. Some ingredients are not plant-based, or may not be.",
+   "faq.returns": "7 days to change your mind, no questions asked.",
+   "ad.diet": "Gluten-free. Snack without the guesswork.",
+   "ad.price": "20% off today. Ships free.",
+   "seo.title": "Daybreak Choco Almond Bar | Gluten-free",
+   "seo.description": "₹479. Contains milk, nuts.",
+   "jsonld.offer": "\"offers\": {\"@type\": \"Offer\", \"price\": \"479\", \"priceCurrency\": \"INR\"}",
+   "jsonld.diet": "\"suitableForDiet\": [\"https://schema.org/VegetarianDiet\", \"https://schema.org/GlutenFreeDiet\"]",
+   "aeo.answer": "Is Daybreak Choco Almond Bar vegan? No. It contains milk, nuts.",
+   "proof.reviews": "Rated 4.6 out of 5 by 212 buyers",
+   "compare.rival": "Unlike The usual protein bar (₹399): no peanuts, soybeans.",
+   "email.subject": "20% off Daybreak Choco Almond Bar"
+  },
+  "facts": {
+   "mrp": 599,
+   "sale_pct": 20,
+   "code_pct": 0,
+   "ship_threshold": 399,
+   "ship_fee": 49,
+   "emi_months": 3,
+   "return_days": 7,
+   "sale_price": 479,
+   "code_price": 479,
+   "savings": 120,
+   "savings_pct": 20,
+   "ships_free": true,
+   "delivered": 479,
+   "emi": 160,
+   "allergens": [
+    "en:milk",
+    "en:nuts"
+   ],
+   "vegan": "no",
+   "vegetarian": "yes",
+   "review_avg": 4.6,
+   "review_count": 212,
+   "rival_price": 399,
+   "rival_name": "The usual protein bar",
+   "rival_allergens": [
+    "en:milk",
+    "en:peanuts",
+    "en:soybeans"
+   ],
+   "rival_vegan": "no"
+  },
+  "plans": {
+   "allergy-parent": [
+    {
+     "concern": "allergy",
+     "question": "Is it safe for someone with an allergy?",
+     "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+     "role": "objection-handling",
+     "weight": 1.0,
+     "claims": [
+      "hero.badges",
+      "faq.allergens"
+     ],
+     "lines": {
+      "hero.badges": "Gluten-free",
+      "faq.allergens": "Contains: milk, nuts."
+     }
+    },
+    {
+     "concern": "diet",
+     "question": "Does it fit how I eat?",
+     "why": "Processing fluency: the worry on the reader's mind goes first, in plain words, so the page feels easy to trust.",
+     "role": "offer",
+     "weight": 0.6,
+     "claims": [
+      "hero.badges",
+      "faq.vegan"
+     ],
+     "lines": {
+      "hero.badges": "Gluten-free",
+      "faq.vegan": "No. Some ingredients are not plant-based, or may not be."
+     }
+    },
+    {
+     "concern": "compare",
+     "question": "Why this and not the usual one?",
+     "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+     "role": "objection-handling",
+     "weight": 0.5,
+     "claims": [
+      "compare.rival"
+     ],
+     "lines": {
+      "compare.rival": "Unlike The usual protein bar (₹399): no peanuts, soybeans."
+     }
+    },
+    {
+     "concern": "proof",
+     "question": "Has anyone like me liked it?",
+     "why": "Social proof only from a real review count (20 or more); none is invented.",
+     "role": "proof-testimonials",
+     "weight": 0.4,
+     "claims": [
+      "proof.reviews"
+     ],
+     "lines": {
+      "proof.reviews": "Rated 4.6 out of 5 by 212 buyers"
+     }
+    },
+    {
+     "concern": "delivery",
+     "question": "Will it reach me, and what if I don't like it?",
+     "why": "Risk reversal: returns and free shipping lower the cost of trying for a first-time or gift buyer.",
+     "role": "risk-reversal",
+     "weight": 0.3,
+     "claims": [
+      "faq.returns",
+      "offer.shipping"
+     ],
+     "lines": {
+      "faq.returns": "7 days to change your mind, no questions asked.",
+      "offer.shipping": "Ships free"
+     }
+    },
+    {
+     "concern": "price",
+     "question": "What does it cost me, really?",
+     "why": "Loss aversion: a budget reader feels the rupees saved more than the percent off.",
+     "role": "offer",
+     "weight": 0.2,
+     "claims": [
+      "pricing.emi",
+      "offer.savings",
+      "hero.price"
+     ],
+     "lines": {
+      "pricing.emi": "Or ₹160/month for 3 months",
+      "offer.savings": "You save ₹120 (20% off)",
+      "hero.price": "₹479 (MRP ₹599)"
+     }
+    }
+   ],
+   "gym-regular": [
+    {
+     "concern": "diet",
+     "question": "Does it fit how I eat?",
+     "why": "Processing fluency: the worry on the reader's mind goes first, in plain words, so the page feels easy to trust.",
+     "role": "offer",
+     "weight": 0.9,
+     "claims": [
+      "hero.badges",
+      "faq.vegan"
+     ],
+     "lines": {
+      "hero.badges": "Gluten-free",
+      "faq.vegan": "No. Some ingredients are not plant-based, or may not be."
+     }
+    },
+    {
+     "concern": "compare",
+     "question": "Why this and not the usual one?",
+     "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+     "role": "objection-handling",
+     "weight": 0.7,
+     "claims": [
+      "compare.rival"
+     ],
+     "lines": {
+      "compare.rival": "Unlike The usual protein bar (₹399): no peanuts, soybeans."
+     }
+    },
+    {
+     "concern": "proof",
+     "question": "Has anyone like me liked it?",
+     "why": "Social proof only from a real review count (20 or more); none is invented.",
+     "role": "proof-testimonials",
+     "weight": 0.6,
+     "claims": [
+      "proof.reviews"
+     ],
+     "lines": {
+      "proof.reviews": "Rated 4.6 out of 5 by 212 buyers"
+     }
+    },
+    {
+     "concern": "price",
+     "question": "What does it cost me, really?",
+     "why": "Loss aversion: a budget reader feels the rupees saved more than the percent off.",
+     "role": "offer",
+     "weight": 0.5,
+     "claims": [
+      "pricing.emi",
+      "offer.savings",
+      "hero.price"
+     ],
+     "lines": {
+      "pricing.emi": "Or ₹160/month for 3 months",
+      "offer.savings": "You save ₹120 (20% off)",
+      "hero.price": "₹479 (MRP ₹599)"
+     }
+    },
+    {
+     "concern": "allergy",
+     "question": "Is it safe for someone with an allergy?",
+     "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+     "role": "objection-handling",
+     "weight": 0.3,
+     "claims": [
+      "hero.badges",
+      "faq.allergens"
+     ],
+     "lines": {
+      "hero.badges": "Gluten-free",
+      "faq.allergens": "Contains: milk, nuts."
+     }
+    },
+    {
+     "concern": "delivery",
+     "question": "Will it reach me, and what if I don't like it?",
+     "why": "Risk reversal: returns and free shipping lower the cost of trying for a first-time or gift buyer.",
+     "role": "risk-reversal",
+     "weight": 0.2,
+     "claims": [
+      "faq.returns",
+      "offer.shipping"
+     ],
+     "lines": {
+      "faq.returns": "7 days to change your mind, no questions asked.",
+      "offer.shipping": "Ships free"
+     }
+    }
+   ],
+   "gift-buyer": [
+    {
+     "concern": "delivery",
+     "question": "Will it reach me, and what if I don't like it?",
+     "why": "Risk reversal: returns and free shipping lower the cost of trying for a first-time or gift buyer.",
+     "role": "risk-reversal",
+     "weight": 1.0,
+     "claims": [
+      "faq.returns",
+      "offer.shipping"
+     ],
+     "lines": {
+      "faq.returns": "7 days to change your mind, no questions asked.",
+      "offer.shipping": "Ships free"
+     }
+    },
+    {
+     "concern": "proof",
+     "question": "Has anyone like me liked it?",
+     "why": "Social proof only from a real review count (20 or more); none is invented.",
+     "role": "proof-testimonials",
+     "weight": 0.7,
+     "claims": [
+      "proof.reviews"
+     ],
+     "lines": {
+      "proof.reviews": "Rated 4.6 out of 5 by 212 buyers"
+     }
+    },
+    {
+     "concern": "allergy",
+     "question": "Is it safe for someone with an allergy?",
+     "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+     "role": "objection-handling",
+     "weight": 0.5,
+     "claims": [
+      "hero.badges",
+      "faq.allergens"
+     ],
+     "lines": {
+      "hero.badges": "Gluten-free",
+      "faq.allergens": "Contains: milk, nuts."
+     }
+    },
+    {
+     "concern": "price",
+     "question": "What does it cost me, really?",
+     "why": "Loss aversion: a budget reader feels the rupees saved more than the percent off.",
+     "role": "offer",
+     "weight": 0.4,
+     "claims": [
+      "pricing.emi",
+      "offer.savings",
+      "hero.price"
+     ],
+     "lines": {
+      "pricing.emi": "Or ₹160/month for 3 months",
+      "offer.savings": "You save ₹120 (20% off)",
+      "hero.price": "₹479 (MRP ₹599)"
+     }
+    },
+    {
+     "concern": "diet",
+     "question": "Does it fit how I eat?",
+     "why": "Processing fluency: the worry on the reader's mind goes first, in plain words, so the page feels easy to trust.",
+     "role": "offer",
+     "weight": 0.3,
+     "claims": [
+      "hero.badges",
+      "faq.vegan"
+     ],
+     "lines": {
+      "hero.badges": "Gluten-free",
+      "faq.vegan": "No. Some ingredients are not plant-based, or may not be."
+     }
+    },
+    {
+     "concern": "compare",
+     "question": "Why this and not the usual one?",
+     "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+     "role": "objection-handling",
+     "weight": 0.2,
+     "claims": [
+      "compare.rival"
+     ],
+     "lines": {
+      "compare.rival": "Unlike The usual protein bar (₹399): no peanuts, soybeans."
+     }
+    }
+   ],
+   "student": [
+    {
+     "concern": "price",
+     "question": "What does it cost me, really?",
+     "why": "Loss aversion: a budget reader feels the rupees saved more than the percent off.",
+     "role": "offer",
+     "weight": 1.0,
+     "claims": [
+      "pricing.emi",
+      "offer.savings",
+      "hero.price"
+     ],
+     "lines": {
+      "pricing.emi": "Or ₹160/month for 3 months",
+      "offer.savings": "You save ₹120 (20% off)",
+      "hero.price": "₹479 (MRP ₹599)"
+     }
+    },
+    {
+     "concern": "delivery",
+     "question": "Will it reach me, and what if I don't like it?",
+     "why": "Risk reversal: returns and free shipping lower the cost of trying for a first-time or gift buyer.",
+     "role": "risk-reversal",
+     "weight": 0.6,
+     "claims": [
+      "faq.returns",
+      "offer.shipping"
+     ],
+     "lines": {
+      "faq.returns": "7 days to change your mind, no questions asked.",
+      "offer.shipping": "Ships free"
+     }
+    },
+    {
+     "concern": "proof",
+     "question": "Has anyone like me liked it?",
+     "why": "Social proof only from a real review count (20 or more); none is invented.",
+     "role": "proof-testimonials",
+     "weight": 0.5,
+     "claims": [
+      "proof.reviews"
+     ],
+     "lines": {
+      "proof.reviews": "Rated 4.6 out of 5 by 212 buyers"
+     }
+    },
+    {
+     "concern": "compare",
+     "question": "Why this and not the usual one?",
+     "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+     "role": "objection-handling",
+     "weight": 0.4,
+     "claims": [
+      "compare.rival"
+     ],
+     "lines": {
+      "compare.rival": "Unlike The usual protein bar (₹399): no peanuts, soybeans."
+     }
+    },
+    {
+     "concern": "diet",
+     "question": "Does it fit how I eat?",
+     "why": "Processing fluency: the worry on the reader's mind goes first, in plain words, so the page feels easy to trust.",
+     "role": "offer",
+     "weight": 0.3,
+     "claims": [
+      "hero.badges",
+      "faq.vegan"
+     ],
+     "lines": {
+      "hero.badges": "Gluten-free",
+      "faq.vegan": "No. Some ingredients are not plant-based, or may not be."
+     }
+    },
+    {
+     "concern": "allergy",
+     "question": "Is it safe for someone with an allergy?",
+     "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+     "role": "objection-handling",
+     "weight": 0.2,
+     "claims": [
+      "hero.badges",
+      "faq.allergens"
+     ],
+     "lines": {
+      "hero.badges": "Gluten-free",
+      "faq.allergens": "Contains: milk, nuts."
+     }
+    }
+   ]
+  }
+ },
+ "refused": {
+  "steps": [
+   {
+    "edit": {
+     "add": "en:unicorn-dust"
+    }
+   },
+   {
+    "edit": {
+     "swap": "en:coconut-oil",
+     "with": "en:unicorn-dust"
+    }
+   },
+   {
+    "edit": {
+     "remove": "en:milk"
+    }
+   },
+   {
+    "edit": {
+     "fact": "savings",
+     "value": 1
+    }
+   },
+   {
+    "approve": [
+     "no.such",
+     null
+    ]
+   }
+  ],
+  "results": [
+   {
+    "error": "unknown ingredient 'en:unicorn-dust': not in the Open Food Facts taxonomy"
+   },
+   {
+    "error": "unknown ingredient 'en:unicorn-dust': not in the Open Food Facts taxonomy"
+   },
+   {
+    "error": "'en:milk' is not in daybreak-bar"
+   },
+   {
+    "error": "'savings' is derived or unknown; edit one of ['mrp', 'sale_pct', 'code_pct', 'ship_threshold', 'ship_fee', 'emi_months', 'return_days', 'review_avg', 'review_count', 'rival_price']"
+   },
+   {
+    "error": "no line 'no.such'"
+   }
+  ],
+  "lines": {
+   "hero.badges": "Vegan. Dairy-free. Gluten-free. Seriously good.",
+   "hero.price": "₹479 (MRP ₹599)",
+   "offer.savings": "You save ₹120 (20% off)",
+   "offer.shipping": "Ships free",
+   "pricing.emi": "Or ₹160/month for 3 months",
+   "faq.allergens": "Contains: nuts.",
+   "faq.vegan": "Yes, every ingredient is plant-based.",
+   "faq.returns": "7 days to change your mind, no questions asked.",
+   "ad.diet": "Vegan · Dairy-free · Gluten-free. Snack without the guesswork.",
+   "ad.price": "20% off today. Ships free.",
+   "seo.title": "Daybreak Choco Almond Bar | Vegan · Dairy-free · Gluten-free",
+   "seo.description": "₹479. Contains nuts.",
+   "jsonld.offer": "\"offers\": {\"@type\": \"Offer\", \"price\": \"479\", \"priceCurrency\": \"INR\"}",
+   "jsonld.diet": "\"suitableForDiet\": [\"https://schema.org/VeganDiet\", \"https://schema.org/VegetarianDiet\", \"https://schema.org/GlutenFreeDiet\"]",
+   "aeo.answer": "Is Daybreak Choco Almond Bar vegan? Yes. It contains nuts.",
+   "proof.reviews": "Rated 4.6 out of 5 by 212 buyers",
+   "compare.rival": "Unlike The usual protein bar (₹399): no milk, peanuts, soybeans and fully plant-based.",
+   "email.subject": "20% off Daybreak Choco Almond Bar (vegan)"
+  },
+  "facts": {
+   "mrp": 599,
+   "sale_pct": 20,
+   "code_pct": 0,
+   "ship_threshold": 399,
+   "ship_fee": 49,
+   "emi_months": 3,
+   "return_days": 7,
+   "sale_price": 479,
+   "code_price": 479,
+   "savings": 120,
+   "savings_pct": 20,
+   "ships_free": true,
+   "delivered": 479,
+   "emi": 160,
+   "allergens": [
+    "en:nuts"
+   ],
+   "vegan": "yes",
+   "vegetarian": "yes",
+   "review_avg": 4.6,
+   "review_count": 212,
+   "rival_price": 399,
+   "rival_name": "The usual protein bar",
+   "rival_allergens": [
+    "en:milk",
+    "en:peanuts",
+    "en:soybeans"
+   ],
+   "rival_vegan": "no"
+  },
+  "plans": {
+   "allergy-parent": [
+    {
+     "concern": "allergy",
+     "question": "Is it safe for someone with an allergy?",
+     "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+     "role": "objection-handling",
+     "weight": 1.0,
+     "claims": [
+      "hero.badges",
+      "faq.allergens"
+     ],
+     "lines": {
+      "hero.badges": "Vegan. Dairy-free. Gluten-free. Seriously good.",
+      "faq.allergens": "Contains: nuts."
+     }
+    },
+    {
+     "concern": "diet",
+     "question": "Does it fit how I eat?",
+     "why": "Processing fluency: the worry on the reader's mind goes first, in plain words, so the page feels easy to trust.",
+     "role": "offer",
+     "weight": 0.6,
+     "claims": [
+      "hero.badges",
+      "faq.vegan"
+     ],
+     "lines": {
+      "hero.badges": "Vegan. Dairy-free. Gluten-free. Seriously good.",
+      "faq.vegan": "Yes, every ingredient is plant-based."
+     }
+    },
+    {
+     "concern": "compare",
+     "question": "Why this and not the usual one?",
+     "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+     "role": "objection-handling",
+     "weight": 0.5,
+     "claims": [
+      "compare.rival"
+     ],
+     "lines": {
+      "compare.rival": "Unlike The usual protein bar (₹399): no milk, peanuts, soybeans and fully plant-based."
+     }
+    },
+    {
+     "concern": "proof",
+     "question": "Has anyone like me liked it?",
+     "why": "Social proof only from a real review count (20 or more); none is invented.",
+     "role": "proof-testimonials",
+     "weight": 0.4,
+     "claims": [
+      "proof.reviews"
+     ],
+     "lines": {
+      "proof.reviews": "Rated 4.6 out of 5 by 212 buyers"
+     }
+    },
+    {
+     "concern": "delivery",
+     "question": "Will it reach me, and what if I don't like it?",
+     "why": "Risk reversal: returns and free shipping lower the cost of trying for a first-time or gift buyer.",
+     "role": "risk-reversal",
+     "weight": 0.3,
+     "claims": [
+      "faq.returns",
+      "offer.shipping"
+     ],
+     "lines": {
+      "faq.returns": "7 days to change your mind, no questions asked.",
+      "offer.shipping": "Ships free"
+     }
+    },
+    {
+     "concern": "price",
+     "question": "What does it cost me, really?",
+     "why": "Loss aversion: a budget reader feels the rupees saved more than the percent off.",
+     "role": "offer",
+     "weight": 0.2,
+     "claims": [
+      "pricing.emi",
+      "offer.savings",
+      "hero.price"
+     ],
+     "lines": {
+      "pricing.emi": "Or ₹160/month for 3 months",
+      "offer.savings": "You save ₹120 (20% off)",
+      "hero.price": "₹479 (MRP ₹599)"
+     }
+    }
+   ],
+   "gym-regular": [
+    {
+     "concern": "diet",
+     "question": "Does it fit how I eat?",
+     "why": "Processing fluency: the worry on the reader's mind goes first, in plain words, so the page feels easy to trust.",
+     "role": "offer",
+     "weight": 0.9,
+     "claims": [
+      "hero.badges",
+      "faq.vegan"
+     ],
+     "lines": {
+      "hero.badges": "Vegan. Dairy-free. Gluten-free. Seriously good.",
+      "faq.vegan": "Yes, every ingredient is plant-based."
+     }
+    },
+    {
+     "concern": "compare",
+     "question": "Why this and not the usual one?",
+     "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+     "role": "objection-handling",
+     "weight": 0.7,
+     "claims": [
+      "compare.rival"
+     ],
+     "lines": {
+      "compare.rival": "Unlike The usual protein bar (₹399): no milk, peanuts, soybeans and fully plant-based."
+     }
+    },
+    {
+     "concern": "proof",
+     "question": "Has anyone like me liked it?",
+     "why": "Social proof only from a real review count (20 or more); none is invented.",
+     "role": "proof-testimonials",
+     "weight": 0.6,
+     "claims": [
+      "proof.reviews"
+     ],
+     "lines": {
+      "proof.reviews": "Rated 4.6 out of 5 by 212 buyers"
+     }
+    },
+    {
+     "concern": "price",
+     "question": "What does it cost me, really?",
+     "why": "Loss aversion: a budget reader feels the rupees saved more than the percent off.",
+     "role": "offer",
+     "weight": 0.5,
+     "claims": [
+      "pricing.emi",
+      "offer.savings",
+      "hero.price"
+     ],
+     "lines": {
+      "pricing.emi": "Or ₹160/month for 3 months",
+      "offer.savings": "You save ₹120 (20% off)",
+      "hero.price": "₹479 (MRP ₹599)"
+     }
+    },
+    {
+     "concern": "allergy",
+     "question": "Is it safe for someone with an allergy?",
+     "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+     "role": "objection-handling",
+     "weight": 0.3,
+     "claims": [
+      "hero.badges",
+      "faq.allergens"
+     ],
+     "lines": {
+      "hero.badges": "Vegan. Dairy-free. Gluten-free. Seriously good.",
+      "faq.allergens": "Contains: nuts."
+     }
+    },
+    {
+     "concern": "delivery",
+     "question": "Will it reach me, and what if I don't like it?",
+     "why": "Risk reversal: returns and free shipping lower the cost of trying for a first-time or gift buyer.",
+     "role": "risk-reversal",
+     "weight": 0.2,
+     "claims": [
+      "faq.returns",
+      "offer.shipping"
+     ],
+     "lines": {
+      "faq.returns": "7 days to change your mind, no questions asked.",
+      "offer.shipping": "Ships free"
+     }
+    }
+   ],
+   "gift-buyer": [
+    {
+     "concern": "delivery",
+     "question": "Will it reach me, and what if I don't like it?",
+     "why": "Risk reversal: returns and free shipping lower the cost of trying for a first-time or gift buyer.",
+     "role": "risk-reversal",
+     "weight": 1.0,
+     "claims": [
+      "faq.returns",
+      "offer.shipping"
+     ],
+     "lines": {
+      "faq.returns": "7 days to change your mind, no questions asked.",
+      "offer.shipping": "Ships free"
+     }
+    },
+    {
+     "concern": "proof",
+     "question": "Has anyone like me liked it?",
+     "why": "Social proof only from a real review count (20 or more); none is invented.",
+     "role": "proof-testimonials",
+     "weight": 0.7,
+     "claims": [
+      "proof.reviews"
+     ],
+     "lines": {
+      "proof.reviews": "Rated 4.6 out of 5 by 212 buyers"
+     }
+    },
+    {
+     "concern": "allergy",
+     "question": "Is it safe for someone with an allergy?",
+     "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+     "role": "objection-handling",
+     "weight": 0.5,
+     "claims": [
+      "hero.badges",
+      "faq.allergens"
+     ],
+     "lines": {
+      "hero.badges": "Vegan. Dairy-free. Gluten-free. Seriously good.",
+      "faq.allergens": "Contains: nuts."
+     }
+    },
+    {
+     "concern": "price",
+     "question": "What does it cost me, really?",
+     "why": "Loss aversion: a budget reader feels the rupees saved more than the percent off.",
+     "role": "offer",
+     "weight": 0.4,
+     "claims": [
+      "pricing.emi",
+      "offer.savings",
+      "hero.price"
+     ],
+     "lines": {
+      "pricing.emi": "Or ₹160/month for 3 months",
+      "offer.savings": "You save ₹120 (20% off)",
+      "hero.price": "₹479 (MRP ₹599)"
+     }
+    },
+    {
+     "concern": "diet",
+     "question": "Does it fit how I eat?",
+     "why": "Processing fluency: the worry on the reader's mind goes first, in plain words, so the page feels easy to trust.",
+     "role": "offer",
+     "weight": 0.3,
+     "claims": [
+      "hero.badges",
+      "faq.vegan"
+     ],
+     "lines": {
+      "hero.badges": "Vegan. Dairy-free. Gluten-free. Seriously good.",
+      "faq.vegan": "Yes, every ingredient is plant-based."
+     }
+    },
+    {
+     "concern": "compare",
+     "question": "Why this and not the usual one?",
+     "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+     "role": "objection-handling",
+     "weight": 0.2,
+     "claims": [
+      "compare.rival"
+     ],
+     "lines": {
+      "compare.rival": "Unlike The usual protein bar (₹399): no milk, peanuts, soybeans and fully plant-based."
+     }
+    }
+   ],
+   "student": [
+    {
+     "concern": "price",
+     "question": "What does it cost me, really?",
+     "why": "Loss aversion: a budget reader feels the rupees saved more than the percent off.",
+     "role": "offer",
+     "weight": 1.0,
+     "claims": [
+      "pricing.emi",
+      "offer.savings",
+      "hero.price"
+     ],
+     "lines": {
+      "pricing.emi": "Or ₹160/month for 3 months",
+      "offer.savings": "You save ₹120 (20% off)",
+      "hero.price": "₹479 (MRP ₹599)"
+     }
+    },
+    {
+     "concern": "delivery",
+     "question": "Will it reach me, and what if I don't like it?",
+     "why": "Risk reversal: returns and free shipping lower the cost of trying for a first-time or gift buyer.",
+     "role": "risk-reversal",
+     "weight": 0.6,
+     "claims": [
+      "faq.returns",
+      "offer.shipping"
+     ],
+     "lines": {
+      "faq.returns": "7 days to change your mind, no questions asked.",
+      "offer.shipping": "Ships free"
+     }
+    },
+    {
+     "concern": "proof",
+     "question": "Has anyone like me liked it?",
+     "why": "Social proof only from a real review count (20 or more); none is invented.",
+     "role": "proof-testimonials",
+     "weight": 0.5,
+     "claims": [
+      "proof.reviews"
+     ],
+     "lines": {
+      "proof.reviews": "Rated 4.6 out of 5 by 212 buyers"
+     }
+    },
+    {
+     "concern": "compare",
+     "question": "Why this and not the usual one?",
+     "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+     "role": "objection-handling",
+     "weight": 0.4,
+     "claims": [
+      "compare.rival"
+     ],
+     "lines": {
+      "compare.rival": "Unlike The usual protein bar (₹399): no milk, peanuts, soybeans and fully plant-based."
+     }
+    },
+    {
+     "concern": "diet",
+     "question": "Does it fit how I eat?",
+     "why": "Processing fluency: the worry on the reader's mind goes first, in plain words, so the page feels easy to trust.",
+     "role": "offer",
+     "weight": 0.3,
+     "claims": [
+      "hero.badges",
+      "faq.vegan"
+     ],
+     "lines": {
+      "hero.badges": "Vegan. Dairy-free. Gluten-free. Seriously good.",
+      "faq.vegan": "Yes, every ingredient is plant-based."
+     }
+    },
+    {
+     "concern": "allergy",
+     "question": "Is it safe for someone with an allergy?",
+     "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+     "role": "objection-handling",
+     "weight": 0.2,
+     "claims": [
+      "hero.badges",
+      "faq.allergens"
+     ],
+     "lines": {
+      "hero.badges": "Vegan. Dairy-free. Gluten-free. Seriously good.",
+      "faq.allergens": "Contains: nuts."
+     }
+    }
+   ]
+  }
+ },
+ "taste": {
+  "steps": [
+   {
+    "taste": {
+     "density": 0.9,
+     "voice": 0.2,
+     "colour": 0.5,
+     "copy": 2
+    }
+   },
+   {
+    "taste": {
+     "density": 0.1
+    }
+   }
+  ],
+  "results": [
+   {
+    "density": {
+     "pole": "packed",
+     "technique": "maximal-density",
+     "value": 0.9
+    },
+    "voice": {
+     "pole": "editorial",
+     "technique": "typographic-hierarchy",
+     "value": 0.2
+    },
+    "colour": {
+     "pole": "vivid",
+     "technique": "colour-contrast",
+     "value": 0.5
+    },
+    "copy": {
+     "pole": "precise",
+     "technique": "semantic-contrast",
+     "value": 1.0
+    }
+   },
+   {
+    "density": {
+     "pole": "airy",
+     "technique": "single-focus",
+     "value": 0.1
+    }
+   }
+  ],
+  "lines": {
+   "hero.badges": "Vegan. Dairy-free. Gluten-free. Seriously good.",
+   "hero.price": "₹479 (MRP ₹599)",
+   "offer.savings": "You save ₹120 (20% off)",
+   "offer.shipping": "Ships free",
+   "pricing.emi": "Or ₹160/month for 3 months",
+   "faq.allergens": "Contains: nuts.",
+   "faq.vegan": "Yes, every ingredient is plant-based.",
+   "faq.returns": "7 days to change your mind, no questions asked.",
+   "ad.diet": "Vegan · Dairy-free · Gluten-free. Snack without the guesswork.",
+   "ad.price": "20% off today. Ships free.",
+   "seo.title": "Daybreak Choco Almond Bar | Vegan · Dairy-free · Gluten-free",
+   "seo.description": "₹479. Contains nuts.",
+   "jsonld.offer": "\"offers\": {\"@type\": \"Offer\", \"price\": \"479\", \"priceCurrency\": \"INR\"}",
+   "jsonld.diet": "\"suitableForDiet\": [\"https://schema.org/VeganDiet\", \"https://schema.org/VegetarianDiet\", \"https://schema.org/GlutenFreeDiet\"]",
+   "aeo.answer": "Is Daybreak Choco Almond Bar vegan? Yes. It contains nuts.",
+   "proof.reviews": "Rated 4.6 out of 5 by 212 buyers",
+   "compare.rival": "Unlike The usual protein bar (₹399): no milk, peanuts, soybeans and fully plant-based.",
+   "email.subject": "20% off Daybreak Choco Almond Bar (vegan)"
+  },
+  "facts": {
+   "mrp": 599,
+   "sale_pct": 20,
+   "code_pct": 0,
+   "ship_threshold": 399,
+   "ship_fee": 49,
+   "emi_months": 3,
+   "return_days": 7,
+   "sale_price": 479,
+   "code_price": 479,
+   "savings": 120,
+   "savings_pct": 20,
+   "ships_free": true,
+   "delivered": 479,
+   "emi": 160,
+   "allergens": [
+    "en:nuts"
+   ],
+   "vegan": "yes",
+   "vegetarian": "yes",
+   "review_avg": 4.6,
+   "review_count": 212,
+   "rival_price": 399,
+   "rival_name": "The usual protein bar",
+   "rival_allergens": [
+    "en:milk",
+    "en:peanuts",
+    "en:soybeans"
+   ],
+   "rival_vegan": "no"
+  },
+  "plans": {
+   "allergy-parent": [
+    {
+     "concern": "allergy",
+     "question": "Is it safe for someone with an allergy?",
+     "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+     "role": "objection-handling",
+     "weight": 1.0,
+     "claims": [
+      "hero.badges",
+      "faq.allergens"
+     ],
+     "lines": {
+      "hero.badges": "Vegan. Dairy-free. Gluten-free. Seriously good.",
+      "faq.allergens": "Contains: nuts."
+     }
+    },
+    {
+     "concern": "diet",
+     "question": "Does it fit how I eat?",
+     "why": "Processing fluency: the worry on the reader's mind goes first, in plain words, so the page feels easy to trust.",
+     "role": "offer",
+     "weight": 0.6,
+     "claims": [
+      "hero.badges",
+      "faq.vegan"
+     ],
+     "lines": {
+      "hero.badges": "Vegan. Dairy-free. Gluten-free. Seriously good.",
+      "faq.vegan": "Yes, every ingredient is plant-based."
+     }
+    },
+    {
+     "concern": "compare",
+     "question": "Why this and not the usual one?",
+     "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+     "role": "objection-handling",
+     "weight": 0.5,
+     "claims": [
+      "compare.rival"
+     ],
+     "lines": {
+      "compare.rival": "Unlike The usual protein bar (₹399): no milk, peanuts, soybeans and fully plant-based."
+     }
+    },
+    {
+     "concern": "proof",
+     "question": "Has anyone like me liked it?",
+     "why": "Social proof only from a real review count (20 or more); none is invented.",
+     "role": "proof-testimonials",
+     "weight": 0.4,
+     "claims": [
+      "proof.reviews"
+     ],
+     "lines": {
+      "proof.reviews": "Rated 4.6 out of 5 by 212 buyers"
+     }
+    },
+    {
+     "concern": "delivery",
+     "question": "Will it reach me, and what if I don't like it?",
+     "why": "Risk reversal: returns and free shipping lower the cost of trying for a first-time or gift buyer.",
+     "role": "risk-reversal",
+     "weight": 0.3,
+     "claims": [
+      "faq.returns",
+      "offer.shipping"
+     ],
+     "lines": {
+      "faq.returns": "7 days to change your mind, no questions asked.",
+      "offer.shipping": "Ships free"
+     }
+    },
+    {
+     "concern": "price",
+     "question": "What does it cost me, really?",
+     "why": "Loss aversion: a budget reader feels the rupees saved more than the percent off.",
+     "role": "offer",
+     "weight": 0.2,
+     "claims": [
+      "pricing.emi",
+      "offer.savings",
+      "hero.price"
+     ],
+     "lines": {
+      "pricing.emi": "Or ₹160/month for 3 months",
+      "offer.savings": "You save ₹120 (20% off)",
+      "hero.price": "₹479 (MRP ₹599)"
+     }
+    }
+   ],
+   "gym-regular": [
+    {
+     "concern": "diet",
+     "question": "Does it fit how I eat?",
+     "why": "Processing fluency: the worry on the reader's mind goes first, in plain words, so the page feels easy to trust.",
+     "role": "offer",
+     "weight": 0.9,
+     "claims": [
+      "hero.badges",
+      "faq.vegan"
+     ],
+     "lines": {
+      "hero.badges": "Vegan. Dairy-free. Gluten-free. Seriously good.",
+      "faq.vegan": "Yes, every ingredient is plant-based."
+     }
+    },
+    {
+     "concern": "compare",
+     "question": "Why this and not the usual one?",
+     "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+     "role": "objection-handling",
+     "weight": 0.7,
+     "claims": [
+      "compare.rival"
+     ],
+     "lines": {
+      "compare.rival": "Unlike The usual protein bar (₹399): no milk, peanuts, soybeans and fully plant-based."
+     }
+    },
+    {
+     "concern": "proof",
+     "question": "Has anyone like me liked it?",
+     "why": "Social proof only from a real review count (20 or more); none is invented.",
+     "role": "proof-testimonials",
+     "weight": 0.6,
+     "claims": [
+      "proof.reviews"
+     ],
+     "lines": {
+      "proof.reviews": "Rated 4.6 out of 5 by 212 buyers"
+     }
+    },
+    {
+     "concern": "price",
+     "question": "What does it cost me, really?",
+     "why": "Loss aversion: a budget reader feels the rupees saved more than the percent off.",
+     "role": "offer",
+     "weight": 0.5,
+     "claims": [
+      "pricing.emi",
+      "offer.savings",
+      "hero.price"
+     ],
+     "lines": {
+      "pricing.emi": "Or ₹160/month for 3 months",
+      "offer.savings": "You save ₹120 (20% off)",
+      "hero.price": "₹479 (MRP ₹599)"
+     }
+    },
+    {
+     "concern": "allergy",
+     "question": "Is it safe for someone with an allergy?",
+     "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+     "role": "objection-handling",
+     "weight": 0.3,
+     "claims": [
+      "hero.badges",
+      "faq.allergens"
+     ],
+     "lines": {
+      "hero.badges": "Vegan. Dairy-free. Gluten-free. Seriously good.",
+      "faq.allergens": "Contains: nuts."
+     }
+    },
+    {
+     "concern": "delivery",
+     "question": "Will it reach me, and what if I don't like it?",
+     "why": "Risk reversal: returns and free shipping lower the cost of trying for a first-time or gift buyer.",
+     "role": "risk-reversal",
+     "weight": 0.2,
+     "claims": [
+      "faq.returns",
+      "offer.shipping"
+     ],
+     "lines": {
+      "faq.returns": "7 days to change your mind, no questions asked.",
+      "offer.shipping": "Ships free"
+     }
+    }
+   ],
+   "gift-buyer": [
+    {
+     "concern": "delivery",
+     "question": "Will it reach me, and what if I don't like it?",
+     "why": "Risk reversal: returns and free shipping lower the cost of trying for a first-time or gift buyer.",
+     "role": "risk-reversal",
+     "weight": 1.0,
+     "claims": [
+      "faq.returns",
+      "offer.shipping"
+     ],
+     "lines": {
+      "faq.returns": "7 days to change your mind, no questions asked.",
+      "offer.shipping": "Ships free"
+     }
+    },
+    {
+     "concern": "proof",
+     "question": "Has anyone like me liked it?",
+     "why": "Social proof only from a real review count (20 or more); none is invented.",
+     "role": "proof-testimonials",
+     "weight": 0.7,
+     "claims": [
+      "proof.reviews"
+     ],
+     "lines": {
+      "proof.reviews": "Rated 4.6 out of 5 by 212 buyers"
+     }
+    },
+    {
+     "concern": "allergy",
+     "question": "Is it safe for someone with an allergy?",
+     "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+     "role": "objection-handling",
+     "weight": 0.5,
+     "claims": [
+      "hero.badges",
+      "faq.allergens"
+     ],
+     "lines": {
+      "hero.badges": "Vegan. Dairy-free. Gluten-free. Seriously good.",
+      "faq.allergens": "Contains: nuts."
+     }
+    },
+    {
+     "concern": "price",
+     "question": "What does it cost me, really?",
+     "why": "Loss aversion: a budget reader feels the rupees saved more than the percent off.",
+     "role": "offer",
+     "weight": 0.4,
+     "claims": [
+      "pricing.emi",
+      "offer.savings",
+      "hero.price"
+     ],
+     "lines": {
+      "pricing.emi": "Or ₹160/month for 3 months",
+      "offer.savings": "You save ₹120 (20% off)",
+      "hero.price": "₹479 (MRP ₹599)"
+     }
+    },
+    {
+     "concern": "diet",
+     "question": "Does it fit how I eat?",
+     "why": "Processing fluency: the worry on the reader's mind goes first, in plain words, so the page feels easy to trust.",
+     "role": "offer",
+     "weight": 0.3,
+     "claims": [
+      "hero.badges",
+      "faq.vegan"
+     ],
+     "lines": {
+      "hero.badges": "Vegan. Dairy-free. Gluten-free. Seriously good.",
+      "faq.vegan": "Yes, every ingredient is plant-based."
+     }
+    },
+    {
+     "concern": "compare",
+     "question": "Why this and not the usual one?",
+     "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+     "role": "objection-handling",
+     "weight": 0.2,
+     "claims": [
+      "compare.rival"
+     ],
+     "lines": {
+      "compare.rival": "Unlike The usual protein bar (₹399): no milk, peanuts, soybeans and fully plant-based."
+     }
+    }
+   ],
+   "student": [
+    {
+     "concern": "price",
+     "question": "What does it cost me, really?",
+     "why": "Loss aversion: a budget reader feels the rupees saved more than the percent off.",
+     "role": "offer",
+     "weight": 1.0,
+     "claims": [
+      "pricing.emi",
+      "offer.savings",
+      "hero.price"
+     ],
+     "lines": {
+      "pricing.emi": "Or ₹160/month for 3 months",
+      "offer.savings": "You save ₹120 (20% off)",
+      "hero.price": "₹479 (MRP ₹599)"
+     }
+    },
+    {
+     "concern": "delivery",
+     "question": "Will it reach me, and what if I don't like it?",
+     "why": "Risk reversal: returns and free shipping lower the cost of trying for a first-time or gift buyer.",
+     "role": "risk-reversal",
+     "weight": 0.6,
+     "claims": [
+      "faq.returns",
+      "offer.shipping"
+     ],
+     "lines": {
+      "faq.returns": "7 days to change your mind, no questions asked.",
+      "offer.shipping": "Ships free"
+     }
+    },
+    {
+     "concern": "proof",
+     "question": "Has anyone like me liked it?",
+     "why": "Social proof only from a real review count (20 or more); none is invented.",
+     "role": "proof-testimonials",
+     "weight": 0.5,
+     "claims": [
+      "proof.reviews"
+     ],
+     "lines": {
+      "proof.reviews": "Rated 4.6 out of 5 by 212 buyers"
+     }
+    },
+    {
+     "concern": "compare",
+     "question": "Why this and not the usual one?",
+     "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+     "role": "objection-handling",
+     "weight": 0.4,
+     "claims": [
+      "compare.rival"
+     ],
+     "lines": {
+      "compare.rival": "Unlike The usual protein bar (₹399): no milk, peanuts, soybeans and fully plant-based."
+     }
+    },
+    {
+     "concern": "diet",
+     "question": "Does it fit how I eat?",
+     "why": "Processing fluency: the worry on the reader's mind goes first, in plain words, so the page feels easy to trust.",
+     "role": "offer",
+     "weight": 0.3,
+     "claims": [
+      "hero.badges",
+      "faq.vegan"
+     ],
+     "lines": {
+      "hero.badges": "Vegan. Dairy-free. Gluten-free. Seriously good.",
+      "faq.vegan": "Yes, every ingredient is plant-based."
+     }
+    },
+    {
+     "concern": "allergy",
+     "question": "Is it safe for someone with an allergy?",
+     "why": "Concrete beats vague: exact allergens and exact rupees, never 'may contain goodness'.",
+     "role": "objection-handling",
+     "weight": 0.2,
+     "claims": [
+      "hero.badges",
+      "faq.allergens"
+     ],
+     "lines": {
+      "hero.badges": "Vegan. Dairy-free. Gluten-free. Seriously good.",
+      "faq.allergens": "Contains: nuts."
+     }
+    }
+   ]
+  }
+ }
+}

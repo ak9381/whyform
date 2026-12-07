@@ -14,6 +14,7 @@ def fresh():
     engine.load_taxonomy(c, FIXTURE)
     engine.load_viewers(c, os.path.join(PACKS, 'viewers.json'))
     engine.load_taste(c, os.path.join(PACKS, 'taste.json'))
+    engine.load_sections(c, os.path.join(HERE, '..', 'data', 'sections', 'slice.json'), os.path.join(PACKS, 'slots.json'))
     with open(DEMO) as fh:
         engine.add_product(c, json.load(fh))
     return c
@@ -66,6 +67,12 @@ class EditRecipe(unittest.TestCase):
         c = fresh()
         with self.assertRaises(ValueError):
             engine.edit(c, 'daybreak-bar', {'add': 'en:unicorn-dust'})
+
+    def test_refused_swap_keeps_the_old_ingredient(self):
+        c = fresh()
+        with self.assertRaises(ValueError):
+            engine.edit(c, 'daybreak-bar', {'swap': 'en:coconut-oil', 'with': 'en:unicorn-dust'})
+        self.assertTrue(engine.q(c, "MATCH (:Product {id: 'daybreak-bar'})-[:CONTAINS]->(i:Ingredient {id: 'en:coconut-oil'}) RETURN i.id AS i"))
 
 
 class EditPrice(unittest.TestCase):
@@ -120,6 +127,21 @@ class Profiles(unittest.TestCase):
         self.assertEqual(engine.lines(c, 'daybreak-bar')['hero.price'], 'Just ₹479. Worth it.')
         engine.edit(c, 'daybreak-bar', {'fact': 'mrp', 'value': 699})
         self.assertEqual(engine.lines(c, 'daybreak-bar')['hero.price'], '₹559 (MRP ₹699)')
+
+
+class DesignRetrieval(unittest.TestCase):
+    def test_the_taste_sliders_retrieve_different_real_patterns(self):
+        c = fresh()
+        slots = engine.slots_for(c, 'daybreak-bar', 'allergy-parent')
+        self.assertEqual(list(slots)[:2], ['hero', 'allergy'])  # hero first, then this reader's top worry
+        airy = engine.design(c, {'density': 0.1, 'signal': 0.1, 'voice': 0.1}, slots)
+        packed = engine.design(c, {'density': 0.9, 'signal': 0.9, 'voice': 0.9}, slots)
+        self.assertEqual(airy['hero']['pattern'], 'statement-hero')
+        self.assertEqual(packed['hero']['pattern'], 'split-hero')
+        self.assertGreater(packed['hero']['sections'], 20)  # chosen from real captured sections
+        self.assertEqual(packed['hero']['driver_technique'], 'scale-contrast')
+        picked = [d['pattern'] for d in packed.values()]
+        self.assertEqual(len(picked), len(set(picked)))  # no pattern twice on one page
 
 
 if __name__ == '__main__':

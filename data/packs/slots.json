@@ -1,0 +1,43 @@
+{
+  "note": "Which section patterns can fill each page slot. 'taxonomy' links are canonical Iris Pattern-SERVES-Role links from the slice; 'whyform' links are added here for a product page and are marked as such. All ids are canonical.",
+  "hero": {
+    "role": "offer",
+    "patterns": [
+      "split-hero",
+      "statement-hero",
+      "campaign-hero"
+    ]
+  },
+  "concerns": {
+    "allergy": [
+      "faq-accordion",
+      "feature-grid",
+      "compare-slider"
+    ],
+    "diet": [
+      "feature-grid",
+      "bento-grid",
+      "zigzag-features"
+    ],
+    "price": [
+      "pricing-table",
+      "stats-band",
+      "cta-band"
+    ],
+    "delivery": [
+      "trust-badges",
+      "steps-band",
+      "stats-band"
+    ],
+    "proof": [
+      "review-summary",
+      "horizontal-rail",
+      "testimonial-wall"
+    ],
+    "compare": [
+      "compare-slider",
+      "zigzag-features",
+      "faq-accordion"
+    ]
+  }
+}

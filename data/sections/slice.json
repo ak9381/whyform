@@ -1,0 +1,13260 @@
+{
+"note": "Structure only, derived from Whyform v12 captures of 115 public homepages (Nov to Dec 2026): which section pattern each homepage uses, in order, and which canonical Iris technique ids it shows. No copy, headlines or images. Pattern, role and technique ids are canonical Iris taxonomy ids (prior work, visual-taxonomy d5b077c).",
+"sites": [
+{
+"id": "1mg",
+"industry": "healthcare",
+"region": "in"
+},
+{
+"id": "1password",
+"industry": "security_infra",
+"region": "global"
+},
+{
+"id": "allbirds",
+"industry": "d2c",
+"region": "us"
+},
+{
+"id": "anthropic",
+"industry": "ai_saas",
+"region": "global"
+},
+{
+"id": "apollo",
+"industry": "sales_crm",
+"region": "global"
+},
+{
+"id": "arc",
+"industry": "product_dev",
+"region": "global"
+},
+{
+"id": "asana",
+"industry": "productivity",
+"region": "global"
+},
+{
+"id": "attio",
+"industry": "sales_crm",
+"region": "global"
+},
+{
+"id": "basic-agency",
+"industry": "agency",
+"region": "global"
+},
+{
+"id": "bmw",
+"industry": "automotive",
+"region": "global"
+},
+{
+"id": "boat",
+"industry": "d2c",
+"region": "in"
+},
+{
+"id": "bombay-shaving-company",
+"industry": "d2c",
+"region": "in"
+},
+{
+"id": "booking",
+"industry": "travel",
+"region": "global"
+},
+{
+"id": "byjus",
+"industry": "edtech",
+"region": "in"
+},
+{
+"id": "canva",
+"industry": "marketing",
+"region": "global"
+},
+{
+"id": "century-21",
+"industry": "real_estate",
+"region": "us"
+},
+{
+"id": "clickup",
+"industry": "productivity",
+"region": "global"
+},
+{
+"id": "cloudflare",
+"industry": "security_infra",
+"region": "global"
+},
+{
+"id": "coinbase",
+"industry": "crypto",
+"region": "global"
+},
+{
+"id": "compass",
+"industry": "real_estate",
+"region": "us"
+},
+{
+"id": "coursera",
+"industry": "edtech",
+"region": "global"
+},
+{
+"id": "cred",
+"industry": "fintech",
+"region": "in"
+},
+{
+"id": "darwinbox",
+"industry": "hr_recruiting",
+"region": "in"
+},
+{
+"id": "datadog",
+"industry": "security_infra",
+"region": "global"
+},
+{
+"id": "deliveroo",
+"industry": "food_delivery",
+"region": "global"
+},
+{
+"id": "dlf",
+"industry": "real_estate",
+"region": "in"
+},
+{
+"id": "elevenlabs",
+"industry": "ai_saas",
+"region": "global"
+},
+{
+"id": "engel-voelkers",
+"industry": "real_estate",
+"region": "eu"
+},
+{
+"id": "ethereum",
+"industry": "crypto",
+"region": "global"
+},
+{
+"id": "figma",
+"industry": "saas",
+"region": "global"
+},
+{
+"id": "flipkart",
+"industry": "ecommerce",
+"region": "in"
+},
+{
+"id": "foxtons",
+"industry": "real_estate",
+"region": "eu"
+},
+{
+"id": "framer",
+"industry": "saas",
+"region": "global"
+},
+{
+"id": "github",
+"industry": "product_dev",
+"region": "global"
+},
+{
+"id": "giveindia",
+"industry": "nonprofit",
+"region": "in"
+},
+{
+"id": "glossier",
+"industry": "d2c",
+"region": "us"
+},
+{
+"id": "gong",
+"industry": "sales_crm",
+"region": "global"
+},
+{
+"id": "govuk",
+"industry": "nonprofit",
+"region": "global"
+},
+{
+"id": "greenhouse",
+"industry": "hr_recruiting",
+"region": "global"
+},
+{
+"id": "grubhub",
+"industry": "food_delivery",
+"region": "us"
+},
+{
+"id": "hashicorp",
+"industry": "security_infra",
+"region": "global"
+},
+{
+"id": "headspace",
+"industry": "healthcare",
+"region": "global"
+},
+{
+"id": "homelight",
+"industry": "real_estate",
+"region": "us"
+},
+{
+"id": "hubspot",
+"industry": "marketing",
+"region": "global"
+},
+{
+"id": "huge",
+"industry": "agency",
+"region": "global"
+},
+{
+"id": "ideo",
+"industry": "agency",
+"region": "global"
+},
+{
+"id": "immoscout24",
+"industry": "real_estate",
+"region": "eu"
+},
+{
+"id": "instrument",
+"industry": "agency",
+"region": "global"
+},
+{
+"id": "just-eat",
+"industry": "food_delivery",
+"region": "global"
+},
+{
+"id": "kayak",
+"industry": "travel",
+"region": "global"
+},
+{
+"id": "khan-academy",
+"industry": "edtech",
+"region": "global"
+},
+{
+"id": "kiva",
+"industry": "nonprofit",
+"region": "global"
+},
+{
+"id": "lever",
+"industry": "hr_recruiting",
+"region": "global"
+},
+{
+"id": "linear",
+"industry": "saas",
+"region": "global"
+},
+{
+"id": "loom",
+"industry": "product_dev",
+"region": "global"
+},
+{
+"id": "magicbricks",
+"industry": "real_estate",
+"region": "in"
+},
+{
+"id": "mailchimp",
+"industry": "marketing",
+"region": "global"
+},
+{
+"id": "mamaearth",
+"industry": "d2c",
+"region": "in"
+},
+{
+"id": "masterclass",
+"industry": "edtech",
+"region": "global"
+},
+{
+"id": "mercury",
+"industry": "fintech",
+"region": "us"
+},
+{
+"id": "midjourney",
+"industry": "ai_saas",
+"region": "global"
+},
+{
+"id": "miro",
+"industry": "productivity",
+"region": "global"
+},
+{
+"id": "moengage",
+"industry": "marketing",
+"region": "in"
+},
+{
+"id": "monday",
+"industry": "productivity",
+"region": "global"
+},
+{
+"id": "nobroker",
+"industry": "real_estate",
+"region": "in"
+},
+{
+"id": "notion",
+"industry": "saas",
+"region": "global"
+},
+{
+"id": "offerpad",
+"industry": "real_estate",
+"region": "us"
+},
+{
+"id": "okta",
+"industry": "security_infra",
+"region": "global"
+},
+{
+"id": "ola-electric",
+"industry": "automotive",
+"region": "in"
+},
+{
+"id": "onthemarket",
+"industry": "real_estate",
+"region": "eu"
+},
+{
+"id": "openai",
+"industry": "ai_saas",
+"region": "global"
+},
+{
+"id": "opendoor",
+"industry": "real_estate",
+"region": "us"
+},
+{
+"id": "pentagram",
+"industry": "agency",
+"region": "global"
+},
+{
+"id": "phantom",
+"industry": "crypto",
+"region": "global"
+},
+{
+"id": "pipedrive",
+"industry": "sales_crm",
+"region": "global"
+},
+{
+"id": "polygon",
+"industry": "crypto",
+"region": "global"
+},
+{
+"id": "posthog",
+"industry": "product_dev",
+"region": "global"
+},
+{
+"id": "purplebricks",
+"industry": "real_estate",
+"region": "eu"
+},
+{
+"id": "raycast",
+"industry": "product_dev",
+"region": "global"
+},
+{
+"id": "razorpay",
+"industry": "fintech",
+"region": "in"
+},
+{
+"id": "re-max",
+"industry": "real_estate",
+"region": "us"
+},
+{
+"id": "realtor",
+"industry": "real_estate",
+"region": "us"
+},
+{
+"id": "revolut",
+"industry": "fintech",
+"region": "global"
+},
+{
+"id": "rightmove",
+"industry": "real_estate",
+"region": "eu"
+},
+{
+"id": "rippling",
+"industry": "hr_recruiting",
+"region": "global"
+},
+{
+"id": "rivian",
+"industry": "automotive",
+"region": "us"
+},
+{
+"id": "runway",
+"industry": "ai_saas",
+"region": "global"
+},
+{
+"id": "sarvam",
+"industry": "ai_saas",
+"region": "in"
+},
+{
+"id": "savills",
+"industry": "real_estate",
+"region": "eu"
+},
+{
+"id": "scroll",
+"industry": "media",
+"region": "in"
+},
+{
+"id": "semrush",
+"industry": "marketing",
+"region": "global"
+},
+{
+"id": "shopify",
+"industry": "ecommerce",
+"region": "global"
+},
+{
+"id": "slack",
+"industry": "productivity",
+"region": "global"
+},
+{
+"id": "snyk",
+"industry": "security_infra",
+"region": "global"
+},
+{
+"id": "stripe",
+"industry": "saas",
+"region": "global"
+},
+{
+"id": "substack",
+"industry": "media",
+"region": "global"
+},
+{
+"id": "sugar-cosmetics",
+"industry": "d2c",
+"region": "in"
+},
+{
+"id": "supabase",
+"industry": "product_dev",
+"region": "global"
+},
+{
+"id": "teladoc",
+"industry": "healthcare",
+"region": "us"
+},
+{
+"id": "thehindu",
+"industry": "media",
+"region": "in"
+},
+{
+"id": "theverge",
+"industry": "media",
+"region": "global"
+},
+{
+"id": "toast",
+"industry": "food_delivery",
+"region": "us"
+},
+{
+"id": "tripadvisor",
+"industry": "travel",
+"region": "global"
+},
+{
+"id": "ubereats",
+"industry": "food_delivery",
+"region": "global"
+},
+{
+"id": "unacademy",
+"industry": "edtech",
+"region": "in"
+},
+{
+"id": "unicef",
+"industry": "nonprofit",
+"region": "global"
+},
+{
+"id": "vercel",
+"industry": "saas",
+"region": "global"
+},
+{
+"id": "wazirx",
+"industry": "crypto",
+"region": "in"
+},
+{
+"id": "webflow",
+"industry": "marketing",
+"region": "global"
+},
+{
+"id": "wellfound",
+"industry": "hr_recruiting",
+"region": "global"
+},
+{
+"id": "whoop",
+"industry": "healthcare",
+"region": "global"
+},
+{
+"id": "wise",
+"industry": "fintech",
+"region": "global"
+},
+{
+"id": "zerion",
+"industry": "crypto",
+"region": "global"
+},
+{
+"id": "zerodha",
+"industry": "fintech",
+"region": "in"
+},
+{
+"id": "zoho",
+"industry": "sales_crm",
+"region": "in"
+}
+],
+"sections": [
+{
+"id": "1mg:0",
+"site": "1mg",
+"ord": 0,
+"pattern": "split-hero",
+"techniques": [
+"maximal-density",
+"repetition",
+"typographic-hierarchy",
+"gaze-direction",
+"scale-contrast",
+"reading-path"
+]
+},
+{
+"id": "1mg:1",
+"site": "1mg",
+"ord": 1,
+"pattern": "logo-wall",
+"techniques": [
+"maximal-density",
+"grid-discipline",
+"similarity-echo",
+"repetition"
+]
+},
+{
+"id": "1mg:2",
+"site": "1mg",
+"ord": 2,
+"pattern": "horizontal-rail",
+"techniques": [
+"maximal-density",
+"proximity-grouping",
+"repetition"
+]
+},
+{
+"id": "1mg:3",
+"site": "1mg",
+"ord": 3,
+"pattern": "horizontal-rail",
+"techniques": [
+"maximal-density",
+"proximity-grouping",
+"repetition"
+]
+},
+{
+"id": "1mg:4",
+"site": "1mg",
+"ord": 4,
+"pattern": "logo-wall",
+"techniques": [
+"maximal-density",
+"grid-discipline",
+"similarity-echo",
+"repetition"
+]
+},
+{
+"id": "1mg:5",
+"site": "1mg",
+"ord": 5,
+"pattern": "feature-grid",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "1mg:6",
+"site": "1mg",
+"ord": 6,
+"pattern": "horizontal-rail",
+"techniques": [
+"maximal-density",
+"proximity-grouping",
+"repetition"
+]
+},
+{
+"id": "1password:0",
+"site": "1password",
+"ord": 0,
+"pattern": "gallery-section",
+"techniques": [
+"negative-space-figure",
+"typographic-hierarchy"
+]
+},
+{
+"id": "1password:1",
+"site": "1password",
+"ord": 1,
+"pattern": "cta-band",
+"techniques": []
+},
+{
+"id": "1password:2",
+"site": "1password",
+"ord": 2,
+"pattern": "testimonial-wall",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "1password:3",
+"site": "1password",
+"ord": 3,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "1password:4",
+"site": "1password",
+"ord": 4,
+"pattern": "content",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "1password:5",
+"site": "1password",
+"ord": 5,
+"pattern": "content",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "1password:6",
+"site": "1password",
+"ord": 6,
+"pattern": "content",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "1password:7",
+"site": "1password",
+"ord": 7,
+"pattern": "content",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "1password:8",
+"site": "1password",
+"ord": 8,
+"pattern": "content",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "1password:9",
+"site": "1password",
+"ord": 9,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "1password:10",
+"site": "1password",
+"ord": 10,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "1password:11",
+"site": "1password",
+"ord": 11,
+"pattern": "content",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "1password:12",
+"site": "1password",
+"ord": 12,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "allbirds:0",
+"site": "allbirds",
+"ord": 0,
+"pattern": "announcement-bar",
+"techniques": [
+"repetition"
+]
+},
+{
+"id": "allbirds:1",
+"site": "allbirds",
+"ord": 1,
+"pattern": "site-header",
+"techniques": []
+},
+{
+"id": "allbirds:2",
+"site": "allbirds",
+"ord": 2,
+"pattern": "cart-drawer",
+"techniques": [
+"colour-contrast",
+"common-region"
+]
+},
+{
+"id": "allbirds:3",
+"site": "allbirds",
+"ord": 3,
+"pattern": "split-hero",
+"techniques": [
+"negative-space-figure",
+"repetition",
+"gaze-direction",
+"scale-contrast",
+"reading-path"
+]
+},
+{
+"id": "allbirds:4",
+"site": "allbirds",
+"ord": 4,
+"pattern": "horizontal-rail",
+"techniques": [
+"negative-space-figure",
+"proximity-grouping",
+"repetition"
+]
+},
+{
+"id": "allbirds:5",
+"site": "allbirds",
+"ord": 5,
+"pattern": "content:media",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "allbirds:6",
+"site": "allbirds",
+"ord": 6,
+"pattern": "footer",
+"techniques": []
+},
+{
+"id": "allbirds:7",
+"site": "allbirds",
+"ord": 7,
+"pattern": "footer",
+"techniques": [
+"typographic-hierarchy"
+]
+},
+{
+"id": "allbirds:8",
+"site": "allbirds",
+"ord": 8,
+"pattern": "footer",
+"techniques": []
+},
+{
+"id": "anthropic:0",
+"site": "anthropic",
+"ord": 0,
+"pattern": "site-header",
+"techniques": []
+},
+{
+"id": "anthropic:1",
+"site": "anthropic",
+"ord": 1,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "anthropic:2",
+"site": "anthropic",
+"ord": 2,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "anthropic:3",
+"site": "anthropic",
+"ord": 3,
+"pattern": "footer",
+"techniques": []
+},
+{
+"id": "apollo:0",
+"site": "apollo",
+"ord": 0,
+"pattern": "campaign-hero",
+"techniques": [
+"semantic-contrast",
+"festive-codes",
+"cultural-reference"
+]
+},
+{
+"id": "apollo:1",
+"site": "apollo",
+"ord": 1,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "apollo:2",
+"site": "apollo",
+"ord": 2,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "apollo:3",
+"site": "apollo",
+"ord": 3,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "apollo:4",
+"site": "apollo",
+"ord": 4,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "apollo:5",
+"site": "apollo",
+"ord": 5,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "apollo:6",
+"site": "apollo",
+"ord": 6,
+"pattern": "gallery-section",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "apollo:7",
+"site": "apollo",
+"ord": 7,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "apollo:8",
+"site": "apollo",
+"ord": 8,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "apollo:9",
+"site": "apollo",
+"ord": 9,
+"pattern": "gallery-section",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "apollo:10",
+"site": "apollo",
+"ord": 10,
+"pattern": "gallery-section",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "apollo:11",
+"site": "apollo",
+"ord": 11,
+"pattern": "content:media",
+"techniques": []
+},
+{
+"id": "arc:0",
+"site": "arc",
+"ord": 0,
+"pattern": "split-hero",
+"techniques": [
+"negative-space-figure",
+"typographic-hierarchy",
+"gaze-direction",
+"scale-contrast",
+"reading-path"
+]
+},
+{
+"id": "arc:1",
+"site": "arc",
+"ord": 1,
+"pattern": "timeline",
+"techniques": [
+"maximal-density",
+"colour-contrast",
+"continuation"
+]
+},
+{
+"id": "arc:2",
+"site": "arc",
+"ord": 2,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "arc:3",
+"site": "arc",
+"ord": 3,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "arc:4",
+"site": "arc",
+"ord": 4,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "arc:5",
+"site": "arc",
+"ord": 5,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "arc:6",
+"site": "arc",
+"ord": 6,
+"pattern": "footer",
+"techniques": []
+},
+{
+"id": "arc:7",
+"site": "arc",
+"ord": 7,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "arc:8",
+"site": "arc",
+"ord": 8,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "arc:9",
+"site": "arc",
+"ord": 9,
+"pattern": "content",
+"techniques": [
+"negative-space-figure",
+"typographic-hierarchy"
+]
+},
+{
+"id": "asana:0",
+"site": "asana",
+"ord": 0,
+"pattern": "statement-hero",
+"techniques": [
+"negative-space-figure",
+"single-focus",
+"crop-tension",
+"isolation",
+"scale-contrast"
+]
+},
+{
+"id": "asana:1",
+"site": "asana",
+"ord": 1,
+"pattern": "gallery-section",
+"techniques": []
+},
+{
+"id": "asana:2",
+"site": "asana",
+"ord": 2,
+"pattern": "gallery-section",
+"techniques": [
+"negative-space-figure",
+"scale-contrast"
+]
+},
+{
+"id": "asana:3",
+"site": "asana",
+"ord": 3,
+"pattern": "horizontal-rail",
+"techniques": [
+"maximal-density",
+"typographic-hierarchy",
+"scale-contrast",
+"proximity-grouping",
+"repetition"
+]
+},
+{
+"id": "asana:4",
+"site": "asana",
+"ord": 4,
+"pattern": "logo-wall",
+"techniques": [
+"maximal-density",
+"typographic-hierarchy",
+"scale-contrast",
+"similarity-echo",
+"repetition"
+]
+},
+{
+"id": "asana:5",
+"site": "asana",
+"ord": 5,
+"pattern": "gallery-section",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "asana:6",
+"site": "asana",
+"ord": 6,
+"pattern": "content",
+"techniques": [
+"negative-space-figure",
+"typographic-hierarchy",
+"scale-contrast"
+]
+},
+{
+"id": "asana:7",
+"site": "asana",
+"ord": 7,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "asana:8",
+"site": "asana",
+"ord": 8,
+"pattern": "content:proof",
+"techniques": [
+"typographic-hierarchy",
+"scale-contrast"
+]
+},
+{
+"id": "asana:9",
+"site": "asana",
+"ord": 9,
+"pattern": "content",
+"techniques": [
+"negative-space-figure",
+"scale-contrast"
+]
+},
+{
+"id": "attio:0",
+"site": "attio",
+"ord": 0,
+"pattern": "split-hero",
+"techniques": [
+"negative-space-figure",
+"gaze-direction",
+"scale-contrast",
+"reading-path"
+]
+},
+{
+"id": "attio:1",
+"site": "attio",
+"ord": 1,
+"pattern": "gallery-section",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "attio:2",
+"site": "attio",
+"ord": 2,
+"pattern": "gallery-section",
+"techniques": [
+"negative-space-figure",
+"typographic-hierarchy"
+]
+},
+{
+"id": "attio:3",
+"site": "attio",
+"ord": 3,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "attio:4",
+"site": "attio",
+"ord": 4,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "attio:5",
+"site": "attio",
+"ord": 5,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "attio:6",
+"site": "attio",
+"ord": 6,
+"pattern": "gallery-section",
+"techniques": []
+},
+{
+"id": "attio:7",
+"site": "attio",
+"ord": 7,
+"pattern": "newsletter-signup",
+"techniques": [
+"negative-space-figure",
+"typographic-hierarchy"
+]
+},
+{
+"id": "attio:8",
+"site": "attio",
+"ord": 8,
+"pattern": "content",
+"techniques": [
+"scale-contrast"
+]
+},
+{
+"id": "basic-agency:0",
+"site": "basic-agency",
+"ord": 0,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "basic-agency:1",
+"site": "basic-agency",
+"ord": 1,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "basic-agency:2",
+"site": "basic-agency",
+"ord": 2,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "bmw:0",
+"site": "bmw",
+"ord": 0,
+"pattern": "site-header",
+"techniques": [
+"repetition"
+]
+},
+{
+"id": "bmw:1",
+"site": "bmw",
+"ord": 1,
+"pattern": "split-hero",
+"techniques": [
+"typographic-hierarchy",
+"gaze-direction",
+"scale-contrast",
+"reading-path"
+]
+},
+{
+"id": "bmw:2",
+"site": "bmw",
+"ord": 2,
+"pattern": "content",
+"techniques": [
+"typographic-hierarchy"
+]
+},
+{
+"id": "bmw:3",
+"site": "bmw",
+"ord": 3,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "bmw:4",
+"site": "bmw",
+"ord": 4,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "bmw:5",
+"site": "bmw",
+"ord": 5,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "bmw:6",
+"site": "bmw",
+"ord": 6,
+"pattern": "content",
+"techniques": [
+"negative-space-figure",
+"typographic-hierarchy"
+]
+},
+{
+"id": "bmw:7",
+"site": "bmw",
+"ord": 7,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "bmw:8",
+"site": "bmw",
+"ord": 8,
+"pattern": "footer",
+"techniques": []
+},
+{
+"id": "boat:0",
+"site": "boat",
+"ord": 0,
+"pattern": "split-hero",
+"techniques": [
+"maximal-density",
+"gaze-direction",
+"scale-contrast",
+"reading-path"
+]
+},
+{
+"id": "boat:1",
+"site": "boat",
+"ord": 1,
+"pattern": "gallery-section",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "boat:2",
+"site": "boat",
+"ord": 2,
+"pattern": "gallery-section",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "boat:3",
+"site": "boat",
+"ord": 3,
+"pattern": "gallery-section",
+"techniques": []
+},
+{
+"id": "boat:4",
+"site": "boat",
+"ord": 4,
+"pattern": "gallery-section",
+"techniques": []
+},
+{
+"id": "boat:5",
+"site": "boat",
+"ord": 5,
+"pattern": "gallery-section",
+"techniques": []
+},
+{
+"id": "boat:6",
+"site": "boat",
+"ord": 6,
+"pattern": "logo-wall",
+"techniques": [
+"negative-space-figure",
+"similarity-echo",
+"repetition"
+]
+},
+{
+"id": "boat:7",
+"site": "boat",
+"ord": 7,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "boat:8",
+"site": "boat",
+"ord": 8,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "boat:9",
+"site": "boat",
+"ord": 9,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "boat:10",
+"site": "boat",
+"ord": 10,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "boat:11",
+"site": "boat",
+"ord": 11,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "boat:12",
+"site": "boat",
+"ord": 12,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "boat:13",
+"site": "boat",
+"ord": 13,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "boat:14",
+"site": "boat",
+"ord": 14,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "boat:15",
+"site": "boat",
+"ord": 15,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "boat:16",
+"site": "boat",
+"ord": 16,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "boat:17",
+"site": "boat",
+"ord": 17,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "boat:18",
+"site": "boat",
+"ord": 18,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "boat:19",
+"site": "boat",
+"ord": 19,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "boat:20",
+"site": "boat",
+"ord": 20,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "boat:21",
+"site": "boat",
+"ord": 21,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "bombay-shaving-company:0",
+"site": "bombay-shaving-company",
+"ord": 0,
+"pattern": "search-suggestions",
+"techniques": [
+"maximal-density",
+"progressive-disclosure"
+]
+},
+{
+"id": "bombay-shaving-company:1",
+"site": "bombay-shaving-company",
+"ord": 1,
+"pattern": "content:media",
+"techniques": []
+},
+{
+"id": "bombay-shaving-company:2",
+"site": "bombay-shaving-company",
+"ord": 2,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "bombay-shaving-company:3",
+"site": "bombay-shaving-company",
+"ord": 3,
+"pattern": "horizontal-rail",
+"techniques": [
+"maximal-density",
+"proximity-grouping",
+"repetition"
+]
+},
+{
+"id": "bombay-shaving-company:4",
+"site": "bombay-shaving-company",
+"ord": 4,
+"pattern": "content:media",
+"techniques": [
+"scale-contrast"
+]
+},
+{
+"id": "bombay-shaving-company:5",
+"site": "bombay-shaving-company",
+"ord": 5,
+"pattern": "horizontal-rail",
+"techniques": [
+"maximal-density",
+"typographic-hierarchy",
+"scale-contrast",
+"grid-discipline",
+"proximity-grouping",
+"repetition"
+]
+},
+{
+"id": "bombay-shaving-company:6",
+"site": "bombay-shaving-company",
+"ord": 6,
+"pattern": "horizontal-rail",
+"techniques": [
+"proximity-grouping",
+"repetition"
+]
+},
+{
+"id": "bombay-shaving-company:7",
+"site": "bombay-shaving-company",
+"ord": 7,
+"pattern": "gallery-section",
+"techniques": [
+"grid-discipline"
+]
+},
+{
+"id": "bombay-shaving-company:8",
+"site": "bombay-shaving-company",
+"ord": 8,
+"pattern": "gallery-section",
+"techniques": []
+},
+{
+"id": "bombay-shaving-company:9",
+"site": "bombay-shaving-company",
+"ord": 9,
+"pattern": "feature-grid",
+"techniques": [
+"scale-contrast",
+"grid-discipline"
+]
+},
+{
+"id": "bombay-shaving-company:10",
+"site": "bombay-shaving-company",
+"ord": 10,
+"pattern": "feature-grid",
+"techniques": []
+},
+{
+"id": "bombay-shaving-company:11",
+"site": "bombay-shaving-company",
+"ord": 11,
+"pattern": "horizontal-rail",
+"techniques": [
+"proximity-grouping",
+"repetition"
+]
+},
+{
+"id": "bombay-shaving-company:12",
+"site": "bombay-shaving-company",
+"ord": 12,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "bombay-shaving-company:13",
+"site": "bombay-shaving-company",
+"ord": 13,
+"pattern": "logo-wall",
+"techniques": [
+"maximal-density",
+"similarity-echo",
+"repetition"
+]
+},
+{
+"id": "bombay-shaving-company:14",
+"site": "bombay-shaving-company",
+"ord": 14,
+"pattern": "newsletter-signup",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "bombay-shaving-company:15",
+"site": "bombay-shaving-company",
+"ord": 15,
+"pattern": "footer",
+"techniques": []
+},
+{
+"id": "booking:0",
+"site": "booking",
+"ord": 0,
+"pattern": "split-hero",
+"techniques": [
+"negative-space-figure",
+"gaze-direction",
+"scale-contrast",
+"reading-path"
+]
+},
+{
+"id": "booking:1",
+"site": "booking",
+"ord": 1,
+"pattern": "cta-band",
+"techniques": []
+},
+{
+"id": "booking:2",
+"site": "booking",
+"ord": 2,
+"pattern": "cta-band",
+"techniques": []
+},
+{
+"id": "booking:3",
+"site": "booking",
+"ord": 3,
+"pattern": "cta-band",
+"techniques": []
+},
+{
+"id": "booking:4",
+"site": "booking",
+"ord": 4,
+"pattern": "cta-band",
+"techniques": []
+},
+{
+"id": "booking:5",
+"site": "booking",
+"ord": 5,
+"pattern": "cta-band",
+"techniques": []
+},
+{
+"id": "booking:6",
+"site": "booking",
+"ord": 6,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "booking:7",
+"site": "booking",
+"ord": 7,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "booking:8",
+"site": "booking",
+"ord": 8,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "booking:9",
+"site": "booking",
+"ord": 9,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "booking:10",
+"site": "booking",
+"ord": 10,
+"pattern": "cta-band",
+"techniques": []
+},
+{
+"id": "booking:11",
+"site": "booking",
+"ord": 11,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "booking:12",
+"site": "booking",
+"ord": 12,
+"pattern": "cta-band",
+"techniques": []
+},
+{
+"id": "booking:13",
+"site": "booking",
+"ord": 13,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "booking:14",
+"site": "booking",
+"ord": 14,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "booking:15",
+"site": "booking",
+"ord": 15,
+"pattern": "cta-band",
+"techniques": []
+},
+{
+"id": "booking:16",
+"site": "booking",
+"ord": 16,
+"pattern": "content",
+"techniques": [
+"typographic-hierarchy"
+]
+},
+{
+"id": "byjus:0",
+"site": "byjus",
+"ord": 0,
+"pattern": "horizontal-rail",
+"techniques": [
+"typographic-hierarchy",
+"proximity-grouping",
+"repetition"
+]
+},
+{
+"id": "byjus:1",
+"site": "byjus",
+"ord": 1,
+"pattern": "gallery-section",
+"techniques": []
+},
+{
+"id": "byjus:2",
+"site": "byjus",
+"ord": 2,
+"pattern": "content:media",
+"techniques": []
+},
+{
+"id": "byjus:3",
+"site": "byjus",
+"ord": 3,
+"pattern": "horizontal-rail",
+"techniques": [
+"negative-space-figure",
+"typographic-hierarchy",
+"proximity-grouping",
+"repetition"
+]
+},
+{
+"id": "byjus:4",
+"site": "byjus",
+"ord": 4,
+"pattern": "footer",
+"techniques": [
+"typographic-hierarchy"
+]
+},
+{
+"id": "canva:0",
+"site": "canva",
+"ord": 0,
+"pattern": "split-hero",
+"techniques": [
+"gaze-direction",
+"scale-contrast",
+"reading-path"
+]
+},
+{
+"id": "canva:1",
+"site": "canva",
+"ord": 1,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "canva:2",
+"site": "canva",
+"ord": 2,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "canva:3",
+"site": "canva",
+"ord": 3,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "canva:4",
+"site": "canva",
+"ord": 4,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "canva:5",
+"site": "canva",
+"ord": 5,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "canva:6",
+"site": "canva",
+"ord": 6,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "canva:7",
+"site": "canva",
+"ord": 7,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "canva:8",
+"site": "canva",
+"ord": 8,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "canva:9",
+"site": "canva",
+"ord": 9,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "canva:10",
+"site": "canva",
+"ord": 10,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "century-21:0",
+"site": "century-21",
+"ord": 0,
+"pattern": "statement-hero",
+"techniques": [
+"negative-space-figure",
+"crop-tension",
+"isolation",
+"scale-contrast"
+]
+},
+{
+"id": "century-21:1",
+"site": "century-21",
+"ord": 1,
+"pattern": "footer",
+"techniques": [
+"repetition",
+"typographic-hierarchy"
+]
+},
+{
+"id": "century-21:2",
+"site": "century-21",
+"ord": 2,
+"pattern": "content:identity",
+"techniques": [
+"scale-contrast"
+]
+},
+{
+"id": "century-21:3",
+"site": "century-21",
+"ord": 3,
+"pattern": "feature-grid",
+"techniques": [
+"grid-discipline"
+]
+},
+{
+"id": "century-21:4",
+"site": "century-21",
+"ord": 4,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "century-21:5",
+"site": "century-21",
+"ord": 5,
+"pattern": "content",
+"techniques": [
+"grid-discipline"
+]
+},
+{
+"id": "century-21:6",
+"site": "century-21",
+"ord": 6,
+"pattern": "zigzag-features",
+"techniques": [
+"negative-space-figure",
+"single-focus",
+"repetition",
+"reading-path"
+]
+},
+{
+"id": "clickup:0",
+"site": "clickup",
+"ord": 0,
+"pattern": "statement-hero",
+"techniques": [
+"negative-space-figure",
+"crop-tension",
+"isolation",
+"scale-contrast"
+]
+},
+{
+"id": "clickup:1",
+"site": "clickup",
+"ord": 1,
+"pattern": "statement-hero",
+"techniques": [
+"crop-tension",
+"isolation",
+"scale-contrast"
+]
+},
+{
+"id": "clickup:2",
+"site": "clickup",
+"ord": 2,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "clickup:3",
+"site": "clickup",
+"ord": 3,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "clickup:4",
+"site": "clickup",
+"ord": 4,
+"pattern": "feature-grid",
+"techniques": [
+"typographic-hierarchy"
+]
+},
+{
+"id": "clickup:5",
+"site": "clickup",
+"ord": 5,
+"pattern": "gallery-section",
+"techniques": [
+"negative-space-figure",
+"typographic-hierarchy"
+]
+},
+{
+"id": "clickup:6",
+"site": "clickup",
+"ord": 6,
+"pattern": "gallery-section",
+"techniques": [
+"typographic-hierarchy"
+]
+},
+{
+"id": "clickup:7",
+"site": "clickup",
+"ord": 7,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "clickup:8",
+"site": "clickup",
+"ord": 8,
+"pattern": "testimonial-wall",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "clickup:9",
+"site": "clickup",
+"ord": 9,
+"pattern": "gallery-section",
+"techniques": []
+},
+{
+"id": "clickup:10",
+"site": "clickup",
+"ord": 10,
+"pattern": "gallery-section",
+"techniques": []
+},
+{
+"id": "clickup:11",
+"site": "clickup",
+"ord": 11,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "cloudflare:0",
+"site": "cloudflare",
+"ord": 0,
+"pattern": "split-hero",
+"techniques": [
+"gaze-direction",
+"scale-contrast",
+"reading-path"
+]
+},
+{
+"id": "cloudflare:1",
+"site": "cloudflare",
+"ord": 1,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "cloudflare:2",
+"site": "cloudflare",
+"ord": 2,
+"pattern": "content",
+"techniques": [
+"negative-space-figure",
+"typographic-hierarchy"
+]
+},
+{
+"id": "cloudflare:3",
+"site": "cloudflare",
+"ord": 3,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "cloudflare:4",
+"site": "cloudflare",
+"ord": 4,
+"pattern": "testimonial-wall",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "cloudflare:5",
+"site": "cloudflare",
+"ord": 5,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "cloudflare:6",
+"site": "cloudflare",
+"ord": 6,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "cloudflare:7",
+"site": "cloudflare",
+"ord": 7,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "cloudflare:8",
+"site": "cloudflare",
+"ord": 8,
+"pattern": "pricing-table",
+"techniques": [
+"negative-space-figure",
+"typographic-hierarchy",
+"alignment-axis",
+"colour-contrast",
+"pattern-break"
+]
+},
+{
+"id": "cloudflare:9",
+"site": "cloudflare",
+"ord": 9,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "cloudflare:10",
+"site": "cloudflare",
+"ord": 10,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "cloudflare:11",
+"site": "cloudflare",
+"ord": 11,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "cloudflare:12",
+"site": "cloudflare",
+"ord": 12,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "coinbase:0",
+"site": "coinbase",
+"ord": 0,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "coinbase:1",
+"site": "coinbase",
+"ord": 1,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "coinbase:2",
+"site": "coinbase",
+"ord": 2,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "coinbase:3",
+"site": "coinbase",
+"ord": 3,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "coinbase:4",
+"site": "coinbase",
+"ord": 4,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "coinbase:5",
+"site": "coinbase",
+"ord": 5,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "coinbase:6",
+"site": "coinbase",
+"ord": 6,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "coinbase:7",
+"site": "coinbase",
+"ord": 7,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "coinbase:8",
+"site": "coinbase",
+"ord": 8,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "coinbase:9",
+"site": "coinbase",
+"ord": 9,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "coinbase:10",
+"site": "coinbase",
+"ord": 10,
+"pattern": "search-suggestions",
+"techniques": [
+"progressive-disclosure"
+]
+},
+{
+"id": "coinbase:11",
+"site": "coinbase",
+"ord": 11,
+"pattern": "cta-band",
+"techniques": []
+},
+{
+"id": "coinbase:12",
+"site": "coinbase",
+"ord": 12,
+"pattern": "zigzag-features",
+"techniques": [
+"negative-space-figure",
+"single-focus",
+"repetition",
+"reading-path"
+]
+},
+{
+"id": "coinbase:13",
+"site": "coinbase",
+"ord": 13,
+"pattern": "gallery-section",
+"techniques": [
+"typographic-hierarchy"
+]
+},
+{
+"id": "coinbase:14",
+"site": "coinbase",
+"ord": 14,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "coinbase:15",
+"site": "coinbase",
+"ord": 15,
+"pattern": "footer",
+"techniques": [
+"repetition"
+]
+},
+{
+"id": "compass:0",
+"site": "compass",
+"ord": 0,
+"pattern": "split-hero",
+"techniques": [
+"gaze-direction",
+"scale-contrast",
+"reading-path"
+]
+},
+{
+"id": "compass:1",
+"site": "compass",
+"ord": 1,
+"pattern": "feature-grid",
+"techniques": [
+"maximal-density",
+"grid-discipline"
+]
+},
+{
+"id": "compass:2",
+"site": "compass",
+"ord": 2,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "compass:3",
+"site": "compass",
+"ord": 3,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "compass:4",
+"site": "compass",
+"ord": 4,
+"pattern": "content:media",
+"techniques": []
+},
+{
+"id": "compass:5",
+"site": "compass",
+"ord": 5,
+"pattern": "gallery-section",
+"techniques": []
+},
+{
+"id": "compass:6",
+"site": "compass",
+"ord": 6,
+"pattern": "content",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "compass:7",
+"site": "compass",
+"ord": 7,
+"pattern": "footer",
+"techniques": []
+},
+{
+"id": "coursera:0",
+"site": "coursera",
+"ord": 0,
+"pattern": "split-hero",
+"techniques": [
+"maximal-density",
+"typographic-hierarchy",
+"gaze-direction",
+"scale-contrast",
+"reading-path"
+]
+},
+{
+"id": "coursera:1",
+"site": "coursera",
+"ord": 1,
+"pattern": "logo-wall",
+"techniques": [
+"maximal-density",
+"typographic-hierarchy",
+"similarity-echo",
+"repetition"
+]
+},
+{
+"id": "coursera:2",
+"site": "coursera",
+"ord": 2,
+"pattern": "logo-wall",
+"techniques": [
+"maximal-density",
+"similarity-echo",
+"repetition"
+]
+},
+{
+"id": "coursera:3",
+"site": "coursera",
+"ord": 3,
+"pattern": "logo-wall",
+"techniques": [
+"typographic-hierarchy",
+"similarity-echo",
+"repetition"
+]
+},
+{
+"id": "coursera:4",
+"site": "coursera",
+"ord": 4,
+"pattern": "content:media",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "coursera:5",
+"site": "coursera",
+"ord": 5,
+"pattern": "cta-band",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "coursera:6",
+"site": "coursera",
+"ord": 6,
+"pattern": "logo-wall",
+"techniques": [
+"maximal-density",
+"typographic-hierarchy",
+"similarity-echo",
+"repetition"
+]
+},
+{
+"id": "coursera:7",
+"site": "coursera",
+"ord": 7,
+"pattern": "gallery-section",
+"techniques": []
+},
+{
+"id": "coursera:8",
+"site": "coursera",
+"ord": 8,
+"pattern": "cta-band",
+"techniques": []
+},
+{
+"id": "coursera:9",
+"site": "coursera",
+"ord": 9,
+"pattern": "review-summary",
+"techniques": [
+"grid-discipline",
+"typographic-hierarchy",
+"repetition"
+]
+},
+{
+"id": "coursera:10",
+"site": "coursera",
+"ord": 10,
+"pattern": "gallery-section",
+"techniques": [
+"typographic-hierarchy"
+]
+},
+{
+"id": "coursera:11",
+"site": "coursera",
+"ord": 11,
+"pattern": "cta-band",
+"techniques": []
+},
+{
+"id": "coursera:12",
+"site": "coursera",
+"ord": 12,
+"pattern": "gallery-section",
+"techniques": [
+"maximal-density",
+"typographic-hierarchy"
+]
+},
+{
+"id": "coursera:13",
+"site": "coursera",
+"ord": 13,
+"pattern": "faq-accordion",
+"techniques": [
+"maximal-density",
+"typographic-hierarchy",
+"reduction",
+"progressive-disclosure"
+]
+},
+{
+"id": "coursera:14",
+"site": "coursera",
+"ord": 14,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "cred:0",
+"site": "cred",
+"ord": 0,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "cred:1",
+"site": "cred",
+"ord": 1,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "cred:2",
+"site": "cred",
+"ord": 2,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "cred:3",
+"site": "cred",
+"ord": 3,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "cred:4",
+"site": "cred",
+"ord": 4,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "cred:5",
+"site": "cred",
+"ord": 5,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "cred:6",
+"site": "cred",
+"ord": 6,
+"pattern": "logo-wall",
+"techniques": [
+"negative-space-figure",
+"similarity-echo",
+"repetition"
+]
+},
+{
+"id": "cred:7",
+"site": "cred",
+"ord": 7,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "cred:8",
+"site": "cred",
+"ord": 8,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "cred:9",
+"site": "cred",
+"ord": 9,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "cred:10",
+"site": "cred",
+"ord": 10,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "cred:11",
+"site": "cred",
+"ord": 11,
+"pattern": "faq-accordion",
+"techniques": []
+},
+{
+"id": "cred:12",
+"site": "cred",
+"ord": 12,
+"pattern": "content:risk",
+"techniques": []
+},
+{
+"id": "cred:13",
+"site": "cred",
+"ord": 13,
+"pattern": "footer",
+"techniques": []
+},
+{
+"id": "darwinbox:0",
+"site": "darwinbox",
+"ord": 0,
+"pattern": "split-hero",
+"techniques": [
+"negative-space-figure",
+"gaze-direction",
+"scale-contrast",
+"reading-path"
+]
+},
+{
+"id": "darwinbox:1",
+"site": "darwinbox",
+"ord": 1,
+"pattern": "gallery-section",
+"techniques": []
+},
+{
+"id": "darwinbox:2",
+"site": "darwinbox",
+"ord": 2,
+"pattern": "stats-band",
+"techniques": []
+},
+{
+"id": "darwinbox:3",
+"site": "darwinbox",
+"ord": 3,
+"pattern": "split-hero",
+"techniques": [
+"typographic-hierarchy",
+"gaze-direction",
+"scale-contrast",
+"reading-path"
+]
+},
+{
+"id": "darwinbox:4",
+"site": "darwinbox",
+"ord": 4,
+"pattern": "stats-band",
+"techniques": []
+},
+{
+"id": "darwinbox:5",
+"site": "darwinbox",
+"ord": 5,
+"pattern": "stats-band",
+"techniques": []
+},
+{
+"id": "darwinbox:6",
+"site": "darwinbox",
+"ord": 6,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "darwinbox:7",
+"site": "darwinbox",
+"ord": 7,
+"pattern": "gallery-section",
+"techniques": []
+},
+{
+"id": "darwinbox:8",
+"site": "darwinbox",
+"ord": 8,
+"pattern": "gallery-section",
+"techniques": []
+},
+{
+"id": "darwinbox:9",
+"site": "darwinbox",
+"ord": 9,
+"pattern": "gallery-section",
+"techniques": []
+},
+{
+"id": "darwinbox:10",
+"site": "darwinbox",
+"ord": 10,
+"pattern": "gallery-section",
+"techniques": []
+},
+{
+"id": "darwinbox:11",
+"site": "darwinbox",
+"ord": 11,
+"pattern": "testimonial-wall",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "darwinbox:12",
+"site": "darwinbox",
+"ord": 12,
+"pattern": "gallery-section",
+"techniques": [
+"typographic-hierarchy"
+]
+},
+{
+"id": "darwinbox:13",
+"site": "darwinbox",
+"ord": 13,
+"pattern": "gallery-section",
+"techniques": []
+},
+{
+"id": "darwinbox:14",
+"site": "darwinbox",
+"ord": 14,
+"pattern": "gallery-section",
+"techniques": []
+},
+{
+"id": "darwinbox:15",
+"site": "darwinbox",
+"ord": 15,
+"pattern": "content",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "datadog:0",
+"site": "datadog",
+"ord": 0,
+"pattern": "content",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "datadog:1",
+"site": "datadog",
+"ord": 1,
+"pattern": "content",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "datadog:2",
+"site": "datadog",
+"ord": 2,
+"pattern": "content",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "datadog:3",
+"site": "datadog",
+"ord": 3,
+"pattern": "content",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "datadog:4",
+"site": "datadog",
+"ord": 4,
+"pattern": "content",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "datadog:5",
+"site": "datadog",
+"ord": 5,
+"pattern": "content",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "datadog:6",
+"site": "datadog",
+"ord": 6,
+"pattern": "content",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "datadog:7",
+"site": "datadog",
+"ord": 7,
+"pattern": "content",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "datadog:8",
+"site": "datadog",
+"ord": 8,
+"pattern": "content",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "datadog:9",
+"site": "datadog",
+"ord": 9,
+"pattern": "content",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "datadog:10",
+"site": "datadog",
+"ord": 10,
+"pattern": "content:risk",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "datadog:11",
+"site": "datadog",
+"ord": 11,
+"pattern": "faq-accordion",
+"techniques": [
+"maximal-density",
+"reduction",
+"progressive-disclosure"
+]
+},
+{
+"id": "datadog:12",
+"site": "datadog",
+"ord": 12,
+"pattern": "zigzag-features",
+"techniques": [
+"single-focus",
+"repetition",
+"reading-path"
+]
+},
+{
+"id": "datadog:13",
+"site": "datadog",
+"ord": 13,
+"pattern": "footer",
+"techniques": []
+},
+{
+"id": "deliveroo:0",
+"site": "deliveroo",
+"ord": 0,
+"pattern": "split-hero",
+"techniques": [
+"gaze-direction",
+"scale-contrast",
+"reading-path"
+]
+},
+{
+"id": "deliveroo:1",
+"site": "deliveroo",
+"ord": 1,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "deliveroo:2",
+"site": "deliveroo",
+"ord": 2,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "deliveroo:3",
+"site": "deliveroo",
+"ord": 3,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "deliveroo:4",
+"site": "deliveroo",
+"ord": 4,
+"pattern": "content:identity",
+"techniques": []
+},
+{
+"id": "dlf:0",
+"site": "dlf",
+"ord": 0,
+"pattern": "gallery-section",
+"techniques": [
+"typographic-hierarchy"
+]
+},
+{
+"id": "dlf:1",
+"site": "dlf",
+"ord": 1,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "dlf:2",
+"site": "dlf",
+"ord": 2,
+"pattern": "content:identity",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "dlf:3",
+"site": "dlf",
+"ord": 3,
+"pattern": "search-suggestions",
+"techniques": [
+"maximal-density",
+"progressive-disclosure"
+]
+},
+{
+"id": "dlf:4",
+"site": "dlf",
+"ord": 4,
+"pattern": "content",
+"techniques": [
+"repetition"
+]
+},
+{
+"id": "dlf:5",
+"site": "dlf",
+"ord": 5,
+"pattern": "stats-band",
+"techniques": []
+},
+{
+"id": "dlf:6",
+"site": "dlf",
+"ord": 6,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "dlf:7",
+"site": "dlf",
+"ord": 7,
+"pattern": "footer",
+"techniques": []
+},
+{
+"id": "dlf:8",
+"site": "dlf",
+"ord": 8,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "elevenlabs:0",
+"site": "elevenlabs",
+"ord": 0,
+"pattern": "statement-hero",
+"techniques": [
+"negative-space-figure",
+"typographic-hierarchy",
+"grid-discipline",
+"crop-tension",
+"isolation",
+"scale-contrast"
+]
+},
+{
+"id": "elevenlabs:1",
+"site": "elevenlabs",
+"ord": 1,
+"pattern": "gallery-section",
+"techniques": [
+"grid-discipline"
+]
+},
+{
+"id": "elevenlabs:2",
+"site": "elevenlabs",
+"ord": 2,
+"pattern": "content",
+"techniques": [
+"maximal-density",
+"grid-discipline"
+]
+},
+{
+"id": "elevenlabs:3",
+"site": "elevenlabs",
+"ord": 3,
+"pattern": "content",
+"techniques": [
+"grid-discipline"
+]
+},
+{
+"id": "elevenlabs:4",
+"site": "elevenlabs",
+"ord": 4,
+"pattern": "feature-grid",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "elevenlabs:5",
+"site": "elevenlabs",
+"ord": 5,
+"pattern": "cta-band",
+"techniques": [
+"negative-space-figure",
+"typographic-hierarchy",
+"grid-discipline"
+]
+},
+{
+"id": "elevenlabs:6",
+"site": "elevenlabs",
+"ord": 6,
+"pattern": "bento-grid",
+"techniques": [
+"scale-contrast",
+"pattern-break",
+"grid-discipline"
+]
+},
+{
+"id": "elevenlabs:7",
+"site": "elevenlabs",
+"ord": 7,
+"pattern": "content:media",
+"techniques": []
+},
+{
+"id": "elevenlabs:8",
+"site": "elevenlabs",
+"ord": 8,
+"pattern": "cta-band",
+"techniques": [
+"negative-space-figure",
+"typographic-hierarchy",
+"grid-discipline"
+]
+},
+{
+"id": "elevenlabs:9",
+"site": "elevenlabs",
+"ord": 9,
+"pattern": "bento-grid",
+"techniques": [
+"negative-space-figure",
+"scale-contrast",
+"pattern-break",
+"grid-discipline"
+]
+},
+{
+"id": "elevenlabs:10",
+"site": "elevenlabs",
+"ord": 10,
+"pattern": "content:media",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "elevenlabs:11",
+"site": "elevenlabs",
+"ord": 11,
+"pattern": "cta-band",
+"techniques": [
+"negative-space-figure",
+"grid-discipline"
+]
+},
+{
+"id": "elevenlabs:12",
+"site": "elevenlabs",
+"ord": 12,
+"pattern": "content",
+"techniques": [
+"typographic-hierarchy",
+"grid-discipline"
+]
+},
+{
+"id": "elevenlabs:13",
+"site": "elevenlabs",
+"ord": 13,
+"pattern": "content",
+"techniques": [
+"typographic-hierarchy",
+"grid-discipline"
+]
+},
+{
+"id": "elevenlabs:14",
+"site": "elevenlabs",
+"ord": 14,
+"pattern": "content",
+"techniques": [
+"typographic-hierarchy",
+"grid-discipline"
+]
+},
+{
+"id": "elevenlabs:15",
+"site": "elevenlabs",
+"ord": 15,
+"pattern": "content",
+"techniques": [
+"grid-discipline"
+]
+},
+{
+"id": "elevenlabs:16",
+"site": "elevenlabs",
+"ord": 16,
+"pattern": "feature-grid",
+"techniques": [
+"grid-discipline"
+]
+},
+{
+"id": "elevenlabs:17",
+"site": "elevenlabs",
+"ord": 17,
+"pattern": "content",
+"techniques": [
+"grid-discipline"
+]
+},
+{
+"id": "elevenlabs:18",
+"site": "elevenlabs",
+"ord": 18,
+"pattern": "content",
+"techniques": [
+"grid-discipline"
+]
+},
+{
+"id": "elevenlabs:19",
+"site": "elevenlabs",
+"ord": 19,
+"pattern": "content",
+"techniques": [
+"grid-discipline"
+]
+},
+{
+"id": "elevenlabs:20",
+"site": "elevenlabs",
+"ord": 20,
+"pattern": "cta-band",
+"techniques": [
+"grid-discipline"
+]
+},
+{
+"id": "elevenlabs:21",
+"site": "elevenlabs",
+"ord": 21,
+"pattern": "feature-grid",
+"techniques": [
+"grid-discipline"
+]
+},
+{
+"id": "elevenlabs:22",
+"site": "elevenlabs",
+"ord": 22,
+"pattern": "content",
+"techniques": [
+"grid-discipline"
+]
+},
+{
+"id": "elevenlabs:23",
+"site": "elevenlabs",
+"ord": 23,
+"pattern": "feature-grid",
+"techniques": []
+},
+{
+"id": "engel-voelkers:0",
+"site": "engel-voelkers",
+"ord": 0,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "engel-voelkers:1",
+"site": "engel-voelkers",
+"ord": 1,
+"pattern": "feature-grid",
+"techniques": [
+"typographic-hierarchy"
+]
+},
+{
+"id": "engel-voelkers:2",
+"site": "engel-voelkers",
+"ord": 2,
+"pattern": "content",
+"techniques": [
+"scale-contrast"
+]
+},
+{
+"id": "engel-voelkers:3",
+"site": "engel-voelkers",
+"ord": 3,
+"pattern": "content",
+"techniques": [
+"grid-discipline"
+]
+},
+{
+"id": "engel-voelkers:4",
+"site": "engel-voelkers",
+"ord": 4,
+"pattern": "gallery-section",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "engel-voelkers:5",
+"site": "engel-voelkers",
+"ord": 5,
+"pattern": "content",
+"techniques": [
+"maximal-density",
+"typographic-hierarchy"
+]
+},
+{
+"id": "ethereum:0",
+"site": "ethereum",
+"ord": 0,
+"pattern": "split-hero",
+"techniques": [
+"gaze-direction",
+"scale-contrast",
+"reading-path"
+]
+},
+{
+"id": "ethereum:1",
+"site": "ethereum",
+"ord": 1,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "ethereum:2",
+"site": "ethereum",
+"ord": 2,
+"pattern": "horizontal-rail",
+"techniques": [
+"negative-space-figure",
+"proximity-grouping",
+"repetition"
+]
+},
+{
+"id": "ethereum:3",
+"site": "ethereum",
+"ord": 3,
+"pattern": "content:proof",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "ethereum:4",
+"site": "ethereum",
+"ord": 4,
+"pattern": "content",
+"techniques": [
+"negative-space-figure",
+"typographic-hierarchy"
+]
+},
+{
+"id": "ethereum:5",
+"site": "ethereum",
+"ord": 5,
+"pattern": "gallery-section",
+"techniques": [
+"negative-space-figure",
+"typographic-hierarchy"
+]
+},
+{
+"id": "ethereum:6",
+"site": "ethereum",
+"ord": 6,
+"pattern": "content:media",
+"techniques": [
+"typographic-hierarchy"
+]
+},
+{
+"id": "ethereum:7",
+"site": "ethereum",
+"ord": 7,
+"pattern": "content:media",
+"techniques": [
+"negative-space-figure",
+"typographic-hierarchy"
+]
+},
+{
+"id": "figma:0",
+"site": "figma",
+"ord": 0,
+"pattern": "statement-hero",
+"techniques": [
+"negative-space-figure",
+"single-focus",
+"crop-tension",
+"isolation",
+"scale-contrast"
+]
+},
+{
+"id": "figma:1",
+"site": "figma",
+"ord": 1,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "figma:2",
+"site": "figma",
+"ord": 2,
+"pattern": "content",
+"techniques": [
+"negative-space-figure",
+"typographic-hierarchy",
+"grid-discipline"
+]
+},
+{
+"id": "figma:3",
+"site": "figma",
+"ord": 3,
+"pattern": "gallery-section",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "figma:4",
+"site": "figma",
+"ord": 4,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "figma:5",
+"site": "figma",
+"ord": 5,
+"pattern": "logo-wall",
+"techniques": [
+"maximal-density",
+"scale-contrast",
+"similarity-echo",
+"repetition"
+]
+},
+{
+"id": "figma:6",
+"site": "figma",
+"ord": 6,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "figma:7",
+"site": "figma",
+"ord": 7,
+"pattern": "feature-grid",
+"techniques": [
+"scale-contrast"
+]
+},
+{
+"id": "flipkart:0",
+"site": "flipkart",
+"ord": 0,
+"pattern": "gallery-section",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "flipkart:1",
+"site": "flipkart",
+"ord": 1,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "flipkart:2",
+"site": "flipkart",
+"ord": 2,
+"pattern": "gallery-section",
+"techniques": []
+},
+{
+"id": "flipkart:3",
+"site": "flipkart",
+"ord": 3,
+"pattern": "gallery-section",
+"techniques": []
+},
+{
+"id": "flipkart:4",
+"site": "flipkart",
+"ord": 4,
+"pattern": "gallery-section",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "flipkart:5",
+"site": "flipkart",
+"ord": 5,
+"pattern": "gallery-section",
+"techniques": []
+},
+{
+"id": "flipkart:6",
+"site": "flipkart",
+"ord": 6,
+"pattern": "gallery-section",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "flipkart:7",
+"site": "flipkart",
+"ord": 7,
+"pattern": "gallery-section",
+"techniques": []
+},
+{
+"id": "flipkart:8",
+"site": "flipkart",
+"ord": 8,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "flipkart:9",
+"site": "flipkart",
+"ord": 9,
+"pattern": "gallery-section",
+"techniques": []
+},
+{
+"id": "flipkart:10",
+"site": "flipkart",
+"ord": 10,
+"pattern": "footer",
+"techniques": []
+},
+{
+"id": "flipkart:11",
+"site": "flipkart",
+"ord": 11,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "foxtons:0",
+"site": "foxtons",
+"ord": 0,
+"pattern": "statement-hero",
+"techniques": [
+"typographic-hierarchy",
+"crop-tension",
+"isolation",
+"scale-contrast"
+]
+},
+{
+"id": "foxtons:1",
+"site": "foxtons",
+"ord": 1,
+"pattern": "statement-hero",
+"techniques": [
+"grid-discipline",
+"crop-tension",
+"isolation",
+"scale-contrast"
+]
+},
+{
+"id": "foxtons:2",
+"site": "foxtons",
+"ord": 2,
+"pattern": "statement-hero",
+"techniques": [
+"negative-space-figure",
+"crop-tension",
+"isolation",
+"scale-contrast"
+]
+},
+{
+"id": "foxtons:3",
+"site": "foxtons",
+"ord": 3,
+"pattern": "content",
+"techniques": [
+"negative-space-figure",
+"typographic-hierarchy"
+]
+},
+{
+"id": "foxtons:4",
+"site": "foxtons",
+"ord": 4,
+"pattern": "content",
+"techniques": [
+"negative-space-figure",
+"typographic-hierarchy"
+]
+},
+{
+"id": "foxtons:5",
+"site": "foxtons",
+"ord": 5,
+"pattern": "feature-grid",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "foxtons:6",
+"site": "foxtons",
+"ord": 6,
+"pattern": "horizontal-rail",
+"techniques": [
+"maximal-density",
+"grid-discipline",
+"proximity-grouping",
+"repetition"
+]
+},
+{
+"id": "foxtons:7",
+"site": "foxtons",
+"ord": 7,
+"pattern": "logo-wall",
+"techniques": [
+"similarity-echo",
+"repetition"
+]
+},
+{
+"id": "foxtons:8",
+"site": "foxtons",
+"ord": 8,
+"pattern": "gallery-section",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "foxtons:9",
+"site": "foxtons",
+"ord": 9,
+"pattern": "footer",
+"techniques": []
+},
+{
+"id": "framer:0",
+"site": "framer",
+"ord": 0,
+"pattern": "split-hero",
+"techniques": [
+"negative-space-figure",
+"gaze-direction",
+"scale-contrast",
+"reading-path"
+]
+},
+{
+"id": "framer:1",
+"site": "framer",
+"ord": 1,
+"pattern": "zigzag-features",
+"techniques": [
+"negative-space-figure",
+"typographic-hierarchy",
+"scale-contrast",
+"single-focus",
+"repetition",
+"reading-path"
+]
+},
+{
+"id": "framer:2",
+"site": "framer",
+"ord": 2,
+"pattern": "bento-grid",
+"techniques": [
+"negative-space-figure",
+"typographic-hierarchy",
+"scale-contrast",
+"pattern-break",
+"grid-discipline"
+]
+},
+{
+"id": "framer:3",
+"site": "framer",
+"ord": 3,
+"pattern": "gallery-section",
+"techniques": [
+"negative-space-figure",
+"scale-contrast"
+]
+},
+{
+"id": "framer:4",
+"site": "framer",
+"ord": 4,
+"pattern": "logo-wall",
+"techniques": [
+"scale-contrast",
+"similarity-echo",
+"repetition"
+]
+},
+{
+"id": "framer:5",
+"site": "framer",
+"ord": 5,
+"pattern": "gallery-section",
+"techniques": [
+"scale-contrast"
+]
+},
+{
+"id": "framer:6",
+"site": "framer",
+"ord": 6,
+"pattern": "content",
+"techniques": [
+"scale-contrast"
+]
+},
+{
+"id": "framer:7",
+"site": "framer",
+"ord": 7,
+"pattern": "footer",
+"techniques": []
+},
+{
+"id": "github:0",
+"site": "github",
+"ord": 0,
+"pattern": "site-header",
+"techniques": []
+},
+{
+"id": "github:1",
+"site": "github",
+"ord": 1,
+"pattern": "split-hero",
+"techniques": [
+"negative-space-figure",
+"gaze-direction",
+"scale-contrast",
+"reading-path"
+]
+},
+{
+"id": "github:2",
+"site": "github",
+"ord": 2,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "github:3",
+"site": "github",
+"ord": 3,
+"pattern": "stats-band",
+"techniques": [
+"maximal-density",
+"repetition"
+]
+},
+{
+"id": "github:4",
+"site": "github",
+"ord": 4,
+"pattern": "content",
+"techniques": [
+"negative-space-figure",
+"typographic-hierarchy"
+]
+},
+{
+"id": "github:5",
+"site": "github",
+"ord": 5,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "github:6",
+"site": "github",
+"ord": 6,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "github:7",
+"site": "github",
+"ord": 7,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "github:8",
+"site": "github",
+"ord": 8,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "github:9",
+"site": "github",
+"ord": 9,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "github:10",
+"site": "github",
+"ord": 10,
+"pattern": "logo-wall",
+"techniques": [
+"negative-space-figure",
+"similarity-echo",
+"repetition"
+]
+},
+{
+"id": "github:11",
+"site": "github",
+"ord": 11,
+"pattern": "content",
+"techniques": [
+"typographic-hierarchy"
+]
+},
+{
+"id": "github:12",
+"site": "github",
+"ord": 12,
+"pattern": "newsletter-signup",
+"techniques": []
+},
+{
+"id": "github:13",
+"site": "github",
+"ord": 13,
+"pattern": "footer",
+"techniques": [
+"typographic-hierarchy"
+]
+},
+{
+"id": "giveindia:0",
+"site": "giveindia",
+"ord": 0,
+"pattern": "content",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "giveindia:1",
+"site": "giveindia",
+"ord": 1,
+"pattern": "faq-accordion",
+"techniques": [
+"maximal-density",
+"typographic-hierarchy",
+"reduction",
+"progressive-disclosure"
+]
+},
+{
+"id": "giveindia:2",
+"site": "giveindia",
+"ord": 2,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "glossier:0",
+"site": "glossier",
+"ord": 0,
+"pattern": "content",
+"techniques": [
+"maximal-density",
+"repetition"
+]
+},
+{
+"id": "glossier:1",
+"site": "glossier",
+"ord": 1,
+"pattern": "site-header",
+"techniques": []
+},
+{
+"id": "glossier:2",
+"site": "glossier",
+"ord": 2,
+"pattern": "gallery-section",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "glossier:3",
+"site": "glossier",
+"ord": 3,
+"pattern": "search-suggestions",
+"techniques": [
+"progressive-disclosure"
+]
+},
+{
+"id": "glossier:4",
+"site": "glossier",
+"ord": 4,
+"pattern": "product-grid",
+"techniques": [
+"maximal-density",
+"repetition",
+"typographic-hierarchy",
+"pattern-break",
+"grid-discipline",
+"similarity-echo"
+]
+},
+{
+"id": "glossier:5",
+"site": "glossier",
+"ord": 5,
+"pattern": "gallery-section",
+"techniques": []
+},
+{
+"id": "glossier:6",
+"site": "glossier",
+"ord": 6,
+"pattern": "content",
+"techniques": [
+"repetition"
+]
+},
+{
+"id": "glossier:7",
+"site": "glossier",
+"ord": 7,
+"pattern": "gallery-section",
+"techniques": []
+},
+{
+"id": "glossier:8",
+"site": "glossier",
+"ord": 8,
+"pattern": "horizontal-rail",
+"techniques": [
+"negative-space-figure",
+"proximity-grouping",
+"repetition"
+]
+},
+{
+"id": "glossier:9",
+"site": "glossier",
+"ord": 9,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "glossier:10",
+"site": "glossier",
+"ord": 10,
+"pattern": "footer",
+"techniques": [
+"typographic-hierarchy"
+]
+},
+{
+"id": "glossier:11",
+"site": "glossier",
+"ord": 11,
+"pattern": "content",
+"techniques": [
+"typographic-hierarchy"
+]
+},
+{
+"id": "glossier:12",
+"site": "glossier",
+"ord": 12,
+"pattern": "stats-band",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "glossier:13",
+"site": "glossier",
+"ord": 13,
+"pattern": "newsletter-signup",
+"techniques": []
+},
+{
+"id": "glossier:14",
+"site": "glossier",
+"ord": 14,
+"pattern": "content:risk",
+"techniques": []
+},
+{
+"id": "gong:0",
+"site": "gong",
+"ord": 0,
+"pattern": "split-hero",
+"techniques": [
+"negative-space-figure",
+"single-focus",
+"gaze-direction",
+"scale-contrast",
+"reading-path"
+]
+},
+{
+"id": "gong:1",
+"site": "gong",
+"ord": 1,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "gong:2",
+"site": "gong",
+"ord": 2,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "gong:3",
+"site": "gong",
+"ord": 3,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "gong:4",
+"site": "gong",
+"ord": 4,
+"pattern": "cta-band",
+"techniques": []
+},
+{
+"id": "gong:5",
+"site": "gong",
+"ord": 5,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "gong:6",
+"site": "gong",
+"ord": 6,
+"pattern": "gallery-section",
+"techniques": []
+},
+{
+"id": "gong:7",
+"site": "gong",
+"ord": 7,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "gong:8",
+"site": "gong",
+"ord": 8,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "gong:9",
+"site": "gong",
+"ord": 9,
+"pattern": "logo-wall",
+"techniques": [
+"negative-space-figure",
+"similarity-echo",
+"repetition"
+]
+},
+{
+"id": "gong:10",
+"site": "gong",
+"ord": 10,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "gong:11",
+"site": "gong",
+"ord": 11,
+"pattern": "content",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "gong:12",
+"site": "gong",
+"ord": 12,
+"pattern": "horizontal-rail",
+"techniques": [
+"proximity-grouping",
+"repetition"
+]
+},
+{
+"id": "govuk:0",
+"site": "govuk",
+"ord": 0,
+"pattern": "site-header",
+"techniques": [
+"typographic-hierarchy"
+]
+},
+{
+"id": "govuk:1",
+"site": "govuk",
+"ord": 1,
+"pattern": "content",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "govuk:2",
+"site": "govuk",
+"ord": 2,
+"pattern": "content",
+"techniques": [
+"typographic-hierarchy"
+]
+},
+{
+"id": "govuk:3",
+"site": "govuk",
+"ord": 3,
+"pattern": "zigzag-features",
+"techniques": [
+"negative-space-figure",
+"typographic-hierarchy",
+"single-focus",
+"repetition",
+"reading-path"
+]
+},
+{
+"id": "govuk:4",
+"site": "govuk",
+"ord": 4,
+"pattern": "content",
+"techniques": [
+"typographic-hierarchy"
+]
+},
+{
+"id": "govuk:5",
+"site": "govuk",
+"ord": 5,
+"pattern": "content",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "govuk:6",
+"site": "govuk",
+"ord": 6,
+"pattern": "footer",
+"techniques": []
+},
+{
+"id": "greenhouse:0",
+"site": "greenhouse",
+"ord": 0,
+"pattern": "split-hero",
+"techniques": [
+"gaze-direction",
+"scale-contrast",
+"reading-path"
+]
+},
+{
+"id": "greenhouse:1",
+"site": "greenhouse",
+"ord": 1,
+"pattern": "gallery-section",
+"techniques": []
+},
+{
+"id": "greenhouse:2",
+"site": "greenhouse",
+"ord": 2,
+"pattern": "content",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "greenhouse:3",
+"site": "greenhouse",
+"ord": 3,
+"pattern": "gallery-section",
+"techniques": [
+"typographic-hierarchy"
+]
+},
+{
+"id": "greenhouse:4",
+"site": "greenhouse",
+"ord": 4,
+"pattern": "content",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "greenhouse:5",
+"site": "greenhouse",
+"ord": 5,
+"pattern": "gallery-section",
+"techniques": []
+},
+{
+"id": "greenhouse:6",
+"site": "greenhouse",
+"ord": 6,
+"pattern": "horizontal-rail",
+"techniques": [
+"proximity-grouping",
+"repetition"
+]
+},
+{
+"id": "greenhouse:7",
+"site": "greenhouse",
+"ord": 7,
+"pattern": "logo-wall",
+"techniques": [
+"maximal-density",
+"similarity-echo",
+"repetition"
+]
+},
+{
+"id": "greenhouse:8",
+"site": "greenhouse",
+"ord": 8,
+"pattern": "logo-wall",
+"techniques": [
+"similarity-echo",
+"repetition"
+]
+},
+{
+"id": "greenhouse:9",
+"site": "greenhouse",
+"ord": 9,
+"pattern": "content",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "greenhouse:10",
+"site": "greenhouse",
+"ord": 10,
+"pattern": "horizontal-rail",
+"techniques": [
+"proximity-grouping",
+"repetition"
+]
+},
+{
+"id": "greenhouse:11",
+"site": "greenhouse",
+"ord": 11,
+"pattern": "content:media",
+"techniques": [
+"typographic-hierarchy"
+]
+},
+{
+"id": "greenhouse:12",
+"site": "greenhouse",
+"ord": 12,
+"pattern": "testimonial-wall",
+"techniques": []
+},
+{
+"id": "grubhub:0",
+"site": "grubhub",
+"ord": 0,
+"pattern": "split-hero",
+"techniques": [
+"negative-space-figure",
+"gaze-direction",
+"scale-contrast",
+"reading-path"
+]
+},
+{
+"id": "grubhub:1",
+"site": "grubhub",
+"ord": 1,
+"pattern": "split-hero",
+"techniques": [
+"single-focus",
+"gaze-direction",
+"scale-contrast",
+"reading-path"
+]
+},
+{
+"id": "grubhub:2",
+"site": "grubhub",
+"ord": 2,
+"pattern": "split-hero",
+"techniques": [
+"gaze-direction",
+"scale-contrast",
+"reading-path"
+]
+},
+{
+"id": "grubhub:3",
+"site": "grubhub",
+"ord": 3,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "hashicorp:0",
+"site": "hashicorp",
+"ord": 0,
+"pattern": "site-header",
+"techniques": []
+},
+{
+"id": "hashicorp:1",
+"site": "hashicorp",
+"ord": 1,
+"pattern": "campaign-hero",
+"techniques": [
+"negative-space-figure",
+"single-focus",
+"semantic-contrast",
+"festive-codes",
+"cultural-reference"
+]
+},
+{
+"id": "hashicorp:2",
+"site": "hashicorp",
+"ord": 2,
+"pattern": "logo-wall",
+"techniques": [
+"maximal-density",
+"similarity-echo",
+"repetition"
+]
+},
+{
+"id": "hashicorp:3",
+"site": "hashicorp",
+"ord": 3,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "hashicorp:4",
+"site": "hashicorp",
+"ord": 4,
+"pattern": "steps-band",
+"techniques": []
+},
+{
+"id": "hashicorp:5",
+"site": "hashicorp",
+"ord": 5,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "hashicorp:6",
+"site": "hashicorp",
+"ord": 6,
+"pattern": "content",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "hashicorp:7",
+"site": "hashicorp",
+"ord": 7,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "hashicorp:8",
+"site": "hashicorp",
+"ord": 8,
+"pattern": "content",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "hashicorp:9",
+"site": "hashicorp",
+"ord": 9,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "hashicorp:10",
+"site": "hashicorp",
+"ord": 10,
+"pattern": "gallery-section",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "hashicorp:11",
+"site": "hashicorp",
+"ord": 11,
+"pattern": "content:proof",
+"techniques": []
+},
+{
+"id": "hashicorp:12",
+"site": "hashicorp",
+"ord": 12,
+"pattern": "gallery-section",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "hashicorp:13",
+"site": "hashicorp",
+"ord": 13,
+"pattern": "content",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "hashicorp:14",
+"site": "hashicorp",
+"ord": 14,
+"pattern": "footer",
+"techniques": []
+},
+{
+"id": "headspace:0",
+"site": "headspace",
+"ord": 0,
+"pattern": "site-header",
+"techniques": []
+},
+{
+"id": "headspace:1",
+"site": "headspace",
+"ord": 1,
+"pattern": "content:risk",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "headspace:2",
+"site": "headspace",
+"ord": 2,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "headspace:3",
+"site": "headspace",
+"ord": 3,
+"pattern": "content",
+"techniques": [
+"typographic-hierarchy"
+]
+},
+{
+"id": "headspace:4",
+"site": "headspace",
+"ord": 4,
+"pattern": "gallery-section",
+"techniques": [
+"negative-space-figure",
+"scale-contrast"
+]
+},
+{
+"id": "headspace:5",
+"site": "headspace",
+"ord": 5,
+"pattern": "gallery-section",
+"techniques": [
+"scale-contrast"
+]
+},
+{
+"id": "headspace:6",
+"site": "headspace",
+"ord": 6,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "headspace:7",
+"site": "headspace",
+"ord": 7,
+"pattern": "zigzag-features",
+"techniques": [
+"scale-contrast",
+"single-focus",
+"repetition",
+"reading-path"
+]
+},
+{
+"id": "headspace:8",
+"site": "headspace",
+"ord": 8,
+"pattern": "faq-accordion",
+"techniques": [
+"scale-contrast",
+"reduction",
+"progressive-disclosure"
+]
+},
+{
+"id": "headspace:9",
+"site": "headspace",
+"ord": 9,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "headspace:10",
+"site": "headspace",
+"ord": 10,
+"pattern": "footer",
+"techniques": []
+},
+{
+"id": "homelight:0",
+"site": "homelight",
+"ord": 0,
+"pattern": "campaign-hero",
+"techniques": [
+"scale-contrast",
+"semantic-contrast",
+"festive-codes",
+"cultural-reference"
+]
+},
+{
+"id": "homelight:1",
+"site": "homelight",
+"ord": 1,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "homelight:2",
+"site": "homelight",
+"ord": 2,
+"pattern": "gallery-section",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "homelight:3",
+"site": "homelight",
+"ord": 3,
+"pattern": "content",
+"techniques": [
+"typographic-hierarchy"
+]
+},
+{
+"id": "homelight:4",
+"site": "homelight",
+"ord": 4,
+"pattern": "testimonial-wall",
+"techniques": [
+"negative-space-figure",
+"grid-discipline"
+]
+},
+{
+"id": "homelight:5",
+"site": "homelight",
+"ord": 5,
+"pattern": "logo-wall",
+"techniques": [
+"negative-space-figure",
+"similarity-echo",
+"repetition"
+]
+},
+{
+"id": "homelight:6",
+"site": "homelight",
+"ord": 6,
+"pattern": "stats-band",
+"techniques": []
+},
+{
+"id": "homelight:7",
+"site": "homelight",
+"ord": 7,
+"pattern": "steps-band",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "homelight:8",
+"site": "homelight",
+"ord": 8,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "homelight:9",
+"site": "homelight",
+"ord": 9,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "homelight:10",
+"site": "homelight",
+"ord": 10,
+"pattern": "gallery-section",
+"techniques": []
+},
+{
+"id": "homelight:11",
+"site": "homelight",
+"ord": 11,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "homelight:12",
+"site": "homelight",
+"ord": 12,
+"pattern": "footer",
+"techniques": []
+},
+{
+"id": "hubspot:0",
+"site": "hubspot",
+"ord": 0,
+"pattern": "statement-hero",
+"techniques": [
+"negative-space-figure",
+"crop-tension",
+"isolation",
+"scale-contrast"
+]
+},
+{
+"id": "hubspot:1",
+"site": "hubspot",
+"ord": 1,
+"pattern": "split-hero",
+"techniques": [
+"negative-space-figure",
+"repetition",
+"gaze-direction",
+"scale-contrast",
+"reading-path"
+]
+},
+{
+"id": "hubspot:2",
+"site": "hubspot",
+"ord": 2,
+"pattern": "content",
+"techniques": [
+"scale-contrast"
+]
+},
+{
+"id": "hubspot:3",
+"site": "hubspot",
+"ord": 3,
+"pattern": "logo-wall",
+"techniques": [
+"negative-space-figure",
+"similarity-echo",
+"repetition"
+]
+},
+{
+"id": "hubspot:4",
+"site": "hubspot",
+"ord": 4,
+"pattern": "logo-wall",
+"techniques": [
+"negative-space-figure",
+"typographic-hierarchy",
+"scale-contrast",
+"similarity-echo",
+"repetition"
+]
+},
+{
+"id": "hubspot:5",
+"site": "hubspot",
+"ord": 5,
+"pattern": "horizontal-rail",
+"techniques": [
+"typographic-hierarchy",
+"scale-contrast",
+"proximity-grouping",
+"repetition"
+]
+},
+{
+"id": "hubspot:6",
+"site": "hubspot",
+"ord": 6,
+"pattern": "gallery-section",
+"techniques": []
+},
+{
+"id": "hubspot:7",
+"site": "hubspot",
+"ord": 7,
+"pattern": "cta-band",
+"techniques": [
+"scale-contrast"
+]
+},
+{
+"id": "hubspot:8",
+"site": "hubspot",
+"ord": 8,
+"pattern": "testimonial-wall",
+"techniques": []
+},
+{
+"id": "hubspot:9",
+"site": "hubspot",
+"ord": 9,
+"pattern": "gallery-section",
+"techniques": []
+},
+{
+"id": "hubspot:10",
+"site": "hubspot",
+"ord": 10,
+"pattern": "cta-band",
+"techniques": [
+"scale-contrast"
+]
+},
+{
+"id": "hubspot:11",
+"site": "hubspot",
+"ord": 11,
+"pattern": "footer",
+"techniques": [
+"scale-contrast"
+]
+},
+{
+"id": "hubspot:12",
+"site": "hubspot",
+"ord": 12,
+"pattern": "footer",
+"techniques": [
+"scale-contrast"
+]
+},
+{
+"id": "hubspot:13",
+"site": "hubspot",
+"ord": 13,
+"pattern": "footer",
+"techniques": [
+"scale-contrast"
+]
+},
+{
+"id": "hubspot:14",
+"site": "hubspot",
+"ord": 14,
+"pattern": "footer",
+"techniques": [
+"scale-contrast"
+]
+},
+{
+"id": "hubspot:15",
+"site": "hubspot",
+"ord": 15,
+"pattern": "footer",
+"techniques": [
+"scale-contrast"
+]
+},
+{
+"id": "hubspot:16",
+"site": "hubspot",
+"ord": 16,
+"pattern": "footer",
+"techniques": []
+},
+{
+"id": "hubspot:17",
+"site": "hubspot",
+"ord": 17,
+"pattern": "footer",
+"techniques": []
+},
+{
+"id": "huge:0",
+"site": "huge",
+"ord": 0,
+"pattern": "sticky-header",
+"techniques": [
+"reduction",
+"alignment-axis"
+]
+},
+{
+"id": "huge:1",
+"site": "huge",
+"ord": 1,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "huge:2",
+"site": "huge",
+"ord": 2,
+"pattern": "horizontal-rail",
+"techniques": [
+"maximal-density",
+"proximity-grouping",
+"repetition"
+]
+},
+{
+"id": "huge:3",
+"site": "huge",
+"ord": 3,
+"pattern": "logo-wall",
+"techniques": [
+"similarity-echo",
+"repetition"
+]
+},
+{
+"id": "huge:4",
+"site": "huge",
+"ord": 4,
+"pattern": "logo-wall",
+"techniques": [
+"negative-space-figure",
+"similarity-echo",
+"repetition"
+]
+},
+{
+"id": "huge:5",
+"site": "huge",
+"ord": 5,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "huge:6",
+"site": "huge",
+"ord": 6,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "huge:7",
+"site": "huge",
+"ord": 7,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "ideo:0",
+"site": "ideo",
+"ord": 0,
+"pattern": "statement-hero",
+"techniques": [
+"crop-tension",
+"isolation",
+"scale-contrast"
+]
+},
+{
+"id": "ideo:1",
+"site": "ideo",
+"ord": 1,
+"pattern": "content",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "ideo:2",
+"site": "ideo",
+"ord": 2,
+"pattern": "content",
+"techniques": [
+"repetition"
+]
+},
+{
+"id": "ideo:3",
+"site": "ideo",
+"ord": 3,
+"pattern": "content",
+"techniques": [
+"repetition"
+]
+},
+{
+"id": "ideo:4",
+"site": "ideo",
+"ord": 4,
+"pattern": "content",
+"techniques": [
+"repetition"
+]
+},
+{
+"id": "ideo:5",
+"site": "ideo",
+"ord": 5,
+"pattern": "content",
+"techniques": [
+"repetition"
+]
+},
+{
+"id": "ideo:6",
+"site": "ideo",
+"ord": 6,
+"pattern": "content",
+"techniques": [
+"repetition"
+]
+},
+{
+"id": "ideo:7",
+"site": "ideo",
+"ord": 7,
+"pattern": "content",
+"techniques": [
+"repetition"
+]
+},
+{
+"id": "ideo:8",
+"site": "ideo",
+"ord": 8,
+"pattern": "content",
+"techniques": [
+"repetition"
+]
+},
+{
+"id": "ideo:9",
+"site": "ideo",
+"ord": 9,
+"pattern": "content",
+"techniques": [
+"repetition"
+]
+},
+{
+"id": "ideo:10",
+"site": "ideo",
+"ord": 10,
+"pattern": "content",
+"techniques": [
+"repetition"
+]
+},
+{
+"id": "ideo:11",
+"site": "ideo",
+"ord": 11,
+"pattern": "content",
+"techniques": [
+"repetition"
+]
+},
+{
+"id": "ideo:12",
+"site": "ideo",
+"ord": 12,
+"pattern": "content",
+"techniques": [
+"repetition"
+]
+},
+{
+"id": "ideo:13",
+"site": "ideo",
+"ord": 13,
+"pattern": "content",
+"techniques": [
+"repetition"
+]
+},
+{
+"id": "immoscout24:0",
+"site": "immoscout24",
+"ord": 0,
+"pattern": "split-hero",
+"techniques": [
+"negative-space-figure",
+"gaze-direction",
+"scale-contrast",
+"reading-path"
+]
+},
+{
+"id": "immoscout24:1",
+"site": "immoscout24",
+"ord": 1,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "immoscout24:2",
+"site": "immoscout24",
+"ord": 2,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "immoscout24:3",
+"site": "immoscout24",
+"ord": 3,
+"pattern": "feature-grid",
+"techniques": [
+"scale-contrast"
+]
+},
+{
+"id": "immoscout24:4",
+"site": "immoscout24",
+"ord": 4,
+"pattern": "stats-band",
+"techniques": [
+"negative-space-figure",
+"scale-contrast"
+]
+},
+{
+"id": "immoscout24:5",
+"site": "immoscout24",
+"ord": 5,
+"pattern": "stats-band",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "immoscout24:6",
+"site": "immoscout24",
+"ord": 6,
+"pattern": "footer",
+"techniques": []
+},
+{
+"id": "instrument:0",
+"site": "instrument",
+"ord": 0,
+"pattern": "feature-grid",
+"techniques": [
+"maximal-density",
+"grid-discipline"
+]
+},
+{
+"id": "instrument:1",
+"site": "instrument",
+"ord": 1,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "instrument:2",
+"site": "instrument",
+"ord": 2,
+"pattern": "horizontal-rail",
+"techniques": [
+"maximal-density",
+"proximity-grouping",
+"repetition"
+]
+},
+{
+"id": "instrument:3",
+"site": "instrument",
+"ord": 3,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "instrument:4",
+"site": "instrument",
+"ord": 4,
+"pattern": "content:identity",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "instrument:5",
+"site": "instrument",
+"ord": 5,
+"pattern": "feature-grid",
+"techniques": [
+"maximal-density",
+"grid-discipline"
+]
+},
+{
+"id": "just-eat:0",
+"site": "just-eat",
+"ord": 0,
+"pattern": "split-hero",
+"techniques": [
+"single-focus",
+"repetition",
+"typographic-hierarchy",
+"gaze-direction",
+"scale-contrast",
+"reading-path"
+]
+},
+{
+"id": "just-eat:1",
+"site": "just-eat",
+"ord": 1,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "just-eat:2",
+"site": "just-eat",
+"ord": 2,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "just-eat:3",
+"site": "just-eat",
+"ord": 3,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "just-eat:4",
+"site": "just-eat",
+"ord": 4,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "just-eat:5",
+"site": "just-eat",
+"ord": 5,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "kayak:0",
+"site": "kayak",
+"ord": 0,
+"pattern": "gallery-section",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "kayak:1",
+"site": "kayak",
+"ord": 1,
+"pattern": "logo-wall",
+"techniques": [
+"similarity-echo",
+"repetition"
+]
+},
+{
+"id": "kayak:2",
+"site": "kayak",
+"ord": 2,
+"pattern": "content",
+"techniques": [
+"typographic-hierarchy"
+]
+},
+{
+"id": "kayak:3",
+"site": "kayak",
+"ord": 3,
+"pattern": "gallery-section",
+"techniques": [
+"typographic-hierarchy"
+]
+},
+{
+"id": "kayak:4",
+"site": "kayak",
+"ord": 4,
+"pattern": "content",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "kayak:5",
+"site": "kayak",
+"ord": 5,
+"pattern": "content",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "kayak:6",
+"site": "kayak",
+"ord": 6,
+"pattern": "content",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "kayak:7",
+"site": "kayak",
+"ord": 7,
+"pattern": "content",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "kayak:8",
+"site": "kayak",
+"ord": 8,
+"pattern": "content",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "kayak:9",
+"site": "kayak",
+"ord": 9,
+"pattern": "content",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "kayak:10",
+"site": "kayak",
+"ord": 10,
+"pattern": "content",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "kayak:11",
+"site": "kayak",
+"ord": 11,
+"pattern": "content",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "kayak:12",
+"site": "kayak",
+"ord": 12,
+"pattern": "content",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "kayak:13",
+"site": "kayak",
+"ord": 13,
+"pattern": "content",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "kayak:14",
+"site": "kayak",
+"ord": 14,
+"pattern": "content",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "khan-academy:0",
+"site": "khan-academy",
+"ord": 0,
+"pattern": "split-hero",
+"techniques": [
+"typographic-hierarchy",
+"gaze-direction",
+"scale-contrast",
+"reading-path"
+]
+},
+{
+"id": "khan-academy:1",
+"site": "khan-academy",
+"ord": 1,
+"pattern": "content:media",
+"techniques": [
+"negative-space-figure",
+"typographic-hierarchy",
+"scale-contrast"
+]
+},
+{
+"id": "khan-academy:2",
+"site": "khan-academy",
+"ord": 2,
+"pattern": "content",
+"techniques": [
+"negative-space-figure",
+"scale-contrast"
+]
+},
+{
+"id": "khan-academy:3",
+"site": "khan-academy",
+"ord": 3,
+"pattern": "cta-band",
+"techniques": [
+"scale-contrast"
+]
+},
+{
+"id": "khan-academy:4",
+"site": "khan-academy",
+"ord": 4,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "khan-academy:5",
+"site": "khan-academy",
+"ord": 5,
+"pattern": "content",
+"techniques": [
+"scale-contrast"
+]
+},
+{
+"id": "khan-academy:6",
+"site": "khan-academy",
+"ord": 6,
+"pattern": "content",
+"techniques": [
+"negative-space-figure",
+"scale-contrast"
+]
+},
+{
+"id": "khan-academy:7",
+"site": "khan-academy",
+"ord": 7,
+"pattern": "logo-wall",
+"techniques": [
+"negative-space-figure",
+"similarity-echo",
+"repetition"
+]
+},
+{
+"id": "kiva:0",
+"site": "kiva",
+"ord": 0,
+"pattern": "statement-hero",
+"techniques": [
+"negative-space-figure",
+"crop-tension",
+"isolation",
+"scale-contrast"
+]
+},
+{
+"id": "kiva:1",
+"site": "kiva",
+"ord": 1,
+"pattern": "horizontal-rail",
+"techniques": [
+"typographic-hierarchy",
+"proximity-grouping",
+"repetition"
+]
+},
+{
+"id": "kiva:2",
+"site": "kiva",
+"ord": 2,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "kiva:3",
+"site": "kiva",
+"ord": 3,
+"pattern": "logo-wall",
+"techniques": [
+"negative-space-figure",
+"similarity-echo",
+"repetition"
+]
+},
+{
+"id": "kiva:4",
+"site": "kiva",
+"ord": 4,
+"pattern": "content",
+"techniques": [
+"typographic-hierarchy"
+]
+},
+{
+"id": "kiva:5",
+"site": "kiva",
+"ord": 5,
+"pattern": "horizontal-rail",
+"techniques": [
+"proximity-grouping",
+"repetition"
+]
+},
+{
+"id": "kiva:6",
+"site": "kiva",
+"ord": 6,
+"pattern": "content",
+"techniques": [
+"typographic-hierarchy"
+]
+},
+{
+"id": "kiva:7",
+"site": "kiva",
+"ord": 7,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "kiva:8",
+"site": "kiva",
+"ord": 8,
+"pattern": "newsletter-signup",
+"techniques": []
+},
+{
+"id": "lever:0",
+"site": "lever",
+"ord": 0,
+"pattern": "statement-hero",
+"techniques": [
+"negative-space-figure",
+"crop-tension",
+"isolation",
+"scale-contrast"
+]
+},
+{
+"id": "lever:1",
+"site": "lever",
+"ord": 1,
+"pattern": "content:proof",
+"techniques": [
+"negative-space-figure",
+"typographic-hierarchy"
+]
+},
+{
+"id": "lever:2",
+"site": "lever",
+"ord": 2,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "lever:3",
+"site": "lever",
+"ord": 3,
+"pattern": "gallery-section",
+"techniques": []
+},
+{
+"id": "lever:4",
+"site": "lever",
+"ord": 4,
+"pattern": "content:media",
+"techniques": [
+"negative-space-figure",
+"typographic-hierarchy"
+]
+},
+{
+"id": "lever:5",
+"site": "lever",
+"ord": 5,
+"pattern": "faq-accordion",
+"techniques": [
+"negative-space-figure",
+"reduction",
+"progressive-disclosure"
+]
+},
+{
+"id": "lever:6",
+"site": "lever",
+"ord": 6,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "linear:0",
+"site": "linear",
+"ord": 0,
+"pattern": "split-hero",
+"techniques": [
+"negative-space-figure",
+"typographic-hierarchy",
+"gaze-direction",
+"scale-contrast",
+"reading-path"
+]
+},
+{
+"id": "linear:1",
+"site": "linear",
+"ord": 1,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "linear:2",
+"site": "linear",
+"ord": 2,
+"pattern": "content",
+"techniques": [
+"negative-space-figure",
+"repetition"
+]
+},
+{
+"id": "linear:3",
+"site": "linear",
+"ord": 3,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "linear:4",
+"site": "linear",
+"ord": 4,
+"pattern": "gallery-section",
+"techniques": []
+},
+{
+"id": "linear:5",
+"site": "linear",
+"ord": 5,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "linear:6",
+"site": "linear",
+"ord": 6,
+"pattern": "gallery-section",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "linear:7",
+"site": "linear",
+"ord": 7,
+"pattern": "gallery-section",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "linear:8",
+"site": "linear",
+"ord": 8,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "linear:9",
+"site": "linear",
+"ord": 9,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "linear:10",
+"site": "linear",
+"ord": 10,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "linear:11",
+"site": "linear",
+"ord": 11,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "loom:0",
+"site": "loom",
+"ord": 0,
+"pattern": "statement-hero",
+"techniques": [
+"negative-space-figure",
+"single-focus",
+"crop-tension",
+"isolation",
+"scale-contrast"
+]
+},
+{
+"id": "loom:1",
+"site": "loom",
+"ord": 1,
+"pattern": "logo-wall",
+"techniques": [
+"maximal-density",
+"similarity-echo",
+"repetition"
+]
+},
+{
+"id": "loom:2",
+"site": "loom",
+"ord": 2,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "loom:3",
+"site": "loom",
+"ord": 3,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "loom:4",
+"site": "loom",
+"ord": 4,
+"pattern": "gallery-section",
+"techniques": [
+"negative-space-figure",
+"typographic-hierarchy"
+]
+},
+{
+"id": "loom:5",
+"site": "loom",
+"ord": 5,
+"pattern": "cta-band",
+"techniques": []
+},
+{
+"id": "loom:6",
+"site": "loom",
+"ord": 6,
+"pattern": "gallery-section",
+"techniques": [
+"negative-space-figure",
+"typographic-hierarchy"
+]
+},
+{
+"id": "loom:7",
+"site": "loom",
+"ord": 7,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "loom:8",
+"site": "loom",
+"ord": 8,
+"pattern": "content",
+"techniques": [
+"typographic-hierarchy"
+]
+},
+{
+"id": "loom:9",
+"site": "loom",
+"ord": 9,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "loom:10",
+"site": "loom",
+"ord": 10,
+"pattern": "logo-wall",
+"techniques": [
+"similarity-echo",
+"repetition"
+]
+},
+{
+"id": "loom:11",
+"site": "loom",
+"ord": 11,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "loom:12",
+"site": "loom",
+"ord": 12,
+"pattern": "footer",
+"techniques": [
+"typographic-hierarchy"
+]
+},
+{
+"id": "magicbricks:0",
+"site": "magicbricks",
+"ord": 0,
+"pattern": "site-header",
+"techniques": []
+},
+{
+"id": "magicbricks:1",
+"site": "magicbricks",
+"ord": 1,
+"pattern": "product-grid",
+"techniques": [
+"pattern-break",
+"grid-discipline",
+"similarity-echo"
+]
+},
+{
+"id": "magicbricks:2",
+"site": "magicbricks",
+"ord": 2,
+"pattern": "horizontal-rail",
+"techniques": [
+"negative-space-figure",
+"grid-discipline",
+"proximity-grouping",
+"repetition"
+]
+},
+{
+"id": "magicbricks:3",
+"site": "magicbricks",
+"ord": 3,
+"pattern": "logo-wall",
+"techniques": [
+"negative-space-figure",
+"grid-discipline",
+"similarity-echo",
+"repetition"
+]
+},
+{
+"id": "magicbricks:4",
+"site": "magicbricks",
+"ord": 4,
+"pattern": "content",
+"techniques": [
+"repetition"
+]
+},
+{
+"id": "magicbricks:5",
+"site": "magicbricks",
+"ord": 5,
+"pattern": "logo-wall",
+"techniques": [
+"similarity-echo",
+"repetition"
+]
+},
+{
+"id": "magicbricks:6",
+"site": "magicbricks",
+"ord": 6,
+"pattern": "logo-wall",
+"techniques": [
+"similarity-echo",
+"repetition"
+]
+},
+{
+"id": "magicbricks:7",
+"site": "magicbricks",
+"ord": 7,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "magicbricks:8",
+"site": "magicbricks",
+"ord": 8,
+"pattern": "review-summary",
+"techniques": [
+"typographic-hierarchy",
+"repetition"
+]
+},
+{
+"id": "magicbricks:9",
+"site": "magicbricks",
+"ord": 9,
+"pattern": "horizontal-rail",
+"techniques": [
+"negative-space-figure",
+"proximity-grouping",
+"repetition"
+]
+},
+{
+"id": "magicbricks:10",
+"site": "magicbricks",
+"ord": 10,
+"pattern": "emi-calculator",
+"techniques": [
+"progressive-disclosure",
+"typographic-hierarchy"
+]
+},
+{
+"id": "magicbricks:11",
+"site": "magicbricks",
+"ord": 11,
+"pattern": "stats-band",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "magicbricks:12",
+"site": "magicbricks",
+"ord": 12,
+"pattern": "gallery-section",
+"techniques": []
+},
+{
+"id": "magicbricks:13",
+"site": "magicbricks",
+"ord": 13,
+"pattern": "horizontal-rail",
+"techniques": [
+"negative-space-figure",
+"proximity-grouping",
+"repetition"
+]
+},
+{
+"id": "magicbricks:14",
+"site": "magicbricks",
+"ord": 14,
+"pattern": "stats-band",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "magicbricks:15",
+"site": "magicbricks",
+"ord": 15,
+"pattern": "content",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "magicbricks:16",
+"site": "magicbricks",
+"ord": 16,
+"pattern": "content",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "magicbricks:17",
+"site": "magicbricks",
+"ord": 17,
+"pattern": "emi-calculator",
+"techniques": [
+"maximal-density",
+"progressive-disclosure",
+"typographic-hierarchy"
+]
+},
+{
+"id": "magicbricks:18",
+"site": "magicbricks",
+"ord": 18,
+"pattern": "content",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "magicbricks:19",
+"site": "magicbricks",
+"ord": 19,
+"pattern": "footer",
+"techniques": []
+},
+{
+"id": "mailchimp:0",
+"site": "mailchimp",
+"ord": 0,
+"pattern": "site-header",
+"techniques": [
+"typographic-hierarchy"
+]
+},
+{
+"id": "mailchimp:1",
+"site": "mailchimp",
+"ord": 1,
+"pattern": "split-hero",
+"techniques": [
+"gaze-direction",
+"scale-contrast",
+"reading-path"
+]
+},
+{
+"id": "mailchimp:2",
+"site": "mailchimp",
+"ord": 2,
+"pattern": "gallery-section",
+"techniques": [
+"typographic-hierarchy"
+]
+},
+{
+"id": "mailchimp:3",
+"site": "mailchimp",
+"ord": 3,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "mailchimp:4",
+"site": "mailchimp",
+"ord": 4,
+"pattern": "content:risk",
+"techniques": [
+"maximal-density",
+"repetition"
+]
+},
+{
+"id": "mailchimp:5",
+"site": "mailchimp",
+"ord": 5,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "mailchimp:6",
+"site": "mailchimp",
+"ord": 6,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "mailchimp:7",
+"site": "mailchimp",
+"ord": 7,
+"pattern": "logo-wall",
+"techniques": [
+"similarity-echo",
+"repetition"
+]
+},
+{
+"id": "mailchimp:8",
+"site": "mailchimp",
+"ord": 8,
+"pattern": "content",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "mailchimp:9",
+"site": "mailchimp",
+"ord": 9,
+"pattern": "footer",
+"techniques": [
+"repetition"
+]
+},
+{
+"id": "mamaearth:0",
+"site": "mamaearth",
+"ord": 0,
+"pattern": "sticky-header",
+"techniques": [
+"repetition",
+"reduction",
+"alignment-axis"
+]
+},
+{
+"id": "mamaearth:1",
+"site": "mamaearth",
+"ord": 1,
+"pattern": "gallery-section",
+"techniques": []
+},
+{
+"id": "mamaearth:2",
+"site": "mamaearth",
+"ord": 2,
+"pattern": "gallery-section",
+"techniques": []
+},
+{
+"id": "mamaearth:3",
+"site": "mamaearth",
+"ord": 3,
+"pattern": "horizontal-rail",
+"techniques": [
+"negative-space-figure",
+"proximity-grouping",
+"repetition"
+]
+},
+{
+"id": "mamaearth:4",
+"site": "mamaearth",
+"ord": 4,
+"pattern": "horizontal-rail",
+"techniques": [
+"negative-space-figure",
+"proximity-grouping",
+"repetition"
+]
+},
+{
+"id": "mamaearth:5",
+"site": "mamaearth",
+"ord": 5,
+"pattern": "horizontal-rail",
+"techniques": [
+"negative-space-figure",
+"proximity-grouping",
+"repetition"
+]
+},
+{
+"id": "mamaearth:6",
+"site": "mamaearth",
+"ord": 6,
+"pattern": "horizontal-rail",
+"techniques": [
+"negative-space-figure",
+"proximity-grouping",
+"repetition"
+]
+},
+{
+"id": "mamaearth:7",
+"site": "mamaearth",
+"ord": 7,
+"pattern": "horizontal-rail",
+"techniques": [
+"negative-space-figure",
+"proximity-grouping",
+"repetition"
+]
+},
+{
+"id": "mamaearth:8",
+"site": "mamaearth",
+"ord": 8,
+"pattern": "horizontal-rail",
+"techniques": [
+"negative-space-figure",
+"proximity-grouping",
+"repetition"
+]
+},
+{
+"id": "mamaearth:9",
+"site": "mamaearth",
+"ord": 9,
+"pattern": "logo-wall",
+"techniques": [
+"maximal-density",
+"similarity-echo",
+"repetition"
+]
+},
+{
+"id": "mamaearth:10",
+"site": "mamaearth",
+"ord": 10,
+"pattern": "horizontal-rail",
+"techniques": [
+"negative-space-figure",
+"proximity-grouping",
+"repetition"
+]
+},
+{
+"id": "mamaearth:11",
+"site": "mamaearth",
+"ord": 11,
+"pattern": "horizontal-rail",
+"techniques": [
+"negative-space-figure",
+"proximity-grouping",
+"repetition"
+]
+},
+{
+"id": "mamaearth:12",
+"site": "mamaearth",
+"ord": 12,
+"pattern": "stats-band",
+"techniques": []
+},
+{
+"id": "mamaearth:13",
+"site": "mamaearth",
+"ord": 13,
+"pattern": "content:proof",
+"techniques": [
+"typographic-hierarchy"
+]
+},
+{
+"id": "masterclass:0",
+"site": "masterclass",
+"ord": 0,
+"pattern": "statement-hero",
+"techniques": [
+"crop-tension",
+"isolation",
+"scale-contrast"
+]
+},
+{
+"id": "masterclass:1",
+"site": "masterclass",
+"ord": 1,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "masterclass:2",
+"site": "masterclass",
+"ord": 2,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "masterclass:3",
+"site": "masterclass",
+"ord": 3,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "masterclass:4",
+"site": "masterclass",
+"ord": 4,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "masterclass:5",
+"site": "masterclass",
+"ord": 5,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "masterclass:6",
+"site": "masterclass",
+"ord": 6,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "masterclass:7",
+"site": "masterclass",
+"ord": 7,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "masterclass:8",
+"site": "masterclass",
+"ord": 8,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "masterclass:9",
+"site": "masterclass",
+"ord": 9,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "masterclass:10",
+"site": "masterclass",
+"ord": 10,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "masterclass:11",
+"site": "masterclass",
+"ord": 11,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "masterclass:12",
+"site": "masterclass",
+"ord": 12,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "masterclass:13",
+"site": "masterclass",
+"ord": 13,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "masterclass:14",
+"site": "masterclass",
+"ord": 14,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "masterclass:15",
+"site": "masterclass",
+"ord": 15,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "masterclass:16",
+"site": "masterclass",
+"ord": 16,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "masterclass:17",
+"site": "masterclass",
+"ord": 17,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "masterclass:18",
+"site": "masterclass",
+"ord": 18,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "masterclass:19",
+"site": "masterclass",
+"ord": 19,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "masterclass:20",
+"site": "masterclass",
+"ord": 20,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "masterclass:21",
+"site": "masterclass",
+"ord": 21,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "masterclass:22",
+"site": "masterclass",
+"ord": 22,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "masterclass:23",
+"site": "masterclass",
+"ord": 23,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "masterclass:24",
+"site": "masterclass",
+"ord": 24,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "masterclass:25",
+"site": "masterclass",
+"ord": 25,
+"pattern": "cta-band",
+"techniques": []
+},
+{
+"id": "masterclass:26",
+"site": "masterclass",
+"ord": 26,
+"pattern": "horizontal-rail",
+"techniques": [
+"proximity-grouping",
+"repetition"
+]
+},
+{
+"id": "masterclass:27",
+"site": "masterclass",
+"ord": 27,
+"pattern": "horizontal-rail",
+"techniques": [
+"typographic-hierarchy",
+"proximity-grouping",
+"repetition"
+]
+},
+{
+"id": "masterclass:28",
+"site": "masterclass",
+"ord": 28,
+"pattern": "content:risk",
+"techniques": []
+},
+{
+"id": "masterclass:29",
+"site": "masterclass",
+"ord": 29,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "masterclass:30",
+"site": "masterclass",
+"ord": 30,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "masterclass:31",
+"site": "masterclass",
+"ord": 31,
+"pattern": "horizontal-rail",
+"techniques": [
+"negative-space-figure",
+"proximity-grouping",
+"repetition"
+]
+},
+{
+"id": "masterclass:32",
+"site": "masterclass",
+"ord": 32,
+"pattern": "zigzag-features",
+"techniques": [
+"single-focus",
+"repetition",
+"reading-path"
+]
+},
+{
+"id": "masterclass:33",
+"site": "masterclass",
+"ord": 33,
+"pattern": "newsletter-signup",
+"techniques": []
+},
+{
+"id": "masterclass:34",
+"site": "masterclass",
+"ord": 34,
+"pattern": "faq-accordion",
+"techniques": [
+"typographic-hierarchy",
+"reduction",
+"progressive-disclosure"
+]
+},
+{
+"id": "mercury:0",
+"site": "mercury",
+"ord": 0,
+"pattern": "video-hero",
+"techniques": [
+"negative-space-figure",
+"sequenced-reveal",
+"motion-cue"
+]
+},
+{
+"id": "mercury:1",
+"site": "mercury",
+"ord": 1,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "mercury:2",
+"site": "mercury",
+"ord": 2,
+"pattern": "testimonial-wall",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "mercury:3",
+"site": "mercury",
+"ord": 3,
+"pattern": "gallery-section",
+"techniques": []
+},
+{
+"id": "mercury:4",
+"site": "mercury",
+"ord": 4,
+"pattern": "gallery-section",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "mercury:5",
+"site": "mercury",
+"ord": 5,
+"pattern": "stats-band",
+"techniques": []
+},
+{
+"id": "mercury:6",
+"site": "mercury",
+"ord": 6,
+"pattern": "gallery-section",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "mercury:7",
+"site": "mercury",
+"ord": 7,
+"pattern": "gallery-section",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "mercury:8",
+"site": "mercury",
+"ord": 8,
+"pattern": "gallery-section",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "mercury:9",
+"site": "mercury",
+"ord": 9,
+"pattern": "stats-band",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "mercury:10",
+"site": "mercury",
+"ord": 10,
+"pattern": "content:media",
+"techniques": []
+},
+{
+"id": "mercury:11",
+"site": "mercury",
+"ord": 11,
+"pattern": "content:media",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "mercury:12",
+"site": "mercury",
+"ord": 12,
+"pattern": "pricing-table",
+"techniques": [
+"negative-space-figure",
+"alignment-axis",
+"colour-contrast",
+"pattern-break"
+]
+},
+{
+"id": "mercury:13",
+"site": "mercury",
+"ord": 13,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "midjourney:0",
+"site": "midjourney",
+"ord": 0,
+"pattern": "statement-hero",
+"techniques": [
+"single-focus",
+"crop-tension",
+"isolation",
+"scale-contrast"
+]
+},
+{
+"id": "midjourney:1",
+"site": "midjourney",
+"ord": 1,
+"pattern": "split-hero",
+"techniques": [
+"gaze-direction",
+"scale-contrast",
+"reading-path"
+]
+},
+{
+"id": "midjourney:2",
+"site": "midjourney",
+"ord": 2,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "midjourney:3",
+"site": "midjourney",
+"ord": 3,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "miro:0",
+"site": "miro",
+"ord": 0,
+"pattern": "statement-hero",
+"techniques": [
+"maximal-density",
+"crop-tension",
+"isolation",
+"scale-contrast"
+]
+},
+{
+"id": "miro:1",
+"site": "miro",
+"ord": 1,
+"pattern": "split-hero",
+"techniques": [
+"negative-space-figure",
+"gaze-direction",
+"scale-contrast",
+"reading-path"
+]
+},
+{
+"id": "miro:2",
+"site": "miro",
+"ord": 2,
+"pattern": "statement-hero",
+"techniques": [
+"negative-space-figure",
+"crop-tension",
+"isolation",
+"scale-contrast"
+]
+},
+{
+"id": "miro:3",
+"site": "miro",
+"ord": 3,
+"pattern": "content",
+"techniques": [
+"negative-space-figure",
+"scale-contrast"
+]
+},
+{
+"id": "moengage:0",
+"site": "moengage",
+"ord": 0,
+"pattern": "split-hero",
+"techniques": [
+"negative-space-figure",
+"gaze-direction",
+"scale-contrast",
+"reading-path"
+]
+},
+{
+"id": "moengage:1",
+"site": "moengage",
+"ord": 1,
+"pattern": "logo-wall",
+"techniques": [
+"maximal-density",
+"similarity-echo",
+"repetition"
+]
+},
+{
+"id": "moengage:2",
+"site": "moengage",
+"ord": 2,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "moengage:3",
+"site": "moengage",
+"ord": 3,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "moengage:4",
+"site": "moengage",
+"ord": 4,
+"pattern": "logo-wall",
+"techniques": [
+"maximal-density",
+"similarity-echo",
+"repetition"
+]
+},
+{
+"id": "moengage:5",
+"site": "moengage",
+"ord": 5,
+"pattern": "logo-wall",
+"techniques": [
+"typographic-hierarchy",
+"similarity-echo",
+"repetition"
+]
+},
+{
+"id": "moengage:6",
+"site": "moengage",
+"ord": 6,
+"pattern": "gallery-section",
+"techniques": [
+"negative-space-figure",
+"typographic-hierarchy"
+]
+},
+{
+"id": "moengage:7",
+"site": "moengage",
+"ord": 7,
+"pattern": "cta-band",
+"techniques": []
+},
+{
+"id": "moengage:8",
+"site": "moengage",
+"ord": 8,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "monday:0",
+"site": "monday",
+"ord": 0,
+"pattern": "site-header",
+"techniques": []
+},
+{
+"id": "monday:1",
+"site": "monday",
+"ord": 1,
+"pattern": "split-hero",
+"techniques": [
+"gaze-direction",
+"scale-contrast",
+"reading-path"
+]
+},
+{
+"id": "monday:2",
+"site": "monday",
+"ord": 2,
+"pattern": "logo-wall",
+"techniques": [
+"maximal-density",
+"similarity-echo",
+"repetition"
+]
+},
+{
+"id": "monday:3",
+"site": "monday",
+"ord": 3,
+"pattern": "zigzag-features",
+"techniques": [
+"single-focus",
+"repetition",
+"reading-path"
+]
+},
+{
+"id": "monday:4",
+"site": "monday",
+"ord": 4,
+"pattern": "gallery-section",
+"techniques": [
+"typographic-hierarchy"
+]
+},
+{
+"id": "monday:5",
+"site": "monday",
+"ord": 5,
+"pattern": "horizontal-rail",
+"techniques": [
+"proximity-grouping",
+"repetition"
+]
+},
+{
+"id": "monday:6",
+"site": "monday",
+"ord": 6,
+"pattern": "horizontal-rail",
+"techniques": [
+"proximity-grouping",
+"repetition"
+]
+},
+{
+"id": "monday:7",
+"site": "monday",
+"ord": 7,
+"pattern": "horizontal-rail",
+"techniques": [
+"proximity-grouping",
+"repetition"
+]
+},
+{
+"id": "monday:8",
+"site": "monday",
+"ord": 8,
+"pattern": "horizontal-rail",
+"techniques": [
+"proximity-grouping",
+"repetition"
+]
+},
+{
+"id": "monday:9",
+"site": "monday",
+"ord": 9,
+"pattern": "horizontal-rail",
+"techniques": [
+"proximity-grouping",
+"repetition"
+]
+},
+{
+"id": "monday:10",
+"site": "monday",
+"ord": 10,
+"pattern": "horizontal-rail",
+"techniques": [
+"proximity-grouping",
+"repetition"
+]
+},
+{
+"id": "monday:11",
+"site": "monday",
+"ord": 11,
+"pattern": "gallery-section",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "monday:12",
+"site": "monday",
+"ord": 12,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "monday:13",
+"site": "monday",
+"ord": 13,
+"pattern": "logo-wall",
+"techniques": [
+"negative-space-figure",
+"typographic-hierarchy",
+"similarity-echo",
+"repetition"
+]
+},
+{
+"id": "monday:14",
+"site": "monday",
+"ord": 14,
+"pattern": "gallery-section",
+"techniques": []
+},
+{
+"id": "monday:15",
+"site": "monday",
+"ord": 15,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "monday:16",
+"site": "monday",
+"ord": 16,
+"pattern": "gallery-section",
+"techniques": []
+},
+{
+"id": "monday:17",
+"site": "monday",
+"ord": 17,
+"pattern": "gallery-section",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "monday:18",
+"site": "monday",
+"ord": 18,
+"pattern": "logo-wall",
+"techniques": [
+"similarity-echo",
+"repetition"
+]
+},
+{
+"id": "monday:19",
+"site": "monday",
+"ord": 19,
+"pattern": "gallery-section",
+"techniques": []
+},
+{
+"id": "monday:20",
+"site": "monday",
+"ord": 20,
+"pattern": "gallery-section",
+"techniques": []
+},
+{
+"id": "monday:21",
+"site": "monday",
+"ord": 21,
+"pattern": "footer",
+"techniques": [
+"repetition"
+]
+},
+{
+"id": "monday:22",
+"site": "monday",
+"ord": 22,
+"pattern": "footer",
+"techniques": []
+},
+{
+"id": "monday:23",
+"site": "monday",
+"ord": 23,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "nobroker:0",
+"site": "nobroker",
+"ord": 0,
+"pattern": "split-hero",
+"techniques": [
+"maximal-density",
+"gaze-direction",
+"scale-contrast",
+"reading-path"
+]
+},
+{
+"id": "nobroker:1",
+"site": "nobroker",
+"ord": 1,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "nobroker:2",
+"site": "nobroker",
+"ord": 2,
+"pattern": "zigzag-features",
+"techniques": [
+"maximal-density",
+"grid-discipline",
+"single-focus",
+"repetition",
+"reading-path"
+]
+},
+{
+"id": "nobroker:3",
+"site": "nobroker",
+"ord": 3,
+"pattern": "gallery-section",
+"techniques": []
+},
+{
+"id": "nobroker:4",
+"site": "nobroker",
+"ord": 4,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "nobroker:5",
+"site": "nobroker",
+"ord": 5,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "nobroker:6",
+"site": "nobroker",
+"ord": 6,
+"pattern": "testimonial-wall",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "nobroker:7",
+"site": "nobroker",
+"ord": 7,
+"pattern": "content:media",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "nobroker:8",
+"site": "nobroker",
+"ord": 8,
+"pattern": "content",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "nobroker:9",
+"site": "nobroker",
+"ord": 9,
+"pattern": "emi-calculator",
+"techniques": [
+"maximal-density",
+"progressive-disclosure",
+"typographic-hierarchy"
+]
+},
+{
+"id": "nobroker:10",
+"site": "nobroker",
+"ord": 10,
+"pattern": "gallery-section",
+"techniques": []
+},
+{
+"id": "notion:0",
+"site": "notion",
+"ord": 0,
+"pattern": "video-hero",
+"techniques": [
+"negative-space-figure",
+"sequenced-reveal",
+"motion-cue"
+]
+},
+{
+"id": "notion:1",
+"site": "notion",
+"ord": 1,
+"pattern": "gallery-section",
+"techniques": []
+},
+{
+"id": "notion:2",
+"site": "notion",
+"ord": 2,
+"pattern": "gallery-section",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "offerpad:0",
+"site": "offerpad",
+"ord": 0,
+"pattern": "statement-hero",
+"techniques": [
+"negative-space-figure",
+"crop-tension",
+"isolation",
+"scale-contrast"
+]
+},
+{
+"id": "offerpad:1",
+"site": "offerpad",
+"ord": 1,
+"pattern": "statement-hero",
+"techniques": [
+"typographic-hierarchy",
+"grid-discipline",
+"crop-tension",
+"isolation",
+"scale-contrast"
+]
+},
+{
+"id": "offerpad:2",
+"site": "offerpad",
+"ord": 2,
+"pattern": "cta-band",
+"techniques": [
+"negative-space-figure",
+"scale-contrast"
+]
+},
+{
+"id": "offerpad:3",
+"site": "offerpad",
+"ord": 3,
+"pattern": "content",
+"techniques": [
+"typographic-hierarchy",
+"scale-contrast"
+]
+},
+{
+"id": "offerpad:4",
+"site": "offerpad",
+"ord": 4,
+"pattern": "content",
+"techniques": [
+"typographic-hierarchy",
+"scale-contrast"
+]
+},
+{
+"id": "offerpad:5",
+"site": "offerpad",
+"ord": 5,
+"pattern": "stats-band",
+"techniques": [
+"scale-contrast",
+"grid-discipline"
+]
+},
+{
+"id": "offerpad:6",
+"site": "offerpad",
+"ord": 6,
+"pattern": "content",
+"techniques": [
+"grid-discipline"
+]
+},
+{
+"id": "offerpad:7",
+"site": "offerpad",
+"ord": 7,
+"pattern": "content",
+"techniques": [
+"scale-contrast",
+"grid-discipline"
+]
+},
+{
+"id": "offerpad:8",
+"site": "offerpad",
+"ord": 8,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "offerpad:9",
+"site": "offerpad",
+"ord": 9,
+"pattern": "footer",
+"techniques": []
+},
+{
+"id": "okta:0",
+"site": "okta",
+"ord": 0,
+"pattern": "cta-band",
+"techniques": []
+},
+{
+"id": "okta:1",
+"site": "okta",
+"ord": 1,
+"pattern": "cta-band",
+"techniques": []
+},
+{
+"id": "okta:2",
+"site": "okta",
+"ord": 2,
+"pattern": "statement-hero",
+"techniques": [
+"crop-tension",
+"isolation",
+"scale-contrast"
+]
+},
+{
+"id": "okta:3",
+"site": "okta",
+"ord": 3,
+"pattern": "content",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "okta:4",
+"site": "okta",
+"ord": 4,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "okta:5",
+"site": "okta",
+"ord": 5,
+"pattern": "horizontal-rail",
+"techniques": [
+"negative-space-figure",
+"proximity-grouping",
+"repetition"
+]
+},
+{
+"id": "okta:6",
+"site": "okta",
+"ord": 6,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "okta:7",
+"site": "okta",
+"ord": 7,
+"pattern": "gallery-section",
+"techniques": []
+},
+{
+"id": "okta:8",
+"site": "okta",
+"ord": 8,
+"pattern": "content:risk",
+"techniques": [
+"typographic-hierarchy"
+]
+},
+{
+"id": "ola-electric:0",
+"site": "ola-electric",
+"ord": 0,
+"pattern": "product-grid",
+"techniques": [
+"maximal-density",
+"repetition",
+"pattern-break",
+"grid-discipline",
+"similarity-echo"
+]
+},
+{
+"id": "ola-electric:1",
+"site": "ola-electric",
+"ord": 1,
+"pattern": "split-hero",
+"techniques": [
+"negative-space-figure",
+"repetition",
+"gaze-direction",
+"scale-contrast",
+"reading-path"
+]
+},
+{
+"id": "ola-electric:2",
+"site": "ola-electric",
+"ord": 2,
+"pattern": "split-hero",
+"techniques": [
+"gaze-direction",
+"scale-contrast",
+"reading-path"
+]
+},
+{
+"id": "ola-electric:3",
+"site": "ola-electric",
+"ord": 3,
+"pattern": "logo-wall",
+"techniques": [
+"negative-space-figure",
+"similarity-echo",
+"repetition"
+]
+},
+{
+"id": "ola-electric:4",
+"site": "ola-electric",
+"ord": 4,
+"pattern": "feature-grid",
+"techniques": [
+"negative-space-figure",
+"typographic-hierarchy",
+"scale-contrast",
+"grid-discipline"
+]
+},
+{
+"id": "ola-electric:5",
+"site": "ola-electric",
+"ord": 5,
+"pattern": "emi-calculator",
+"techniques": [
+"negative-space-figure",
+"scale-contrast",
+"progressive-disclosure",
+"typographic-hierarchy"
+]
+},
+{
+"id": "ola-electric:6",
+"site": "ola-electric",
+"ord": 6,
+"pattern": "content",
+"techniques": [
+"negative-space-figure",
+"scale-contrast"
+]
+},
+{
+"id": "ola-electric:7",
+"site": "ola-electric",
+"ord": 7,
+"pattern": "gallery-section",
+"techniques": [
+"negative-space-figure",
+"scale-contrast"
+]
+},
+{
+"id": "ola-electric:8",
+"site": "ola-electric",
+"ord": 8,
+"pattern": "horizontal-rail",
+"techniques": [
+"negative-space-figure",
+"typographic-hierarchy",
+"scale-contrast",
+"grid-discipline",
+"proximity-grouping",
+"repetition"
+]
+},
+{
+"id": "ola-electric:9",
+"site": "ola-electric",
+"ord": 9,
+"pattern": "horizontal-rail",
+"techniques": [
+"negative-space-figure",
+"scale-contrast",
+"proximity-grouping",
+"repetition"
+]
+},
+{
+"id": "ola-electric:10",
+"site": "ola-electric",
+"ord": 10,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "ola-electric:11",
+"site": "ola-electric",
+"ord": 11,
+"pattern": "gallery-section",
+"techniques": []
+},
+{
+"id": "ola-electric:12",
+"site": "ola-electric",
+"ord": 12,
+"pattern": "gallery-section",
+"techniques": [
+"scale-contrast"
+]
+},
+{
+"id": "ola-electric:13",
+"site": "ola-electric",
+"ord": 13,
+"pattern": "logo-wall",
+"techniques": [
+"negative-space-figure",
+"similarity-echo",
+"repetition"
+]
+},
+{
+"id": "ola-electric:14",
+"site": "ola-electric",
+"ord": 14,
+"pattern": "horizontal-rail",
+"techniques": [
+"negative-space-figure",
+"scale-contrast",
+"proximity-grouping",
+"repetition"
+]
+},
+{
+"id": "ola-electric:15",
+"site": "ola-electric",
+"ord": 15,
+"pattern": "content:identity",
+"techniques": []
+},
+{
+"id": "ola-electric:16",
+"site": "ola-electric",
+"ord": 16,
+"pattern": "faq-accordion",
+"techniques": [
+"typographic-hierarchy"
+]
+},
+{
+"id": "ola-electric:17",
+"site": "ola-electric",
+"ord": 17,
+"pattern": "footer",
+"techniques": []
+},
+{
+"id": "onthemarket:0",
+"site": "onthemarket",
+"ord": 0,
+"pattern": "statement-hero",
+"techniques": [
+"negative-space-figure",
+"typographic-hierarchy",
+"crop-tension",
+"isolation",
+"scale-contrast"
+]
+},
+{
+"id": "onthemarket:1",
+"site": "onthemarket",
+"ord": 1,
+"pattern": "split-hero",
+"techniques": [
+"negative-space-figure",
+"gaze-direction",
+"scale-contrast",
+"reading-path"
+]
+},
+{
+"id": "onthemarket:2",
+"site": "onthemarket",
+"ord": 2,
+"pattern": "content",
+"techniques": [
+"negative-space-figure",
+"scale-contrast"
+]
+},
+{
+"id": "onthemarket:3",
+"site": "onthemarket",
+"ord": 3,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "onthemarket:4",
+"site": "onthemarket",
+"ord": 4,
+"pattern": "content",
+"techniques": [
+"negative-space-figure",
+"scale-contrast",
+"grid-discipline"
+]
+},
+{
+"id": "onthemarket:5",
+"site": "onthemarket",
+"ord": 5,
+"pattern": "content",
+"techniques": [
+"grid-discipline"
+]
+},
+{
+"id": "onthemarket:6",
+"site": "onthemarket",
+"ord": 6,
+"pattern": "footer",
+"techniques": []
+},
+{
+"id": "openai:0",
+"site": "openai",
+"ord": 0,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "openai:1",
+"site": "openai",
+"ord": 1,
+"pattern": "gallery-section",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "openai:2",
+"site": "openai",
+"ord": 2,
+"pattern": "gallery-section",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "openai:3",
+"site": "openai",
+"ord": 3,
+"pattern": "content:media",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "openai:4",
+"site": "openai",
+"ord": 4,
+"pattern": "content:media",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "openai:5",
+"site": "openai",
+"ord": 5,
+"pattern": "content:media",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "opendoor:0",
+"site": "opendoor",
+"ord": 0,
+"pattern": "split-hero",
+"techniques": [
+"negative-space-figure",
+"single-focus",
+"gaze-direction",
+"scale-contrast",
+"reading-path"
+]
+},
+{
+"id": "opendoor:1",
+"site": "opendoor",
+"ord": 1,
+"pattern": "gallery-section",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "opendoor:2",
+"site": "opendoor",
+"ord": 2,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "opendoor:3",
+"site": "opendoor",
+"ord": 3,
+"pattern": "gallery-section",
+"techniques": [
+"negative-space-figure",
+"typographic-hierarchy"
+]
+},
+{
+"id": "opendoor:4",
+"site": "opendoor",
+"ord": 4,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "opendoor:5",
+"site": "opendoor",
+"ord": 5,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "opendoor:6",
+"site": "opendoor",
+"ord": 6,
+"pattern": "content:media",
+"techniques": [
+"typographic-hierarchy"
+]
+},
+{
+"id": "opendoor:7",
+"site": "opendoor",
+"ord": 7,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "opendoor:8",
+"site": "opendoor",
+"ord": 8,
+"pattern": "faq-accordion",
+"techniques": [
+"typographic-hierarchy",
+"reduction",
+"progressive-disclosure"
+]
+},
+{
+"id": "opendoor:9",
+"site": "opendoor",
+"ord": 9,
+"pattern": "content",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "opendoor:10",
+"site": "opendoor",
+"ord": 10,
+"pattern": "content",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "opendoor:11",
+"site": "opendoor",
+"ord": 11,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "pentagram:0",
+"site": "pentagram",
+"ord": 0,
+"pattern": "site-header",
+"techniques": [
+"typographic-hierarchy"
+]
+},
+{
+"id": "pentagram:1",
+"site": "pentagram",
+"ord": 1,
+"pattern": "horizontal-rail",
+"techniques": [
+"maximal-density",
+"proximity-grouping",
+"repetition"
+]
+},
+{
+"id": "pentagram:2",
+"site": "pentagram",
+"ord": 2,
+"pattern": "horizontal-rail",
+"techniques": [
+"typographic-hierarchy",
+"proximity-grouping",
+"repetition"
+]
+},
+{
+"id": "pentagram:3",
+"site": "pentagram",
+"ord": 3,
+"pattern": "gallery-section",
+"techniques": [
+"typographic-hierarchy"
+]
+},
+{
+"id": "pentagram:4",
+"site": "pentagram",
+"ord": 4,
+"pattern": "zigzag-features",
+"techniques": [
+"maximal-density",
+"single-focus",
+"repetition",
+"reading-path"
+]
+},
+{
+"id": "pentagram:5",
+"site": "pentagram",
+"ord": 5,
+"pattern": "gallery-section",
+"techniques": [
+"typographic-hierarchy"
+]
+},
+{
+"id": "pentagram:6",
+"site": "pentagram",
+"ord": 6,
+"pattern": "horizontal-rail",
+"techniques": [
+"typographic-hierarchy",
+"proximity-grouping",
+"repetition"
+]
+},
+{
+"id": "pentagram:7",
+"site": "pentagram",
+"ord": 7,
+"pattern": "gallery-section",
+"techniques": [
+"typographic-hierarchy"
+]
+},
+{
+"id": "pentagram:8",
+"site": "pentagram",
+"ord": 8,
+"pattern": "zigzag-features",
+"techniques": [
+"negative-space-figure",
+"single-focus",
+"repetition",
+"reading-path"
+]
+},
+{
+"id": "pentagram:9",
+"site": "pentagram",
+"ord": 9,
+"pattern": "gallery-section",
+"techniques": [
+"typographic-hierarchy"
+]
+},
+{
+"id": "pentagram:10",
+"site": "pentagram",
+"ord": 10,
+"pattern": "horizontal-rail",
+"techniques": [
+"typographic-hierarchy",
+"proximity-grouping",
+"repetition"
+]
+},
+{
+"id": "pentagram:11",
+"site": "pentagram",
+"ord": 11,
+"pattern": "gallery-section",
+"techniques": [
+"typographic-hierarchy"
+]
+},
+{
+"id": "pentagram:12",
+"site": "pentagram",
+"ord": 12,
+"pattern": "horizontal-rail",
+"techniques": [
+"typographic-hierarchy",
+"proximity-grouping",
+"repetition"
+]
+},
+{
+"id": "pentagram:13",
+"site": "pentagram",
+"ord": 13,
+"pattern": "gallery-section",
+"techniques": [
+"typographic-hierarchy"
+]
+},
+{
+"id": "pentagram:14",
+"site": "pentagram",
+"ord": 14,
+"pattern": "zigzag-features",
+"techniques": [
+"single-focus",
+"repetition",
+"reading-path"
+]
+},
+{
+"id": "pentagram:15",
+"site": "pentagram",
+"ord": 15,
+"pattern": "gallery-section",
+"techniques": [
+"typographic-hierarchy"
+]
+},
+{
+"id": "pentagram:16",
+"site": "pentagram",
+"ord": 16,
+"pattern": "gallery-section",
+"techniques": [
+"typographic-hierarchy"
+]
+},
+{
+"id": "pentagram:17",
+"site": "pentagram",
+"ord": 17,
+"pattern": "footer",
+"techniques": [
+"typographic-hierarchy"
+]
+},
+{
+"id": "pentagram:18",
+"site": "pentagram",
+"ord": 18,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "phantom:0",
+"site": "phantom",
+"ord": 0,
+"pattern": "split-hero",
+"techniques": [
+"negative-space-figure",
+"typographic-hierarchy",
+"gaze-direction",
+"scale-contrast",
+"reading-path"
+]
+},
+{
+"id": "phantom:1",
+"site": "phantom",
+"ord": 1,
+"pattern": "content",
+"techniques": [
+"negative-space-figure",
+"typographic-hierarchy"
+]
+},
+{
+"id": "phantom:2",
+"site": "phantom",
+"ord": 2,
+"pattern": "content",
+"techniques": [
+"negative-space-figure",
+"typographic-hierarchy"
+]
+},
+{
+"id": "phantom:3",
+"site": "phantom",
+"ord": 3,
+"pattern": "content",
+"techniques": [
+"negative-space-figure",
+"typographic-hierarchy"
+]
+},
+{
+"id": "phantom:4",
+"site": "phantom",
+"ord": 4,
+"pattern": "cta-band",
+"techniques": [
+"negative-space-figure",
+"typographic-hierarchy"
+]
+},
+{
+"id": "phantom:5",
+"site": "phantom",
+"ord": 5,
+"pattern": "content",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "pipedrive:0",
+"site": "pipedrive",
+"ord": 0,
+"pattern": "statement-hero",
+"techniques": [
+"negative-space-figure",
+"crop-tension",
+"isolation",
+"scale-contrast"
+]
+},
+{
+"id": "pipedrive:1",
+"site": "pipedrive",
+"ord": 1,
+"pattern": "statement-hero",
+"techniques": [
+"repetition",
+"crop-tension",
+"isolation",
+"scale-contrast"
+]
+},
+{
+"id": "pipedrive:2",
+"site": "pipedrive",
+"ord": 2,
+"pattern": "feature-grid",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "pipedrive:3",
+"site": "pipedrive",
+"ord": 3,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "pipedrive:4",
+"site": "pipedrive",
+"ord": 4,
+"pattern": "pricing-table",
+"techniques": [
+"negative-space-figure",
+"alignment-axis",
+"colour-contrast",
+"pattern-break"
+]
+},
+{
+"id": "pipedrive:5",
+"site": "pipedrive",
+"ord": 5,
+"pattern": "content",
+"techniques": [
+"typographic-hierarchy",
+"scale-contrast",
+"grid-discipline"
+]
+},
+{
+"id": "pipedrive:6",
+"site": "pipedrive",
+"ord": 6,
+"pattern": "content",
+"techniques": [
+"negative-space-figure",
+"grid-discipline"
+]
+},
+{
+"id": "pipedrive:7",
+"site": "pipedrive",
+"ord": 7,
+"pattern": "gallery-section",
+"techniques": [
+"scale-contrast"
+]
+},
+{
+"id": "pipedrive:8",
+"site": "pipedrive",
+"ord": 8,
+"pattern": "gallery-section",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "pipedrive:9",
+"site": "pipedrive",
+"ord": 9,
+"pattern": "content",
+"techniques": [
+"scale-contrast",
+"grid-discipline"
+]
+},
+{
+"id": "pipedrive:10",
+"site": "pipedrive",
+"ord": 10,
+"pattern": "content:proof",
+"techniques": [
+"negative-space-figure",
+"scale-contrast"
+]
+},
+{
+"id": "pipedrive:11",
+"site": "pipedrive",
+"ord": 11,
+"pattern": "content",
+"techniques": [
+"typographic-hierarchy",
+"scale-contrast",
+"grid-discipline"
+]
+},
+{
+"id": "pipedrive:12",
+"site": "pipedrive",
+"ord": 12,
+"pattern": "feature-grid",
+"techniques": [
+"typographic-hierarchy",
+"scale-contrast",
+"grid-discipline"
+]
+},
+{
+"id": "pipedrive:13",
+"site": "pipedrive",
+"ord": 13,
+"pattern": "faq-accordion",
+"techniques": [
+"scale-contrast",
+"reduction",
+"progressive-disclosure"
+]
+},
+{
+"id": "pipedrive:14",
+"site": "pipedrive",
+"ord": 14,
+"pattern": "cta-band",
+"techniques": [
+"negative-space-figure",
+"scale-contrast"
+]
+},
+{
+"id": "polygon:0",
+"site": "polygon",
+"ord": 0,
+"pattern": "statement-hero",
+"techniques": [
+"negative-space-figure",
+"crop-tension",
+"isolation",
+"scale-contrast"
+]
+},
+{
+"id": "polygon:1",
+"site": "polygon",
+"ord": 1,
+"pattern": "split-hero",
+"techniques": [
+"negative-space-figure",
+"gaze-direction",
+"scale-contrast",
+"reading-path"
+]
+},
+{
+"id": "polygon:2",
+"site": "polygon",
+"ord": 2,
+"pattern": "horizontal-rail",
+"techniques": [
+"negative-space-figure",
+"proximity-grouping",
+"repetition"
+]
+},
+{
+"id": "polygon:3",
+"site": "polygon",
+"ord": 3,
+"pattern": "gallery-section",
+"techniques": [
+"negative-space-figure",
+"typographic-hierarchy",
+"scale-contrast"
+]
+},
+{
+"id": "polygon:4",
+"site": "polygon",
+"ord": 4,
+"pattern": "zigzag-features",
+"techniques": [
+"negative-space-figure",
+"typographic-hierarchy",
+"single-focus",
+"repetition",
+"reading-path"
+]
+},
+{
+"id": "polygon:5",
+"site": "polygon",
+"ord": 5,
+"pattern": "gallery-section",
+"techniques": []
+},
+{
+"id": "polygon:6",
+"site": "polygon",
+"ord": 6,
+"pattern": "bento-grid",
+"techniques": [
+"negative-space-figure",
+"scale-contrast",
+"pattern-break",
+"grid-discipline"
+]
+},
+{
+"id": "polygon:7",
+"site": "polygon",
+"ord": 7,
+"pattern": "gallery-section",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "polygon:8",
+"site": "polygon",
+"ord": 8,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "polygon:9",
+"site": "polygon",
+"ord": 9,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "polygon:10",
+"site": "polygon",
+"ord": 10,
+"pattern": "footer",
+"techniques": []
+},
+{
+"id": "posthog:0",
+"site": "posthog",
+"ord": 0,
+"pattern": "statement-hero",
+"techniques": [
+"maximal-density",
+"typographic-hierarchy",
+"grid-discipline",
+"crop-tension",
+"isolation",
+"scale-contrast"
+]
+},
+{
+"id": "posthog:1",
+"site": "posthog",
+"ord": 1,
+"pattern": "footer",
+"techniques": [
+"grid-discipline"
+]
+},
+{
+"id": "posthog:2",
+"site": "posthog",
+"ord": 2,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "posthog:3",
+"site": "posthog",
+"ord": 3,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "posthog:4",
+"site": "posthog",
+"ord": 4,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "posthog:5",
+"site": "posthog",
+"ord": 5,
+"pattern": "content",
+"techniques": [
+"grid-discipline"
+]
+},
+{
+"id": "posthog:6",
+"site": "posthog",
+"ord": 6,
+"pattern": "content",
+"techniques": [
+"grid-discipline"
+]
+},
+{
+"id": "purplebricks:0",
+"site": "purplebricks",
+"ord": 0,
+"pattern": "campaign-hero",
+"techniques": [
+"typographic-hierarchy",
+"scale-contrast",
+"grid-discipline",
+"semantic-contrast",
+"festive-codes",
+"cultural-reference"
+]
+},
+{
+"id": "purplebricks:1",
+"site": "purplebricks",
+"ord": 1,
+"pattern": "content",
+"techniques": [
+"scale-contrast"
+]
+},
+{
+"id": "purplebricks:2",
+"site": "purplebricks",
+"ord": 2,
+"pattern": "split-hero",
+"techniques": [
+"single-focus",
+"gaze-direction",
+"scale-contrast",
+"reading-path"
+]
+},
+{
+"id": "purplebricks:3",
+"site": "purplebricks",
+"ord": 3,
+"pattern": "content",
+"techniques": [
+"scale-contrast"
+]
+},
+{
+"id": "purplebricks:4",
+"site": "purplebricks",
+"ord": 4,
+"pattern": "content",
+"techniques": [
+"typographic-hierarchy",
+"grid-discipline"
+]
+},
+{
+"id": "purplebricks:5",
+"site": "purplebricks",
+"ord": 5,
+"pattern": "content",
+"techniques": [
+"scale-contrast"
+]
+},
+{
+"id": "purplebricks:6",
+"site": "purplebricks",
+"ord": 6,
+"pattern": "content:proof",
+"techniques": [
+"grid-discipline"
+]
+},
+{
+"id": "purplebricks:7",
+"site": "purplebricks",
+"ord": 7,
+"pattern": "logo-wall",
+"techniques": [
+"similarity-echo",
+"repetition"
+]
+},
+{
+"id": "purplebricks:8",
+"site": "purplebricks",
+"ord": 8,
+"pattern": "content",
+"techniques": [
+"negative-space-figure",
+"scale-contrast",
+"grid-discipline"
+]
+},
+{
+"id": "purplebricks:9",
+"site": "purplebricks",
+"ord": 9,
+"pattern": "content",
+"techniques": [
+"scale-contrast"
+]
+},
+{
+"id": "purplebricks:10",
+"site": "purplebricks",
+"ord": 10,
+"pattern": "content:media",
+"techniques": [
+"grid-discipline"
+]
+},
+{
+"id": "purplebricks:11",
+"site": "purplebricks",
+"ord": 11,
+"pattern": "content",
+"techniques": [
+"negative-space-figure",
+"scale-contrast"
+]
+},
+{
+"id": "purplebricks:12",
+"site": "purplebricks",
+"ord": 12,
+"pattern": "content",
+"techniques": [
+"grid-discipline"
+]
+},
+{
+"id": "purplebricks:13",
+"site": "purplebricks",
+"ord": 13,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "purplebricks:14",
+"site": "purplebricks",
+"ord": 14,
+"pattern": "content",
+"techniques": [
+"negative-space-figure",
+"scale-contrast"
+]
+},
+{
+"id": "purplebricks:15",
+"site": "purplebricks",
+"ord": 15,
+"pattern": "cta-band",
+"techniques": [
+"negative-space-figure",
+"scale-contrast"
+]
+},
+{
+"id": "purplebricks:16",
+"site": "purplebricks",
+"ord": 16,
+"pattern": "gallery-section",
+"techniques": [
+"grid-discipline"
+]
+},
+{
+"id": "purplebricks:17",
+"site": "purplebricks",
+"ord": 17,
+"pattern": "content",
+"techniques": [
+"maximal-density",
+"typographic-hierarchy",
+"scale-contrast",
+"grid-discipline"
+]
+},
+{
+"id": "raycast:0",
+"site": "raycast",
+"ord": 0,
+"pattern": "statement-hero",
+"techniques": [
+"negative-space-figure",
+"crop-tension",
+"isolation",
+"scale-contrast"
+]
+},
+{
+"id": "raycast:1",
+"site": "raycast",
+"ord": 1,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "raycast:2",
+"site": "raycast",
+"ord": 2,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "raycast:3",
+"site": "raycast",
+"ord": 3,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "raycast:4",
+"site": "raycast",
+"ord": 4,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "raycast:5",
+"site": "raycast",
+"ord": 5,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "raycast:6",
+"site": "raycast",
+"ord": 6,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "raycast:7",
+"site": "raycast",
+"ord": 7,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "raycast:8",
+"site": "raycast",
+"ord": 8,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "raycast:9",
+"site": "raycast",
+"ord": 9,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "raycast:10",
+"site": "raycast",
+"ord": 10,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "raycast:11",
+"site": "raycast",
+"ord": 11,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "raycast:12",
+"site": "raycast",
+"ord": 12,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "raycast:13",
+"site": "raycast",
+"ord": 13,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "raycast:14",
+"site": "raycast",
+"ord": 14,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "raycast:15",
+"site": "raycast",
+"ord": 15,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "raycast:16",
+"site": "raycast",
+"ord": 16,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "raycast:17",
+"site": "raycast",
+"ord": 17,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "raycast:18",
+"site": "raycast",
+"ord": 18,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "razorpay:0",
+"site": "razorpay",
+"ord": 0,
+"pattern": "split-hero",
+"techniques": [
+"maximal-density",
+"gaze-direction",
+"scale-contrast",
+"reading-path"
+]
+},
+{
+"id": "razorpay:1",
+"site": "razorpay",
+"ord": 1,
+"pattern": "gallery-section",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "razorpay:2",
+"site": "razorpay",
+"ord": 2,
+"pattern": "horizontal-rail",
+"techniques": [
+"proximity-grouping",
+"repetition"
+]
+},
+{
+"id": "razorpay:3",
+"site": "razorpay",
+"ord": 3,
+"pattern": "horizontal-rail",
+"techniques": [
+"proximity-grouping",
+"repetition"
+]
+},
+{
+"id": "razorpay:4",
+"site": "razorpay",
+"ord": 4,
+"pattern": "horizontal-rail",
+"techniques": [
+"maximal-density",
+"proximity-grouping",
+"repetition"
+]
+},
+{
+"id": "razorpay:5",
+"site": "razorpay",
+"ord": 5,
+"pattern": "horizontal-rail",
+"techniques": [
+"maximal-density",
+"proximity-grouping",
+"repetition"
+]
+},
+{
+"id": "razorpay:6",
+"site": "razorpay",
+"ord": 6,
+"pattern": "horizontal-rail",
+"techniques": [
+"proximity-grouping",
+"repetition"
+]
+},
+{
+"id": "razorpay:7",
+"site": "razorpay",
+"ord": 7,
+"pattern": "horizontal-rail",
+"techniques": [
+"proximity-grouping",
+"repetition"
+]
+},
+{
+"id": "razorpay:8",
+"site": "razorpay",
+"ord": 8,
+"pattern": "gallery-section",
+"techniques": [
+"typographic-hierarchy",
+"scale-contrast"
+]
+},
+{
+"id": "razorpay:9",
+"site": "razorpay",
+"ord": 9,
+"pattern": "pricing-table",
+"techniques": [
+"repetition",
+"typographic-hierarchy",
+"scale-contrast",
+"alignment-axis",
+"colour-contrast",
+"pattern-break"
+]
+},
+{
+"id": "razorpay:10",
+"site": "razorpay",
+"ord": 10,
+"pattern": "content",
+"techniques": [
+"negative-space-figure",
+"typographic-hierarchy",
+"scale-contrast"
+]
+},
+{
+"id": "razorpay:11",
+"site": "razorpay",
+"ord": 11,
+"pattern": "content",
+"techniques": [
+"repetition",
+"typographic-hierarchy",
+"scale-contrast"
+]
+},
+{
+"id": "razorpay:12",
+"site": "razorpay",
+"ord": 12,
+"pattern": "gallery-section",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "razorpay:13",
+"site": "razorpay",
+"ord": 13,
+"pattern": "faq-accordion",
+"techniques": [
+"typographic-hierarchy",
+"scale-contrast",
+"reduction",
+"progressive-disclosure"
+]
+},
+{
+"id": "razorpay:14",
+"site": "razorpay",
+"ord": 14,
+"pattern": "footer",
+"techniques": [
+"scale-contrast"
+]
+},
+{
+"id": "re-max:0",
+"site": "re-max",
+"ord": 0,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "re-max:1",
+"site": "re-max",
+"ord": 1,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "re-max:2",
+"site": "re-max",
+"ord": 2,
+"pattern": "gallery-section",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "re-max:3",
+"site": "re-max",
+"ord": 3,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "realtor:0",
+"site": "realtor",
+"ord": 0,
+"pattern": "content",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "realtor:1",
+"site": "realtor",
+"ord": 1,
+"pattern": "content",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "realtor:2",
+"site": "realtor",
+"ord": 2,
+"pattern": "content",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "realtor:3",
+"site": "realtor",
+"ord": 3,
+"pattern": "content",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "realtor:4",
+"site": "realtor",
+"ord": 4,
+"pattern": "content",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "realtor:5",
+"site": "realtor",
+"ord": 5,
+"pattern": "content",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "realtor:6",
+"site": "realtor",
+"ord": 6,
+"pattern": "content",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "realtor:7",
+"site": "realtor",
+"ord": 7,
+"pattern": "content",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "realtor:8",
+"site": "realtor",
+"ord": 8,
+"pattern": "content",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "realtor:9",
+"site": "realtor",
+"ord": 9,
+"pattern": "content",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "realtor:10",
+"site": "realtor",
+"ord": 10,
+"pattern": "content",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "realtor:11",
+"site": "realtor",
+"ord": 11,
+"pattern": "stats-band",
+"techniques": []
+},
+{
+"id": "realtor:12",
+"site": "realtor",
+"ord": 12,
+"pattern": "horizontal-rail",
+"techniques": [
+"proximity-grouping",
+"repetition"
+]
+},
+{
+"id": "realtor:13",
+"site": "realtor",
+"ord": 13,
+"pattern": "horizontal-rail",
+"techniques": [
+"typographic-hierarchy",
+"proximity-grouping",
+"repetition"
+]
+},
+{
+"id": "realtor:14",
+"site": "realtor",
+"ord": 14,
+"pattern": "content:media",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "realtor:15",
+"site": "realtor",
+"ord": 15,
+"pattern": "gallery-section",
+"techniques": [
+"typographic-hierarchy"
+]
+},
+{
+"id": "realtor:16",
+"site": "realtor",
+"ord": 16,
+"pattern": "gallery-section",
+"techniques": []
+},
+{
+"id": "realtor:17",
+"site": "realtor",
+"ord": 17,
+"pattern": "cta-band",
+"techniques": []
+},
+{
+"id": "realtor:18",
+"site": "realtor",
+"ord": 18,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "realtor:19",
+"site": "realtor",
+"ord": 19,
+"pattern": "zigzag-features",
+"techniques": [
+"typographic-hierarchy",
+"single-focus",
+"repetition",
+"reading-path"
+]
+},
+{
+"id": "realtor:20",
+"site": "realtor",
+"ord": 20,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "realtor:21",
+"site": "realtor",
+"ord": 21,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "revolut:0",
+"site": "revolut",
+"ord": 0,
+"pattern": "campaign-hero",
+"techniques": [
+"negative-space-figure",
+"typographic-hierarchy",
+"semantic-contrast",
+"festive-codes",
+"cultural-reference"
+]
+},
+{
+"id": "revolut:1",
+"site": "revolut",
+"ord": 1,
+"pattern": "gallery-section",
+"techniques": []
+},
+{
+"id": "revolut:2",
+"site": "revolut",
+"ord": 2,
+"pattern": "content:proof",
+"techniques": []
+},
+{
+"id": "revolut:3",
+"site": "revolut",
+"ord": 3,
+"pattern": "gallery-section",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "revolut:4",
+"site": "revolut",
+"ord": 4,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "revolut:5",
+"site": "revolut",
+"ord": 5,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "revolut:6",
+"site": "revolut",
+"ord": 6,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "revolut:7",
+"site": "revolut",
+"ord": 7,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "revolut:8",
+"site": "revolut",
+"ord": 8,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "revolut:9",
+"site": "revolut",
+"ord": 9,
+"pattern": "pricing-table",
+"techniques": [
+"typographic-hierarchy",
+"alignment-axis",
+"colour-contrast",
+"pattern-break"
+]
+},
+{
+"id": "revolut:10",
+"site": "revolut",
+"ord": 10,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "revolut:11",
+"site": "revolut",
+"ord": 11,
+"pattern": "content",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "rightmove:0",
+"site": "rightmove",
+"ord": 0,
+"pattern": "split-hero",
+"techniques": [
+"typographic-hierarchy",
+"gaze-direction",
+"scale-contrast",
+"reading-path"
+]
+},
+{
+"id": "rightmove:1",
+"site": "rightmove",
+"ord": 1,
+"pattern": "zigzag-features",
+"techniques": [
+"grid-discipline",
+"single-focus",
+"repetition",
+"reading-path"
+]
+},
+{
+"id": "rightmove:2",
+"site": "rightmove",
+"ord": 2,
+"pattern": "content",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "rightmove:3",
+"site": "rightmove",
+"ord": 3,
+"pattern": "footer",
+"techniques": []
+},
+{
+"id": "rippling:0",
+"site": "rippling",
+"ord": 0,
+"pattern": "campaign-hero",
+"techniques": [
+"semantic-contrast",
+"festive-codes",
+"cultural-reference"
+]
+},
+{
+"id": "rippling:1",
+"site": "rippling",
+"ord": 1,
+"pattern": "content:proof",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "rippling:2",
+"site": "rippling",
+"ord": 2,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "rippling:3",
+"site": "rippling",
+"ord": 3,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "rippling:4",
+"site": "rippling",
+"ord": 4,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "rippling:5",
+"site": "rippling",
+"ord": 5,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "rippling:6",
+"site": "rippling",
+"ord": 6,
+"pattern": "faq-accordion",
+"techniques": [
+"repetition",
+"typographic-hierarchy",
+"reduction",
+"progressive-disclosure"
+]
+},
+{
+"id": "rippling:7",
+"site": "rippling",
+"ord": 7,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "rippling:8",
+"site": "rippling",
+"ord": 8,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "rippling:9",
+"site": "rippling",
+"ord": 9,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "rippling:10",
+"site": "rippling",
+"ord": 10,
+"pattern": "cta-band",
+"techniques": []
+},
+{
+"id": "rivian:0",
+"site": "rivian",
+"ord": 0,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "rivian:1",
+"site": "rivian",
+"ord": 1,
+"pattern": "split-hero",
+"techniques": [
+"gaze-direction",
+"scale-contrast",
+"reading-path"
+]
+},
+{
+"id": "rivian:2",
+"site": "rivian",
+"ord": 2,
+"pattern": "content",
+"techniques": [
+"negative-space-figure",
+"scale-contrast"
+]
+},
+{
+"id": "rivian:3",
+"site": "rivian",
+"ord": 3,
+"pattern": "newsletter-signup",
+"techniques": [
+"scale-contrast"
+]
+},
+{
+"id": "rivian:4",
+"site": "rivian",
+"ord": 4,
+"pattern": "content",
+"techniques": [
+"scale-contrast"
+]
+},
+{
+"id": "rivian:5",
+"site": "rivian",
+"ord": 5,
+"pattern": "content",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "rivian:6",
+"site": "rivian",
+"ord": 6,
+"pattern": "gallery-section",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "runway:0",
+"site": "runway",
+"ord": 0,
+"pattern": "campaign-hero",
+"techniques": [
+"scale-contrast",
+"semantic-contrast",
+"festive-codes",
+"cultural-reference"
+]
+},
+{
+"id": "runway:1",
+"site": "runway",
+"ord": 1,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "runway:2",
+"site": "runway",
+"ord": 2,
+"pattern": "statement-hero",
+"techniques": [
+"typographic-hierarchy",
+"grid-discipline",
+"crop-tension",
+"isolation",
+"scale-contrast"
+]
+},
+{
+"id": "runway:3",
+"site": "runway",
+"ord": 3,
+"pattern": "content",
+"techniques": [
+"negative-space-figure",
+"grid-discipline"
+]
+},
+{
+"id": "runway:4",
+"site": "runway",
+"ord": 4,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "runway:5",
+"site": "runway",
+"ord": 5,
+"pattern": "gallery-section",
+"techniques": [
+"grid-discipline"
+]
+},
+{
+"id": "runway:6",
+"site": "runway",
+"ord": 6,
+"pattern": "footer",
+"techniques": [
+"grid-discipline"
+]
+},
+{
+"id": "runway:7",
+"site": "runway",
+"ord": 7,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "runway:8",
+"site": "runway",
+"ord": 8,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "sarvam:0",
+"site": "sarvam",
+"ord": 0,
+"pattern": "split-hero",
+"techniques": [
+"negative-space-figure",
+"repetition",
+"gaze-direction",
+"scale-contrast",
+"reading-path"
+]
+},
+{
+"id": "sarvam:1",
+"site": "sarvam",
+"ord": 1,
+"pattern": "gallery-section",
+"techniques": [
+"typographic-hierarchy"
+]
+},
+{
+"id": "sarvam:2",
+"site": "sarvam",
+"ord": 2,
+"pattern": "gallery-section",
+"techniques": [
+"negative-space-figure",
+"typographic-hierarchy"
+]
+},
+{
+"id": "sarvam:3",
+"site": "sarvam",
+"ord": 3,
+"pattern": "gallery-section",
+"techniques": [
+"typographic-hierarchy"
+]
+},
+{
+"id": "sarvam:4",
+"site": "sarvam",
+"ord": 4,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "sarvam:5",
+"site": "sarvam",
+"ord": 5,
+"pattern": "content",
+"techniques": [
+"typographic-hierarchy"
+]
+},
+{
+"id": "sarvam:6",
+"site": "sarvam",
+"ord": 6,
+"pattern": "content:media",
+"techniques": [
+"typographic-hierarchy"
+]
+},
+{
+"id": "sarvam:7",
+"site": "sarvam",
+"ord": 7,
+"pattern": "content",
+"techniques": [
+"typographic-hierarchy"
+]
+},
+{
+"id": "sarvam:8",
+"site": "sarvam",
+"ord": 8,
+"pattern": "content:media",
+"techniques": [
+"typographic-hierarchy"
+]
+},
+{
+"id": "sarvam:9",
+"site": "sarvam",
+"ord": 9,
+"pattern": "testimonial-wall",
+"techniques": []
+},
+{
+"id": "sarvam:10",
+"site": "sarvam",
+"ord": 10,
+"pattern": "content:media",
+"techniques": [
+"typographic-hierarchy"
+]
+},
+{
+"id": "sarvam:11",
+"site": "sarvam",
+"ord": 11,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "savills:0",
+"site": "savills",
+"ord": 0,
+"pattern": "site-header",
+"techniques": [
+"typographic-hierarchy"
+]
+},
+{
+"id": "savills:1",
+"site": "savills",
+"ord": 1,
+"pattern": "split-hero",
+"techniques": [
+"negative-space-figure",
+"gaze-direction",
+"scale-contrast",
+"reading-path"
+]
+},
+{
+"id": "savills:2",
+"site": "savills",
+"ord": 2,
+"pattern": "content",
+"techniques": [
+"negative-space-figure",
+"scale-contrast"
+]
+},
+{
+"id": "savills:3",
+"site": "savills",
+"ord": 3,
+"pattern": "feature-grid",
+"techniques": []
+},
+{
+"id": "savills:4",
+"site": "savills",
+"ord": 4,
+"pattern": "feature-grid",
+"techniques": []
+},
+{
+"id": "savills:5",
+"site": "savills",
+"ord": 5,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "savills:6",
+"site": "savills",
+"ord": 6,
+"pattern": "horizontal-rail",
+"techniques": [
+"maximal-density",
+"typographic-hierarchy",
+"scale-contrast",
+"proximity-grouping",
+"repetition"
+]
+},
+{
+"id": "savills:7",
+"site": "savills",
+"ord": 7,
+"pattern": "footer",
+"techniques": [
+"typographic-hierarchy"
+]
+},
+{
+"id": "scroll:0",
+"site": "scroll",
+"ord": 0,
+"pattern": "split-hero",
+"techniques": [
+"typographic-hierarchy",
+"gaze-direction",
+"scale-contrast",
+"reading-path"
+]
+},
+{
+"id": "scroll:1",
+"site": "scroll",
+"ord": 1,
+"pattern": "content:identity",
+"techniques": [
+"typographic-hierarchy"
+]
+},
+{
+"id": "scroll:2",
+"site": "scroll",
+"ord": 2,
+"pattern": "content:identity",
+"techniques": [
+"typographic-hierarchy"
+]
+},
+{
+"id": "scroll:3",
+"site": "scroll",
+"ord": 3,
+"pattern": "content:identity",
+"techniques": [
+"typographic-hierarchy"
+]
+},
+{
+"id": "scroll:4",
+"site": "scroll",
+"ord": 4,
+"pattern": "content:identity",
+"techniques": [
+"typographic-hierarchy"
+]
+},
+{
+"id": "scroll:5",
+"site": "scroll",
+"ord": 5,
+"pattern": "content:identity",
+"techniques": [
+"typographic-hierarchy"
+]
+},
+{
+"id": "scroll:6",
+"site": "scroll",
+"ord": 6,
+"pattern": "content:identity",
+"techniques": [
+"typographic-hierarchy"
+]
+},
+{
+"id": "scroll:7",
+"site": "scroll",
+"ord": 7,
+"pattern": "content:identity",
+"techniques": [
+"typographic-hierarchy"
+]
+},
+{
+"id": "scroll:8",
+"site": "scroll",
+"ord": 8,
+"pattern": "content:identity",
+"techniques": [
+"typographic-hierarchy"
+]
+},
+{
+"id": "scroll:9",
+"site": "scroll",
+"ord": 9,
+"pattern": "content:identity",
+"techniques": [
+"typographic-hierarchy"
+]
+},
+{
+"id": "scroll:10",
+"site": "scroll",
+"ord": 10,
+"pattern": "content:identity",
+"techniques": [
+"typographic-hierarchy"
+]
+},
+{
+"id": "scroll:11",
+"site": "scroll",
+"ord": 11,
+"pattern": "content:identity",
+"techniques": [
+"typographic-hierarchy"
+]
+},
+{
+"id": "scroll:12",
+"site": "scroll",
+"ord": 12,
+"pattern": "content:identity",
+"techniques": [
+"typographic-hierarchy"
+]
+},
+{
+"id": "scroll:13",
+"site": "scroll",
+"ord": 13,
+"pattern": "content:identity",
+"techniques": [
+"typographic-hierarchy"
+]
+},
+{
+"id": "scroll:14",
+"site": "scroll",
+"ord": 14,
+"pattern": "content:identity",
+"techniques": [
+"typographic-hierarchy"
+]
+},
+{
+"id": "scroll:15",
+"site": "scroll",
+"ord": 15,
+"pattern": "content:identity",
+"techniques": [
+"typographic-hierarchy"
+]
+},
+{
+"id": "scroll:16",
+"site": "scroll",
+"ord": 16,
+"pattern": "content:identity",
+"techniques": [
+"typographic-hierarchy"
+]
+},
+{
+"id": "scroll:17",
+"site": "scroll",
+"ord": 17,
+"pattern": "content:identity",
+"techniques": [
+"typographic-hierarchy"
+]
+},
+{
+"id": "scroll:18",
+"site": "scroll",
+"ord": 18,
+"pattern": "content:identity",
+"techniques": [
+"typographic-hierarchy"
+]
+},
+{
+"id": "scroll:19",
+"site": "scroll",
+"ord": 19,
+"pattern": "content:proof",
+"techniques": []
+},
+{
+"id": "semrush:0",
+"site": "semrush",
+"ord": 0,
+"pattern": "statement-hero",
+"techniques": [
+"maximal-density",
+"crop-tension",
+"isolation",
+"scale-contrast"
+]
+},
+{
+"id": "semrush:1",
+"site": "semrush",
+"ord": 1,
+"pattern": "cta-band",
+"techniques": []
+},
+{
+"id": "semrush:2",
+"site": "semrush",
+"ord": 2,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "semrush:3",
+"site": "semrush",
+"ord": 3,
+"pattern": "logo-wall",
+"techniques": [
+"maximal-density",
+"similarity-echo",
+"repetition"
+]
+},
+{
+"id": "semrush:4",
+"site": "semrush",
+"ord": 4,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "semrush:5",
+"site": "semrush",
+"ord": 5,
+"pattern": "horizontal-rail",
+"techniques": [
+"negative-space-figure",
+"typographic-hierarchy",
+"proximity-grouping",
+"repetition"
+]
+},
+{
+"id": "semrush:6",
+"site": "semrush",
+"ord": 6,
+"pattern": "content",
+"techniques": [
+"negative-space-figure",
+"typographic-hierarchy"
+]
+},
+{
+"id": "semrush:7",
+"site": "semrush",
+"ord": 7,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "semrush:8",
+"site": "semrush",
+"ord": 8,
+"pattern": "stats-band",
+"techniques": [
+"typographic-hierarchy"
+]
+},
+{
+"id": "semrush:9",
+"site": "semrush",
+"ord": 9,
+"pattern": "content",
+"techniques": [
+"negative-space-figure",
+"repetition"
+]
+},
+{
+"id": "semrush:10",
+"site": "semrush",
+"ord": 10,
+"pattern": "content:proof",
+"techniques": [
+"negative-space-figure",
+"repetition"
+]
+},
+{
+"id": "semrush:11",
+"site": "semrush",
+"ord": 11,
+"pattern": "content",
+"techniques": [
+"negative-space-figure",
+"repetition"
+]
+},
+{
+"id": "semrush:12",
+"site": "semrush",
+"ord": 12,
+"pattern": "content",
+"techniques": [
+"negative-space-figure",
+"repetition"
+]
+},
+{
+"id": "semrush:13",
+"site": "semrush",
+"ord": 13,
+"pattern": "content",
+"techniques": [
+"negative-space-figure",
+"repetition"
+]
+},
+{
+"id": "semrush:14",
+"site": "semrush",
+"ord": 14,
+"pattern": "content",
+"techniques": [
+"negative-space-figure",
+"repetition"
+]
+},
+{
+"id": "semrush:15",
+"site": "semrush",
+"ord": 15,
+"pattern": "faq-accordion",
+"techniques": [
+"negative-space-figure",
+"repetition"
+]
+},
+{
+"id": "semrush:16",
+"site": "semrush",
+"ord": 16,
+"pattern": "content",
+"techniques": [
+"negative-space-figure",
+"repetition"
+]
+},
+{
+"id": "semrush:17",
+"site": "semrush",
+"ord": 17,
+"pattern": "content",
+"techniques": [
+"negative-space-figure",
+"repetition"
+]
+},
+{
+"id": "semrush:18",
+"site": "semrush",
+"ord": 18,
+"pattern": "content",
+"techniques": [
+"negative-space-figure",
+"repetition"
+]
+},
+{
+"id": "shopify:0",
+"site": "shopify",
+"ord": 0,
+"pattern": "video-hero",
+"techniques": [
+"negative-space-figure",
+"typographic-hierarchy",
+"scale-contrast",
+"sequenced-reveal",
+"motion-cue"
+]
+},
+{
+"id": "shopify:1",
+"site": "shopify",
+"ord": 1,
+"pattern": "gallery-section",
+"techniques": []
+},
+{
+"id": "shopify:2",
+"site": "shopify",
+"ord": 2,
+"pattern": "split-hero",
+"techniques": [
+"negative-space-figure",
+"grid-discipline",
+"gaze-direction",
+"scale-contrast",
+"reading-path"
+]
+},
+{
+"id": "shopify:3",
+"site": "shopify",
+"ord": 3,
+"pattern": "feature-grid",
+"techniques": [
+"typographic-hierarchy",
+"scale-contrast"
+]
+},
+{
+"id": "shopify:4",
+"site": "shopify",
+"ord": 4,
+"pattern": "product-grid",
+"techniques": [
+"repetition",
+"typographic-hierarchy",
+"scale-contrast",
+"pattern-break",
+"grid-discipline",
+"similarity-echo"
+]
+},
+{
+"id": "shopify:5",
+"site": "shopify",
+"ord": 5,
+"pattern": "content:media",
+"techniques": [
+"negative-space-figure",
+"typographic-hierarchy",
+"scale-contrast",
+"grid-discipline"
+]
+},
+{
+"id": "shopify:6",
+"site": "shopify",
+"ord": 6,
+"pattern": "testimonial-wall",
+"techniques": [
+"negative-space-figure",
+"typographic-hierarchy",
+"scale-contrast",
+"grid-discipline"
+]
+},
+{
+"id": "shopify:7",
+"site": "shopify",
+"ord": 7,
+"pattern": "gallery-section",
+"techniques": [
+"negative-space-figure",
+"scale-contrast"
+]
+},
+{
+"id": "shopify:8",
+"site": "shopify",
+"ord": 8,
+"pattern": "feature-grid",
+"techniques": [
+"scale-contrast",
+"grid-discipline"
+]
+},
+{
+"id": "shopify:9",
+"site": "shopify",
+"ord": 9,
+"pattern": "content",
+"techniques": [
+"scale-contrast"
+]
+},
+{
+"id": "shopify:10",
+"site": "shopify",
+"ord": 10,
+"pattern": "product-grid",
+"techniques": [
+"negative-space-figure",
+"scale-contrast",
+"pattern-break",
+"grid-discipline",
+"similarity-echo"
+]
+},
+{
+"id": "shopify:11",
+"site": "shopify",
+"ord": 11,
+"pattern": "product-grid",
+"techniques": [
+"negative-space-figure",
+"typographic-hierarchy",
+"scale-contrast",
+"pattern-break",
+"grid-discipline",
+"similarity-echo"
+]
+},
+{
+"id": "shopify:12",
+"site": "shopify",
+"ord": 12,
+"pattern": "gallery-section",
+"techniques": [
+"negative-space-figure",
+"scale-contrast",
+"grid-discipline"
+]
+},
+{
+"id": "slack:0",
+"site": "slack",
+"ord": 0,
+"pattern": "site-header",
+"techniques": []
+},
+{
+"id": "slack:1",
+"site": "slack",
+"ord": 1,
+"pattern": "split-hero",
+"techniques": [
+"negative-space-figure",
+"repetition",
+"gaze-direction",
+"scale-contrast",
+"reading-path"
+]
+},
+{
+"id": "slack:2",
+"site": "slack",
+"ord": 2,
+"pattern": "content",
+"techniques": [
+"negative-space-figure",
+"repetition"
+]
+},
+{
+"id": "slack:3",
+"site": "slack",
+"ord": 3,
+"pattern": "horizontal-rail",
+"techniques": [
+"typographic-hierarchy",
+"proximity-grouping",
+"repetition"
+]
+},
+{
+"id": "slack:4",
+"site": "slack",
+"ord": 4,
+"pattern": "horizontal-rail",
+"techniques": [
+"proximity-grouping",
+"repetition"
+]
+},
+{
+"id": "slack:5",
+"site": "slack",
+"ord": 5,
+"pattern": "logo-wall",
+"techniques": [
+"negative-space-figure",
+"typographic-hierarchy",
+"similarity-echo",
+"repetition"
+]
+},
+{
+"id": "slack:6",
+"site": "slack",
+"ord": 6,
+"pattern": "stats-band",
+"techniques": []
+},
+{
+"id": "slack:7",
+"site": "slack",
+"ord": 7,
+"pattern": "gallery-section",
+"techniques": []
+},
+{
+"id": "slack:8",
+"site": "slack",
+"ord": 8,
+"pattern": "gallery-section",
+"techniques": [
+"negative-space-figure",
+"typographic-hierarchy"
+]
+},
+{
+"id": "slack:9",
+"site": "slack",
+"ord": 9,
+"pattern": "footer",
+"techniques": []
+},
+{
+"id": "snyk:0",
+"site": "snyk",
+"ord": 0,
+"pattern": "content:media",
+"techniques": []
+},
+{
+"id": "snyk:1",
+"site": "snyk",
+"ord": 1,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "snyk:2",
+"site": "snyk",
+"ord": 2,
+"pattern": "logo-wall",
+"techniques": [
+"maximal-density",
+"similarity-echo",
+"repetition"
+]
+},
+{
+"id": "snyk:3",
+"site": "snyk",
+"ord": 3,
+"pattern": "logo-wall",
+"techniques": [
+"maximal-density",
+"similarity-echo",
+"repetition"
+]
+},
+{
+"id": "snyk:4",
+"site": "snyk",
+"ord": 4,
+"pattern": "cta-band",
+"techniques": []
+},
+{
+"id": "snyk:5",
+"site": "snyk",
+"ord": 5,
+"pattern": "content",
+"techniques": [
+"typographic-hierarchy"
+]
+},
+{
+"id": "snyk:6",
+"site": "snyk",
+"ord": 6,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "snyk:7",
+"site": "snyk",
+"ord": 7,
+"pattern": "content:risk",
+"techniques": []
+},
+{
+"id": "stripe:0",
+"site": "stripe",
+"ord": 0,
+"pattern": "split-hero",
+"techniques": [
+"single-focus",
+"repetition",
+"gaze-direction",
+"scale-contrast",
+"reading-path"
+]
+},
+{
+"id": "stripe:1",
+"site": "stripe",
+"ord": 1,
+"pattern": "bento-grid",
+"techniques": [
+"negative-space-figure",
+"typographic-hierarchy",
+"scale-contrast",
+"pattern-break",
+"grid-discipline"
+]
+},
+{
+"id": "stripe:2",
+"site": "stripe",
+"ord": 2,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "stripe:3",
+"site": "stripe",
+"ord": 3,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "stripe:4",
+"site": "stripe",
+"ord": 4,
+"pattern": "product-grid",
+"techniques": [
+"negative-space-figure",
+"repetition",
+"typographic-hierarchy",
+"pattern-break",
+"grid-discipline",
+"similarity-echo"
+]
+},
+{
+"id": "stripe:5",
+"site": "stripe",
+"ord": 5,
+"pattern": "horizontal-rail",
+"techniques": [
+"negative-space-figure",
+"typographic-hierarchy",
+"proximity-grouping",
+"repetition"
+]
+},
+{
+"id": "stripe:6",
+"site": "stripe",
+"ord": 6,
+"pattern": "testimonial-wall",
+"techniques": [
+"negative-space-figure",
+"repetition",
+"typographic-hierarchy"
+]
+},
+{
+"id": "stripe:7",
+"site": "stripe",
+"ord": 7,
+"pattern": "product-grid",
+"techniques": [
+"negative-space-figure",
+"repetition",
+"typographic-hierarchy",
+"pattern-break",
+"grid-discipline",
+"similarity-echo"
+]
+},
+{
+"id": "stripe:8",
+"site": "stripe",
+"ord": 8,
+"pattern": "cta-band",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "substack:0",
+"site": "substack",
+"ord": 0,
+"pattern": "content",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "substack:1",
+"site": "substack",
+"ord": 1,
+"pattern": "content",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "substack:2",
+"site": "substack",
+"ord": 2,
+"pattern": "gallery-section",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "substack:3",
+"site": "substack",
+"ord": 3,
+"pattern": "cta-band",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "substack:4",
+"site": "substack",
+"ord": 4,
+"pattern": "gallery-section",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "substack:5",
+"site": "substack",
+"ord": 5,
+"pattern": "content",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "substack:6",
+"site": "substack",
+"ord": 6,
+"pattern": "cta-band",
+"techniques": []
+},
+{
+"id": "substack:7",
+"site": "substack",
+"ord": 7,
+"pattern": "content",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "substack:8",
+"site": "substack",
+"ord": 8,
+"pattern": "content",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "substack:9",
+"site": "substack",
+"ord": 9,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "substack:10",
+"site": "substack",
+"ord": 10,
+"pattern": "cta-band",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "substack:11",
+"site": "substack",
+"ord": 11,
+"pattern": "gallery-section",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "substack:12",
+"site": "substack",
+"ord": 12,
+"pattern": "horizontal-rail",
+"techniques": [
+"maximal-density",
+"proximity-grouping",
+"repetition"
+]
+},
+{
+"id": "substack:13",
+"site": "substack",
+"ord": 13,
+"pattern": "cta-band",
+"techniques": []
+},
+{
+"id": "substack:14",
+"site": "substack",
+"ord": 14,
+"pattern": "content",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "substack:15",
+"site": "substack",
+"ord": 15,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "substack:16",
+"site": "substack",
+"ord": 16,
+"pattern": "cta-band",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "substack:17",
+"site": "substack",
+"ord": 17,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "substack:18",
+"site": "substack",
+"ord": 18,
+"pattern": "gallery-section",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "substack:19",
+"site": "substack",
+"ord": 19,
+"pattern": "cta-band",
+"techniques": []
+},
+{
+"id": "substack:20",
+"site": "substack",
+"ord": 20,
+"pattern": "gallery-section",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "substack:21",
+"site": "substack",
+"ord": 21,
+"pattern": "gallery-section",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "substack:22",
+"site": "substack",
+"ord": 22,
+"pattern": "cta-band",
+"techniques": []
+},
+{
+"id": "substack:23",
+"site": "substack",
+"ord": 23,
+"pattern": "horizontal-rail",
+"techniques": [
+"maximal-density",
+"proximity-grouping",
+"repetition"
+]
+},
+{
+"id": "substack:24",
+"site": "substack",
+"ord": 24,
+"pattern": "testimonial-wall",
+"techniques": []
+},
+{
+"id": "substack:25",
+"site": "substack",
+"ord": 25,
+"pattern": "cta-band",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "substack:26",
+"site": "substack",
+"ord": 26,
+"pattern": "gallery-section",
+"techniques": []
+},
+{
+"id": "substack:27",
+"site": "substack",
+"ord": 27,
+"pattern": "content",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "substack:28",
+"site": "substack",
+"ord": 28,
+"pattern": "cta-band",
+"techniques": []
+},
+{
+"id": "substack:29",
+"site": "substack",
+"ord": 29,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "substack:30",
+"site": "substack",
+"ord": 30,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "substack:31",
+"site": "substack",
+"ord": 31,
+"pattern": "cta-band",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "substack:32",
+"site": "substack",
+"ord": 32,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "substack:33",
+"site": "substack",
+"ord": 33,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "substack:34",
+"site": "substack",
+"ord": 34,
+"pattern": "cta-band",
+"techniques": []
+},
+{
+"id": "substack:35",
+"site": "substack",
+"ord": 35,
+"pattern": "gallery-section",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "sugar-cosmetics:0",
+"site": "sugar-cosmetics",
+"ord": 0,
+"pattern": "sticky-header",
+"techniques": [
+"reduction",
+"alignment-axis"
+]
+},
+{
+"id": "sugar-cosmetics:1",
+"site": "sugar-cosmetics",
+"ord": 1,
+"pattern": "gallery-section",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "sugar-cosmetics:2",
+"site": "sugar-cosmetics",
+"ord": 2,
+"pattern": "gallery-section",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "sugar-cosmetics:3",
+"site": "sugar-cosmetics",
+"ord": 3,
+"pattern": "review-summary",
+"techniques": [
+"maximal-density",
+"typographic-hierarchy",
+"repetition"
+]
+},
+{
+"id": "sugar-cosmetics:4",
+"site": "sugar-cosmetics",
+"ord": 4,
+"pattern": "review-summary",
+"techniques": [
+"maximal-density",
+"typographic-hierarchy",
+"repetition"
+]
+},
+{
+"id": "sugar-cosmetics:5",
+"site": "sugar-cosmetics",
+"ord": 5,
+"pattern": "review-summary",
+"techniques": [
+"maximal-density",
+"typographic-hierarchy",
+"repetition"
+]
+},
+{
+"id": "sugar-cosmetics:6",
+"site": "sugar-cosmetics",
+"ord": 6,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "sugar-cosmetics:7",
+"site": "sugar-cosmetics",
+"ord": 7,
+"pattern": "review-summary",
+"techniques": [
+"maximal-density",
+"typographic-hierarchy",
+"repetition"
+]
+},
+{
+"id": "sugar-cosmetics:8",
+"site": "sugar-cosmetics",
+"ord": 8,
+"pattern": "gallery-section",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "sugar-cosmetics:9",
+"site": "sugar-cosmetics",
+"ord": 9,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "sugar-cosmetics:10",
+"site": "sugar-cosmetics",
+"ord": 10,
+"pattern": "review-summary",
+"techniques": [
+"maximal-density",
+"typographic-hierarchy",
+"repetition"
+]
+},
+{
+"id": "sugar-cosmetics:11",
+"site": "sugar-cosmetics",
+"ord": 11,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "sugar-cosmetics:12",
+"site": "sugar-cosmetics",
+"ord": 12,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "sugar-cosmetics:13",
+"site": "sugar-cosmetics",
+"ord": 13,
+"pattern": "footer",
+"techniques": []
+},
+{
+"id": "supabase:0",
+"site": "supabase",
+"ord": 0,
+"pattern": "cta-band",
+"techniques": []
+},
+{
+"id": "supabase:1",
+"site": "supabase",
+"ord": 1,
+"pattern": "gallery-section",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "supabase:2",
+"site": "supabase",
+"ord": 2,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "supabase:3",
+"site": "supabase",
+"ord": 3,
+"pattern": "cta-band",
+"techniques": []
+},
+{
+"id": "supabase:4",
+"site": "supabase",
+"ord": 4,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "supabase:5",
+"site": "supabase",
+"ord": 5,
+"pattern": "logo-wall",
+"techniques": [
+"typographic-hierarchy",
+"similarity-echo",
+"repetition"
+]
+},
+{
+"id": "supabase:6",
+"site": "supabase",
+"ord": 6,
+"pattern": "logo-wall",
+"techniques": [
+"negative-space-figure",
+"similarity-echo",
+"repetition"
+]
+},
+{
+"id": "supabase:7",
+"site": "supabase",
+"ord": 7,
+"pattern": "gallery-section",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "supabase:8",
+"site": "supabase",
+"ord": 8,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "supabase:9",
+"site": "supabase",
+"ord": 9,
+"pattern": "footer",
+"techniques": []
+},
+{
+"id": "teladoc:0",
+"site": "teladoc",
+"ord": 0,
+"pattern": "split-hero",
+"techniques": [
+"single-focus",
+"gaze-direction",
+"scale-contrast",
+"reading-path"
+]
+},
+{
+"id": "teladoc:1",
+"site": "teladoc",
+"ord": 1,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "teladoc:2",
+"site": "teladoc",
+"ord": 2,
+"pattern": "content:media",
+"techniques": []
+},
+{
+"id": "teladoc:3",
+"site": "teladoc",
+"ord": 3,
+"pattern": "content",
+"techniques": [
+"repetition"
+]
+},
+{
+"id": "teladoc:4",
+"site": "teladoc",
+"ord": 4,
+"pattern": "logo-wall",
+"techniques": [
+"similarity-echo",
+"repetition"
+]
+},
+{
+"id": "teladoc:5",
+"site": "teladoc",
+"ord": 5,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "teladoc:6",
+"site": "teladoc",
+"ord": 6,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "thehindu:0",
+"site": "thehindu",
+"ord": 0,
+"pattern": "gallery-section",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "thehindu:1",
+"site": "thehindu",
+"ord": 1,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "thehindu:2",
+"site": "thehindu",
+"ord": 2,
+"pattern": "site-header",
+"techniques": []
+},
+{
+"id": "thehindu:3",
+"site": "thehindu",
+"ord": 3,
+"pattern": "split-hero",
+"techniques": [
+"typographic-hierarchy",
+"gaze-direction",
+"scale-contrast",
+"reading-path"
+]
+},
+{
+"id": "thehindu:4",
+"site": "thehindu",
+"ord": 4,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "thehindu:5",
+"site": "thehindu",
+"ord": 5,
+"pattern": "gallery-section",
+"techniques": [
+"typographic-hierarchy"
+]
+},
+{
+"id": "thehindu:6",
+"site": "thehindu",
+"ord": 6,
+"pattern": "horizontal-rail",
+"techniques": [
+"maximal-density",
+"typographic-hierarchy",
+"proximity-grouping",
+"repetition"
+]
+},
+{
+"id": "thehindu:7",
+"site": "thehindu",
+"ord": 7,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "thehindu:8",
+"site": "thehindu",
+"ord": 8,
+"pattern": "gallery-section",
+"techniques": [
+"maximal-density",
+"typographic-hierarchy"
+]
+},
+{
+"id": "thehindu:9",
+"site": "thehindu",
+"ord": 9,
+"pattern": "gallery-section",
+"techniques": [
+"maximal-density",
+"typographic-hierarchy"
+]
+},
+{
+"id": "thehindu:10",
+"site": "thehindu",
+"ord": 10,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "thehindu:11",
+"site": "thehindu",
+"ord": 11,
+"pattern": "horizontal-rail",
+"techniques": [
+"typographic-hierarchy",
+"proximity-grouping",
+"repetition"
+]
+},
+{
+"id": "thehindu:12",
+"site": "thehindu",
+"ord": 12,
+"pattern": "gallery-section",
+"techniques": [
+"typographic-hierarchy"
+]
+},
+{
+"id": "thehindu:13",
+"site": "thehindu",
+"ord": 13,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "thehindu:14",
+"site": "thehindu",
+"ord": 14,
+"pattern": "gallery-section",
+"techniques": [
+"typographic-hierarchy"
+]
+},
+{
+"id": "thehindu:15",
+"site": "thehindu",
+"ord": 15,
+"pattern": "gallery-section",
+"techniques": [
+"typographic-hierarchy"
+]
+},
+{
+"id": "thehindu:16",
+"site": "thehindu",
+"ord": 16,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "thehindu:17",
+"site": "thehindu",
+"ord": 17,
+"pattern": "gallery-section",
+"techniques": [
+"typographic-hierarchy"
+]
+},
+{
+"id": "thehindu:18",
+"site": "thehindu",
+"ord": 18,
+"pattern": "testimonial-wall",
+"techniques": [
+"typographic-hierarchy"
+]
+},
+{
+"id": "thehindu:19",
+"site": "thehindu",
+"ord": 19,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "thehindu:20",
+"site": "thehindu",
+"ord": 20,
+"pattern": "gallery-section",
+"techniques": [
+"typographic-hierarchy"
+]
+},
+{
+"id": "thehindu:21",
+"site": "thehindu",
+"ord": 21,
+"pattern": "gallery-section",
+"techniques": [
+"typographic-hierarchy"
+]
+},
+{
+"id": "thehindu:22",
+"site": "thehindu",
+"ord": 22,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "thehindu:23",
+"site": "thehindu",
+"ord": 23,
+"pattern": "horizontal-rail",
+"techniques": [
+"typographic-hierarchy",
+"proximity-grouping",
+"repetition"
+]
+},
+{
+"id": "thehindu:24",
+"site": "thehindu",
+"ord": 24,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "thehindu:25",
+"site": "thehindu",
+"ord": 25,
+"pattern": "footer",
+"techniques": []
+},
+{
+"id": "theverge:0",
+"site": "theverge",
+"ord": 0,
+"pattern": "content:media",
+"techniques": []
+},
+{
+"id": "theverge:1",
+"site": "theverge",
+"ord": 1,
+"pattern": "gallery-section",
+"techniques": []
+},
+{
+"id": "theverge:2",
+"site": "theverge",
+"ord": 2,
+"pattern": "gallery-section",
+"techniques": []
+},
+{
+"id": "theverge:3",
+"site": "theverge",
+"ord": 3,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "theverge:4",
+"site": "theverge",
+"ord": 4,
+"pattern": "gallery-section",
+"techniques": []
+},
+{
+"id": "theverge:5",
+"site": "theverge",
+"ord": 5,
+"pattern": "gallery-section",
+"techniques": []
+},
+{
+"id": "theverge:6",
+"site": "theverge",
+"ord": 6,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "theverge:7",
+"site": "theverge",
+"ord": 7,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "theverge:8",
+"site": "theverge",
+"ord": 8,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "theverge:9",
+"site": "theverge",
+"ord": 9,
+"pattern": "content",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "theverge:10",
+"site": "theverge",
+"ord": 10,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "theverge:11",
+"site": "theverge",
+"ord": 11,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "theverge:12",
+"site": "theverge",
+"ord": 12,
+"pattern": "content",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "theverge:13",
+"site": "theverge",
+"ord": 13,
+"pattern": "content",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "theverge:14",
+"site": "theverge",
+"ord": 14,
+"pattern": "content",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "theverge:15",
+"site": "theverge",
+"ord": 15,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "theverge:16",
+"site": "theverge",
+"ord": 16,
+"pattern": "content",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "theverge:17",
+"site": "theverge",
+"ord": 17,
+"pattern": "content",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "theverge:18",
+"site": "theverge",
+"ord": 18,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "theverge:19",
+"site": "theverge",
+"ord": 19,
+"pattern": "content",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "theverge:20",
+"site": "theverge",
+"ord": 20,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "theverge:21",
+"site": "theverge",
+"ord": 21,
+"pattern": "content",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "theverge:22",
+"site": "theverge",
+"ord": 22,
+"pattern": "content",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "theverge:23",
+"site": "theverge",
+"ord": 23,
+"pattern": "content",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "theverge:24",
+"site": "theverge",
+"ord": 24,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "theverge:25",
+"site": "theverge",
+"ord": 25,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "theverge:26",
+"site": "theverge",
+"ord": 26,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "theverge:27",
+"site": "theverge",
+"ord": 27,
+"pattern": "content",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "theverge:28",
+"site": "theverge",
+"ord": 28,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "theverge:29",
+"site": "theverge",
+"ord": 29,
+"pattern": "content",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "theverge:30",
+"site": "theverge",
+"ord": 30,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "theverge:31",
+"site": "theverge",
+"ord": 31,
+"pattern": "content",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "theverge:32",
+"site": "theverge",
+"ord": 32,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "theverge:33",
+"site": "theverge",
+"ord": 33,
+"pattern": "content",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "theverge:34",
+"site": "theverge",
+"ord": 34,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "theverge:35",
+"site": "theverge",
+"ord": 35,
+"pattern": "content",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "toast:0",
+"site": "toast",
+"ord": 0,
+"pattern": "split-hero",
+"techniques": [
+"negative-space-figure",
+"typographic-hierarchy",
+"grid-discipline",
+"gaze-direction",
+"scale-contrast",
+"reading-path"
+]
+},
+{
+"id": "toast:1",
+"site": "toast",
+"ord": 1,
+"pattern": "gallery-section",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "toast:2",
+"site": "toast",
+"ord": 2,
+"pattern": "split-hero",
+"techniques": [
+"negative-space-figure",
+"typographic-hierarchy",
+"grid-discipline",
+"gaze-direction",
+"scale-contrast",
+"reading-path"
+]
+},
+{
+"id": "toast:3",
+"site": "toast",
+"ord": 3,
+"pattern": "content",
+"techniques": [
+"typographic-hierarchy",
+"scale-contrast",
+"grid-discipline"
+]
+},
+{
+"id": "toast:4",
+"site": "toast",
+"ord": 4,
+"pattern": "zigzag-features",
+"techniques": [
+"scale-contrast",
+"single-focus",
+"repetition",
+"reading-path"
+]
+},
+{
+"id": "toast:5",
+"site": "toast",
+"ord": 5,
+"pattern": "gallery-section",
+"techniques": [
+"scale-contrast"
+]
+},
+{
+"id": "toast:6",
+"site": "toast",
+"ord": 6,
+"pattern": "logo-wall",
+"techniques": [
+"typographic-hierarchy",
+"scale-contrast",
+"similarity-echo",
+"repetition"
+]
+},
+{
+"id": "toast:7",
+"site": "toast",
+"ord": 7,
+"pattern": "gallery-section",
+"techniques": [
+"scale-contrast"
+]
+},
+{
+"id": "toast:8",
+"site": "toast",
+"ord": 8,
+"pattern": "gallery-section",
+"techniques": [
+"typographic-hierarchy",
+"scale-contrast",
+"grid-discipline"
+]
+},
+{
+"id": "toast:9",
+"site": "toast",
+"ord": 9,
+"pattern": "content:media",
+"techniques": [
+"negative-space-figure",
+"scale-contrast"
+]
+},
+{
+"id": "toast:10",
+"site": "toast",
+"ord": 10,
+"pattern": "content",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "tripadvisor:0",
+"site": "tripadvisor",
+"ord": 0,
+"pattern": "gallery-section",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "tripadvisor:1",
+"site": "tripadvisor",
+"ord": 1,
+"pattern": "gallery-section",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "tripadvisor:2",
+"site": "tripadvisor",
+"ord": 2,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "tripadvisor:3",
+"site": "tripadvisor",
+"ord": 3,
+"pattern": "logo-wall",
+"techniques": [
+"negative-space-figure",
+"similarity-echo",
+"repetition"
+]
+},
+{
+"id": "tripadvisor:4",
+"site": "tripadvisor",
+"ord": 4,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "tripadvisor:5",
+"site": "tripadvisor",
+"ord": 5,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "tripadvisor:6",
+"site": "tripadvisor",
+"ord": 6,
+"pattern": "gallery-section",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "tripadvisor:7",
+"site": "tripadvisor",
+"ord": 7,
+"pattern": "gallery-section",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "tripadvisor:8",
+"site": "tripadvisor",
+"ord": 8,
+"pattern": "content:proof",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "tripadvisor:9",
+"site": "tripadvisor",
+"ord": 9,
+"pattern": "gallery-section",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "tripadvisor:10",
+"site": "tripadvisor",
+"ord": 10,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "tripadvisor:11",
+"site": "tripadvisor",
+"ord": 11,
+"pattern": "content",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "tripadvisor:12",
+"site": "tripadvisor",
+"ord": 12,
+"pattern": "content",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "tripadvisor:13",
+"site": "tripadvisor",
+"ord": 13,
+"pattern": "content",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "ubereats:0",
+"site": "ubereats",
+"ord": 0,
+"pattern": "site-header",
+"techniques": []
+},
+{
+"id": "ubereats:1",
+"site": "ubereats",
+"ord": 1,
+"pattern": "statement-hero",
+"techniques": [
+"maximal-density",
+"crop-tension",
+"isolation",
+"scale-contrast"
+]
+},
+{
+"id": "ubereats:2",
+"site": "ubereats",
+"ord": 2,
+"pattern": "gallery-section",
+"techniques": []
+},
+{
+"id": "ubereats:3",
+"site": "ubereats",
+"ord": 3,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "ubereats:4",
+"site": "ubereats",
+"ord": 4,
+"pattern": "footer",
+"techniques": []
+},
+{
+"id": "unacademy:0",
+"site": "unacademy",
+"ord": 0,
+"pattern": "split-hero",
+"techniques": [
+"negative-space-figure",
+"typographic-hierarchy",
+"gaze-direction",
+"scale-contrast",
+"reading-path"
+]
+},
+{
+"id": "unacademy:1",
+"site": "unacademy",
+"ord": 1,
+"pattern": "zigzag-features",
+"techniques": [
+"maximal-density",
+"grid-discipline",
+"single-focus",
+"repetition",
+"reading-path"
+]
+},
+{
+"id": "unacademy:2",
+"site": "unacademy",
+"ord": 2,
+"pattern": "content:media",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "unacademy:3",
+"site": "unacademy",
+"ord": 3,
+"pattern": "feature-grid",
+"techniques": [
+"typographic-hierarchy",
+"scale-contrast"
+]
+},
+{
+"id": "unacademy:4",
+"site": "unacademy",
+"ord": 4,
+"pattern": "footer",
+"techniques": []
+},
+{
+"id": "unicef:0",
+"site": "unicef",
+"ord": 0,
+"pattern": "site-header",
+"techniques": []
+},
+{
+"id": "unicef:1",
+"site": "unicef",
+"ord": 1,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "unicef:2",
+"site": "unicef",
+"ord": 2,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "unicef:3",
+"site": "unicef",
+"ord": 3,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "unicef:4",
+"site": "unicef",
+"ord": 4,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "unicef:5",
+"site": "unicef",
+"ord": 5,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "unicef:6",
+"site": "unicef",
+"ord": 6,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "unicef:7",
+"site": "unicef",
+"ord": 7,
+"pattern": "content:proof",
+"techniques": []
+},
+{
+"id": "unicef:8",
+"site": "unicef",
+"ord": 8,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "unicef:9",
+"site": "unicef",
+"ord": 9,
+"pattern": "footer",
+"techniques": []
+},
+{
+"id": "vercel:0",
+"site": "vercel",
+"ord": 0,
+"pattern": "campaign-hero",
+"techniques": [
+"negative-space-figure",
+"semantic-contrast",
+"festive-codes",
+"cultural-reference"
+]
+},
+{
+"id": "vercel:1",
+"site": "vercel",
+"ord": 1,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "vercel:2",
+"site": "vercel",
+"ord": 2,
+"pattern": "gallery-section",
+"techniques": []
+},
+{
+"id": "vercel:3",
+"site": "vercel",
+"ord": 3,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "vercel:4",
+"site": "vercel",
+"ord": 4,
+"pattern": "logo-wall",
+"techniques": [
+"maximal-density",
+"similarity-echo",
+"repetition"
+]
+},
+{
+"id": "wazirx:0",
+"site": "wazirx",
+"ord": 0,
+"pattern": "split-hero",
+"techniques": [
+"gaze-direction",
+"scale-contrast",
+"reading-path"
+]
+},
+{
+"id": "wazirx:1",
+"site": "wazirx",
+"ord": 1,
+"pattern": "gallery-section",
+"techniques": []
+},
+{
+"id": "wazirx:2",
+"site": "wazirx",
+"ord": 2,
+"pattern": "content:media",
+"techniques": []
+},
+{
+"id": "wazirx:3",
+"site": "wazirx",
+"ord": 3,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "wazirx:4",
+"site": "wazirx",
+"ord": 4,
+"pattern": "gallery-section",
+"techniques": []
+},
+{
+"id": "wazirx:5",
+"site": "wazirx",
+"ord": 5,
+"pattern": "gallery-section",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "wazirx:6",
+"site": "wazirx",
+"ord": 6,
+"pattern": "steps-band",
+"techniques": []
+},
+{
+"id": "wazirx:7",
+"site": "wazirx",
+"ord": 7,
+"pattern": "gallery-section",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "wazirx:8",
+"site": "wazirx",
+"ord": 8,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "wazirx:9",
+"site": "wazirx",
+"ord": 9,
+"pattern": "footer",
+"techniques": []
+},
+{
+"id": "webflow:0",
+"site": "webflow",
+"ord": 0,
+"pattern": "split-hero",
+"techniques": [
+"maximal-density",
+"typographic-hierarchy",
+"grid-discipline",
+"gaze-direction",
+"scale-contrast",
+"reading-path"
+]
+},
+{
+"id": "webflow:1",
+"site": "webflow",
+"ord": 1,
+"pattern": "logo-wall",
+"techniques": [
+"negative-space-figure",
+"similarity-echo",
+"repetition"
+]
+},
+{
+"id": "webflow:2",
+"site": "webflow",
+"ord": 2,
+"pattern": "gallery-section",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "webflow:3",
+"site": "webflow",
+"ord": 3,
+"pattern": "logo-wall",
+"techniques": [
+"negative-space-figure",
+"similarity-echo",
+"repetition"
+]
+},
+{
+"id": "webflow:4",
+"site": "webflow",
+"ord": 4,
+"pattern": "gallery-section",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "webflow:5",
+"site": "webflow",
+"ord": 5,
+"pattern": "horizontal-rail",
+"techniques": [
+"grid-discipline",
+"proximity-grouping",
+"repetition"
+]
+},
+{
+"id": "wellfound:0",
+"site": "wellfound",
+"ord": 0,
+"pattern": "site-header",
+"techniques": [
+"typographic-hierarchy",
+"scale-contrast"
+]
+},
+{
+"id": "wellfound:1",
+"site": "wellfound",
+"ord": 1,
+"pattern": "logo-wall",
+"techniques": [
+"maximal-density",
+"similarity-echo",
+"repetition"
+]
+},
+{
+"id": "wellfound:2",
+"site": "wellfound",
+"ord": 2,
+"pattern": "content",
+"techniques": [
+"typographic-hierarchy",
+"grid-discipline"
+]
+},
+{
+"id": "wellfound:3",
+"site": "wellfound",
+"ord": 3,
+"pattern": "content",
+"techniques": [
+"negative-space-figure",
+"typographic-hierarchy",
+"grid-discipline"
+]
+},
+{
+"id": "wellfound:4",
+"site": "wellfound",
+"ord": 4,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "wellfound:5",
+"site": "wellfound",
+"ord": 5,
+"pattern": "testimonial-wall",
+"techniques": [
+"negative-space-figure",
+"grid-discipline"
+]
+},
+{
+"id": "wellfound:6",
+"site": "wellfound",
+"ord": 6,
+"pattern": "faq-accordion",
+"techniques": [
+"reduction",
+"progressive-disclosure"
+]
+},
+{
+"id": "wellfound:7",
+"site": "wellfound",
+"ord": 7,
+"pattern": "cta-band",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "wellfound:8",
+"site": "wellfound",
+"ord": 8,
+"pattern": "footer",
+"techniques": []
+},
+{
+"id": "wellfound:9",
+"site": "wellfound",
+"ord": 9,
+"pattern": "footer",
+"techniques": []
+},
+{
+"id": "wellfound:10",
+"site": "wellfound",
+"ord": 10,
+"pattern": "footer",
+"techniques": []
+},
+{
+"id": "wellfound:11",
+"site": "wellfound",
+"ord": 11,
+"pattern": "footer",
+"techniques": []
+},
+{
+"id": "wellfound:12",
+"site": "wellfound",
+"ord": 12,
+"pattern": "footer",
+"techniques": []
+},
+{
+"id": "whoop:0",
+"site": "whoop",
+"ord": 0,
+"pattern": "split-hero",
+"techniques": [
+"single-focus",
+"gaze-direction",
+"scale-contrast",
+"reading-path"
+]
+},
+{
+"id": "whoop:1",
+"site": "whoop",
+"ord": 1,
+"pattern": "horizontal-rail",
+"techniques": [
+"proximity-grouping",
+"repetition"
+]
+},
+{
+"id": "whoop:2",
+"site": "whoop",
+"ord": 2,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "whoop:3",
+"site": "whoop",
+"ord": 3,
+"pattern": "feature-grid",
+"techniques": [
+"negative-space-figure",
+"grid-discipline"
+]
+},
+{
+"id": "whoop:4",
+"site": "whoop",
+"ord": 4,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "wise:0",
+"site": "wise",
+"ord": 0,
+"pattern": "cta-band",
+"techniques": []
+},
+{
+"id": "wise:1",
+"site": "wise",
+"ord": 1,
+"pattern": "content",
+"techniques": [
+"typographic-hierarchy"
+]
+},
+{
+"id": "wise:2",
+"site": "wise",
+"ord": 2,
+"pattern": "content",
+"techniques": [
+"typographic-hierarchy"
+]
+},
+{
+"id": "wise:3",
+"site": "wise",
+"ord": 3,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "wise:4",
+"site": "wise",
+"ord": 4,
+"pattern": "steps-band",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "wise:5",
+"site": "wise",
+"ord": 5,
+"pattern": "horizontal-rail",
+"techniques": [
+"typographic-hierarchy",
+"proximity-grouping",
+"repetition"
+]
+},
+{
+"id": "wise:6",
+"site": "wise",
+"ord": 6,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "wise:7",
+"site": "wise",
+"ord": 7,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "wise:8",
+"site": "wise",
+"ord": 8,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "wise:9",
+"site": "wise",
+"ord": 9,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "wise:10",
+"site": "wise",
+"ord": 10,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "wise:11",
+"site": "wise",
+"ord": 11,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "wise:12",
+"site": "wise",
+"ord": 12,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "wise:13",
+"site": "wise",
+"ord": 13,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "wise:14",
+"site": "wise",
+"ord": 14,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "wise:15",
+"site": "wise",
+"ord": 15,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "wise:16",
+"site": "wise",
+"ord": 16,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "wise:17",
+"site": "wise",
+"ord": 17,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "wise:18",
+"site": "wise",
+"ord": 18,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "wise:19",
+"site": "wise",
+"ord": 19,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "wise:20",
+"site": "wise",
+"ord": 20,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "wise:21",
+"site": "wise",
+"ord": 21,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "wise:22",
+"site": "wise",
+"ord": 22,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "wise:23",
+"site": "wise",
+"ord": 23,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "wise:24",
+"site": "wise",
+"ord": 24,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "wise:25",
+"site": "wise",
+"ord": 25,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "wise:26",
+"site": "wise",
+"ord": 26,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "wise:27",
+"site": "wise",
+"ord": 27,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "wise:28",
+"site": "wise",
+"ord": 28,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "wise:29",
+"site": "wise",
+"ord": 29,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "wise:30",
+"site": "wise",
+"ord": 30,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "wise:31",
+"site": "wise",
+"ord": 31,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "wise:32",
+"site": "wise",
+"ord": 32,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "wise:33",
+"site": "wise",
+"ord": 33,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "wise:34",
+"site": "wise",
+"ord": 34,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "wise:35",
+"site": "wise",
+"ord": 35,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "zerion:0",
+"site": "zerion",
+"ord": 0,
+"pattern": "sticky-header",
+"techniques": [
+"reduction",
+"alignment-axis"
+]
+},
+{
+"id": "zerion:1",
+"site": "zerion",
+"ord": 1,
+"pattern": "split-hero",
+"techniques": [
+"negative-space-figure",
+"gaze-direction",
+"scale-contrast",
+"reading-path"
+]
+},
+{
+"id": "zerion:2",
+"site": "zerion",
+"ord": 2,
+"pattern": "gallery-section",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "zerion:3",
+"site": "zerion",
+"ord": 3,
+"pattern": "gallery-section",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "zerion:4",
+"site": "zerion",
+"ord": 4,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "zerion:5",
+"site": "zerion",
+"ord": 5,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "zerion:6",
+"site": "zerion",
+"ord": 6,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "zerion:7",
+"site": "zerion",
+"ord": 7,
+"pattern": "gallery-section",
+"techniques": [
+"typographic-hierarchy"
+]
+},
+{
+"id": "zerion:8",
+"site": "zerion",
+"ord": 8,
+"pattern": "testimonial-wall",
+"techniques": [
+"maximal-density"
+]
+},
+{
+"id": "zerion:9",
+"site": "zerion",
+"ord": 9,
+"pattern": "gallery-section",
+"techniques": [
+"negative-space-figure",
+"typographic-hierarchy"
+]
+},
+{
+"id": "zerion:10",
+"site": "zerion",
+"ord": 10,
+"pattern": "gallery-section",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "zerion:11",
+"site": "zerion",
+"ord": 11,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "zerion:12",
+"site": "zerion",
+"ord": 12,
+"pattern": "faq-accordion",
+"techniques": [
+"typographic-hierarchy",
+"reduction",
+"progressive-disclosure"
+]
+},
+{
+"id": "zerion:13",
+"site": "zerion",
+"ord": 13,
+"pattern": "cta-band",
+"techniques": []
+},
+{
+"id": "zerion:14",
+"site": "zerion",
+"ord": 14,
+"pattern": "footer",
+"techniques": []
+},
+{
+"id": "zerodha:0",
+"site": "zerodha",
+"ord": 0,
+"pattern": "site-header",
+"techniques": [
+"repetition"
+]
+},
+{
+"id": "zerodha:1",
+"site": "zerodha",
+"ord": 1,
+"pattern": "cta-band",
+"techniques": []
+},
+{
+"id": "zerodha:2",
+"site": "zerodha",
+"ord": 2,
+"pattern": "content",
+"techniques": [
+"typographic-hierarchy"
+]
+},
+{
+"id": "zerodha:3",
+"site": "zerodha",
+"ord": 3,
+"pattern": "content:media",
+"techniques": []
+},
+{
+"id": "zerodha:4",
+"site": "zerodha",
+"ord": 4,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "zerodha:5",
+"site": "zerodha",
+"ord": 5,
+"pattern": "cta-band",
+"techniques": []
+},
+{
+"id": "zerodha:6",
+"site": "zerodha",
+"ord": 6,
+"pattern": "footer",
+"techniques": [
+"repetition"
+]
+},
+{
+"id": "zoho:0",
+"site": "zoho",
+"ord": 0,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "zoho:1",
+"site": "zoho",
+"ord": 1,
+"pattern": "logo-wall",
+"techniques": [
+"similarity-echo",
+"repetition"
+]
+},
+{
+"id": "zoho:2",
+"site": "zoho",
+"ord": 2,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "zoho:3",
+"site": "zoho",
+"ord": 3,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "zoho:4",
+"site": "zoho",
+"ord": 4,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "zoho:5",
+"site": "zoho",
+"ord": 5,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "zoho:6",
+"site": "zoho",
+"ord": 6,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "zoho:7",
+"site": "zoho",
+"ord": 7,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "zoho:8",
+"site": "zoho",
+"ord": 8,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "zoho:9",
+"site": "zoho",
+"ord": 9,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "zoho:10",
+"site": "zoho",
+"ord": 10,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "zoho:11",
+"site": "zoho",
+"ord": 11,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "zoho:12",
+"site": "zoho",
+"ord": 12,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "zoho:13",
+"site": "zoho",
+"ord": 13,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "zoho:14",
+"site": "zoho",
+"ord": 14,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "zoho:15",
+"site": "zoho",
+"ord": 15,
+"pattern": "content",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "zoho:16",
+"site": "zoho",
+"ord": 16,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "zoho:17",
+"site": "zoho",
+"ord": 17,
+"pattern": "content",
+"techniques": [
+"typographic-hierarchy"
+]
+},
+{
+"id": "zoho:18",
+"site": "zoho",
+"ord": 18,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "zoho:19",
+"site": "zoho",
+"ord": 19,
+"pattern": "pricing-table",
+"techniques": [
+"alignment-axis",
+"colour-contrast",
+"pattern-break"
+]
+},
+{
+"id": "zoho:20",
+"site": "zoho",
+"ord": 20,
+"pattern": "logo-wall",
+"techniques": [
+"maximal-density",
+"similarity-echo",
+"repetition"
+]
+},
+{
+"id": "zoho:21",
+"site": "zoho",
+"ord": 21,
+"pattern": "cta-band",
+"techniques": [
+"repetition"
+]
+},
+{
+"id": "zoho:22",
+"site": "zoho",
+"ord": 22,
+"pattern": "testimonial-wall",
+"techniques": []
+},
+{
+"id": "zoho:23",
+"site": "zoho",
+"ord": 23,
+"pattern": "content:proof",
+"techniques": [
+"typographic-hierarchy"
+]
+},
+{
+"id": "zoho:24",
+"site": "zoho",
+"ord": 24,
+"pattern": "content:proof",
+"techniques": [
+"negative-space-figure"
+]
+},
+{
+"id": "zoho:25",
+"site": "zoho",
+"ord": 25,
+"pattern": "content",
+"techniques": []
+},
+{
+"id": "zoho:26",
+"site": "zoho",
+"ord": 26,
+"pattern": "footer",
+"techniques": []
+},
+{
+"id": "zoho:27",
+"site": "zoho",
+"ord": 27,
+"pattern": "footer",
+"techniques": []
+}
+],
+"pattern_serves_role": [
+{
+"pattern": "campaign-hero",
+"role": "offer"
+},
+{
+"pattern": "split-hero",
+"role": "offer"
+},
+{
+"pattern": "statement-hero",
+"role": "offer"
+},
+{
+"pattern": "review-summary",
+"role": "proof"
+},
+{
+"pattern": "logo-wall",
+"role": "proof"
+},
+{
+"pattern": "trust-badges",
+"role": "proof"
+},
+{
+"pattern": "kpi-dashboard",
+"role": "proof-process-visibility"
+},
+{
+"pattern": "scrollytelling",
+"role": "proof-process-visibility"
+},
+{
+"pattern": "timeline",
+"role": "proof-process-visibility"
+},
+{
+"pattern": "regulatory-disclosure",
+"role": "proof-credentials"
+},
+{
+"pattern": "logo-wall",
+"role": "proof-credentials"
+},
+{
+"pattern": "trust-badges",
+"role": "proof-credentials"
+},
+{
+"pattern": "horizontal-rail",
+"role": "proof-testimonials"
+},
+{
+"pattern": "review-summary",
+"role": "proof-testimonials"
+},
+{
+"pattern": "lightbox-gallery",
+"role": "proof-documents"
+},
+{
+"pattern": "gst-invoice-summary",
+"role": "proof-documents"
+},
+{
+"pattern": "regulatory-disclosure",
+"role": "proof-documents"
+},
+{
+"pattern": "regulatory-disclosure",
+"role": "proof-guarantees"
+},
+{
+"pattern": "trust-badges",
+"role": "proof-guarantees"
+},
+{
+"pattern": "compare-slider",
+"role": "objection-handling"
+},
+{
+"pattern": "faq-accordion",
+"role": "objection-handling"
+},
+{
+"pattern": "scrollytelling",
+"role": "how-it-works"
+},
+{
+"pattern": "onboarding-carousel",
+"role": "how-it-works"
+},
+{
+"pattern": "timeline",
+"role": "how-it-works"
+},
+{
+"pattern": "phone-otp-login",
+"role": "cta"
+},
+{
+"pattern": "upi-first-checkout",
+"role": "cta"
+},
+{
+"pattern": "sticky-add-to-cart",
+"role": "cta"
+},
+{
+"pattern": "logo-wall",
+"role": "identity"
+},
+{
+"pattern": "statement-hero",
+"role": "identity"
+},
+{
+"pattern": "emi-calculator",
+"role": "risk-reversal"
+},
+{
+"pattern": "regulatory-disclosure",
+"role": "risk-reversal"
+},
+{
+"pattern": "trust-badges",
+"role": "risk-reversal"
+}
+]
+}

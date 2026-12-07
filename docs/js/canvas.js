@@ -1,0 +1,275 @@
+// An Iris-style graph canvas: curved, colour-coded strings on a dot grid. Eye (radial) or tree layout,
+// a spacing control, pan, zoom, drag, fit to view, and a ripple that runs along a path.
+
+const NS = 'http://www.w3.org/2000/svg';
+const el = (tag, attrs = {}, parent) => {
+  const n = document.createElementNS(NS, tag);
+  for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+  if (parent) parent.appendChild(n);
+  return n;
+};
+
+export const LAYERS = {
+  hub: { name: 'Product', colour: 'var(--wf-red)' },
+  food: { name: 'Recipe and ingredient taxonomy', colour: 'var(--wf-teal)' },
+  price: { name: 'Price and proof facts', colour: 'var(--wf-blue)' },
+  claims: { name: 'Lines on every surface', colour: 'var(--wf-ink-soft)' },
+  reader: { name: 'Reader worries', colour: 'var(--wf-plum)' },
+  rival: { name: 'Rival product', colour: 'var(--wf-grey)' },
+  taste: { name: 'Client taste', colour: 'var(--wf-ochre)' },
+};
+
+// Angular sector for each layer in the eye view, in degrees clockwise from the top.
+const SECTOR = { food: [-78, 78], price: [96, 150], claims: [150, 238], reader: [238, 282], rival: [78, 96], taste: [282, 300] };
+const FOOD_FACTS = new Set(['allergens', 'vegan', 'vegetarian']);
+
+export function layerOf(n, foodSet) {
+  if (n.label === 'Product') return n.id.includes('~rival') ? 'rival' : 'hub';
+  if (n.label === 'Part' || n.label === 'Ingredient') return foodSet.has(n.key) ? 'food' : 'rival';
+  if (n.label === 'Fact') {
+    const key = n.id.split(':').pop();
+    if (FOOD_FACTS.has(key)) return 'food';
+    if (key.startsWith('rival')) return 'rival';
+    return 'price';
+  }
+  if (n.label === 'Claim') return 'claims';
+  if (n.label === 'Concern' || n.label === 'Viewer' || n.label === 'Role') return 'reader';
+  return 'taste';
+}
+
+export function shortLabel(n) {
+  if (n.label === 'Ingredient') return n.id;                       // canonical Open Food Facts id
+  if (n.label === 'Fact') return n.id.split(':').pop();
+  if (n.label === 'Claim') return n.id.split(':').pop();
+  if (n.label === 'Part') return n.name || n.id.split('/').pop();
+  if (n.label === 'Concern') return n.question || n.id;
+  return n.name || n.id;
+}
+
+export class GraphCanvas {
+  constructor(host, { onSelect } = {}) {
+    this.host = host;
+    this.onSelect = onSelect;
+    this.mode = 'eye';
+    this.spacing = 1;
+    this.view = { x: 0, y: 0, k: 1 };
+    this.svg = el('svg', { class: 'gc', role: 'img', 'aria-label': 'Graph of the product, its facts and every line it writes' }, host);
+    this.root = el('g', {}, this.svg);
+    this.gEdges = el('g', { class: 'gc-edges' }, this.root);
+    this.gNodes = el('g', { class: 'gc-nodes' }, this.root);
+    this.pinned = new Map();
+    this.#wire();
+  }
+
+  setData({ nodes, edges }) {
+    this.nodes = nodes.map(n => ({ ...n }));
+    this.edges = edges.filter(e => e.from !== e.to);
+    this.byKey = new Map(this.nodes.map(n => [n.key, n]));
+    const hub = this.nodes.find(n => n.label === 'Product' && !n.id.includes('~rival'));
+    this.hub = hub;
+    // BFS distance from the product over undirected edges; food set = recipe side of the hub
+    const adj = new Map(this.nodes.map(n => [n.key, []]));
+    for (const e of this.edges) { adj.get(e.from)?.push(e.to); adj.get(e.to)?.push(e.from); }
+    this.adj = adj;
+    const dist = new Map([[hub.key, 0]]);
+    const parent = new Map();
+    const queue = [hub.key];
+    const rivalKeys = new Set(this.nodes.filter(n => n.label === 'Product' && n.id.includes('~rival')).map(n => n.key));
+    while (queue.length) {
+      const k = queue.shift();
+      for (const m of adj.get(k) || []) if (!dist.has(m)) { dist.set(m, dist.get(k) + 1); parent.set(m, k); queue.push(m); }
+    }
+    const food = new Set();
+    const viaRival = new Set(rivalKeys);
+    const containsDown = (start, into) => {
+      const st = [start];
+      while (st.length) {
+        const k = st.pop();
+        for (const e of this.edges) if (e.from === k && (e.type === 'CONTAINS' || e.type === 'IS_A') && !into.has(e.to)) { into.add(e.to); st.push(e.to); }
+      }
+    };
+    containsDown(hub.key, food);
+    for (const r of rivalKeys) containsDown(r, viaRival);
+    for (const n of this.nodes) {
+      n.dist = dist.get(n.key) ?? 6;
+      n.parent = parent.get(n.key);
+      n.layer = layerOf(n, food);
+      if (n.layer === 'food' && viaRival.has(n.key) && !food.has(n.key)) n.layer = 'rival';
+    }
+    this.layout();
+    this.draw();
+    this.fit();
+  }
+
+  setMode(mode) { this.mode = mode; this.layout(); this.draw(); this.fit(); }
+  setSpacing(s) { this.spacing = s; this.layout(); this.draw(); }
+
+  layout() {
+    const groups = new Map();
+    for (const n of this.nodes) {
+      if (n === this.hub) continue;
+      const g = `${n.layer}|${n.dist}`;
+      if (!groups.has(g)) groups.set(g, []);
+      groups.get(g).push(n);
+    }
+    this.hub.x = 0; this.hub.y = 0; this.hub.a = 0;
+    const order = [...groups.keys()].sort((a, b) => +a.split('|')[1] - +b.split('|')[1]);
+    for (const g of order) {
+      const [layer, d] = g.split('|');
+      const list = groups.get(g);
+      // keep children near their parent: sort by the parent's angle (eye) or y (tree)
+      list.sort((p, q) => ((this.byKey.get(p.parent)?.a ?? 0) - (this.byKey.get(q.parent)?.a ?? 0)) || p.key.localeCompare(q.key));
+      const [a0, a1] = SECTOR[layer] || [0, 360];
+      list.forEach((n, i) => {
+        const t = list.length === 1 ? 0.5 : i / (list.length - 1);
+        n.a = a0 + (a1 - a0) * t;
+        if (this.mode === 'eye') {
+          const r = (layer === 'claims' ? 430 : 92 + 92 * (+d)) * this.spacing;
+          const rad = (n.a - 90) * Math.PI / 180;
+          n.x = Math.cos(rad) * r; n.y = Math.sin(rad) * r;
+        } else {
+          const lanes = Object.keys(SECTOR);
+          const lane = lanes.indexOf(layer);
+          n.x = (layer === 'claims' ? 6 : +d) * 190 * this.spacing;
+          n.y = (lane * 260 + (i - list.length / 2) * 26) * this.spacing;
+        }
+      });
+    }
+    for (const [key, p] of this.pinned) { const n = this.byKey.get(key); if (n) { n.x = p.x; n.y = p.y; } }
+  }
+
+  curve(a, b) {
+    if (this.mode === 'tree') {
+      const mx = (a.x + b.x) / 2;
+      return `M${a.x},${a.y} C${mx},${a.y} ${mx},${b.y} ${b.x},${b.y}`;
+    }
+    // radial S-curve: leave each node along its own spoke
+    const out = p => { const len = Math.hypot(p.x, p.y) || 1; return [p.x / len, p.y / len]; };
+    const [ax, ay] = out(a), [bx, by] = out(b);
+    const k = Math.hypot(b.x - a.x, b.y - a.y) * 0.38;
+    return `M${a.x},${a.y} C${a.x + ax * k},${a.y + ay * k} ${b.x - bx * k},${b.y - by * k} ${b.x},${b.y}`;
+  }
+
+  draw() {
+    this.gEdges.replaceChildren(); this.gNodes.replaceChildren();
+    this.edgeEls = new Map();
+    for (const e of this.edges) {
+      const a = this.byKey.get(e.from), b = this.byKey.get(e.to);
+      if (!a || !b) continue;
+      const layer = b.layer === 'claims' ? a.layer : b.layer;
+      const p = el('path', { d: this.curve(a, b), class: `gc-e gc-${layer}`, 'data-type': e.type }, this.gEdges);
+      this.edgeEls.set(`${e.from}>${e.to}`, p);
+    }
+    this.nodeEls = new Map();
+    const many = this.nodes.length > 140;
+    for (const n of this.nodes) {
+      const g = el('g', { class: `gc-n gc-${n.layer} gc-${n.label.toLowerCase()}`, transform: `translate(${n.x},${n.y})`, tabindex: 0,
+        role: 'button', 'aria-label': `${n.label} ${shortLabel(n)}` }, this.gNodes);
+      g.dataset.key = n.key;
+      const label = shortLabel(n);
+      if (n === this.hub) {
+        el('circle', { r: 30, class: 'gc-hub' }, g);
+        const t = el('text', { y: 54, 'text-anchor': 'middle', class: 'gc-t gc-serif' }, g); t.textContent = n.name || n.id;
+      } else if (n.label === 'Fact' || n.label === 'Part' || n.label === 'Concern') {
+        const w = Math.min(220, 14 + label.length * (n.label === 'Concern' ? 6.3 : 6.8));
+        el('rect', { x: -w / 2, y: -11, width: w, height: 22, rx: n.label === 'Concern' ? 11 : 2, class: 'gc-box' }, g);
+        const t = el('text', { y: 4, 'text-anchor': 'middle', class: `gc-t ${n.label === 'Concern' ? '' : 'gc-mono'}` }, g); t.textContent = label;
+      } else if (n.label === 'Claim') {
+        el('circle', { r: 6, class: 'gc-dot' }, g);
+        const t = el('text', { x: 10, y: 4, class: 'gc-t gc-mono' }, g); t.textContent = label;
+      } else {
+        el('circle', { r: n.label === 'Product' ? 16 : 5.5, class: 'gc-dot' }, g);
+        if (!many || n.dist <= 2 || n.label === 'Product') {
+          const t = el('text', { x: 9, y: 4, class: 'gc-t gc-mono' }, g); t.textContent = label;
+        }
+      }
+      this.nodeEls.set(n.key, g);
+    }
+    this.#apply();
+  }
+
+  fit() {
+    const box = this.host.getBoundingClientRect();
+    if (!box.width || !this.nodes?.length) return;
+    const xs = this.nodes.map(n => n.x), ys = this.nodes.map(n => n.y);
+    const [x0, x1, y0, y1] = [Math.min(...xs) - 120, Math.max(...xs) + 200, Math.min(...ys) - 70, Math.max(...ys) + 80];
+    const k = Math.min(box.width / (x1 - x0), box.height / (y1 - y0), 1.6);
+    this.view = { k, x: box.width / 2 - k * (x0 + x1) / 2, y: box.height / 2 - k * (y0 + y1) / 2 };
+    this.#apply();
+  }
+
+  // Highlight a chain of node keys and run the ripple along it, hop by hop.
+  ripple(keys) {
+    this.svg.classList.add('gc-dim');
+    for (const g of this.nodeEls.values()) g.classList.remove('on');
+    for (const p of this.edgeEls.values()) p.classList.remove('on', 'run');
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    keys.forEach((k, i) => {
+      const g = this.nodeEls.get(k);
+      setTimeout(() => g?.classList.add('on'), reduced ? 0 : i * 260);
+      if (i) {
+        const p = this.edgeEls.get(`${keys[i - 1]}>${k}`) || this.edgeEls.get(`${k}>${keys[i - 1]}`);
+        if (p) {
+          const len = p.getTotalLength();
+          p.style.strokeDasharray = `${len}`; p.style.strokeDashoffset = reduced ? 0 : `${len}`;
+          setTimeout(() => { p.classList.add('on', 'run'); p.style.strokeDashoffset = '0'; }, reduced ? 0 : (i - 1) * 260);
+        }
+      }
+    });
+  }
+
+  clearRipple() {
+    this.svg.classList.remove('gc-dim');
+    for (const g of this.nodeEls.values()) g.classList.remove('on');
+    for (const p of this.edgeEls.values()) { p.classList.remove('on', 'run'); p.style.strokeDasharray = ''; p.style.strokeDashoffset = ''; }
+  }
+
+  #apply() { this.root.setAttribute('transform', `translate(${this.view.x},${this.view.y}) scale(${this.view.k})`); }
+
+  #wire() {
+    let drag = null;
+    const pt = ev => ({ x: (ev.offsetX - this.view.x) / this.view.k, y: (ev.offsetY - this.view.y) / this.view.k });
+    this.svg.addEventListener('pointerdown', ev => {
+      const g = ev.target.closest('.gc-n');
+      drag = g ? { node: this.byKey.get(g.dataset.key), start: pt(ev), moved: false }
+        : { pan: true, sx: ev.clientX - this.view.x, sy: ev.clientY - this.view.y };
+      this.svg.setPointerCapture(ev.pointerId);
+    });
+    this.svg.addEventListener('pointermove', ev => {
+      if (!drag) return;
+      if (drag.pan) { this.view.x = ev.clientX - drag.sx; this.view.y = ev.clientY - drag.sy; this.#apply(); return; }
+      const p = pt(ev);
+      if (Math.hypot(p.x - drag.start.x, p.y - drag.start.y) > 3) drag.moved = true;
+      if (drag.moved) {
+        drag.node.x = p.x; drag.node.y = p.y; this.pinned.set(drag.node.key, { x: p.x, y: p.y });
+        this.nodeEls.get(drag.node.key).setAttribute('transform', `translate(${p.x},${p.y})`);
+        for (const e of this.edges) if (e.from === drag.node.key || e.to === drag.node.key) {
+          this.edgeEls.get(`${e.from}>${e.to}`)?.setAttribute('d', this.curve(this.byKey.get(e.from), this.byKey.get(e.to)));
+        }
+      }
+    });
+    this.svg.addEventListener('pointerup', () => {
+      if (drag?.node && !drag.moved) this.select(drag.node.key);
+      drag = null;
+    });
+    this.svg.addEventListener('wheel', ev => {
+      ev.preventDefault();
+      const k = Math.max(0.25, Math.min(3, this.view.k * (ev.deltaY < 0 ? 1.12 : 1 / 1.12)));
+      this.view.x = ev.offsetX - (ev.offsetX - this.view.x) * (k / this.view.k);
+      this.view.y = ev.offsetY - (ev.offsetY - this.view.y) * (k / this.view.k);
+      this.view.k = k; this.#apply();
+    }, { passive: false });
+    this.svg.addEventListener('keydown', ev => {
+      const g = ev.target.closest?.('.gc-n');
+      if (g && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); this.select(g.dataset.key); }
+    });
+  }
+
+  resetPlacements() { this.pinned.clear(); this.spacing = 1; this.layout(); this.draw(); this.fit(); }
+
+  select(key) {
+    for (const g of this.nodeEls.values()) g.classList.remove('sel');
+    this.nodeEls.get(key)?.classList.add('sel');
+    this.onSelect?.(this.byKey.get(key), (this.adj.get(key) || []).map(k => this.byKey.get(k)).filter(Boolean));
+  }
+}
