@@ -104,3 +104,11 @@ fact). The whole eval was rerun once, so every timing is fresh. Moved at 1,000 p
 graph 11,062 -> 10,459 (86.5% -> 87.2%); one-hop 42.9% -> 42.3%; flat per change 12,573 -> 11,852 (98.3% -> 98.8%).
 Graph C1 stays 0, products recomputed are unchanged, and all four clauses are still met. The tie rule here was already
 alphabetical; the Python demo engine now uses it too.
+
+Deviation (added 7 Dec 2026, after QA sweep 2): a new food-only line, `hero.tagline` (it reads only the vegan fact),
+joins `FOOD_LINES`, so the lines scored per product are 8, not 7; allergen ids in lines now read as words, which changes
+no comparison. The whole eval was rerun once, so every timing is fresh. Moved at 1,000 products: (a) wrong lines
+11,217 -> 11,923; (b) 8,006 -> 8,250; graph p95 97.52 -> 97.41 ms, (c) p95 15.15 -> 17.34 ms. C3: changed lines
+12,001 -> 12,922; graph 10,459 -> 11,299 (87.2% -> 87.4%); one-hop 42.3% -> 44.2%; flat per change 11,852 -> 12,768
+(98.8%). Graph C1 stays 0, products recomputed are unchanged, and all four clauses are still met. The Relate WASM bench
+(`results/catalogue-browser.json`) was not rerun: it measures time, not lines.

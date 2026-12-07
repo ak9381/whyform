@@ -33,7 +33,7 @@ class Catalogue(unittest.TestCase):
         before = {p: engine.lines(c, p) for p in ('daybreak-bar', 'daybreak-bar-us')}
         self.assertEqual(catalogue.load(c, PRODUCTS, parts=('en:coconut-oil',)), 6)
         self.assertEqual({p: engine.lines(c, p) for p in before}, before)
-        self.assertEqual(len(catalogue.FOOD_LINES), 7)
+        self.assertEqual(len(catalogue.FOOD_LINES), 8)
 
     def test_supplier_swap_to_ghee_touches_only_linked_products(self):
         c = loaded()

@@ -2,7 +2,7 @@
 
 import { pyRound } from './pricing.js';
 
-const tail = x => x.split(':').slice(1).join(':');
+const tail = x => x.split(':').slice(1).join(':').replaceAll('-', ' '); // en:sesame-seeds -> sesame seeds
 const us = f => f.market === 'us';
 
 // $32, $9.50 in the US; ₹479 in India.
@@ -49,6 +49,8 @@ function rival(f) {
 // id: [surface, facts used, render]
 export const CLAIMS = {
   'hero.badges': ['page', ['vegan', 'allergens', 'certified_gluten_free'], badges],
+  'hero.tagline': ['page', ['vegan'], f => ({ yes: 'Nothing in it comes from an animal.', no: 'Made with an animal ingredient.' })[f.vegan]
+    ?? 'Some ingredients may come from an animal.'],
   'hero.price': ['page', ['code_price', 'mrp', 'market'], f => us(f)
     ? money(f, f.code_price) + (f.mrp > f.code_price ? ` (was ${money(f, f.mrp)})` : '')
     : `${money(f, f.code_price)} (MRP ${money(f, f.mrp)})`],

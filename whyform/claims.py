@@ -8,9 +8,14 @@ def money(f, v):
     return f'₹{round(v)}'
 
 
+def _word(x):
+    """en:sesame-seeds -> sesame seeds"""
+    return x.split(':', 1)[1].replace('-', ' ')
+
+
 def _allergens(f):
     a = f['allergens']
-    return ', '.join(x.split(':', 1)[1] for x in a) if a else ''
+    return ', '.join(_word(x) for x in a) if a else ''
 
 
 def _gluten_free(f):
@@ -46,7 +51,7 @@ def _rival(f):
     ours, theirs = set(f['allergens']), set(f['rival_allergens'])
     if not f.get('rival_name'):
         return None
-    diffs = [x.split(':', 1)[1] for x in sorted(theirs - ours)]
+    diffs = [_word(x) for x in sorted(theirs - ours)]
     bits = []
     if diffs:
         bits.append('no ' + ', '.join(diffs))
@@ -60,6 +65,8 @@ def _rival(f):
 # id: (surface, facts used, render)
 CLAIMS = {
     'hero.badges': ('page', ['vegan', 'allergens', 'certified_gluten_free'], _badges),
+    'hero.tagline': ('page', ['vegan'], lambda f: {'yes': 'Nothing in it comes from an animal.', 'no': 'Made with an animal ingredient.'}
+                     .get(f['vegan'], 'Some ingredients may come from an animal.')),
     'hero.price': ('page', ['code_price', 'mrp', 'market'], lambda f: money(f, f['code_price'])
                    + (f" (was {money(f, f['mrp'])})" if f['mrp'] > f['code_price'] else '') if f.get('market') == 'us'
                    else f"{money(f, f['code_price'])} (MRP {money(f, f['mrp'])})"),

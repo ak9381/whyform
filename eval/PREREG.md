@@ -57,3 +57,13 @@ as `catalogue.facts` and the browser engine do. The truth in this script uses th
 edits became 316/195/89). Held-out moved: find_replace M1 1,208 -> 1,225 and M2 60 -> 63; one_hop M1 2,562 -> 2,448,
 M2 555 -> 498, M3 1,163 -> 1,162; regenerate_all M2 3,060 -> 2,960; graph M3 1,652 -> 1,661. The pass rule is still met.
 Old numbers are in git history (`results/eval-heldout.json` before this change).
+
+---
+Deviation (added 7 Dec 2026, after QA sweep 2; the text above is unchanged): the engine gained one line, `hero.tagline`
+(it reads the vegan fact: "Nothing in it comes from an animal." or "Made with an animal ingredient."), so the product
+page tagline can no longer outlive a recipe change, and allergen ids in lines now read as words ("sesame seeds"). The eval
+was rerun once. Each product now has 19 lines, not 18 (lines scored 10,800 -> 11,400). The extra line enters the seeded
+approval draw, so the edit sequence shifted (316/195/89 recipe/pricing/proof edits became 308/208/84). Held-out moved:
+find_replace M1 1,225 -> 1,203 and M2 63 -> 68; one_hop M1 2,448 -> 2,284, M2 498 -> 428, M3 1,162 -> 1,160;
+regenerate_all M2 2,960 -> 3,233; graph M3 1,661 -> 1,678 (27.7% -> 28.0% of the flat recompute). Graph M1 and M2 stay
+0 and the pass rule is still met. Old numbers are in git history.

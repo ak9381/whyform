@@ -92,7 +92,7 @@ test('browser-only reads', async () => {
   assert.ok(n.edges.every(e => keys.has(e.from) && keys.has(e.to)));
   assert.ok(keys.has('Ingredient|en:tree-nut') && keys.has('Product|daybreak-bar~rival') && keys.has('Concern|allergy'));
   assert.ok(wf.neighbourhood(PID, 0).nodes.length < n.nodes.length);
-  assert.equal(wf.claims(PID).length, 18);
+  assert.equal(wf.claims(PID).length, 19);
   const models = wf.models();
   assert.deepEqual(models.map(m => [m.id, m.market]), [['whyform-latent-in', 'in'], ['whyform-latent-us', 'us']]);
   assert.ok(models.every(m => m.kind && m.trained_on && m.explained.length === 2 && m.heldout > 0));

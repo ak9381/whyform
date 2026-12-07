@@ -134,7 +134,7 @@ class Docs(unittest.TestCase):
         m = self.cat['miss_rate']
         self.has(LANDING, re.escape(f'<p class="n red">{pct(m["one_hop"])}</p><p>missed by one hop</p>'
                                     f'<p class="nn">{n(m["missed_one_hop"])} of {n(m["declared"])} declared allergens</p>'), 'one-hop miss rate')
-        self.has(LANDING, re.escape(f'<p class="n teal">{pct(m["walk"])}</p><p>missed by the walk</p>'
+        self.has(LANDING, re.escape(f'<p class="n teal">{pct(m["walk"])}</p><p>missed by the graph walk</p>'
                                     f'<p class="nn">{n(m["missed_walk"])} of {n(m["declared"])}</p>'), 'walk miss rate')
         self.has(LANDING, re.escape(f'<p class="n plum">{n(m["products"])}</p><p>real bars</p>'), 'bars')
         self.has(LANDING, re.escape('Drafts for a person, not a label.'), 'draft label')

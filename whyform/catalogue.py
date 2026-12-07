@@ -90,7 +90,7 @@ def facts(c, pids):
 
 
 def lines(f, name):
-    """The 7 food-only lines. They read nothing but allergens, vegan and vegetarian, so food facts suffice."""
+    """The 8 food-only lines. They read nothing but allergens, vegan and vegetarian, so food facts suffice."""
     return {k: render(k, f, name) for k in FOOD_LINES}
 
 

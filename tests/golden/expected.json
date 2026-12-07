@@ -6,6 +6,7 @@
    "results": [],
    "lines": {
     "hero.badges": "Vegan. Dairy-free. Gluten-free. Seriously good.",
+    "hero.tagline": "Nothing in it comes from an animal.",
     "hero.price": "₹479 (MRP ₹599)",
     "offer.savings": "You save ₹120 (20% off)",
     "offer.shipping": "Ships free",
@@ -467,6 +468,18 @@
        ]
       },
       {
+       "claim": "hero.tagline",
+       "before": "Nothing in it comes from an animal.",
+       "after": "Made with an animal ingredient.",
+       "was_approved": false,
+       "path": [
+        "recipe",
+        "en:ghee",
+        "en:butterfat",
+        "hero.tagline"
+       ]
+      },
+      {
        "claim": "faq.allergens",
        "before": "Contains: nuts.",
        "after": "Contains: milk, nuts.",
@@ -596,6 +609,7 @@
    ],
    "lines": {
     "hero.badges": "Gluten-free",
+    "hero.tagline": "Made with an animal ingredient.",
     "hero.price": "₹479 (MRP ₹599)",
     "offer.savings": "You save ₹120 (20% off)",
     "offer.shipping": "Ships free",
@@ -1067,6 +1081,17 @@
        ]
       },
       {
+       "claim": "hero.tagline",
+       "before": "Nothing in it comes from an animal.",
+       "after": "Made with an animal ingredient.",
+       "was_approved": false,
+       "path": [
+        "chocolate chips",
+        "en:milk-solids",
+        "hero.tagline"
+       ]
+      },
+      {
        "claim": "faq.allergens",
        "before": "Contains: nuts.",
        "after": "Contains: milk, nuts.",
@@ -1180,6 +1205,7 @@
    ],
    "lines": {
     "hero.badges": "Gluten-free",
+    "hero.tagline": "Made with an animal ingredient.",
     "hero.price": "₹479 (MRP ₹599)",
     "offer.savings": "You save ₹120 (20% off)",
     "offer.shipping": "Ships free",
@@ -1739,6 +1765,7 @@
    ],
    "lines": {
     "hero.badges": "Vegan. Dairy-free. Gluten-free. Seriously good.",
+    "hero.tagline": "Nothing in it comes from an animal.",
     "hero.price": "₹359 (MRP ₹449)",
     "offer.savings": "You save ₹90 (20% off)",
     "offer.shipping": "Shipping ₹49 (free over ₹399)",
@@ -2191,6 +2218,7 @@
    ],
    "lines": {
     "hero.badges": "Vegan. Dairy-free. Gluten-free. Seriously good.",
+    "hero.tagline": "Nothing in it comes from an animal.",
     "hero.price": "₹479 (MRP ₹599)",
     "offer.savings": "You save ₹120 (20% off)",
     "offer.shipping": "Ships free",
@@ -2651,6 +2679,7 @@
    ],
    "lines": {
     "hero.badges": "Vegan. Dairy-free. Gluten-free. Seriously good.",
+    "hero.tagline": "Nothing in it comes from an animal.",
     "hero.price": "₹479 (MRP ₹599)",
     "offer.savings": "You save ₹120 (20% off)",
     "offer.shipping": "Ships free",
@@ -3059,6 +3088,7 @@
    ],
    "lines": {
     "hero.badges": "Vegan. Dairy-free. Gluten-free. Seriously good.",
+    "hero.tagline": "Nothing in it comes from an animal.",
     "hero.price": "₹479 (MRP ₹599)",
     "offer.savings": "You save ₹120 (20% off)",
     "offer.shipping": "Ships free",
@@ -3583,6 +3613,7 @@
    ],
    "lines": {
     "hero.badges": "Vegan · Dairy-free · Nut-free · Gluten-free",
+    "hero.tagline": "Nothing in it comes from an animal.",
     "hero.price": "₹479 (MRP ₹599)",
     "offer.savings": "You save ₹120 (20% off)",
     "offer.shipping": "Ships free",
@@ -4129,6 +4160,7 @@
    ],
    "lines": {
     "hero.badges": "Vegan. Dairy-free. Gluten-free. Seriously good.",
+    "hero.tagline": "Nothing in it comes from an animal.",
     "hero.price": "₹559 (MRP ₹699)",
     "offer.savings": "You save ₹140 (20% off)",
     "offer.shipping": "Ships free",
@@ -4805,6 +4837,7 @@
    ],
    "lines": {
     "hero.badges": "Vegan. Dairy-free. Gluten-free. Seriously good.",
+    "hero.tagline": "Nothing in it comes from an animal.",
     "hero.price": "₹562 (MRP ₹625)",
     "offer.savings": "You save ₹63 (10% off)",
     "offer.shipping": "Ships free",
@@ -5266,6 +5299,17 @@
        ]
       },
       {
+       "claim": "hero.tagline",
+       "before": "Nothing in it comes from an animal.",
+       "after": "Made with an animal ingredient.",
+       "was_approved": false,
+       "path": [
+        "chocolate chips",
+        "en:butterfat",
+        "hero.tagline"
+       ]
+      },
+      {
        "claim": "faq.allergens",
        "before": "Contains: nuts.",
        "after": "Contains: milk, nuts.",
@@ -5386,6 +5430,7 @@
    ],
    "lines": {
     "hero.badges": "Gluten-free",
+    "hero.tagline": "Made with an animal ingredient.",
     "hero.price": "₹479 (MRP ₹599)",
     "offer.savings": "You save ₹120 (20% off)",
     "offer.shipping": "Ships free",
@@ -5872,6 +5917,7 @@
    ],
    "lines": {
     "hero.badges": "Vegan. Dairy-free. Gluten-free. Seriously good.",
+    "hero.tagline": "Nothing in it comes from an animal.",
     "hero.price": "₹479 (MRP ₹599)",
     "offer.savings": "You save ₹120 (20% off)",
     "offer.shipping": "Ships free",
@@ -6346,6 +6392,7 @@
    ],
    "lines": {
     "hero.badges": "Vegan. Dairy-free. Gluten-free. Seriously good.",
+    "hero.tagline": "Nothing in it comes from an animal.",
     "hero.price": "₹479 (MRP ₹599)",
     "offer.savings": "You save ₹120 (20% off)",
     "offer.shipping": "Ships free",
@@ -6776,6 +6823,7 @@
    "results": [],
    "lines": {
     "hero.badges": "Vegan. Dairy-free. Gluten-free. Seriously good.",
+    "hero.tagline": "Nothing in it comes from an animal.",
     "hero.price": "$32 (was $40)",
     "offer.savings": "You save $8 (20% off)",
     "offer.shipping": "Shipping $6 (free over $35)",
@@ -7357,6 +7405,7 @@
    ],
    "lines": {
     "hero.badges": "Vegan. Dairy-free. Gluten-free. Seriously good.",
+    "hero.tagline": "Nothing in it comes from an animal.",
     "hero.price": "$29.60 (was $37)",
     "offer.savings": "You save $7.40 (20% off)",
     "offer.shipping": "Shipping $6 (free over $35)",
@@ -7818,6 +7867,18 @@
        ]
       },
       {
+       "claim": "hero.tagline",
+       "before": "Nothing in it comes from an animal.",
+       "after": "Made with an animal ingredient.",
+       "was_approved": false,
+       "path": [
+        "recipe",
+        "en:ghee",
+        "en:butterfat",
+        "hero.tagline"
+       ]
+      },
+      {
        "claim": "faq.allergens",
        "before": "Contains: nuts.",
        "after": "Contains: milk, nuts.",
@@ -7947,6 +8008,7 @@
    ],
    "lines": {
     "hero.badges": "Gluten-free",
+    "hero.tagline": "Made with an animal ingredient.",
     "hero.price": "$32 (was $40)",
     "offer.savings": "You save $8 (20% off)",
     "offer.shipping": "Shipping $6 (free over $35)",
@@ -8419,6 +8481,20 @@
        ]
       },
       {
+       "claim": "hero.tagline",
+       "before": "Nothing in it comes from an animal.",
+       "after": "Made with an animal ingredient.",
+       "was_approved": false,
+       "path": [
+        "recipe",
+        "en:whey-protein-isolate",
+        "en:whey-protein",
+        "en:milk-proteins",
+        "en:animal-protein",
+        "hero.tagline"
+       ]
+      },
+      {
        "claim": "faq.allergens",
        "before": "Contains: nuts.",
        "after": "Contains: milk, nuts.",
@@ -8545,6 +8621,7 @@
    ],
    "lines": {
     "hero.badges": "Gluten-free",
+    "hero.tagline": "Made with an animal ingredient.",
     "hero.price": "$32 (was $40)",
     "offer.savings": "You save $8 (20% off)",
     "offer.shipping": "Shipping $6 (free over $35)",
@@ -9022,6 +9099,20 @@
        ]
       },
       {
+       "claim": "hero.tagline",
+       "before": "Nothing in it comes from an animal.",
+       "after": "Made with an animal ingredient.",
+       "was_approved": false,
+       "path": [
+        "recipe",
+        "en:whey-protein-isolate",
+        "en:whey-protein",
+        "en:milk-proteins",
+        "en:animal-protein",
+        "hero.tagline"
+       ]
+      },
+      {
        "claim": "faq.allergens",
        "before": "Contains: nuts.",
        "after": "Contains: milk, nuts.",
@@ -9170,6 +9261,20 @@
        ]
       },
       {
+       "claim": "hero.tagline",
+       "before": "Made with an animal ingredient.",
+       "after": "Nothing in it comes from an animal.",
+       "was_approved": false,
+       "path": [
+        "recipe",
+        "en:whey-protein-isolate",
+        "en:whey-protein",
+        "en:milk-proteins",
+        "en:animal-protein",
+        "hero.tagline"
+       ]
+      },
+      {
        "claim": "faq.allergens",
        "before": "Contains: milk, nuts.",
        "after": "Contains: nuts.",
@@ -9296,6 +9401,7 @@
    ],
    "lines": {
     "hero.badges": "Vegan · Dairy-free · Gluten-free",
+    "hero.tagline": "Nothing in it comes from an animal.",
     "hero.price": "$32 (was $40)",
     "offer.savings": "You save $8 (20% off)",
     "offer.shipping": "Shipping $6 (free over $35)",
@@ -9845,6 +9951,7 @@
    ],
    "lines": {
     "hero.badges": "Vegan. Dairy-free. Gluten-free. Seriously good.",
+    "hero.tagline": "Nothing in it comes from an animal.",
     "hero.price": "$40 (was $50)",
     "offer.savings": "You save $10 (20% off)",
     "offer.shipping": "Ships free",
@@ -10312,6 +10419,7 @@
    ],
    "lines": {
     "hero.badges": "Vegan. Dairy-free. Gluten-free. Seriously good.",
+    "hero.tagline": "Nothing in it comes from an animal.",
     "hero.price": "$32 (was $40)",
     "offer.savings": "You save $8 (20% off)",
     "offer.shipping": "Shipping $6 (free over $35)",
@@ -11260,6 +11368,7 @@
    ],
    "lines": {
     "hero.badges": "Vegan. Dairy-free. Gluten-free. Seriously good.",
+    "hero.tagline": "Nothing in it comes from an animal.",
     "hero.price": "$2.50",
     "offer.savings": null,
     "offer.shipping": "Shipping $6 (free over $35)",
@@ -11845,6 +11954,7 @@
    ],
    "lines": {
     "hero.badges": "Vegan. Dairy-free. Gluten-free. Seriously good.",
+    "hero.tagline": "Nothing in it comes from an animal.",
     "hero.price": "$32 (was $40)",
     "offer.savings": "You save $8 (20% off)",
     "offer.shipping": "Shipping $6 (free over $35)",
@@ -15390,6 +15500,7 @@
     "lines": {
      "off:0000000000001": {
       "hero.badges": "Nut-free",
+      "hero.tagline": "Made with an animal ingredient.",
       "faq.allergens": "Contains: milk.",
       "faq.vegan": "No. Some ingredients are not plant-based, or may not be.",
       "ad.diet": "Nut-free. Snack without the guesswork.",
@@ -15399,6 +15510,7 @@
      },
      "off:0000000000002": {
       "hero.badges": "",
+      "hero.tagline": "Made with an animal ingredient.",
       "faq.allergens": "Contains: milk, nuts.",
       "faq.vegan": "No. Some ingredients are not plant-based, or may not be.",
       "ad.diet": null,
@@ -15448,12 +15560,13 @@
     "lines": {
      "off:0000000000001": {
       "hero.badges": "Vegan · Dairy-free · Nut-free",
-      "faq.allergens": "Contains: sesame-seeds.",
+      "hero.tagline": "Nothing in it comes from an animal.",
+      "faq.allergens": "Contains: sesame seeds.",
       "faq.vegan": "Yes, every ingredient is plant-based.",
       "ad.diet": "Vegan · Dairy-free · Nut-free. Snack without the guesswork.",
       "seo.title": "Coco Oat Bar | Vegan · Dairy-free · Nut-free",
       "jsonld.diet": "\"suitableForDiet\": [\"https://schema.org/VeganDiet\", \"https://schema.org/VegetarianDiet\"]",
-      "aeo.answer": "Is Coco Oat Bar vegan? Yes. It contains sesame-seeds."
+      "aeo.answer": "Is Coco Oat Bar vegan? Yes. It contains sesame seeds."
      }
     },
     "cause": {

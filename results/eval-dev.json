@@ -2,29 +2,29 @@
  "counts": {
   "products": 20,
   "edits": 600,
-  "lines_scored": 10800,
-  "approved_lines_at_edit": 2825,
-  "lines_that_had_to_change": 1243,
+  "lines_scored": 11400,
+  "approved_lines_at_edit": 2969,
+  "lines_that_had_to_change": 1203,
   "edits_by_kind": {
-   "recipe": 311,
-   "pricing": 195,
-   "proof_rival": 94
+   "recipe": 300,
+   "pricing": 210,
+   "proof_rival": 90
   }
  },
  "totals": {
   "find_replace": {
-   "M1": 1154,
-   "M2": 49,
+   "M1": 1132,
+   "M2": 64,
    "M3": 0
   },
   "one_hop": {
-   "M1": 2534,
-   "M2": 444,
-   "M3": 1155
+   "M1": 2447,
+   "M2": 391,
+   "M3": 1137
   },
   "regenerate_all": {
    "M1": 0,
-   "M2": 2495,
+   "M2": 2647,
    "M3": 6000
   },
   "recompute_flat": {
@@ -35,68 +35,68 @@
   "graph": {
    "M1": 0,
    "M2": 0,
-   "M3": 1678
+   "M3": 1706
   }
  },
  "by_edit_kind": {
   "recipe": {
    "find_replace": {
-    "M1": 476,
+    "M1": 410,
     "M2": 0,
     "M3": 0
    },
    "one_hop": {
-    "M1": 1965,
-    "M2": 434,
-    "M3": 933
+    "M1": 1864,
+    "M2": 374,
+    "M3": 900
    },
    "regenerate_all": {
     "M1": 0,
-    "M2": 1325,
-    "M3": 3110
+    "M2": 1335,
+    "M3": 3000
    },
    "recompute_flat": {
     "M1": 0,
     "M2": 0,
-    "M3": 3110
+    "M3": 3000
    },
    "graph": {
     "M1": 0,
     "M2": 0,
-    "M3": 933
+    "M3": 900
    }
   },
   "pricing": {
    "find_replace": {
-    "M1": 655,
-    "M2": 17,
+    "M1": 698,
+    "M2": 33,
     "M3": 0
    },
    "one_hop": {
-    "M1": 569,
-    "M2": 10,
-    "M3": 222
+    "M1": 583,
+    "M2": 17,
+    "M3": 237
    },
    "regenerate_all": {
     "M1": 0,
-    "M2": 744,
-    "M3": 1950
+    "M2": 882,
+    "M3": 2100
    },
    "recompute_flat": {
     "M1": 0,
     "M2": 0,
-    "M3": 1950
+    "M3": 2100
    },
    "graph": {
     "M1": 0,
     "M2": 0,
-    "M3": 745
+    "M3": 806
    }
   },
   "proof_rival": {
    "find_replace": {
-    "M1": 23,
-    "M2": 32,
+    "M1": 24,
+    "M2": 31,
     "M3": 0
    },
    "one_hop": {
@@ -106,13 +106,13 @@
    },
    "regenerate_all": {
     "M1": 0,
-    "M2": 426,
-    "M3": 940
+    "M2": 430,
+    "M3": 900
    },
    "recompute_flat": {
     "M1": 0,
     "M2": 0,
-    "M3": 940
+    "M3": 900
    },
    "graph": {
     "M1": 0,
