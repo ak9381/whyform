@@ -76,3 +76,14 @@ All four must hold:
 
 ## Publish everything
 All runs at every size, including failures, go in `results/`.
+
+## Deviations (7 Dec 2026, after the preregistration)
+- The Open Food Facts v2 search (`world.openfoodfacts.org/api/v2/search`) now requires a logged-in account, so the
+  public Search-a-licious API (`search.openfoodfacts.org/search`, query `categories:"en:<category>"`) was used.
+  Every URL is listed in `data/catalogue/bars.json`.
+- That API has no `ingredients_original_tags`. It was rebuilt from the parsed `ingredients` tree: every id at every
+  nesting level, with no taxonomy parents added. All kept products are therefore `src: "original"`.
+- The API's `allergens` field stands in for `allergens_tags`.
+- The page budget was raised to reach about 1,000 kept products: 30 pages of cereal bars gave 823, then 7 more
+  pages of energy bars (budget 15) brought the union, deduplicated by code, past 1,000. The first 1,000 by
+  ascending code were kept as preregistered (821 from the cereal-bar pages, 179 from the energy-bar pages). Protein bars were not reached.

@@ -1,6 +1,7 @@
 """Fetch about 1,000 Open Food Facts bars into data/catalogue/bars.json (ODbL 1.0 / DbCL 1.0, see NOTICE).
 
   python scripts/fetch_catalogue.py              public search API, 7 s between requests, at most 30 pages
+  python scripts/fetch_catalogue.py --more 15    add energy and protein bars to bars.json, at most 15 more pages
   python scripts/fetch_catalogue.py --synthetic  1,000 seeded recipes from eval/run_eval.py POOL, labelled synthetic
 """
 import datetime, json, os, random, re, sys, time, urllib.request
@@ -42,11 +43,12 @@ def norm(hit):
     return out
 
 
-def fetch(known):
+def fetch(known, cats=CATS, budget=MAX_PAGES, prior=()):
     raw, urls, pages = {}, [], 0
-    for cat in CATS:
+    have = {p['code'] for p in prior}
+    for cat in cats:
         page = 1
-        while pages < MAX_PAGES and len(keep(list(raw.values()), known)) < WANT:
+        while pages < budget and len(have | {p['code'] for p in keep(list(raw.values()), known)}) < WANT:
             if pages:
                 time.sleep(7)
             url = API.format(cat=cat, page=page)
@@ -72,8 +74,17 @@ def synthetic():
 def main(argv):
     known = set(parse(os.path.join(ROOT, 'data', 'off', 'ingredients.txt')))
     syn = '--synthetic' in argv
-    raw, urls = synthetic() if syn else fetch(known)
-    kept = keep(raw, known)[:WANT]
+    old = {'raw': 0, 'ids_listed': 0, 'ids_kept': 0, 'urls': [], 'products': []}
+    if '--more' in argv:  # extend the real fetch already on disk with the categories it did not reach
+        with open(BARS) as fh:
+            old = json.load(fh)
+        raw, urls = fetch(known, CATS[1:], int(argv[argv.index('--more') + 1]), old['products'])
+        raw = [p for p in raw if str(p.get('code')) not in {q['code'] for q in old['products']}]
+    else:
+        raw, urls = synthetic() if syn else fetch(known)
+    kept = keep(raw, known)
+    kept = sorted({p['code']: p for p in old['products'] + kept}.values(), key=lambda p: p['code'])[:WANT]
+    urls = old['urls'] + urls
     if syn:
         for p in kept:
             p['src'] = 'synthetic'
@@ -81,8 +92,9 @@ def main(argv):
     out = {'source': 'synthetic recipes from real Open Food Facts ingredient ids' if syn else
            'Open Food Facts Search-a-licious API, categories ' + ', '.join(dict.fromkeys(re.search(r'en:([a-z-]+)', u).group(1) for u in urls)),
            'license': 'ODbL 1.0 (database), DbCL 1.0 (contents)', 'fetched': datetime.date.today().isoformat(),
-           'urls': urls, 'synthetic': syn, 'raw': len(raw), 'n': len(kept),
-           'ids_listed': sum(len(set(tags(p))) for p in raw), 'ids_kept': sum(len(set(tags(p)) & known) for p in raw),
+           'urls': urls, 'synthetic': syn, 'raw': old['raw'] + len(raw), 'n': len(kept),
+           'ids_listed': old['ids_listed'] + sum(len(set(tags(p))) for p in raw),
+           'ids_kept': old['ids_kept'] + sum(len(set(tags(p)) & known) for p in raw),
            'products': kept}
     os.makedirs(os.path.dirname(BARS), exist_ok=True)
     with open(BARS, 'w') as fh:
