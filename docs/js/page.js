@@ -54,7 +54,7 @@ export function barSvg(k, name, cls = '') {
 </svg>`;
 }
 
-const TAGLINE = { warm: 'Your four o’clock craving, sorted.', precise: 'Oats, almonds, dates and dark chocolate. Nothing else to hide.' };
+const WARM_TAGLINE = 'Your four o’clock craving, sorted.'; // no fact in it; the precise tagline is the hero.tagline claim
 const STARS = n => '★'.repeat(Math.round(n)) + '☆'.repeat(5 - Math.round(n));
 
 // ---------- section templates, one per canonical pattern id ----------
@@ -129,7 +129,7 @@ export const PATTERNS = Object.keys(T);
 
 function head(c, light) { return `<h3 class="${light ? 'light' : ''}">${esc(c.sec.question)}</h3>`; }
 function rest(c) { return Object.keys(c.sec.lines).filter(k => k !== 'hero.badges').map(k => `<p>${c.mark(k)}</p>`).join(''); }
-function tag(c) { return esc(c.k.warm ? TAGLINE.warm : TAGLINE.precise); }
+function tag(c) { return c.k.warm ? esc(WARM_TAGLINE) : c.mark('hero.tagline'); }
 function cta(c) { return c.interactive ? '<button class="pg-cta" type="button">Add to cart</button>' : '<span class="pg-cta">Add to cart</span>'; }
 function priceBits(c) { return `<p class="pg-price">${c.mark('hero.price')}</p><p class="pg-ship">${c.mark('offer.shipping')}</p>`; }
 function heroCopy(c) { return `<div class="t-copy">${badges(c)}<h2>${esc(c.name)}</h2><p class="pg-tag">${tag(c)}</p>${priceBits(c)}${cta(c)}</div>`; }
@@ -155,9 +155,10 @@ export function renderPage({ name, plan, lines, facts, recipe, design, k, change
     return v == null ? '' : `<span data-claim="${key}">${esc(v)}</span>`;
   };
   const flatRecipe = recipe.flatMap(r => r.kind === 'part' ? [{ name: r.name, note: r.children.map(x => x.name).join(', ') }] : [{ name: r.name, note: r.note || '' }]);
-  const chip = d => showWhy && d ? `<p class="pg-why"><span class="mono">${esc(d.pattern)}</span> ${d.nearest
-    ? `from the 3 nearest real sections on the map: ${esc([...new Set(d.example_sites)].join(', '))}`
-    : `retrieved from ${d.sections} real sections${d.example_sites?.length ? `, e.g. ${esc(d.example_sites.slice(0, 3).join(', '))}` : ''}`}</p>` : '';
+  const site = s => s[0].toUpperCase() + s.slice(1);
+  const chip = d => showWhy && d ? `<p class="pg-why"><span title="${esc(d.pattern)}">${esc(nice(d.pattern))}</span> ${d.nearest
+    ? `from the 3 nearest real sections on the map: ${esc([...new Set(d.example_sites)].map(site).join(', '))}`
+    : `retrieved from ${d.sections} real sections${d.example_sites?.length ? `, e.g. ${esc(d.example_sites.slice(0, 3).map(site).join(', '))}` : ''}`}</p>` : '';
   const warn = sec => sec.warning?.length ? `<div class="pg-warn" role="alert"><b>Contains ${esc(sec.warning.map(w => nice(w.allergen)).join(' and '))}. Not for a ${esc(nice(sec.warning[0].allergen))} allergy.</b>
     <span class="path">${esc(sec.warning[0].path.map(nice).join(' \u2192 '))} \u2192 ${esc(nice(sec.warning[0].allergen))}</span></div>` : '';
   const base = { k, name, lines, facts, recipe: flatRecipe, mark, interactive, changed, old };

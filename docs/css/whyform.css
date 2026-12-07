@@ -35,6 +35,7 @@ a { color: inherit; }
 .pill.red { background: var(--wf-red); border-color: var(--wf-red); color: #fff; }
 .pill.red:hover { background: #9c2b18; }
 .pill.ghost { background: transparent; }
+.pill.ghost[aria-pressed="true"] { background: var(--wf-ink); } /* a pressed ghost toggle stays visible */
 .pill.small { padding: 7px 13px; font-size: 13px; }
 
 /* top bar */

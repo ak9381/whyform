@@ -275,12 +275,14 @@
 .map-foot .model-card { margin: 0; }
 .map-foot .latency { margin: 0 0 0 auto; min-height: 0; }
 .pop { position: relative; }
-.pop summary { list-style: none; cursor: pointer; width: 22px; height: 22px; border-radius: 50%; border: 1px solid var(--wf-line); display: grid; place-items: center;
+.pop summary { list-style: none; cursor: pointer; width: 24px; height: 24px; border-radius: 50%; border: 1px solid var(--wf-line); display: grid; place-items: center;
   font: 600 12px var(--sans); color: var(--wf-ink-soft); }
 .pop summary::-webkit-details-marker { display: none; }
+@media (pointer: coarse) { .pop summary { width: 44px; height: 44px; } }
 .pop[open] summary { background: var(--wf-ink); color: #fff; border-color: var(--wf-ink); }
 .pop p { position: absolute; z-index: 4; top: 30px; left: -120px; width: min(340px, 80vw); margin: 0; padding: 12px 14px; background: #fff;
   border: 1px solid var(--wf-line); border-radius: 12px; box-shadow: 0 12px 30px rgba(30, 20, 10, .12); font-size: 13px; color: var(--wf-ink-soft); }
+@media (max-width: 600px) { .map-foot { position: relative; } .pop { position: static; } .pop p { left: 0; right: 0; width: auto; top: 100%; } }
 .try { background: none; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
 .try .pill { margin: 0; }
 .left .why { margin: 14px 0 0; padding: 14px 16px; }

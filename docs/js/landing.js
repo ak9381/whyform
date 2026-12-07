@@ -1,7 +1,7 @@
 // The landing: one radial claim graph of the bar, read live from Relate in this tab. Pea protein becomes whey (a real
 // edit through the engine, undone after the first run), the path to milk lights red and the leaf claims flip.
 import { Whyform } from './engine.js';
-import { lineName, nice } from './labels.js';
+import { lineName, nice, factSteps } from './labels.js';
 
 const $ = s => document.querySelector(s);
 const NS = 'http://www.w3.org/2000/svg';
@@ -38,7 +38,7 @@ function pathHtml({ steps, line, badges }) {
     ? `<div class="pc"><ul class="pc-badges">${badgeList(line.after).map(b => `<li>${esc(b)}</li>`).join('')}${
       badgeList(line.before).filter(b => !badgeList(line.after).includes(b)).map(b => `<li class="gone"><del>${esc(b)}</del></li>`).join('')}</ul></div>`
     : `<div class="pc"><del>${esc(line.before)}</del><ins>${esc(line.after)}</ins></div>`;
-  return steps.map(([shape, colour, id, rel]) => `<li class="vp ${shape} ${colour}"><span class="mark" aria-hidden="true"></span><span class="mono" title="${esc(id)}">${esc(nice(id))}</span> <span class="rel">${esc(rel)}</span></li>`).join('')
+  return steps.map(([shape, colour, id, rel, label = nice(id)]) => `<li class="vp ${shape} ${colour}"><span class="mark" aria-hidden="true"></span><span class="mono" title="${esc(id)}">${esc(label)}</span> <span class="rel">${esc(rel)}</span></li>`).join('')
     + `<li class="vp vp-end"><span class="mark" aria-hidden="true"></span>${card}</li>`;
 }
 
@@ -52,7 +52,7 @@ function setupTabs() {
   const PATHS = {
     tWhey: { line: whey.line, badges: true, steps: food(whey, 'swapped in for pea protein') },
     tMilk: { line: milk.line, badges: true, steps: [['rect', 'teal', 'chocolate chips', 'part'], ...food(milk, 'added')] },
-    tPrice: { line: price.line, steps: price.line.path.slice(0, -1).map((k, i) => [i ? 'rect' : 'circle', i ? 'blue' : 'red', k, i ? 'is derived' : `$${mrp} to $${Math.round(mrp * 0.75)}`]) },
+    tPrice: { line: price.line, steps: factSteps(price.line.path.slice(0, -1)).map((f, i) => [i ? 'rect' : 'circle', i ? 'blue' : 'red', f.id, i ? f.rel : `$${mrp} to $${Math.round(mrp * 0.75)}`, f.label]) },
   };
   const tabs = [...document.querySelectorAll('.paths [role=tab]')];
   const show = tab => {
@@ -155,7 +155,7 @@ function setupGraph() {
     const st = n.step ?? step(n.id);
     const anchor = n.x < -4 ? 'end' : n.x > 4 ? 'start' : 'middle';
     const dx = anchor === 'end' ? -12 : anchor === 'start' ? 12 : 0, dy = anchor === 'middle' ? (n.y < 0 ? -14 : 22) : 4;
-    const cls = `n ${n.kind} p-${n.phase}${st ? ' hot' : ''}`;
+    const cls = `n ${n.kind} p-${n.phase}${st ? ' hot' : ''}${n.id === SWAP.swap || n.id === SWAP.with ? ' swap' : ''}`;
     if (n.kind === 'hub') {
       html += `<g class="${cls}"><circle r="34"/><text class="serif" y="64" text-anchor="middle">${esc(wf.productName(P))}</text></g>`;
     } else if (n.kind === 'part') {
@@ -188,7 +188,7 @@ function setupGraph() {
     const s = cg.dataset.state;
     $('#cgOut').textContent = s === 'before' ? 'Pea protein carries no allergen.'
       : hops >= chain.length - 1 ? `Milk found ${chain.length - 1} hops up. ${res.lines.length} lines rewritten.`
-        : `Milk not reached in ${hops} hop${hops === 1 ? '' : 's'}. The page keeps “Dairy-free”.`;
+        : hops ? `Milk not reached in ${hops} hop${hops === 1 ? '' : 's'}. The page keeps “Dairy-free”.` : 'Whey protein isolate alone: no milk.';
   };
   const set = s => {
     cg.dataset.state = s;
@@ -205,10 +205,10 @@ function setupGraph() {
       timer = setTimeout(() => { if (!undone) { undo(); undone = true; } loop(); }, 5200);
     }, 1600);
   };
-  const stop = () => { playing = false; clearTimeout(timer); $('#cgPause').textContent = 'Play'; $('#cgPause').setAttribute('aria-pressed', 'true'); $('#cgOut').setAttribute('aria-live', 'polite'); };
+  const stop = () => { playing = false; clearTimeout(timer); $('#cgPause').setAttribute('aria-pressed', 'true'); $('#cgOut').setAttribute('aria-live', 'polite'); };
   $('#cgPause').addEventListener('click', () => {
     if (playing) { stop(); return; }
-    playing = true; $('#cgPause').textContent = 'Pause'; $('#cgPause').setAttribute('aria-pressed', 'false'); $('#cgOut').setAttribute('aria-live', 'off'); loop();
+    playing = true; $('#cgPause').setAttribute('aria-pressed', 'false'); $('#cgOut').setAttribute('aria-live', 'off'); loop();
   });
   $('#cgHops').max = chain.length - 1;
   $('#cgHops').addEventListener('input', ev => {

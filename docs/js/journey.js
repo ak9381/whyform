@@ -23,3 +23,13 @@ export function clearStale($) {
   for (const sel of STALE) $(sel).replaceChildren();
   $('#barSearch').value = '';
 }
+
+// Is a try chip's change already in the recipe (wf.recipe)? Then it cannot run again; read from the graph, not from the
+// last edit, so it holds after a market round trip or another change in between.
+export function applied(recipe, change) {
+  const where = change.part || null;
+  const has = id => recipe.some(r => r.kind === 'part' ? r.name === where && r.children.some(c => c.id === id) : !where && r.id === id);
+  if (change.swap) return !has(change.swap) && has(change.with);
+  if (change.add) return has(change.add);
+  return false;
+}

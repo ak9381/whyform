@@ -109,12 +109,11 @@ main > section, main > p { max-width: 1240px; margin: 0 auto; padding: 0 32px; }
   .leaf { position: relative; left: auto !important; top: auto !important; width: auto; transform: none; }
   @keyframes cg-flip { 0% { transform: rotateX(0); } 50% { transform: rotateX(90deg); } 100% { transform: rotateX(0); } }
   .claim-graph { overflow: hidden; }
-  .cg-svg { width: 130%; margin-left: -15%; }
   .cg text { font-size: 30px; }
   .cg text.serif { font-size: 40px; }
-  .cg .n:not(.hot):not(.hub) text, .cg .n.part text { display: none; }
+  .cg .n:not(.hot):not(.hub):not(.swap) text, .cg .n.part text { display: none; }
   .cg .n.part rect { width: 30px; x: -15; }
   .stats { padding-top: 56px !important; }
   .paths { padding-top: 56px !important; }
 }
-@media (max-width: 600px) { .cg-leaves { grid-template-columns: 1fr; } .stats { grid-template-columns: 1fr; gap: 28px; } }
+@media (max-width: 600px) { .cg text { font-size: 44px; } .cg-leaves { grid-template-columns: 1fr; } .stats { grid-template-columns: 1fr; gap: 28px; } }

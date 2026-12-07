@@ -1,6 +1,7 @@
 // What a person reads in place of a system id. The canonical id stays in data, downloads, the CLI and a title attribute.
 export const LINE_NAMES = {
   'hero.badges': 'Badges',
+  'hero.tagline': 'Tagline',
   'hero.price': 'Price',
   'offer.savings': 'Offer',
   'offer.shipping': 'Shipping offer',
@@ -22,3 +23,23 @@ export const LINE_NAMES = {
 export const lineName = id => LINE_NAMES[id] ?? id;
 // en:whey-protein-isolate -> whey protein isolate (any two-letter taxonomy prefix)
 export const nice = id => String(id).replace(/^[a-z]{2}:/, '').replace(/-/g, ' ');
+// What a person reads in place of a fact key (stored facts, editable or worked out from others).
+export const FACT_NAMES = {
+  mrp: 'List price', sale_pct: 'Sale', code_pct: 'Code discount', ship_threshold: 'Free shipping threshold', ship_fee: 'Shipping fee',
+  emi_months: 'Payments', return_days: 'Return days', sale_price: 'Sale price', code_price: 'Price with code', savings: 'Savings',
+  savings_pct: 'Savings percent', ships_free: 'Free shipping', delivered: 'Delivered price', emi: 'Monthly payment',
+  allergens: 'Allergens', vegan: 'Vegan', vegetarian: 'Vegetarian', market: 'Market', review_avg: 'Rating', review_count: 'Reviews',
+  demo: 'Sample data', certified_gluten_free: 'Gluten free certificate', rival_price: 'Rival price', rival_name: 'Rival',
+  rival_allergens: 'Rival allergens', rival_vegan: 'Rival vegan',
+};
+export const factName = k => FACT_NAMES[k] ?? nice(k);
+// A price path, fact by fact: the first one changed, each next one is worked out from the one before.
+export const factSteps = path => path.map((k, i) => ({ id: k, label: factName(k), rel: i ? `worked out from ${factName(path[i - 1]).toLowerCase()}` : 'changed' }));
+// An engine error in a reader's words: names for fact keys and ingredient ids, "the bar" for the product id.
+// shortcut: product ids are matched by the two demo ids; a third product needs its id here.
+const FACT_RE = new RegExp(`\\b(${Object.keys(FACT_NAMES).join('|')})\\b`, 'g');
+export function plainError(msg) {
+  const s = String(msg).replace(/'([^']*)'/g, (_, x) => nice(x)).replace(/\bdaybreak-bar(?:-us)?\/([^.:]+)/g, 'the $1')
+    .replace(/\bdaybreak-bar(?:-us)?\b/g, 'the bar').replace(FACT_RE, k => factName(k));
+  return (s[0].toUpperCase() + s.slice(1)).replace(/([^.])$/, '$1.');
+}

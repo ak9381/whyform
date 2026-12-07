@@ -1,6 +1,8 @@
 // The design map: every real section the market's model was trained on, placed at its latent point.
 // Drag the ring: the cursor is a point in model space; strings run to the real sections behind each pick.
 
+import { nice } from './labels.js';
+
 const NS = 'http://www.w3.org/2000/svg';
 const el = (tag, attrs = {}, parent) => {
   const n = document.createElementNS(NS, tag);
@@ -57,8 +59,8 @@ export class DesignMap {
     this.gAxes.replaceChildren();
     if (axes) {
       const t = (x, y, txt, anchor = 'middle') => { const n = el('text', { x, y, 'text-anchor': anchor, class: 'dm-axis' }, this.gAxes); n.textContent = txt; };
-      t(16, 692, `\u2190 ${axes.x.low.join(', ')}`, 'start'); t(984, 692, `${axes.x.high.join(', ')} \u2192`, 'end');
-      t(984, 22, `\u2191 ${axes.y.high.join(', ')}`, 'end'); t(984, 672, `\u2193 ${axes.y.low.join(', ')}`, 'end');
+      t(16, 692, `\u2190 ${axes.x.low.map(nice).join(', ')}`, 'start'); t(984, 692, `${axes.x.high.map(nice).join(', ')} \u2192`, 'end');
+      t(984, 22, `\u2191 ${axes.y.high.map(nice).join(', ')}`, 'end'); t(984, 672, `\u2193 ${axes.y.low.map(nice).join(', ')}`, 'end');
       el('path', { d: 'M500 30 V670 M30 350 H970', class: 'dm-cross' }, this.gAxes);
     }
   }
@@ -96,7 +98,7 @@ export class DesignMap {
         el('path', { d: `M${cx},${cy} Q${mx},${my} ${tx},${ty}`, class: 'dm-string', style: `stroke:${SLOT_COLOUR[slot] || 'var(--wf-ink)'}` }, this.gStrings);
         if (i === 0) {
           const lab = el('text', { x: tx + 7, y: ty - 6, class: 'dm-label', style: `fill:${SLOT_COLOUR[slot] || 'var(--wf-ink)'}` }, this.gStrings);
-          lab.textContent = `${slot}: ${pick.pattern}`;
+          lab.textContent = `${slot}: ${nice(pick.pattern)}`;
         }
       }
     }
@@ -114,7 +116,7 @@ export class DesignMap {
       const dot = ev.target.closest?.('.dm-dot');
       const p = dot && this.points.find(q => q.id === dot.dataset.id);
       if (p) {
-        this.tip.textContent = `${p.site}: ${p.pattern}`;
+        this.tip.textContent = `${p.site}: ${nice(p.pattern)}`;
         this.tip.setAttribute('x', +dot.getAttribute('cx') + 8); this.tip.setAttribute('y', +dot.getAttribute('cy') - 8);
       } else this.tip.textContent = '';
     });
