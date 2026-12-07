@@ -24,13 +24,13 @@ Undeclared allergens were the single biggest cause of US food recalls in 2024: 1
 
 ![The landing: the claim graph of the bar. Pea protein becomes whey, the path to milk lights up and the claims hanging off the graph rewrite themselves.](docs/img/landing.png)
 
-![The studio after "Pea protein to whey": one hop finds nothing, the graph finds milk 2 hops up, and the page now leads with the allergy answer.](docs/img/studio-whey.png)
+![The studio after "Pea protein to whey": one hop finds nothing, the graph finds milk 2 hops up, and the diet answer moves down.](docs/img/studio-whey.png)
 
 ## Review in 60 seconds
 
 1. Open https://whyform.pages.dev/studio?demo=whey. The graph loads into Relate (WebAssembly) in your tab. No key, no server.
 2. Press **Pea protein to whey** and read the panel under it: one hop finds nothing, the graph finds milk 2 hops up, and 11 lines are rewritten. Press **Show lines** to see the path behind any of them.
-3. Under **Real data**, press **Same switch across 1,000 real bars**. The same change ripples through every real Open Food Facts bar that buys from that supplier.
+3. Under **Real data**, press **Same switch across 1,000 real bars**. The same change ripples through every real bar we linked to a test pea-protein supplier.
 4. Press **Find a bar one hop misses**. Open Food Facts bar 00102469 declares milk; one hop finds gluten, peanuts and sesame but not milk; the graph walk finds milk through buttermilk, a kind of dairy. Or search any of the 1,000 bars by code or ingredient.
 
 On your machine, after the setup below (Python 3.12 venv, Node 22): `python3 -m http.server -d docs 8000`, then open http://localhost:8000/studio.html?demo=whey. `bash repro.sh` reruns every test and every measurement in about a minute and a half, and ends with `REPRO OK`.

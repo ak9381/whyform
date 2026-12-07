@@ -159,7 +159,7 @@ export function renderPage({ name, plan, lines, facts, recipe, design, k, change
   const chip = d => showWhy && d ? `<p class="pg-why"><span title="${esc(d.pattern)}">${esc(nice(d.pattern))}</span> ${d.nearest
     ? `from the 3 nearest real sections on the map: ${esc([...new Set(d.example_sites)].map(site).join(', '))}`
     : `retrieved from ${d.sections} real sections${d.example_sites?.length ? `, e.g. ${esc(d.example_sites.slice(0, 3).map(site).join(', '))}` : ''}`}</p>` : '';
-  const warn = sec => sec.warning?.length ? `<div class="pg-warn" role="alert"><b>Contains ${esc(sec.warning.map(w => nice(w.allergen)).join(' and '))}. Not for a ${esc(nice(sec.warning[0].allergen))} allergy.</b>
+  const warn = sec => sec.warning?.length ? `<div class="pg-warn"><b>Contains ${esc(sec.warning.map(w => nice(w.allergen)).join(' and '))}. Not for a ${esc(nice(sec.warning[0].allergen).replace(/s$/, ''))} allergy.</b>
     <span class="path">${esc(sec.warning[0].path.map(nice).join(' \u2192 '))} \u2192 ${esc(nice(sec.warning[0].allergen))}</span></div>` : '';
   const base = { k, name, lines, facts, recipe: flatRecipe, mark, interactive, changed, old };
   const heroD = design.hero || { pattern: 'split-hero' };

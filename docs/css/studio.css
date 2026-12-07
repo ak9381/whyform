@@ -286,7 +286,8 @@
 .try { background: none; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
 .try .pill { margin: 0; }
 .left .why { margin: 14px 0 0; padding: 14px 16px; }
-.why-head { gap: 10px; }
+.why-head { gap: 10px; flex-wrap: wrap; }
+@media (min-width: 981px) { .why-head .see-page { display: none; } } /* the page sits beside the panel here */
 .why-sum { border: 0; padding: 0; margin: 0; font-size: 14px; color: var(--wf-ink); font-weight: 600; }
 .flip { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
 .flip span { font-size: 13px; padding: 5px 10px; border-radius: 999px; background: #f6f3ef; }

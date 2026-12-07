@@ -116,7 +116,7 @@ export class DesignMap {
       const dot = ev.target.closest?.('.dm-dot');
       const p = dot && this.points.find(q => q.id === dot.dataset.id);
       if (p) {
-        this.tip.textContent = `${p.site}: ${nice(p.pattern)}`;
+        this.tip.textContent = `${nice(p.site).replace(/^./, c => c.toUpperCase())}: ${nice(p.pattern)}`;
         this.tip.setAttribute('x', +dot.getAttribute('cx') + 8); this.tip.setAttribute('y', +dot.getAttribute('cy') - 8);
       } else this.tip.textContent = '';
     });

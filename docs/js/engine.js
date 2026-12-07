@@ -242,11 +242,11 @@ export class Whyform {
 
   recipe(pid) {
     const out = [];
-    for (const r of this.query('MATCH (:Product {id: $p})-[r:CONTAINS]->(x) RETURN labels(x)[0] AS l, x.id AS id, x.name AS name ORDER BY id(r)', { p: pid })) {
+    for (const r of this.query('MATCH (:Product {id: $p})-[r:CONTAINS]->(x) RETURN labels(x)[0] AS l, x.id AS id, x.name AS name ORDER BY coalesce(r.at, id(r))', { p: pid })) {
       if (r.l === 'Ingredient') {
         out.push({ kind: 'ingredient', id: r.id, name: pretty(r.id) });
       } else {
-        const children = this.query('MATCH (:Part {id: $id})-[r:CONTAINS]->(i:Ingredient) RETURN i.id AS id ORDER BY id(r)', { id: r.id })
+        const children = this.query('MATCH (:Part {id: $id})-[r:CONTAINS]->(i:Ingredient) RETURN i.id AS id ORDER BY coalesce(r.at, id(r))', { id: r.id })
           .map(c => ({ kind: 'ingredient', id: c.id, name: pretty(c.id) }));
         out.push({ kind: 'part', id: r.id, name: r.name, children });
       }
@@ -337,13 +337,17 @@ export class Whyform {
     if (added !== undefined && !this.query('MATCH (i:Ingredient {id: $i}) RETURN i.id AS id', { i: added }).length) {
       throw new Error(`unknown ingredient ${repr(added)}: not in the Open Food Facts taxonomy`); // before any delete
     }
+    let at;
     if ('swap' in change || 'remove' in change) {
       const old = change.swap ?? change.remove;
-      const gone = this.query(`MATCH (a:${label} {id: $a})-[r:CONTAINS]->(i:Ingredient {id: $i}) DELETE r RETURN count(*) AS n`,
+      const gone = this.query(`MATCH (a:${label} {id: $a})-[r:CONTAINS]->(i:Ingredient {id: $i}) WITH r, coalesce(r.at, id(r)) AS at DELETE r RETURN at`,
         { a: holder, i: old });
-      if (!gone.length || !gone[0].n) throw new Error(`${repr(old)} is not in ${holder}`);
+      if (!gone.length) throw new Error(`${repr(old)} is not in ${holder}`);
+      at = gone[0].at;
     }
-    if ('swap' in change || 'add' in change) this._contains(holder, label, added);
+    if ('swap' in change) { // the new ingredient takes the old one's place: recipe order means something on a label
+      this.query(`MATCH (a:${label} {id: $a}), (i:Ingredient {id: $i}) CREATE (a)-[:CONTAINS {at: $at}]->(i)`, { a: holder, i: added, at });
+    } else if ('add' in change) this._contains(holder, label, added);
   }
 
   // The path from the change to the claim, as node ids (Python: why). Only through facts that changed; a recipe path

@@ -234,12 +234,15 @@ def _rewire(c, pid, change):
     if new and not q(c, 'MATCH (i:Ingredient {id: $i}) RETURN i.id AS id', i=new):  # refuse before deleting anything
         raise ValueError(f'unknown ingredient {new!r}: not in the Open Food Facts taxonomy')
     if 'swap' in change or 'remove' in change:
-        gone = q(c, f'MATCH (a:{label} {{id: $a}})-[r:CONTAINS]->(i:Ingredient {{id: $i}}) DELETE r RETURN count(*) AS n',
-                 a=holder, i=change.get('swap') or change['remove'])
-        if not gone or not gone[0]['n']:
+        gone = q(c, f'MATCH (a:{label} {{id: $a}})-[r:CONTAINS]->(i:Ingredient {{id: $i}}) '
+                    'WITH r, coalesce(r.at, id(r)) AS at DELETE r RETURN at', a=holder, i=change.get('swap') or change['remove'])
+        if not gone:
             raise ValueError(f"{change.get('swap') or change['remove']!r} is not in {holder}")
-    if 'swap' in change or 'add' in change:
-        _contains(c, holder, label, change.get('with') or change['add'])
+    if 'swap' in change:  # the new ingredient takes the old one's place: recipe order means something on a label
+        q(c, f'MATCH (a:{label} {{id: $a}}), (i:Ingredient {{id: $i}}) CREATE (a)-[:CONTAINS {{at: $at}}]->(i)',
+          a=holder, i=new, at=gone[0]['at'])
+    elif 'add' in change:
+        _contains(c, holder, label, change['add'])
 
 
 def why(c, pid, claim_key, change, old=None, new=None):

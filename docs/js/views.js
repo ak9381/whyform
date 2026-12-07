@@ -11,7 +11,7 @@ export function allergenOf(wf, id) {
   const rows = wf.query('MATCH p=(i:Ingredient {id: $i})-[:IS_A*0..8]->(a:Ingredient) WHERE a.allergens IS NOT NULL ' +
     'RETURN a.allergens AS al, length(p) AS d ORDER BY d LIMIT 1', { i: id });
   if (!rows.length) return null;
-  return { label: `${nice(rows[0].al)}${rows[0].d ? `, ${rows[0].d} hop${rows[0].d > 1 ? 's' : ''} up the taxonomy` : ''}`, hops: rows[0].d };
+  return { name: nice(rows[0].al), label: `${nice(rows[0].al)}${rows[0].d ? `, ${rows[0].d} hop${rows[0].d > 1 ? 's' : ''} up the taxonomy` : ''}`, hops: rows[0].d };
 }
 
 // The recipe with a short note per ingredient, for the page templates.
@@ -19,7 +19,7 @@ export function recipeNotes(wf, pid) {
   return wf.recipe(pid).map(r => {
     if (r.kind === 'part') return r;
     const a = allergenOf(wf, r.id);
-    if (a) return { ...r, note: `Contains ${a.label}` };
+    if (a) return { ...r, note: `Contains ${a.name}` }; // no taxonomy hops on a shopper's page
     const up = wf.query('MATCH (:Ingredient {id: $i})-[:IS_A]->(p:Ingredient) RETURN p.id AS p LIMIT 1', { i: r.id })[0];
     return { ...r, note: up ? `A kind of ${nice(up.p)}` : 'No allergen in the taxonomy' };
   });
@@ -66,7 +66,7 @@ export function stepsFor(wf, line, change) {
       else if (i === p.length - 1) steps.push({ kind: 'claim', label: lineName(k), id: k, rel: 'rewritten' });
       else {
         const a = wf.query('MATCH (a:Ingredient {id: $i}) RETURN a.allergens AS al, a.vegan AS ve', { i: k })[0] || {};
-        steps.push({ kind: 'food', label: nice(k), id: k, rel: (i === 1 ? 'now contains' : 'a kind of') + (a.al ? `, carries ${nice(a.al)}` : a.ve === 'no' ? ', not vegan' : '') });
+        steps.push({ kind: 'food', label: nice(k), id: k, rel: (i === 1 ? ('remove' in change ? 'removed' : 'now contains') : 'a kind of') + (a.al ? `, carries ${nice(a.al)}` : a.ve === 'no' ? ', not vegan' : '') });
       }
     });
   }
@@ -79,11 +79,14 @@ export const pathHtml = (wf, line, change) => stepsFor(wf, line, change).map(s =
 
 // ctx: {planBefore, deep, oneHopAfter}; plan: the reader's plan after the change. Returns the panel's parts.
 export function whyParts(res, change, ctx, plan) {
-  const up = ctx.deep[0]?.path.length - 1;
-  const flip = !('fact' in change) && ctx.deep.length && !ctx.oneHopAfter.length
-    ? `<p class="flip"><span>One hop finds nothing.</span><span>The graph finds ${esc(nice(ctx.deep[0].allergen))} ${up} hop${up === 1 ? '' : 's'} up.</span></p>` : '';
-  const moved = ctx.planBefore.join() !== plan.map(s => s.concern).join()
-    ? `<p class="moved">Now leads with the ${esc(plan[0]?.concern)} answer</p>` : '';
+  const had = new Set((ctx.deepBefore || []).map(c => c.allergen)), fresh = ctx.deep.filter(c => !had.has(c.allergen)); // only what this change brought in
+  const up = fresh[0]?.path.length - 1;
+  const flip = !('fact' in change) && fresh.length && !ctx.oneHopAfter.some(c => c.allergen === fresh[0].allergen)
+    ? `<p class="flip"><span>One hop finds nothing.</span><span>The graph finds ${esc(nice(fresh[0].allergen))} ${up} hop${up === 1 ? '' : 's'} up.</span></p>` : '';
+  const after = plan.map(s => s.concern), shift = c => after.indexOf(c) - ctx.planBefore.indexOf(c);
+  const far = [...ctx.planBefore].sort((a, b) => Math.abs(shift(b)) - Math.abs(shift(a)))[0]; // the section that moved most
+  const moved = ctx.planBefore[0] !== after[0] ? `<p class="moved">Now leads with the ${esc(after[0])} answer</p>`
+    : far && shift(far) ? `<p class="moved">The ${esc(far)} answer moved ${shift(far) > 0 ? 'down' : 'up'}</p>` : '';
   if (!res.lines.length) {
     return { sum: 'No line reads differently', more: '', pick: null,
       body: `${flip}${moved}${res.changed_facts.length ? `<p class="why-empty">Moved: ${esc(res.changed_facts.map(factName).join(', '))}.</p>` : ''}` };
@@ -120,15 +123,18 @@ const tagList = xs => xs.length ? `<ul>${xs.map(a => `<li title="${esc(a)}">${es
 // One real bar: its label, one hop and the graph walk side by side, the paths one hop misses, and its draft lines.
 export function barHtml(wf, bar, sets) {
   const [code, , recipe] = bar, { declared, oneHop, walk } = sets;
-  const paths = walk.filter(a => !oneHop.includes(a)).map(a => {
+  const extra = walk.filter(a => !declared.includes(a)); // shown as a line for a person, never as a finding against the label
+  const paths = walk.filter(a => !oneHop.includes(a) && declared.includes(a)).map(a => {
     const p = recipe.map(i => allergenPath(wf, i)).find(p => p && p.allergens.split(',').map(x => x.trim()).includes(a));
     return [`${p.path.join(' -> ')} -> ${a}`, `${nice(a)}: ${p.path.map(nice).join(' -> ')}`];
   });
-  const drafts = Object.entries(lines(facts(wf, ['off:' + code])['off:' + code], `Bar ${code}`))
+  const f = facts(wf, ['off:' + code])['off:' + code];
+  const drafts = Object.entries(lines({ ...f, allergens: f.allergens.filter(a => declared.includes(a)) }, `Bar ${code}`))
     .filter(([, v]) => v && !v.endsWith('[]')); // no text, or a JSON-LD list with nothing in it
   return `<h4>Bar <span class="mono">${esc(code)}</span></h4>`
     + `<div class="bar-cols">${[['Label', declared], ['One hop', oneHop], ['Graph walk', walk]]
       .map(([h, xs]) => `<div><h4>${h}</h4>${tagList(xs)}</div>`).join('')}</div>`
+    + (extra.length ? `<p class="bar-note">Found by the walk, not on the label: ${esc(extra.map(nice).join(', '))}. A person checks this.</p>` : '')
     + (paths.length ? `<ul class="bar-paths">${paths.map(([id, p]) => `<li class="mono" title="${esc(id)}">${esc(p)}</li>`).join('')}</ul>` : '')
     + `<details><summary>${drafts.length} draft lines for this bar</summary><ol>${drafts
       .map(([k, v]) => `<li><b title="${esc(k)}">${esc(lineName(k))}</b> ${esc(v)}</li>`).join('')}</ol></details>`;
@@ -160,7 +166,7 @@ export function landingPaths(wf, P, swap) {
   const milk = trial({ add: 'en:milk-solids', part: 'chocolate chips' }, { remove: 'en:milk-solids', part: 'chocolate chips' }, 'hero.badges');
   const price = trial({ fact: 'mrp', value: low }, { fact: 'mrp', value: mrp }, 'pricing.emi');
   const food = (t, first) => [...t.line.path.slice(1, -1).map((id, i) => [i ? 'rect' : 'circle', i ? 'plum' : 'red', id, i ? 'is a kind of' : first]),
-    ['circle', 'ochre', t.allergen, 'is carried']];
+    ['circle', 'ochre', t.allergen, 'the allergen it carries']];
   return {
     tWhey: { line: whey.line, badges: true, steps: food(whey, `swapped in for ${nice(swap.swap)}`) },
     tMilk: { line: milk.line, badges: true, steps: [['rect', 'teal', 'chocolate chips', 'part'], ...food(milk, 'added')] },

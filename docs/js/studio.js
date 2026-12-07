@@ -335,7 +335,7 @@ function renderFacts() {
 function doEdit(chip) {
   const change = chip.value === 'low' ? { ...chip, value: Math.round(wf.facts(pid()).mrp * 0.75) } : chip;
   state.old = wf.lines(pid());
-  const before = wf.conflicts(pid(), state.viewer, 0);
+  const before = wf.conflicts(pid(), state.viewer, 0), deepBefore = wf.conflicts(pid(), state.viewer);
   let res;
   try { res = wf.edit(pid(), change); } catch (err) { whyShell('Not changed', `<p class="why-empty">${esc(plainError(err.message))}</p>`); renderFacts(); return; } // inputs show the stored values again
   state.lastEdit = { ...res, change };
@@ -343,7 +343,7 @@ function doEdit(chip) {
   const planBefore = state.plan.map(s => s.concern);
   refreshPlan();
   renderFacts();
-  const ctx = { planBefore, oneHop: before, deep: wf.conflicts(pid(), state.viewer), oneHopAfter: wf.conflicts(pid(), state.viewer, 0) };
+  const ctx = { planBefore, oneHop: before, deepBefore, deep: wf.conflicts(pid(), state.viewer), oneHopAfter: wf.conflicts(pid(), state.viewer, 0) };
   state.stories[`${state.market}|${JSON.stringify(chip)}`] = { res, change, ctx, old: state.old };
   renderWhy(res, change, ctx);
   if (!$('#viewGraph').hidden && res.lines[0]) rippleFor(res.lines[0], change);
@@ -352,7 +352,8 @@ function doEdit(chip) {
 // Every why panel: a one-line summary, Close, then the body.
 function whyShell(sum, body, more = '') {
   const why = $('#why'); why.hidden = false;
-  why.innerHTML = `<div class="why-head"><p class="why-sum">${sum}</p><span>${more}<button class="pill small ghost" type="button" id="whyClose">Close</button></span></div>${body}`;
+  why.innerHTML = `<div class="why-head"><p class="why-sum">${sum}</p><span>${more}<button class="pill small ghost see-page" type="button" id="whySee">See the page</button><button class="pill small ghost" type="button" id="whyClose">Close</button></span></div>${body}`;
+  $('#whySee').onclick = () => ($('#viewPage .pg-new') || $('#viewPage')).scrollIntoView({ block: 'center' }); // shown below 980 px, where the page sits far down
   $('#whyClose').onclick = () => {
     why.hidden = true; state.changed = new Set(); const [x, y] = state.pos[state.market]; draw(x, y);
     $('#tryFirst').focus();
@@ -485,15 +486,15 @@ async function barData() {
   try { await loadCat(); return cat.data; } catch (err) { $('#barOut').textContent = `The bars did not load: ${err.message}. Reload to try again.`; return null; }
 }
 $('#barSearch').addEventListener('input', async ev => {
-  const raw = ev.target.value, q = raw.trim().toLowerCase().replace(/\s+/g, '-');
+  const raw = ev.target.value, q = raw.trim().toLowerCase().replace(/\s+/g, '-').replace(/^[a-z]{2}:/, '');
   if (!q) { $('#barList').innerHTML = raw ? '<li>Type a code or an ingredient.</li>' : ''; return; }
   const data = await barData();
   if (!data || ev.target.value !== raw) return; // a newer keystroke owns the list
   const hits = data.products.filter(([code, , recipe]) => code.includes(q) || recipe.some(i => bare(i).includes(q)))
-    .sort((a, b) => (a[0] < b[0] ? -1 : 1)).slice(0, 8);
-  $('#barList').innerHTML = hits.length ? hits.map(([code, , recipe]) =>
+    .sort((a, b) => (a[0] < b[0] ? -1 : 1));
+  $('#barList').innerHTML = hits.length ? hits.slice(0, 8).map(([code, , recipe]) =>
     `<li><button type="button" data-bar="${esc(code)}"><span class="mono">${esc(code)}</span> ${esc([...recipe].sort((a, b) => bare(b).includes(q) - bare(a).includes(q)).slice(0, 3).map(nice).join(', '))}</button></li>`).join('')
-    : '<li>No bar matches.</li>';
+    + (hits.length > 8 ? `<li>8 of ${hits.length} shown</li>` : '') : '<li>No bar matches.</li>';
 });
 $('#barList').addEventListener('click', ev => {
   const b = ev.target.closest('[data-bar]');
@@ -569,7 +570,7 @@ $('#readerSelect').addEventListener('change', ev => {
 });
 $('#resetBtn').addEventListener('click', () => {
   if (!DEMO) try { for (const k of ['style', 'viewer', 'pos', 'market', 'step']) localStorage.removeItem(`wf.${k}`); } catch { /* storage blocked */ } // demo never touches a saved journey
-  location.replace(location.pathname);
+  location.replace(location.pathname + (DEMO ? location.search : '')); // the demo resets to the demo
 });
 const TABS = [['#tabMap', '#viewMap', 'design'], ['#tabFacts', '#viewFacts', 'true'], ['#tabGraph', '#viewGraph', 'true'], ['#tabShip', '#viewShip', 'ship']];
 for (const [tab, view, step] of TABS) {
