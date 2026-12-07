@@ -10,9 +10,11 @@ Shown on food, where a wrong claim can hurt someone: swap coconut oil for ghee a
 recipe -> en:ghee -> en:butterfat -> en:milkfat -> en:dairy -> en:milk
 ```
 
+**Live: https://whyform.pages.dev** (studio: https://whyform.pages.dev/studio). Everything runs in your browser tab.
+
 ## Review it in three minutes
 
-1. Open the studio in a browser: `docs/studio.html` (serve the folder: `python -m http.server -d docs 8000`, then http://localhost:8000/studio.html). The whole graph loads into Relate compiled to WebAssembly in your tab. No key, no server.
+1. Open https://whyform.pages.dev/studio (or serve the folder yourself: `python -m http.server -d docs 8000`, then http://localhost:8000/studio.html). The whole graph loads into Relate compiled to WebAssembly in your tab. No key, no server.
 2. Follow the six steps on the rail: a short brief, six quick taste pairs (or skip) and your taste profile, pick a reader and read their analysis, then **drag the ring on the design map**. Each slot of the page is retrieved from the nearest real sections; the strings show which ones. The line under the map reports how long Relate took on your machine.
 3. Open **Facts** and press **Coconut oil becomes ghee**. Read the "Why it changed" panel: one hop sees nothing, the graph finds milk three levels up the taxonomy, ten lines are rewritten, the approved returns line stays.
 4. Open **Graph** for the canvas of the product's neighbourhood (eye or tree view, hops and spacing sliders).
