@@ -1,3 +1,5 @@
+import { money } from './claims.js';
+
 // Decode a taste profile (six values, 0..1) into the look and voice of the generated page, then build the page
 // from the section patterns the graph retrieved for that taste, in the order the reader's worries ask for.
 
@@ -40,13 +42,14 @@ export function pageCss(k) {
 
 // A drawn bar, so the page never borrows anyone's photo. The wrapper takes the decoded brand colour.
 export function barSvg(k, name, cls = '') {
-  const words = esc(name.replace(/ Bar$/, ''));
+  const short = name.replace(/ Bar$/, ''), words = esc(short);
+  const size = Math.min(27, Math.floor(250 / (short.length * 0.56))); // fit the name inside the 250 px face of the wrapper
   return `<svg class="pg-bar ${cls}" viewBox="0 0 320 150" role="img" aria-label="${esc(name)} wrapper">
   <path d="M14 34 L34 22 L286 22 L306 34 L306 116 L286 128 L34 128 L14 116 Z" fill="${k.brand}"/>
   <path d="M14 34 L34 22 L286 22 L306 34 L306 70 L14 70 Z" fill="#fff" opacity=".09"/>
   <path d="M14 34 L34 22 L34 128 L14 116 Z M306 34 L286 22 L286 128 L306 116 Z" fill="${k.ink}" opacity=".28"/>
   ${[42, 52, 62, 72, 82, 92, 102, 112].map(y => `<path d="M14 ${y} l-7 4 l7 4 M306 ${y} l7 4 l-7 4" fill="none" stroke="${k.ink}" opacity=".3"/>`).join('')}
-  <text x="160" y="76" text-anchor="middle" fill="${k.paper}" font-family="${k.display.replace(/"/g, "'")}" font-size="27" font-weight="${k.displayWeight}">${words}</text>
+  <text x="160" y="76" text-anchor="middle" fill="${k.paper}" font-family="${k.display.replace(/"/g, "'")}" font-size="${size}" font-weight="${k.displayWeight}">${words}</text>
   <text x="160" y="102" text-anchor="middle" fill="${k.paper}" opacity=".78" font-family="'Public Sans',sans-serif" font-size="11" letter-spacing="3">DAYBREAK</text>
 </svg>`;
 }
@@ -88,8 +91,8 @@ T['zigzag-features'] = c => `<div class="t-zig">${head(c)}${(Object.keys(c.sec.l
   `<div class="t-zig-row${i % 2 ? ' flip' : ''}"><div class="t-zig-art" aria-hidden="true">${glyph(i)}</div><p>${c.mark(key)}</p></div>`).join('')}</div>`;
 
 T['compare-slider'] = c => `<div class="t-compare">${head(c)}<div class="t-compare-in" style="--cut:55%">
-  <div class="t-side us"><b>${esc(c.name)}</b><p>${esc(listAllergens(c.facts.allergens))}</p><p>₹${c.facts.code_price}</p></div>
-  <div class="t-side them"><b>${esc(c.facts.rival_name)}</b><p>${esc(listAllergens(c.facts.rival_allergens))}</p><p>₹${c.facts.rival_price}</p></div>
+  <div class="t-side us"><b>${esc(c.name)}</b><p>${esc(listAllergens(c.facts.allergens))}</p><p>${esc(money(c.facts, c.facts.code_price))}</p></div>
+  <div class="t-side them"><b>${esc(c.facts.rival_name)}</b><p>${esc(listAllergens(c.facts.rival_allergens))}</p><p>${esc(money(c.facts, c.facts.rival_price))}</p></div>
   ${c.interactive ? '<input class="t-cut" type="range" min="10" max="90" value="55" aria-label="Compare the two bars">' : ''}</div>
   <p>${c.mark('compare.rival')}</p></div>`;
 
@@ -99,14 +102,14 @@ T['review-summary'] = c => `<div class="t-reviews">${head(c)}<div class="t-revie
 
 T['horizontal-rail'] = c => `<div class="t-rail">${head(c)}<div class="t-rail-in" tabindex="0" aria-label="Scrolling row">
   <div class="t-card brand"><p class="t-big">${esc(c.facts.review_avg)}</p><p>${c.mark('proof.reviews')}</p></div>
-  ${[1, 2, 3, 4].map(i => `<div class="t-card slot"><p>Verified review ${i}</p><span>Shown once a real buyer writes it</span></div>`).join('')}</div></div>`;
+  ${[1, 2, 3, 4].map(i => `<div class="t-card slot"><p>Review slot ${i}</p><span>Shown once a real buyer writes it</span></div>`).join('')}</div></div>`;
 
 T['testimonial-wall'] = c => `<div class="t-wall">${head(c)}<div class="t-wall-in"><div class="t-card brand"><p>${c.mark('proof.reviews')}</p></div>
   ${[1, 2, 3, 4, 5].map(i => `<div class="t-card slot" style="--h:${70 + (i * 37) % 60}px"><p>Real review slot</p></div>`).join('')}</div></div>`;
 
 T['stats-band'] = c => `<div class="t-stats">${head(c)}<div class="t-stats-in">${[
-  [`${c.facts.savings_pct}%`, 'off today'], [`₹${c.facts.savings}`, 'saved'], [`${c.facts.return_days} days`, 'to return it'],
-  [c.facts.ships_free ? 'Free' : `₹${c.facts.ship_fee}`, 'shipping'],
+  [`${c.facts.savings_pct}%`, 'off today'], [money(c.facts, c.facts.savings), 'saved'], [`${c.facts.return_days} days`, 'to return it'],
+  [c.facts.ships_free ? 'Free' : money(c.facts, c.facts.ship_fee), 'shipping'],
 ].map(([n, l]) => `<div><p class="t-big">${esc(n)}</p><p>${esc(l)}</p></div>`).join('')}</div>${rest(c)}</div>`;
 
 T['steps-band'] = c => `<div class="t-steps">${head(c)}<ol>
@@ -117,10 +120,12 @@ T['trust-badges'] = c => `<div class="t-trust">${head(c)}<ul>${['offer.shipping'
   `<li><span class="t-seal" aria-hidden="true"></span>${c.mark(k)}</li>`).join('')}</ul></div>`;
 
 T['pricing-table'] = c => `<div class="t-pricing">${head(c)}<div class="t-pricing-in">
-  <div class="t-plan"><p>Pay once</p><p class="t-big">₹${c.facts.code_price}</p><p>${c.mark('offer.savings')}</p></div>
-  <div class="t-plan"><p>Spread it out</p><p class="t-big">₹${c.facts.emi}</p><p>${c.mark('pricing.emi')}</p></div></div></div>`;
+  <div class="t-plan"><p>Pay once</p><p class="t-big">${esc(money(c.facts, c.facts.code_price))}</p><p>${c.mark('offer.savings')}</p></div>
+  <div class="t-plan"><p>Spread it out</p><p class="t-big">${esc(money(c.facts, c.facts.emi))}</p><p>${c.mark('pricing.emi')}</p></div></div></div>`;
 
 T['cta-band'] = c => `<div class="t-cta">${head(c, true)}<p class="t-big">${c.mark('hero.price')}</p><p>${c.mark('offer.savings')}</p>${cta(c)}</div>`;
+
+export const PATTERNS = Object.keys(T);
 
 function head(c, light) { return `<h3 class="${light ? 'light' : ''}">${esc(c.sec.question)}</h3>`; }
 function rest(c) { return Object.keys(c.sec.lines).filter(k => k !== 'hero.badges').map(k => `<p>${c.mark(k)}</p>`).join(''); }

@@ -4,6 +4,7 @@ import { GraphCanvas, LAYERS } from './canvas.js';
 import { DesignMap } from './map.js';
 import { loadCatalogue, touched, facts, lines, apply, cause, allergenPath, barSets, oneHopMiss } from './catalogue.js';
 import { drawRipple } from './ripple.js';
+import { money } from './claims.js';
 import { metaTags, sitemapXml, robotsTxt, llmsTxt, brandKit, keywords, keywordsTxt, jsonld as shipJsonld } from './shippack.js';
 import { STEPS, NEXT, BECAUSE } from './journey.js';
 
@@ -62,6 +63,9 @@ function setStep(name) {
     li.className = i < at ? 'done' : i === at ? 'now' : '';
     li.setAttribute('aria-current', i === at ? 'step' : 'false');
   });
+  const ol = $('.journey ol'), now = ol.children[at]; // on a phone the rail scrolls: keep the current step in view
+  if (now) ol.scrollLeft += now.getBoundingClientRect().left - ol.getBoundingClientRect().left - 12;
+  document.documentElement.style.setProperty('--rail', `${$('.journey').offsetHeight}px`); // the sticky panel starts below the rail
   $('#journeyNext').textContent = NEXT[name] || '';
   $('#journeyNext').hidden = !NEXT[name];
   document.querySelectorAll('.because').forEach(p => { p.textContent = `Because: ${BECAUSE[name] || ''}`; p.hidden = !BECAUSE[name]; });
@@ -88,8 +92,11 @@ document.querySelector('.journey').addEventListener('click', ev => {
 });
 
 // ---------- step 1: the brief ----------
+let restart = null; // the early step on screen, re-run when the market changes there
+function syncPills() { document.querySelectorAll('[data-market]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.market === state.market))); }
+
 function startBrief() {
-  show('stepBrief'); setStep('brief'); save('step', 'brief');
+  show('stepBrief'); setStep('brief'); save('step', 'brief'); restart = startBrief;
   const paint = () => {
     document.querySelectorAll('[data-brief-market]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.briefMarket === state.market)));
     const f = wf.facts(pid()), lines = wf.lines(pid());
@@ -100,7 +107,7 @@ function startBrief() {
       <p><b>What the graph already knows.</b> ${esc(lines['faq.allergens'])} ${esc(lines['faq.vegan'])} Rival: ${esc(f.rival_name)}.</p>
       <p class="brief-note">Your own product would come in the same shape: a recipe of Open Food Facts ingredient ids and a few prices.</p>`;
   };
-  document.querySelectorAll('[data-brief-market]').forEach(b => { b.onclick = () => { state.market = b.dataset.briefMarket; save('market', state.market); paint(); chips(); }; });
+  document.querySelectorAll('[data-brief-market]').forEach(b => { b.onclick = () => { state.market = b.dataset.briefMarket; save('market', state.market); syncPills(); paint(); chips(); }; });
   $('#briefNext').onclick = startTaste;
   paint();
 }
@@ -134,7 +141,7 @@ function posFor(answers, info) {
 
 // ---------- step 1: taste test ----------
 function startTaste() {
-  show('stepTaste'); setStep('taste'); save('step', 'taste');
+  show('stepTaste'); setStep('taste'); save('step', 'taste'); restart = startTaste;
   const info = mapInfo();
   const answers = {};
   let i = 0;
@@ -179,7 +186,7 @@ function finishTaste(answers, info) {
 // ---------- step 2 result: the taste profile ----------
 let profileMap;
 function startProfile() {
-  show('stepProfile'); setStep('taste'); save('step', 'profile');
+  show('stepProfile'); setStep('taste'); save('step', 'profile'); restart = startProfile;
   const info = mapInfo();
   const p = state.pos?.[state.market] || posFor({}, info);
   const t = styleAt(p[0], p[1], info);
@@ -205,7 +212,7 @@ function startProfile() {
 
 // ---------- step 2: reader ----------
 function startReader() {
-  show('stepReader'); setStep('audience'); save('step', 'audience');
+  show('stepReader'); setStep('audience'); save('step', 'audience'); restart = startReader;
   $('#audienceAnalysis').hidden = true;
   $('#readerOptions').hidden = false;
   $('#readerOptions').innerHTML = viewers.map(v => {
@@ -245,10 +252,12 @@ function show(id) { for (const s of ['stepBrief', 'stepTaste', 'stepProfile', 's
 
 // ---------- the studio ----------
 function openStudio() {
-  show('studio'); setStep('design');
+  show('studio'); restart = null;
+  setStep(TABS.find(([t]) => $(t).getAttribute('aria-selected') === 'true')[2]); // the Because line follows the open tab
   scrollTo(0, 0);
   $('#readerSelect').value = state.viewer;
-  document.querySelectorAll('[data-market]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.market === state.market)));
+  syncPills();
+  catLabel();
   $('#prodName').textContent = `${wf.productName(pid())}, ${state.market === 'us' ? 'US 12-pack' : 'India'}`;
   const [tryEdit, tryText] = state.market === 'us' ? [{ swap: 'en:pea-protein', with: 'en:whey-protein-isolate' }, 'Pea protein becomes whey protein isolate']
     : [{ swap: 'en:coconut-oil', with: 'en:ghee' }, 'Coconut oil becomes ghee'];
@@ -368,8 +377,8 @@ function renderFacts() {
   const nums = [['mrp', state.market === 'us' ? 'List price ($)' : 'MRP (₹)'], ['sale_pct', 'Sale (% off)'], ['code_pct', 'Code (% off)'],
     ['ship_threshold', `Free shipping over (${cur})`], ['ship_fee', `Shipping fee (${cur})`], ['emi_months', state.market === 'us' ? 'Payments' : 'EMI months'],
     ['return_days', 'Return days'], ['review_count', 'Reviews'], ['rival_price', `Rival price (${cur})`]];
-  $('#nums').innerHTML = nums.map(([k, lab]) => `<label for="n-${k}">${lab}</label><input id="n-${k}" data-fact="${k}" type="number" min="0" value="${f[k]}">`).join('');
-  $('#rivalNote').innerHTML = `${esc(f.rival_name)} at ${cur}${f.rival_price}. Its recipe is walked through the same taxonomy: contains ${esc((f.rival_allergens || []).map(nice).join(', ') || 'no listed allergens')}.`;
+  $('#nums').innerHTML = nums.map(([k, lab]) => `<label for="n-${k}">${lab}</label><input id="n-${k}" data-fact="${k}" type="number" min="0" step="${['emi_months', 'return_days', 'review_count'].includes(k) ? 1 : 'any'}" value="${f[k]}">`).join('');
+  $('#rivalNote').innerHTML = `${esc(f.rival_name)} at ${esc(money(f, f.rival_price))}. Its recipe is walked through the same taxonomy: contains ${esc((f.rival_allergens || []).map(nice).join(', ') || 'no listed allergens')}.`;
 }
 
 function doEdit(change) {
@@ -377,7 +386,7 @@ function doEdit(change) {
   state.old = wf.lines(pid());
   const before = wf.conflicts(pid(), state.viewer, 0);
   let res;
-  try { res = wf.edit(pid(), change); } catch (err) { whyMessage(err.message); return; }
+  try { res = wf.edit(pid(), change); } catch (err) { whyMessage(err.message); renderFacts(); return; } // inputs show the stored values again
   state.lastEdit = { ...res, change };
   state.changed = new Set(res.lines.map(l => l.claim));
   const planBefore = state.plan.map(s => s.concern);
@@ -485,13 +494,24 @@ function showNode(n, near) {
 
 // ---------- one supplier change across the real catalogue ----------
 let cat, catLoad, catBusy = false; // loaded on the first press, never at boot; one load even if presses overlap
+let runId = 0; // bumped when the market or reader changes; a slower result from before is dropped
+// The catalogue story is the US one (pea protein to whey), so India labels it as the US example.
+function catLabel() {
+  const part = cat ? cat.data.demo.part.replace(/^en:/, '') : 'pea-protein', n = cat ? cat.data.n.toLocaleString('en-US') : '1,000';
+  $('#catBtn').textContent = `${state.market === 'us' ? 'Same' : 'US example: the same'} switch at a shared ${part} supplier, across ${n} real bars`;
+}
+function clearOutputs() {
+  runId += 1;
+  $('#catCount').textContent = ''; $('#catRipple').innerHTML = '';
+  $('#barOut').innerHTML = ''; $('#barList').innerHTML = ''; $('#barSearch').value = '';
+}
 function loadCat() {
   catLoad ??= (async () => {
     const data = await (await fetch('data/catalogue.json')).json();
     loadCatalogue(wf, data, [data.demo.part]);
     const index = new Map(data.products.map(([code, name], i) => ['off:' + code, [i, name]]));
     cat = { data, index, change: { part: `supplier/${data.demo.part}`, swap: data.demo.part, with: data.demo.with } };
-    $('#catBtn').textContent = `Same switch at a shared ${data.demo.part.replace(/^en:/, '')} supplier, across ${data.n.toLocaleString('en-US')} real bars`;
+    catLabel();
   })(); // a failed load keeps its rejection: products may be half in the graph, so it is not loaded twice
   return catLoad;
 }
@@ -508,8 +528,10 @@ async function runCatalogue() {
   if (catBusy) return;
   catBusy = true; btn.setAttribute('aria-busy', 'true'); // not disabled, so keyboard focus stays on the button
   try {
+    const my = runId;
     if (!cat) $('#catCount').textContent = 'Loading real bars...';
     try { await loadCat(); } catch (err) { $('#catCount').textContent = `The catalogue did not load: ${err.message}. Reload to try again.`; return; }
+    if (my !== runId) return; // the market or reader changed while the bars loaded
     const { data, index, change } = cat;
     const text = (f, p) => lines(f[p], index.get(p)[1]);
     let hit, old, after, ms, path = [], why = null;
@@ -562,7 +584,7 @@ async function barData() {
 }
 $('#barSearch').addEventListener('input', async ev => {
   const raw = ev.target.value, q = raw.trim().toLowerCase().replace(/\s+/g, '-');
-  if (!q) { $('#barList').innerHTML = ''; return; }
+  if (!q) { $('#barList').innerHTML = raw ? '<li>Type a code or an ingredient.</li>' : ''; return; }
   const data = await barData();
   if (!data || ev.target.value !== raw) return; // a newer keystroke owns the list
   const hits = data.products.filter(([code, , recipe]) => code.includes(q) || recipe.some(i => bare(i).includes(q)))
@@ -576,7 +598,8 @@ $('#barList').addEventListener('click', ev => {
   if (b) showBar(cat.data.products.find(p => p[0] === b.dataset.bar));
 });
 $('#barMiss').addEventListener('click', async () => {
-  if (!await barData()) return;
+  const my = runId;
+  if (!await barData() || my !== runId) return;
   const hit = oneHopMiss(wf, cat.data.products);
   if (hit) showBar(...hit); else $('#barOut').textContent = 'No bar here has that gap.';
 });
@@ -584,7 +607,10 @@ $('#barMiss').addEventListener('click', async () => {
 // ---------- events ----------
 document.addEventListener('click', ev => {
   const t = ev.target.closest('[data-try]');
-  if (t) { doEdit(JSON.parse(t.dataset.try)); return; }
+  if (t) {
+    if (JSON.stringify(state.lastEdit?.change) === t.dataset.try) { $('#why').hidden = false; return; } // already applied: keep its story
+    doEdit(JSON.parse(t.dataset.try)); return;
+  }
   const act = ev.target.closest('[data-act]');
   if (act) {
     const li = act.closest('li'), part = li.dataset.part || undefined;
@@ -592,11 +618,14 @@ document.addEventListener('click', ev => {
     else swapInline(li, part);
   }
   const mk = ev.target.closest('[data-market]');
-  if (mk && mk.dataset.market !== state.market) {
+  if (mk && wf && mk.dataset.market !== state.market) {
     state.market = mk.dataset.market; save('market', state.market);
     state.changed = new Set(); state.old = {}; state.lastEdit = null; $('#why').hidden = true;
+    clearOutputs();
+    if (restart) { syncPills(); restart(); return; } // an early step stays on its step
     openStudio();
     if (!$('#viewGraph').hidden) drawGraph();
+    if (!$('#viewShip').hidden) renderShip();
   }
 });
 function swapInline(li, part) {
@@ -623,7 +652,12 @@ document.addEventListener('change', ev => {
   const inp = ev.target.closest('[data-fact]');
   if (inp && inp.value !== '') doEdit({ fact: inp.dataset.fact, value: +inp.value });
 });
-$('#readerSelect').addEventListener('change', ev => { state.viewer = ev.target.value; save('viewer', state.viewer); refreshPlan(); chips(); });
+$('#readerSelect').addEventListener('change', ev => {
+  state.viewer = ev.target.value; save('viewer', state.viewer); clearOutputs();
+  if ($('#studio').hidden) { chips(); if (!$('#audienceAnalysis').hidden) analyse(); return; } // no page yet to replan
+  refreshPlan(); chips();
+  if (!$('#viewShip').hidden) renderShip();
+});
 $('#resetBtn').addEventListener('click', () => {
   if (!DEMO) for (const k of ['style', 'viewer', 'pos', 'market', 'step']) localStorage.removeItem(`wf.${k}`); // demo never touches a saved journey
   location.replace(location.pathname);
@@ -655,14 +689,20 @@ function shipKit() {
   const p = state.pos?.[state.market] || posFor({}, state.info);
   return brandKit(decode(styleAt(p[0], p[1], state.info)), wf.productName(pid()));
 }
+// The page as shipped: current wording only, no struck-out old lines, highlights or retrieval notes.
+function cleanPage() {
+  const p = state.pos?.[state.market] || posFor({}, state.info);
+  return renderPage({ name: wf.productName(pid()), plan: state.plan, lines: wf.lines(pid()), facts: wf.facts(pid()), recipe: recipeFor(),
+    design: state.design, k: decode(styleAt(p[0], p[1], state.info)), interactive: false, showWhy: false });
+}
 async function pageHtml() {
-  const css = await fetch('css/whyform.css').then(r => r.text());
+  const css = await fetch('css/whyform.css').then(r => { if (!r.ok) throw new Error(`css/whyform.css: HTTP ${r.status}`); return r.text(); });
   const l = wf.lines(pid());
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 ${metaTags(l, wf.facts(pid()), state.market, wf.productName(pid()), shipUrl())}
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Public+Sans:wght@400..800&display=swap" rel="stylesheet">
 <script type="application/ld+json">${jsonld()}<\/script><style>${css}body{padding:24px}</style></head>
-<body>${$('#viewPage').innerHTML.replace(/<p class="pg-why">[\s\S]*?<\/p>/g, '')}</body></html>`;
+<body>${cleanPage()}</body></html>`;
 }
 function renderShip() {
   const l = wf.lines(pid()), f = wf.facts(pid()), name = wf.productName(pid());
@@ -702,7 +742,7 @@ function renderShip() {
   $('#shipUrl').onchange = () => { renderShip(); $('#shipUrl').focus(); }; // the rerender replaces the input
   $('#ship').querySelectorAll('[data-dl]').forEach(b => b.onclick = async () => {
     const [type, make] = files[b.dataset.dl];
-    download(b.dataset.dl, type, await make());
+    try { download(b.dataset.dl, type, await make()); } catch (err) { b.textContent = 'Failed, try again'; b.title = err.message; }
   });
 }
 document.querySelectorAll('[data-mode]').forEach(b => b.addEventListener('click', () => {
