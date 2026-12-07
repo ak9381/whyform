@@ -4,14 +4,17 @@ import { GraphCanvas, LAYERS } from './canvas.js';
 import { DesignMap } from './map.js';
 import { loadCatalogue, touched, facts, lines, apply } from './catalogue.js';
 import { drawRipple } from './ripple.js';
+import { STEPS, NEXT, BECAUSE } from './journey.js';
 
 const PRODUCT = { us: 'daybreak-bar-us', in: 'daybreak-bar' };
 const STYLE_DIMS = ['voice', 'colour', 'copy', 'texture'];         // set by sliders; density and signal come from the map
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const nice = id => String(id).replace(/^en:/, '').replace(/-/g, ' ');
-const saved = k => { try { return JSON.parse(localStorage.getItem(`wf.${k}`)); } catch { return null; } };
-const save = (k, v) => localStorage.setItem(`wf.${k}`, JSON.stringify(v));
+// ?demo=whey (or the older ?demo=ghee) lands on the US whey change; it ignores and never writes saved state.
+const DEMO = ['whey', 'ghee'].includes(new URLSearchParams(location.search).get('demo'));
+const saved = k => { if (DEMO) return null; try { return JSON.parse(localStorage.getItem(`wf.${k}`)); } catch { return null; } };
+const save = (k, v) => { if (!DEMO) localStorage.setItem(`wf.${k}`, JSON.stringify(v)); };
 
 const state = {
   market: saved('market') || 'us',
@@ -37,18 +40,41 @@ async function boot() {
   viewers = wf.viewers();
   $('#readerSelect').innerHTML = viewers.map(v => `<option value="${v.id}">${esc(v.name)}</option>`).join('');
   $('#boot').hidden = true;
+  if (DEMO) {
+    state.market = 'us'; state.viewer = 'allergy-parent';
+    finishTaste({}, mapInfo());
+    openStudio();
+    $('#tabFacts').click();
+    $('#tryFirst').classList.add('pulse');
+    $('#tryFirst').focus();
+    return;
+  }
   const step = saved('step') || 'brief';
   ({ brief: startBrief, taste: startTaste, profile: startProfile, audience: startReader }[step] || openStudio)();
 }
 
 // ---------- the journey rail ----------
-const STEPS = ['brief', 'taste', 'audience', 'design', 'true', 'ship'];
+let stepAt = 0;
 function setStep(name) {
-  const at = STEPS.indexOf(name);
+  const at = stepAt = STEPS.indexOf(name);
   document.querySelectorAll('.journey li').forEach((li, i) => {
     li.className = i < at ? 'done' : i === at ? 'now' : '';
     li.setAttribute('aria-current', i === at ? 'step' : 'false');
   });
+  $('#journeyNext').textContent = NEXT[name] || '';
+  $('#journeyNext').hidden = !NEXT[name];
+  document.querySelectorAll('.because').forEach(p => { p.textContent = `Because: ${BECAUSE[name] || ''}`; p.hidden = !BECAUSE[name]; });
+  chips();
+}
+
+// Header chips: what has been decided so far, as plain text.
+function chips() {
+  const info = state.info?.model.market === state.market ? state.info : null;
+  const words = stepAt > 1 ? tasteWords(info || mapInfo()).join(', ') : '';
+  const items = [['Market', state.market === 'us' ? 'United States' : 'India'],
+    words && ['Taste', words[0].toUpperCase() + words.slice(1)],
+    stepAt > 2 && ['Reader', viewers.find(v => v.id === state.viewer)?.name]].filter(Boolean);
+  $('#ctxChips').innerHTML = items.map(([k, v]) => `<li class="chip" title="${k}: ${esc(v)}"><span class="sr-only">${k}: </span>${esc(v)}</li>`).join('');
 }
 document.querySelector('.journey').addEventListener('click', ev => {
   const li = ev.target.closest('li[data-step]');
@@ -73,7 +99,7 @@ function startBrief() {
       <p><b>What the graph already knows.</b> ${esc(lines['faq.allergens'])} ${esc(lines['faq.vegan'])} Rival: ${esc(f.rival_name)}.</p>
       <p class="brief-note">Your own product would come in the same shape: a recipe of Open Food Facts ingredient ids and a few prices.</p>`;
   };
-  document.querySelectorAll('[data-brief-market]').forEach(b => { b.onclick = () => { state.market = b.dataset.briefMarket; save('market', state.market); paint(); }; });
+  document.querySelectorAll('[data-brief-market]').forEach(b => { b.onclick = () => { state.market = b.dataset.briefMarket; save('market', state.market); paint(); chips(); }; });
   $('#briefNext').onclick = startTaste;
   paint();
 }
@@ -92,6 +118,11 @@ function mapInfo(market = state.market) {
 function styleAt(x, y, info) {
   const [x0, x1, y0, y1] = info.ext;
   return { ...state.style, density: 1 - (x - x0) / (x1 - x0), signal: (y - y0) / (y1 - y0) };
+}
+function tasteWords(info) {
+  const p = state.pos?.[state.market] || posFor({}, info);
+  const t = styleAt(p[0], p[1], info), word = (v, a, b) => v >= 0.5 ? b : a;
+  return [word(t.signal, 'quiet', 'bold'), word(t.density, 'airy', 'packed'), word(t.voice, 'editorial', 'plain-spoken')];
 }
 function posFor(answers, info) {
   const [x0, x1, y0, y1] = info.ext;
@@ -150,8 +181,8 @@ function startProfile() {
   const info = mapInfo();
   const p = state.pos?.[state.market] || posFor({}, info);
   const t = styleAt(p[0], p[1], info);
-  const word = (v, a, b) => v >= 0.5 ? b : a;
-  $('#profileTitle').textContent = `You lean ${word(t.signal, 'quiet', 'bold')}, ${word(t.density, 'airy', 'packed')} and ${word(t.voice, 'editorial', 'plain-spoken')}.`;
+  const [signal, density, voice] = tasteWords(info);
+  $('#profileTitle').textContent = `You lean ${signal}, ${density} and ${voice}.`;
   const leans = wf.saveTaste(pid(), t);
   $('#profileDims').innerHTML = pairs.map(pr => {
     const v = t[pr.dim] ?? 0.5;
@@ -276,6 +307,7 @@ function draw(x, y) {
     : `${Object.keys(state.design).length} slots retrieved by Relate in ${(t1 - t0).toFixed(0)} ms, page rebuilt in ${(t2 - t1).toFixed(1)} ms, on your machine`;
   state.pos = { ...(state.pos || {}), [state.market]: [x, y] };
   save('pos', state.pos);
+  chips(); // the map and the sliders move the taste words
 }
 
 function refreshPlan() {
@@ -536,8 +568,8 @@ document.addEventListener('change', ev => {
   const inp = ev.target.closest('[data-fact]');
   if (inp && inp.value !== '') doEdit({ fact: inp.dataset.fact, value: +inp.value });
 });
-$('#readerSelect').addEventListener('change', ev => { state.viewer = ev.target.value; save('viewer', state.viewer); refreshPlan(); });
-$('#resetBtn').addEventListener('click', () => { for (const k of ['style', 'viewer', 'pos', 'market', 'step']) localStorage.removeItem(`wf.${k}`); location.reload(); });
+$('#readerSelect').addEventListener('change', ev => { state.viewer = ev.target.value; save('viewer', state.viewer); refreshPlan(); chips(); });
+$('#resetBtn').addEventListener('click', () => { for (const k of ['style', 'viewer', 'pos', 'market', 'step']) localStorage.removeItem(`wf.${k}`); location.replace(location.pathname); });
 const TABS = [['#tabMap', '#viewMap', 'design'], ['#tabFacts', '#viewFacts', 'true'], ['#tabGraph', '#viewGraph', 'true'], ['#tabShip', '#viewShip', 'ship']];
 for (const [tab, view, step] of TABS) {
   $(tab).addEventListener('click', () => {

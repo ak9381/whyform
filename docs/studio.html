@@ -19,6 +19,7 @@
     <button class="pill small" type="button" data-market="in" aria-pressed="false">India</button>
   </div>
   <span class="prod" id="prodName"></span>
+  <ul class="ctx" id="ctxChips" aria-label="Your choices so far"></ul>
   <span class="spacer"></span>
   <label class="reader">Reading now <select id="readerSelect" aria-label="Who is reading the page"></select></label>
   <button class="pill small ghost" id="resetBtn" type="button">Start over</button>
@@ -29,6 +30,7 @@
     <li data-step="brief">Brief</li><li data-step="taste">Taste</li><li data-step="audience">Audience</li>
     <li data-step="design">Design</li><li data-step="true">Keep it true</li><li data-step="ship">Ship</li>
   </ol>
+  <p class="journey-next" id="journeyNext"></p>
 </nav>
 
 <div id="boot" class="boot" role="status">
@@ -58,6 +60,7 @@
     <h1 id="tasteTitle">Pick the one that feels like your brand.</h1>
     <p class="step-sub">Six quick pairs. Your answers place you on the design map and set your style. You can move both later.</p>
     <ol class="progress" id="tasteProgress" aria-label="Pairs answered"></ol>
+    <p class="because mono" hidden></p>
   </div>
   <h2 class="pair-q" id="pairQuestion"></h2>
   <div class="pair" id="pairOptions"></div>
@@ -69,6 +72,7 @@
     <p class="step-n">Step 2 of 6: your taste profile</p>
     <h1 id="profileTitle"></h1>
     <p class="step-sub">Six answers became six numbers. Two of them place you on the design map; four set your style. Every one names a canonical technique.</p>
+    <p class="because mono" hidden></p>
   </div>
   <div class="profile">
     <div class="profile-map dots" id="profileMap" aria-label="Where your taste lands on the design map"></div>
@@ -82,6 +86,7 @@
     <p class="step-n">Step 3 of 6</p>
     <h1 id="readerTitle">Who is reading this page?</h1>
     <p class="step-sub">The page answers their biggest worry first, and warns them when the recipe reaches something they avoid.</p>
+    <p class="because mono" hidden></p>
   </div>
   <div class="readers" id="readerOptions"></div>
   <div class="analysis" id="audienceAnalysis" hidden></div>
@@ -96,6 +101,7 @@
       <button class="pill small" role="tab" id="tabGraph" aria-selected="false" aria-controls="viewGraph">Graph</button>
       <button class="pill small" role="tab" id="tabShip" aria-selected="false" aria-controls="viewShip">Ship</button>
     </div>
+    <p class="because mono" hidden></p>
 
     <div id="viewMap" role="tabpanel" aria-labelledby="tabMap">
       <div class="map-host dots" id="mapHost"></div>
