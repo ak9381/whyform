@@ -89,3 +89,8 @@ All runs at every size, including failures, go in `results/`.
   ascending code were kept as preregistered (821 from the cereal-bar pages, 179 from the energy-bar pages). Protein bars were not reached.
 
 Added 7 Dec 2026, after the run: the eval-stage deviations (change order, C3 batches and naming rule, no-op changes, fixture keywords) are listed under Deviations in `results/CATALOGUE.md`.
+
+Added 7 Dec 2026, after the round 4 review: a stronger C3 baseline, (e) flat per change. It runs the flat recompute
+once per change in each batch (each change applied alone from the base state, then diffed against the base) and names
+as causes the changes whose single-change diff moves the line. Its C3 share and its cost (products recomputed per
+batch) are reported next to the graph in `results/CATALOGUE.md`, whatever they show. It was not preregistered.

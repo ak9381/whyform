@@ -48,12 +48,15 @@ Times are Python wall time per change (n = 200 each). Graph time covers `apply`,
 
 40 batches of 5 consecutive changes, n = 12790 changed lines. A line scores when the method names at least one true cause (leave one out) and no false one. A method names change k for a line when it would recompute the product for k and k moves a property the line reads (a supplier swap moves all three).
 
-| Method | lines scored | share |
-|---|---|---|
-| **graph** (Relate) | 11062 / 12790 | 0.865 |
-| (a) per-product trigger | 2393 / 12790 | 0.187 |
-| (b) one-hop index | 5485 / 12790 | 0.429 |
-| (c) full flat recompute | 0 / 12790 | 0.0 |
+(e) flat per change (added after the round 4 review, a stronger baseline): one full flat recompute per change in the batch, each applied alone from the base, naming the changes whose single-change diff moves the line. Cost is products recomputed per batch (finding which lines moved in the batch also needs one more full recompute for every flat method; not counted).
+
+| Method | lines scored | share | products recomputed per batch |
+|---|---|---|---|
+| **graph** (Relate) | 11062 / 12790 | 0.865 | 229.7 |
+| (a) per-product trigger | 2393 / 12790 | 0.187 | 100.0 |
+| (b) one-hop index | 5485 / 12790 | 0.429 | 148.6 |
+| (c) full flat recompute | 0 / 12790 | 0.0 | 1000.0 |
+| (e) flat per change | 12573 / 12790 | 0.983 | 5000.0 |
 
 ## Real-data one-hop miss rate (reported only)
 
@@ -85,4 +88,5 @@ Pass rule: **MET** (all four clauses MET).
 - C3 needs a rule for which change a method names per line; the rule used is stated in the C3 section. C3 is run at the largest size only.
 - 1 of 34 set_allergen changes sets the value the node already has (a no-op), as drawn by the preregistered uniform sampling; it is kept.
 - `run()` takes `n_parts` and `band` keywords so the unit test can use a 6-product fixture (whose 2% to 15% band is empty); this run uses the preregistered values (20, 2% to 15%).
+- C3 baseline (e) flat per change was added on 2026-12-07 after the round 4 review as a stronger baseline; see the prereg deviations.
 - The API's `allergens` field stands in for `allergens_tags` (see the prereg deviations), and the miss rate uses the raw recipe ids (before supplier parts).

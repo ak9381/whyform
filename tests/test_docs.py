@@ -100,24 +100,28 @@ class Docs(unittest.TestCase):
         mc, m = res('miss-causes.json'), self.cat['miss_rate']
         self.assertEqual(sum(mc['counts'].values()), mc['missed_walk'])
         self.assertEqual((mc['missed_walk'], mc['declared']), (m['missed_walk'], m['declared']))
-        for key, label in (('dropped_ids', '(a) Listed ids dropped'), ('taxonomy_gap', '(b) Taxonomy gap'),
-                           ('no_carrier', '(c) No source in the taxonomy')):
-            self.has(README, r'\|\s*' + re.escape(label) + r'\s*\|[^|\n]+\|\s*' + re.escape(n(mc['counts'][key])) + r'\s*\|',
-                     f'miss cause row {label}')
+        k = mc['counts']
+        self.has(README, re.escape(f"{n(k['dropped_ids'])} come from listed ids that are not in the taxonomy, "
+                                   f"{n(k['taxonomy_gap'])} from taxonomy gaps, and {n(k['no_carrier'])} from declared tags "
+                                   'with no source in the taxonomy'), 'miss causes')
         self.has(README, re.escape(f"Why the walk misses those {n(mc['missed_walk'])}"), 'miss causes total')
 
     def test_c3_cause_naming(self):
         c3 = self.cat['c3']
         total, sc, sh = c3['changed_lines'], c3['scored'], c3['share']
-        for m, label in (('b_one_hop', '(b) One-hop index'), ('c_flat', '(c) Full flat recompute'), ('graph', 'Whyform on Relate')):
-            self.has(README, row_re(README, label, [f"{n(sc[m])} of {n(total)}", pct(sh[m])]), f'C3 row {label}')
         self.has(README, re.escape(f"{c3['batches']} batches of 5 consecutive changes"), 'C3 batches')
         self.has(README, re.escape(f"n = {n(total)} lines are rewritten across the {n(self.cat['n_products'])} products"), 'C3 n')
         head = (f"the graph names the correct cause for {pct(sh['graph'])} of rewritten lines ({n(sc['graph'])} of {n(total)}, "
                 f"n = {c3['batches']} batches, {self.cat['date']}); the one-hop index {pct(sh['b_one_hop'])}; "
                 f"the full flat recompute {pct(sh['c_flat'])}.")
+        cost = c3['recomputed_per_batch']
+        fpc = (f"names the correct cause for {pct(sh['flat_per_change'])} ({n(sc['flat_per_change'])} of {n(total)}), more than "
+               f"the graph, at {n(cost['flat_per_change']).removesuffix('.0')} "
+               f"products recomputed per batch against the graph's {cost['graph']}.")
+        self.assertGreater(sh['flat_per_change'], sh['graph'])  # if this flips, the wording "more than the graph" must change
         for doc in self.docs:
             self.has(doc, re.escape(head), 'C3 headline')
+            self.has(doc, re.escape(fpc), 'C3 flat per change')
 
     def test_drag_timing(self):
         d = res('design-browser.json')
@@ -132,7 +136,14 @@ class Docs(unittest.TestCase):
                 'sLines': sum('Claim' in labels and p.get('product') == 'daybreak-bar-us' for labels, p in g['nodes'])}
         for el, v in want.items():
             self.has(LANDING, rf'id="{el}"[^>]*>{re.escape(n(v))}<', f'fallback count #{el}')
-        self.has(README, re.escape(f"{n(want['sRel'])} relationships"), 'relationship count')
+        self.has(README, re.escape(f"{n(len(g['nodes']))} nodes, {n(want['sRel'])} relationships"), 'node and relationship count')
+
+    def test_readme_leads_with_the_real_data_result_and_two_result_tables(self):
+        doc = self.docs[README]
+        self.assertLess(doc.index('Bar 00102469 declares milk'), doc.index('## Why this matters'))
+        self.assertLess(doc.index('## Review in 60 seconds'), doc.index('## Second feature: design the page by dragging'))
+        results = doc[doc.index('## Results'):doc.index('## Where the data lives')]
+        self.assertEqual(sum(1 for line in results.splitlines() if re.match(r'\|[-|]+\|$', line)), 2)
 
     def test_taxonomy_depth(self):
         d = res('taxonomy-depth.json')

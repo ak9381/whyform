@@ -1,8 +1,14 @@
 # Whyform
 
-**Drag to design a product page. Every claim stays true to the facts in the graph.**
+**Keep it true. When a fact behind a product changes, Whyform rewrites every line it touches and shows why.**
 
-A supplier switches a protein bar from pea protein to whey protein isolate. The product page still says "Vegan" and "Dairy-free", and so do the ads, the Google snippet and the launch email. Those claims are now false, and on food a false claim can hurt someone. Whyform builds every one of those lines from one Relate graph, so the change rewrites the ten lines it touches, including every line that said "Vegan" or "Dairy-free", and shows the path that explains why. Milk is two levels up:
+On 905 real Open Food Facts bars, an ingredient-only lookup misses 1,436 of 2,268 allergens the bars declare (63.3%); walking the taxonomy misses 490 (21.6%) (`results/CATALOGUE.md`). Whyform walks the taxonomy in one Relate graph. Bar 00102469 declares milk. One hop finds gluten, peanuts and sesame but not milk. The graph walk finds milk through buttermilk, a kind of dairy:
+
+```
+en:buttermilk -> en:dairy -> carries en:milk
+```
+
+The same walk keeps a brand's own lines true. A supplier switches a protein bar from pea protein to whey protein isolate. The product page still says "Vegan" and "Dairy-free", and so do the ads, the Google snippet and the launch email. Whyform builds every one of those lines from the graph, so the change rewrites the ten lines it touches and shows the path. Milk is two levels up:
 
 ```
 recipe -> en:whey-protein-isolate -> en:whey-protein -> en:milk-proteins -> en:milk
@@ -12,15 +18,11 @@ The page re-orders itself to warn a parent buying for a child with a milk allerg
 
 ## Why this matters
 
-Undeclared allergens were the single biggest cause of US food recalls in 2024: 101 of 296 recall announcements (34%), FDA and USDA combined, as counted by U.S. PIRG Education Fund, [Food for Thought 2025](https://pirg.org/illinois/edfund/resources/food-for-thought-2025/). On 905 real Open Food Facts bars, an ingredient-only lookup misses 1,436 of 2,268 allergens the bars declare (63.3%); walking the taxonomy misses 490 (21.6%) (`results/CATALOGUE.md`). Whyform's output is a draft for a person, never a label or a safety check.
-
-You also design the page by dragging. Move a cursor across a map of real web page sections and the page rebuilds itself from the sections Relate retrieves. The same graph builds the product page, its ads, its Google snippet, its schema, its AI-answer text and its launch email.
+Undeclared allergens were the single biggest cause of US food recalls in 2024: 101 of 296 recall announcements (34%), FDA and USDA combined, as counted by U.S. PIRG Education Fund, [Food for Thought 2025](https://pirg.org/illinois/edfund/resources/food-for-thought-2025/). A lookup that reads only the listed ingredient misses most declared allergens on real bars (above). Whyform's output is a draft for a person, never a label or a safety check.
 
 **Live: https://whyform.pages.dev** (studio: https://whyform.pages.dev/studio). Everything runs in your browser tab.
 
 ![The studio after "Pea protein becomes whey protein isolate": one hop sees nothing, the graph walks to milk, the page re-orders for the allergy parent, and the same switch at a shared supplier touches 31 of 1,000 real bars.](docs/img/keep-it-true.jpg)
-
-![The design map: each page slot is retrieved from the nearest real sections, shown by the strings.](docs/img/design-map.jpg)
 
 ## Review in 60 seconds
 
@@ -30,6 +32,12 @@ You also design the page by dragging. Move a cursor across a map of real web pag
 4. Under **Open a real bar**, press **Show a bar where one hop misses its label**. Open Food Facts bar 00102469 declares milk; one hop finds gluten, peanuts and sesame but not milk; the graph walk finds milk through buttermilk, a kind of dairy. Or search any of the 1,000 bars by code or ingredient.
 
 On your machine, after the setup below (Python 3.12 venv, Node 22): `python3 -m http.server -d docs 8000`, then open http://localhost:8000/studio.html?demo=whey. `bash repro.sh` reruns every test and every measurement in about a minute and a half, and ends with `REPRO OK`.
+
+## Second feature: design the page by dragging
+
+Move a cursor across a map of real web page sections and the page rebuilds itself from the sections Relate retrieves. Each product retrieves only from its own market's design model. The same graph builds the product page, its ads, its Google snippet, its schema, its AI-answer text and its launch email.
+
+![The design map: each page slot is retrieved from the nearest real sections, shown by the strings.](docs/img/design-map.jpg)
 
 ## Longer tour
 
@@ -44,15 +52,29 @@ Or from a terminal (Python 3.12):
 python -m venv .venv && . .venv/bin/activate
 pip install -r requirements.txt                       # relate-db==1.5.0, nothing else
 python -m whyform show daybreak-bar-us                # every line, read from the committed whyform.rl
-python -m whyform edit daybreak-bar-us 'en:pea-protein=>en:whey-protein-isolate'
-python -m whyform plan daybreak-bar-us allergy-parent # the page order for this reader, after the facts
+python -m whyform plan daybreak-bar-us allergy-parent # the page order for this reader
+cp whyform.rl /tmp/wf.rl                              # one scratch copy, so edit and plan share a store
+WHYFORM_RL=/tmp/wf.rl python -m whyform edit daybreak-bar-us 'en:pea-protein=>en:whey-protein-isolate'
+WHYFORM_RL=/tmp/wf.rl python -m whyform plan daybreak-bar-us allergy-parent
 python -m whyform design daybreak-bar-us student '{"density":0.9,"signal":0.8}'
 python -m unittest                                    # in a fresh clone the tests that need data/off/ skip until scripts/fetch_off.sh has run
 npm test                                              # the browser engine matches Python exactly
 bash repro.sh                                         # every test and every measurement, ends with REPRO OK
 ```
 
-`show`, `plan`, `design` and `edit` work on a temporary copy, so the committed store never changes.
+`plan` after the whey edit moves the allergy worry up (weight 1.0 to 2.0) and drops diet from second to last:
+
+```
+Before the edit                                     After the edit
+Is it safe for someone with an allergy?  1.0        Is it safe for someone with an allergy?  2.0
+Does it fit how I eat?                   0.6        Why this and not the usual one?          0.5
+Why this and not the usual one?          0.5        Has anyone like me liked it?             0.4
+Has anyone like me liked it?             0.4        Will it reach me, and what if ...?       0.3
+Will it reach me, and what if ...?       0.3        What does it cost me, really?            0.2
+What does it cost me, really?            0.2        Does it fit how I eat?                   0.18
+```
+
+Without `WHYFORM_RL`, `show`, `plan`, `design` and `edit` work on a temporary copy, so the committed store never changes.
 
 ## Use case
 
@@ -83,7 +105,7 @@ Not generated: brand names, logos beyond a wordmark, search volumes, backlinks o
 
 **Mode: single file.** `whyform.rl` is committed (built by `python -m whyform build`), so judges can open it and query it. The same graph is exported to `docs/data/graph.json` and loaded into `@relate/relate-wasm` 1.5.0 in the browser, where every edit and every drag runs as Cypher. Why single file: one portable artefact a judge can inspect, the same data in CLI, MCP and browser.
 
-**What the graph models (about 10,000 nodes, 16,672 relationships):**
+**What the graph models (10,062 nodes, 16,672 relationships):**
 
 | Layer | Nodes and relationships |
 |---|---|
@@ -160,23 +182,13 @@ Read it honestly: the flat recompute-and-diff script ties on correctness, becaus
 
 Read it honestly: (c) ties with the graph on correctness. The graph's win over (c) is cost: it recomputes 5.4% of the products (c) recomputes. In Python wall time the graph is slower than (c) at p95 (99.02 ms against 14.8 ms per change). In Relate WebAssembly (Node 22) the graph's p50 is 19.29 ms per change (n = 200 changes, 1,000 products, `results/catalogue-browser.json`, 2026-12-07). On the real recipes, an ingredient-only lookup misses 1,436 of 2,268 declared allergens (63.3%, n = 905 products); the taxonomy walk misses 490 (21.6%). 3 ingredient and property pairs have equal-depth ancestors that disagree; ties are broken alphabetically. Pass rule: **met** (all four clauses).
 
-Why the walk misses those 490 (`scripts/miss_causes.py`, `results/miss-causes.json`). Each miss gets one cause, tested in the order (c), (a), (b). Dropped ids are not stored per bar, so (a) uses the listed count against the kept count. Traces are not stored either, so a "may contain" trace counts under (b).
+Why the walk misses those 490 (`scripts/miss_causes.py`, `results/miss-causes.json`): 267 come from listed ids that are not in the taxonomy, 39 from taxonomy gaps, and 184 from declared tags with no source in the taxonomy (label-only text such as fr:avoine).
 
-| Cause | Rule | Misses |
-|---|---|---|
-| (a) Listed ids dropped | The bar listed ids that are not in the taxonomy, so a dropped id may be the source | 267 |
-| (b) Taxonomy gap | Every listed id is in the taxonomy, but none of them or their ancestors carries the allergen | 39 |
-| (c) No source in the taxonomy | No ingredient in the taxonomy carries the declared tag (label-only text such as fr:avoine) | 184 |
+**Which change caused each rewritten line (C3, reported only, same run).** The 200 changes are taken in 40 batches of 5 consecutive changes. Over the 40 batches, n = 12,790 lines are rewritten across the 1,000 products. A line counts when the method names at least one change that really caused it and none that did not (true causes found by leaving one change out). The naming rule and the flat-per-change baseline were added after the preregistration; both are listed under Deviations in `results/CATALOGUE.md` and `eval/PREREG-catalogue.md`.
 
-**Which change caused each rewritten line (C3, reported only, same run).** The 200 changes are taken in 40 batches of 5 consecutive changes. Over the 40 batches, n = 12,790 lines are rewritten across the 1,000 products. A line counts when the method names at least one change that really caused it and none that did not (true causes found by leaving one change out). The rule for which change a method names was fixed after the preregistration; it is listed under Deviations in `results/CATALOGUE.md`.
+In batches of 5 changes, the graph names the correct cause for 86.5% of rewritten lines (11,062 of 12,790, n = 40 batches, 2026-12-07); the one-hop index 42.9%; the full flat recompute 0.0%. A full flat recompute keeps no link from a line to the change behind it, so it names no cause. Running the flat recompute once per change, each change alone from the base, names the correct cause for 98.3% (12,573 of 12,790), more than the graph, at 5,000 products recomputed per batch against the graph's 229.7. Against that baseline the graph wins on cost (about 22 times fewer products recomputed), not on accuracy.
 
-| Method | Rewritten lines whose cause is named correctly | Share |
-|---|---|---|
-| (b) One-hop index | 5,485 of 12,790 | 42.9% |
-| (c) Full flat recompute | 0 of 12,790 | 0.0% |
-| **Whyform on Relate** | **11,062 of 12,790** | **86.5%** |
-
-In batches of 5 changes, the graph names the correct cause for 86.5% of rewritten lines (11,062 of 12,790, n = 40 batches, 2026-12-07); the one-hop index 42.9%; the full flat recompute 0.0%. A flat recompute reruns every product and diffs the result, so it knows which lines changed but keeps no link from a line to the change behind it: it names no cause by construction.
+More tables (by change kind, every size, timings, the miss causes, C3 for every method): `results/SUMMARY.md` and `results/CATALOGUE.md`.
 
 ## Where the data lives
 

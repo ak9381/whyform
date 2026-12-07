@@ -10516,17 +10516,33 @@
  "c3": {
   "batches": 40,
   "changed_lines": 12790,
+  "recomputed": {
+   "graph": 9188,
+   "a_trigger": 4000,
+   "b_one_hop": 5943,
+   "c_flat": 40000,
+   "flat_per_change": 200000
+  },
+  "recomputed_per_batch": {
+   "graph": 229.7,
+   "a_trigger": 100.0,
+   "b_one_hop": 148.6,
+   "c_flat": 1000.0,
+   "flat_per_change": 5000.0
+  },
   "scored": {
    "graph": 11062,
    "a_trigger": 2393,
    "b_one_hop": 5485,
-   "c_flat": 0
+   "c_flat": 0,
+   "flat_per_change": 12573
   },
   "share": {
    "graph": 0.865,
    "a_trigger": 0.187,
    "b_one_hop": 0.429,
-   "c_flat": 0.0
+   "c_flat": 0.0,
+   "flat_per_change": 0.983
   }
  },
  "miss_rate": {

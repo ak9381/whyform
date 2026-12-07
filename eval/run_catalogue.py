@@ -260,9 +260,12 @@ def chain(m, batch):
 def c3_batches(c, m, pids, base, changes, index):
     """40 batches of 5 consecutive changes. A changed line scores when a method names >= 1 true cause and no false one.
     True causes by leave one out. A method names change k for line L of product p when it would recompute p for k and k
-    moves a property L reads (supplier swaps move all three)."""
+    moves a property L reads (supplier swaps move all three). flat_per_change (added after round 4, see the prereg
+    deviations) recomputes the whole catalogue once per change, each applied alone from the base, and names change k
+    for line L of product p when that single-change recompute moves L. Cost is products recomputed per batch."""
     uses = {k: set(CLAIMS[k][1]) for k in catalogue.FOOD_LINES}
-    score = {k: 0 for k in METHODS}
+    score = {k: 0 for k in METHODS + ['flat_per_change']}
+    cost = {k: 0 for k in score}
     changed_lines = batches = 0
     for b in range(0, len(changes) - 4, 5):
         batch = changes[b:b + 5]
@@ -285,10 +288,21 @@ def c3_batches(c, m, pids, base, changes, index):
             loo.append(recompute(m, pids))
             for u in reversed(undos):
                 m.apply(u)
+        single = []  # flat per change: one full recompute per change, applied alone from the base
+        for ch in batch:
+            undos = chain(m, [ch])
+            single.append(recompute(m, pids))
+            for u in reversed(undos):
+                m.apply(u)
         named = {'graph': hits,
                  'a_trigger': [set(m.users.get(ch.get('part'), [])) for ch in batch],
                  'b_one_hop': [index.get(ch.get('node') or ch['swap'], set()) for ch in batch],
                  'c_flat': [set()] * 5}
+        cost['graph'] += len(set().union(*hits))
+        cost['a_trigger'] += len(set().union(*named['a_trigger']))
+        cost['b_one_hop'] += len(set().union(*named['b_one_hop']))
+        cost['c_flat'] += len(pids)
+        cost['flat_per_change'] += 5 * len(pids)
         for p in pids:
             for L in catalogue.FOOD_LINES:
                 if full[p][L] == base[p][L]:
@@ -299,7 +313,11 @@ def c3_batches(c, m, pids, base, changes, index):
                     names = {k for k in range(5) if p in sets[k] and props(batch[k]) & uses[L]}
                     if names and names <= true:
                         score[meth] += 1
-    return {'batches': batches, 'changed_lines': changed_lines,
+                names = {k for k in range(5) if single[k][p][L] != base[p][L]}
+                if names and names <= true:
+                    score['flat_per_change'] += 1
+    return {'batches': batches, 'changed_lines': changed_lines, 'recomputed': cost,
+            'recomputed_per_batch': {k: round(v / max(1, batches), 1) for k, v in cost.items()},
             'scored': score, 'share': {k: round(v / changed_lines, 3) if changed_lines else None for k, v in score.items()}}
 
 
@@ -371,8 +389,14 @@ def report(res, secs, bars):
             f"{c3['batches']} batches of 5 consecutive changes, n = {c3['changed_lines']} changed lines. A line scores when "
             'the method names at least one true cause (leave one out) and no false one. A method names change k for a line '
             'when it would recompute the product for k and k moves a property the line reads (a supplier swap moves all three).', '',
-            '| Method | lines scored | share |', '|---|---|---|']
-    out += [f"| {names[k]} | {c3['scored'][k]} / {c3['changed_lines']} | {c3['share'][k]} |" for k in METHODS]
+            '(e) flat per change (added after the round 4 review, a stronger baseline): one full flat recompute per change '
+            'in the batch, each applied alone from the base, naming the changes whose single-change diff moves the line. '
+            'Cost is products recomputed per batch (finding which lines moved in the batch also needs one more full '
+            'recompute for every flat method; not counted).', '',
+            '| Method | lines scored | share | products recomputed per batch |', '|---|---|---|---|']
+    names = {**names, 'flat_per_change': '(e) flat per change'}
+    out += [f"| {names[k]} | {c3['scored'][k]} / {c3['changed_lines']} | {c3['share'][k]} | {c3['recomputed_per_batch'][k]} |"
+            for k in METHODS + ['flat_per_change']]
     out += ['', '## Real-data one-hop miss rate (reported only)', '',
             f"Over n = {mr['products']} products with declared allergens and `src: original`, n = {mr['declared']} declared "
             f"allergens: an ingredient-only lookup misses {mr['missed_one_hop']} ({mr['one_hop']:.1%}); the full taxonomy walk "
@@ -414,6 +438,8 @@ def report(res, secs, bars):
             'has (a no-op), as drawn by the preregistered uniform sampling; it is kept.',
             '- `run()` takes `n_parts` and `band` keywords so the unit test can use a 6-product fixture (whose 2% to 15% band '
             'is empty); this run uses the preregistered values (20, 2% to 15%).',
+            '- C3 baseline (e) flat per change was added on 2026-12-07 after the round 4 review as a stronger baseline; '
+            'see the prereg deviations.',
             '- The API\'s `allergens` field stands in for `allergens_tags` (see the prereg deviations), and the miss rate '
             'uses the raw recipe ids (before supplier parts).', '']
     return '\n'.join(out)
