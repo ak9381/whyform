@@ -2,7 +2,7 @@
 
 **Drag to design a product page. Every claim on it stays true.**
 
-Whyform builds a product page, its ads, its Google snippet, its schema, its AI-answer text and its launch email from one Relate graph. Drag a cursor across a map of real homepage sections and the page rebuilds itself from the sections Relate retrieves. Change one ingredient and every line that depends on it rewrites itself, with the path that explains why.
+Whyform builds a product page, its ads, its Google snippet, its schema, its AI-answer text and its launch email from one Relate graph. Drag a cursor across a map of real web page sections and the page rebuilds itself from the sections Relate retrieves. Change one ingredient and every line that depends on it rewrites itself, with the path that explains why.
 
 Shown on food, where a wrong claim can hurt someone: swap coconut oil for ghee and "Vegan" and "Dairy-free" come off ten lines, the page re-orders itself to warn a parent buying for a child with a milk allergy, and the path is on screen:
 

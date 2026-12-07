@@ -75,7 +75,7 @@ if (wf) {
     const rows = wf.query(`MATCH up=(:Ingredient {id: 'en:ghee'})-[:IS_A*0..${h}]->(x:Ingredient) MATCH (x)-[:CARRIES]->(a:Allergen) RETURN a.id AS a, [n IN nodes(up) | n.id] AS path LIMIT 1`);
     $('#hopCypher').textContent = `MATCH up=(:Ingredient {id: 'en:ghee'})-[:IS_A*0..${h}]->(x)\nMATCH (x)-[:CARRIES]->(a:Allergen)\nRETURN a.id, [n IN nodes(up) | n.id]\n-- ${rows.length ? `${rows[0].a} via ${rows[0].path.join(' -> ')}` : 'no rows'}`;
     $('#hopOut').innerHTML = rows.length
-      ? `<span class="bad">Milk found ${h} hop${h > 1 ? 's' : ''} up.</span> "Dairy-free" comes off nine lines, and the allergy parent's page now opens with a warning.`
+      ? `<span class="bad">Milk found ${h} level${h > 1 ? 's' : ''} up.</span> "Dairy-free" comes off every line that said it, and the allergy parent's page now opens with a warning.`
       : `Looking ${h} hop${h === 1 ? '' : 's'} up: no allergen yet. A page built on this would still say "Dairy-free".`;
     svg.querySelectorAll('.hp-node').forEach(n => { const i = +n.dataset.i; n.classList.toggle('off', i > h && i < nodes.length - 1 || (i === nodes.length - 1 && !rows.length)); n.classList.toggle('hit', !!rows.length && (i === h || i === nodes.length - 1)); });
     svg.querySelectorAll('.hp-edge').forEach(e => e.classList.toggle('off', +e.dataset.i > h && !(rows.length && +e.dataset.i === nodes.length - 1)));
