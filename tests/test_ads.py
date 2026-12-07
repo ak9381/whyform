@@ -82,14 +82,17 @@ class AdLimits(unittest.TestCase):
     def test_every_fact_combination(self):
         """The ad lines read only these facts, so this covers every product, market and edit state."""
         al = ['en:milk', 'en:nuts', 'en:peanuts', 'en:gluten']
-        for vegan, gf, ships, n in itertools.product(('yes', 'no', 'maybe'), (True, False), (True, False), range(4 + 1)):
+        for vegan, gf, ships, days, n in itertools.product(('yes', 'no', 'maybe'), (True, False), (True, False), (0, 30, 10 ** 60),
+                                                           range(4 + 1)):
             for a in itertools.combinations(al, n):
                 for pct in range(0, 100):
-                    f = {'vegan': vegan, 'allergens': list(a), 'certified_gluten_free': gf, 'savings_pct': pct, 'ships_free': ships}
+                    f = {'vegan': vegan, 'allergens': list(a), 'certified_gluten_free': gf, 'savings_pct': pct, 'ships_free': ships,
+                         'return_days': days}
                     self.within({cid: render(cid, f, 'X') for cid in ('ad.diet', 'ad.price')}, f)
 
     def test_too_few_lines_and_over_limit_wording(self):
-        f = {'vegan': 'no', 'allergens': ['en:milk', 'en:nuts'], 'certified_gluten_free': False, 'savings_pct': 0, 'ships_free': True}
+        f = {'vegan': 'no', 'allergens': ['en:milk', 'en:nuts'], 'certified_gluten_free': False, 'savings_pct': 0, 'ships_free': True,
+             'return_days': 30}
         self.assertIsNone(render('ad.diet', f, 'X'))
         self.assertIsNone(ad_parts({cid: render(cid, f, 'X') for cid in ('ad.diet', 'ad.price')}))
         long = 'Our bar is the best bar you can buy anywhere | Vegan\n' + 'x' * 91
@@ -101,7 +104,13 @@ class AdLimits(unittest.TestCase):
     def test_us_demo_ad(self):
         ad = ad_parts(engine.lines(fresh(), US))
         self.assertEqual(ad, {'headlines': ['Vegan. No dairy ingredients', 'Gluten-free', '20% off today'],
-                              'descriptions': ['Vegan. No dairy ingredients. Gluten-free. Snack without the guesswork.', '20% off today.']})
+                              'descriptions': ['Vegan. No dairy ingredients. Gluten-free. Snack without the guesswork.', '20% off today. 30-day easy returns.']})
+
+    def test_description_2_is_not_headline_3(self):
+        """Description 2 adds the stated return policy; with no returns it falls back to the offer alone."""
+        f = {'savings_pct': 20, 'ships_free': True, 'return_days': 30}
+        self.assertEqual(render('ad.price', f, 'X'), '20% off today. Ships free\n20% off today. Ships free. 30-day easy returns.')
+        self.assertEqual(render('ad.price', dict(f, return_days=0), 'X'), '20% off today. Ships free\n20% off today. Ships free.')
 
 
 if __name__ == '__main__':

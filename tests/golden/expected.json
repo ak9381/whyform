@@ -13,7 +13,7 @@
      ],
      "descriptions": [
       "Vegan. No dairy ingredients. Gluten-free. Snack without the guesswork.",
-      "20% off today. Ships free."
+      "20% off today. Ships free. 7-day easy returns."
      ]
     }
    ],
@@ -28,7 +28,7 @@
     "faq.vegan": "Yes, every ingredient is plant-based.",
     "faq.returns": "7 days to change your mind, no questions asked.",
     "ad.diet": "Vegan. No dairy ingredients | Gluten-free\nVegan. No dairy ingredients. Gluten-free. Snack without the guesswork.",
-    "ad.price": "20% off today. Ships free\n20% off today. Ships free.",
+    "ad.price": "20% off today. Ships free\n20% off today. Ships free. 7-day easy returns.",
     "seo.title": "Daybreak Choco Almond Bar | Vegan · No dairy ingredients · Gluten-free",
     "seo.description": "₹479. Contains nuts.",
     "jsonld.offer": "\"offers\": {\"@type\": \"Offer\", \"price\": \"479\", \"priceCurrency\": \"INR\", \"availability\": \"https://schema.org/InStock\"}",
@@ -631,7 +631,7 @@
      ],
      "descriptions": [
       "Vegan. No dairy ingredients. Gluten-free. Snack without the guesswork.",
-      "20% off today. Ships free."
+      "20% off today. Ships free. 7-day easy returns."
      ]
     },
     {
@@ -642,7 +642,7 @@
      ],
      "descriptions": [
       "Gluten-free. Snack without the guesswork.",
-      "20% off today. Ships free."
+      "20% off today. Ships free. 7-day easy returns."
      ]
     }
    ],
@@ -657,7 +657,7 @@
     "faq.vegan": "No. Some ingredients are not plant-based, or may not be.",
     "faq.returns": "7 days to change your mind, no questions asked.",
     "ad.diet": "Gluten-free | Snack without the guesswork\nGluten-free. Snack without the guesswork.",
-    "ad.price": "20% off today. Ships free\n20% off today. Ships free.",
+    "ad.price": "20% off today. Ships free\n20% off today. Ships free. 7-day easy returns.",
     "seo.title": "Daybreak Choco Almond Bar | Gluten-free",
     "seo.description": "₹479. Contains milk, nuts.",
     "jsonld.offer": "\"offers\": {\"@type\": \"Offer\", \"price\": \"479\", \"priceCurrency\": \"INR\", \"availability\": \"https://schema.org/InStock\"}",
@@ -1253,7 +1253,7 @@
      ],
      "descriptions": [
       "Vegan. No dairy ingredients. Gluten-free. Snack without the guesswork.",
-      "20% off today. Ships free."
+      "20% off today. Ships free. 7-day easy returns."
      ]
     },
     {
@@ -1264,7 +1264,7 @@
      ],
      "descriptions": [
       "Gluten-free. Snack without the guesswork.",
-      "20% off today. Ships free."
+      "20% off today. Ships free. 7-day easy returns."
      ]
     }
    ],
@@ -1279,7 +1279,7 @@
     "faq.vegan": "No. Some ingredients are not plant-based, or may not be.",
     "faq.returns": "7 days to change your mind, no questions asked.",
     "ad.diet": "Gluten-free | Snack without the guesswork\nGluten-free. Snack without the guesswork.",
-    "ad.price": "20% off today. Ships free\n20% off today. Ships free.",
+    "ad.price": "20% off today. Ships free\n20% off today. Ships free. 7-day easy returns.",
     "seo.title": "Daybreak Choco Almond Bar | Gluten-free",
     "seo.description": "₹479. Contains milk, nuts.",
     "jsonld.offer": "\"offers\": {\"@type\": \"Offer\", \"price\": \"479\", \"priceCurrency\": \"INR\", \"availability\": \"https://schema.org/InStock\"}",
@@ -1788,8 +1788,8 @@
       },
       {
        "claim": "ad.price",
-       "before": "20% off today. Ships free\n20% off today. Ships free.",
-       "after": "20% off today\n20% off today.",
+       "before": "20% off today. Ships free\n20% off today. Ships free. 7-day easy returns.",
+       "after": "20% off today\n20% off today. 7-day easy returns.",
        "was_approved": false,
        "path": [
         "mrp",
@@ -1839,7 +1839,7 @@
      ],
      "descriptions": [
       "Vegan. No dairy ingredients. Gluten-free. Snack without the guesswork.",
-      "20% off today. Ships free."
+      "20% off today. Ships free. 7-day easy returns."
      ]
     },
     {
@@ -1850,7 +1850,7 @@
      ],
      "descriptions": [
       "Vegan. No dairy ingredients. Gluten-free. Snack without the guesswork.",
-      "20% off today."
+      "20% off today. 7-day easy returns."
      ]
     }
    ],
@@ -1865,7 +1865,7 @@
     "faq.vegan": "Yes, every ingredient is plant-based.",
     "faq.returns": "7 days to change your mind, no questions asked.",
     "ad.diet": "Vegan. No dairy ingredients | Gluten-free\nVegan. No dairy ingredients. Gluten-free. Snack without the guesswork.",
-    "ad.price": "20% off today\n20% off today.",
+    "ad.price": "20% off today\n20% off today. 7-day easy returns.",
     "seo.title": "Daybreak Choco Almond Bar | Vegan · No dairy ingredients · Gluten-free",
     "seo.description": "₹359. Contains nuts.",
     "jsonld.offer": "\"offers\": {\"@type\": \"Offer\", \"price\": \"359\", \"priceCurrency\": \"INR\", \"availability\": \"https://schema.org/InStock\"}",
@@ -2318,7 +2318,7 @@
      ],
      "descriptions": [
       "Vegan. No dairy ingredients. Gluten-free. Snack without the guesswork.",
-      "20% off today. Ships free."
+      "20% off today. Ships free. 7-day easy returns."
      ]
     },
     {
@@ -2329,7 +2329,7 @@
      ],
      "descriptions": [
       "Vegan. No dairy ingredients. Gluten-free. Snack without the guesswork.",
-      "20% off today. Ships free."
+      "20% off today. Ships free. 7-day easy returns."
      ]
     }
    ],
@@ -2344,7 +2344,7 @@
     "faq.vegan": "Yes, every ingredient is plant-based.",
     "faq.returns": "7 days to change your mind, no questions asked.",
     "ad.diet": "Vegan. No dairy ingredients | Gluten-free\nVegan. No dairy ingredients. Gluten-free. Snack without the guesswork.",
-    "ad.price": "20% off today. Ships free\n20% off today. Ships free.",
+    "ad.price": "20% off today. Ships free\n20% off today. Ships free. 7-day easy returns.",
     "seo.title": "Daybreak Choco Almond Bar | Vegan · No dairy ingredients · Gluten-free",
     "seo.description": "₹479. Contains nuts.",
     "jsonld.offer": "\"offers\": {\"@type\": \"Offer\", \"price\": \"479\", \"priceCurrency\": \"INR\", \"availability\": \"https://schema.org/InStock\"}",
@@ -2805,7 +2805,7 @@
      ],
      "descriptions": [
       "Vegan. No dairy ingredients. Gluten-free. Snack without the guesswork.",
-      "20% off today. Ships free."
+      "20% off today. Ships free. 7-day easy returns."
      ]
     },
     {
@@ -2816,7 +2816,7 @@
      ],
      "descriptions": [
       "Vegan. No dairy ingredients. Gluten-free. Snack without the guesswork.",
-      "20% off today. Ships free."
+      "20% off today. Ships free. 7-day easy returns."
      ]
     }
    ],
@@ -2831,7 +2831,7 @@
     "faq.vegan": "Yes, every ingredient is plant-based.",
     "faq.returns": "7 days to change your mind, no questions asked.",
     "ad.diet": "Vegan. No dairy ingredients | Gluten-free\nVegan. No dairy ingredients. Gluten-free. Snack without the guesswork.",
-    "ad.price": "20% off today. Ships free\n20% off today. Ships free.",
+    "ad.price": "20% off today. Ships free\n20% off today. Ships free. 7-day easy returns.",
     "seo.title": "Daybreak Choco Almond Bar | Vegan · No dairy ingredients · Gluten-free",
     "seo.description": "₹479. Contains nuts.",
     "jsonld.offer": "\"offers\": {\"@type\": \"Offer\", \"price\": \"479\", \"priceCurrency\": \"INR\", \"availability\": \"https://schema.org/InStock\"}",
@@ -3240,7 +3240,7 @@
      ],
      "descriptions": [
       "Vegan. No dairy ingredients. Gluten-free. Snack without the guesswork.",
-      "20% off today. Ships free."
+      "20% off today. Ships free. 7-day easy returns."
      ]
     },
     {
@@ -3251,7 +3251,7 @@
      ],
      "descriptions": [
       "Vegan. No dairy ingredients. Gluten-free. Snack without the guesswork.",
-      "20% off today. Ships free."
+      "20% off today. Ships free. 7-day easy returns."
      ]
     }
    ],
@@ -3266,7 +3266,7 @@
     "faq.vegan": "Yes, every ingredient is plant-based.",
     "faq.returns": "7 days to change your mind, no questions asked.",
     "ad.diet": "Vegan. No dairy ingredients | Gluten-free\nVegan. No dairy ingredients. Gluten-free. Snack without the guesswork.",
-    "ad.price": "20% off today. Ships free\n20% off today. Ships free.",
+    "ad.price": "20% off today. Ships free\n20% off today. Ships free. 7-day easy returns.",
     "seo.title": "Daybreak Choco Almond Bar | Vegan · No dairy ingredients · Gluten-free",
     "seo.description": "₹479. Contains nuts.",
     "jsonld.offer": "\"offers\": {\"@type\": \"Offer\", \"price\": \"479\", \"priceCurrency\": \"INR\", \"availability\": \"https://schema.org/InStock\"}",
@@ -3791,7 +3791,7 @@
      ],
      "descriptions": [
       "Vegan. No dairy ingredients. Gluten-free. Snack without the guesswork.",
-      "20% off today. Ships free."
+      "20% off today. Ships free. 7-day easy returns."
      ]
     },
     {
@@ -3802,7 +3802,7 @@
      ],
      "descriptions": [
       "Vegan. No dairy ingredients. No nut ingredients. Gluten-free. Snack without the guesswork.",
-      "20% off today. Ships free."
+      "20% off today. Ships free. 7-day easy returns."
      ]
     }
    ],
@@ -3817,7 +3817,7 @@
     "faq.vegan": "Yes, every ingredient is plant-based.",
     "faq.returns": "7 days to change your mind, no questions asked.",
     "ad.diet": "Vegan. No dairy ingredients | No nut ingredients\nVegan. No dairy ingredients. No nut ingredients. Gluten-free. Snack without the guesswork.",
-    "ad.price": "20% off today. Ships free\n20% off today. Ships free.",
+    "ad.price": "20% off today. Ships free\n20% off today. Ships free. 7-day easy returns.",
     "seo.title": "Daybreak Choco Almond Bar | Vegan · No dairy ingredients · No nut ingredients · Gluten-free",
     "seo.description": "₹479.",
     "jsonld.offer": "\"offers\": {\"@type\": \"Offer\", \"price\": \"479\", \"priceCurrency\": \"INR\", \"availability\": \"https://schema.org/InStock\"}",
@@ -4364,7 +4364,7 @@
      ],
      "descriptions": [
       "Vegan. No dairy ingredients. Gluten-free. Snack without the guesswork.",
-      "20% off today. Ships free."
+      "20% off today. Ships free. 7-day easy returns."
      ]
     },
     {
@@ -4375,7 +4375,7 @@
      ],
      "descriptions": [
       "Vegan. No dairy ingredients. Gluten-free. Snack without the guesswork.",
-      "20% off today. Ships free."
+      "20% off today. Ships free. 7-day easy returns."
      ]
     },
     {
@@ -4386,7 +4386,7 @@
      ],
      "descriptions": [
       "Vegan. No dairy ingredients. Gluten-free. Snack without the guesswork.",
-      "20% off today. Ships free."
+      "20% off today. Ships free. 7-day easy returns."
      ]
     },
     {
@@ -4397,7 +4397,7 @@
      ],
      "descriptions": [
       "Vegan. No dairy ingredients. Gluten-free. Snack without the guesswork.",
-      "20% off today. Ships free."
+      "20% off today. Ships free. 7-day easy returns."
      ]
     },
     {
@@ -4408,7 +4408,7 @@
      ],
      "descriptions": [
       "Vegan. No dairy ingredients. Gluten-free. Snack without the guesswork.",
-      "20% off today. Ships free."
+      "20% off today. Ships free. 7-day easy returns."
      ]
     }
    ],
@@ -4423,7 +4423,7 @@
     "faq.vegan": "Yes, every ingredient is plant-based.",
     "faq.returns": "7 days to change your mind, no questions asked.",
     "ad.diet": "Vegan. No dairy ingredients | Gluten-free\nVegan. No dairy ingredients. Gluten-free. Snack without the guesswork.",
-    "ad.price": "20% off today. Ships free\n20% off today. Ships free.",
+    "ad.price": "20% off today. Ships free\n20% off today. Ships free. 7-day easy returns.",
     "seo.title": "Daybreak Choco Almond Bar | Vegan · No dairy ingredients · Gluten-free",
     "seo.description": "₹559. Contains nuts.",
     "jsonld.offer": "\"offers\": {\"@type\": \"Offer\", \"price\": \"559\", \"priceCurrency\": \"INR\", \"availability\": \"https://schema.org/InStock\"}",
@@ -5009,8 +5009,8 @@
       },
       {
        "claim": "ad.price",
-       "before": "20% off today. Ships free\n20% off today. Ships free.",
-       "after": "10% off today. Ships free\n10% off today. Ships free.",
+       "before": "20% off today. Ships free\n20% off today. Ships free. 7-day easy returns.",
+       "after": "10% off today. Ships free\n10% off today. Ships free. 7-day easy returns.",
        "was_approved": false,
        "path": [
         "sale_pct",
@@ -5100,7 +5100,7 @@
      ],
      "descriptions": [
       "Vegan. No dairy ingredients. Gluten-free. Snack without the guesswork.",
-      "20% off today. Ships free."
+      "20% off today. Ships free. 7-day easy returns."
      ]
     },
     {
@@ -5111,7 +5111,7 @@
      ],
      "descriptions": [
       "Vegan. No dairy ingredients. Gluten-free. Snack without the guesswork.",
-      "20% off today. Ships free."
+      "20% off today. Ships free. 7-day easy returns."
      ]
     },
     {
@@ -5122,7 +5122,7 @@
      ],
      "descriptions": [
       "Vegan. No dairy ingredients. Gluten-free. Snack without the guesswork.",
-      "10% off today. Ships free."
+      "10% off today. Ships free. 7-day easy returns."
      ]
     },
     {
@@ -5133,7 +5133,7 @@
      ],
      "descriptions": [
       "Vegan. No dairy ingredients. Gluten-free. Snack without the guesswork.",
-      "10% off today. Ships free."
+      "10% off today. Ships free. 7-day easy returns."
      ]
     }
    ],
@@ -5148,7 +5148,7 @@
     "faq.vegan": "Yes, every ingredient is plant-based.",
     "faq.returns": "7 days to change your mind, no questions asked.",
     "ad.diet": "Vegan. No dairy ingredients | Gluten-free\nVegan. No dairy ingredients. Gluten-free. Snack without the guesswork.",
-    "ad.price": "10% off today. Ships free\n10% off today. Ships free.",
+    "ad.price": "10% off today. Ships free\n10% off today. Ships free. 7-day easy returns.",
     "seo.title": "Daybreak Choco Almond Bar | Vegan · No dairy ingredients · Gluten-free",
     "seo.description": "₹562. Contains nuts.",
     "jsonld.offer": "\"offers\": {\"@type\": \"Offer\", \"price\": \"562\", \"priceCurrency\": \"INR\", \"availability\": \"https://schema.org/InStock\"}",
@@ -5741,7 +5741,7 @@
      ],
      "descriptions": [
       "Vegan. No dairy ingredients. Gluten-free. Snack without the guesswork.",
-      "20% off today. Ships free."
+      "20% off today. Ships free. 7-day easy returns."
      ]
     },
     {
@@ -5752,7 +5752,7 @@
      ],
      "descriptions": [
       "Gluten-free. Snack without the guesswork.",
-      "20% off today. Ships free."
+      "20% off today. Ships free. 7-day easy returns."
      ]
     }
    ],
@@ -5767,7 +5767,7 @@
     "faq.vegan": "No. Some ingredients are not plant-based, or may not be.",
     "faq.returns": "7 days to change your mind, no questions asked.",
     "ad.diet": "Gluten-free | Snack without the guesswork\nGluten-free. Snack without the guesswork.",
-    "ad.price": "20% off today. Ships free\n20% off today. Ships free.",
+    "ad.price": "20% off today. Ships free\n20% off today. Ships free. 7-day easy returns.",
     "seo.title": "Daybreak Choco Almond Bar | Gluten-free",
     "seo.description": "₹479. Contains milk, nuts.",
     "jsonld.offer": "\"offers\": {\"@type\": \"Offer\", \"price\": \"479\", \"priceCurrency\": \"INR\", \"availability\": \"https://schema.org/InStock\"}",
@@ -6254,7 +6254,7 @@
      ],
      "descriptions": [
       "Vegan. No dairy ingredients. Gluten-free. Snack without the guesswork.",
-      "20% off today. Ships free."
+      "20% off today. Ships free. 7-day easy returns."
      ]
     },
     {
@@ -6265,7 +6265,7 @@
      ],
      "descriptions": [
       "Vegan. No dairy ingredients. Gluten-free. Snack without the guesswork.",
-      "20% off today. Ships free."
+      "20% off today. Ships free. 7-day easy returns."
      ]
     },
     {
@@ -6276,7 +6276,7 @@
      ],
      "descriptions": [
       "Vegan. No dairy ingredients. Gluten-free. Snack without the guesswork.",
-      "20% off today. Ships free."
+      "20% off today. Ships free. 7-day easy returns."
      ]
     },
     {
@@ -6287,7 +6287,7 @@
      ],
      "descriptions": [
       "Vegan. No dairy ingredients. Gluten-free. Snack without the guesswork.",
-      "20% off today. Ships free."
+      "20% off today. Ships free. 7-day easy returns."
      ]
     },
     {
@@ -6298,7 +6298,7 @@
      ],
      "descriptions": [
       "Vegan. No dairy ingredients. Gluten-free. Snack without the guesswork.",
-      "20% off today. Ships free."
+      "20% off today. Ships free. 7-day easy returns."
      ]
     },
     {
@@ -6309,7 +6309,7 @@
      ],
      "descriptions": [
       "Vegan. No dairy ingredients. Gluten-free. Snack without the guesswork.",
-      "20% off today. Ships free."
+      "20% off today. Ships free. 7-day easy returns."
      ]
     }
    ],
@@ -6324,7 +6324,7 @@
     "faq.vegan": "Yes, every ingredient is plant-based.",
     "faq.returns": "7 days to change your mind, no questions asked.",
     "ad.diet": "Vegan. No dairy ingredients | Gluten-free\nVegan. No dairy ingredients. Gluten-free. Snack without the guesswork.",
-    "ad.price": "20% off today. Ships free\n20% off today. Ships free.",
+    "ad.price": "20% off today. Ships free\n20% off today. Ships free. 7-day easy returns.",
     "seo.title": "Daybreak Choco Almond Bar | Vegan · No dairy ingredients · Gluten-free",
     "seo.description": "₹479. Contains nuts.",
     "jsonld.offer": "\"offers\": {\"@type\": \"Offer\", \"price\": \"479\", \"priceCurrency\": \"INR\", \"availability\": \"https://schema.org/InStock\"}",
@@ -6799,7 +6799,7 @@
      ],
      "descriptions": [
       "Vegan. No dairy ingredients. Gluten-free. Snack without the guesswork.",
-      "20% off today. Ships free."
+      "20% off today. Ships free. 7-day easy returns."
      ]
     },
     {
@@ -6810,7 +6810,7 @@
      ],
      "descriptions": [
       "Vegan. No dairy ingredients. Gluten-free. Snack without the guesswork.",
-      "20% off today. Ships free."
+      "20% off today. Ships free. 7-day easy returns."
      ]
     },
     {
@@ -6821,7 +6821,7 @@
      ],
      "descriptions": [
       "Vegan. No dairy ingredients. Gluten-free. Snack without the guesswork.",
-      "20% off today. Ships free."
+      "20% off today. Ships free. 7-day easy returns."
      ]
     }
    ],
@@ -6836,7 +6836,7 @@
     "faq.vegan": "Yes, every ingredient is plant-based.",
     "faq.returns": "7 days to change your mind, no questions asked.",
     "ad.diet": "Vegan. No dairy ingredients | Gluten-free\nVegan. No dairy ingredients. Gluten-free. Snack without the guesswork.",
-    "ad.price": "20% off today. Ships free\n20% off today. Ships free.",
+    "ad.price": "20% off today. Ships free\n20% off today. Ships free. 7-day easy returns.",
     "seo.title": "Daybreak Choco Almond Bar | Vegan · No dairy ingredients · Gluten-free",
     "seo.description": "₹479. Contains nuts.",
     "jsonld.offer": "\"offers\": {\"@type\": \"Offer\", \"price\": \"479\", \"priceCurrency\": \"INR\", \"availability\": \"https://schema.org/InStock\"}",
@@ -7267,7 +7267,7 @@
      ],
      "descriptions": [
       "Vegan. No dairy ingredients. Gluten-free. Snack without the guesswork.",
-      "20% off today."
+      "20% off today. 30-day easy returns."
      ]
     }
    ],
@@ -7282,7 +7282,7 @@
     "faq.vegan": "Yes, every ingredient is plant-based.",
     "faq.returns": "30 days to change your mind, no questions asked.",
     "ad.diet": "Vegan. No dairy ingredients | Gluten-free\nVegan. No dairy ingredients. Gluten-free. Snack without the guesswork.",
-    "ad.price": "20% off today\n20% off today.",
+    "ad.price": "20% off today\n20% off today. 30-day easy returns.",
     "seo.title": "Daybreak Choco Almond Bar | Vegan · No dairy ingredients · Gluten-free",
     "seo.description": "$32. Contains nuts.",
     "jsonld.offer": "\"offers\": {\"@type\": \"Offer\", \"price\": \"32\", \"priceCurrency\": \"USD\", \"availability\": \"https://schema.org/InStock\"}",
@@ -7864,7 +7864,7 @@
      ],
      "descriptions": [
       "Vegan. No dairy ingredients. Gluten-free. Snack without the guesswork.",
-      "20% off today."
+      "20% off today. 30-day easy returns."
      ]
     },
     {
@@ -7875,7 +7875,7 @@
      ],
      "descriptions": [
       "Vegan. No dairy ingredients. Gluten-free. Snack without the guesswork.",
-      "20% off today."
+      "20% off today. 30-day easy returns."
      ]
     },
     {
@@ -7886,7 +7886,7 @@
      ],
      "descriptions": [
       "Vegan. No dairy ingredients. Gluten-free. Snack without the guesswork.",
-      "20% off today."
+      "20% off today. 30-day easy returns."
      ]
     },
     {
@@ -7897,7 +7897,7 @@
      ],
      "descriptions": [
       "Vegan. No dairy ingredients. Gluten-free. Snack without the guesswork.",
-      "20% off today."
+      "20% off today. 30-day easy returns."
      ]
     }
    ],
@@ -7912,7 +7912,7 @@
     "faq.vegan": "Yes, every ingredient is plant-based.",
     "faq.returns": "30 days to change your mind, no questions asked.",
     "ad.diet": "Vegan. No dairy ingredients | Gluten-free\nVegan. No dairy ingredients. Gluten-free. Snack without the guesswork.",
-    "ad.price": "20% off today\n20% off today.",
+    "ad.price": "20% off today\n20% off today. 30-day easy returns.",
     "seo.title": "Daybreak Choco Almond Bar | Vegan · No dairy ingredients · Gluten-free",
     "seo.description": "$29.60. Contains nuts.",
     "jsonld.offer": "\"offers\": {\"@type\": \"Offer\", \"price\": \"29.6\", \"priceCurrency\": \"USD\", \"availability\": \"https://schema.org/InStock\"}",
@@ -8515,7 +8515,7 @@
      ],
      "descriptions": [
       "Vegan. No dairy ingredients. Gluten-free. Snack without the guesswork.",
-      "20% off today."
+      "20% off today. 30-day easy returns."
      ]
     },
     {
@@ -8526,7 +8526,7 @@
      ],
      "descriptions": [
       "Gluten-free. Snack without the guesswork.",
-      "20% off today."
+      "20% off today. 30-day easy returns."
      ]
     }
    ],
@@ -8541,7 +8541,7 @@
     "faq.vegan": "No. Some ingredients are not plant-based, or may not be.",
     "faq.returns": "30 days to change your mind, no questions asked.",
     "ad.diet": "Gluten-free | Snack without the guesswork\nGluten-free. Snack without the guesswork.",
-    "ad.price": "20% off today\n20% off today.",
+    "ad.price": "20% off today\n20% off today. 30-day easy returns.",
     "seo.title": "Daybreak Choco Almond Bar | Gluten-free",
     "seo.description": "$32. Contains milk, nuts.",
     "jsonld.offer": "\"offers\": {\"@type\": \"Offer\", \"price\": \"32\", \"priceCurrency\": \"USD\", \"availability\": \"https://schema.org/InStock\"}",
@@ -9154,7 +9154,7 @@
      ],
      "descriptions": [
       "Vegan. No dairy ingredients. Gluten-free. Snack without the guesswork.",
-      "20% off today."
+      "20% off today. 30-day easy returns."
      ]
     },
     {
@@ -9165,7 +9165,7 @@
      ],
      "descriptions": [
       "Gluten-free. Snack without the guesswork.",
-      "20% off today."
+      "20% off today. 30-day easy returns."
      ]
     }
    ],
@@ -9180,7 +9180,7 @@
     "faq.vegan": "No. Some ingredients are not plant-based, or may not be.",
     "faq.returns": "30 days to change your mind, no questions asked.",
     "ad.diet": "Gluten-free | Snack without the guesswork\nGluten-free. Snack without the guesswork.",
-    "ad.price": "20% off today\n20% off today.",
+    "ad.price": "20% off today\n20% off today. 30-day easy returns.",
     "seo.title": "Daybreak Choco Almond Bar | Gluten-free",
     "seo.description": "$32. Contains milk, nuts.",
     "jsonld.offer": "\"offers\": {\"@type\": \"Offer\", \"price\": \"32\", \"priceCurrency\": \"USD\", \"availability\": \"https://schema.org/InStock\"}",
@@ -9960,7 +9960,7 @@
      ],
      "descriptions": [
       "Vegan. No dairy ingredients. Gluten-free. Snack without the guesswork.",
-      "20% off today."
+      "20% off today. 30-day easy returns."
      ]
     },
     {
@@ -9971,7 +9971,7 @@
      ],
      "descriptions": [
       "Gluten-free. Snack without the guesswork.",
-      "20% off today."
+      "20% off today. 30-day easy returns."
      ]
     },
     {
@@ -9982,7 +9982,7 @@
      ],
      "descriptions": [
       "Vegan. No dairy ingredients. Gluten-free. Snack without the guesswork.",
-      "20% off today."
+      "20% off today. 30-day easy returns."
      ]
     }
    ],
@@ -9997,7 +9997,7 @@
     "faq.vegan": "Yes, every ingredient is plant-based.",
     "faq.returns": "30 days to change your mind, no questions asked.",
     "ad.diet": "Vegan. No dairy ingredients | Gluten-free\nVegan. No dairy ingredients. Gluten-free. Snack without the guesswork.",
-    "ad.price": "20% off today\n20% off today.",
+    "ad.price": "20% off today\n20% off today. 30-day easy returns.",
     "seo.title": "Daybreak Choco Almond Bar | Vegan · No dairy ingredients · Gluten-free",
     "seo.description": "$32. Contains nuts.",
     "jsonld.offer": "\"offers\": {\"@type\": \"Offer\", \"price\": \"32\", \"priceCurrency\": \"USD\", \"availability\": \"https://schema.org/InStock\"}",
@@ -10496,8 +10496,8 @@
       },
       {
        "claim": "ad.price",
-       "before": "20% off today\n20% off today.",
-       "after": "20% off today. Ships free\n20% off today. Ships free.",
+       "before": "20% off today\n20% off today. 30-day easy returns.",
+       "after": "20% off today. Ships free\n20% off today. Ships free. 30-day easy returns.",
        "was_approved": false,
        "path": [
         "mrp",
@@ -10547,7 +10547,7 @@
      ],
      "descriptions": [
       "Vegan. No dairy ingredients. Gluten-free. Snack without the guesswork.",
-      "20% off today."
+      "20% off today. 30-day easy returns."
      ]
     },
     {
@@ -10558,7 +10558,7 @@
      ],
      "descriptions": [
       "Vegan. No dairy ingredients. Gluten-free. Snack without the guesswork.",
-      "20% off today. Ships free."
+      "20% off today. Ships free. 30-day easy returns."
      ]
     }
    ],
@@ -10573,7 +10573,7 @@
     "faq.vegan": "Yes, every ingredient is plant-based.",
     "faq.returns": "30 days to change your mind, no questions asked.",
     "ad.diet": "Vegan. No dairy ingredients | Gluten-free\nVegan. No dairy ingredients. Gluten-free. Snack without the guesswork.",
-    "ad.price": "20% off today. Ships free\n20% off today. Ships free.",
+    "ad.price": "20% off today. Ships free\n20% off today. Ships free. 30-day easy returns.",
     "seo.title": "Daybreak Choco Almond Bar | Vegan · No dairy ingredients · Gluten-free",
     "seo.description": "$40. Contains nuts.",
     "jsonld.offer": "\"offers\": {\"@type\": \"Offer\", \"price\": \"40\", \"priceCurrency\": \"USD\", \"availability\": \"https://schema.org/InStock\"}",
@@ -11089,7 +11089,7 @@
      ],
      "descriptions": [
       "Vegan. No dairy ingredients. Gluten-free. Snack without the guesswork.",
-      "20% off today."
+      "20% off today. 30-day easy returns."
      ]
     },
     {
@@ -11100,7 +11100,7 @@
      ],
      "descriptions": [
       "Vegan. No dairy ingredients. Gluten-free. Snack without the guesswork.",
-      "20% off today."
+      "20% off today. 30-day easy returns."
      ]
     },
     {
@@ -11111,7 +11111,7 @@
      ],
      "descriptions": [
       "Vegan. No dairy ingredients. Gluten-free. Snack without the guesswork.",
-      "20% off today."
+      "20% off today. 30-day easy returns."
      ]
     },
     {
@@ -11122,7 +11122,7 @@
      ],
      "descriptions": [
       "Vegan. No dairy ingredients. Gluten-free. Snack without the guesswork.",
-      "20% off today."
+      "20% off today. 30-day easy returns."
      ]
     },
     {
@@ -11133,7 +11133,7 @@
      ],
      "descriptions": [
       "Vegan. No dairy ingredients. Gluten-free. Snack without the guesswork.",
-      "20% off today."
+      "20% off today. 30-day easy returns."
      ]
     },
     {
@@ -11144,7 +11144,7 @@
      ],
      "descriptions": [
       "Vegan. No dairy ingredients. Gluten-free. Snack without the guesswork.",
-      "20% off today."
+      "20% off today. 30-day easy returns."
      ]
     }
    ],
@@ -11159,7 +11159,7 @@
     "faq.vegan": "Yes, every ingredient is plant-based.",
     "faq.returns": "30 days to change your mind, no questions asked.",
     "ad.diet": "Vegan. No dairy ingredients | Gluten-free\nVegan. No dairy ingredients. Gluten-free. Snack without the guesswork.",
-    "ad.price": "20% off today\n20% off today.",
+    "ad.price": "20% off today\n20% off today. 30-day easy returns.",
     "seo.title": "Daybreak Choco Almond Bar | Vegan · No dairy ingredients · Gluten-free",
     "seo.description": "$32. Contains nuts.",
     "jsonld.offer": "\"offers\": {\"@type\": \"Offer\", \"price\": \"32\", \"priceCurrency\": \"USD\", \"availability\": \"https://schema.org/InStock\"}",
@@ -11711,7 +11711,7 @@
      ],
      "descriptions": [
       "Vegan. No dairy ingredients. Gluten-free. Snack without the guesswork.",
-      "20% off today."
+      "20% off today. 30-day easy returns."
      ]
     },
     {
@@ -11722,7 +11722,7 @@
      ],
      "descriptions": [
       "No dairy ingredients. Gluten-free. Snack without the guesswork.",
-      "20% off today."
+      "20% off today. 30-day easy returns."
      ]
     }
    ],
@@ -11737,7 +11737,7 @@
     "faq.vegan": "No. Some ingredients are not plant-based, or may not be.",
     "faq.returns": "30 days to change your mind, no questions asked.",
     "ad.diet": "No dairy ingredients | Gluten-free\nNo dairy ingredients. Gluten-free. Snack without the guesswork.",
-    "ad.price": "20% off today\n20% off today.",
+    "ad.price": "20% off today\n20% off today. 30-day easy returns.",
     "seo.title": "Daybreak Choco Almond Bar | No dairy ingredients · Gluten-free",
     "seo.description": "$32. Contains nuts.",
     "jsonld.offer": "\"offers\": {\"@type\": \"Offer\", \"price\": \"32\", \"priceCurrency\": \"USD\", \"availability\": \"https://schema.org/InStock\"}",
@@ -12205,7 +12205,7 @@
      ],
      "descriptions": [
       "Vegan. No dairy ingredients. Gluten-free. Snack without the guesswork.",
-      "20% off today."
+      "20% off today. 30-day easy returns."
      ]
     },
     {
@@ -12216,7 +12216,7 @@
      ],
      "descriptions": [
       "Vegan. No dairy ingredients. Gluten-free. Snack without the guesswork.",
-      "20% off today."
+      "20% off today. 30-day easy returns."
      ]
     },
     {
@@ -12227,7 +12227,7 @@
      ],
      "descriptions": [
       "Vegan. No dairy ingredients. Gluten-free. Snack without the guesswork.",
-      "20% off today."
+      "20% off today. 30-day easy returns."
      ]
     },
     {
@@ -12238,7 +12238,7 @@
      ],
      "descriptions": [
       "Vegan. No dairy ingredients. Gluten-free. Snack without the guesswork.",
-      "20% off today."
+      "20% off today. 30-day easy returns."
      ]
     },
     {
@@ -12249,7 +12249,7 @@
      ],
      "descriptions": [
       "Vegan. No dairy ingredients. Gluten-free. Snack without the guesswork.",
-      "20% off today."
+      "20% off today. 30-day easy returns."
      ]
     }
    ],
@@ -12264,7 +12264,7 @@
     "faq.vegan": "Yes, every ingredient is plant-based.",
     "faq.returns": "30 days to change your mind, no questions asked.",
     "ad.diet": "Vegan. No dairy ingredients | Gluten-free\nVegan. No dairy ingredients. Gluten-free. Snack without the guesswork.",
-    "ad.price": "20% off today\n20% off today.",
+    "ad.price": "20% off today\n20% off today. 30-day easy returns.",
     "seo.title": "Daybreak Choco Almond Bar | Vegan · No dairy ingredients · Gluten-free",
     "seo.description": "$32. Contains nuts.",
     "jsonld.offer": "\"offers\": {\"@type\": \"Offer\", \"price\": \"32\", \"priceCurrency\": \"USD\", \"availability\": \"https://schema.org/InStock\"}",
@@ -12830,8 +12830,8 @@
       },
       {
        "claim": "ad.price",
-       "before": "20% off today\n20% off today.",
-       "after": "32% off today\n32% off today.",
+       "before": "20% off today\n20% off today. 30-day easy returns.",
+       "after": "32% off today\n32% off today. 30-day easy returns.",
        "was_approved": false,
        "path": [
         "code_pct",
@@ -12943,8 +12943,8 @@
       },
       {
        "claim": "ad.price",
-       "before": "32% off today\n32% off today.",
-       "after": "15% off today\n15% off today.",
+       "before": "32% off today\n32% off today. 30-day easy returns.",
+       "after": "15% off today\n15% off today. 30-day easy returns.",
        "was_approved": false,
        "path": [
         "sale_pct",
@@ -13053,8 +13053,8 @@
       },
       {
        "claim": "ad.price",
-       "before": "15% off today\n15% off today.",
-       "after": "Ships free\nShips free.",
+       "before": "15% off today\n15% off today. 30-day easy returns.",
+       "after": "Ships free\nShips free. 30-day easy returns.",
        "was_approved": false,
        "path": [
         "code_pct",
@@ -13162,7 +13162,7 @@
       },
       {
        "claim": "ad.price",
-       "before": "Ships free\nShips free.",
+       "before": "Ships free\nShips free. 30-day easy returns.",
        "after": null,
        "was_approved": false,
        "path": [
@@ -13213,7 +13213,7 @@
      ],
      "descriptions": [
       "Vegan. No dairy ingredients. Gluten-free. Snack without the guesswork.",
-      "20% off today."
+      "20% off today. 30-day easy returns."
      ]
     },
     {
@@ -13224,7 +13224,7 @@
      ],
      "descriptions": [
       "Vegan. No dairy ingredients. Gluten-free. Snack without the guesswork.",
-      "20% off today."
+      "20% off today. 30-day easy returns."
      ]
     },
     {
@@ -13235,7 +13235,7 @@
      ],
      "descriptions": [
       "Vegan. No dairy ingredients. Gluten-free. Snack without the guesswork.",
-      "32% off today."
+      "32% off today. 30-day easy returns."
      ]
     },
     {
@@ -13246,7 +13246,7 @@
      ],
      "descriptions": [
       "Vegan. No dairy ingredients. Gluten-free. Snack without the guesswork.",
-      "15% off today."
+      "15% off today. 30-day easy returns."
      ]
     },
     {
@@ -13257,7 +13257,7 @@
      ],
      "descriptions": [
       "Vegan. No dairy ingredients. Gluten-free. Snack without the guesswork.",
-      "Ships free."
+      "Ships free. 30-day easy returns."
      ]
     },
     null
@@ -14098,7 +14098,7 @@
      ],
      "descriptions": [
       "Vegan. No dairy ingredients. Gluten-free. Snack without the guesswork.",
-      "20% off today."
+      "20% off today. 30-day easy returns."
      ]
     },
     {
@@ -14109,7 +14109,7 @@
      ],
      "descriptions": [
       "Vegan. No dairy ingredients. Gluten-free. Snack without the guesswork.",
-      "20% off today."
+      "20% off today. 30-day easy returns."
      ]
     },
     {
@@ -14120,7 +14120,7 @@
      ],
      "descriptions": [
       "Vegan. No dairy ingredients. Gluten-free. Snack without the guesswork.",
-      "20% off today."
+      "20% off today. 30-day easy returns."
      ]
     },
     {
@@ -14131,7 +14131,7 @@
      ],
      "descriptions": [
       "Vegan. No dairy ingredients. Gluten-free. Snack without the guesswork.",
-      "20% off today."
+      "20% off today. 30-day easy returns."
      ]
     },
     {
@@ -14142,7 +14142,7 @@
      ],
      "descriptions": [
       "Vegan. No dairy ingredients. Gluten-free. Snack without the guesswork.",
-      "20% off today."
+      "20% off today. 30-day easy returns."
      ]
     },
     {
@@ -14153,7 +14153,7 @@
      ],
      "descriptions": [
       "Vegan. No dairy ingredients. Gluten-free. Snack without the guesswork.",
-      "20% off today."
+      "20% off today. 30-day easy returns."
      ]
     },
     {
@@ -14164,7 +14164,7 @@
      ],
      "descriptions": [
       "Vegan. No dairy ingredients. Gluten-free. Snack without the guesswork.",
-      "20% off today."
+      "20% off today. 30-day easy returns."
      ]
     },
     {
@@ -14175,7 +14175,7 @@
      ],
      "descriptions": [
       "Vegan. No dairy ingredients. Gluten-free. Snack without the guesswork.",
-      "20% off today."
+      "20% off today. 30-day easy returns."
      ]
     },
     {
@@ -14186,7 +14186,7 @@
      ],
      "descriptions": [
       "Vegan. No dairy ingredients. Gluten-free. Snack without the guesswork.",
-      "20% off today."
+      "20% off today. 30-day easy returns."
      ]
     },
     {
@@ -14197,7 +14197,7 @@
      ],
      "descriptions": [
       "Vegan. No dairy ingredients. Gluten-free. Snack without the guesswork.",
-      "20% off today."
+      "20% off today. 30-day easy returns."
      ]
     },
     {
@@ -14208,7 +14208,7 @@
      ],
      "descriptions": [
       "Vegan. No dairy ingredients. Gluten-free. Snack without the guesswork.",
-      "20% off today."
+      "20% off today. 30-day easy returns."
      ]
     },
     {
@@ -14219,7 +14219,7 @@
      ],
      "descriptions": [
       "Vegan. No dairy ingredients. Gluten-free. Snack without the guesswork.",
-      "20% off today."
+      "20% off today. 30-day easy returns."
      ]
     },
     {
@@ -14230,7 +14230,7 @@
      ],
      "descriptions": [
       "Vegan. No dairy ingredients. Gluten-free. Snack without the guesswork.",
-      "20% off today."
+      "20% off today. 30-day easy returns."
      ]
     },
     {
@@ -14241,7 +14241,7 @@
      ],
      "descriptions": [
       "Vegan. No dairy ingredients. Gluten-free. Snack without the guesswork.",
-      "20% off today."
+      "20% off today. 30-day easy returns."
      ]
     },
     {
@@ -14252,7 +14252,7 @@
      ],
      "descriptions": [
       "Vegan. No dairy ingredients. Gluten-free. Snack without the guesswork.",
-      "20% off today."
+      "20% off today. 30-day easy returns."
      ]
     },
     {
@@ -14263,7 +14263,7 @@
      ],
      "descriptions": [
       "Vegan. No dairy ingredients. Gluten-free. Snack without the guesswork.",
-      "20% off today."
+      "20% off today. 30-day easy returns."
      ]
     },
     {
@@ -14274,7 +14274,7 @@
      ],
      "descriptions": [
       "Vegan. No dairy ingredients. Gluten-free. Snack without the guesswork.",
-      "20% off today."
+      "20% off today. 30-day easy returns."
      ]
     },
     {
@@ -14285,7 +14285,7 @@
      ],
      "descriptions": [
       "Vegan. No dairy ingredients. Gluten-free. Snack without the guesswork.",
-      "20% off today."
+      "20% off today. 30-day easy returns."
      ]
     },
     {
@@ -14296,7 +14296,7 @@
      ],
      "descriptions": [
       "Vegan. No dairy ingredients. Gluten-free. Snack without the guesswork.",
-      "20% off today."
+      "20% off today. 30-day easy returns."
      ]
     }
    ],
@@ -14311,7 +14311,7 @@
     "faq.vegan": "Yes, every ingredient is plant-based.",
     "faq.returns": "30 days to change your mind, no questions asked.",
     "ad.diet": "Vegan. No dairy ingredients | Gluten-free\nVegan. No dairy ingredients. Gluten-free. Snack without the guesswork.",
-    "ad.price": "20% off today\n20% off today.",
+    "ad.price": "20% off today\n20% off today. 30-day easy returns.",
     "seo.title": "Dollar $1 bar | Vegan · No dairy ingredients · Gluten-free",
     "seo.description": "$32. Contains nuts.",
     "jsonld.offer": "\"offers\": {\"@type\": \"Offer\", \"price\": \"32\", \"priceCurrency\": \"USD\", \"availability\": \"https://schema.org/InStock\"}",
@@ -14901,7 +14901,7 @@
      ],
      "descriptions": [
       "Vegan. No dairy ingredients. Gluten-free. Snack without the guesswork.",
-      "20% off today."
+      "20% off today. 30-day easy returns."
      ]
     },
     {
@@ -14912,7 +14912,7 @@
      ],
      "descriptions": [
       "Vegan. No dairy ingredients. Gluten-free. Snack without the guesswork.",
-      "20% off today."
+      "20% off today. 30-day easy returns."
      ]
     },
     {
@@ -14923,7 +14923,7 @@
      ],
      "descriptions": [
       "Vegan. No dairy ingredients. Gluten-free. Snack without the guesswork.",
-      "20% off today."
+      "20% off today. 30-day easy returns."
      ]
     },
     {
@@ -14934,7 +14934,7 @@
      ],
      "descriptions": [
       "Vegan. No dairy ingredients. Gluten-free. Snack without the guesswork.",
-      "20% off today."
+      "20% off today. 30-day easy returns."
      ]
     },
     {
@@ -14945,7 +14945,7 @@
      ],
      "descriptions": [
       "Vegan. No dairy ingredients. Gluten-free. Snack without the guesswork.",
-      "20% off today."
+      "20% off today. 30-day easy returns."
      ]
     },
     {
@@ -14956,7 +14956,7 @@
      ],
      "descriptions": [
       "Vegan. No dairy ingredients. Gluten-free. Snack without the guesswork.",
-      "20% off today."
+      "20% off today. 30-day easy returns."
      ]
     },
     {
@@ -14967,7 +14967,7 @@
      ],
      "descriptions": [
       "Vegan. No dairy ingredients. Gluten-free. Snack without the guesswork.",
-      "20% off today."
+      "20% off today. 30-day easy returns."
      ]
     },
     {
@@ -14978,7 +14978,7 @@
      ],
      "descriptions": [
       "Vegan. No dairy ingredients. Gluten-free. Snack without the guesswork.",
-      "20% off today."
+      "20% off today. 30-day easy returns."
      ]
     },
     {
@@ -14989,7 +14989,7 @@
      ],
      "descriptions": [
       "Vegan. No dairy ingredients. Gluten-free. Snack without the guesswork.",
-      "20% off today."
+      "20% off today. 30-day easy returns."
      ]
     },
     {
@@ -15000,7 +15000,7 @@
      ],
      "descriptions": [
       "Vegan. No dairy ingredients. Gluten-free. Snack without the guesswork.",
-      "20% off today."
+      "20% off today. 30-day easy returns."
      ]
     },
     {
@@ -15011,7 +15011,7 @@
      ],
      "descriptions": [
       "Vegan. No dairy ingredients. Gluten-free. Snack without the guesswork.",
-      "20% off today."
+      "20% off today. 30-day easy returns."
      ]
     },
     {
@@ -15022,7 +15022,7 @@
      ],
      "descriptions": [
       "Vegan. No dairy ingredients. Gluten-free. Snack without the guesswork.",
-      "20% off today."
+      "20% off today. 30-day easy returns."
      ]
     },
     {
@@ -15033,7 +15033,7 @@
      ],
      "descriptions": [
       "Vegan. No dairy ingredients. Gluten-free. Snack without the guesswork.",
-      "20% off today."
+      "20% off today. 30-day easy returns."
      ]
     },
     {
@@ -15044,7 +15044,7 @@
      ],
      "descriptions": [
       "Vegan. No dairy ingredients. Gluten-free. Snack without the guesswork.",
-      "20% off today."
+      "20% off today. 30-day easy returns."
      ]
     },
     {
@@ -15055,7 +15055,7 @@
      ],
      "descriptions": [
       "Vegan. No dairy ingredients. Gluten-free. Snack without the guesswork.",
-      "20% off today."
+      "20% off today. 30-day easy returns."
      ]
     },
     {
@@ -15066,7 +15066,7 @@
      ],
      "descriptions": [
       "Vegan. No dairy ingredients. Gluten-free. Snack without the guesswork.",
-      "20% off today."
+      "20% off today. 30-day easy returns."
      ]
     }
    ],
@@ -15081,7 +15081,7 @@
     "faq.vegan": "Yes, every ingredient is plant-based.",
     "faq.returns": "30 days to change your mind, no questions asked.",
     "ad.diet": "Vegan. No dairy ingredients | Gluten-free\nVegan. No dairy ingredients. Gluten-free. Snack without the guesswork.",
-    "ad.price": "20% off today\n20% off today.",
+    "ad.price": "20% off today\n20% off today. 30-day easy returns.",
     "seo.title": "Daybreak Choco Almond Bar | Vegan · No dairy ingredients · Gluten-free",
     "seo.description": "$32. Contains nuts.",
     "jsonld.offer": "\"offers\": {\"@type\": \"Offer\", \"price\": \"32\", \"priceCurrency\": \"USD\", \"availability\": \"https://schema.org/InStock\"}",
@@ -15871,8 +15871,8 @@
       },
       {
        "claim": "ad.price",
-       "before": "20% off today. Ships free\n20% off today. Ships free.",
-       "after": "20% off today\n20% off today.",
+       "before": "20% off today. Ships free\n20% off today. Ships free. 7-day easy returns.",
+       "after": "20% off today\n20% off today. 7-day easy returns.",
        "was_approved": false,
        "path": [
         "ship_threshold",
@@ -16194,8 +16194,8 @@
       },
       {
        "claim": "ad.price",
-       "before": "20% off today\n20% off today.",
-       "after": "78% off today\n78% off today.",
+       "before": "20% off today\n20% off today. 7-day easy returns.",
+       "after": "78% off today\n78% off today. 7-day easy returns.",
        "was_approved": false,
        "path": [
         "code_pct",
@@ -16618,8 +16618,8 @@
       },
       {
        "claim": "ad.price",
-       "before": "78% off today\n78% off today.",
-       "after": "62% off today\n62% off today.",
+       "before": "78% off today\n78% off today. 7-day easy returns.",
+       "after": "62% off today\n62% off today. 7-day easy returns.",
        "was_approved": false,
        "path": [
         "code_pct",
@@ -16730,8 +16730,8 @@
       },
       {
        "claim": "ad.price",
-       "before": "62% off today\n62% off today.",
-       "after": "70% off today\n70% off today.",
+       "before": "62% off today\n62% off today. 7-day easy returns.",
+       "after": "70% off today\n70% off today. 7-day easy returns.",
        "was_approved": false,
        "path": [
         "sale_pct",
@@ -16916,8 +16916,8 @@
       },
       {
        "claim": "ad.price",
-       "before": "70% off today\n70% off today.",
-       "after": "79% off today\n79% off today.",
+       "before": "70% off today\n70% off today. 7-day easy returns.",
+       "after": "79% off today\n79% off today. 7-day easy returns.",
        "was_approved": false,
        "path": [
         "sale_pct",
@@ -17017,8 +17017,8 @@
       },
       {
        "claim": "ad.price",
-       "before": "79% off today\n79% off today.",
-       "after": "78% off today\n78% off today.",
+       "before": "79% off today\n79% off today. 7-day easy returns.",
+       "after": "78% off today\n78% off today. 7-day easy returns.",
        "was_approved": false,
        "path": [
         "sale_pct",
@@ -17571,7 +17571,7 @@
      ],
      "descriptions": [
       "Vegan. No dairy ingredients. Gluten-free. Snack without the guesswork.",
-      "20% off today. Ships free."
+      "20% off today. Ships free. 7-day easy returns."
      ]
     },
     {
@@ -17582,7 +17582,7 @@
      ],
      "descriptions": [
       "Vegan. No dairy ingredients. Gluten-free. Snack without the guesswork.",
-      "20% off today. Ships free."
+      "20% off today. Ships free. 7-day easy returns."
      ]
     },
     {
@@ -17593,7 +17593,7 @@
      ],
      "descriptions": [
       "Vegan. No dairy ingredients. Gluten-free. Snack without the guesswork.",
-      "20% off today. Ships free."
+      "20% off today. Ships free. 7-day easy returns."
      ]
     },
     {
@@ -17604,7 +17604,7 @@
      ],
      "descriptions": [
       "Vegan. No dairy ingredients. Gluten-free. Snack without the guesswork.",
-      "20% off today."
+      "20% off today. 7-day easy returns."
      ]
     },
     {
@@ -17615,7 +17615,7 @@
      ],
      "descriptions": [
       "Vegan. No dairy ingredients. Gluten-free. Snack without the guesswork.",
-      "20% off today."
+      "20% off today. 7-day easy returns."
      ]
     },
     {
@@ -17626,7 +17626,7 @@
      ],
      "descriptions": [
       "Gluten-free. Snack without the guesswork.",
-      "20% off today."
+      "20% off today. 7-day easy returns."
      ]
     },
     {
@@ -17637,7 +17637,7 @@
      ],
      "descriptions": [
       "Gluten-free. Snack without the guesswork.",
-      "20% off today."
+      "20% off today. 7-day easy returns."
      ]
     },
     {
@@ -17648,7 +17648,7 @@
      ],
      "descriptions": [
       "Gluten-free. Snack without the guesswork.",
-      "20% off today."
+      "20% off today. 7-day easy returns."
      ]
     },
     {
@@ -17659,7 +17659,7 @@
      ],
      "descriptions": [
       "Gluten-free. Snack without the guesswork.",
-      "78% off today."
+      "78% off today. 7-day easy returns."
      ]
     },
     {
@@ -17670,7 +17670,7 @@
      ],
      "descriptions": [
       "Gluten-free. Snack without the guesswork.",
-      "78% off today."
+      "78% off today. 7-day easy returns."
      ]
     },
     {
@@ -17681,7 +17681,7 @@
      ],
      "descriptions": [
       "Gluten-free. Snack without the guesswork.",
-      "78% off today."
+      "78% off today. 7-day easy returns."
      ]
     },
     {
@@ -17692,7 +17692,7 @@
      ],
      "descriptions": [
       "Gluten-free. Snack without the guesswork.",
-      "78% off today."
+      "78% off today. 7-day easy returns."
      ]
     },
     {
@@ -17703,7 +17703,7 @@
      ],
      "descriptions": [
       "Gluten-free. Snack without the guesswork.",
-      "78% off today."
+      "78% off today. 7-day easy returns."
      ]
     },
     {
@@ -17714,7 +17714,7 @@
      ],
      "descriptions": [
       "Gluten-free. Snack without the guesswork.",
-      "78% off today."
+      "78% off today. 7-day easy returns."
      ]
     },
     {
@@ -17725,7 +17725,7 @@
      ],
      "descriptions": [
       "Gluten-free. Snack without the guesswork.",
-      "78% off today."
+      "78% off today. 7-day easy returns."
      ]
     },
     {
@@ -17736,7 +17736,7 @@
      ],
      "descriptions": [
       "No nut ingredients. Gluten-free. Snack without the guesswork.",
-      "78% off today."
+      "78% off today. 7-day easy returns."
      ]
     },
     {
@@ -17747,7 +17747,7 @@
      ],
      "descriptions": [
       "No nut ingredients. Gluten-free. Snack without the guesswork.",
-      "78% off today."
+      "78% off today. 7-day easy returns."
      ]
     },
     {
@@ -17758,7 +17758,7 @@
      ],
      "descriptions": [
       "No nut ingredients. Gluten-free. Snack without the guesswork.",
-      "62% off today."
+      "62% off today. 7-day easy returns."
      ]
     },
     {
@@ -17769,7 +17769,7 @@
      ],
      "descriptions": [
       "No nut ingredients. Gluten-free. Snack without the guesswork.",
-      "70% off today."
+      "70% off today. 7-day easy returns."
      ]
     },
     {
@@ -17780,7 +17780,7 @@
      ],
      "descriptions": [
       "No nut ingredients. Gluten-free. Snack without the guesswork.",
-      "70% off today."
+      "70% off today. 7-day easy returns."
      ]
     },
     {
@@ -17791,7 +17791,7 @@
      ],
      "descriptions": [
       "No nut ingredients. Gluten-free. Snack without the guesswork.",
-      "70% off today."
+      "70% off today. 7-day easy returns."
      ]
     },
     {
@@ -17802,7 +17802,7 @@
      ],
      "descriptions": [
       "No nut ingredients. Gluten-free. Snack without the guesswork.",
-      "70% off today."
+      "70% off today. 7-day easy returns."
      ]
     },
     {
@@ -17813,7 +17813,7 @@
      ],
      "descriptions": [
       "No nut ingredients. Gluten-free. Snack without the guesswork.",
-      "70% off today."
+      "70% off today. 7-day easy returns."
      ]
     },
     {
@@ -17824,7 +17824,7 @@
      ],
      "descriptions": [
       "No nut ingredients. Gluten-free. Snack without the guesswork.",
-      "79% off today."
+      "79% off today. 7-day easy returns."
      ]
     },
     {
@@ -17835,7 +17835,7 @@
      ],
      "descriptions": [
       "No nut ingredients. Gluten-free. Snack without the guesswork.",
-      "78% off today."
+      "78% off today. 7-day easy returns."
      ]
     },
     {
@@ -17846,7 +17846,7 @@
      ],
      "descriptions": [
       "No nut ingredients. Gluten-free. Snack without the guesswork.",
-      "78% off today."
+      "78% off today. 7-day easy returns."
      ]
     },
     {
@@ -17857,7 +17857,7 @@
      ],
      "descriptions": [
       "No nut ingredients. Gluten-free. Snack without the guesswork.",
-      "78% off today."
+      "78% off today. 7-day easy returns."
      ]
     },
     {
@@ -17868,7 +17868,7 @@
      ],
      "descriptions": [
       "No nut ingredients. Gluten-free. Snack without the guesswork.",
-      "78% off today."
+      "78% off today. 7-day easy returns."
      ]
     },
     {
@@ -17879,7 +17879,7 @@
      ],
      "descriptions": [
       "No nut ingredients. Gluten-free. Snack without the guesswork.",
-      "78% off today."
+      "78% off today. 7-day easy returns."
      ]
     },
     {
@@ -17890,7 +17890,7 @@
      ],
      "descriptions": [
       "No nut ingredients. Gluten-free. Snack without the guesswork.",
-      "78% off today."
+      "78% off today. 7-day easy returns."
      ]
     },
     {
@@ -17901,7 +17901,7 @@
      ],
      "descriptions": [
       "No nut ingredients. Gluten-free. Snack without the guesswork.",
-      "78% off today."
+      "78% off today. 7-day easy returns."
      ]
     },
     {
@@ -17912,7 +17912,7 @@
      ],
      "descriptions": [
       "No nut ingredients. Gluten-free. Snack without the guesswork.",
-      "78% off today."
+      "78% off today. 7-day easy returns."
      ]
     },
     {
@@ -17923,7 +17923,7 @@
      ],
      "descriptions": [
       "No nut ingredients. Gluten-free. Snack without the guesswork.",
-      "78% off today."
+      "78% off today. 7-day easy returns."
      ]
     },
     {
@@ -17934,7 +17934,7 @@
      ],
      "descriptions": [
       "No nut ingredients. Gluten-free. Snack without the guesswork.",
-      "78% off today."
+      "78% off today. 7-day easy returns."
      ]
     },
     {
@@ -17945,7 +17945,7 @@
      ],
      "descriptions": [
       "No nut ingredients. Gluten-free. Snack without the guesswork.",
-      "78% off today."
+      "78% off today. 7-day easy returns."
      ]
     },
     {
@@ -17956,7 +17956,7 @@
      ],
      "descriptions": [
       "No nut ingredients. Gluten-free. Snack without the guesswork.",
-      "78% off today."
+      "78% off today. 7-day easy returns."
      ]
     },
     {
@@ -17967,7 +17967,7 @@
      ],
      "descriptions": [
       "No nut ingredients. Gluten-free. Snack without the guesswork.",
-      "78% off today."
+      "78% off today. 7-day easy returns."
      ]
     },
     {
@@ -17978,7 +17978,7 @@
      ],
      "descriptions": [
       "No nut ingredients. Gluten-free. Snack without the guesswork.",
-      "78% off today."
+      "78% off today. 7-day easy returns."
      ]
     },
     {
@@ -17989,7 +17989,7 @@
      ],
      "descriptions": [
       "No nut ingredients. Gluten-free. Snack without the guesswork.",
-      "78% off today."
+      "78% off today. 7-day easy returns."
      ]
     },
     {
@@ -18000,7 +18000,7 @@
      ],
      "descriptions": [
       "No nut ingredients. Gluten-free. Snack without the guesswork.",
-      "78% off today."
+      "78% off today. 7-day easy returns."
      ]
     },
     {
@@ -18011,7 +18011,7 @@
      ],
      "descriptions": [
       "No nut ingredients. Gluten-free. Snack without the guesswork.",
-      "78% off today."
+      "78% off today. 7-day easy returns."
      ]
     },
     {
@@ -18022,7 +18022,7 @@
      ],
      "descriptions": [
       "No nut ingredients. Gluten-free. Snack without the guesswork.",
-      "78% off today."
+      "78% off today. 7-day easy returns."
      ]
     },
     {
@@ -18033,7 +18033,7 @@
      ],
      "descriptions": [
       "No nut ingredients. Gluten-free. Snack without the guesswork.",
-      "78% off today."
+      "78% off today. 7-day easy returns."
      ]
     },
     {
@@ -18044,7 +18044,7 @@
      ],
      "descriptions": [
       "No nut ingredients. Gluten-free. Snack without the guesswork.",
-      "78% off today."
+      "78% off today. 7-day easy returns."
      ]
     },
     {
@@ -18055,7 +18055,7 @@
      ],
      "descriptions": [
       "No nut ingredients. Gluten-free. Snack without the guesswork.",
-      "78% off today."
+      "78% off today. 7-day easy returns."
      ]
     },
     {
@@ -18066,7 +18066,7 @@
      ],
      "descriptions": [
       "No nut ingredients. Gluten-free. Snack without the guesswork.",
-      "78% off today."
+      "78% off today. 7-day easy returns."
      ]
     },
     {
@@ -18077,7 +18077,7 @@
      ],
      "descriptions": [
       "No nut ingredients. Gluten-free. Snack without the guesswork.",
-      "78% off today."
+      "78% off today. 7-day easy returns."
      ]
     },
     {
@@ -18088,7 +18088,7 @@
      ],
      "descriptions": [
       "No nut ingredients. Gluten-free. Snack without the guesswork.",
-      "78% off today."
+      "78% off today. 7-day easy returns."
      ]
     },
     {
@@ -18099,7 +18099,7 @@
      ],
      "descriptions": [
       "No nut ingredients. Gluten-free. Snack without the guesswork.",
-      "78% off today."
+      "78% off today. 7-day easy returns."
      ]
     },
     {
@@ -18110,7 +18110,7 @@
      ],
      "descriptions": [
       "No nut ingredients. Gluten-free. Snack without the guesswork.",
-      "78% off today."
+      "78% off today. 7-day easy returns."
      ]
     },
     {
@@ -18121,7 +18121,7 @@
      ],
      "descriptions": [
       "No nut ingredients. Gluten-free. Snack without the guesswork.",
-      "78% off today."
+      "78% off today. 7-day easy returns."
      ]
     }
    ],
@@ -18136,7 +18136,7 @@
     "faq.vegan": "No. Some ingredients are not plant-based, or may not be.",
     "faq.returns": "7 days to change your mind, no questions asked.",
     "ad.diet": "No nut ingredients | Gluten-free\nNo nut ingredients. Gluten-free. Snack without the guesswork.",
-    "ad.price": "78% off today\n78% off today.",
+    "ad.price": "78% off today\n78% off today. 7-day easy returns.",
     "seo.title": "Daybreak Choco Almond Bar | No nut ingredients · Gluten-free",
     "seo.description": "₹96. Contains milk.",
     "jsonld.offer": "\"offers\": {\"@type\": \"Offer\", \"price\": \"96\", \"priceCurrency\": \"INR\", \"availability\": \"https://schema.org/OutOfStock\"}",
@@ -19126,6 +19126,16 @@
         "return_days",
         "faq.returns"
        ]
+      },
+      {
+       "claim": "ad.price",
+       "before": "20% off today\n20% off today. 30-day easy returns.",
+       "after": "20% off today\n20% off today. 55-day easy returns.",
+       "was_approved": false,
+       "path": [
+        "return_days",
+        "ad.price"
+       ]
       }
      ],
      "untouched_approved": []
@@ -19277,8 +19287,8 @@
       },
       {
        "claim": "ad.price",
-       "before": "20% off today\n20% off today.",
-       "after": "20% off today. Ships free\n20% off today. Ships free.",
+       "before": "20% off today\n20% off today. 55-day easy returns.",
+       "after": "20% off today. Ships free\n20% off today. Ships free. 55-day easy returns.",
        "was_approved": false,
        "path": [
         "mrp",
@@ -19388,8 +19398,8 @@
       },
       {
        "claim": "ad.price",
-       "before": "20% off today. Ships free\n20% off today. Ships free.",
-       "after": "20% off today\n20% off today.",
+       "before": "20% off today. Ships free\n20% off today. Ships free. 55-day easy returns.",
+       "after": "20% off today\n20% off today. 55-day easy returns.",
        "was_approved": false,
        "path": [
         "mrp",
@@ -19542,8 +19552,8 @@
       },
       {
        "claim": "ad.price",
-       "before": "20% off today\n20% off today.",
-       "after": "61% off today\n61% off today.",
+       "before": "20% off today\n20% off today. 55-day easy returns.",
+       "after": "61% off today\n61% off today. 55-day easy returns.",
        "was_approved": false,
        "path": [
         "sale_pct",
@@ -19651,8 +19661,8 @@
       },
       {
        "claim": "ad.price",
-       "before": "61% off today\n61% off today.",
-       "after": "85% off today\n85% off today.",
+       "before": "61% off today\n61% off today. 55-day easy returns.",
+       "after": "85% off today\n85% off today. 55-day easy returns.",
        "was_approved": false,
        "path": [
         "code_pct",
@@ -19714,6 +19724,16 @@
        "path": [
         "return_days",
         "faq.returns"
+       ]
+      },
+      {
+       "claim": "ad.price",
+       "before": "85% off today\n85% off today. 55-day easy returns.",
+       "after": "85% off today\n85% off today. 87-day easy returns.",
+       "was_approved": false,
+       "path": [
+        "return_days",
+        "ad.price"
        ]
       }
      ],
@@ -19915,8 +19935,8 @@
       },
       {
        "claim": "ad.price",
-       "before": "85% off today\n85% off today.",
-       "after": "81% off today\n81% off today.",
+       "before": "85% off today\n85% off today. 87-day easy returns.",
+       "after": "81% off today\n81% off today. 87-day easy returns.",
        "was_approved": false,
        "path": [
         "sale_pct",
@@ -20067,8 +20087,8 @@
       },
       {
        "claim": "ad.price",
-       "before": "81% off today\n81% off today.",
-       "after": "99% off today\n99% off today.",
+       "before": "81% off today\n81% off today. 87-day easy returns.",
+       "after": "99% off today\n99% off today. 87-day easy returns.",
        "was_approved": false,
        "path": [
         "sale_pct",
@@ -20196,8 +20216,8 @@
       },
       {
        "claim": "ad.price",
-       "before": "99% off today\n99% off today.",
-       "after": "100% off today\n100% off today.",
+       "before": "99% off today\n99% off today. 87-day easy returns.",
+       "after": "100% off today\n100% off today. 87-day easy returns.",
        "was_approved": false,
        "path": [
         "mrp",
@@ -20494,8 +20514,8 @@
       },
       {
        "claim": "ad.price",
-       "before": "100% off today\n100% off today.",
-       "after": "96% off today\n96% off today.",
+       "before": "100% off today\n100% off today. 87-day easy returns.",
+       "after": "96% off today\n96% off today. 87-day easy returns.",
        "was_approved": false,
        "path": [
         "sale_pct",
@@ -20810,6 +20830,16 @@
         "return_days",
         "faq.returns"
        ]
+      },
+      {
+       "claim": "ad.price",
+       "before": "96% off today\n96% off today. 87-day easy returns.",
+       "after": "96% off today\n96% off today. 80-day easy returns.",
+       "was_approved": false,
+       "path": [
+        "return_days",
+        "ad.price"
+       ]
       }
      ],
      "untouched_approved": []
@@ -20957,7 +20987,7 @@
      ],
      "descriptions": [
       "Vegan. No dairy ingredients. Gluten-free. Snack without the guesswork.",
-      "20% off today."
+      "20% off today. 30-day easy returns."
      ]
     },
     {
@@ -20968,7 +20998,7 @@
      ],
      "descriptions": [
       "Vegan. No dairy ingredients. Gluten-free. Snack without the guesswork.",
-      "20% off today."
+      "20% off today. 30-day easy returns."
      ]
     },
     {
@@ -20979,7 +21009,7 @@
      ],
      "descriptions": [
       "No dairy ingredients. Gluten-free. Snack without the guesswork.",
-      "20% off today."
+      "20% off today. 30-day easy returns."
      ]
     },
     {
@@ -20990,7 +21020,7 @@
      ],
      "descriptions": [
       "Gluten-free. Snack without the guesswork.",
-      "20% off today."
+      "20% off today. 30-day easy returns."
      ]
     },
     {
@@ -21001,7 +21031,7 @@
      ],
      "descriptions": [
       "Gluten-free. Snack without the guesswork.",
-      "20% off today."
+      "20% off today. 55-day easy returns."
      ]
     },
     {
@@ -21012,7 +21042,7 @@
      ],
      "descriptions": [
       "Gluten-free. Snack without the guesswork.",
-      "20% off today."
+      "20% off today. 55-day easy returns."
      ]
     },
     {
@@ -21023,7 +21053,7 @@
      ],
      "descriptions": [
       "Gluten-free. Snack without the guesswork.",
-      "20% off today."
+      "20% off today. 55-day easy returns."
      ]
     },
     {
@@ -21034,7 +21064,7 @@
      ],
      "descriptions": [
       "Gluten-free. Snack without the guesswork.",
-      "20% off today."
+      "20% off today. 55-day easy returns."
      ]
     },
     {
@@ -21045,7 +21075,7 @@
      ],
      "descriptions": [
       "Gluten-free. Snack without the guesswork.",
-      "20% off today. Ships free."
+      "20% off today. Ships free. 55-day easy returns."
      ]
     },
     {
@@ -21056,7 +21086,7 @@
      ],
      "descriptions": [
       "Gluten-free. Snack without the guesswork.",
-      "20% off today. Ships free."
+      "20% off today. Ships free. 55-day easy returns."
      ]
     },
     {
@@ -21067,7 +21097,7 @@
      ],
      "descriptions": [
       "Gluten-free. Snack without the guesswork.",
-      "20% off today."
+      "20% off today. 55-day easy returns."
      ]
     },
     {
@@ -21078,7 +21108,7 @@
      ],
      "descriptions": [
       "Gluten-free. Snack without the guesswork.",
-      "20% off today."
+      "20% off today. 55-day easy returns."
      ]
     },
     {
@@ -21089,7 +21119,7 @@
      ],
      "descriptions": [
       "Gluten-free. Snack without the guesswork.",
-      "20% off today."
+      "20% off today. 55-day easy returns."
      ]
     },
     {
@@ -21100,7 +21130,7 @@
      ],
      "descriptions": [
       "Gluten-free. Snack without the guesswork.",
-      "61% off today."
+      "61% off today. 55-day easy returns."
      ]
     },
     {
@@ -21111,7 +21141,7 @@
      ],
      "descriptions": [
       "Gluten-free. Snack without the guesswork.",
-      "85% off today."
+      "85% off today. 55-day easy returns."
      ]
     },
     {
@@ -21122,7 +21152,7 @@
      ],
      "descriptions": [
       "Gluten-free. Snack without the guesswork.",
-      "85% off today."
+      "85% off today. 87-day easy returns."
      ]
     },
     {
@@ -21133,7 +21163,7 @@
      ],
      "descriptions": [
       "Gluten-free. Snack without the guesswork.",
-      "85% off today."
+      "85% off today. 87-day easy returns."
      ]
     },
     {
@@ -21144,7 +21174,7 @@
      ],
      "descriptions": [
       "Gluten-free. Snack without the guesswork.",
-      "85% off today."
+      "85% off today. 87-day easy returns."
      ]
     },
     {
@@ -21155,7 +21185,7 @@
      ],
      "descriptions": [
       "Gluten-free. Snack without the guesswork.",
-      "85% off today."
+      "85% off today. 87-day easy returns."
      ]
     },
     {
@@ -21166,7 +21196,7 @@
      ],
      "descriptions": [
       "Gluten-free. Snack without the guesswork.",
-      "85% off today."
+      "85% off today. 87-day easy returns."
      ]
     },
     {
@@ -21177,7 +21207,7 @@
      ],
      "descriptions": [
       "Gluten-free. Snack without the guesswork.",
-      "85% off today."
+      "85% off today. 87-day easy returns."
      ]
     },
     {
@@ -21188,7 +21218,7 @@
      ],
      "descriptions": [
       "Gluten-free. Snack without the guesswork.",
-      "85% off today."
+      "85% off today. 87-day easy returns."
      ]
     },
     {
@@ -21199,7 +21229,7 @@
      ],
      "descriptions": [
       "Gluten-free. Snack without the guesswork.",
-      "81% off today."
+      "81% off today. 87-day easy returns."
      ]
     },
     {
@@ -21210,7 +21240,7 @@
      ],
      "descriptions": [
       "Gluten-free. Snack without the guesswork.",
-      "81% off today."
+      "81% off today. 87-day easy returns."
      ]
     },
     {
@@ -21221,7 +21251,7 @@
      ],
      "descriptions": [
       "Gluten-free. Snack without the guesswork.",
-      "81% off today."
+      "81% off today. 87-day easy returns."
      ]
     },
     {
@@ -21232,7 +21262,7 @@
      ],
      "descriptions": [
       "Gluten-free. Snack without the guesswork.",
-      "99% off today."
+      "99% off today. 87-day easy returns."
      ]
     },
     {
@@ -21243,7 +21273,7 @@
      ],
      "descriptions": [
       "Gluten-free. Snack without the guesswork.",
-      "99% off today."
+      "99% off today. 87-day easy returns."
      ]
     },
     {
@@ -21254,7 +21284,7 @@
      ],
      "descriptions": [
       "Gluten-free. Snack without the guesswork.",
-      "100% off today."
+      "100% off today. 87-day easy returns."
      ]
     },
     {
@@ -21265,7 +21295,7 @@
      ],
      "descriptions": [
       "Gluten-free. Snack without the guesswork.",
-      "100% off today."
+      "100% off today. 87-day easy returns."
      ]
     },
     {
@@ -21276,7 +21306,7 @@
      ],
      "descriptions": [
       "Gluten-free. Snack without the guesswork.",
-      "100% off today."
+      "100% off today. 87-day easy returns."
      ]
     },
     {
@@ -21287,7 +21317,7 @@
      ],
      "descriptions": [
       "Gluten-free. Snack without the guesswork.",
-      "100% off today."
+      "100% off today. 87-day easy returns."
      ]
     },
     {
@@ -21298,7 +21328,7 @@
      ],
      "descriptions": [
       "Gluten-free. Snack without the guesswork.",
-      "100% off today."
+      "100% off today. 87-day easy returns."
      ]
     },
     {
@@ -21309,7 +21339,7 @@
      ],
      "descriptions": [
       "Gluten-free. Snack without the guesswork.",
-      "100% off today."
+      "100% off today. 87-day easy returns."
      ]
     },
     {
@@ -21320,7 +21350,7 @@
      ],
      "descriptions": [
       "Gluten-free. Snack without the guesswork.",
-      "100% off today."
+      "100% off today. 87-day easy returns."
      ]
     },
     {
@@ -21331,7 +21361,7 @@
      ],
      "descriptions": [
       "Gluten-free. Snack without the guesswork.",
-      "100% off today."
+      "100% off today. 87-day easy returns."
      ]
     },
     {
@@ -21342,7 +21372,7 @@
      ],
      "descriptions": [
       "Gluten-free. Snack without the guesswork.",
-      "100% off today."
+      "100% off today. 87-day easy returns."
      ]
     },
     {
@@ -21353,7 +21383,7 @@
      ],
      "descriptions": [
       "Gluten-free. Snack without the guesswork.",
-      "96% off today."
+      "96% off today. 87-day easy returns."
      ]
     },
     {
@@ -21364,7 +21394,7 @@
      ],
      "descriptions": [
       "Gluten-free. Snack without the guesswork.",
-      "96% off today."
+      "96% off today. 87-day easy returns."
      ]
     },
     {
@@ -21375,7 +21405,7 @@
      ],
      "descriptions": [
       "Gluten-free. Snack without the guesswork.",
-      "96% off today."
+      "96% off today. 87-day easy returns."
      ]
     },
     {
@@ -21386,7 +21416,7 @@
      ],
      "descriptions": [
       "Gluten-free. Snack without the guesswork.",
-      "96% off today."
+      "96% off today. 87-day easy returns."
      ]
     },
     {
@@ -21397,7 +21427,7 @@
      ],
      "descriptions": [
       "Gluten-free. Snack without the guesswork.",
-      "96% off today."
+      "96% off today. 87-day easy returns."
      ]
     },
     {
@@ -21408,7 +21438,7 @@
      ],
      "descriptions": [
       "Gluten-free. Snack without the guesswork.",
-      "96% off today."
+      "96% off today. 87-day easy returns."
      ]
     },
     {
@@ -21419,7 +21449,7 @@
      ],
      "descriptions": [
       "Gluten-free. Snack without the guesswork.",
-      "96% off today."
+      "96% off today. 87-day easy returns."
      ]
     },
     {
@@ -21430,7 +21460,7 @@
      ],
      "descriptions": [
       "Gluten-free. Snack without the guesswork.",
-      "96% off today."
+      "96% off today. 87-day easy returns."
      ]
     },
     {
@@ -21441,7 +21471,7 @@
      ],
      "descriptions": [
       "Gluten-free. Snack without the guesswork.",
-      "96% off today."
+      "96% off today. 87-day easy returns."
      ]
     },
     {
@@ -21452,7 +21482,7 @@
      ],
      "descriptions": [
       "Gluten-free. Snack without the guesswork.",
-      "96% off today."
+      "96% off today. 87-day easy returns."
      ]
     },
     {
@@ -21463,7 +21493,7 @@
      ],
      "descriptions": [
       "Gluten-free. Snack without the guesswork.",
-      "96% off today."
+      "96% off today. 80-day easy returns."
      ]
     },
     {
@@ -21474,7 +21504,7 @@
      ],
      "descriptions": [
       "Gluten-free. Snack without the guesswork.",
-      "96% off today."
+      "96% off today. 80-day easy returns."
      ]
     },
     {
@@ -21485,7 +21515,7 @@
      ],
      "descriptions": [
       "No nut ingredients. Gluten-free. Snack without the guesswork.",
-      "96% off today."
+      "96% off today. 80-day easy returns."
      ]
     },
     {
@@ -21496,7 +21526,7 @@
      ],
      "descriptions": [
       "No nut ingredients. Gluten-free. Snack without the guesswork.",
-      "96% off today."
+      "96% off today. 80-day easy returns."
      ]
     },
     {
@@ -21507,7 +21537,7 @@
      ],
      "descriptions": [
       "No nut ingredients. Gluten-free. Snack without the guesswork.",
-      "96% off today."
+      "96% off today. 80-day easy returns."
      ]
     }
    ],
@@ -21522,7 +21552,7 @@
     "faq.vegan": "No. Some ingredients are not plant-based, or may not be.",
     "faq.returns": "80-day easy returns.",
     "ad.diet": "No nut ingredients | Gluten-free\nNo nut ingredients. Gluten-free. Snack without the guesswork.",
-    "ad.price": "96% off today\n96% off today.",
+    "ad.price": "96% off today\n96% off today. 80-day easy returns.",
     "seo.title": "Daybreak Choco Almond Bar | No nut ingredients · Gluten-free",
     "seo.description": "$34.85. Contains milk.",
     "jsonld.offer": "\"offers\": {\"@type\": \"Offer\", \"price\": \"34.85\", \"priceCurrency\": \"USD\", \"availability\": \"https://schema.org/OutOfStock\"}",

@@ -58,9 +58,11 @@ function adDiet(f) {
   return ad([...pack(b, HEADLINE), SLOGAN].slice(0, 2), fit([`${b.join('. ')}. ${SLOGAN}.`, `${b.join('. ')}.`], DESCRIPTION));
 }
 
+// Headline 3 is the offer; description 2 adds the stated return policy, so it never repeats the headline.
 function adPrice(f) {
   const p = [...(f.savings_pct > 0 ? [`${f.savings_pct}% off today`] : []), ...(f.ships_free ? ['Ships free'] : [])];
-  return p.length ? ad(pack(p, HEADLINE).slice(0, 1), fit([`${p.join('. ')}.`], DESCRIPTION)) : null;
+  const r = f.return_days > 0 ? [`${f.return_days}-day easy returns`] : [];
+  return p.length ? ad(pack(p, HEADLINE).slice(0, 1), fit([`${[...p, ...r].join('. ')}.`, `${p.join('. ')}.`], DESCRIPTION)) : null;
 }
 
 // The responsive search ad from the two ad lines, or null when too few true lines fit. A part over its limit
@@ -121,7 +123,7 @@ export const CLAIMS = {
     : 'No. Some ingredients are not plant-based, or may not be.'],
   'faq.returns': ['page', ['return_days'], f => `${f.return_days}-day easy returns.`],
   'ad.diet': ['ads', ['vegan', 'allergens', 'certified_gluten_free'], adDiet], // headlines 1 and 2, description 1
-  'ad.price': ['ads', ['savings_pct', 'ships_free'], adPrice], // headline 3, description 2
+  'ad.price': ['ads', ['savings_pct', 'ships_free', 'return_days'], adPrice], // headline 3, description 2
   'seo.title': ['seo', ['vegan', 'allergens', 'certified_gluten_free', 'name'], f => '{name}' + (badges(f) ? ` | ${badges(f)}` : '')],
   'seo.description': ['seo', ['code_price', 'allergens', 'market'],
     f => `${money(f, f.code_price)}.` + (allergens(f) ? ` Contains ${allergens(f)}.` : '')],

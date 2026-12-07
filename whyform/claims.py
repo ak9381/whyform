@@ -79,8 +79,10 @@ def _ad_diet(f):
 
 
 def _ad_price(f):
+    """Headline 3 is the offer; description 2 adds the stated return policy, so it never repeats the headline."""
     p = ([f"{f['savings_pct']}% off today"] if f['savings_pct'] > 0 else []) + (['Ships free'] if f['ships_free'] else [])
-    return _ad(_pack(p, HEADLINE)[:1], _fit(['. '.join(p) + '.'], DESCRIPTION)) if p else None
+    r = [f"{f['return_days']}-day easy returns"] if f['return_days'] > 0 else []
+    return _ad(_pack(p, HEADLINE)[:1], _fit(['. '.join(p + r) + '.', '. '.join(p) + '.'], DESCRIPTION)) if p else None
 
 
 def ad_parts(lines):
@@ -141,7 +143,7 @@ CLAIMS = {
                   else 'No. Some ingredients are not plant-based, or may not be.'),
     'faq.returns': ('page', ['return_days'], lambda f: f"{f['return_days']}-day easy returns."),
     'ad.diet': ('ads', ['vegan', 'allergens', 'certified_gluten_free'], _ad_diet),  # headlines 1 and 2, description 1
-    'ad.price': ('ads', ['savings_pct', 'ships_free'], _ad_price),  # headline 3, description 2
+    'ad.price': ('ads', ['savings_pct', 'ships_free', 'return_days'], _ad_price),  # headline 3, description 2
     'seo.title': ('seo', ['vegan', 'allergens', 'certified_gluten_free', 'name'], lambda f: '{name}' + (f" | {_badges(f)}" if _badges(f) else '')),
     'seo.description': ('seo', ['code_price', 'allergens', 'market'],
                         lambda f: f"{money(f, f['code_price'])}." + (f" Contains {_allergens(f)}." if _allergens(f) else '')),

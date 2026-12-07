@@ -138,7 +138,7 @@ function setupGraph() {
   svg.innerHTML = html + '</g>';
 
   // ---------- the leaves: rendered claims, as Iris hangs images ----------
-  const head = t => (t || '').split('\n')[0]; // an ad line's headlines, without its description
+  const head = t => String(t ?? '').split(/\r\n|[\n\r\u2028\u2029]/)[0]; // an ad line's headlines, without its description or any later line
   const leaf = (claim, l) => {
     const was = before.lines[claim], now = after.lines[claim];
     const body = {
