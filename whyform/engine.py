@@ -69,6 +69,7 @@ def add_product(c, product):
           id=f'{pid}:{k}', p=pid, k=k)
     proof, rival = product.get('proof', {}), product.get('rival')
     extra = {'market': product.get('market', 'in'), 'review_avg': proof.get('review_avg', 0), 'review_count': proof.get('review_count', 0),
+             'demo': bool(proof.get('demo')),
              'rival_price': rival['price'] if rival else 0, 'rival_name': rival['name'] if rival else ''}
     if rival:
         rid = f'{pid}~rival'

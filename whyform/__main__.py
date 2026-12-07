@@ -1,13 +1,13 @@
 """Whyform CLI.
 
   python -m whyform build                          rebuild whyform.rl (needs data/off/ingredients.txt: scripts/fetch_off.sh)
-  python -m whyform show daybreak-bar              print every line on every surface
-  python -m whyform plan daybreak-bar allergy-parent   page sections in the order this reader needs them
-  python -m whyform design daybreak-bar student '{"density":0.9,"signal":0.8}'   the section patterns this taste retrieves
-  python -m whyform edit daybreak-bar mrp=449      change a pricing fact
+  python -m whyform show daybreak-bar-us           print every line on every surface
+  python -m whyform plan daybreak-bar-us allergy-parent   page sections in the order this reader needs them
+  python -m whyform design daybreak-bar-us student '{"density":0.9,"signal":0.8}'   the section patterns this taste retrieves
+  python -m whyform edit daybreak-bar-us mrp=36       change a pricing fact
   (show, plan and edit work on a temporary copy of whyform.rl; set WHYFORM_RL to edit a store in place)
-  python -m whyform edit daybreak-bar +en:milk-solids@"chocolate chips"   add an ingredient (to a part)
-  python -m whyform edit daybreak-bar en:date=>en:honey                  swap an ingredient
+  python -m whyform edit daybreak-bar-us +en:milk-solids@"chocolate chips"   add an ingredient (to a part)
+  python -m whyform edit daybreak-bar-us en:date=>en:honey                  swap an ingredient
 """
 import glob, json, os, shutil, sys
 from . import engine
@@ -63,6 +63,9 @@ def main(argv):
         store = os.path.join(tempfile.mkdtemp(prefix='whyform-'), 'whyform.rl')
         (shutil.copytree if os.path.isdir(STORE) else shutil.copy)(STORE, store)
     c = engine.connect(store)
+    products = [r['id'] for r in engine.q(c, 'MATCH (p:Product) WHERE p.rival IS NULL RETURN p.id AS id ORDER BY id')]
+    if len(argv) > 1 and argv[1] not in products:
+        raise SystemExit(f"Unknown product {argv[1]}. Products: {', '.join(products)}")
     if cmd == 'show':
         for k, v in sorted(engine.lines(c, argv[1]).items()):
             print(f'{k:16} {v}')

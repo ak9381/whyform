@@ -70,8 +70,9 @@ CLAIMS = {
     'jsonld.diet': ('schema', ['vegan', 'vegetarian', 'allergens'], lambda f: f'"suitableForDiet": [{_diet_types(f)}]'),
     'aeo.answer': ('aeo', ['vegan', 'allergens'], lambda f: f"Is {{name}} vegan? {'Yes' if f['vegan'] == 'yes' else 'No'}. "
                    + (f"It contains {_allergens(f)}." if _allergens(f) else 'No major allergens in the recipe.')),
-    'proof.reviews': ('page', ['review_avg', 'review_count'],
-                      lambda f: f"Rated {f['review_avg']} out of 5 by {f['review_count']} buyers" if f['review_count'] >= 20 else None),
+    'proof.reviews': ('page', ['review_avg', 'review_count', 'demo'],
+                      lambda f: ('Sample numbers for a fictional brand: rated' if f.get('demo') else 'Rated')
+                      + f" {f['review_avg']} out of 5 by {f['review_count']} buyers" if f['review_count'] >= 20 else None),
     'compare.rival': ('page', ['allergens', 'vegan', 'rival_allergens', 'rival_vegan', 'rival_price', 'code_price', 'rival_name', 'market'], _rival),
     'email.subject': ('email', ['savings_pct', 'vegan'], lambda f: f"{f['savings_pct']}% off {{name}}"
                       + (' (vegan)' if f['vegan'] == 'yes' else '')),

@@ -111,7 +111,7 @@ class Profiles(unittest.TestCase):
     def test_rival_recipe_is_walked_too(self):
         lines = engine.lines(fresh(), 'daybreak-bar')
         self.assertEqual(lines['compare.rival'], 'Unlike The usual protein bar (₹399): no milk, peanuts, soybeans and fully plant-based.')
-        self.assertEqual(lines['proof.reviews'], 'Rated 4.6 out of 5 by 212 buyers')
+        self.assertEqual(lines['proof.reviews'], 'Sample numbers for a fictional brand: rated 4.6 out of 5 by 212 buyers')
 
     def test_few_reviews_are_not_shown_as_proof(self):
         c = fresh()
@@ -218,6 +218,17 @@ class FactsReshapeThePage(unittest.TestCase):
         self.assertEqual(plan[0]['concern'], 'allergy')
         self.assertIn('warning', plan[0])
         self.assertEqual(engine.lines(c, 'daybreak-bar-us')['faq.allergens'], 'Contains: milk, nuts.')
+
+
+class Cli(unittest.TestCase):
+    def test_unknown_product_names_the_products(self):
+        import subprocess, sys
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        env = {k: v for k, v in os.environ.items() if k != 'WHYFORM_RL'}
+        r = subprocess.run([sys.executable, '-m', 'whyform', 'show', 'nope'], cwd=root, env=env, capture_output=True, text=True)
+        self.assertEqual(r.returncode, 1)
+        self.assertEqual(r.stderr.strip(), 'Unknown product nope. Products: daybreak-bar, daybreak-bar-us')
+
 
 if __name__ == '__main__':
     unittest.main()

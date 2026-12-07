@@ -335,8 +335,8 @@ def clause4(res):
     return (f"4. Graph p50 under 200 ms in Relate WASM (Node 22) at 1,000: **{mark(res['pass']['wasm_p50'])}** "
             f"({w['p50_ms']} ms p50, {w['p95_ms']} ms p95, n = {w['n_changes']} changes on {w['n_products']} products, "
             f"Node {w['node']}, {w['date']}, `node scripts/bench_catalogue.mjs`; the {w['load_ms']} ms catalogue load is not in p50; "
-            'raw numbers in `results/catalogue-browser.json`). In the studio tab the demo button (31 products) read 18 to 129 ms over '
-            'n = 6 presses in Chrome on the 8 GB laptop on 2026-12-07: it times the same span (apply, touched, facts, lines) on a live page, '
+            'raw numbers in `results/catalogue-browser.json`). In the studio tab the demo button (31 products) read 18 to 130 ms over '
+            'n = 9 presses in Chrome on the 8 GB laptop on 2026-12-07: it times the same span (apply, touched, facts, lines) on a live page, '
             'so it differs from the Node p50.')
 
 

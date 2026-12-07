@@ -64,8 +64,8 @@ export const CLAIMS = {
   'jsonld.diet': ['schema', ['vegan', 'vegetarian', 'allergens'], f => `"suitableForDiet": [${dietTypes(f)}]`],
   'aeo.answer': ['aeo', ['vegan', 'allergens'], f => `Is {name} vegan? ${f.vegan === 'yes' ? 'Yes' : 'No'}. `
     + (allergens(f) ? `It contains ${allergens(f)}.` : 'No major allergens in the recipe.')],
-  'proof.reviews': ['page', ['review_avg', 'review_count'],
-    f => f.review_count >= 20 ? `Rated ${f.review_avg} out of 5 by ${f.review_count} buyers` : null],
+  'proof.reviews': ['page', ['review_avg', 'review_count', 'demo'],
+    f => f.review_count >= 20 ? `${f.demo ? 'Sample numbers for a fictional brand: rated' : 'Rated'} ${f.review_avg} out of 5 by ${f.review_count} buyers` : null],
   'compare.rival': ['page', ['allergens', 'vegan', 'rival_allergens', 'rival_vegan', 'rival_price', 'code_price', 'rival_name', 'market'], rival],
   'email.subject': ['email', ['savings_pct', 'vegan'], f => `${f.savings_pct}% off {name}` + (f.vegan === 'yes' ? ' (vegan)' : '')],
 };
