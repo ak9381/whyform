@@ -63,7 +63,7 @@
 
   <section class="results" id="results" aria-labelledby="resTitle">
     <h2 id="resTitle">Measured, and the ties are published</h2>
-    <p>Metrics and pass rule written down before the evaluation code (both landed in one commit, so git cannot prove the order). Held-out: 20 synthetic products made of real Open Food Facts ingredients, 600 edits, 18 lines each.</p>
+    <p>Metrics and pass rule written down before the evaluation code (both landed in one commit, so git cannot prove the order). Held-out: 20 synthetic products made of real Open Food Facts ingredients, n = 600 edits, 18 lines each. Run 2026-12-07.</p>
     <table>
       <thead><tr><th scope="col">Method</th><th scope="col">Wrong lines left</th><th scope="col">Approved lines rewritten for nothing</th><th scope="col">Facts recomputed</th></tr></thead>
       <tbody>
@@ -75,6 +75,18 @@
       </tbody>
     </table>
     <p class="fine-print">A flat script that recomputes every fact ties on correctness, because the facts here are computable. The graph recomputes about a quarter as much (27.5%), gives the path for every change, and is one store you can query. 1,386 of 1,462 allergen facts (94.8%) and 1,457 of 1,560 not-vegan facts (93.4%) in the taxonomy sit only on an ancestor, which is why the one-hop lookup misses so much. Design retrieval is not yet tested with people.</p>
+    <h3>Across 1,000 real bars</h3>
+    <p>1,000 Open Food Facts cereal and energy bars with real recipes, and twenty shared supplier parts linked to them (the links are synthetic). n = 200 changes, each applied alone and scored against a full recompute. Run 2026-12-07.</p>
+    <table>
+      <thead><tr><th scope="col">Method</th><th scope="col">Wrong lines left</th><th scope="col">Products recomputed</th></tr></thead>
+      <tbody>
+        <tr><td>(a) Per-product trigger</td><td>11,737</td><td>4,323</td></tr>
+        <tr><td>(b) One-hop index</td><td>8,390</td><td>6,552</td></tr>
+        <tr><td>(c) Full flat recompute</td><td>0</td><td>200,000</td></tr>
+        <tr class="us"><td>Whyform on Relate</td><td>0</td><td>10,822</td></tr>
+      </tbody>
+    </table>
+    <p class="fine-print">The full flat recompute ties on correctness. The graph's win over it is cost: it recomputes 5.4% of the products. In Python wall time the graph is slower than the flat recompute at p95. In Relate WebAssembly the graph's p50 is 19.29 ms per change (n = 200 changes, 1,000 products). All four preregistered clauses are met. Every number here is in <span class="mono">results/</span> on GitHub, and <span class="mono">bash repro.sh</span> reruns them.</p>
     <p class="model-line" id="modelLine"></p>
   </section>
 

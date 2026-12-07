@@ -39,6 +39,7 @@ main section { max-width: 1180px; margin: 0 auto; padding: 0 32px; }
 .how-steps b::before { content: counter(s) '. '; color: var(--wf-red); }
 .how-steps span { color: var(--wf-ink-soft); font-size: 15px; }
 
+.results h3 { font: 600 20px/1.2 var(--sans); margin: 40px 0 8px; }
 .results table { width: 100%; border-collapse: collapse; margin: 18px 0; font-variant-numeric: tabular-nums; }
 .results th, .results td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--wf-line); }
 .results th { font-weight: 600; font-size: 14px; }
