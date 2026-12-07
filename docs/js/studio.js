@@ -281,7 +281,13 @@ function refreshPlan() {
 }
 
 function recipeFor() {
-  return wf.recipe(pid()).map(r => r.kind === 'part' ? r : { ...r, note: allergenOf(r.id)?.label || '' });
+  return wf.recipe(pid()).map(r => {
+    if (r.kind === 'part') return r;
+    const a = allergenOf(r.id);
+    if (a) return { ...r, note: `Contains ${a.label}` };
+    const up = wf.query('MATCH (:Ingredient {id: $i})-[:IS_A]->(p:Ingredient) RETURN p.id AS p LIMIT 1', { i: r.id })[0];
+    return { ...r, note: up ? `A kind of ${nice(up.p)}` : 'No allergen in the taxonomy' };
+  });
 }
 
 function allergenOf(id) {
