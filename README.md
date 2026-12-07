@@ -20,7 +20,7 @@ On 200 changes to 1,000 real bars, Whyform recomputes 5.4% of the products a ful
 
 ## Why this matters
 
-In FDA recalls for major food allergens from fiscal years 2013 to 2019, labelling errors caused 71.1% of the recalls with a known root cause (914 of 1,286), and milk was the most common allergen (37.5%) (Sharma, Ma and Luccioli, J. Food Protection 2023, https://doi.org/10.1016/j.jfp.2023.100069). A lookup that reads only the listed ingredient misses most declared allergens on real bars (above). Whyform's output is a draft for a person, never a label or a safety check.
+In FDA recalls for major food allergens from fiscal years 2013 to 2019, labelling errors caused 71.1% of the recalls with a known root cause (914 of 1,286), and milk was the most common allergen (37.5%) (Sharma, Ma and Luccioli, J. Food Protection 2023, https://doi.org/10.1016/j.jfp.2023.100069). In U.S. PIRG Education Fund's count of 2024 US food recall announcements, undeclared allergens or ingredients were the top cause: 101 of 296 (34%) ([Food for Thought 2025](https://pirg.org/illinois/edfund/resources/food-for-thought-2025/)). A lookup that reads only the listed ingredient misses most declared allergens on real bars (above). Whyform's output is a draft for a person, never a label or a safety check.
 
 **Live: https://whyform.pages.dev** (studio: https://whyform.pages.dev/studio). Everything runs in your browser tab.
 
@@ -94,11 +94,12 @@ All of it is derived from the graph in your browser, and the Ship step downloads
 - ads
 - the Google title and description
 - Open Graph and Twitter tags
-- the product schema: price, availability, a description, the wordmark as its image, and diet facts as product properties
+- the product schema: price, availability, a description, a drawn product image (PNG), and diet facts as product properties
 - an answer for AI assistants, as plain text to show on the visible page (in `copy.txt`)
 - `sitemap.xml` and `robots.txt`
 - the launch email subject
 - a brand kit from your taste profile: palette, type, voice rules and a wordmark
+- a product image: the drawn wrapper as a 1200 by 1200 PNG
 - keywords derived from the graph
 
 Also emitted: `llms.txt`. Google says Search does not use it.

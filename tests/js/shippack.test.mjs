@@ -83,7 +83,8 @@ test('ship: the product schema uses Product properties only and carries availabi
     assert.equal(ld.suitableForDiet, undefined, p);
     assert.equal(ld.offers.availability, 'https://schema.org/InStock', p);
     assert.deepEqual(ld.additionalProperty[0], { '@type': 'PropertyValue', name: 'Diet', value: 'Vegan' }, p);
-    assert.equal(ld.image, 'wordmark.svg');
+    assert.match(ld.image, /\.(png|jpg)$/, 'Google does not take SVG for a product image');
+    assert.ok(fs.existsSync(new URL(`docs/img/${ld.image}`, root)), ld.image);
     assert.equal(ld.description, 'Nothing in it comes from an animal. ' + wf.lines(p)['faq.allergens']);
     const l = wf.lines(p), lines = JSON.parse(`{${l['jsonld.offer']}, ${l['jsonld.diet']}}`);
     assert.equal(lines.suitableForDiet, undefined, p);

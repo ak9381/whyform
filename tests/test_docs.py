@@ -34,6 +34,7 @@ HELD_LABELS = {
     README: {'find_replace': 'Find and replace', 'one_hop': 'One-hop lookup', 'regenerate_all': 'Regenerate everything',
              'recompute_flat': 'Recompute every fact, then diff (flat script)', 'graph': 'Whyform on Relate'},
 }
+PIRG = 'https://pirg.org/illinois/edfund/resources/food-for-thought-2025/'  # page read 8 Dec 2026 by the controller
 SHARMA = 'https://doi.org/10.1016/j.jfp.2023.100069'  # abstract read 8 Dec 2026 (Europe PMC, PMID 36940660)
 CAT_LABELS = {'a_trigger': '(a) Per-product trigger', 'b_one_hop': '(b) One-hop index',
               'c_flat': '(c) Full flat recompute', 'graph': 'Whyform on Relate'}
@@ -101,6 +102,8 @@ class Docs(unittest.TestCase):
             self.has(doc, re.escape(quote), 'why-this-matters miss rate')
             self.has(doc, r'71\.1% of the recalls with a known root cause \(914 of 1,286\)[^\n]{0,200}37\.5%[^\n]{0,200}' + re.escape(SHARMA),
                      'Sharma et al. figures next to their source')
+            self.has(doc, re.escape("In U.S. PIRG Education Fund's count of 2024 US food recall announcements, undeclared allergens "
+                                    'or ingredients were the top cause: 101 of 296 (34%)') + r'[^\n]{0,80}' + re.escape(PIRG), 'PIRG count, scoped, next to its source')
             self.assertNotIn('single biggest', self.docs[doc])
             self.has(doc, re.escape('a draft for a person, never a label or a safety check'), 'draft disclaimer')
 

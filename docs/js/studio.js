@@ -648,6 +648,7 @@ function renderShip() {
     'llms.txt': ['text/plain', () => llmsTxt(l, f, name)],
     'brand.json': ['application/json', () => JSON.stringify(brand, null, 2)],
     'wordmark.svg': ['image/svg+xml', () => wordmarkSvg],
+    'product.png': ['image/png', () => fetch('img/product.png').then(r => { if (!r.ok) throw new Error(`img/product.png: HTTP ${r.status}`); return r.arrayBuffer(); })],
     'keywords.txt': ['text/plain', () => kw],
   };
   $('#ship').innerHTML = `
@@ -660,6 +661,7 @@ function renderShip() {
     ${row('robots.txt', 'Lets every crawler in and points to the sitemap.')}
     ${row('brand.json', `Palette, type and voice from your taste. Display face: ${esc(kit.type.display)}.`, `<div class="ship-sws">${swatches}</div>`)}
     ${row('wordmark.svg', 'The product name in your display face and brand colour.', `<div class="ship-wm">${wordmarkSvg}</div>`)}
+    ${row('product.png', 'The drawn wrapper as a 1200 by 1200 image. The product schema points to it.')}
     ${row('keywords.txt', 'Search phrases taken from the facts and the reader worries. Search volumes not measured.', `<pre class="sf-code">${esc(kw)}</pre>`)}
     </ul>
     <p class="ship-also"><b>Also emitted</b></p>

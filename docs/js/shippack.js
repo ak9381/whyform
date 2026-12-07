@@ -107,7 +107,7 @@ export function jsonld(f, name, market) {
   const g = { allergens: [], ...f };
   return JSON.stringify({ '@context': 'https://schema.org', '@type': 'Product', name, ...(name.startsWith('Daybreak ') ? { brand: 'Daybreak' } : {}), // a renamed product has no known brand
     description: `${render('hero.tagline', g, name)} ${render('faq.allergens', g, name)}`,
-    image: 'wordmark.svg', // the Ship step's wordmark file, next to page.html
+    image: 'product.png', // the Ship step's product image, next to page.html; Google does not take SVG for a product image
     offers: { '@type': 'Offer', price: String(f.code_price), priceCurrency: market === 'us' ? 'USD' : 'INR',
       availability: `https://schema.org/${f.in_stock ?? true ? 'InStock' : 'OutOfStock'}` },
     additionalProperty: dietValues(g).map(value => ({ '@type': 'PropertyValue', name: 'Diet', value })),
