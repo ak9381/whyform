@@ -1,6 +1,6 @@
 # Whyform
 
-**Drag to design a product page. Every claim on it stays true.**
+**Drag to design a product page. Every claim stays true to the facts in the graph.**
 
 A supplier switches a protein bar from pea protein to whey protein isolate. The product page still says "Vegan" and "Dairy-free", and so do the ads, the Google snippet and the launch email. Those claims are now false, and on food a false claim can hurt someone. Whyform builds every one of those lines from one Relate graph, so the change rewrites the ten lines it touches, including every line that said "Vegan" or "Dairy-free", and shows the path that explains why. Milk is two levels up:
 
@@ -82,7 +82,7 @@ Not generated: brand names, logos beyond a wordmark, search volumes, backlinks o
 
 **Mode: single file.** `whyform.rl` is committed (built by `python -m whyform build`), so judges can open it and query it. The same graph is exported to `docs/data/graph.json` and loaded into `@relate/relate-wasm` 1.5.0 in the browser, where every edit and every drag runs as Cypher. Why single file: one portable artefact a judge can inspect, the same data in CLI, MCP and browser.
 
-**What the graph models (about 10,000 nodes, 16,700 relationships):**
+**What the graph models (about 10,000 nodes, 16,672 relationships):**
 
 | Layer | Nodes and relationships |
 |---|---|
@@ -158,6 +158,14 @@ Read it honestly: the flat recompute-and-diff script ties on correctness, becaus
 | **Whyform on Relate** | **0** | **10,822** |
 
 Read it honestly: (c) ties with the graph on correctness. The graph's win over (c) is cost: it recomputes 5.4% of the products (c) recomputes. In Python wall time the graph is slower than (c) at p95 (99.02 ms against 14.8 ms per change). In Relate WebAssembly (Node 22) the graph's p50 is 19.29 ms per change (n = 200 changes, 1,000 products, `results/catalogue-browser.json`, 2026-12-07). On the real recipes, an ingredient-only lookup misses 1,436 of 2,268 declared allergens (63.3%, n = 905 products); the taxonomy walk misses 490 (21.6%). 3 ingredient and property pairs have equal-depth ancestors that disagree; ties are broken alphabetically. Pass rule: **met** (all four clauses).
+
+Why the walk misses those 490 (`scripts/miss_causes.py`, `results/miss-causes.json`). Each miss gets one cause, tested in the order (c), (a), (b). Dropped ids are not stored per bar, so (a) uses the listed count against the kept count. Traces are not stored either, so a "may contain" trace counts under (b).
+
+| Cause | Rule | Misses |
+|---|---|---|
+| (a) Listed ids dropped | The bar listed ids that are not in the taxonomy, so a dropped id may be the source | 267 |
+| (b) Taxonomy gap | Every listed id is in the taxonomy, but none of them or their ancestors carries the allergen | 39 |
+| (c) No source in the taxonomy | No ingredient in the taxonomy carries the declared tag (label-only text such as fr:avoine) | 184 |
 
 **Which change caused each rewritten line (C3, reported only, same run).** The 200 changes are taken in 40 batches of 5 consecutive changes. Over the 40 batches, n = 12,790 lines are rewritten across the 1,000 products. A line counts when the method names at least one change that really caused it and none that did not (true causes found by leaving one change out). The rule for which change a method names was fixed after the preregistration; it is listed under Deviations in `results/CATALOGUE.md`.
 

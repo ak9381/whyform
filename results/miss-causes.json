@@ -1,0 +1,15 @@
+{
+ "source": "data/catalogue/bars.json and whyform.rl; population and walk as results/catalogue.json miss_rate",
+ "declared": 2268,
+ "missed_walk": 490,
+ "counts": {
+  "dropped_ids": 267,
+  "taxonomy_gap": 39,
+  "no_carrier": 184
+ },
+ "rules": {
+  "dropped_ids": "every tag the walk misses, some ingredient carries it, and the bar listed ids not in the taxonomy (listed > kept); dropped ids are not stored per bar",
+  "taxonomy_gap": "some ingredient carries the tag, every listed id is in the taxonomy, and no listed id or ancestor carries it; traces are not stored, so a trace also lands here",
+  "no_carrier": "no ingredient in the taxonomy carries the declared tag (tested first)"
+ }
+}

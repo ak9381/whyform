@@ -96,6 +96,16 @@ class Docs(unittest.TestCase):
             self.has(doc, r'101 of 296 recall announcements \(34%\)[^\n]{0,200}' + re.escape(PIRG), 'PIRG source next to 101 of 296')
             self.has(doc, re.escape('a draft for a person, never a label or a safety check'), 'draft disclaimer')
 
+    def test_miss_causes(self):
+        mc, m = res('miss-causes.json'), self.cat['miss_rate']
+        self.assertEqual(sum(mc['counts'].values()), mc['missed_walk'])
+        self.assertEqual((mc['missed_walk'], mc['declared']), (m['missed_walk'], m['declared']))
+        for key, label in (('dropped_ids', '(a) Listed ids dropped'), ('taxonomy_gap', '(b) Taxonomy gap'),
+                           ('no_carrier', '(c) No source in the taxonomy')):
+            self.has(README, r'\|\s*' + re.escape(label) + r'\s*\|[^|\n]+\|\s*' + re.escape(n(mc['counts'][key])) + r'\s*\|',
+                     f'miss cause row {label}')
+        self.has(README, re.escape(f"Why the walk misses those {n(mc['missed_walk'])}"), 'miss causes total')
+
     def test_c3_cause_naming(self):
         c3 = self.cat['c3']
         total, sc, sh = c3['changed_lines'], c3['scored'], c3['share']
@@ -122,6 +132,7 @@ class Docs(unittest.TestCase):
                 'sLines': sum('Claim' in labels and p.get('product') == 'daybreak-bar-us' for labels, p in g['nodes'])}
         for el, v in want.items():
             self.has(LANDING, rf'id="{el}"[^>]*>{re.escape(n(v))}<', f'fallback count #{el}')
+        self.has(README, re.escape(f"{n(want['sRel'])} relationships"), 'relationship count')
 
     def test_taxonomy_depth(self):
         d = res('taxonomy-depth.json')

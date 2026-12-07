@@ -36,6 +36,7 @@ node scripts/bench_catalogue.mjs | tail -n 1
 
 step "5/6 Catalogue eval (1,000 real bars, 200 changes)"
 "$PY" eval/run_catalogue.py | tail -n 1
+"$PY" scripts/miss_causes.py
 
 step "6/6 Drag retrieval in Relate WASM (2 products, 4 readers, 5 x 5 grid)"
 node scripts/bench_design.mjs | tail -n 1
