@@ -14,7 +14,7 @@ recipe -> en:ghee -> en:butterfat -> en:milkfat -> en:dairy -> en:milk
 
 1. Open the studio in a browser: `docs/studio.html` (serve the folder: `python -m http.server -d docs 8000`, then http://localhost:8000/studio.html). The whole graph loads into Relate compiled to WebAssembly in your tab. No key, no server.
 2. Answer six quick pairs (or skip), pick a reader, then **drag the ring on the design map**. Each slot of the page is retrieved from the nearest real sections; the strings show which ones. The line under the map reports how long Relate took on your machine.
-3. Open **Facts** and press **Coconut oil becomes ghee**. Read the "Why it changed" panel: one hop sees nothing, the graph finds the milk four hops up, ten lines are rewritten, the approved returns line stays.
+3. Open **Facts** and press **Coconut oil becomes ghee**. Read the "Why it changed" panel: one hop sees nothing, the graph finds milk three levels up the taxonomy, ten lines are rewritten, the approved returns line stays.
 4. Open **Graph** for the canvas of the product's neighbourhood (eye or tree view, hops and spacing sliders).
 
 Or from a terminal (Python 3.12):
