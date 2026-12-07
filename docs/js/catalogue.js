@@ -102,3 +102,13 @@ export function cause(wf, change, pid) {
     + 'ORDER BY d LIMIT 1', { x, pid });
   return rows.length ? [...rows[0].a, ...rows[0].b.slice(1)] : [];
 }
+
+// The IS_A path from an ingredient up to the nearest ancestor that carries allergens, with the same rule as facts():
+// a truthy `allergens`, nearest first, then the alphabetically smallest value. {path: [ids], allergens} or null.
+export function allergenPath(wf, id) {
+  const rows = wf.query('MATCH path=(x:Ingredient {id: $x})-[:IS_A*0..8]->(a:Ingredient) WHERE a.allergens IS NOT NULL '
+    + 'RETURN [n IN nodes(path) | n.id] AS path, a.allergens AS al, length(path) AS d', { x: id });
+  let best = null;
+  for (const r of rows) if (r.al && (!best || r.d < best.d || (r.d === best.d && r.al < best.al))) best = r;
+  return best && { path: best.path, allergens: best.al };
+}

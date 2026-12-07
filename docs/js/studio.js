@@ -2,7 +2,7 @@ import { Whyform } from './engine.js';
 import { NEUTRAL, decode, renderPage, renderSurfaces } from './page.js';
 import { GraphCanvas, LAYERS } from './canvas.js';
 import { DesignMap } from './map.js';
-import { loadCatalogue, touched, facts, lines, apply, cause } from './catalogue.js';
+import { loadCatalogue, touched, facts, lines, apply, cause, allergenPath } from './catalogue.js';
 import { drawRipple } from './ripple.js';
 import { metaTags, sitemapXml, robotsTxt, llmsTxt, brandKit, keywords, keywordsTxt, jsonld as shipJsonld } from './shippack.js';
 import { STEPS, NEXT, BECAUSE } from './journey.js';
@@ -495,6 +495,12 @@ function loadCat() {
   })(); // a failed load keeps its rejection: products may be half in the graph, so it is not loaded twice
   return catLoad;
 }
+const bare = id => id.replace(/^[a-z]{2}:/, '');
+// e.g. "Cause: whey-protein-isolate, a kind of whey-protein and milk-proteins (milk), through the shared supplier part, in Bar."
+function whyLine({ path, allergens }, name) {
+  const [x, ...up] = path.map(bare), tags = allergens.split(',').map(a => bare(a.trim())).join(', ');
+  return `Cause: ${x}${up.length ? `, a kind of ${up.join(' and ')}` : ''} (${tags}), through the shared supplier part, in ${name}.`;
+}
 async function runCatalogue() {
   const btn = $('#catBtn');
   if (catBusy) return;
@@ -504,7 +510,7 @@ async function runCatalogue() {
     try { await loadCat(); } catch (err) { $('#catCount').textContent = `The catalogue did not load: ${err.message}. Reload to try again.`; return; }
     const { data, index, change } = cat;
     const text = (f, p) => lines(f[p], index.get(p)[1]);
-    let hit, old, after, ms, path = [];
+    let hit, old, after, ms, path = [], why = null;
     try {
       old = facts(wf, touched(wf, change));
       const t0 = performance.now();
@@ -514,7 +520,7 @@ async function runCatalogue() {
         const now = facts(wf, hit);
         after = Object.fromEntries(hit.map(p => [p, text(now, p)]));
         ms = performance.now() - t0;
-        if (hit.length) path = cause(wf, change, hit[0]); // read while the switch is applied
+        if (hit.length) { path = cause(wf, change, hit[0]); why = allergenPath(wf, change.with); } // read while the switch is applied
       } finally {
         apply(wf, undo); // the switch is a preview: the graph always goes back
       }
@@ -522,7 +528,8 @@ async function runCatalogue() {
     let rewritten = 0;
     for (const p of hit) { const was = text(old, p); for (const k in after[p]) if (after[p][k] !== was[k]) rewritten++; }
     $('#catCount').innerHTML = esc(`${hit.length} of ${data.n.toLocaleString('en-US')} products touched. ${rewritten} lines rewritten. ${Math.round(ms)} ms in this tab.`)
-      + (path.length ? `<br>${esc(`Each rewritten line keeps its cause: ${path.join(' -> ')}`)}` : '');
+      + (path.length ? `<br>${esc(`Each rewritten line keeps its cause: ${path.join(' -> ')}`)}` : '')
+      + (why ? `<br>${esc(whyLine(why, index.get(hit[0])[1]))}` : '');
     drawRipple($('#catRipple'), data.n, hit.map(p => index.get(p)[0]));
   } finally {
     catBusy = false; btn.removeAttribute('aria-busy');

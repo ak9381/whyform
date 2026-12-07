@@ -35,6 +35,7 @@ HELD_LABELS = {
     LANDING: {'find_replace': 'Find and replace', 'one_hop': 'One-hop lookup', 'regenerate_all': 'Regenerate everything',
               'recompute_flat': 'Recompute every fact, then diff (flat)', 'graph': 'Whyform on Relate'},
 }
+PIRG = 'https://pirg.org/illinois/edfund/resources/food-for-thought-2025/'
 CAT_LABELS = {'a_trigger': '(a) Per-product trigger', 'b_one_hop': '(b) One-hop index',
               'c_flat': '(c) Full flat recompute', 'graph': 'Whyform on Relate'}
 
@@ -84,6 +85,16 @@ class Docs(unittest.TestCase):
                                    f"{n(m['missed_walk'])} ({pct(m['walk'])})"), 'miss rate')
         self.has(README, re.escape(f"{self.cat['ties']['n']} ingredient and property pairs have equal-depth ancestors"), 'ties')
         self.has(README, re.escape(f"`results/catalogue-browser.json`, {self.wasm['date']}"), 'WASM date')
+
+    def test_why_this_matters(self):
+        m = self.cat['miss_rate']
+        quote = (f"On {m['products']} real Open Food Facts bars, an ingredient-only lookup misses {n(m['missed_one_hop'])} of "
+                 f"{n(m['declared'])} allergens the bars declare ({pct(m['one_hop'])}); walking the taxonomy misses "
+                 f"{n(m['missed_walk'])} ({pct(m['walk'])})")
+        for doc in self.docs:
+            self.has(doc, re.escape(quote), 'why-this-matters miss rate')
+            self.has(doc, r'101 of 296 recall announcements \(34%\)[^\n]{0,200}' + re.escape(PIRG), 'PIRG source next to 101 of 296')
+            self.has(doc, re.escape('a draft for a person, never a label or a safety check'), 'draft disclaimer')
 
     def test_c3_cause_naming(self):
         c3 = self.cat['c3']

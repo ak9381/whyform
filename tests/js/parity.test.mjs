@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { Whyform } from '../../docs/js/engine.js';
 import { pyRoundN } from '../../docs/js/pricing.js';
-import { loadCatalogue, touched, facts, lines, apply, cause } from '../../docs/js/catalogue.js';
+import { loadCatalogue, touched, facts, lines, apply, cause, allergenPath } from '../../docs/js/catalogue.js';
 
 const root = new URL('../../', import.meta.url);
 const read = p => fs.readFileSync(new URL(p, root));
@@ -60,6 +60,10 @@ test('parity: catalogue', async () => {
     assert.deepEqual(Object.fromEntries(hit.map(p => [p, cause(wf, exp.change, p)])), exp.cause);
     apply(wf, exp.undo);
   }
+  // the studio's "Cause:" line: nearest allergen ancestor, same rule as facts()
+  assert.deepEqual(allergenPath(wf, 'en:whey-protein-isolate'),
+    { path: ['en:whey-protein-isolate', 'en:whey-protein', 'en:milk-proteins'], allergens: 'en:milk' });
+  assert.equal(allergenPath(wf, 'en:pea-protein'), null);
   // the studio button's count is the data it loads
   const data = JSON.parse(read('docs/data/catalogue.json'));
   assert.ok(read('docs/studio.html').toString().includes(`across ${data.n.toLocaleString('en-US')} real bars`));
