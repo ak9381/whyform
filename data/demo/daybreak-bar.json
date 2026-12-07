@@ -1,0 +1,41 @@
+{
+  "id": "daybreak-bar",
+  "name": "Daybreak Choco Almond Bar",
+  "note": "Fictional demo brand. Ingredient ids are real Open Food Facts taxonomy ids.",
+  "recipe": [
+    "en:oat-flakes",
+    "en:almond",
+    "en:date",
+    "en:coconut-sugar",
+    "en:coconut-oil",
+    "en:sea-salt",
+    {
+      "part": "chocolate chips",
+      "contains": [
+        "en:cocoa-paste",
+        "en:coconut-sugar",
+        "en:cocoa-butter",
+        "en:sunflower-lecithin"
+      ]
+    }
+  ],
+  "pricing": {
+    "mrp": 599,
+    "sale_pct": 20,
+    "code_pct": 0,
+    "ship_threshold": 399,
+    "ship_fee": 49,
+    "emi_months": 3,
+    "return_days": 7
+  },
+  "approved": {
+    "hero.badges": {
+      "value_text": "Vegan · Dairy-free · Gluten-free",
+      "wording": "Vegan. Dairy-free. Gluten-free. Seriously good."
+    },
+    "faq.returns": {
+      "value_text": "7-day easy returns.",
+      "wording": "7 days to change your mind, no questions asked."
+    }
+  }
+}

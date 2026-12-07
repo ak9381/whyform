@@ -1,0 +1,2847 @@
+# Subset of Open Food Facts taxonomies/food/ingredients.txt (ODbL 1.0, see NOTICE)
+
+< en: E322(i)
+en: sunflower lecithin
+bg: слънчогледов лецитин
+ca: lecitina de gira-sol, lecitines de gira-sol
+cs: slunečnicový lecitin, slunečnicové lecitiny
+da: solsikkelecithin
+de: Sonnenblumenlecithine, Sonnenblumenlecithin, Sonnenblumen-Lecithine, Sonnenblumen-Lecithin
+el: λεκιθίνες ηλιστροπιου, λεκιθίνη ηλίανθου, λεκιθίνες ηλίανθου, λεκιθίνη ηλιελαίου, λεκιθίνες ηλιοτροπίου, λεκιθίνη ηλιοτροπίου
+es: lecitina de girasol, lecitinas de girasol
+et: päevalilleletsitiin, päevalille letsitiin
+fi: auringonkukkalesitiini, auringonkukkalesitiiniä, e322 auringonkukkalesitiini
+fr: lécithine de tournesol
+hr: suncokretov lecitin, E322 suncokretov lecitin, lecitin suncokreta
+hu: napraforgó lecitin
+it: lecitina di girasole, lecitine di girasole
+lt: saulėgrąžų lecitinas, saulėgrąžų lecitinai, emulsiklis lecitinai (saulėgrąžų), lecitinai iš saulėgrąžų
+lv: lecitinai iš saulègrąžų, saulespuku lecitīns, saulespuķu lecitīns, saulespuķu lecitīni
+nb: solsikkelecithin, solsikkelecitin
+nl: zonnebloemlecithine, zonnebloem-lecithine
+nn: solsikkelecithin
+pl: lecytyny ze słonecznika, lecytyna słonecznika, lecytyna słonecznikowa, lecytyny słonecznikowe
+pt: lecitina de girassol
+ro: lecitina de florarea-soarelui, lecitine din floarea soarelui, lecitină din floarea soarelui, lecitină de floarea soarelui
+ru: лецитин подсолнечный
+sk: slnečnicový lecitín
+sl: sončnični lecitin
+sr: suncokretov lecitin
+sv: solroslecitin, solroslecithin, solroslecitiner, solros lecitin
+vegan:en: yes
+vegetarian:en: yes
+wikidata:en: Q57271747
+
+en: dairy, dairy product, dairy products, dairy food, dairy foods, milk product, milk products, milk based product
+af: Suiwelproduk
+als: Milcherzeugnis
+ar: منتجات الألبان
+ast: Llacteu
+be: Малочныя прадукты
+br: Boued-laezh
+bs: Mliječni proizvodi
+bxr: Сагаан эдеэн
+ca: Làctic, producte làctic, llet i els seus derivats, llet i derivats, derivats làctics, làctics, productes làctics, producte a base de llet, productes a base de llet
+ckb: سپیاتی
+cs: Mléčný výrobek
+cy: Cynnyrch llaeth
+da: Mejeriprodukter
+de: Milcherzeugnisse, Milchprodukte, Molkereiprodukte, Milcherzeugnis, Milchprodukt, Molkereiprodukt
+el: Γαλακτοκομικά προϊόντα
+eo: Laktoprodukto
+es: productos lácteos, leche y sus derivados, leche y derivados, derivados lácteos, lácteos, lácteo, producto lácteo, producto a base de leche, productos a base de leche
+et: Piimatoode
+eu: Esneki
+fa: فراورده لبنی
+fi: maitotuote, maitotuotteet, maitovalmiste, maitovalmisteet
+fr: produits laitiers et dérivées, laits et dérivés y compris lactose, dérivés laitiers, produits laitiers, produit laitier, produits laitiers et dérivés, lactique, lactiques, laitage
+fy: Suvel
+gl: Produtos lácteos
+he: מוצרי חלב
+hi: दुग्ध-उत्पाद
+hr: mliječni proizvodi
+hu: tejtermék, tejtermékek
+hy: Կաթնամթերք
+id: Produk susu
+is: Mjólkurafurð
+it: Latticini, derivati del latte, latte e derivati, prodotti a base di latte, a base di latte
+ja: 乳製品
+kab: Ifarisen n yiɣi
+kk: Сүт тағамдары
+kn: ಕ್ಷೀರೋತ್ಪನ್ನ
+ko: 유제품
+lt: Pieno produktas
+lv: Piena produkti
+mn: Сүүн бүтээгдэхүүн
+ms: Produk tenusu
+nb: meieriprodukter
+nl: Zuivel
+no: meieri produkt, meieriprodukter
+oc: Produch lachièr
+pl: Przetwory mleczne
+pt: Lacticínios
+ro: Produse lactate
+ru: Молочные продукты
+sco: Dairy product
+si: ගව කිරි ආශ්‍රිත නිෂ්පාදන
+sl: Mlečni izdelek
+sr: Млечни производи
+sv: Mejeriprodukt, mjölkprodukt
+ta: பால் பொருள்
+th: ผลิตภัณฑ์นม
+tr: Mandıra ürünü
+uk: Молочні продукти
+uz: Sut mahsulotlari
+yi: מילכיגס
+zh: 奶制品
+allergens:en: en:milk
+vegan:en: no
+vegetarian:en: maybe
+wikidata:en: Q185217
+wikipedia:en: https://en.wikipedia.org/wiki/Dairy_product
+
+< en: dairy
+en: milk solids, dairy solids, reconstituted milk solids
+es: sólidos lácteos, sólidos lácteos reconstituidos
+fr: extrait sec laitier, extrait sec du lait
+it: solidi del latte
+pt: sólidos lácteos, sólidos lácteos reconstituídos, sólidos de leite, concentrado de sólidos lácteos reconstituído
+vegan:en: no
+vegetarian:en: yes
+
+< en: added sugar
+en: disaccharide
+bg: дизахарид
+ca: disacàrid
+de: disaccharid
+es: disacárido
+fi: disakkaridi
+fr: disaccharide, diholoside
+hr: disaharid
+hu: diszacharid
+it: disaccaridi
+lv: disaharīds
+nl: disaccharide
+pl: disacharydy
+
+# nova:en:whey
+< en: dairy
+en: whey, milk whey
+an: Siero de leit
+ar: مصل اللبن
+be: Сыроватка
+bg: Суроватка, млечна суроватка
+bn: ঘোল
+ca: Sèrum de llet, xerigot
+cs: Syrovátka
+cy: Maidd
+da: valle
+de: Molke, Molken, Käsemilch, Schotte, Sirte, Waddike, Wedicke, Zieger
+el: Τυρόγαλα, ορός γάλακτος
+eo: selakto, laktosero
+es: Suero de leche, lactosuero, suero lácteo, suero de leche rico en calcio
+et: Vadak
+eu: Esne-gazur
+fa: آب‌پنیر
+fi: hera, maitohera
+fr: petit-lait, lactosérum, sérum de lait, lactoserum, sérum naturel, sérum d'ensemencement, lactoserum naturel, sérum d'ensemencement naturel
+fy: Waai
+gl: Soro de leite, lactosoro
+he: מי גבינה
+hr: sirutka
+hu: savó, tejsavó
+id: Whey, laktoserum
+io: selakto
+is: Mysa
+it: siero di latte, siero innesto naturale, siero innesto
+ja: 乳清
+ko: 유청
+lb: Wässeg
+lt: Išrūgos, išrūgų
+lv: Sūkalas
+ms: Whey
+nb: Myse, valle
+nl: Wei, Melkwei, melkserum
+nn: Myse
+oc: Lactoserum, leiton, gaspa, lachada
+pa: ਪਨੀਰ ਦਾ ਪਾਣੀ
+pl: Serwatka, serwatki, serwatkowe, serwatkowa, serwatkowy, serwatka (z mleka)
+pt: soro de leite, lactossoro, lacto-soro, lactosoro
+ro: Zer
+ru: Молочная сыворотка, сыворотка молочная
+sh: Surutka
+sk: Srvátka
+sl: Sirotka
+sr: Сурутка, surutka
+sv: Vassle, vassla
+te: పాల విరుగుడు
+th: หางนม
+tl: Lagnaw
+tr: Peynir altı suyu
+uk: Сироватка, Сиро́ватка моло́чна
+zh: 乳清
+# als:Schotte, Sirte, Sirmende, Chääsmilch
+# ckb:پاڵاوتەی شیر
+# nds-nl:Wui
+# sco:Whey, milk serum
+comment:en: whey can be made from animal rennet
+description:en: WHEY is the liquid remaining after milk has been curdled and strained.
+ecobalyse_alias:en: whey-2025
+ecobalyse_category:en: other_food_items
+ecobalyse_default_origin:en: FR
+ecobalyse_id:en: 33d2f3c2-ffa2-4b96-811e-50c1c8670e26
+ecobalyse_name:fr: Poudre de lactosérum FR (2025)
+ecobalyse_origins_en_france_alias:en: whey-2025
+ecobalyse_origins_en_france_default_origin:en: FR
+ecobalyse_origins_en_france_id:en: 33d2f3c2-ffa2-4b96-811e-50c1c8670e26
+ecobalyse_origins_en_france_name:fr: Poudre de lactosérum FR (2025)
+ecobalyse_origins_en_france_scenario:en: reference
+ecobalyse_scenario:en: reference
+ecobalyse_transport_cooling:en: none
+nova:en: 4
+vegan:en: no
+vegetarian:en: maybe
+wikipedia:en: https://en.wikipedia.org/wiki/Whey
+
+# nova
+en: salt, table salt, common salt, cooking salt, dry salt, edible salt, edible common salt, food salt
+af: tafelsout, Sout
+an: Sal, sal de cocina
+ar: ملح, ملح الطعام
+av: ЦӀам
+ay: Jayu
+az: Duz, Xörək duzu
+ba: Аш тоҙо
+be: Павараная соль
+bg: сол, трапезна сол, готварска сол
+bn: লবণ
+bo: ཚྭ།
+br: Holen
+bs: so, kuhinjska so
+ca: sal, sal comuna, sal de cuina
+cs: Sůl, jedlá sůl, jedlá sûl, sůl jedlá, sul
+cy: Halen
+da: Husholdningssalt, køkkensalt, bordsalt, salt
+de: Speisesalz, Kochsalz, Tafelsalz, Salz
+el: Αλάτι, μαγειρικό αλάτι
+eo: Salo, Komuna salo
+es: Sal, sal común, sal de mesa, sales, sal de cocina, sal de grano
+et: sool, söögisool, keedusool
+eu: Gatz arrunt, mahaiko gatza
+fa: نمک
+fi: suola, ruokasuola, kuivasuola, suolaa
+fr: sel, Sel alimentaire, sel de table, sel de cuisine, sel sec, sel comestible
+ga: Salann
+gd: Salann
+gl: Sal común
+gn: Juky
+gu: મીઠું
+he: מלח, מלח שולחן, מלח לבישול, מלח יבש
+hi: साधारण नमक
+hr: sol, kuhinjska sol, jestiva sol
+hu: só, étkezési só, konyhasó, asztali só
+id: Garam dapur
+ig: Ńnú
+io: Manjebla salo
+is: salt, borðsalt, matarsalt
+it: sale, sale da cucina, sale alimentare
+ja: 塩, 食塩
+jv: Uyah
+ka: სუფრის მარილი
+kk: Ас тұзы
+kn: ಉಪ್ಪು
+ko: 소금
+ku: Xwê
+lt: druska, valgomoji druska, stalo druska
+lv: Sāls, pārtikas-sāls, pārtikas ražošanas sāls, vārāmā sāls
+ml: ഉപ്പ്
+mn: Хоолны давс
+mr: मीठ
+ms: Garam
+my: ဆား
+nb: salt
+ne: नून
+nl: zout, Keukenzout, bakkerszout, kookzout
+no: salt
+nv: Áshįįh
+oc: Sal alimentària
+or: ଲୁଣ
+pa: ਲੂਣ
+pl: sól, sól kuchenna, sól spożywcza, sól biała
+ps: مالگه
+pt: sal, sal de cozinha, sal de cosina, sal de taula
+ro: sare, Sare de bucătărie, sare de masă, sare alimentară
+ru: соль, Поваренная соль, соль поваренная пищевая, соль пищевая, соль поваренная, соль пищевая, пищевая поваренная соль
+rw: Umunyu
+sa: लवणम्
+sd: لوڻ
+sh: So
+si: ලුණු
+sk: jedlá soľ, soľ
+sl: sol, kuhinjska sol, jedilna sol, jedilna morska sol
+sn: Munyu
+so: Milix, Cusbo
+sq: Kripa
+sr: Со, so, kuhinjska so
+su: Uyah
+sv: salt, koksalt, bordssalt, bordssalt utan jod
+ta: உப்பு
+te: ఉప్పు
+tg: Намак
+th: เกลือ, เกลือแกง
+tl: Asin
+tr: tuz, Yemek tuzu
+ug: تۇز
+uk: сіль, кухонна сіль, сіль кухонна
+ur: نمک
+vi: Muối ăn
+wa: Sé d' coujhene
+xh: Ityiwa
+yi: זאלץ
+yo: Iyọ̀
+zh: 盐, 食盐, 鹽, 食鹽
+# ace:Sira
+# als:Spiissalz, Chochsalz, Salz
+# arc:ܡܠܚܐ
+# arz:ملح الاكل
+# atj:Ciwotakan
+# azb:دوز
+# bar:Soiz
+# bat-smg:Droska
+# bjn:Uyah padu
+# bxr:Хоолой дабһан
+# ceb:Alasinon
+# cdo:Sièng
+# chy:Vóhpoma'ôhtse
+# hak:Yàm
+# inh:Тух
+# kbp:Ɖɔm
+# mai:नून
+# mdf:Сал
+# min:Garam dapua
+# nah:Iztatl
+# olo:Einehsuolu
+# pap:Salu
+# pnb:لوݨ
+# sah:Туус
+# sco:Saut
+# tyz:Туз
+# vep:Sol
+# war:Asin
+# zh-classical:食鹽
+# zh-min-nan:Iâm
+# yue:食鹽
+carbon_footprint_fr_foodges_ingredient:fr: Sel
+carbon_footprint_fr_foodges_value:fr: 0.5
+ciqual_food_code:en: 11058
+ciqual_food_name:fr: Sel blanc alimentaire, iodé, non fluoré (marin, ignigène ou gemme)
+description:en: SALT - is a mineral composed primarily of sodium chloride (NaCl), a chemical compound belonging to the larger class of salts "sodium chloride" is defined in minerals.txt
+ecobalyse_proxy_alias:en: sea-salt-default
+ecobalyse_proxy_category:en: other_food_items
+ecobalyse_proxy_default_origin:en:
+ecobalyse_proxy_id:en: 9e3c5bdd-474a-561a-8d5f-ea03b9c537a3
+ecobalyse_proxy_name:fr: Sel de mer, sel de céleri ou fleur de sel Origine Inconnue
+ecobalyse_proxy_origins_en_europe_and_maghreb_alias:en: sea-salt-eu
+ecobalyse_proxy_origins_en_europe_and_maghreb_default_origin:en: REM
+ecobalyse_proxy_origins_en_europe_and_maghreb_id:en: d91d56f7-139a-55e5-b30d-b27b2fdfc026
+ecobalyse_proxy_origins_en_europe_and_maghreb_name:fr: Sel de mer, sel de céleri ou fleur de sel UE
+ecobalyse_proxy_origins_en_europe_and_maghreb_scenario:en: import
+ecobalyse_proxy_origins_en_france_alias:en: sea-salt-fr
+ecobalyse_proxy_origins_en_france_default_origin:en: FR
+ecobalyse_proxy_origins_en_france_id:en: 64e82939-f3fe-52f4-8611-29b245c0e66e
+ecobalyse_proxy_origins_en_france_name:fr: Sel de mer, sel de céleri ou fleur de sel FR
+ecobalyse_proxy_origins_en_france_scenario:en: reference
+ecobalyse_proxy_scenario:en: import
+ecobalyse_proxy_transport_cooling:en: none
+usda_fdc_code:en: 173468
+usda_ndb_code:en: 2047
+usda_ndb_name:en: Salt, table
+vegan:en: yes
+vegetarian:en: yes
+wikidata:en: Q11254
+wikipedia:en: https://en.wikipedia.org/wiki/Salt
+
+< en: salt
+en: sea salt, seasalt, bay salt, solar salt, natural sea salt, pure sea salt, mineral sea salt
+af: seesout
+ar: ملح البحر
+az: dəniz duzu
+bg: морска сол
+ca: sal marina, sal maria de taula
+cs: mořská sůl, jedlá mořská sůl, jedlá sůl mořská
+da: havsalt
+de: Meersalz
+el: θαλασσινό αλάτι
+eo: maro salo
+es: sal marina, sal marina de mesa, sal del mar
+et: meresool
+eu: itsas gatza
+fa: نمک دریایی
+fi: merisuola
+fr: sel marin, sel de mer, sels minéraux de mer, sel marin de table
+gl: sal mariño
+he: מלח ים
+hr: morska sol
+hu: tengeri só
+id: garam laut
+is: sjávarsalt
+it: sale marino
+ja: 海塩
+ko: 천일염
+lt: jūros druska
+lv: jūras sāls
+ms: garam laut
+nb: havsalt
+nl: zeezout
+pl: sól morska, soli morskiej
+pt: sal marinho
+ro: sare de mare, sare de mare fără adaos de iod, sare de mare nerafinată
+ru: морская соль, соль морская, соль морская пищевая
+sd: سامونڊي لوڻ
+sk: morská soľ, jedlá morská soľ
+sl: morska sol
+sr: morska so
+sv: havssalt
+th: เกลือสมุทร
+tr: deniz tuzu
+uk: морська сіль, сіль морська
+ur: سمندری نمک
+zh: 海盐
+#yue: 海鹽
+#zh-min-nan: Hái-iâm
+ciqual_food_code:en: 11082
+ciqual_food_name:en: Pure sea salt, no enrichment
+ciqual_food_name:fr: Fleur de sel, non iodée, non fluorée
+description:en: SEA SALT - is salt that is produced by the evaporation of seawater
+ecobalyse_alias:en: sea-salt-default
+ecobalyse_category:en: other_food_items
+ecobalyse_default_origin:en:
+ecobalyse_id:en: 9e3c5bdd-474a-561a-8d5f-ea03b9c537a3
+ecobalyse_name:fr: Sel de mer, sel de céleri ou fleur de sel Origine Inconnue
+ecobalyse_origins_en_europe_and_maghreb_alias:en: sea-salt-eu
+ecobalyse_origins_en_europe_and_maghreb_default_origin:en: REM
+ecobalyse_origins_en_europe_and_maghreb_id:en: d91d56f7-139a-55e5-b30d-b27b2fdfc026
+ecobalyse_origins_en_europe_and_maghreb_name:fr: Sel de mer, sel de céleri ou fleur de sel UE
+ecobalyse_origins_en_europe_and_maghreb_scenario:en: import
+ecobalyse_origins_en_france_alias:en: sea-salt-fr
+ecobalyse_origins_en_france_default_origin:en: FR
+ecobalyse_origins_en_france_id:en: 64e82939-f3fe-52f4-8611-29b245c0e66e
+ecobalyse_origins_en_france_name:fr: Sel de mer, sel de céleri ou fleur de sel FR
+ecobalyse_origins_en_france_scenario:en: reference
+ecobalyse_scenario:en: import
+ecobalyse_transport_cooling:en: none
+wikidata:en: Q282694
+wikipedia:en: https://en.wikipedia.org/wiki/Sea_salt
+
+en: oil and fat, oils and fats
+bg: масла и мазнини
+ca: Oli i greix, olis i greixos, matèria grassa, M.G.
+cs: oleji a tuky
+da: olier og fedtstoffer, Olie og fedt
+de: Speiseöle und -fette, Öle und Fette
+el: έλαια και λίπη, Έλαια και λιπαρά
+es: aceites y grasas, materia grasa
+et: õlid ja rasvad
+fi: öljy ja rasva, öljyt ja rasvat
+fr: huiles et graisses, huile et graisse
+he: שמן ושומן
+hr: ulja i masti
+hu: Olajok és zsírok, olaj és zsír
+it: oli e grassi
+lt: Aliejus ir riebalai
+lv: Eļļas un tauki
+mt: żjut u xaħmijiet
+nb: olje og fett, oljer of fett
+nl: oliën en vetten, vetstoffen
+no: Olje og fett
+pl: oleje i tłuszcze, tłuszcze i oleje
+pt: óleo e gordura, óleos e gorduras, óleo e lípido, óleos e lípidos
+ro: uleiuri și grăsimi
+ru: растительным и животным жирам, Масла и жиры
+sk: Oleje a tuky
+sl: olja in maščobe
+sv: oljor och fetter, oljor och fett, olja och fett
+uk: Олія і жир
+comment:en: This is a convenience ingredient, so that there is only ONE parent for all oils and fats
+description:en: Several edible vegetable and animal oils, and also fats, are used for various purposes in cooking and food preparation. In particular, many foods are fried in oil much hotter than boiling water. Oils are also used for flavoring and for modifying the texture of foods (e.g. Stir Fry). Cooking oils are derived either from animal fat, as butter, lard and other types, or plant oils from the olive, maize, sunflower and many other species.
+from_palm_oil:en: maybe
+vegan:en: maybe
+vegetarian:en: maybe
+
+< en: oil and fat
+en: vegetable oil and fat, vegetable fat and oil
+bg: растително масло и мазнина, растителни мазнини и масла
+ca: Oli i greix vegetal
+cs: Rostlinný olej a tuk
+da: vegetabilsk olie og fedt, vegetabilsk fedt og olie
+de: pflanzliche Öle und Fette
+el: Φυτικά έλαια και λίπη
+es: aceites y grasas vegetales
+et: taimsed rasvad ja õlid
+fi: kasviöljy ja -rasva, kasviöljyt ja -rasvat, kasvirasva ja -öljy
+fr: huiles et graisses végétales, graisses et huiles végétales, graisse et huile végétales, huiles et matières grasses végétales, huile et graisses végétales, huile et graisse végétale, graisse et huiles végétales, huile et graisse végétales, graisses et huile végétales, huiles végétales hydrogénées et non hydrogénées
+he: שומן ושמן מן הצומח
+hr: biljna ulja i masnoće, biljna ulja i masti
+hu: növényi olaj és zsír
+it: oli e grassi vegetali, olio e grasso vegetale
+ja: 植物油脂
+lv: Augu eļļas un tauki, augu tauki un eļļas
+mt: xaħam u żejt veġetali
+nb: grønnsaksolje og fett, vegetabilsk olje og fett
+nl: plantaardige vetten en olie, plantaardige oliën en vetten
+pl: tłuszcze i oleje roślinne, oleje i tłuszcze roślinne
+pt: gordura e óleo vegetais, gorduras e óleos vegetais, lípido e óleo vegetais, lípidos e óleos vegetais
+ru: Растительные масла и жиры
+sl: rastlinska olja in maščobe, rastlinske maščobe in olja
+sv: Vegetabilisk olja och fett, vegetabiliskt fett och olja, vegetabiliskt fett och oljor
+carbon_footprint_fr_foodges_ingredient:fr: Huile d'olive
+carbon_footprint_fr_foodges_value:fr: 2.6
+comment:en: In some languages one distinghuishes between edible and non-edible oils
+description:en: VEGETABLE OILS, or vegetable fats, are fats extracted from seeds, or less often, from other parts of fruits.
+from_palm_oil:en: maybe
+vegan:en: yes
+vegetarian:en: yes
+
+< en: oil and fat
+#  nova:en:fats
+en: fat, fats
+af: vet
+ak: sradeɛ
+an: graixa
+ar: دهن
+ay: lik'i
+bg: мазнина, мазнини
+bn: স্নেহ পদার্থ
+br: druzoni
+ca: greix
+cs: tuky, tuk
+cy: braster
+da: fedtstof, fedt
+de: Fett, Backfett
+el: λίπος, λιπαρός
+eo: graso
+es: gordo, grasa, reduccion, manteca
+et: rasvad
+eu: koipe
+fa: چربی
+fi: rasva, rasvat
+fr: matière grasse, matières grasses, graisse, graisse alimentaire, graisses alimentaires
+ga: saill
+gl: greix
+gu: ચરબી
+he: שומן
+hi: वसा
+hr: mast, masti, masni namaz, masni namaz 70% masti
+ht: kò gra
+hu: zsír, zsírok
+id: lemak
+it: grasso, grassi, grasso alimentare
+ja: 脂肪, ショートニング
+jv: gajih
+ka: ცხიმი
+kk: май
+kn: ಕೊಬ್ಬು
+ko: 지방
+la: pingue
+li: vèt
+lv: tauki
+mk: масти
+ml: കൊഴുപ്പ്
+mr: चरबी
+ms: lemak
+mt: xaħam
+nb: fett
+nl: vet
+nn: feitt
+pl: tłuszcz, tłuszcze
+pt: gordura, gorduras, lípido, lípidos
+qu: wira
+ro: grăsime, grăsimi
+ru: жиры, жир, жир специального назначения, жир кондитерский, кондитерский жир, жир кондитрерский
+sd: چرٻي
+sh: mast
+si: මේදය
+sl: maščobe, maščoba, maščob
+so: dux
+sq: yndyra
+sr: масти
+su: lemak
+sv: fett, fet, matfett, fetter
+ta: கொழுப்பு
+te: కొలెస్టరాల్‌
+th: ไขมัน
+tr: şişman
+uk: жири
+ur: شحم
+vi: chất béo
+zh: 脂肪
+# ast:grasa
+# bjn:lamak
+# frr:fäät
+# nan:jī-nn̂g
+# nds-nl:vet
+# new:दाः
+# nrm:matyire grasse
+# pam:taba
+# rue:тукы
+# rup:grâsimi
+# sco:fat
+# wuu:脂肪
+# xmf:ციმუ
+# yue:肥膏
+# zh-cn:脂肪
+# zh-hans:脂肪
+# zh-ahnt:脂肪
+# zh-hk:脂肪
+# zh-sg:脂肪
+# zh-tw:脂肪
+description:en: FAT is one of the three main macronutrients, along with the other two:carbohydrate and protein. Fats molecules consist of primarily carbon and hydrogen atoms, thus they are all hydrocarbon molecules.
+from_palm_oil:en: maybe
+vegan:en: maybe
+vegetarian:en: maybe
+wikidata:en: Q127980
+wikipedia:en: https://en.wikipedia.org/wiki/Fat
+
+< en: dairy
+< en: fat
+en: milkfat, milk fat
+bg: млечна мазнина, млечни мазнини
+bs: mlečna mast
+cs: mléčný tuk
+da: mælkefedt
+de: Milchfett
+el: λιπαρά γάλακτος
+es: materia grasa láctea, grasa de leche, grasa lactea, grasa láctea anhidra, materia grasa lactea anhidra
+et: piimarasv
+fi: maitorasva
+fr: matière grasse lactique, matière grasse laitière, matière grasse de lait, matière grasse du lait
+hr: mlijecnu mast, mliječna mast, mliječne masti, mliječne masti
+hu: tejzsír
+is: mjólkurfita
+it: grasso del latte, grasso di latte
+lt: pieno riebalai
+lv: piena tauki
+nb: melkefett
+nl: melkvet
+pl: tłuszcz mleczny, tłuszcz z mleka
+pt: gorda do leite, matéria gorda láctea, gordura láctea, gordura do leite
+ro: grasimi din lapte, grăsimi din lapte, grasime din lapte, grăsime din lapte
+sk: mliečny tuk
+sr: mlečna mast
+sv: mjölkfett
+tr: süt yağı, sütyağı
+comment:en: milkfat should formally a child of en:animal fat. However on products we never see this happen. MILKFAT might be a synonym for butter or butter fat
+from_palm_oil:en: no
+vegan:en: no
+vegetarian:en: yes
+
+< en: milkfat
+en: butterfat, butter fat, pastry butter, anhydrous milk fat, concentrated butter, concentrated dairy butter, butter oil, anhydrous butter
+bg: безводно масло
+bs: mliječna mast
+cs: bezvodý mléčný tuk, máselný tuk
+cy: braster menyn
+da: smørfedt, smørolie
+de: Butterreinfett, wasserfreies Milchfett
+el: βούτυρο τηγμένο
+eo: laktograso
+es: grasa butírica, mantequilla concentrada, mantequilla anhidra
+et: võirasv, veevaba piimarasv
+fi: voiöljy, voirasva, tiivistetty voi, vedetön maitorasva
+fr: matière grasse butyrique, graisse butyrique, beurre purifié, beurre fondu, beurre pâtissier, matière grasse laitière anhydre, beurre laitier concentré, beurre concentré, beurre anhydre, huile butyrique
+hr: pročišćeni maslac, bezvodna mliječna mast
+hu: vajzsír, vajolaj, derített vaj
+id: lemak susu
+it: burro anidro, burro di pasticceria, burro concentrato
+ja: 乳脂肪, バターオイル
+ko: 유지방
+ms: lemak mentega, lemak susu
+nb: vannfritt melkefett, konsentrert smør, smørolje
+nl: boterconcentraat, botervet, watervrij melkvet, boterolie, geconcentreerde boter
+pl: bezwodny tłuszcz mleczny
+pt: gordura butírica, lípido butírico, matéria gorda butírica, manteiga concentrada, gordura de leite anidra, lípido de leite anidro, matéria gorda láctea anidra, gordura láctea anidra, manteiga anidra
+ro: grasimi din unt, grăsime din unt, ulei de unt, unt concentrat
+ru: Молочный жир, топленое масло, жир-молочный
+sk: maslový tuk
+sl: mlečna maščoba, maslena maščoba
+sr: anhidrovana mlečna, anhidrovana mlečna mast
+sv: smörfett, smörolja, koncentrerat smör, vattenfritt mjölkfett
+th: ไขมันเนย
+tl: taba ng gatas
+uk: Молочний жир
+zh: 乳脂
+# en-gb:butterfat
+# zh-hans:乳脂
+# zh-hant:乳脂
+# zh-hk:乳脂
+ciqual_food_code:en: 16401
+ciqual_food_name:en: Butter oil or concentrated butter
+comment:en: BUTTERFAT seems to be more than just butter, water has been removed
+description:en: BUTTERFAT - the fatty portion of milk.
+ecobalyse_proxy_alias:en: butter-82pct-fat-default
+ecobalyse_proxy_category:en: dairy
+ecobalyse_proxy_default_origin:en:
+ecobalyse_proxy_id:en: 9f7ca704-e3b6-4ad9-b376-6c0662ebeeec
+ecobalyse_proxy_labels_en_organic_origins_en_france_alias:en: butter-organic-2025
+ecobalyse_proxy_labels_en_organic_origins_en_france_default_origin:en: FR
+ecobalyse_proxy_labels_en_organic_origins_en_france_id:en: aeedb0fa-81a7-4f21-9bf1-7ec9c4c69ed9
+ecobalyse_proxy_labels_en_organic_origins_en_france_name:fr: Beurre Bio (2025)
+ecobalyse_proxy_labels_en_organic_origins_en_france_scenario:en: organic
+ecobalyse_proxy_name:fr: Beurre à 82% MG ou huile de beurre Origine Inconnue
+ecobalyse_proxy_origins_en_france_alias:en: butter-2025
+ecobalyse_proxy_origins_en_france_default_origin:en: FR
+ecobalyse_proxy_origins_en_france_id:en: bbda834e-1548-4682-a461-c367dc1ce517
+ecobalyse_proxy_origins_en_france_name:fr: Beurre FR (2025)
+ecobalyse_proxy_origins_en_france_scenario:en: reference
+ecobalyse_proxy_scenario:en: import
+ecobalyse_proxy_transport_cooling:en: always
+usda_fdc_code:en: 173412
+usda_ndb_code:en: 1003
+usda_ndb_name:en: Butter oil, anhydrous
+vegan:en: no
+vegetarian:en: yes
+wikidata:en: Q909729
+wikipedia:en: https://en.wikipedia.org/wiki/Butterfat
+
+< en: butterfat
+en: ghee
+ar: سمن حيواني
+az: sarı yağ
+bg: гхи
+bn: ঘি
+cs: ghí
+da: ghee
+de: ghee
+dv: ދަހީ
+eo: gio
+es: ghee
+fa: روغن کرمانشاهی
+fi: ghi, ghee
+fr: ghi, ghee, huile de beurre
+ga: gí
+gu: ઘી
+he: גהי
+hi: घी
+hr: ghee
+hu: ghí, ghí vaj
+id: minyak samin
+is: skírt smjör
+it: ghi
+ja: ギー
+ka: ერბო
+kn: ತುಪ್ಪ
+ko: 기
+lt: ghi
+ml: നെയ്യ്
+mr: तूप
+ms: minyak sapi
+nb: ghi, ghee
+ne: घिउ
+nl: ghee, ghi
+nn: ghi, ghee
+pa: ਘਿਉ
+pl: ghi, ghee
+pt: ghi, ghee
+ro: ghee
+ru: Гхи
+sa: घृतम्
+si: ගිතෙල්
+sl: ghee
+sv: ghee
+ta: நெய்
+te: నెయ్యి
+uk: Ґгі, Гхі, Ґі
+ur: گھی
+zh: 酥油
+# mai:घी
+# pnb:گھیؤ
+# sco:ghee
+ciqual_food_code:en: 16401
+ciqual_food_name:en: Butter oil or concentrated butter
+ciqual_food_name:fr: Huile de beurre ou Beurre concentré
+description:en: Ghee is a type of clarified butter that's especially common in South Asian and Indian cooking. It has a rich, nutty, slightly caramelized taste. It's used in Indian cooking (dals, curries, rice dishes), for frying, drizzling over flatbreads.
+usda_fdc_code:en: 171314
+usda_ndb_code:en: 1323
+usda_ndb_name:en: Butter, Clarified butter (ghee)
+wikidata:en: Q323225
+
+# nova:en:vegetal-oil
+# nova:en:vegetable-oil
+< en: vegetable oil and fat
+en: vegetable oil, vegetal oil, vegetal oils, vegetable oils, plant oils
+af: Plantaardige olie
+ar: زيت نباتي
+az: Bitki yağı
+be: Алеі
+bg: Растително масло, растителни масла, растително олио, растителни масла и олио
+bs: biljno ulje
+ca: Oli vegetal
+cs: Rostlinný olej, rostlinné oleje
+da: vegetabilsk olie, vegetabilisk olie, vegetabilske olier
+de: Pflanzenöle, pflanzliche Öle, pflanzliches Öl, Pflanzenöl
+el: Φυτικό λάδι, φυτικά έλαια, έλαια από φυτά, φυτικό έλαιο
+eo: Legoma oleo
+es: Aceite vegetal, aceites vegetales
+et: Taimeõli, taimne õli, taimsed õlid
+eu: Landare-olio
+fa: دانه‌های روغنی
+fi: kasviöljy, kasviöljyt, kasviöljyjä
+fr: huile végétale, huiles végétales, huiles végétale, huile végétales
+gl: Aceite vexetal
+he: שמן מן הצומח
+hi: वनस्पति तेल
+hr: biljno ulje, biljna ulja, ulje biljno
+hu: növényi olaj, növényi olajak
+id: Minyak nabati
+is: Grænmetisolía
+it: Olio vegetale, oli vegetali
+ja: 植物油
+ko: 식물성 기름
+ky: Өсүмдүк майлары
+lt: augaliniai aliejai, augalinis aliejus
+lv: augu eļļas, augu ella, augu eļļa
+ml: സസ്യ എണ്ണകൾ
+mr: वनस्पती तूप
+ms: Minyak sayur
+nb: vegetabilsk olje, vegetabilisk olje
+nl: plantaardige olie, Spijsolie, plantaardige olien
+nn: vegetabilisk olie
+pl: Olej roślinny, oleje roślinne
+pt: Óleo vegetal, óleos vegetais
+ro: Ulei vegetal, uleiuri vegetale
+ru: Растительные масла, масла растительные, масла растительные рафинированные дезодорированные, масло растительное, растительное масло, рафинированные дезодорированные масла в натуральном и модифицированном виде, рафинированные дезодорированные растительные масла, рафинированные дезодорированные растительные масла в натуральном и модифицированном виде, рафинированные дезодорированные растительные масла в натуральном и отвержденном виде
+sh: Biljno ulje
+sk: rastlinný olej, rastlinné oleje
+sl: Rastlinska olja, rastlinsko olje, rastlinski olji
+sr: Биљно уље, biljno ulje, biljna ulja
+sv: vegetabilisk olja, vegetabiliska oljor, växtoljor
+th: น้ำมันพืช
+tr: Bitkisel yağ
+uk: Рослинні жири й олії
+vi: Dầu thực vật
+zh: 植物油
+agribalyse_proxy_food_code:en: 17700
+agribalyse_proxy_food_name:fr: Huile combinée (mélange d'huiles)
+# roa-rup:Untulemnu
+# sco:Vegetable ile
+ciqual_food_code:en: 17001
+ciqual_food_name:en: Vegetable oil -average-
+density_g_per_ml:en: 0.92
+description:en: In common usage, vegetable oil may refer exclusively to vegetable fats which are liquid at room temperature
+ecobalyse_proxy_alias:en: rapeseed-oil-2025
+ecobalyse_proxy_category:en: other_food_items
+ecobalyse_proxy_crop_group:en: COLZA
+ecobalyse_proxy_default_origin:en:
+ecobalyse_proxy_id:en: 96b301d9-d21b-4cea-8903-bd7917e95a30
+ecobalyse_proxy_labels_en_organic_origins_en_europe_and_maghreb_alias:en: rapeseed-oil-organic-2025
+ecobalyse_proxy_labels_en_organic_origins_en_europe_and_maghreb_default_origin:en: REM
+ecobalyse_proxy_labels_en_organic_origins_en_europe_and_maghreb_id:en: 51f8e8d2-13c0-446c-bf0a-9272fc46edde
+ecobalyse_proxy_labels_en_organic_origins_en_europe_and_maghreb_name:fr: Huile de colza Bio (2025)
+ecobalyse_proxy_labels_en_organic_origins_en_europe_and_maghreb_scenario:en: organic
+ecobalyse_proxy_name:fr: Huile de colza par défaut (2025)
+ecobalyse_proxy_scenario:en: import
+ecobalyse_proxy_transport_cooling:en: none
+wikipedia:en: https://en.wikipedia.org/wiki/Vegetable_oil
+
+< en: vegetable oil and fat
+en: vegetable fat, vegetal fat, vegetable fats
+bg: растителна мазнина, растителни мазнини
+ca: Greixos vegetals
+cs: rostlinný tuk, rostlinné tuky
+da: vegetabilsk fedt
+de: pflanzliche Fette, pflanzliches Fett, pflanzenfett
+el: φυτικά λίπη, φυτικό λίπος, φυτικό λιπαρό, φυτικά λιπαρά
+es: grasas vegetales, grasa vegetal, grasa vegetal no hidrogenada, Manteca vegetal
+et: taimne rasv, taimsed rasvad
+fi: kasvirasva, kasvirasvat, kasvisrasva, kasvisrasvat, kasvisrasvoja, kasvirasvoja, kasvisrasvasta
+fr: matière grasse végétale, matières grasses végétales, matière grasse végétale, graisse végétale, graisses végétales, graisse végétale
+he: שמנים צמחיים, שמן צמחי, שומן צמחי, שומן מן הצומח
+hr: biljna mast, biljne masti, biljne mast, biljne masnoće, biljna masnoća
+hu: növényi zsír, növényi zsírok
+is: jurtafeiti, jurtafeta
+it: grasso vegetale, grassi vegetali, Grasso alimentare vegetale
+ja: 植物性脂肪
+lt: augaliniai riebalai
+lv: augu tauki
+nb: vegetabilsk fett, vegetabilskt fett
+nl: plantaardige vetten, plantaardig vet
+nn: vegetabilisk fett
+no: vegetabilst felt
+pl: tłuszcz roślinny, tłuszcze roślinne
+pt: gordura vegetal, gorduras vegetais, lípido vegetal, lípidos vegetais, matérias gordas vegetais, matéria gorda vegetal
+ro: grăsime vegetală, grăsimi vegetale, grăsime vegetală nehidrogenată, grăsimi vegetale nehidrogenate
+ru: растительные жиры, жир растительный, растительный-жир
+sk: rastlinný tuk, rastlinné tuky
+sl: rastlinska maščoba, rastlinska mast, rastlinske maščobe, rastlinski maščobi
+sq: yndyrë bimore
+sr: biljna mast, biljne masti
+sv: vegetabiliska fetter, vegetabiliskt fett, vegetabilsk fett, vegetabilisk fett
+uk: жир рослинний
+
+< en: cocoa
+< en: vegetable fat
+en: cocoa butter, cacao butter, cocoa fat
+ar: زبدة الكاكاو
+bg: какаово масло
+bs: kakao maslac
+ca: mantega de cacau
+cs: kakaové máslo
+da: kakaosmør
+de: Kakaobutter, Kakaofett
+el: βούτυρο κακάου, βούτυρο κακάο
+eo: kakaa butero
+es: manteca de cacao, manteca de cacao pura, grasa de cacao
+et: kakaovõi, Kakaoõli, kakaovōi
+eu: Kakao-gurin
+fa: کره کاکائو
+fi: kaakaovoi, kaakaovoita
+fr: beurre de cacao
+gl: Manteiga de cacao
+he: חמאת קקאו
+hr: kakao maslac, kakaov maslac
+hu: Kakaóvaj
+id: Budidaya kakao
+is: kakósmjör
+it: burro di cacao
+ja: ココアバター
+kk: какао майы
+ko: 카카오 버터
+ky: какао майы
+lt: kakavos sviestas
+lv: kakao sviests
+mk: Какаово масло
+ms: Mentega koko
+nb: kakaosmør
+nl: cacaoboter
+pl: masło kakaowe, tłuszcz kakaowy, masła kakaowego, tłuszczu kakaowego
+pt: manteiga de cacau
+ro: unt de cacao, unt cacao, grăsime de cacao
+ru: масло какао, какао-масло
+sk: kakaové maslo
+sl: Kakavovo maslo
+sq: Gjalpa e kakaos, kakao gjalpë
+sr: kakao maslac, kakao buter
+sv: kakaosmör, kakaofett
+tg: равгани какао
+th: เนยโกโก้
+tr: kakao yağı
+uk: Какао-олія, какао-масло
+uz: Kakao moyi, kakao yogi
+#nds-nl: Kakoubutter
+#sco: cocoa butter
+#wuu: 可可脂
+#yue: 唂咕脂
+#wuu: 可可脂
+ciqual_food_code:en: 16030
+ciqual_food_name:en: Cocoa butter
+ciqual_food_name:fr: Beurre de cacao
+description:en: COCOA BUTTER is a pale-yellow, edible vegetable fat extracted from the cocoa bean. Cocoa butter is a major ingredient in practically all types of chocolates (white chocolate, milk chocolate, and dark chocolate).
+ecobalyse_alias:en: cocoa-butter-fr-2025
+ecobalyse_category:en: other_food_items
+ecobalyse_crop_group:en: FRUITS A COQUES
+ecobalyse_default_origin:en:
+ecobalyse_id:en: 0ea5f5a0-51d9-41da-9ac4-cb60f3ddb86c
+ecobalyse_name:fr: Beurre de cacao par défaut (2025)
+ecobalyse_origins_en_europe_and_maghreb_alias:en: cocoa-butter-eu-2025
+ecobalyse_origins_en_europe_and_maghreb_default_origin:en: REM
+ecobalyse_origins_en_europe_and_maghreb_id:en: 7b508b8e-7f3c-4ba4-93bc-4d11e5477dbe
+ecobalyse_origins_en_europe_and_maghreb_name:fr: Beurre de cacao UE (2025)
+ecobalyse_origins_en_europe_and_maghreb_scenario:en: import
+ecobalyse_scenario:en: import
+ecobalyse_transport_cooling:en: none
+from_palm_oil:en: no
+usda_fdc_code:en: 171421
+usda_ndb_code:en: 4501
+usda_ndb_name:en: Oil, cocoa butter
+wikidata:en: Q251106
+wikipedia:en: https://en.wikipedia.org/wiki/Cocoa_butter
+
+< en: vegetable oil
+# producedFrom:en:coconut
+en: coconut oil, copra oil, copra, coconut vegetable oil
+ar: زيت جوز الهند
+bg: Кокосово олио, кокосово
+bn: নারিকেল তেল
+ca: Oli de coco, oli vegetal de coco, oli de copra, copra
+cs: Kokosový olej
+da: kokosolie
+de: Kokosnussöl, Kokosöl
+el: έλαιο καρύδας, λάδι καρύδας
+es: aceite de coco, aceite vegetal de coco
+et: Kookosõli
+eu: Koko olio
+fa: روغن نارگیل
+fi: Kookosöljy
+fr: huile de coco, huile de noix de coco, huile de coprah, coprah, graisse de coprah, matière grasse de coco, graisse végétale de coprah, graisse végétale de coco, huile végétale de coco, huile végétale de coprah
+ga: Aceite de coco
+he: שמן קוקוס
+hi: नारियल तेल
+hr: kokosovo ulje
+hu: kókuszolaj
+id: Minyak kelapa
+is: kókosolía
+it: olio di cocco
+ja: ヤシ油, ココナッツオイル
+kn: ಕೊಬ್ಬರಿ ಎಣ್ಣೆ
+ko: 야자유
+lt: kokosų aliejus, kokoso aliejus
+lv: kokosriekstu eļļa, kokosriekstu ella
+ml: വെളിച്ചെണ്ണ
+mr: खोबरेल तेल
+ms: Minyak kelapa
+my: အုန်းဆီ
+nb: kokosolje, kokosnøttolje
+nl: kokosolie
+nn: kokosolje
+os: Кокосы зети
+pl: Olej kokosowy, olej roślinny kokosowy, oleje roślinne kokosowy
+pt: óleo de coco
+ro: Ulei de cocos, ulei de nucă de cocos, ulei din nucă de cocos
+ru: Кокосовое масло, масло кокосовое
+sa: नारिकेलतैलम्
+si: පොල් තෙල්
+sk: kokosový olej
+sl: Kokosovo olje
+sr: kokosovo ulje, kokosovo
+sv: kokosolja
+ta: தேங்காயெண்ணெய்
+te: కొబ్బరి నూనె
+tr: Hindistan cevizi yağı
+uk: Кокосове масло
+vi: Dầu dừa
+zh: 椰子油
+# sco:coconut ile
+# yue:椰油
+ciqual_food_code:en: 16040
+ciqual_food_name:en: Coconut fat or oil
+description:en: COCONUT OIL, or copra oil, is an edible oil extracted from the kernel or meat of mature coconuts harvested from the coconut palm (Cocos nucifera).
+ecobalyse_proxy_alias:en: refined-palm-oil-non-ue-2025
+ecobalyse_proxy_category:en: other_food_items
+ecobalyse_proxy_crop_group:en: AUTRES CULTURES INDUSTRIELLES
+ecobalyse_proxy_default_origin:en:
+ecobalyse_proxy_id:en: 45658c32-66d9-4305-a34b-21d6a4cef89c
+ecobalyse_proxy_name:fr: Huile de palme (raffinée) par défaut (2025)
+ecobalyse_proxy_origins_en_europe_and_maghreb_alias:en: refined-palm-oil-2025
+ecobalyse_proxy_origins_en_europe_and_maghreb_default_origin:en: REM
+ecobalyse_proxy_origins_en_europe_and_maghreb_id:en: 3612e931-f0e0-4263-a079-63650a941fbd
+ecobalyse_proxy_origins_en_europe_and_maghreb_name:fr: Huile de palme (raffinée) UE (2025)
+ecobalyse_proxy_origins_en_europe_and_maghreb_scenario:en: import
+ecobalyse_proxy_scenario:en: import
+ecobalyse_proxy_transport_cooling:en: none
+from_palm_oil:en: no
+usda_fdc_code:en: 171412, 330458
+usda_ndb_code:en: 4047
+usda_ndb_name:en: Oil, coconut
+wikidata:en: Q216235
+wikipedia:en: https://en.wikipedia.org/wiki/Coconut_oil
+
+en: cereal, cereal grains, mixed grains
+bg: зърнени продукти, зърнени култури
+ca: Cereal, cereals
+cs: obilovina, obiloviny
+da: Korn
+de: Getreide, anderer Getreidesorten
+el: δημητριακό, δημητριακά
+es: cereales
+et: Teraviljad
+fi: vilja, viljat, Viljatuotteet
+fr: céréale, céréales
+ga: céréeale, céréales
+he: דגן
+hr: žita, žitarica, žitarice, proizvodi od žitarica
+hu: gabona, gabonafélék
+it: cereali
+lv: Graudaugi
+nl: granen, gemaakt van granen
+no: Korn
+pl: zboża, zboże
+pt: cereais
+ro: cereale
+ru: Зерновые культуры, зерновые продукты, злаков, злаки
+sl: Žitarice, žita
+sv: spannmål, sädesslag, Säd
+carbon_footprint_fr_foodges_ingredient:fr: Mélange de céréales
+carbon_footprint_fr_foodges_value:fr: 0.3
+vegan:en: yes
+vegetarian:en: yes
+
+< en: cereal
+en: wheat
+af: koring
+am: ስንዴ
+an: trigo
+ar: قمح
+as: গম
+az: buğda
+ba: бойҙай
+be: пшаніца
+bg: пшеница, пшенично
+bh: गोहूँ
+bn: গম
+bo: གྲོ།
+br: gwinizh
+bs: pšenica
+ca: blat
+ce: кӏа
+cs: pšenice
+cv: тулă
+cy: gwenith
+da: hvede
+de: Weizen, Weizenart, weizen art
+dv: ގޮދަން
+el: σιτάρι
+es: trigo
+et: nisu
+eu: gari
+fa: گندم
+fi: vehnä, vehnät, vehnästä, vehnää
+fj: Witi
+fo: hveiti
+fr: blé, froment
+ga: cruithneacht
+gl: trigo
+gn: avati mirĩ
+gu: ઘઉં
+he: חיטה
+hi: गेहूँ
+hr: pšenica, pšenicu, pšenične, pšenični
+ht: ble
+hu: búza
+hy: ցորեն
+ia: tritico
+id: gandum
+ii: ꅪ
+ik: palauvakstrat
+io: frumento
+is: hveiti
+it: frumento, grano
+ja: コムギ, 小麦
+jv: gandhum
+kk: бидай, bïdaý, استىق
+kn: ಗೋಧಿ
+ko: 밀
+ky: буудай
+lb: weess
+li: weit
+lt: kvieciu, kvietys, kviečiai, kviečlų
+lv: kvieši, kviešu
+mg: varimbazaha
+mk: пченица
+ml: ഗോതമ്പ്
+mn: улаан буудай
+mr: गहू
+ms: pokok gandum
+mt: qamħ
+my: ဂျုံ
+nb: hvete
+ne: गहुँ
+nl: tarwe
+nn: kveite
+no: hvete
+nv: tłʼoh naadą́ą́ʼ
+oc: blat
+or: qamadii
+os: мæнæу
+pa: ਕਣਕ
+pl: pszenica, pszenicy, pszenicę, pszenna, pszenne, pszenny, pszenicą
+ps: غنم
+pt: trigo
+ro: grâu, grau
+ru: пшеница
+sa: ऋचेयुः
+sd: ڪڻڪ
+sh: pšenica
+si: තිරිඟු
+sk: pšenica
+sl: pšenica, psenicni
+sn: gorosi
+so: qamadi
+sq: gruri
+sr: пшеница, pšenica
+su: tarigu
+sv: vete
+sw: ngano
+ta: கோதுமை
+te: గోధుమ
+tg: гандум
+th: ข้าวสาลี
+tl: trigo
+tr: buğday, bugday
+tt: бодай
+ug: بۇغداي
+uk: пшениця
+ur: گندم
+uz: bugʻdoy
+vi: lúa mì
+wa: frumint
+yi: ווייץ
+zh: 小麦
+# als:weisse
+# arc:ܚܛܬܐ
+# arz:قمح
+# ast:trigu
+#awa:गोहूँ
+# azb:بۇغدا
+# sgs:kvėitē
+#bar:Woaz
+#bho:गोहूँ
+# bxr:улаан буудай
+#ckb:گەنم
+#crh:boğday
+# diq:ğele
+# dty:गहुँ
+# vro:nisu
+# frr:wiaten
+# gan:小麥
+#gcr:blé
+#gsw:Weizen
+# hsb:pšeńca
+# ilo:trigo
+# jam:wiit
+# kbd:гуэдз
+# kbp:pilee
+# lbe:лачӏа
+# lfn:trigo
+# lij:gran
+# lmo:formét
+# mai:गहूँ
+# mrj:шӓдӓнгӹ
+# mwl:trigo
+# mzn:گندم
+# nap:rano
+#nds:weet
+# new:छ्व
+# pam:trigu
+# pap: trigu
+# pcd:blèi
+# pdc:weeze
+# pnb:کݨک
+# rmy:giv
+# rup:grânu
+# sat:ᱜᱩᱦᱩᱢ
+# scn:furmentu
+# sco:wheat
+#shi:irdn
+# stq:weete
+# tcy:ಗೋಧಿ
+# tyv:кызыл-тас
+# vec:formento
+# vep:nižu
+# war:trigo
+# wuu:小麦
+# zh-classical:麥
+# zh-min-nan:be̍h-á
+# yue:小麥
+allergens:en: en:gluten
+carbon_footprint_fr_foodges_ingredient:fr: Semoule de blé dur
+carbon_footprint_fr_foodges_value:fr: 0.6
+ciqual_proxy_food_code:en: 9410
+ciqual_proxy_food_name:fr: Farine de blé tendre ou froment T110
+description:en: WHEAT is a grass widely cultivated for its seed.
+ecobalyse_proxy_alias:en: soft-wheat-default
+ecobalyse_proxy_category:en: cereals
+ecobalyse_proxy_crop_group:en: BLE TENDRE
+ecobalyse_proxy_default_origin:en:
+ecobalyse_proxy_id:en: eb95f8d6-e3c0-556b-acff-91c7773f5b33
+ecobalyse_proxy_labels_en_organic_origins_en_france_alias:en: soft-wheat-organic
+ecobalyse_proxy_labels_en_organic_origins_en_france_default_origin:en: FR
+ecobalyse_proxy_labels_en_organic_origins_en_france_id:en: a98b8776-a96d-48e9-b218-976f5452907a
+ecobalyse_proxy_labels_en_organic_origins_en_france_name:fr: Blé tendre Bio
+ecobalyse_proxy_labels_en_organic_origins_en_france_scenario:en: organic
+ecobalyse_proxy_name:fr: Blé tendre Origine Inconnue
+ecobalyse_proxy_origins_en_europe_and_maghreb_alias:en: soft-wheat-eu
+ecobalyse_proxy_origins_en_europe_and_maghreb_default_origin:en: REM
+ecobalyse_proxy_origins_en_europe_and_maghreb_id:en: c56ff7bd-cb19-5798-8611-6ce072b541ba
+ecobalyse_proxy_origins_en_europe_and_maghreb_name:fr: Blé tendre UE
+ecobalyse_proxy_origins_en_europe_and_maghreb_scenario:en: import
+ecobalyse_proxy_origins_en_france_alias:en: soft-wheat-fr
+ecobalyse_proxy_origins_en_france_default_origin:en: FR
+ecobalyse_proxy_origins_en_france_id:en: 38788025-a65e-4edf-a92f-aab0b89b0d61
+ecobalyse_proxy_origins_en_france_name:fr: Blé tendre FR
+ecobalyse_proxy_origins_en_france_scenario:en: reference
+ecobalyse_proxy_scenario:en: import
+ecobalyse_proxy_transport_cooling:en: none
+wikidata:en: Q15645384
+wikipedia:en: https://en.wikipedia.org/wiki/Wheat
+
+< en: cereal
+en: oat
+am: ገረማ
+an: cevada
+ar: شوفان
+az: əkin yulafı
+ba: һоло
+be: авёс
+bg: овес
+bn: জই
+bo: ཡུག་པོ།
+br: kerc'h
+bs: zob
+ca: civada
+cs: oves
+cy: ceirch
+da: havre
+de: hafer
+el: βρώμη
+eo: aveno
+es: avena
+et: kaer, kaera
+eu: olo
+fa: جو دوسر
+fi: kaura
+fr: avoine
+ga: coirce
+gd: coirce
+gl: avea
+he: שיבולת
+hi: जई
+hr: zob, zobi, zobene
+ht: avwàn
+hu: zab
+id: haver
+is: hafrar
+it: avena
+ja: エンバク, オーツ麦
+jv: haver
+ka: შვრია
+kk: екпе сұлы
+kn: ತೋಕೆ ಗೋಧಿ
+ko: 귀리
+ku: gîhagulî
+ky: сулу
+la: avena sativa
+li: haver
+lt: sėjamoji aviža, avižos, avižų
+lv: sējas auzas, auzu, auzas
+mk: овес
+ml: ഓട്സ്
+mn: таримал хошуу будаа
+mr: ओट
+ms: oat
+mt: ħafur
+nb: havre
+nl: haver
+nn: havre
+oc: civada
+pa: ਜਵੀ
+pl: owsiana, owies, owsiane, owsiany, owsianej, owsianego, owsianych, owsa
+pt: aveia
+qu: tarpuy awina
+ro: ovăz, ovaz
+ru: овёс
+sc: avena
+sh: zob
+si: යව
+sk: ovos
+sl: oves
+so: sareen
+sq: tërshëra
+sr: овас
+sv: havre
+sw: oti
+ta: காடைக்கண்ணி
+te: వోట్
+th: ข้าวโอ๊ต
+tl: obena
+tr: beyaz yulaf
+tt: игүле солы
+uk: овес
+ur: جئی
+uz: suli
+vi: yến mạch
+wa: avoenne
+yi: האבער
+zh: 燕麦
+# als:haaber
+# arz:شوفان
+# azb:اکین یولافی
+# bar:Howan
+# bat-smg:avėža
+# bxr:обёос
+# ckb:کاڕان
+# dsb:rolny wows
+# fiu-vro:kaar
+# frr:heewer
+# gan:燕麥
+# hsb:rólny wows
+# jam:uots
+# kbd:зэнтхъ
+# kbp:afʊwanɩ
+# lfn:avena
+# mai:जई
+# new:ओट
+# pcd:avinne
+# pdc:hawwer
+# pnb:جوی
+# roa-rup:uvedzu
+# sah:эбиэс
+# sco:ait
+# wuu:燕麦
+# nan:iàn-be̍h
+# yue:燕麥
+ciqual_food_code:en: 9310
+ciqual_food_name:en: Oat, raw
+ciqual_food_name:fr: Avoine, crue
+description:en: Oats are a cereal grain that originated in Western Asia or Europe, historically used as animal fodder before rising to prominence as a hearty breakfast staple, especially in Scotland and Northern Europe. They have a mild, creamy, subtly sweet flavor with a soft, chewy texture that varies by processing—from firm steel-cut to quick-cooking rolled or instant forms. Oats are naturally gluten-free (though often cross-contaminated during processing) and are notable for their beta-glucan fiber, which supports heart health, along with solid amounts of protein, manganese, and iron.
+ecobalyse_alias:en: oats-non-eu
+ecobalyse_category:en: cereals
+ecobalyse_crop_group:en: AUTRES CEREALES
+ecobalyse_default_origin:en:
+ecobalyse_id:en: d8198264-e84f-51c9-9d54-1908734fe17f
+ecobalyse_labels_en_organic_origins_en_france_alias:en: oats-organic
+ecobalyse_labels_en_organic_origins_en_france_default_origin:en: FR
+ecobalyse_labels_en_organic_origins_en_france_id:en: b837dc4f-3e6a-5471-a0d2-12a3080f7893
+ecobalyse_labels_en_organic_origins_en_france_name:fr: Avoine Bio
+ecobalyse_labels_en_organic_origins_en_france_scenario:en: organic
+ecobalyse_name:fr: Avoine HORS UE
+ecobalyse_origins_en_europe_and_maghreb_alias:en: oats-eu
+ecobalyse_origins_en_europe_and_maghreb_default_origin:en: REM
+ecobalyse_origins_en_europe_and_maghreb_id:en: e719842d-21ec-5ece-bad3-0aff765e3a88
+ecobalyse_origins_en_europe_and_maghreb_name:fr: Avoine UE
+ecobalyse_origins_en_europe_and_maghreb_scenario:en: import
+ecobalyse_origins_en_france_alias:en: oats-fr
+ecobalyse_origins_en_france_default_origin:en: FR
+ecobalyse_origins_en_france_id:en: 55147267-9677-534a-ae6b-dae3bcb0b741
+ecobalyse_origins_en_france_name:fr: Avoine FR
+ecobalyse_origins_en_france_scenario:en: reference
+ecobalyse_scenario:en: import
+ecobalyse_transport_cooling:en: none
+usda_fdc_code:en: 169705
+usda_ndb_code:en: 20038
+usda_ndb_name:en: Oats (Includes foods for USDA's Food Distribution Program)
+wikidata:en: Q24265484
+wikipedia:en: https://en.wikipedia.org/wiki/Oat
+
+< en: oat
+en: oat flakes, oatflakes, rolled oats, oatmeal flakes
+af: hawermout
+ar: رقانق الشوفان
+bg: овесени ядки, овесен флейкс, овесени люспи
+ca: flocs de civada
+cs: ovesné vločky
+da: havregryn, havreflager
+de: haferflocken
+el: νιφάφες βρώμης, νιφάδες βρώμης
+eo: avenflokoj
+es: copos de avena, hojuela de avena
+et: kaerahelbed
+eu: olo-malutak
+fi: kaurahiutale, kaurahiutaleet, kaurahiutaleita
+fr: flocons d'avoine, flocon d'avoine
+he: פתיתי שיבולת שועל
+hr: zobene pahuljice, valjani zob
+hu: zabpehely
+hy: Վարսակի փաթիլներ
+it: fiocchi di avena, fiocchi d'avena
+ja: ロールド・オーツ, オート麦フレーク
+jv: Oat gulung
+ko: 납작귀리
+lt: avižiniai dribsniai, avižų dribsniai
+lv: auzu pārslas
+ms: emping oat
+nb: havregryn, havreflak
+nl: havermoutvlokken, havermout, havervlokken, havervlok
+pl: płatki owsiane, płatków owsianych, płatki owsiane górskie
+pt: flocos de aveia
+ro: fulgi de ovăz
+ru: овсяные хлопья, хлопья овсяные
+sk: ovsené vločky
+sl: ovseni kosmiči
+sr: ovsene pahuljice
+sv: havreflingor, havreflager, havregryn, gryn av havre
+th: เกล็ดข้าวโอ๊ต
+tr: tahıl ezmesi, yulaf ezmesi
+uk: вівсяні пластівці
+zh: 大燕麥片
+# bar:howanfloggn
+# de-ch:haferflocken
+# en-ca:rolled oats
+# en-gb:rolled oats
+# pt-br:flocos de aveia
+# szl:hawerfloki
+ciqual_food_code:en: 9311
+ciqual_food_name:en: Oatmeal flakes
+ciqual_food_name:fr: Flocon d'avoine
+description:en: Rolled oats are whole oat groats that have been steamed and pressed flat with large rollers, a processing method developed in the late 1800s to shorten cooking time while keeping the grain mostly intact. They have a mild, slightly sweet, nutty flavor with a soft, chewy texture that holds its shape better than instant oats, making them the classic choice for traditional oatmeal, granola, and baking. Like other oats, they're naturally gluten-free (if uncontaminated) and rich in beta-glucan fiber for heart health, plus protein, manganese, and iron, though their nutrition is nearly identical to whole oats since minimal processing preserves the bran and germ.
+wikidata:en: Q1208221
+wikipedia:en: https://en.wikipedia.org/wiki/Rolled_oats
+#6643 @2021-09-22
+
+en: flour
+af: meel
+ak: Esam
+ar: طحين
+ay: Aku
+az: un
+ba: он
+be: мука
+bg: брашно, брашна
+bm: farinimugu
+bn: আটা
+br: bleud
+ca: farina
+co: farina
+cs: mouka
+cv: çăнăх
+cy: blawd
+da: mel
+de: Mehl
+el: αλεύρι
+eo: faruno
+es: harina
+et: jahu
+eu: irin
+fa: آرد
+fi: jauho, jauhot
+fo: mjøl
+fr: farine, farines
+fy: moal
+ga: plúr
+gl: fariña
+gu: આટો
+he: קמח
+hi: आटा
+hr: brašno
+ht: farin
+hu: liszt
+hy: ալյուր
+id: tepung
+ik: Palauvak
+io: farino
+is: mjöl
+it: farina
+iu: ᐸᓚᐅᒑᖅ
+ja: 穀粉
+jv: glepung
+ka: ფქვილი
+kk: ұн
+km: ម្សៅ
+kn: ಹಿಟ್ಟು
+ko: 밀가루
+ku: ar
+ky: ун
+la: Farina
+lb: Miel
+li: mael
+ln: falíni
+lo: ແປ້ງ
+lt: miltai
+lv: milti
+mg: koba
+mk: брашно
+ml: മാവു
+mn: гурил
+mr: पीठ
+ms: tepung
+mt: dqiq
+my: မှုန့်
+nb: mel
+ne: पिठो
+nl: meel, bloem
+nn: mjøl
+no: mel, mjøl
+nv: Akʼáán
+oc: farina
+or: ଅଟା
+os: Ссад
+pa: ਆਟਾ
+pl: mąka, mąki
+pt: farinha
+qu: Hak'u
+rm: farina
+ro: făină
+ru: мука
+rw: fu
+si: පිටි
+sk: múka
+sl: moka
+so: Bur
+sq: mielli
+sr: брашно
+sv: mjöl
+sw: unga
+ta: மாவு
+te: పిండి
+tg: орд
+th: แป้งประกอบอาหาร
+tk: un
+tl: arina
+tr: un
+tt: он
+ug: ئۇن
+uk: борошно
+ur: آٹا
+uz: Un
+vi: bột
+wa: farene
+wo: sunguf
+yi: מעל
+zh: 麵粉
+carbon_footprint_fr_foodges_ingredient:fr: Farine de blé
+# arc:ܩܡܚܐ
+# ast:fariña
+# azb:اون
+# bar:Mej
+# bho:आटा
+# bjn:Galapung
+# chr:ᎤᏣᎴᏍᏓ
+# dsb:muka
+# fur:farine
+# gla:flùr
+# gsw:Mehl
+# hsb:muka
+# inh:Хьоар
+# kab:An
+# lez:Гъуьр
+# Lombard:farina
+# mdf:Почф
+# nah:Yōltextli
+# nds:mael
+# pap:ariña
+# lah:آٹا
+# rup:Fârinâ
+# sah:Бурдук
+# scn:farina
+# sco:floor
+# sgs:Miltā
+# srn:bron
+# vec:farina
+# vep:Jauh
+# war:harina
+carbon_footprint_fr_foodges_value:fr: 1.2
+# this better reflects what is used in practice
+ciqual_proxy_food_code:en: 9435
+ciqual_proxy_food_name:fr: Farine de blé
+# density of flour varies a lot depending on sources, even for a specific type of flour like wheat flour. 0.6 is a rough average from https://www.fao.org/fileadmin/templates/food_composition/documents/density_DB_v2_0_01.pdf
+density_g_per_ml:en: 0.6
+description:en: FLOUR is a powder made by grinding raw grains or roots and used to make many different foods.
+ecobalyse_proxy_alias:en: flour-2025
+ecobalyse_proxy_category:en: other_food_items
+ecobalyse_proxy_crop_group:en: BLE TENDRE
+ecobalyse_proxy_default_origin:en: REM
+ecobalyse_proxy_id:en: a2e25aca-1f42-4bc8-bc0e-4d7c751775aa
+ecobalyse_proxy_name:fr: Farine UE agrégée (2025)
+ecobalyse_proxy_origins_en_europe_and_maghreb_alias:en: flour-2025
+ecobalyse_proxy_origins_en_europe_and_maghreb_default_origin:en: REM
+ecobalyse_proxy_origins_en_europe_and_maghreb_id:en: a2e25aca-1f42-4bc8-bc0e-4d7c751775aa
+ecobalyse_proxy_origins_en_europe_and_maghreb_name:fr: Farine UE agrégée (2025)
+ecobalyse_proxy_origins_en_europe_and_maghreb_scenario:en: import
+ecobalyse_proxy_scenario:en: import
+ecobalyse_proxy_transport_cooling:en: none
+#ciqual_proxy_food_code:en: 9410
+#ciqual_proxy_food_name:fr: Farine de blé tendre ou froment T110
+# Ecobalyse flour is Wheat flour at industrial mill
+vegan:en: yes
+vegetarian:en: yes
+wikidata:en: Q36465
+wikipedia:en: https://en.wikipedia.org/wiki/Flour
+
+< en: flour
+en: cereal flour
+af: graanmeel
+al: miell drithërash
+ar: دقيق الحبوب
+az: dənli bitkilər unu
+bg: брашно от зърнени култури
+ca: farina de cereal
+cs: obilná mouka
+da: kornmel
+de: Getreidemehl, Getreidemehle
+el: αλεύρι δημητριακών
+es: harina de cereales
+et: teraviljajahu
+eu: zereal-irina
+fi: viljajauho
+fr: farine de céréales, farines de céréales
+ga: plúr gránach
+gl: fariña de cereais
+he: קמח דגנים
+hr: brašno žitarica
+hu: gabonaliszt
+hy: հացահատիկի ալյուր
+id: tepung sereal
+is: kornmjöl
+it: farine di cereali
+ja: 穀物粉
+kk: жарма ұны
+ko: 곡물 가루
+lt: grūdų miltai
+lv: graudu milti
+mk: брашно од житарки
+ms: tepung bijirin
+nl: granenmeel
+pl: Mąka zbożowa
+pt: Farinha de cereais
+ro: Făină din cereale
+ru: зерновая мука
+sk: obilná múka
+sl: žitna moka
+sq: miell drithërash
+sr: брашно од житарица
+sv: spannmålsmjöl
+th: แป้งธัญพืช
+tr: tahıl unu
+uk: борошно зернове
+ur: اناج کا آٹا
+vi: bột ngũ cốc
+zh: 谷物粉
+
+< en: cereal flour
+< en: wheat
+en: wheat flour, wheatflour
+ar: طحين القمح
+bg: пшенично брашно, пшеничено брашно
+bs: pšenično brašno
+ca: Farina de ble
+cs: pšeničná mouka, pšeničná mouka hladká
+da: Hvedemel, hved mel
+de: Weizenmehl, Weizen-mehl, Weizenmehl Typ 1050, Weizenmehl Typ 550, Weizenmehl Typ 405
+el: αλεύρι σίτου, σιτάλευρο, αλεύρι σιταριού
+es: harina de trigo, harina de trigo blando
+et: nisujahu
+eu: Gari-irin
+fa: آرد گندم
+fi: vehnäjauho, vehnäjauhoa
+fr: farine de blé, farines de blé, farine de froment
+he: קמח חיטה
+hr: pšenično bijelo brašno, pšenično brašno, pšenicno brašno
+hu: búzaliszt
+is: hveitimjöl
+it: farina di frumento, farina di grano
+ja: 小麦粉
+lt: kviečių, kviečių miltai, kvietiniai, kvietiniai miltai, kvietinės, kvietinės miltai, kvietinis, kvietinis miltai
+lv: kviešu milti
+mr: कणीक
+ms: Tepung gandum
+nb: hvetemel
+nl: tarwemeel, tarwebloem, tarwe bloem
+nn: hvetemel
+no: hvetemel
+pl: mąka pszenna, mąka z pszenicy zwyczajnej
+pt: farinha de trigo
+ro: făină de grâu, fäină de grâu, faina de grau, făină din grâu, faina din grau, făină de grâu albă
+ru: Пшеничная мука, мука пшеничная хлебопекарная высшего сорта, мука пшеничная высшего сорта, мука пшеничная, мука пшеничная хлебопекарная первого сорта, мука пшеничная хлебопекарная высший сорт, мука пшеничная хлебопекарная второго сорта, мука пшеничная 1 сорта, мука пшеничная первого сорта, мука пшеничная хлебопекарная первый сорт, мука пшеничная общего назначения, мука пшеничная хлебопекарная
+sa: गोधूमपिष्टम्
+sk: pšeničná múka, pšeničná mouka, múka pšeničná
+sl: psenicna moka, pšenična moka
+sq: pšenično brašno
+sr: pšenično brašno
+sv: vetemjöl, vete mjöl
+th: แป้งสาลี
+tr: buğday unu
+uk: Борошно пшеничне
+vi: Bột mì
+zh: 小麥麵粉
+carbon_footprint_fr_foodges_ingredient:fr: Farine de blé
+carbon_footprint_fr_foodges_value:fr: 1.2
+ciqual_proxy_food_code:en: 9410
+ciqual_proxy_food_name:fr: Farine de blé tendre ou froment T110
+comment:en: IFCT classifies by processing description, while the French system is a legally defined ash-content standard — so the mapping is functional/nutritional rather than an exact technical equivalence.
+description:en: Wheat flour comes from wheat, one of the world's oldest cultivated grains, first domesticated in the Fertile Crescent around 10,000 years ago and now the dominant grain in global bread-making, especially in Europe, the Middle East, and the Americas. It has a mild, slightly sweet, neutral flavor with a texture that ranges from soft and fine (cake flour) to coarse and hearty (whole wheat), largely defined by its protein and gluten content, which gives dough its characteristic elasticity and chew. Wheat flour contains gluten and, depending on whether it's whole grain or refined, provides varying levels of fiber, B vitamins, iron, and protein—whole wheat retaining significantly more nutrients since the bran and germ aren't stripped away.
+ecobalyse_alias:en: flour-2025
+ecobalyse_category:en: other_food_items
+ecobalyse_crop_group:en: BLE TENDRE
+ecobalyse_default_origin:en: REM
+ecobalyse_id:en: a2e25aca-1f42-4bc8-bc0e-4d7c751775aa
+ecobalyse_name:fr: Farine UE agrégée (2025)
+ecobalyse_origins_en_europe_and_maghreb_alias:en: flour-2025
+ecobalyse_origins_en_europe_and_maghreb_default_origin:en: REM
+ecobalyse_origins_en_europe_and_maghreb_id:en: a2e25aca-1f42-4bc8-bc0e-4d7c751775aa
+ecobalyse_origins_en_europe_and_maghreb_name:fr: Farine UE agrégée (2025)
+ecobalyse_origins_en_europe_and_maghreb_scenario:en: import
+ecobalyse_scenario:en: import
+ecobalyse_transport_cooling:en: none
+wikidata:en: Q2249305
+# ko:밀가루 translation issue with en:wheat
+# zh-min-nan:Mī-hún
+wikipedia:en: https://en.wikipedia.org/wiki/Wheat_flour
+
+en: added sugar, various sugars
+af: bygevoegde suiker
+ar: سكر مضاف
+az: əlavə edilmiş şəkər
+be: дададзены цукар
+bg: добавена захар
+bn: যোগ করা চিনি
+bs: dodani šećer
+ca: sucres afegits
+cs: přidaný cukr
+cy: siwgr ychwanegol
+da: tilsat sukker
+de: zugesetzter Zucker
+el: πρόσθετη ζάχαρη
+eo: aldonita sukero
+es: azúcares añadidos, azúcar añadido
+et: lisatud suhkur
+eu: gehitutako azukrea
+fa: شکر افزوده
+fi: lisätty sokeri
+fr: sucre ajouté, sucres ajoutés
+ga: siúcra breise
+gl: azucre engadido
+he: סוכר שנוסף
+hi: अतिरिक्त चीनी
+hr: dodan šećer
+hu: hozzáadott cukor
+hy: ավելացված շաքարավազ
+id: gula tambahan
+is: viðbættur sykur
+it: zucchero aggiunto
+ja: 添加糖
+jv: gula tambahan
+ka: დამატებული შაქარი
+kk: қосылған қант
+ko: 첨가당
+ku: şekirê zêdekirî
+ky: кошулган шекер
+la: saccharum additum
+lt: pridėtinis cukrus
+lv: pievienotais cukurs
+mk: додаден шеќер
+ms: gula tambahan
+nl: toegevoegde suiker
+nn: tilsett sukker
+no: tilsatt sukker
+pl: cukier dodany, cukry dodane
+pt: açúcar adicionado
+ro: zahăr adăugat
+ru: добавленный сахар
+sk: pridaný cukor
+sl: dodani sladkor
+sq: sheqer i shtuar
+sr: додатни шећер
+sv: tillsatt socker
+th: น้ำตาลที่เพิ่ม
+tr: ilave şeker
+uk: доданий цукор
+ur: اضافی چینی
+uz: qo'shilgan shakar
+vi: đường thêm vào
+zh: 添加糖
+comment:en: See comment on en:sugar for details on vegan status.
+description:en: Added sugar is an ingredient that describes anything that counts as sugar.
+vegan:en: maybe
+vegetarian:en: yes
+
+# nova
+< en: disaccharide
+en: sugar
+af: Suikers
+am: ስኳር
+an: Zucre
+ar: سكر
+as: চেনী
+az: Şəkər
+ba: Шәкәр
+be: Цукар
+bg: Захар, захари
+bh: चीनी
+bn: চিনি
+br: Sukr
+bs: Šećer
+ca: Sucre
+ce: Шекар
+cs: Cukr
+cv: Сахăр
+cy: Siwgr
+da: sukker, diverse sukkerarter
+de: Zucker, verschiedene Zuckerarten
+el: Ζάχαρη, Διάφορα είδη ζάχαρης
+eo: Sukero
+es: azúcar, azúcares
+et: suhkur, suhkrud, erinevad suhkrud
+eu: Azukre
+fa: شکر
+fi: sokeri, sokeria, eri hienot sokerit
+fr: sucre, divers sucres
+fy: sûker
+ga: Siúcra
+gd: Siùcar
+gl: Azucre
+gn: Eiratã
+he: סוכר
+hi: शर्करा
+hr: šećeri, šećer, različiti šećeri
+ht: Sik
+hu: cukor
+id: gula
+is: sykur, matarsykur
+it: zucchero, zuccheri, lo zucchero, diversi zuccheri
+iu: ᓱᑲᒃ
+ja: 砂糖, 糖類, 砂糖類
+jv: Gula
+ka: შაქარი
+kk: Қант
+kn: ಸಕ್ಕರೆ
+ko: 설탕
+ku: Şekir
+ky: Кант
+la: saccharum
+li: Sókker
+ln: Sukáli
+lt: Cukrus
+lv: Cukurs, dažādi cukuri
+mk: Шеќер
+ml: പഞ്ചസാര
+mn: Элсэн чихэр
+ms: Gula
+my: သကြား
+nb: sukker, diverse sukkertyper
+ne: चिनी
+nl: suiker, Tafelsuiker, diverse suikersoorten
+nn: sukker
+nv: Áshįįh łikan
+oc: Sucre
+or: ଚିନି
+pa: ਸ਼ੱਕਰ
+pl: cukier, cukier spożywczy, cukry
+ps: بوره
+pt: Açúcar, diversos açúcares
+qu: Asukar
+ro: Zahăr, zahar, zaharuri, zahăr tos
+ru: Сахар, сахар песок, сахара, pазличные сахара
+rw: Isukari
+sa: शर्करा
+sd: کنڊ
+sh: Šećer
+si: සීනි
+sk: Cukor
+sl: Sladkor, različni sladkorji
+sn: Shuga
+so: Sonkor
+sq: Sheqeri, sheqer
+sr: Шећер, šećer
+su: Gula
+sv: socker, diverse sockerarter
+sw: Sukari
+ta: சீனி
+te: చక్కెర
+tg: Қанд
+th: น้ำตาล
+tl: Asukal
+tr: Şeker
+tt: Шикәр
+ug: شېكەر
+uk: Цукор
+ur: شکّر
+uz: Qand
+vi: Đường
+wa: Souke
+zh: 糖, 食糖
+# als:Zucker
+# arc:ܫܟܪ
+# arz:سكر
+# ast:Zucre
+# azb:شکر
+# bar:Zugga
+# cdo:Tòng
+# chy:Vé'keemahpe
+# ckb:شەکر
+# hak:Thòng
+# ilo:Asukar
+# jbo:sakta
+# lad:Asukar
+# lfn:Zucar
+# lmo:Zuqer
+# mdf:Захар
+# nah:Caxtillan chiyancaca
+# new:चिनी
+# nrm:Chucre
+# pnb:شکر
+# roa-rup:Zahari
+# sah:Саахар
+# sat:ᱪᱤᱱᱤ
+# scn:Zùccaru
+# sco:Succar
+# vec:Sùcaro
+# vep:Sahar
+# war:Asukar
+# zhmin-nan:Thn̂g
+# yue:糖
+carbon_footprint_fr_foodges_ingredient:fr: Sucre de canne
+carbon_footprint_fr_foodges_value:fr: 1.3
+ciqual_proxy_food_code:en: 31016
+ciqual_proxy_food_name:en: Sugar, white
+ciqual_proxy_food_name:fr: Sucre blanc
+comment:en: Generic sugar is vegan:maybe because some cane sugar is refined using bone char (charred cattle bones) as a decolorizing filter. This is primarily a North American practice. Beet sugar, organic sugar, and unrefined sugars never use bone char. Vegetarian status remains yes as bone char is a processing aid and the final product contains no animal-derived material.
+# density of sugar varies a lot depending on sources. 0.9 is one of the values from https://www.fao.org/fileadmin/templates/food_composition/documents/density_DB_v2_0_01.pdf
+density_g_per_ml:en: 0.9
+description:en: Sugar (sucrose) comes from sugarcane, first domesticated in New Guinea thousands of years ago and later spread through Asia and the Middle East to become the dominant global source, and from sugar beet, which took hold in Europe after Napoleon's early 1800s Continental Blockade cut off cane sugar imports and spurred domestic beet production, making it the region's primary source today. It has a pure, intensely sweet flavor with no notable aroma, available in forms ranging from fine granulated and powdered sugar to coarser raw and brown sugars with mild molasses notes. Used universally in baking, cooking, preserving, and sweetening beverages, sugar provides purely empty calories with no meaningful vitamins, minerals, or fiber, making it a source of energy without nutritional value.
+ecobalyse_alias:en: sugar-2025
+ecobalyse_category:en: other_food_items
+ecobalyse_crop_group:en: AUTRES CULTURES INDUSTRIELLES
+ecobalyse_default_origin:en:
+ecobalyse_id:en: 5fc8032f-ca1c-4497-844b-f9213075eab3
+ecobalyse_name:fr: Sucre de betterave par défaut (2025)
+ecobalyse_scenario:en: reference
+ecobalyse_transport_cooling:en: none
+vegan:en: maybe
+vegetarian:en: yes
+wikidata:en: Q11002
+wikipedia:en: https://en.wikipedia.org/wiki/Sugar
+
+< en: sugar
+en: palm sugar
+bg: палмова захар
+da: palmesukker
+de: Palmenzucker
+es: Azúcar de palma
+fi: Palmusokeri
+fr: sucre de palme
+hr: palmin šećer
+it: Zucchero di palma
+nl: Palmsuiker
+nn: palmesukker
+pl: cukier palmowy
+sv: palmsocker
+vegan:en: yes
+vegetarian:en: yes
+wikidata:en: Q1549017
+
+< en: palm sugar
+en: coconut sugar, coconut palm sugar, coconut blossom sugar, coconut flower sugar
+bg: кокосова захар
+ca: Sucre de coco
+cs: kokosový cukr
+da: kokossukker
+de: Kokosblütenzucker
+es: azúcar de coco, azucar de coco
+fi: kookossokeri, kookospalmusokeri
+fr: sucre de fleur de coco, sucre de fleur de cocotier, sucre de coco
+hr: kokosov šećer
+hu: kókuszcukor
+id: Gula kelapa
+it: zucchero di fiori di cocco, zucchero di cocco
+nl: kokosbloesemsuiker, kokossuiker
+nn: kokosnøttsukker
+pl: cukier kokosowy, cukier z kwiatu palmy kokosowej
+pt: açúcar de coco
+su: Gula kalapa
+sv: kokossocker, kokospalmsocker
+ta: தென்னை சர்க்கரை
+# yue:椰糖
+description:en: COCONUT SUGAR is a palm sugar produced from the sap of the flower bud stem of the coconut palm. It is used in savory dishes, but mainly in local desserts and cakes of the Southeast Asian region. Coconut sugar is subtly sweet almost like brown sugar but with a slight hint of caramel. The flavor and sweetness is usually similar to table sugar or brown sugar. There is no scientific evidence that coconut sugar is more nutritious or healthier than any other sweetener.
+vegan:en: yes
+vegetarian:en: yes
+wikidata:en: Q5139861
+wikipedia:en: https://en.wikipedia.org/wiki/Coconut_sugar
+# 50in3@2019-06-09
+
+< en: plant
+en: cocoa, cacao
+ar: كاكاو
+az: Kakao
+bg: Какао
+bo: སྦྲིད་རིལ།
+ca: cacau
+cs: Kakao
+da: kakao
+de: Kakao
+el: κακάο
+eo: kakao
+es: cacao, cocoa
+fa: کاکائو
+fi: kaakao
+fo: Kakao
+fr: cacao
+ga: cócó
+he: קקאו
+hi: कोको
+hr: kakao, kakaov, theobroma cacao L, kakaovca, kakaa
+hu: kakaó
+id: Kakao
+it: cacao
+ja: ココア, カカオ
+ko: 코코아
+lt: kakava
+lv: kakao
+mt: kawkaw
+nb: Kakao
+nl: cacao
+nn: Kakao
+no: kakao
+pl: kakao, kakaa, kakaowy, kakaowa, kakaowe, kakaowego, kakaowej, kakaowych
+pt: cacau
+ro: cacao
+ru: какао, какао тёртое
+sh: Kakao
+sk: Kakao
+sl: Kakav
+sr: какао, kakao
+sv: kakao
+tr: Kakao
+yi: קאקאו
+zh: 可可粉
+#bar: Gaugau
+#nah: Cacahuatetl
+#scn: Cacau
+#sgs: Kakava
+#sr-ec: какао
+#sr-el: Kakao
+#yue: 唂咕粉
+#zh-hans: 可可粉
+#zh-hant: 可可粉
+#zh-hk: 可可粉
+ciqual_proxy_food_code:en: 18100
+ciqual_proxy_food_name:en: Cocoa powder, without sugar, powder, instant
+ciqual_proxy_food_name:fr: Cacao, non sucré, poudre soluble
+ciqual_proxy_food_process:en: en:powder
+description:en: Cocoa comes from the seeds (beans) of the cacao tree, native to Central and South America and used by the Aztecs and Maya for thousands of years in ceremonial and medicinal drinks long before it spread to Europe in the 16th century and became the basis for modern chocolate. It has a rich, bitter, complex flavor with earthy, fruity, and slightly astringent notes that vary by origin and processing, and comes in forms ranging from raw beans and nibs to fine cocoa powder, defined by its fat content (cocoa butter) after pressing. Used in chocolate-making, baking, and beverages, cocoa is notably rich in flavanol antioxidants, along with magnesium, iron, and fiber, though its bitter compounds are often offset with added sugar in most commercial products.
+ecobalyse_proxy_alias:en: cocoa-powder-non-ue-2025
+ecobalyse_proxy_category:en: other_food_items
+ecobalyse_proxy_crop_group:en: FRUITS A COQUES
+ecobalyse_proxy_default_origin:en:
+ecobalyse_proxy_id:en: 3d7f808b-77c5-4207-968d-feea6dfd9496
+ecobalyse_proxy_name:fr: Poudre de cacao par défaut (2025)
+ecobalyse_proxy_origins_en_europe_and_maghreb_alias:en: cocoa-powder-ue-2025
+ecobalyse_proxy_origins_en_europe_and_maghreb_default_origin:en: REM
+ecobalyse_proxy_origins_en_europe_and_maghreb_id:en: 88bd8bf2-0e2f-4adf-98cf-09325e38b7f9
+ecobalyse_proxy_origins_en_europe_and_maghreb_name:fr: Poudre de cacao UE (2025)
+ecobalyse_proxy_origins_en_europe_and_maghreb_scenario:en: import
+ecobalyse_proxy_scenario:en: import
+ecobalyse_proxy_transport_cooling:en: none
+vegan:en: yes
+vegetarian:en: yes
+wikidata:en: Q45912917
+
+< en: cocoa
+en: cocoa paste, cocoa mass, chocolate liquor
+bg: какаова маса, какао маса
+bs: kakao masa
+ca: pasta de cacau, massa de cacau
+cs: kakaová hmota
+da: kakaomasse
+de: Kakaomasse
+el: κακαόμαζα, μάζα κακάο, μάζα κακάου
+es: Pasta de cacao, masa del cacao, masa de cacao
+et: kakaomass, kakaopasta
+fi: kaakaomassa, kaakaomassaa
+fr: pâte de cacao, cacao en pâte, masse de cacao
+hr: kakaova masa, kakao masa, kakao pasta
+hu: kakaómassza
+is: kakómassi
+it: pasta di cacao, massa di cacao
+ja: カカオマス
+kk: үгілген какао
+ky: майдаланган какао
+lt: kakavos masė
+lv: kakao masa
+nb: kakaomasse
+nl: cacaomassa, cacao massa
+pl: miazga kakaowa, masa kakaowa, pasta kakaowa
+pt: pasta de cacau, massa de cacau
+ro: masă de cacao, masa de cacao, masă cacao, masa cacao, pastă de cacao, pasta de cacao
+ru: какао тертое, какао-масса
+sk: kakaová hmota, kakaová pasta
+sl: kakavova masa
+sq: kakao masë
+sr: kakao masa
+sv: kakaomassa
+tg: какаои судашуда
+th: โกโก้แมส
+tr: kakao kitlesi
+uz: qirilgan kakao
+ciqual_proxy_food_code:en: 16030
+ciqual_proxy_food_name:en: Cocoa butter
+ciqual_proxy_food_name:fr: Beurre de cacao
+ecobalyse_proxy_alias:en: cocoa-bean-non-eu
+ecobalyse_proxy_category:en: fruits_and_vegetables
+ecobalyse_proxy_crop_group:en: ARBORICULTURE
+ecobalyse_proxy_default_origin:en:
+ecobalyse_proxy_id:en: 35d0ffc8-3043-5012-86f3-4401ab37c5cf
+ecobalyse_proxy_name:fr: Fève de cacao HORS UE
+ecobalyse_proxy_scenario:en: import
+ecobalyse_proxy_transport_cooling:en: always
+wikidata:en: Q1721876
+
+en: fruit
+ak: Aduaba
+an: Fruita
+ar: فاكهة
+be: Садавіна
+bg: плод
+bn: ফল
+bs: Voće
+ca: fruita, fruites
+ce: Cтом
+cs: ovoce
+cy: ffrwythau
+da: frugt
+de: Früchte, Frucht, Obst
+el: Φρούτα
+eo: manĝebla frukto
+es: Fruta, frutas
+et: Puuvili
+eu: fruitu
+fa: میوه
+fi: hedelmä, hedelmiä, hedelmät
+fr: fruit
+gl: Froita
+he: פרי
+hi: फल
+hr: voća, voće, voćna, voćni
+hu: gyümölcs
+hy: միրգ
+ia: fructo
+id: buah
+it: frutta
+ja: 果物, 果実
+ka: ხილი
+kk: Салқын тәтті тағамдар
+ko: 과일
+ky: Жемиштер
+lb: Uebst
+lv: Augļi
+mk: овошје
+nb: frukt
+nl: vruchten
+no: frukt
+oc: Fruch alimentari
+or: ଫଳ
+pl: owoc, owoce, owoców, owocowy, owocowa, owocowe, owocowych
+pt: fruta, frutos
+qu: Wayu
+ro: fructe
+ru: фрукт
+sa: फलम्
+sh: Voće
+sk: ovocie
+sl: Sadje
+sr: воће
+sv: frukt
+ta: பழம்
+tr: Meyve
+uk: фрукт
+ur: پھل
+uz: Meva
+vi: quả
+xh: Isiqhamo
+yo: èso
+za: mak
+zh: 水果
+# aeb-arab:غلة
+# arz:فواكه
+# ast:Fruta
+# bar:Obst
+# be-tarask:Садавіна
+# ckb:میوه‌
+# dsb:Sad
+# en-gb:fruit
+# gsw:Obst
+# hsb:Sad
+# kbp:Tɩŋ piye
+# ksh:Obs
+# lmo:Früta
+# mrj:Садывичӹ кушкышвлӓ
+# nds:Aaft
+# rue:Овоцина
+# sat:ᱡᱚ
+# scn:Frutta
+# sco:fruit
+# sr-ec:воће
+# sr-el:voće
+# vec:Fruta
+# vls:Fruut
+# mrj:Садывичӹ кушкышвлӓ
+# nds:Aaft
+# rue:Овоцина
+# sat:ᱡᱚ
+# scn:Frutta
+# sco:fruit
+# sr-ec:воће
+# sr-el:voće
+# vec:Fruta
+# vls:Fruut
+# vro:Puuvili
+# wuu:水果
+# xmf:ხილი
+# yue:生果
+# zh-cn:水果
+# zh-hans:水果
+# zh-hant:水果
+# zh-hk:水果
+# zh-mo:水果
+# zh-my:水果
+# zh-sg:水果
+# zh-tw:水果
+carbon_footprint_fr_foodges_ingredient:fr: Fruit ou légume moyen importé par bateau et camion
+carbon_footprint_fr_foodges_value:fr: 1.3
+description:en: Fruit is the mature, seed-bearing structure of flowering plants, cultivated and foraged by humans since prehistoric times across virtually every inhabited region, with different varieties native to tropical, temperate, and Mediterranean climates worldwide. It has an enormously varied flavor and texture profile—from the crisp sweetness of apples to the juicy tang of citrus and the soft, custardy richness of tropical fruits like mango—generally balancing natural sugars with acidity. Eaten fresh, dried, juiced, or cooked into jams, desserts, and savory dishes, fruit is prized nutritionally for its fiber, vitamins (especially vitamin C), antioxidants, and natural sugars, making it a nutrient-dense counterpart to refined sweeteners.
+eurocode_2_group_1:en: 9
+nutriscore_fruits_vegetables_nuts:en: yes
+#carbon_footprint_fr_foodges_ingredient:fr:Fruit ou légume moyen, hors saison produit sous serre chauffée
+#carbon_footprint_fr_foodges_value:fr:2.3
+#carbon_footprint_fr_foodges_ingredient:fr:Fruit ou légume moyen , importé par avion (saison ou hors saison)
+#carbon_footprint_fr_foodges_value:fr:27.4
+#carbon_footprint_fr_foodges_ingredient:fr:Fruit ou légume moyen de saison, produit localement
+#carbon_footprint_fr_foodges_value:fr:0.3
+vegan:en: yes
+vegetarian:en: yes
+wikidata:en: Q1364
+wikipedia:en: https://en.wikipedia.org/wiki/Fruit
+
+# category/dates
+< en: fruit
+en: date, dates
+ar: تمر
+be: Фінікі
+bg: Фурма, фурми
+ca: dàtil
+cs: datle
+da: Daddel, dadler
+de: Dattel, Datteln
+el: Χουρμάς, χουρμάδες
+eo: daktilo
+es: dátil, dátiles
+et: Datlid
+eu: Datil
+fi: taateli, taatelit
+fr: datte, dattes
+gl: Dátil
+gu: બોર
+he: תמר, תמרים
+hr: datulja, datulje, datumi, datum
+ht: Dat
+ia: Dactylo
+it: dattero, datteri
+kn: ಖರ್ಜೂರದ ಹಣ್ಣು
+lt: Datulė
+nb: daddel, dadler
+nl: dadel, dadels
+nn: dadler
+nv: Hashkʼaan dijéʼé
+pl: Daktyle, daktyl, daktyli, daktylowa, daktylowe
+pt: tâmara, tâmaras
+ro: Curmală, curmale
+ru: финик, финики
+sk: Datľa, datle
+sl: datlji
+sv: dadel, dadlar
+tr: hurma
+tt: хөрмә җимеше
+uk: фініки
+zh: 椰枣
+# ingredient/dates 3455 in 24 @2021-08-22
+ciqual_food_code:en: 13011
+ciqual_food_name:en: Date, pulp and peel, dried
+ciqual_food_name:fr: Datte, pulpe et peau, sèche
+description:en: DATE, the fruit of the date palm (Phoenix dactylifera). Dry or soft dates are eaten out-of-hand, or may be pitted and stuffed with fillings such as almonds, walnuts, pecans, candied orange and lemon peel, tahini, marzipan or cream cheese.
+description:de: Die Echte Dattelpalme (Phoenix dactylifera) ist eine Pflanzenart der Gattung Dattelpalmen. Ihre Früchte werden Datteln genannt.
+description:es: Phoenix dactylifera, de nombre común palma (o palmera) datilera/datilero, palma común, es una palmera cuyo fruto comestible es el dátil.
+description:fr: Le dattier ou palmier-dattier (Phoenix dactylifera) est une espèce de plantes de la famille des Arécacées (Palmiers), largement cultivé d'abord pour ses fruits : les dattes.
+description:it: La palma da datteri (Phoenix dactylifera) è una pianta appartenente alla famiglia Arecaceae. Fu nota sin dall'antichità per i suoi frutti eduli chiamati datteri.
+description:nl: De dadelpalm (Phoenix dactylifera) behoort tot de palmenfamilie. Ze wordt op grote schaal aangeplant omwille van de eetbare vruchten, de dadels.
+ecobalyse_alias:en: date-default
+ecobalyse_category:en: fruits_and_vegetables
+ecobalyse_crop_group:en: VERGERS
+ecobalyse_default_origin:en:
+ecobalyse_id:en: e888149b-0a27-50b7-bac8-26afc6e895f1
+ecobalyse_labels_en_organic_origins_en_france_alias:en: date-organic
+ecobalyse_labels_en_organic_origins_en_france_default_origin:en: FR
+ecobalyse_labels_en_organic_origins_en_france_id:en: ec2ec730-91d6-5980-9230-817cc8386211
+ecobalyse_labels_en_organic_origins_en_france_name:fr: Dattes Bio
+ecobalyse_labels_en_organic_origins_en_france_scenario:en: organic
+ecobalyse_name:fr: Dattes Origine Inconnue
+ecobalyse_scenario:en: import
+ecobalyse_transport_cooling:en: always
+eurocode_2_group_2:en: 9.25
+eurocode_2_group_3:en: 9.25.30
+# ang:fingeræppel
+# atj:Pikesaniminan
+# nah:Zōyacapolin
+# scn:Dàttula
+# zh-cn:椰枣
+wikidata:en: Q1652093
+wikipedia:en: https://en.wikipedia.org/wiki/Date_palm#Fruits
+
+en: nut, nuts, mixed nuts, other nuts
+af: neut
+an: Nuez
+ar: بندقة
+ba: Сәтләүек
+be: арэхі
+bg: ядки
+bn: বাদাম
+br: kraoñ
+bs: orašasti plod
+ca: nou
+ce: БӀар
+cs: oříšek, skořápkové plody, jiné skořápkové plody
+cv: Мăйăр
+cy: Cneuen
+da: nød, nødder
+de: Nüssen, Nusskernmischung, Nussfrucht, Nußfrucht, Schalenfrüchte, Nüsse, Schalenfrüchten, andere Nüsse, anderen Nüssen, andere Schalenfrüchte, andere Schalenfrüchten, anderen Schalenfrüchte, anderen Schalenfrüchten, anderer Schalenfrüchte, anderer Schalenfrüchten, Nuss
+el: Κάρυο, καρποί με κέλυφος, καρύδια, ξηροί καρποί
+eo: nukso
+es: frutos secos, frutos de cáscara, frutos con cáscara, frutos secos de cáscara, otros frutos secos de cáscara, otros frutos de cáscara, frutos de cáscara y derivados, otros nueces
+et: pähkel, pähklid
+eu: fruitu oskoldun
+fa: فندقی
+fi: pähkinä, pähkinät, muut pähkinät
+fo: nøt
+fr: fruits à coque, fruit à coque, fruits à coques, autres fruits à coque, fruits secs à coque, fruits à coque dure
+fy: nút
+ga: Cnó, cnónna
+gd: cnò
+gl: noz
+gn: Yvapo
+gv: cro
+he: אגוז
+hi: अखरोट
+hr: orah, orašasto voće, orašaste plodove
+ht: Nwa
+hu: diófélék, dióféléket, diofeleket
+hy: ընկույզ
+ia: nuce
+id: kacang pohon
+is: hneta
+it: frutta a guscio, altra frutta a guscio
+ja: 種実, 種実類, 木の実, 木の実類
+ka: კაკალი
+kk: Жаңғақтар
+ko: 견과
+la: Nux
+li: noot
+lo: ແຫ້ງເປືອກ
+lt: Riešutas, riešutai
+lv: rieksts, rieksti, riekstu
+mg: vadin-tsaikiro
+mk: оревест плод
+ml: അണ്ടി
+ms: kekeras
+mt: ġewża, ġewż
+my: အခွံမာသီး
+nb: nøtt
+nl: noot, noten
+nn: nøtt
+oc: nòse
+or: ବାଦାମ
+pa: ਗਿਰੀ
+pl: orzech, orzechy, inne orzechy
+pt: nozes, frutos de casca rija
+ro: nuci, fructe cu coajă lemnoasă, alte fructe cu coajă lemnoasă
+ru: орех, орехи, орехов
+se: Niehtit
+sh: orašasti plod
+sk: oriešok, orechy, iné orechy
+sl: orešek, oreški, orehi
+so: miro
+sq: bajame
+sr: орашасти плодови
+sv: nöt, nötter
+sw: Jozi
+ta: கொட்டை
+te: గింజ
+tg: Чормағз
+th: ลูก
+tl: mani
+tr: kuru yemiş
+tt: чикләвек
+uk: горіх
+ur: مغز
+uz: Yongʻoq
+vi: Hạch
+yi: נוס
+zh: 坚果
+nutriscore_fruits_vegetables_nuts:en: yes
+vegan:en: yes
+vegetarian:en: yes
+wikidata:en: Q11009
+# ang:hnutu
+# ast:núcula
+# bar:Nuss
+# be-tarask:арэхі
+# bxr:Һамар
+# chr:ᏐᎯ
+# ckb:گوێز
+# de-ch:Nussfrucht
+# dsb:wórjechowy płod
+# en-ca:nut
+# en-gb:nut
+# frr:naas
+# fur:nole
+# grc:κάρυον
+# gsw:Nussfrucht
+# hsb:worjechowy płód
+# mhr:Пӱкш
+# myv:Пештть
+# pnb:گری
+# pt:noz
+# pt-br:noz
+# roa-tara:noce
+# scn:nuci
+# sco:nit
+# sgs:Rėišots
+# tt-cyrl:чикләвек
+# vep:Pähkim
+# war:Liso
+# wuu:坚果
+# yue:硬果
+# zh-cn:坚果
+# zh-hans:坚果
+# zh-hant:堅果
+wikipedia:en: https://en.wikipedia.org/wiki/Nut_(fruit)
+
+#comment:en:these are nuts that grow in trees, in contrast to peanuts that grow in the earth.
+< en: nut
+en: tree nut, treenuts, tree nuts
+cs: Ořechy
+de: Baumnüsse, Baumnuss
+es: nueces de árboles
+hr: orašasti plodovi
+it: noci da alberi, noci d'albero, noce d'albero
+ja: ナッツ
+lv: koku rieksts
+nb: trenøtt, trenøtter
+nl: boomnoten
+pt: Árvore de frutos secos
+allergens:en: en:nuts
+
+< en: tree nut
+en: almond, almonds, almond kernel, mamra giri, badaam giri, Raw almond kernels
+am: አልመንድ
+ar: لوز
+bg: бадем, бадеми
+ca: ametlla, ametlles
+cs: mandle, madle, jádra mandlí
+da: mandel, mandler
+de: Mandel, Mandeln
+el: Αμύγδαλο, αμύγδαλα, Αμυγδαλόψιχα
+eo: migdalo
+es: almendra, almendras
+et: Mandel, mandlid, mandleid
+eu: Arbendol
+fi: manteli, mantelit, mantelia
+fr: amande, amandes
+fy: Mangel
+ga: almóinní
+gl: Améndoa
+he: שקד
+hr: badem, bademi, badema
+hu: mandula
+ia: amandola
+is: möndlu
+it: mandorla, mandorle
+ja: アーモンド
+la: Prunis dulcis
+lt: migdolai, migdolų
+lv: mandeles
+mt: lewż
+nb: mandel, mandler
+nl: amandel, amandelen, krokante amandelen, bruine amandelen, bruine amandel
+oc: Almendra
+pl: migdały, orzechy migdałowe, migdał, migdałów
+pt: amêndoa, amêndoas
+ro: migdale
+ru: миндаль
+sk: Mandľa, mandle
+sl: mandlji
+sq: Bajamet
+sv: mandel, mandlar
+th: อัลมอนด์
+tr: badem
+tt: бәдәм җимеше
+za: Makgai
+# ast:Almendra
+# ext:Cascavel
+# pcd:Aminte
+# scn:Mènnula
+# sco:Awmond
+# wuu:扁桃仁
+# yue:大杏仁, 杏仁
+carbon_footprint_fr_foodges_ingredient:fr: Amandes
+carbon_footprint_fr_foodges_value:fr: 5.9
+ciqual_food_code:en: 15041
+ciqual_food_name:en: Almond, peeled, unpeeled or blanched
+ciqual_food_name:fr: Amande, mondée, émondée ou blanchie
+description:en: The almond (Prunus amygdalus, syn. Prunus dulcis) is a species of tree native to Iran and surrounding countries, but widely cultivated elsewhere. The almond is also the name of the edible and widely cultivated seed of this tree.
+description:de: Der Mandelbaum (Prunus dulcis) ist eine Pflanzenart der Gattung Prunus in der Familie der Rosengewächse (Rosaceae). Seine Samen, die Mandeln, auch Mandelkerne genannt, werden als Nahrungsmittel und Kosmetikum genutzt.
+description:es: Prunus dulcis, el almendro,1 es un árbol de la familia de las rosáceas. Prunus dulcis var. dulcis se cultiva desde hace milenios para aprovechar sus semillas, las almendras, como alimento y como materia prima para obtener su aceite.
+description:fr: L'amandier (Prunus dulcis) est une espèce d'arbres de la famille des Rosaceae. Il produit un fruit charnu à noyau (ou drupe) dont la chair devient sèche à maturité et s’ouvre en deux valves, libérant un noyau contenant une amande comestible.
+description:nl: De amandelboom (Prunus dulcis) komt van de rozenfamilie en is een kleine loofboom met als vrucht de amandel.
+description:pt: Prunus dulcis, popularmente conhecida como amendoeira é uma espécie de árvores de folhas caducas da família Rosaceae. A semente do seu fruto é geralmente considerada como um fruto seco: a amêndoa.
+ecobalyse_alias:en: almond-shelled-with-skin-default
+ecobalyse_category:en: other_food_items
+ecobalyse_crop_group:en: FRUITS A COQUES
+ecobalyse_default_origin:en:
+ecobalyse_id:en: f470bfc2-9272-4897-8083-42787e3df37d
+ecobalyse_labels_en_organic_alias:en: almond-shelled-with-skin-default-organic
+ecobalyse_labels_en_organic_default_origin:en:
+ecobalyse_labels_en_organic_id:en: 64e2c40d-0565-4247-ac68-e189d6a88204
+ecobalyse_labels_en_organic_name:fr: Amande, décortiquée, avec peau BIO
+ecobalyse_labels_en_organic_scenario:en: organic
+ecobalyse_name:fr: Amande, décortiquée, avec peau Origine Inconnue
+ecobalyse_origins_en_france_alias:en: almond-shelled-with-skin-fr
+ecobalyse_origins_en_france_default_origin:en: FR
+ecobalyse_origins_en_france_id:en: 69a756eb-5360-434a-9c2c-b6650db97399
+ecobalyse_origins_en_france_name:fr: Amande, décortiquée, avec peau FR
+ecobalyse_origins_en_france_scenario:en: reference
+ecobalyse_scenario:en: import
+ecobalyse_transport_cooling:en: none
+# TODO Split French and English
+ifct_food_code:en: H001
+ifct_food_name:en: Almond
+usda_fdc_code:en: 170567
+usda_ndb_code:en: 12061
+usda_ndb_name:en: Nuts, almonds
+wikidata:en: Q184357
+
+en: plant
+ca: Planta
+cs: Rostlina
+da: plante
+de: pflanzlich
+es: planta
+fi: kasvi
+fr: Plante
+he: צמח
+hr: biljka
+hu: Növény
+it: Pianta
+ja: 植物
+lv: augs
+nb: plante
+nl: plant, planten
+pl: Roślina, rośliny, roślinny, roślinna, roślinne
+pt: Planta
+ru: Растение
+sv: Växt
+vegan:en: yes
+vegetarian:en: yes
+
+< en: added sugar
+en: honey
+ab: ацха
+af: Heuning
+ak: 3wu)
+am: ማር
+an: Miel
+ar: عسل النحل
+ay: Misk'i
+az: Bal
+ba: Бал
+be: мёд
+# bg: мед # also copper
+bn: মধু
+br: Mel
+bs: Med
+ca: mel
+co: mele
+cs: med
+cu: мєдъ
+cv: Пыл
+cy: Mêl
+da: honning
+de: Honig
+dv: މާމުއި
+ee: Anyitsi
+el: μέλι
+eo: mielo
+es: miel, miel de azahar, miel de abeja, miel de abejas
+et: mesi
+eu: Ezti
+fa: عسل
+fi: hunaja
+fo: hunangur
+fr: miel
+fy: huning
+ga: Mil
+gd: Mil
+gl: Mel
+gn: Eirete
+gu: મધુ
+gv: mill
+he: דבש
+hi: मधु
+hr: med
+ht: Siwo
+hu: méz
+hy: Մեղր
+ia: melle
+id: Madu
+io: Mielo
+is: Hunang
+it: miele
+iu: missuuttagaq
+ja: 蜂蜜, はちみつ, ハチミツ
+jv: Madu
+ka: თაფლი
+kk: Ара балы
+km: ទឹកឃ្មុំ
+kn: ಜೇನು
+ko: 벌꿀
+ku: Hingiv
+kw: mel
+ky: Бал
+la: Mel
+lb: Hunneg
+li: honing
+ln: Mafúta ma nzói
+lo: ມະທຸ
+lt: Medus
+lv: medus
+mk: Мед
+ml: തേൻ
+mn: Зөгийн бал
+mr: मध
+ms: madu
+mt: għasel
+my: ပျားရည်
+nb: honning
+ne: मह
+nl: honing
+nn: honning
+nv: Tsísʼná bitłʼizh
+oc: Mèl
+om: Damma
+or: ମହୁ
+os: муд
+pa: ਸ਼ਹਿਦ
+pl: miód, miodu, miody, miodowy, miodowa, miodowe
+ps: گبين
+pt: mel
+qu: Lachiwa misk'i
+rm: mel
+ro: miere
+ru: пчелиный мёд, мед, мёд, мёд натуральный, мед натуральный
+rw: Ubuki
+sa: मधु
+sc: Meli
+sd: ماکي
+se: miehta
+sh: Med
+si: මී පැණි
+sk: med
+sl: med
+sn: Huchi
+so: Malab
+sq: mjalti
+sr: мед, med
+su: Madu
+sv: honung
+sw: Asali
+ta: தேன்
+te: తేనె
+tg: Асал
+th: น้ำผึ้ง
+tk: bal
+tl: Pulot-pukyutan
+tr: Bal
+tt: Бал
+ug: ھەسەل
+uk: мед
+ur: شہد
+uz: Asal
+vi: Mật ong
+vo: miel
+wa: Låme
+wo: lem
+yi: האניג
+zh: 蜂蜜
+# ang:Huniȝ
+# arc:ܕܒܫܐ
+# arz:عسل
+# ast:Miel
+# azb:بال
+# bar:Heng
+# be-tarask:мёд
+# bxr:Бал
+# chy:Háhnomápano'êhasëö
+# ckb:ھەنگوین
+# crh-latn:bal
+# de-ch:Honig
+# dsb:mjod
+# en-ca:Honey
+# en-gb:Honey
+# frr:Hönang
+# fur:mîl
+# gag:bal
+# gom:म्होंव
+# got:̸̼̹̻̹
+# gsw:Honig
+# hak:Phûng-thòng
+# haw:meli
+# ilo:diro
+# jnh:Модз
+# krc:бал
+# lad:Myél
+# lez:Вирт
+# lfn:Miel
+# lij:Amê
+# lmo:Mel
+# ltg:mads
+# map-bms:Madu
+# mdf:Медь
+# mhr:Мӱй
+# mrj:Мӱ
+# myv:Поназ
+# nah:Neuctli
+# nan:Phang-bi̍t
+# nap:mmiele
+# nds:Honnig
+# nds-nl:Hoening
+# new:कस्ति
+# nrm:Mié
+# olo:Mezi
+# pnb:شہد
+# pt-br:mel
+# roa-tara:miele
+# rue:Мед
+# rup:Ñiari
+# ruq:m'ari
+# sah:Мүөт
+# scn:Meli
+# sco:Hinnie
+# sgs:Medos
+# shi:tammnt
+# sr-ec:мед
+# sr-el:med
+# srn:oni
+# stq:Huunich
+# tcy:ಚೀಯೊ/ತಿಗ
+# tet:bani-been
+# tly:عسل
+# tzm:ⵜⴰⵎⵎⵏⵜ
+# vec:miel
+# vep:Mezi
+# vls:Zêem
+# war:Dugos
+# wuu:蜂蜜
+# yue:蜜糖
+# zh-cn:蜂蜜
+# zh-hans:蜂蜜
+# zh-hant:蜂蜜
+ciqual_food_code:en: 31008
+ciqual_food_name:en: Honey
+ciqual_food_name:fr: Miel
+description:en: HONEY is a sweet, viscous food substance produced by bees and some related insects.
+description:de: Honig ist ein von Honigbienen zur eigenen Nahrungsvorsorge erzeugtes und vom Menschen genutztes Lebensmittel aus dem Nektar von Blüten oder den zuckerhaltigen Ausscheidungsprodukten verschiedener Insekten, dem sogenannten Honigtau.
+description:es: La miel es un fluido muy dulce y viscoso producido por abejas del género Apis, a partir del néctar de las flores o de secreciones de partes vivas de plantas o de excreciones de insectos chupadores de plantas (áfidos).
+description:fr: Le miel est une substance sucrée élaborée par les abeilles à miel à partir de nectar ou de miellat.
+description:it: Il miele è un alimento prodotto dalle api (Apis mellifera) a partire dal nettare o dalla melata.
+description:nl: Honing is een natuurlijke vloeibare zoete substantie die ontstaat als honingbijen en/of honingmieren nectar uit bloemen verzamelen en deze vervolgens omzetten.
+description:pt: O mel é um alimento, geralmente encontrado em estado líquido viscoso e açucarado, que é produzido pelas abelhas a partir do néctar recolhido de flores e processado pelas enzimas digestivas desses insetos.
+ecobalyse_alias:en: honey-default
+ecobalyse_category:en: other_food_items
+ecobalyse_default_origin:en:
+ecobalyse_id:en: 1ea191e2-0120-5095-a4e3-efc2c1d91545
+ecobalyse_name:fr: Miel Origine Inconnue
+ecobalyse_origins_en_europe_and_maghreb_alias:en: honey-eu
+ecobalyse_origins_en_europe_and_maghreb_default_origin:en: REM
+ecobalyse_origins_en_europe_and_maghreb_id:en: ebe04fb4-bd9f-52c4-a4d1-89105ae13bf2
+ecobalyse_origins_en_europe_and_maghreb_name:fr: Miel UE
+ecobalyse_origins_en_europe_and_maghreb_scenario:en: import
+ecobalyse_origins_en_france_alias:en: honey-fr
+ecobalyse_origins_en_france_default_origin:en: FR
+ecobalyse_origins_en_france_id:en: 87accb8f-37c1-4364-873a-5e8e67fd5811
+ecobalyse_origins_en_france_name:fr: Miel FR
+ecobalyse_origins_en_france_scenario:en: reference
+ecobalyse_scenario:en: import
+ecobalyse_transport_cooling:en: none
+usda_fdc_code:en: 169640
+usda_ndb_code:en: 19296
+usda_ndb_name:en: Honey
+vegan:en: no
+vegetarian:en: yes
+wikidata:en: Q10987
+wikipedia:en: https://en.wikipedia.org/wiki/Honey

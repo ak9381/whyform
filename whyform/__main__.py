@@ -1,0 +1,70 @@
+"""Whyform CLI.
+
+  python -m whyform build                          rebuild whyform.rl (needs data/off/ingredients.txt: scripts/fetch_off.sh)
+  python -m whyform show daybreak-bar              print every line on every surface
+  python -m whyform edit daybreak-bar mrp=449      change a pricing fact
+  python -m whyform edit daybreak-bar +en:milk-solids@"chocolate chips"   add an ingredient (to a part)
+  python -m whyform edit daybreak-bar en:date=>en:honey                  swap an ingredient
+"""
+import glob, json, os, shutil, sys
+from . import engine
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+STORE = os.environ.get('WHYFORM_RL', os.path.join(ROOT, 'whyform.rl'))
+
+
+def parse_change(arg):
+    part = None
+    if '@' in arg:
+        arg, part = arg.split('@', 1)
+    if '=>' in arg:
+        old, new = arg.split('=>', 1)
+        ch = {'swap': old, 'with': new}
+    elif arg.startswith('+'):
+        ch = {'add': arg[1:]}
+    elif arg.startswith('-'):
+        ch = {'remove': arg[1:]}
+    elif '=' in arg:
+        k, v = arg.split('=', 1)
+        ch = {'fact': k, 'value': json.loads(v)}
+    else:
+        raise SystemExit(f'cannot read change {arg!r}; see python -m whyform --help')
+    if part:
+        ch['part'] = part
+    return ch
+
+
+def main(argv):
+    if not argv or argv[0] in ('-h', '--help'):
+        print(__doc__)
+        return
+    cmd = argv[0]
+    if cmd == 'build':
+        off = os.path.join(ROOT, 'data', 'off', 'ingredients.txt')
+        if not os.path.exists(off):
+            raise SystemExit('missing data/off/ingredients.txt: run scripts/fetch_off.sh first')
+        if os.path.exists(STORE):
+            (shutil.rmtree if os.path.isdir(STORE) else os.remove)(STORE)
+        c = engine.connect(STORE)
+        n, e = engine.load_taxonomy(c, off)
+        for f in sorted(glob.glob(os.path.join(ROOT, 'data', 'demo', '*.json'))):
+            engine.add_product(c, json.load(open(f)))
+        print(f'built {STORE}: {n} ingredients, {e} IS_A edges, demo products from data/demo/')
+        return
+    c = engine.connect(STORE)
+    if cmd == 'show':
+        for k, v in sorted(engine.lines(c, argv[1]).items()):
+            print(f'{k:16} {v}')
+    elif cmd == 'edit':
+        res = engine.edit(c, argv[1], parse_change(argv[2]))
+        print('facts changed:', ', '.join(res['changed_facts']) or 'none')
+        for l in res['lines']:
+            flag = '  (was approved: needs re-approval)' if l['was_approved'] else ''
+            print(f"\n{l['claim']}{flag}\n  - {l['before']}\n  + {l['after']}\n  why: {' -> '.join(l['path'])}")
+        print('\napproved lines left as they were:', ', '.join(res['untouched_approved']) or 'none')
+    else:
+        raise SystemExit(f'unknown command {cmd!r}')
+
+
+if __name__ == '__main__':
+    main(sys.argv[1:])

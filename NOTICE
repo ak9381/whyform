@@ -1,0 +1,16 @@
+Whyform
+Copyright 2026 Akash Kota Raju. Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+Third-party data
+----------------
+Ingredient taxonomy: Open Food Facts (https://openfoodfacts.org), taxonomies/food/ingredients.txt
+from github.com/openfoodfacts/openfoodfacts-server at commit ebb4273df717e176456c15b48099d948163df6b9.
+The Open Food Facts database is available under the Open Database License (ODbL 1.0);
+individual contents under the Database Contents License (DbCL 1.0).
+The ingredient graph inside whyform.rl and tests/fixtures/ingredients-min.txt are derived from it
+and are shared under the ODbL 1.0 (https://opendatacommons.org/licenses/odbl/1-0/).
+
+Open Food Facts states its data "must not be used for medical purposes". Whyform output is a draft
+for human approval, never a legal label or an allergy safety check.
+
+Relate (relate-db) is Apache-2.0 software by Neo4j, Inc., used as a dependency, not redistributed.
