@@ -12,7 +12,7 @@ import { planItems, checkDecision, approvalsJsonl, proposedChip, mappingWords, r
   FALLBACK, BUILT_TITLE, PICK_LABEL, NOT_PLAN, isPlan, link, builtFrom, builtFromHtml, designParts } from './sources.js';
 import { nice, plainError, readerName, READER_SHORT } from './labels.js';
 import { esc, recipeNotes, recipeRows, rivalNote, whyParts, pathHtml, highlights, causeHtml, barHtml, nodeCard, surfaceOf, askFirst, undoOf,
-  sectionRoles, topWorry, keepSlots, recallHtml, ttSumHtml, ownNote, impactHtml } from './views.js';
+  sectionRoles, topWorry, keepSlots, recallHtml, ttSumHtml, ownNote, impactHtml, impactDefault } from './views.js';
 
 const DEMO_PRODUCT = { us: 'daybreak-bar-us', in: 'daybreak-bar' };
 const PRODUCT = { ...DEMO_PRODUCT }; // a market's product becomes OWN once a person loads their own file
@@ -61,6 +61,8 @@ document.addEventListener('click', ev => {
 // ---------- the More sheet in Keep it true: over the left panel, a bottom sheet on a phone. Escape or Close shuts it ----------
 function openSheet() {
   $('#moreSheet').hidden = false; $('#moreBtn').setAttribute('aria-expanded', 'true');
+  const start = impactDefault(wf, state.lastEdit); // never an example that reaches nothing on the bar on screen
+  if ($('#impInput').value !== start) { $('#impInput').value = start; $('#impOut').replaceChildren(); }
   $('#moreTitle').focus();
 }
 function closeSheet(focus = true) {
@@ -154,6 +156,7 @@ function ownLabels() {
   $('#previewLabel').textContent = mine ? 'Your numbers, your file' : 'Sample numbers, fictional brand';
   for (const el of [$('#tryFirst').parentElement, $('#story')]) el.hidden = mine; // the demo switch is pea protein to whey: More has the changes for your recipe
 }
+let own = null; // the person's product as last loaded whole, put back if a later one fails to build
 async function loadOwn(file) {
   const msg = $('#ownMsg');
   msg.classList.remove('ok');
@@ -161,9 +164,8 @@ async function loadOwn(file) {
   if (file.size > OWN_MAX) { msg.textContent = 'The file is over 64 KB. Nothing was loaded.'; return; } // before reading it
   let product, flagged;
   try { [product, flagged] = wf.readProduct(await file.text()); } catch (err) { msg.textContent = err.message; return; } // nothing changed
-  wf.dropProduct(OWN); // a second file replaces the first
-  wf.addProduct(product);
-  wf.packFrom(OWN, DEMO_PRODUCT[product.market]);
+  try { wf.replaceOwn(product, DEMO_PRODUCT[product.market], own); } catch (err) { msg.textContent = `${plainError(err.message)} Nothing was loaded.`; return; } // a second file replaces the first
+  own = { product, ref: DEMO_PRODUCT[product.market] };
   Object.assign(PRODUCT, DEMO_PRODUCT, { [product.market]: OWN });
   state.market = product.market; save('market', state.market); syncPills();
   Object.assign(state, { stories: {}, lastEdit: null, changed: new Set(), old: {}, moved: false });
@@ -195,7 +197,7 @@ function startBrief() {
   if (run?.note) $('#briefNote').textContent = `"${run.note}"`;
   const bar = () => { // the drawn wrapper carries the typed name, and a price tag in the market's currency
     const n = $('#briefName').value.trim() || wf.productName(pid());
-    $('#briefBar').innerHTML = `${barSvg(decode(NEUTRAL, wf.palettes()), n, 'big')}<span class="tag-price">${state.market === 'us' ? '$' : '₹'}</span>`;
+    $('#briefBar').innerHTML = `${barSvg(decode(NEUTRAL, wf.palettes()), n, 'big', pid() !== OWN)}<span class="tag-price">${state.market === 'us' ? '$' : '₹'}</span>`;
   };
   const paint = () => { document.querySelectorAll('[data-brief-market]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.briefMarket === state.market))); bar(); };
   document.querySelectorAll('[data-brief-market]').forEach(b => { b.onclick = () => { state.market = b.dataset.briefMarket; save('market', state.market); syncPills(); paint(); }; });
@@ -427,7 +429,7 @@ function startTaste() {
       const design = wf.designAt(pid(), state.viewer, x, y, plan);
       const k = decode({ ...NEUTRAL, ...a, ...styleAt(x, y, info), ...Object.fromEntries(STYLE_DIMS.map(d => [d, a[d] ?? 0.5])) }, wf.palettes());
       return `<div class="opt" role="button" tabindex="0" data-end="${pole.end}" aria-label="${esc(pole.label)}">
-        <div class="thumb" aria-hidden="true">${renderPage({ name: wf.productName(pid()), plan, lines, facts, recipe, design, k, interactive: false, showWhy: false })}</div>
+        <div class="thumb" aria-hidden="true">${renderPage({ pid: pid(), name: wf.productName(pid()), plan, lines, facts, recipe, design, k, interactive: false, showWhy: false })}</div>
         <div class="cap"><b title="${esc(nice(pole.technique))}">${esc(pole.label)}</b></div></div>`;
     }).join('');
     let busy = false;
@@ -470,7 +472,7 @@ function startProfile() {
   $('#tasteChips').innerHTML = (words || ['in the middle']).map((w, j) => `<li style="--i:${j}">${esc(w)}</li>`).join('');
   $('#tasteChips').setAttribute('aria-label', `Your taste: ${words ? words.join(', ') : 'in the middle'}`);
   const plan = wf.pagePlan(pid(), state.viewer); // your page, drawn in your taste
-  $('#profilePage').innerHTML = renderPage({ name: wf.productName(pid()), plan, lines: wf.lines(pid()), facts: wf.facts(pid()), recipe: recipeNotes(wf, pid()),
+  $('#profilePage').innerHTML = renderPage({ pid: pid(), name: wf.productName(pid()), plan, lines: wf.lines(pid()), facts: wf.facts(pid()), recipe: recipeNotes(wf, pid()),
     design: wf.designAt(pid(), state.viewer, p[0], p[1], plan), k: decode(t, wf.palettes()), interactive: false, showWhy: false });
   const leans = wf.saveTaste(pid(), t);
   $('#profileDims').innerHTML = pairs.map(pr => {
@@ -597,7 +599,7 @@ function designFor(x, y) {
   return hit;
 }
 
-const pageArgs = () => ({ name: wf.productName(pid()), plan: state.plan, lines: wf.lines(pid()), facts: wf.facts(pid()), recipe: recipeNotes(wf, pid()) });
+const pageArgs = () => ({ pid: pid(), name: wf.productName(pid()), plan: state.plan, lines: wf.lines(pid()), facts: wf.facts(pid()), recipe: recipeNotes(wf, pid()) });
 function draw(x, y) {
   let found, ms;
   try { [found, ms] = designFor(x, y); } catch {
@@ -853,7 +855,7 @@ $('#impInput').addEventListener('input', ev => {
 $('#impForm').addEventListener('submit', async ev => {
   ev.preventDefault();
   const out = $('#impOut'), node = nodeOf($('#impInput').value), my = runId;
-  if (!node) { out.textContent = 'That is not in the graph. Try dairy or milk.'; return; }
+  if (!node) { out.textContent = 'That is not in the graph. Try milk or almond.'; return; }
   const data = await barData(); // the 1,000 real bars join the graph on first use
   if (!data || my !== runId) return;
   const t0 = performance.now();
@@ -980,7 +982,7 @@ function download(name, type, text) {
   setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 }
 const SHIP_URL = 'https://example.com/daybreak-bar';
-const jsonld = () => shipJsonld(wf.facts(pid()), wf.productName(pid()), state.market);
+const jsonld = () => shipJsonld(wf.facts(pid()), wf.productName(pid()), state.market, pid());
 function shipUrl() {
   const v = $('#shipUrl')?.value.trim();
   try { return /^https?:$/.test(new URL(v).protocol) ? v : SHIP_URL; } catch { return SHIP_URL; }

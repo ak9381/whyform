@@ -592,6 +592,19 @@ export class Whyform {
     this.query('MATCH (k:Concern) UNWIND k.claims AS key MATCH (cl:Claim {product: $p, key: key}) MERGE (k)-[:ANSWERED_BY]->(cl)', { p: pid });
   }
 
+  // Replace the person's product with a new one, whole or not at all: if building it fails, the previous one
+  // (or none) is put back, so nothing is half built. ref: the demo product whose template lines it copies.
+  replaceOwn(product, ref, previous = null) {
+    this.dropProduct(OWN);
+    try {
+      this.addProduct(product); this.packFrom(OWN, ref);
+    } catch (err) {
+      this.dropProduct(OWN);
+      if (previous) { this.addProduct(previous.product); this.packFrom(OWN, previous.ref); }
+      throw err;
+    }
+  }
+
   // A loaded product leaves no trace: its lines, facts, parts, rival, taste and the product itself.
   dropProduct(pid) {
     this.query('MATCH (x) WHERE (x:Claim OR x:Fact) AND x.product = $p DETACH DELETE x', { p: pid });

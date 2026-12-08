@@ -1,6 +1,7 @@
 // The ship pack: search tags, sitemap, robots, llms.txt, brand kit and keywords, all derived from the graph
 // and the decoded taste. Pure functions, no network, so they re-derive the moment a fact changes.
 
+import { OWN } from './engine.js';
 import { dietValues, render } from './claims.js';
 import { swatches, toCss, toTokens } from './palette.js';
 
@@ -118,9 +119,9 @@ export function keywordsTxt(list) {
 }
 
 // Product schema. Diet facts are additionalProperty entries: schema.org suitableForDiet is not a Product property.
-export function jsonld(f, name, market) {
+export function jsonld(f, name, market, pid = null) {
   const g = { allergens: [], ...f };
-  return JSON.stringify({ '@context': 'https://schema.org', '@type': 'Product', name, ...(name.startsWith('Daybreak ') ? { brand: 'Daybreak' } : {}), // a renamed product has no known brand
+  return JSON.stringify({ '@context': 'https://schema.org', '@type': 'Product', name, ...(pid !== OWN && name.startsWith('Daybreak ') ? { brand: 'Daybreak' } : {}), // never on a person's own product; a renamed demo has no known brand
     description: `${render('hero.tagline', g, name)} ${render('faq.allergens', g, name)}`,
     image: 'product.png', // the Ship step's product image, next to page.html; Google does not take SVG for a product image
     offers: { '@type': 'Offer', price: String(f.code_price), priceCurrency: market === 'us' ? 'USD' : 'INR',

@@ -1,5 +1,6 @@
 import { money, adItems, adParts, chars, HEADLINE, DESCRIPTION, NOT_ENOUGH } from './claims.js';
 import { nice, lineName, factName } from './labels.js';
+import { OWN } from './engine.js';
 import { derive, pick, swatches } from './palette.js';
 
 // Decode a taste profile (six values, 0..1) into the look and voice of the generated page, then build the page
@@ -41,7 +42,8 @@ export function pageCss(k) {
 }
 
 // A drawn bar, so the page never borrows anyone's photo. The wrapper takes the decoded brand colour.
-export function barSvg(k, name, cls = '') {
+// brand: false on a person's own product, so our fictional brand mark never lands on it.
+export function barSvg(k, name, cls = '', brand = true) {
   const short = name.replace(/ Bar$/, ''), words = esc(short);
   const size = Math.min(27, Math.floor(250 / (short.length * 0.56))); // fit the name inside the 250 px face of the wrapper
   return `<svg class="pg-bar ${cls}" viewBox="0 0 320 150" role="img" aria-label="${esc(name)} wrapper">
@@ -50,7 +52,7 @@ export function barSvg(k, name, cls = '') {
   <path d="M14 34 L34 22 L34 128 L14 116 Z M306 34 L286 22 L286 128 L306 116 Z" fill="${k.ink}" opacity=".28"/>
   ${[42, 52, 62, 72, 82, 92, 102, 112].map(y => `<path d="M14 ${y} l-7 4 l7 4 M306 ${y} l7 4 l-7 4" fill="none" stroke="${k.ink}" opacity=".3"/>`).join('')}
   <text x="160" y="76" text-anchor="middle" fill="${k.onBrand}" font-family="${k.display.replace(/"/g, "'")}" font-size="${size}" font-weight="${k.displayWeight}">${words}</text>
-  <text x="160" y="102" text-anchor="middle" fill="${k.onBrand}" font-family="'Public Sans',sans-serif" font-size="11" letter-spacing="3">${name.startsWith('Daybreak ') ? 'DAYBREAK' : ''}</text>
+  <text x="160" y="102" text-anchor="middle" fill="${k.onBrand}" font-family="'Public Sans',sans-serif" font-size="11" letter-spacing="3">${brand ? 'DAYBREAK' : ''}</text>
 </svg>`;
 }
 
@@ -62,10 +64,10 @@ const STARS = n => '★'.repeat(Math.round(n)) + '☆'.repeat(5 - Math.round(n))
 
 const T = {};
 
-T['split-hero'] = c => `<div class="t-split">${heroCopy(c)}<div class="t-art">${barSvg(c.k, c.name)}</div></div>`;
+T['split-hero'] = c => `<div class="t-split">${heroCopy(c)}<div class="t-art">${barSvg(c.k, c.name, '', c.brand)}</div></div>`;
 T['statement-hero'] = c => `<div class="t-statement">${badges(c)}<h2>${esc(c.name)}</h2><p class="pg-tag">${tag(c)}</p>
-  <div class="t-statement-row">${priceBits(c)}${cta(c)}</div>${barSvg(c.k, c.name, 'small')}</div>`;
-T['campaign-hero'] = c => `<div class="t-campaign"><div class="t-campaign-band">${barSvg(c.k, c.name, 'big')}</div>
+  <div class="t-statement-row">${priceBits(c)}${cta(c)}</div>${barSvg(c.k, c.name, 'small', c.brand)}</div>`;
+T['campaign-hero'] = c => `<div class="t-campaign"><div class="t-campaign-band">${barSvg(c.k, c.name, 'big', c.brand)}</div>
   <div class="t-campaign-copy">${badges(c, 'stickers')}<h2>${esc(c.name)}</h2><p class="pg-tag">${tag(c)}</p>${priceBits(c)}${cta(c)}</div></div>`;
 
 T['faq-accordion'] = c => {
@@ -164,7 +166,7 @@ function paletteWhy(k) {
 // design: {slot: {pattern, sections, example_sites, driver_technique}}; plan: engine.pagePlan(pid, viewer)
 // cards: Whyform.patternCards(), so a provisional pattern id is labelled a candidate, never shown as canonical
 // roles: views.sectionRoles(), the page-job role card per section; kept: the concern whose section is kept for the reader's top worry
-export function renderPage({ name, plan, lines, facts, recipe, design, k, changed = new Set(), old = {}, interactive = true, showWhy = true, cards = {}, roles = {}, kept = null }) {
+export function renderPage({ name, plan, lines, facts, recipe, design, k, changed = new Set(), old = {}, interactive = true, showWhy = true, cards = {}, roles = {}, kept = null, pid = null }) {
   const mark = key => {
     const v = lines[key];
     if (changed.has(key)) return `<span class="pg-new" data-claim="${key}">${old[key] ? `<del>${esc(old[key])}</del> ` : ''}${esc(v ?? 'Line removed')}</span>`;
@@ -187,7 +189,7 @@ export function renderPage({ name, plan, lines, facts, recipe, design, k, change
   };
   const warn = sec => sec.warning?.length ? `<div class="pg-warn"><b>Contains ${esc(sec.warning.map(w => nice(w.allergen)).join(' and '))}. Not for a ${esc(nice(sec.warning[0].allergen).replace(/s$/, ''))} allergy.</b>
     <span class="path">${esc(sec.warning[0].path.map(nice).join(' \u2192 '))} \u2192 ${esc(nice(sec.warning[0].allergen))}</span></div>` : '';
-  const base = { k, name, lines, facts, recipe: flatRecipe, mark, interactive, changed, old };
+  const base = { k, name, lines, facts, recipe: flatRecipe, mark, interactive, changed, old, brand: pid !== OWN };
   const heroD = design.hero || { pattern: 'split-hero' };
   const heroSec = { question: '', lines: {} };
   const hero = `<header class="pg-sec pg-hero p-${heroD.pattern}">${chip(design.hero, 'hero')}${(T[heroD.pattern] || T['split-hero'])({ ...base, sec: heroSec })}</header>`;

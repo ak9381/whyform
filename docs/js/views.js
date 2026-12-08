@@ -279,6 +279,14 @@ export function ownNote(name, flagged) {
 }
 
 // ---------- before you change it (Keep it true, More) ----------
+// What the walk opens on: after a recipe change, the allergen the new ingredient carries (milk after the whey switch),
+// or the ingredient itself; with no change yet, almond, which the demo bars hold.
+export function impactDefault(wf, lastEdit) {
+  const id = lastEdit?.change?.with || lastEdit?.change?.add;
+  if (!id) return 'almond';
+  const up = allergenPath(wf, id);
+  return nice(up ? up.allergens.split(',')[0].trim() : id);
+}
 // rows: wf.impact(kind, id). The lines on the product on screen, the real bars and their lines, a few codes, the time.
 export function impactHtml({ label, kind, rows, pid, ms, total }) {
   const mine = rows.find(r => r.id === pid), bars = rows.filter(r => r.catalogue);
@@ -286,7 +294,7 @@ export function impactHtml({ label, kind, rows, pid, ms, total }) {
   const n = v => v.toLocaleString('en-US');
   const codes = bars.slice(0, 3).map(r => r.id.replace(/^off:/, ''));
   return `<p class="imp-line"><b>${mine ? `${n(mine.lines.length)} lines` : 'No line'}</b> on your bar ${mine ? 'read' : 'reads'} it.</p>
-<p class="imp-line"><b>${n(bars.length)} of ${n(total)} real bars</b> reach it: ${n(bars.length * perBar)} lines.</p>
+<p class="imp-line"><b>${n(bars.length)} of ${n(total)} real bars</b> reach it: ${n(bars.length * perBar)} lines would read it (${n(perBar)} per bar).</p>
 ${codes.length ? `<p class="imp-codes mono">${codes.map(esc).join(', ')}${bars.length > 3 ? ` and ${n(bars.length - 3)} more` : ''}</p>` : ''}
 <p class="imp-time mono">Relate ${Math.round(ms)} ms, one walk</p>
 <div class="why-only"><p class="sub">A line here reads a fact that ${esc(label)} can move. Only lines whose words change get rewritten.</p>
