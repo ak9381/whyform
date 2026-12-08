@@ -1,0 +1,234 @@
+{
+  "tools": [
+    {
+      "name": "fetch_off_taxonomy",
+      "wraps": "scripts/fetch_off.sh",
+      "pinned": "openfoodfacts-server commit ebb4273df717e176456c15b48099d948163df6b9",
+      "reads": "https://raw.githubusercontent.com/openfoodfacts/openfoodfacts-server/<commit>/taxonomies/food/ingredients.txt",
+      "writes": "a snapshot of the Open Food Facts ingredient taxonomy and its sha256"
+    },
+    {
+      "name": "import_off_taxonomy",
+      "wraps": "whyform/off.py",
+      "reads": "the taxonomy snapshot: name lines (en: Name, ...), parent lines (< en:Parent), property lines (allergens:en:, vegan:en:, vegetarian:en:)",
+      "writes": "Ingredient nodes (id, vegan, vegetarian), (:Ingredient)-[:IS_A]->(:Ingredient), (:Ingredient)-[:CARRIES]->(:Allergen); each with its source line"
+    },
+    {
+      "name": "fetch_openfda_recalls",
+      "wraps": "scripts/fetch_sources.py (Task 29)",
+      "reads": "https://api.fda.gov/food/enforcement.json with a fixed query and dates",
+      "writes": "a snapshot of the FDA food enforcement records and its sha256"
+    },
+    {
+      "name": "import_openfda_recalls",
+      "wraps": "whyform/sources.py openfda_enforcement parser (Task 29)",
+      "reads": "the records snapshot: recall_number, event_id, classification, reason_for_recall, report_date, the printed ingredient list",
+      "writes": "Recall nodes (id = recall number, event_id, classification, reason, report_date, has_list), (:Recall)-[:LISTS]->(:Ingredient), (:Recall)-[:UNDECLARED]->(:Allergen); firm, address and description fields are never written"
+    },
+    {
+      "name": "load_products",
+      "wraps": "whyform/engine.py product loaders",
+      "reads": "data/catalogue/bars.json (real snack bars from Open Food Facts, by product code) and data/demo/*.json (the demo brand's products)",
+      "writes": "Product nodes with their recipe (CONTAINS ingredients), pricing facts and diet facts"
+    }
+  ],
+  "facts": [
+    "allergens",
+    "certified_gluten_free",
+    "code_price",
+    "demo",
+    "emi",
+    "emi_months",
+    "in_stock",
+    "market",
+    "mrp",
+    "name",
+    "return_days",
+    "review_avg",
+    "review_count",
+    "rival_allergens",
+    "rival_name",
+    "rival_price",
+    "rival_vegan",
+    "savings",
+    "savings_pct",
+    "ship_fee",
+    "ship_threshold",
+    "ships_free",
+    "vegan",
+    "vegetarian"
+  ],
+  "claims": [
+    {
+      "id": "hero.badges",
+      "surface": "page",
+      "uses": [
+        "vegan",
+        "allergens",
+        "certified_gluten_free"
+      ]
+    },
+    {
+      "id": "hero.tagline",
+      "surface": "page",
+      "uses": [
+        "vegan"
+      ]
+    },
+    {
+      "id": "hero.price",
+      "surface": "page",
+      "uses": [
+        "code_price",
+        "mrp",
+        "market"
+      ]
+    },
+    {
+      "id": "offer.savings",
+      "surface": "page",
+      "uses": [
+        "savings",
+        "savings_pct",
+        "market"
+      ]
+    },
+    {
+      "id": "offer.shipping",
+      "surface": "page",
+      "uses": [
+        "ships_free",
+        "ship_threshold",
+        "ship_fee",
+        "market"
+      ]
+    },
+    {
+      "id": "pricing.emi",
+      "surface": "page",
+      "uses": [
+        "emi",
+        "emi_months",
+        "market"
+      ]
+    },
+    {
+      "id": "faq.allergens",
+      "surface": "page",
+      "uses": [
+        "allergens"
+      ]
+    },
+    {
+      "id": "faq.vegan",
+      "surface": "page",
+      "uses": [
+        "vegan"
+      ]
+    },
+    {
+      "id": "faq.returns",
+      "surface": "page",
+      "uses": [
+        "return_days"
+      ]
+    },
+    {
+      "id": "ad.diet",
+      "surface": "ads",
+      "uses": [
+        "vegan",
+        "allergens",
+        "certified_gluten_free"
+      ]
+    },
+    {
+      "id": "ad.price",
+      "surface": "ads",
+      "uses": [
+        "savings_pct",
+        "ships_free",
+        "return_days"
+      ]
+    },
+    {
+      "id": "seo.title",
+      "surface": "seo",
+      "uses": [
+        "vegan",
+        "allergens",
+        "certified_gluten_free",
+        "name"
+      ]
+    },
+    {
+      "id": "seo.description",
+      "surface": "seo",
+      "uses": [
+        "code_price",
+        "allergens",
+        "market"
+      ]
+    },
+    {
+      "id": "jsonld.offer",
+      "surface": "schema",
+      "uses": [
+        "code_price",
+        "market",
+        "in_stock"
+      ]
+    },
+    {
+      "id": "jsonld.diet",
+      "surface": "schema",
+      "uses": [
+        "vegan",
+        "vegetarian",
+        "allergens",
+        "certified_gluten_free"
+      ]
+    },
+    {
+      "id": "aeo.answer",
+      "surface": "aeo",
+      "uses": [
+        "vegan",
+        "allergens",
+        "name"
+      ]
+    },
+    {
+      "id": "proof.reviews",
+      "surface": "page",
+      "uses": [
+        "review_avg",
+        "review_count",
+        "demo"
+      ]
+    },
+    {
+      "id": "compare.rival",
+      "surface": "page",
+      "uses": [
+        "allergens",
+        "vegan",
+        "rival_allergens",
+        "rival_vegan",
+        "rival_price",
+        "code_price",
+        "rival_name",
+        "market"
+      ]
+    },
+    {
+      "id": "email.subject",
+      "surface": "email",
+      "uses": [
+        "savings_pct",
+        "vegan",
+        "name"
+      ]
+    }
+  ]
+}

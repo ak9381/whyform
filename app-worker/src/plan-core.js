@@ -1,0 +1,344 @@
+// The planner's rules with no model call, no key and no env: the food allow-list, the fetch rules, the excerpt with
+// the openFDA scrub, the <fetched_data> block, the checks on needs, mappings and plan.json, and the plan assembly.
+// A port of whyform/builder/fetch.py and schemas.py and of the assembly in plan.py, byte for byte where the bytes
+// reach a model request or a run file. planner.js (hosted Claude) and the MCP agent (Task 60) both use it.
+
+export const HOSTS = ['api.fda.gov', 'world.openfoodfacts.org', 'wiki.openfoodfacts.org', 'schema.org'];
+const HOST_SUFFIX = '.fda.gov';
+const GITHUB = { 'github.com': '/openfoodfacts/', 'raw.githubusercontent.com': '/openfoodfacts/' };
+export const CAP_BYTES = 2 * 1024 * 1024;
+export const TIMEOUT_MS = 10_000;
+export const USER_AGENT = 'whyform-builder/1.0';
+export const EXCERPT = 2000;
+const FDA_KEEP = ['recall_number', 'event_id', 'classification', 'report_date', 'status']; // no FDA free text, ever
+const MAX_REDIRECTS = 10; // urllib's max_redirections
+
+// ---- Python's json.dumps and repr, so the bytes match the Python builder ----
+
+// json.dumps(x, indent=indent, sort_keys=sort, ensure_ascii=ascii). Separators are Python's defaults.
+// shortcut: numbers print as JS prints them (Python writes 2.0 and 1e-07 differently); the planner's files hold
+// integers only, so it never shows. Upgrade if a float ever reaches a run file.
+export function pyJson(x, { indent = null, sort = false, ascii = false } = {}, level = 0) {
+  if (x === null || x === undefined) return 'null';
+  if (typeof x === 'boolean' || typeof x === 'number') return String(x);
+  if (typeof x === 'string') {
+    const s = JSON.stringify(x);
+    return ascii ? s.replace(/[^\x20-\x7e]/g, c => '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0')) : s;
+  }
+  const o = { indent, sort, ascii }, arr = Array.isArray(x);
+  const keys = arr ? null : sort ? Object.keys(x).sort() : Object.keys(x);
+  const items = arr ? x.map(v => pyJson(v, o, level + 1)) : keys.map(k => pyJson(k, o) + ': ' + pyJson(x[k], o, level + 1));
+  const [open, close] = arr ? ['[', ']'] : ['{', '}'];
+  if (!items.length) return open + close;
+  if (indent === null) return open + items.join(', ') + close;
+  const pad = '\n' + ' '.repeat(indent * (level + 1));
+  return open + pad + items.join(',' + pad) + '\n' + ' '.repeat(indent * level) + close;
+}
+
+// runs.write_json: the bytes of every run file (plan.json, calls/NNN.json, fetches/NNN.json).
+export const runFile = obj => pyJson(obj, { indent: 2 }) + '\n';
+
+// Python repr of a string, list or None, as error messages print it.
+// shortcut: non-printable means C0, DEL to NBSP and soft hyphen; Python's full Unicode printable table is wider.
+export function pyRepr(x) {
+  if (x === null || x === undefined) return 'None';
+  if (Array.isArray(x)) return '[' + x.map(pyRepr).join(', ') + ']';
+  if (typeof x !== 'string') return typeof x === 'boolean' ? (x ? 'True' : 'False') : String(x);
+  const q = x.includes("'") && !x.includes('"') ? '"' : "'";
+  const esc = { '\\': '\\\\', '\n': '\\n', '\r': '\\r', '\t': '\\t', [q]: '\\' + q };
+  return q + [...x].map(c => {
+    if (esc[c]) return esc[c];
+    const n = c.codePointAt(0);
+    return n < 0x20 || (n >= 0x7f && n <= 0xa0) || n === 0xad ? '\\x' + n.toString(16).padStart(2, '0') : c;
+  }).join('') + q;
+}
+const pyStr = x => (x === null || x === undefined ? 'None' : String(x));
+
+// ---- URLs: urllib.parse.urlsplit, the parts url_problem and allowed read ----
+
+// Throws as Python does: a bad IPv6 netloc, or a port that is not a number in 0 to 65535 (read as .port).
+export function urlsplit(url) {
+  url = String(url).replace(/^[\x00-\x20]+/, '').replace(/[\t\r\n]/g, '');
+  let scheme = '', rest = url;
+  const m = /^([a-zA-Z][a-zA-Z0-9+.-]*):/.exec(url);
+  if (m) { scheme = m[1].toLowerCase(); rest = url.slice(m[0].length); }
+  let netloc = '';
+  if (rest.startsWith('//')) {
+    const end = rest.slice(2).search(/[/?#]/);
+    netloc = end < 0 ? rest.slice(2) : rest.slice(2, 2 + end);
+    rest = end < 0 ? '' : rest.slice(2 + end);
+    if (netloc.includes('[') !== netloc.includes(']')) throw new Error('Invalid IPv6 URL');
+  }
+  const path = rest.split(/[?#]/)[0];
+  const at = netloc.lastIndexOf('@'), info = at < 0 ? null : netloc.slice(0, at), hostinfo = netloc.slice(at + 1);
+  const colon = info === null ? -1 : info.indexOf(':');
+  const username = info === null ? null : colon < 0 ? info : info.slice(0, colon);
+  const password = colon < 0 ? null : info.slice(colon + 1);
+  let host, port;
+  if (hostinfo.includes('[')) {
+    const br = hostinfo.slice(hostinfo.indexOf('[') + 1), close = br.indexOf(']');
+    host = close < 0 ? br : br.slice(0, close);
+    const after = close < 0 ? '' : br.slice(close + 1);
+    port = after.includes(':') ? after.slice(after.indexOf(':') + 1) : '';
+  } else {
+    const c = hostinfo.indexOf(':');
+    host = c < 0 ? hostinfo : hostinfo.slice(0, c);
+    port = c < 0 ? '' : hostinfo.slice(c + 1);
+  }
+  if (port) {
+    if (!/^[0-9]+$/.test(port)) throw new Error(`Port could not be cast to integer value as ${pyRepr(port)}`);
+    port = Number(port);
+    if (port > 65535) throw new Error('Port out of range 0-65535');
+  } else port = null;
+  return { scheme, host: host ? host.toLowerCase() : null, port, username, password, path };
+}
+
+// fetch.url_problem: a plain reason a URL cannot be fetched at all, or null. Never throws.
+export function urlProblem(url) {
+  let u;
+  try { u = urlsplit(url); } catch (e) { return `${pyRepr(String(url))} is not a valid URL (${e.message.toLowerCase()})`; }
+  const r = pyRepr(String(url));
+  if (u.scheme !== 'https') return `${r} is not https`;
+  if (!u.host) return `${r} has no host`;
+  if (u.username || u.password) return `${r} carries a user name or password`;
+  if (u.port !== null && u.port !== 443) return `${r} names port ${u.port}; use the default https port`;
+  if (/[\s\x00-\x1f]/.test(String(url))) return `${r} contains spaces or control characters`;
+  return null;
+}
+
+// fetch.allowed: the food pack's allow-list, plus any host the owner named.
+export function allowed(url, extraHosts = []) {
+  if (urlProblem(url)) return false;
+  const u = urlsplit(url);
+  if (u.host in GITHUB) return u.path.startsWith(GITHUB[u.host]);
+  return HOSTS.includes(u.host) || u.host === 'fda.gov' || u.host.endsWith(HOST_SUFFIX) || extraHosts.includes(u.host);
+}
+
+// ---- Fetch ----
+
+// The first n code points, as a Python slice counts them.
+const head = (s, n) => { let i = 0, k = 0; for (const c of s) { if (k++ === n) return s.slice(0, i); i += c.length; } return s; };
+
+// fetch._excerpt: the first EXCERPT characters. For api.fda.gov the record keeps its field names, but every value
+// outside FDA_KEEP becomes "<text>": firms, addresses and reasons never leave here.
+export function excerpt(url, bytes) {
+  const text = new TextDecoder('utf-8', { ignoreBOM: true }).decode(bytes);
+  let host = null;
+  try { host = urlsplit(url).host; } catch { /* not a URL: not api.fda.gov */ }
+  if (host !== 'api.fda.gov') return head(text, EXCERPT);
+  let doc;
+  try { doc = JSON.parse(text); } catch { return ''; }
+  const scrub = (x, key = null) => {
+    if (Array.isArray(x)) return x.map(v => scrub(v, key));
+    if (x && typeof x === 'object') return Object.fromEntries(Object.entries(x).map(([k, v]) => [k, scrub(v, k)]));
+    return FDA_KEEP.includes(key) || key === null || typeof x !== 'string' ? x : '<text>';
+  };
+  const isDict = doc && typeof doc === 'object' && !Array.isArray(doc);
+  const out = isDict ? { meta: doc.meta ?? null, results: (Array.isArray(doc.results) ? doc.results : []).slice(0, 1).map(r => scrub(r)) } : {};
+  return head(pyJson(out, { sort: true, ascii: true }), EXCERPT);
+}
+
+const hex = buf => [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
+export const nowStamp = () => new Date().toISOString().slice(0, 19) + 'Z';
+
+// The body, at most CAP_BYTES + 1 bytes read.
+async function readCapped(res) {
+  const chunks = [];
+  let n = 0;
+  const reader = res.body?.getReader();
+  while (reader && n <= CAP_BYTES) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    chunks.push(value), n += value.length;
+  }
+  await reader?.cancel().catch(() => {});
+  const all = new Uint8Array(n);
+  let o = 0;
+  for (const c of chunks) all.set(c, o), o += c.length;
+  return all;
+}
+
+// fetch._live: (status, bytes, truncated). GET only, a generic user agent, redirects followed by hand and refused
+// off the list, 10 s for the whole fetch. Errors become a status string; nothing throws.
+async function live(url, extraHosts, http) {
+  const signal = AbortSignal.timeout(TIMEOUT_MS);
+  try {
+    for (let hop = 0; ; hop++) {
+      const res = await http(url, { method: 'GET', redirect: 'manual', headers: { 'User-Agent': USER_AGENT }, signal });
+      const loc = res.headers.get('location');
+      if ([301, 302, 303, 307, 308].includes(res.status) && loc && hop < MAX_REDIRECTS) {
+        await res.body?.cancel().catch(() => {});
+        const next = new URL(loc, url).href;
+        if (!allowed(next, extraHosts)) return ['error: URLError', new Uint8Array(0), false];
+        url = next;
+        continue;
+      }
+      if (res.status < 200 || res.status >= 300) {
+        await res.body?.cancel().catch(() => {});
+        return [res.status, new Uint8Array(0), false];
+      }
+      const data = await readCapped(res);
+      return [res.status, data.slice(0, CAP_BYTES), data.length > CAP_BYTES];
+    }
+  } catch (e) {
+    return [`error: ${e?.name === 'TimeoutError' ? 'TimeoutError' : 'URLError'}`, new Uint8Array(0), false];
+  }
+}
+
+// fetch.get, live: one fetch record, the shape of fetches/NNN.json. A URL off the list is recorded, not fetched.
+export async function fetchRecord(url, extraHosts = [], { fetch: http = globalThis.fetch, now = nowStamp } = {}) {
+  const note = urlProblem(url) || (allowed(url, extraHosts) ? '' : 'host not on the allow-list');
+  const [status, data, truncated] = note ? ['blocked', new Uint8Array(0), false] : await live(url, extraHosts, http);
+  return { url, at: now(), status, note, bytes: data.length, truncated,
+    sha256: hex(await crypto.subtle.digest('SHA-256', data)), text: excerpt(url, data) };
+}
+
+const TAG = /<\s*\/?\s*fetched[\s_-]*data/gi; // any spacing or case of the block's own tags
+
+// fetch.as_data: a fetched excerpt as a marked data block. The page cannot close the block early.
+export function asData(rec) {
+  const text = rec.text.replace(TAG, m => '&lt;' + m.slice(1));
+  const url = rec.url.replaceAll('"', '%22');
+  return `<fetched_data url="${url}" status="${rec.status}">\n${text}\n</fetched_data>`;
+}
+
+// ---- Schemas (schemas.py) ----
+
+const obj = (props, extra = {}) => ({ type: 'object', properties: props, required: Object.keys(props), additionalProperties: false, ...extra });
+const STR = { type: 'string' }, STRS = { type: 'array', items: STR };
+
+export const NEEDS_SCHEMA = obj({
+  needs: { type: 'array', items: obj({
+    id: STR, what: STR, why: STR, note: STR,
+    sources: { type: 'array', items: obj({ source_id: STR, url: STR, licence: STR, why_this: STR }) },
+  }) },
+  answers: { type: 'array', items: obj({ item: STR, question: STR, answer: STR }) },
+});
+
+export const MAPPING_SCHEMA = obj({
+  mappings: { type: 'array', items: obj({
+    source_id: STR, tool: STR, note: STR,
+    fields: { type: 'array', items: obj({ from: STR, to: STR }) },
+    feeds_facts: STRS, used_by_claims: STRS,
+  }) },
+});
+
+const SOURCE_ID = /^[a-z0-9][a-z0-9-]{0,60}\n?$/; // Python's $ also matches before one final newline
+const NO_TOOL = 'none';
+const text = x => typeof x === 'string' && x.trim() !== '';
+
+// The planner's needs and sources.
+export function checkNeeds(out) {
+  const errs = [], ids = new Set(), sids = new Set();
+  const needs = out && typeof out === 'object' && !Array.isArray(out) ? out.needs : null;
+  if (!needs?.length) return ['the plan has no needs'];
+  for (const n of needs) {
+    if (!text(n.id) || ids.has(n.id)) errs.push(`need id ${pyRepr(n.id)} is empty or repeated`);
+    ids.add(n.id);
+    for (const k of ['what', 'why']) if (!text(n[k])) errs.push(`need ${pyStr(n.id)}: ${k} is empty`);
+    if (!n.sources?.length && !text(n.note)) errs.push(`need ${pyStr(n.id)}: no source and no note; say "no source found"`);
+    for (const s of n.sources ?? []) {
+      const sid = s.source_id ?? '';
+      if (!SOURCE_ID.test(sid || '') || sids.has(sid)) errs.push(`source id ${pyRepr(sid)} is not lowercase-with-hyphens or is repeated`);
+      sids.add(sid);
+      const problem = urlProblem(s.url ?? '');
+      if (problem) errs.push(`source ${pyStr(sid)}: ${problem}`);
+      for (const k of ['licence', 'why_this']) {
+        if (!text(s[k])) errs.push(`source ${pyStr(sid)}: ${k} is empty; write "unknown" if the licence is not stated`);
+      }
+    }
+  }
+  return errs;
+}
+
+// ctx: { tools, facts, claims } of the domain pack (app-worker/src/food-inputs.json).
+export function checkMapping(m, where, ctx) {
+  const errs = [], tools = ctx.tools.map(t => t.name);
+  if (m.tool === NO_TOOL) {
+    if (m.fields?.length || !text(m.note)) errs.push(`${where}: tool "none" needs no fields and a note, for example "no tool for this source"`);
+  } else if (!tools.includes(m.tool)) errs.push(`${where}: tool ${pyRepr(m.tool)} is not one of the builder tools ${pyRepr(tools)}`);
+  for (const f of m.fields ?? []) if (!(text(f.from) && text(f.to))) errs.push(`${where}: a field mapping is empty`);
+  const claims = ctx.claims.map(c => c.id);
+  for (const f of m.feeds_facts ?? []) if (!ctx.facts.includes(f)) errs.push(`${where}: unknown fact ${pyRepr(f)}`);
+  for (const c of m.used_by_claims ?? []) if (!claims.includes(c)) errs.push(`${where}: unknown claim ${pyRepr(c)}`);
+  return errs;
+}
+
+export function checkMappings(out, countedIds, ctx) {
+  if (!out || typeof out !== 'object' || !Array.isArray(out.mappings)) return ['no mappings list'];
+  const got = out.mappings.map(m => m.source_id);
+  const errs = got.filter(s => !countedIds.includes(s)).map(s => `mapping for ${pyRepr(s)}, which is not a counted source`);
+  errs.push(...countedIds.filter(s => !got.includes(s)).map(s => `no mapping for source ${pyRepr(s)}`));
+  // shortcut: Python walks set(got), whose order is a hash order; the messages match, their order may not
+  errs.push(...[...new Set(got)].filter(s => got.filter(g => g === s).length > 1).map(s => `two mappings for source ${pyRepr(s)}`));
+  for (const m of out.mappings) errs.push(...checkMapping(m, `mapping ${pyStr(m.source_id)}`, ctx));
+  return errs;
+}
+
+// schemas.validate_plan: every error in a plan.json. An empty list means valid.
+export function validatePlan(p, ctx) {
+  const errs = checkNeeds(p), by = x => x === 'claude' || x === 'builder';
+  if (!by(p.proposed_by)) errs.push('proposed_by must be claude or builder');
+  for (const n of p.needs ?? []) {
+    if (!by(n.proposed_by)) errs.push(`need ${pyStr(n.id)}: proposed_by missing`);
+    for (const s of n.sources ?? []) {
+      const sid = pyStr(s.source_id), f = s.fetch, ok = f === null || f === undefined || f.status === 200;
+      if (s.counted !== ok) errs.push(`source ${sid}: counted must be ${ok ? 'True' : 'False'} (a source counts only if its URL returned 200)`);
+      if (!by(s.proposed_by) || typeof s.reused !== 'boolean') errs.push(`source ${sid}: proposed_by or reused missing`);
+      const m = s.mapping;
+      if (m === null || m === undefined) {
+        if (s.counted) errs.push(`source ${sid}: a counted source needs a mapping`);
+        continue;
+      }
+      if (!s.counted) errs.push(`source ${sid}: a source that did not return 200 cannot have a mapping`);
+      if (!by(m.proposed_by)) errs.push(`source ${sid}: mapping proposed_by missing`);
+      errs.push(...checkMapping(m, `source ${sid}`, ctx));
+    }
+  }
+  return errs;
+}
+
+// ---- Plan assembly (plan.py) ----
+
+// plan._feedback: the owner's reject, use and ask lines, for a revise pass.
+export const feedbackOf = approvalLines => approvalLines.filter(x => x.decision !== 'approve')
+  .map(x => ({ item: x.item, kind: x.kind, decision: x.decision, note: x.note }));
+
+// Hosts the owner named in a "use" line: fetched in this pass as if on the list.
+export function ownerHosts(feedback) {
+  const hosts = new Set();
+  for (const f of feedback) {
+    if (f.decision !== 'use') continue;
+    try { const h = urlsplit(f.note).host; if (h) hosts.add(h); } catch { /* not a URL */ }
+  }
+  return [...hosts].sort();
+}
+
+// The previous plan as the planner sees it on a revise pass: only what it wrote itself and the owner saw.
+export const previousPlanOf = plan => plan.needs.map(n => ({ id: n.id, what: n.what, why: n.why,
+  sources: n.sources.map(s => ({ source_id: s.source_id, url: s.url, licence: s.licence })) }));
+
+// Sources whose URL returned 200, with their need.
+export const countedSources = (needs, fetched) => needs.needs.flatMap(n => n.sources
+  .filter(s => fetched.get(s.url).status === 200).map(s => ({ ...s, need: n.id, what: n.what })));
+
+// plan.json from the two passes. fetched: url -> fetch record; records: url -> "fetches/NNN.json";
+// mappings: source_id -> mapping. Throws the errors of validatePlan.
+export function assemblePlan({ run, domain, needs, needsModel, mappings, mappingModel, fetched, records, approved = [], ctx }) {
+  const source = s => {
+    const rec = fetched.get(s.url), ok = rec.status === 200, m = mappings.get(s.source_id);
+    return { source_id: s.source_id, url: s.url, licence: s.licence, why_this: s.why_this,
+      reused: approved.some(a => a.url === s.url), proposed_by: 'claude',
+      fetch: { status: rec.status, record: records.get(s.url) ?? null, sha256: rec.sha256 },
+      counted: ok,
+      mapping: ok && m ? { tool: m.tool, fields: m.fields, feeds_facts: m.feeds_facts, used_by_claims: m.used_by_claims,
+        note: m.note, proposed_by: 'claude' } : null };
+  };
+  const p = { run, domain, proposed_by: 'claude', models: { needs: needsModel, mapping: mappingModel },
+    needs: needs.needs.map(n => ({ id: n.id, what: n.what, why: n.why, note: n.note, proposed_by: 'claude',
+      sources: n.sources.map(source) })),
+    answers: needs.answers };
+  const errs = validatePlan(p, ctx);
+  if (errs.length) throw Object.assign(new Error(errs.join('; ')), { invalid: { step: 'plan', errors: errs, output: p } });
+  return p;
+}

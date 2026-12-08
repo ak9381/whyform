@@ -1,0 +1,241 @@
+// The hosted planner (app-worker/src/planner.js, plan-core.js) against the real food-001 run of the Python builder.
+// The gate: fed the recorded Claude responses and fetch records, it builds the same two request bodies and the same
+// plan.json bytes. Then plan-core's rules on their own. No network and no key: fetch is stubbed, env is fake.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { AccountsCore } from '../../app-worker/src/app.js';
+import { plan, worstCase, PlanFailed } from '../../app-worker/src/planner.js';
+import { allowed, asData, checkMappings, checkNeeds, excerpt, fetchRecord, pyJson, runFile, urlProblem, validatePlan }
+  from '../../app-worker/src/plan-core.js';
+
+const DIR = new URL('../fixtures/food-001/', import.meta.url);
+const raw = p => readFileSync(new URL(p, DIR), 'utf8');
+const json = p => JSON.parse(raw(p));
+const INPUTS = JSON.parse(readFileSync(new URL('../../app-worker/src/food-inputs.json', import.meta.url), 'utf8'));
+const ENV = { ANTHROPIC_API_KEY: 'fake-key-for-tests' };
+const pad = i => String(i).padStart(3, '0');
+const CALLS = [1, 2].map(i => json(`calls/${pad(i)}.json`));
+const FETCHES = Array.from({ length: 10 }, (_, i) => json(`fetches/${pad(i + 1)}.json`));
+
+// The Accounts object of Task 54, holding one started run, so reserve and settle are the real ones.
+class Store {
+  m = new Map();
+  async get(k) { return structuredClone(this.m.get(k)); }
+  async put(k, v) { for (const [a, b] of Object.entries(typeof k === 'object' ? k : { [k]: v })) this.m.set(a, structuredClone(b)); }
+}
+async function accounts(runId) {
+  const a = new AccountsCore(new Store());
+  await a.addInvite('a'.repeat(64));
+  assert.equal((await a.start('a'.repeat(64), '10.9.0.1', runId)).ok, true);
+  return a;
+}
+
+// Replays the recorded Claude calls in order, as the Python dry run does, and keeps what was sent.
+function claude(calls) {
+  const sent = [];
+  let i = 0;
+  const http = async (url, init) => {
+    sent.push({ url, init });
+    const rec = calls[Math.floor(i / 2)];
+    if (url.endsWith('/messages/count_tokens?beta=true')) { i++; return Response.json({ input_tokens: rec.counted_input_tokens }); }
+    assert.equal(url, 'https://api.anthropic.com/v1/messages?beta=true');
+    i++;
+    return Response.json(rec.response);
+  };
+  return { http, sent };
+}
+
+// Recorded fetch records, by order, failing on a different URL as fetch.get does in a dry run.
+function recorded(list) {
+  let i = 0;
+  return async url => { const rec = list[i++]; assert.equal(rec.url, url); return rec; };
+}
+
+test('food-001: the JS planner builds the recorded request bodies and plan.json byte for byte', async () => {
+  // the writer is Python's: re-writing a recorded file gives its bytes back
+  for (const p of ['calls/001.json', 'calls/002.json', 'fetches/004.json', 'plan.json']) assert.equal(runFile(json(p)), raw(p), p);
+
+  const acc = await accounts('run-food-001'), { http, sent } = claude(CALLS);
+  const out = await plan({ runId: 'food-001', brief: json('brief.json'), inputs: INPUTS, env: ENV,
+    accounts: { reserve: (id, usd) => acc.reserve('run-food-001', usd), settle: (id, usd) => acc.settle('run-food-001', usd) },
+    fetch: http, get: recorded(FETCHES) });
+
+  assert.equal(out.calls.length, 2);
+  for (const [i, c] of out.calls.entries()) {
+    assert.equal(pyJson(c.request, { indent: 2 }), pyJson(CALLS[i].request, { indent: 2 }), `request ${i + 1}`);
+    assert.deepEqual(c.request, CALLS[i].request);
+    assert.equal(c.step, CALLS[i].step);
+  }
+  assert.equal(runFile(out.plan), raw('plan.json'));
+  assert.equal(out.fetches.length, 10);
+
+  // wire: count body is the subset, betas go in a header, the key only in x-api-key
+  const [count, create] = [JSON.parse(sent[0].init.body), JSON.parse(sent[1].init.body)];
+  assert.deepEqual(Object.keys(count).sort(), ['messages', 'model', 'output_config', 'system', 'thinking']);
+  assert.equal('betas' in create, false);
+  assert.deepEqual(create.fallbacks, [{ model: 'claude-opus-4-8' }]);
+  assert.equal(sent[1].init.headers['anthropic-beta'], 'server-side-fallback-2026-07-01');
+  assert.equal(sent[1].init.headers['x-api-key'], ENV.ANTHROPIC_API_KEY);
+  assert.equal(JSON.stringify(out).includes(ENV.ANTHROPIC_API_KEY), false);
+
+  // money: the reservation and settlement match runs/ledger.jsonl for this run (0.758576 and 0.094276 for call 1)
+  const run = await acc.store.get('run:run-food-001');
+  assert.deepEqual(run.ledger.map(l => [l.status, l.usd]), [
+    ['reserved', 0.758576], ['settled', 0.094276], ['reserved', 0.37879], ['settled', 0.050796]]);
+  assert.equal(run.open, null);
+});
+
+test('a refused reservation stops the pass before the call', async () => {
+  const { http, sent } = claude(CALLS);
+  const err = await plan({ runId: 'r', brief: json('brief.json'), inputs: INPUTS, env: ENV, fetch: http, get: recorded(FETCHES),
+    accounts: { reserve: async () => ({ ok: false, message: 'Refused: cap.' }), settle: async () => assert.fail('no settle') } })
+    .catch(e => e);
+  assert.ok(err instanceof PlanFailed);
+  assert.equal(err.message, 'Refused: cap.');
+  assert.equal(sent.length, 1); // the count only
+});
+
+test('a failed call settles at its worst case; a missing key makes no request', async () => {
+  const settled = [];
+  const acc = { reserve: async () => ({ ok: true }), settle: async (id, usd) => settled.push(usd) };
+  const http = async url => url.includes('count_tokens') ? Response.json({ input_tokens: 100 }) : new Response('', { status: 529 });
+  const err = await plan({ runId: 'r', brief: json('brief.json'), inputs: INPUTS, env: ENV, fetch: http, accounts: acc }).catch(e => e);
+  assert.equal(err.message, 'The Claude API answered 529.');
+  assert.deepEqual(settled, [worstCase('claude-opus-5-5', 100, 16000)]);
+  const none = await plan({ runId: 'r', brief: json('brief.json'), inputs: INPUTS, env: {}, accounts: acc,
+    fetch: async () => assert.fail('no request without a key') }).catch(e => e);
+  assert.equal(none.message, 'The hosted Claude key is not set.');
+});
+
+test('invalid output is retried once with the reason, then fails and is kept', async () => {
+  const bad = { ...CALLS[0].response, content: [{ type: 'text', text: '{"needs": [], "answers": []}' }] };
+  const bodies = [];
+  const http = async (url, init) => {
+    if (url.includes('count_tokens')) return Response.json({ input_tokens: 10 });
+    bodies.push(JSON.parse(init.body));
+    return Response.json(bad);
+  };
+  const err = await plan({ runId: 'r', brief: json('brief.json'), inputs: INPUTS, env: ENV, fetch: http,
+    accounts: { reserve: async () => ({ ok: true }), settle: async () => ({ ok: true }) } }).catch(e => e);
+  assert.equal(bodies.length, 2);
+  assert.match(bodies[1].messages[0].content, /Your previous answer was invalid: the plan has no needs\nPrevious answer:\n\{"needs": \[\]/);
+  assert.deepEqual(err.invalid.errors, ['the plan has no needs']);
+  assert.equal(err.calls.length, 2);
+});
+
+// ---- plan-core ----
+
+test('allow-list and URL rules match fetch.py', () => {
+  const ok = ['https://api.fda.gov/food/enforcement.json', 'https://www.fda.gov/food',
+    'https://raw.githubusercontent.com/openfoodfacts/openfoodfacts-server/x/ingredients.txt',
+    'https://github.com/openfoodfacts/openfoodfacts-server', 'https://world.openfoodfacts.org/',
+    'https://wiki.openfoodfacts.org/x', 'https://schema.org/Product', 'https://api.fda.gov:443/x'];
+  const bad = ['http://api.fda.gov/x', 'https://evil.com/', 'https://fda.gov.evil.com/', 'https://github.com/someone/x',
+    'https://raw.githubusercontent.com/other/x', 'https://user@api.fda.gov/', 'ftp://schema.org/',
+    'https://api.fda.gov:99999/', 'https://api.fda.gov:abc/', 'https://[::1/', 'https://api.fda.gov:8443/', 'https://schema.org/a b'];
+  for (const u of ok) assert.equal(allowed(u), true, u);
+  for (const u of bad) assert.equal(allowed(u), false, u);
+  assert.equal(allowed('https://example.org/a', ['example.org']), true);
+  // the same words as Python, since they reach a retry prompt
+  assert.equal(urlProblem('https://api.fda.gov:8443/'), "'https://api.fda.gov:8443/' names port 8443; use the default https port");
+  assert.equal(urlProblem('https://api.fda.gov:abc/'), `'https://api.fda.gov:abc/' is not a valid URL (port could not be cast to integer value as 'abc')`);
+  assert.equal(urlProblem('https://[::1/'), "'https://[::1/' is not a valid URL (invalid ipv6 url)");
+  assert.equal(urlProblem('https://user:pw@schema.org/'), "'https://user:pw@schema.org/' carries a user name or password");
+  assert.equal(urlProblem('https:///x'), "'https:///x' has no host");
+});
+
+function stub(routes) {
+  const seen = [];
+  const http = async (url, init) => {
+    seen.push(url);
+    assert.equal(init.method, 'GET');
+    assert.equal(init.redirect, 'manual');
+    const r = routes[url];
+    if (!r) assert.fail(`fetched ${url}`);
+    return typeof r === 'function' ? r() : r;
+  };
+  return { http, seen };
+}
+
+test('fetch: off the list is recorded, not fetched; redirects off the list are refused', async () => {
+  const { http, seen } = stub({
+    'https://schema.org/a': () => new Response(null, { status: 301, headers: { location: '/b' } }),
+    'https://schema.org/b': () => new Response('hello'),
+    'https://schema.org/out': () => new Response(null, { status: 302, headers: { location: 'https://evil.com/x' } }),
+    'https://schema.org/gone': () => new Response('nope', { status: 404 }),
+  });
+  const blocked = await fetchRecord('https://evil.com/', [], { fetch: http });
+  assert.equal(blocked.status, 'blocked');
+  assert.equal(blocked.note, 'host not on the allow-list');
+  assert.equal(seen.length, 0);
+  const moved = await fetchRecord('https://schema.org/a', [], { fetch: http });
+  assert.deepEqual([moved.status, moved.text, moved.bytes, moved.url], [200, 'hello', 5, 'https://schema.org/a']);
+  const off = await fetchRecord('https://schema.org/out', [], { fetch: http });
+  assert.deepEqual([off.status, off.note, off.bytes], ['error: URLError', '', 0]);
+  assert.equal(seen.includes('https://evil.com/x'), false);
+  assert.equal((await fetchRecord('https://schema.org/gone', [], { fetch: http })).status, 404);
+  // the empty body's hash, as hashlib gives it
+  assert.equal(blocked.sha256, 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855');
+});
+
+test('fetch: a body over 2 MB is cut and marked truncated; a network error is a status', async () => {
+  const big = new Uint8Array(2 * 1024 * 1024 + 500).fill(120);
+  const { http } = stub({ 'https://schema.org/big': () => new Response(big), 'https://schema.org/down': () => { throw new TypeError('network'); } });
+  const r = await fetchRecord('https://schema.org/big', [], { fetch: http });
+  assert.deepEqual([r.status, r.bytes, r.truncated, r.text.length], [200, 2 * 1024 * 1024, true, 2000]);
+  assert.equal((await fetchRecord('https://schema.org/down', [], { fetch: http })).status, 'error: URLError');
+});
+
+test('excerpt: openFDA keeps field names and recall ids only; the bytes match Python', () => {
+  const doc = { meta: { results: { total: 1 } }, results: [{
+    recall_number: 'F-0001-2026', classification: 'Class I', report_date: '20260101',
+    recalling_firm: 'Acme Snacks', address_1: '1 Main St', reason_for_recall: 'Undeclared milk in Acme Bar',
+    product_description: 'Acme Bar 50 g, lot 123', openfda: { brand: ['Acme'] } }] };
+  const e = excerpt('https://api.fda.gov/food/enforcement.json', new TextEncoder().encode(JSON.stringify(doc)));
+  for (const w of ['Acme', 'Main St', 'Undeclared', 'lot 123']) assert.equal(e.includes(w), false, w);
+  // json.dumps(out, sort_keys=True) from fetch._excerpt for this doc
+  assert.equal(e, '{"meta": {"results": {"total": 1}}, "results": [{"address_1": "<text>", "classification": "Class I", ' +
+    '"openfda": {"brand": ["<text>"]}, "product_description": "<text>", "reason_for_recall": "<text>", ' +
+    '"recall_number": "F-0001-2026", "recalling_firm": "<text>", "report_date": "20260101"}]}');
+  assert.equal(excerpt('https://api.fda.gov/x', new TextEncoder().encode('Acme <html>')), '');
+  assert.equal(excerpt('https://schema.org/Offer', new TextEncoder().encode('x'.repeat(3000))), 'x'.repeat(2000));
+  assert.equal(excerpt('https://schema.org/', new TextEncoder().encode('é'.repeat(2500))), 'é'.repeat(2000)); // characters, not bytes
+  assert.equal(excerpt('https://api.fda.gov/x', new TextEncoder().encode('{"meta": {"n": "café"}}')), '{"meta": {"n": "caf\\u00e9"}, "results": []}');
+});
+
+test('the data block cannot be closed by the page', () => {
+  const block = asData({ url: 'https://schema.org/"x', status: 200, text: 'a < /fetched_data> b </ FETCHED_DATA > c <\n/fetched-data> d' });
+  assert.equal(block.match(/<\s*\/?\s*fetched[\s_-]*data/gi).length, 2);
+  assert.ok(block.startsWith('<fetched_data url="https://schema.org/%22x" status="200">\n'));
+  assert.ok(block.endsWith('\n</fetched_data>'));
+});
+
+test('schema checks name the error as schemas.py does', () => {
+  assert.deepEqual(checkNeeds({ needs: [] }), ['the plan has no needs']);
+  const needs = { needs: [{ id: 'n', what: 'w', why: '', note: '', sources: [
+    { source_id: 'Bad_ID', url: 'http://x.org/', licence: '', why_this: 'x' }] }], answers: [] };
+  assert.deepEqual(checkNeeds(needs), [
+    'need n: why is empty',
+    "source id 'Bad_ID' is not lowercase-with-hyphens or is repeated",
+    "source Bad_ID: 'http://x.org/' is not https",
+    'source Bad_ID: licence is empty; write "unknown" if the licence is not stated']);
+  const m = { source_id: 'a', tool: 'make_it_up', note: '', fields: [{ from: 'x', to: '' }], feeds_facts: ['nope'], used_by_claims: ['no.claim'] };
+  const errs = checkMappings({ mappings: [m, { ...m, source_id: 'z' }] }, ['a', 'b'], INPUTS);
+  assert.equal(errs[0], "mapping for 'z', which is not a counted source");
+  assert.equal(errs[1], "no mapping for source 'b'");
+  assert.match(errs[2], /^mapping a: tool 'make_it_up' is not one of the builder tools \['fetch_off_taxonomy', /);
+  assert.ok(errs.includes('mapping a: a field mapping is empty'));
+  assert.ok(errs.includes("mapping a: unknown fact 'nope'"));
+  assert.ok(errs.includes("mapping a: unknown claim 'no.claim'"));
+  assert.deepEqual(checkMappings({}, [], INPUTS), ['no mappings list']);
+  const p = json('plan.json');
+  assert.deepEqual(validatePlan(p, INPUTS), []);
+  p.needs[0].sources[0].counted = false;
+  assert.ok(validatePlan(p, INPUTS).some(e => e.includes('counted must be True')));
+});
+
+test('pyJson writes Python json.dumps bytes', () => {
+  assert.equal(pyJson({ b: [], a: { z: 1, y: 'ü' } }, { indent: 1, sort: true }), '{\n "a": {\n  "y": "ü",\n  "z": 1\n },\n "b": []\n}');
+  assert.equal(pyJson({ a: ' \n"' }, { ascii: true }), '{"a": "\\u2028\\n\\""}');
+});

@@ -1,0 +1,168 @@
+{
+  "step": "plan.needs",
+  "at": "2026-12-08T20:43:26Z",
+  "counted_input_tokens": 3429,
+  "request": {
+    "model": "claude-opus-5-5",
+    "max_tokens": 16000,
+    "system": "You plan the data for a domain graph built by the Whyform builder. You never write facts. Fixed import tools load only what the owner approves, and every fact keeps its source.\n\nYou get a brief from the business, the builder's import tools, the facts and claims its product lines use, and the sources the owner approved in earlier runs. Return the data this business needs and, per need, candidate sources.\n\nRules:\n- A need says what data, and why this business needs it, in plain short sentences.\n- A source is a direct https URL to the data or to its official documentation, a short lowercase id with hyphens, the licence as the publisher states it or \"unknown\", and why this source.\n- Prefer a source approved in an earlier run when it fits.\n- The builder fetches each URL once. A source counts only if its URL returns 200. Only these hosts are fetched: api.fda.gov and other *.fda.gov hosts, github.com/openfoodfacts, raw.githubusercontent.com/openfoodfacts, world.openfoodfacts.org, wiki.openfoodfacts.org, schema.org, and any host the owner named. A URL on any other host will not count.\n- If no source fits a need, leave its sources empty and write \"no source found\" and the reason in note.\n- At most 3 sources per need and at most 6 needs. Keep it short.\n- answers: answer each owner question in owner_feedback. If there is none, return an empty list.",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Inputs (JSON):\n{\n \"approved_sources\": [],\n \"brief\": {\n  \"domain\": \"food\",\n  \"example_product\": \"daybreak-bar-us\",\n  \"market\": \"US\",\n  \"note\": \"We are a food marketing agency and we want to build the domain graph.\",\n  \"sells\": \"snack bars\"\n },\n \"claims\": [\n  {\n   \"id\": \"hero.badges\",\n   \"surface\": \"page\",\n   \"uses\": [\n    \"vegan\",\n    \"allergens\",\n    \"certified_gluten_free\"\n   ]\n  },\n  {\n   \"id\": \"hero.tagline\",\n   \"surface\": \"page\",\n   \"uses\": [\n    \"vegan\"\n   ]\n  },\n  {\n   \"id\": \"hero.price\",\n   \"surface\": \"page\",\n   \"uses\": [\n    \"code_price\",\n    \"mrp\",\n    \"market\"\n   ]\n  },\n  {\n   \"id\": \"offer.savings\",\n   \"surface\": \"page\",\n   \"uses\": [\n    \"savings\",\n    \"savings_pct\",\n    \"market\"\n   ]\n  },\n  {\n   \"id\": \"offer.shipping\",\n   \"surface\": \"page\",\n   \"uses\": [\n    \"ships_free\",\n    \"ship_threshold\",\n    \"ship_fee\",\n    \"market\"\n   ]\n  },\n  {\n   \"id\": \"pricing.emi\",\n   \"surface\": \"page\",\n   \"uses\": [\n    \"emi\",\n    \"emi_months\",\n    \"market\"\n   ]\n  },\n  {\n   \"id\": \"faq.allergens\",\n   \"surface\": \"page\",\n   \"uses\": [\n    \"allergens\"\n   ]\n  },\n  {\n   \"id\": \"faq.vegan\",\n   \"surface\": \"page\",\n   \"uses\": [\n    \"vegan\"\n   ]\n  },\n  {\n   \"id\": \"faq.returns\",\n   \"surface\": \"page\",\n   \"uses\": [\n    \"return_days\"\n   ]\n  },\n  {\n   \"id\": \"ad.diet\",\n   \"surface\": \"ads\",\n   \"uses\": [\n    \"vegan\",\n    \"allergens\",\n    \"certified_gluten_free\"\n   ]\n  },\n  {\n   \"id\": \"ad.price\",\n   \"surface\": \"ads\",\n   \"uses\": [\n    \"savings_pct\",\n    \"ships_free\",\n    \"return_days\"\n   ]\n  },\n  {\n   \"id\": \"seo.title\",\n   \"surface\": \"seo\",\n   \"uses\": [\n    \"vegan\",\n    \"allergens\",\n    \"certified_gluten_free\",\n    \"name\"\n   ]\n  },\n  {\n   \"id\": \"seo.description\",\n   \"surface\": \"seo\",\n   \"uses\": [\n    \"code_price\",\n    \"allergens\",\n    \"market\"\n   ]\n  },\n  {\n   \"id\": \"jsonld.offer\",\n   \"surface\": \"schema\",\n   \"uses\": [\n    \"code_price\",\n    \"market\",\n    \"in_stock\"\n   ]\n  },\n  {\n   \"id\": \"jsonld.diet\",\n   \"surface\": \"schema\",\n   \"uses\": [\n    \"vegan\",\n    \"vegetarian\",\n    \"allergens\",\n    \"certified_gluten_free\"\n   ]\n  },\n  {\n   \"id\": \"aeo.answer\",\n   \"surface\": \"aeo\",\n   \"uses\": [\n    \"vegan\",\n    \"allergens\",\n    \"name\"\n   ]\n  },\n  {\n   \"id\": \"proof.reviews\",\n   \"surface\": \"page\",\n   \"uses\": [\n    \"review_avg\",\n    \"review_count\",\n    \"demo\"\n   ]\n  },\n  {\n   \"id\": \"compare.rival\",\n   \"surface\": \"page\",\n   \"uses\": [\n    \"allergens\",\n    \"vegan\",\n    \"rival_allergens\",\n    \"rival_vegan\",\n    \"rival_price\",\n    \"code_price\",\n    \"rival_name\",\n    \"market\"\n   ]\n  },\n  {\n   \"id\": \"email.subject\",\n   \"surface\": \"email\",\n   \"uses\": [\n    \"savings_pct\",\n    \"vegan\",\n    \"name\"\n   ]\n  }\n ],\n \"facts\": [\n  \"allergens\",\n  \"certified_gluten_free\",\n  \"code_price\",\n  \"demo\",\n  \"emi\",\n  \"emi_months\",\n  \"in_stock\",\n  \"market\",\n  \"mrp\",\n  \"name\",\n  \"return_days\",\n  \"review_avg\",\n  \"review_count\",\n  \"rival_allergens\",\n  \"rival_name\",\n  \"rival_price\",\n  \"rival_vegan\",\n  \"savings\",\n  \"savings_pct\",\n  \"ship_fee\",\n  \"ship_threshold\",\n  \"ships_free\",\n  \"vegan\",\n  \"vegetarian\"\n ],\n \"owner_feedback\": [],\n \"owner_hosts\": [],\n \"tools\": [\n  {\n   \"name\": \"fetch_off_taxonomy\",\n   \"pinned\": \"openfoodfacts-server commit ebb4273df717e176456c15b48099d948163df6b9\",\n   \"reads\": \"https://raw.githubusercontent.com/openfoodfacts/openfoodfacts-server/<commit>/taxonomies/food/ingredients.txt\",\n   \"wraps\": \"scripts/fetch_off.sh\",\n   \"writes\": \"a snapshot of the Open Food Facts ingredient taxonomy and its sha256\"\n  },\n  {\n   \"name\": \"import_off_taxonomy\",\n   \"reads\": \"the taxonomy snapshot: name lines (en: Name, ...), parent lines (< en:Parent), property lines (allergens:en:, vegan:en:, vegetarian:en:)\",\n   \"wraps\": \"whyform/off.py\",\n   \"writes\": \"Ingredient nodes (id, vegan, vegetarian), (:Ingredient)-[:IS_A]->(:Ingredient), (:Ingredient)-[:CARRIES]->(:Allergen); each with its source line\"\n  },\n  {\n   \"name\": \"fetch_openfda_recalls\",\n   \"reads\": \"https://api.fda.gov/food/enforcement.json with a fixed query and dates\",\n   \"wraps\": \"scripts/fetch_sources.py (Task 29)\",\n   \"writes\": \"a snapshot of the FDA food enforcement records and its sha256\"\n  },\n  {\n   \"name\": \"import_openfda_recalls\",\n   \"reads\": \"the records snapshot: recall_number, event_id, classification, reason_for_recall, report_date, the printed ingredient list\",\n   \"wraps\": \"whyform/sources.py openfda_enforcement parser (Task 29)\",\n   \"writes\": \"Recall nodes (id = recall number, event_id, classification, reason, report_date, has_list), (:Recall)-[:LISTS]->(:Ingredient), (:Recall)-[:UNDECLARED]->(:Allergen); firm, address and description fields are never written\"\n  },\n  {\n   \"name\": \"load_products\",\n   \"reads\": \"data/catalogue/bars.json (real snack bars from Open Food Facts, by product code) and data/demo/*.json (the demo brand's products)\",\n   \"wraps\": \"whyform/engine.py product loaders\",\n   \"writes\": \"Product nodes with their recipe (CONTAINS ingredients), pricing facts and diet facts\"\n  }\n ]\n}"
+      }
+    ],
+    "thinking": {
+      "type": "adaptive"
+    },
+    "output_config": {
+      "effort": "high",
+      "format": {
+        "type": "json_schema",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "needs": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "what": {
+                    "type": "string"
+                  },
+                  "why": {
+                    "type": "string"
+                  },
+                  "note": {
+                    "type": "string"
+                  },
+                  "sources": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "source_id": {
+                          "type": "string"
+                        },
+                        "url": {
+                          "type": "string"
+                        },
+                        "licence": {
+                          "type": "string"
+                        },
+                        "why_this": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "source_id",
+                        "url",
+                        "licence",
+                        "why_this"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": [
+                  "id",
+                  "what",
+                  "why",
+                  "note",
+                  "sources"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "answers": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "item": {
+                    "type": "string"
+                  },
+                  "question": {
+                    "type": "string"
+                  },
+                  "answer": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "item",
+                  "question",
+                  "answer"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "needs",
+            "answers"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "betas": [
+      "server-side-fallback-2026-07-01"
+    ],
+    "fallbacks": [
+      {
+        "model": "claude-opus-4-8"
+      }
+    ]
+  },
+  "response": {
+    "id": "msg_011Chpuf3BKW4rU4jzaWzG4v",
+    "content": [
+      {
+        "signature": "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",
+        "thinking": "",
+        "type": "thinking"
+      },
+      {
+        "text": "{\"needs\":[{\"id\":\"ingredient-diet-allergens\",\"what\":\"An ingredient taxonomy that marks each ingredient as vegan or vegetarian and lists the allergens it carries. It also needs the US list of major food allergens.\",\"why\":\"Badges, FAQ, ads, SEO, JSON-LD, AEO, email and the rival comparison all state vegan, vegetarian and allergen facts. These must come from the bar's recipe, ingredient by ingredient, and match the nine US major allergens.\",\"note\":\"The pinned taxonomy is read by fetch_off_taxonomy and import_off_taxonomy. The FDA page has no import tool yet. Use it as the reference list for the US major allergens, including sesame since 2023.\",\"sources\":[{\"source_id\":\"off-ingredients-taxonomy\",\"url\":\"https://raw.githubusercontent.com/openfoodfacts/openfoodfacts-server/ebb4273df717e176456c15b48099d948163df6b9/taxonomies/food/ingredients.txt\",\"licence\":\"unknown (Open Food Facts states ODbL for its data; the repo code is AGPL-3.0)\",\"why_this\":\"This is the exact file at the commit the existing tools pin. It has the vegan:en:, vegetarian:en: and allergens:en: property lines.\"},{\"source_id\":\"fda-food-allergies\",\"url\":\"https://www.fda.gov/food/food-labeling-nutrition/food-allergies\",\"licence\":\"unknown (US government work, generally public domain)\",\"why_this\":\"This is the official FDA statement of the major food allergens that US labels must declare.\"}]},{\"id\":\"gluten-free-rule\",\"what\":\"The US rule for a gluten-free claim, and proof that the bar is certified gluten-free.\",\"why\":\"Badges, ads, SEO titles and JSON-LD say certified gluten-free. That claim needs the FDA definition (under 20 ppm gluten) and the certificate itself.\",\"note\":\"The FDA rule covers the term gluten-free only. The certificate comes from a certifier such as GFCO, which is not on an allowed host. The client brand must supply the certificate, or the word certified should be dropped. No import tool reads this yet.\",\"sources\":[{\"source_id\":\"fda-gluten-free-labeling\",\"url\":\"https://www.fda.gov/food/food-allergensgluten-free-guidance-documents-regulatory-information/gluten-free-labeling-foods\",\"licence\":\"unknown (US government work, generally public domain)\",\"why_this\":\"This is the official FDA page for the gluten-free labeling rule in the US market.\"}]},{\"id\":\"fda-allergen-recalls\",\"what\":\"FDA food enforcement records, mainly recalls for undeclared allergens in snack bars and their ingredients.\",\"why\":\"These records link real recalls to the ingredients and allergens the claims rely on. They help check allergen claims and the rival comparison against known risks.\",\"note\":\"These are read by fetch_openfda_recalls and import_openfda_recalls. Firm and address fields are never written.\",\"sources\":[{\"source_id\":\"openfda-food-enforcement\",\"url\":\"https://api.fda.gov/food/enforcement.json?limit=1\",\"licence\":\"unknown (openFDA states its data is public domain / CC0)\",\"why_this\":\"This is the endpoint the existing fetch tool reads.\"},{\"source_id\":\"openfda-food-enforcement-docs\",\"url\":\"https://open.fda.gov/apis/food/enforcement/\",\"licence\":\"unknown (openFDA states its data is public domain / CC0)\",\"why_this\":\"This is the official field documentation for recall_number, classification and reason_for_recall.\"}]},{\"id\":\"products-and-rivals\",\"what\":\"Real snack bar products by barcode, with name, ingredient list, allergens and labels. This covers the demo bar and the rival bars.\",\"why\":\"The name, the recipe behind the diet facts, and rival_name, rival_allergens and rival_vegan for the comparison block all need a real product record.\",\"note\":\"load_products already reads data/catalogue/bars.json, which is built from Open Food Facts. No source found for rival_price, because Open Food Facts has no reliable US prices. The client must supply rival prices with date and retailer, or the price comparison should be dropped.\",\"sources\":[{\"source_id\":\"off-data-exports\",\"url\":\"https://world.openfoodfacts.org/data\",\"licence\":\"ODbL for the database, DbCL for contents, CC BY-SA for images (as stated by Open Food Facts)\",\"why_this\":\"This is the official page for the Open Food Facts product data exports and licence.\"},{\"source_id\":\"off-api-docs\",\"url\":\"https://wiki.openfoodfacts.org/API\",\"licence\":\"unknown (Open Food Facts states ODbL for its data)\",\"why_this\":\"These docs show how to read a single product by barcode for the demo bar and each rival.\"}]},{\"id\":\"commerce-and-reviews\",\"what\":\"The client's own commerce data: price, MRP, savings, shipping fee and free-shipping threshold, return days, stock and reviews.\",\"why\":\"Price, offer, shipping, returns, JSON-LD offer, ads, email and proof blocks state these numbers.\",\"note\":\"No source found. These facts belong to the client brand's store, and no public source holds them. As an agency, get a signed data file from the brand and load it through data/demo/*.json. Reviews must be real and from the store, not demo values. EMI and MRP are India-market terms. For the US, consider dropping pricing.emi and using list price instead of MRP.\",\"sources\":[]},{\"id\":\"structured-data-vocab\",\"what\":\"Schema.org types and properties for the offer, diet, product and rating markup.\",\"why\":\"The jsonld.offer and jsonld.diet claims, and any review markup, must use valid schema.org terms such as Offer, availability and RestrictedDiet.\",\"note\":\"This is a vocabulary only, not facts. No import tool reads it yet.\",\"sources\":[{\"source_id\":\"schema-offer\",\"url\":\"https://schema.org/Offer\",\"licence\":\"CC BY-SA 3.0 (as stated by schema.org)\",\"why_this\":\"It defines price, priceCurrency and availability for jsonld.offer.\"},{\"source_id\":\"schema-restricted-diet\",\"url\":\"https://schema.org/RestrictedDiet\",\"licence\":\"CC BY-SA 3.0 (as stated by schema.org)\",\"why_this\":\"It defines VeganDiet, VegetarianDiet and GlutenFreeDiet for jsonld.diet.\"},{\"source_id\":\"schema-aggregate-rating\",\"url\":\"https://schema.org/AggregateRating\",\"licence\":\"CC BY-SA 3.0 (as stated by schema.org)\",\"why_this\":\"It defines ratingValue and reviewCount for review markup.\"}]}],\"answers\":[]}",
+        "type": "text"
+      }
+    ],
+    "model": "claude-opus-5-5",
+    "role": "assistant",
+    "stop_reason": "end_turn",
+    "type": "message",
+    "usage": {
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 0,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "inference_geo": "global",
+      "input_tokens": 3429,
+      "iterations": [
+        {
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 0,
+            "ephemeral_5m_input_tokens": 0
+          },
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 0,
+          "input_tokens": 3429,
+          "output_tokens": 4028,
+          "type": "message"
+        }
+      ],
+      "output_tokens": 4028,
+      "output_tokens_details": {
+        "thinking_tokens": 1781
+      },
+      "service_tier": "standard",
+      "speed": "standard"
+    }
+  }
+}

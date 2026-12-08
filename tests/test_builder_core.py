@@ -373,6 +373,12 @@ class Hygiene(unittest.TestCase):
                 if line.startswith(('import anthropic', 'from anthropic')):
                     self.fail(f'top-level SDK import in {p.name}')
 
+    def test_hosted_planner_inputs_match_the_builder(self):
+        # the hosted planner (app-worker) sends these; on a change, write this dict there with runs.write_json
+        want = {'tools': json.loads(schemas.TOOLS_FILE.read_text())['tools'], 'facts': schemas.facts(),
+                'claims': schemas.claims()}
+        self.assertEqual(json.loads((ROOT / 'app-worker' / 'src' / 'food-inputs.json').read_text()), want)
+
 
 if __name__ == '__main__':
     unittest.main()

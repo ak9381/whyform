@@ -1,0 +1,10 @@
+{
+  "url": "https://api.fda.gov/food/enforcement.json?limit=1",
+  "at": "2026-12-08T20:43:29Z",
+  "status": 200,
+  "note": "",
+  "bytes": 1698,
+  "truncated": false,
+  "sha256": "a5ab4b90f355fd9ba17542dae7b88eed98d64240ee88faad059f1cdce033bc8c",
+  "text": "{\"meta\": {\"disclaimer\": \"Do not rely on openFDA to make decisions regarding medical care. While we make every effort to ensure that data is accurate, you should assume all results are unvalidated. We may limit or otherwise restrict your access to the API in line with our Terms of Service.\", \"last_updated\": \"2026-12-02\", \"license\": \"https://open.fda.gov/license/\", \"results\": {\"limit\": 1, \"skip\": 0, \"total\": 29673}, \"terms\": \"https://open.fda.gov/terms/\"}, \"results\": [{\"address_1\": \"<text>\", \"address_2\": \"<text>\", \"center_classification_date\": \"<text>\", \"city\": \"<text>\", \"classification\": \"Class II\", \"code_info\": \"<text>\", \"country\": \"<text>\", \"distribution_pattern\": \"<text>\", \"event_id\": \"75272\", \"initial_firm_notification\": \"<text>\", \"more_code_info\": \"<text>\", \"openfda\": {}, \"postal_code\": \"<text>\", \"product_description\": \"<text>\", \"product_quantity\": \"<text>\", \"product_type\": \"<text>\", \"reason_for_recall\": \"<text>\", \"recall_initiation_date\": \"<text>\", \"recall_number\": \"F-0276-2017\", \"recalling_firm\": \"<text>\", \"report_date\": \"20161102\", \"state\": \"<text>\", \"status\": \"Terminated\", \"termination_date\": \"<text>\", \"voluntary_mandated\": \"<text>\"}]}"
+}
