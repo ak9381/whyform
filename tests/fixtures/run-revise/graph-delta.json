@@ -1,0 +1,35 @@
+{
+  "run": "run-revise",
+  "sources": {
+    "off": {
+      "tool": "import_off_taxonomy",
+      "lock": "off",
+      "nodes": {
+        "Allergen": 13,
+        "Ingredient": 5895,
+        "Source": 1
+      },
+      "rels": {
+        "CARRIES": 76,
+        "IS_A": 6348
+      }
+    },
+    "openfda-food-enforcement": {
+      "tool": "import_openfda_recalls",
+      "lock": "fda",
+      "nodes": {
+        "Recall": 1574,
+        "Source": 1
+      },
+      "rels": {
+        "CITED_IN": 1574,
+        "LISTS": 1663,
+        "UNDECLARED": 902
+      }
+    }
+  },
+  "total": {
+    "nodes": 7484,
+    "rels": 10563
+  }
+}

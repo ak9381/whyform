@@ -170,12 +170,50 @@ class Replay(Loop):
             main(['replay', 'run-loop', '--runs', str(LOOP.parent)])
 
 
+class Revised(Loop):
+    REVISE = ROOT / 'tests' / 'fixtures' / 'run-revise'
+
+    def revise_run(self):
+        shutil.copytree(self.REVISE, self.tmp / 'run-revise')
+        return 'run-revise'
+
+    def test_each_revise_pass_is_recorded(self):
+        r = json.loads((self.REVISE / 'run.json').read_text())
+        self.assertEqual(r['revisions'], [{'pass': 1, 'approvals_lines': 2, 'calls': ['calls/003.json', 'calls/004.json']}])
+        lines = [json.loads(x) for x in (self.REVISE / 'approvals.jsonl').read_text().splitlines()]
+        self.assertEqual([x['decision'] for x in lines[:2]], ['ask', 'use'])
+        sent = json.loads((self.REVISE / 'calls' / '003.json').read_text())['request']['messages'][0]['content']
+        self.assertIn('why this commit', sent)
+        self.assertNotIn('"decision": "approve"', sent)  # the approvals made after the pass were not sent
+
+    def test_replay_reruns_every_pass_and_compares_each_plan_version(self):
+        name = self.revise_run()
+        client.DRY = True
+        self.assertEqual(steps.replay(name), [])
+        # lines added after the pass must not reach its replay
+        with (self.tmp / name / 'approvals.jsonl').open('a') as fh:
+            fh.write(json.dumps({'item': 'bars-blog', 'kind': 'source', 'decision': 'ask', 'by': 'script', 'via': 'cli',
+                                 'at': '2026-12-09T00:00:00Z', 'note': 'a later question?'}) + '\n')
+        self.assertEqual(steps.replay(name), [])
+        f = self.tmp / name / 'plan.v1.json'
+        f.write_bytes(f.read_bytes().replace(b'need-2', b'need-3', 1))
+        self.assertEqual(steps.replay(name), ['plan.v1.json'])
+
+    def test_a_revised_run_with_no_recorded_passes_is_refused(self):
+        name = self.revise_run()
+        run = json.loads((self.tmp / name / 'run.json').read_text())
+        del run['revisions']
+        runs.write_json(self.tmp / name / 'run.json', run)
+        with self.assertRaisesRegex(ValueError, 'revise passes'):
+            steps.replay(name)
+
+
 class Evidence(unittest.TestCase):
     def test_scripted_and_unfinished_runs_stay_out_unless_a_test_asks(self):
         self.assertEqual(cli.read_runs(LOOP.parent), [])
         rows = cli.read_runs(LOOP.parent, include_scripted=True)
-        self.assertEqual([r['run']['id'] for r in rows], ['run-loop'])  # run-min is only planned
-        self.assertTrue(rows[0]['run']['scripted'])
+        self.assertEqual([r['run']['id'] for r in rows], ['run-loop', 'run-revise'])  # run-min is only planned
+        self.assertTrue(all(r['run']['scripted'] for r in rows))
         self.assertEqual({a['by'] for a in rows[0]['approvals']}, {'script'})
         self.assertEqual([(i['source'], i['nodes']) for i in rows[0]['imported']], [('off', 5909), ('fda', 1575)])
 
@@ -185,9 +223,9 @@ class Evidence(unittest.TestCase):
         engine.add_runs(c, cli.read_runs(LOOP.parent, include_scripted=True))
         n = lambda x: engine.q(c, x)[0]['n']
         self.assertEqual(n('MATCH (:Run {id: "run-loop"})-[:PLANNED]->(:Need) RETURN count(*) AS n'), 2)
-        self.assertEqual(n('MATCH (:Need)-[m:MET_BY {proposed_by: "claude"}]->(:Source) RETURN count(m) AS n'), 3)
+        self.assertEqual(n('MATCH (:Run {id: "run-loop"})-[:PLANNED]->(:Need)-[m:MET_BY {proposed_by: "claude"}]->(:Source) RETURN count(m) AS n'), 3)
         self.assertEqual(n('MATCH (:Run {id: "run-loop"})-[:DECIDED]->(a:Approval)-[:OF]->(:Source {id: "fda"}) RETURN count(a) AS n'), 2)
-        self.assertEqual(n('MATCH (:Run)-[i:IMPORTED]->(:Source) RETURN sum(i.rels) AS n'), 6424 + 4139)
+        self.assertEqual(n('MATCH (:Run {id: "run-loop"})-[i:IMPORTED]->(:Source) RETURN sum(i.rels) AS n'), 6424 + 4139)
         self.assertEqual(n('MATCH (s:Source {candidate: true}) RETURN count(s) AS n'), 1)
 
     def test_the_committed_runs_folder_adds_nothing_yet(self):
@@ -212,6 +250,18 @@ class Studio(Loop):
             lines = gate.approve(name, from_file=f)
         self.assertEqual([x['decision'] for x in lines], ['approve', 'reject', 'use', 'ask', 'approve'])
         self.assertEqual({(x['via'], x['by']) for x in lines}, {('studio', 'owner')})
+
+    def test_a_file_without_the_studio_marker_is_recorded_as_a_file(self):
+        name = self.loop_run(approvals=False)
+        f = self.tmp / 'hand.jsonl'
+        f.write_text(json.dumps({'item': 'off', 'kind': 'source', 'decision': 'approve', 'note': ''}) + '\n')
+        with redirect_stdout(io.StringIO()):
+            self.assertEqual(gate.approve(name, from_file=f)[0]['via'], 'file')
+
+    def test_labels_name_a_scripted_run(self):
+        self.assertEqual(gate.label({'model_calls': 2, 'scripted': True}, {'proposed_by': 'claude'}, dry=False),
+                         'proposed by Claude; approvals by a test script, not the owner')
+        self.assertEqual(gate.label({'model_calls': 2}, {'proposed_by': 'claude'}, dry=False), 'proposed by Claude')
 
 
 class Errors(Base):

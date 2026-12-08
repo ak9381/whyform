@@ -1,0 +1,25 @@
+{
+  "id": "run-revise",
+  "domain": "food",
+  "started_at": "2026-12-08T00:00:00Z",
+  "status": "complete",
+  "scripted": true,
+  "model_calls": 7,
+  "models": [
+    "claude-opus-5-5",
+    "claude-sonnet-5-5"
+  ],
+  "builder_version": "1",
+  "fixture": "hand-written responses; not a real Claude run",
+  "revisions": [
+    {
+      "pass": 1,
+      "approvals_lines": 2,
+      "calls": [
+        "calls/003.json",
+        "calls/004.json"
+      ]
+    }
+  ],
+  "import_via": "model"
+}

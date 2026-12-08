@@ -6,12 +6,12 @@ committed files.
 
 | File | What it holds |
 |---|---|
-| `run.json` | id, domain, started_at, status, scripted, model_calls, models, builder_version |
+| `run.json` | id, domain, started_at, status, scripted, model_calls, models, builder_version; `revisions`: per `plan --revise` pass, the approvals line count it saw and its call files |
 | `brief.json` | the brief the plan starts from |
 | `plan.json` | needs, sources and mappings, each marked `proposed_by` (`claude`, or `builder` for the template) |
 | `plan.invalid.json` | kept only when the planner's output failed validation twice |
 | `plan.vN.json` | the plan before each `plan --revise` |
-| `approvals.jsonl` | one appended line per decision: `{"item", "kind", "decision", "by", "via", "at", "note"}` |
+| `approvals.jsonl` | one appended line per decision: `{"item", "kind", "decision", "by", "via", "at", "note"}`; `via` is `cli`, `studio` (lines the studio marked) or `file` |
 | `calls/NNN.json` | each model call: request and response bodies, no headers, no key |
 | `tool-log.jsonl` | each import tool call: turn, `via` (`model` or `direct`), tool, input, result or the refusal |
 | `sources.lock.json` | the lock entries of the imported snapshots, each with the plan's `plan_source` id |
@@ -57,7 +57,7 @@ python -m whyform.builder plan food-001 --revise                         # answe
 python -m whyform.builder import food-001                                # Claude calls the approved import tools, at most 12 turns
 python -m whyform.builder import food-001 --direct                       # the same tools in plan order, no model call
 python -m whyform.builder check food-001                                 # no model; sets status complete only if all pass
-python -m whyform.builder replay food-001 --dry-run                      # offline: plan, import and check again, byte for byte
+python -m whyform.builder replay food-001 --dry-run                      # offline: plan, each --revise pass, import and check, byte for byte
 ```
 
 The import tools take one argument, a source id from the approved plan. Each refuses a source or a mapping with no

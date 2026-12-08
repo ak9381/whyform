@@ -20,7 +20,7 @@ step "1/7 Python tests"
 "$PY" -m unittest 2>&1 | tail -n 3
 
 step "2/7 Builder replay: plan, import and check rerun offline from the recordings, compared byte for byte"
-"$PY" -m whyform.builder replay run-loop --runs tests/fixtures --dry-run
+for r in run-loop run-revise; do "$PY" -m whyform.builder replay "$r" --runs tests/fixtures --dry-run; done
 for f in runs/*/check.json; do
   [ -e "$f" ] || continue
   r="$(basename "$(dirname "$f")")"

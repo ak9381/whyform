@@ -26,6 +26,11 @@ def reset():
     _cursor.clear()
 
 
+def position(run, kind):
+    """How many recorded files of this kind a dry run has replayed so far."""
+    return _cursor.get((run, kind), 0)
+
+
 def reset_cursor(run):
     for k in [k for k in _cursor if k[0] == run]:
         del _cursor[k]

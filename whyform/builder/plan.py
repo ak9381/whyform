@@ -53,10 +53,15 @@ def _inputs(run_id):
             'approved_sources': runs.read_json(approved) if approved.exists() else []}
 
 
-def _feedback(run_id):
-    """The owner's reject, use and ask lines, for plan --revise."""
+def _approval_lines(run_id):
     p = runs.folder(run_id) / 'approvals.jsonl'
-    lines = [json.loads(x) for x in p.read_text().splitlines() if x.strip()] if p.exists() else []
+    return [json.loads(x) for x in p.read_text().splitlines() if x.strip()] if p.exists() else []
+
+
+def _feedback(run_id, upto=None):
+    """The owner's reject, use and ask lines, for plan --revise. upto: only the first upto lines (a replayed pass sees
+    the lines that existed when it ran)."""
+    lines = _approval_lines(run_id)[:upto]
     return [{k: x[k] for k in ('item', 'kind', 'decision', 'note')} for x in lines if x['decision'] != 'approve']
 
 
@@ -86,12 +91,14 @@ def _reused(url, approved):
     return any(a.get('url') == url for a in approved)
 
 
-def plan(run_id, dry=False, revise=False):
+def plan(run_id, dry=False, revise=False, upto=None):
     if dry:
         client.DRY = True
     d = runs.folder(run_id)
     inp = _inputs(run_id)
-    feedback = _feedback(run_id) if revise else []
+    feedback = _feedback(run_id, upto) if revise else []
+    calls_before = sorted(p.name for p in (d / 'calls').glob('[0-9][0-9][0-9].json'))
+    lines_now = len(_approval_lines(run_id))
     extra_hosts = sorted({urllib.parse.urlsplit(f['note']).hostname for f in feedback if f['decision'] == 'use'} - {None})
     first = dict(inp, owner_feedback=feedback, owner_hosts=extra_hosts)
     if revise and (d / 'plan.json').exists():
@@ -123,7 +130,9 @@ def plan(run_id, dry=False, revise=False):
                                   schemas.MAPPING_SCHEMA, lambda o: schemas.check_mappings(o, ids))
         mappings = {m['source_id']: m for m in out['mappings']}
 
-    files = {r['url']: f for f, r in _fetch_files(d).items()}
+    # a dry run has every recorded fetch on disk: only those replayed so far, as when the pass ran live
+    seen = client.position(run_id, 'fetches') if client.is_dry() else None
+    files = {r['url']: f for f, r in list(_fetch_files(d).items())[:seen]}
     p = {'run': run_id, 'domain': inp['brief']['domain'], 'proposed_by': 'claude',
          'models': {'needs': needs_model, 'mapping': mapping_model},
          'needs': [{'id': n['id'], 'what': n['what'], 'why': n['why'], 'note': n['note'], 'proposed_by': 'claude',
@@ -131,7 +140,12 @@ def plan(run_id, dry=False, revise=False):
                                         _reused(s['url'], inp['approved_sources'])) for s in n['sources']]}
                    for n in needs['needs']],
          'answers': needs['answers']}
-    return _save(run_id, p, revise)
+    out = _save(run_id, p, revise)
+    if revise and not client.is_dry():  # what replay needs to rerun this pass: its approvals and its recorded calls
+        prev = runs.read(run_id).get('revisions', [])
+        new = [f'calls/{x}' for x in sorted(p.name for p in (d / 'calls').glob('[0-9][0-9][0-9].json')) if x not in calls_before]
+        runs.update(run_id, revisions=prev + [{'pass': len(prev) + 1, 'approvals_lines': lines_now, 'calls': new}])
+    return out
 
 
 def _fetch_files(d):

@@ -17,15 +17,19 @@ def clean(text):
     return ''.join(c for c in text if c == '\n' or unicodedata.category(c) not in ('Cc', 'Cf'))
 
 
-def label(run, p):
-    """Who made this plan, in words that stay true: only a plan read straight after a live call says Claude."""
+def label(run, p, dry=None):
+    """Who made this plan, in words that stay true: only a plan read straight after a live call says Claude.
+    A scripted run says so too. The studio applies the same rule to a run.json it is given (docs/js/sources.js planLabel)."""
+    dry = client.is_dry() if dry is None else dry
     if p.get('proposed_by') == 'builder':
-        return 'hand-written template (no model call)'
-    if run.get('fixture'):
-        return 'hand-written fixture (not a real Claude run)'
-    if client.is_dry() or not run.get('model_calls'):
-        return 'recorded (replay of a saved Claude run)'
-    return 'proposed by Claude'
+        base = 'hand-written template (no model call)'
+    elif run.get('fixture'):
+        base = 'hand-written fixture (not a real Claude run)'
+    elif dry or not run.get('model_calls'):
+        base = 'recorded (replay of a saved Claude run)'
+    else:
+        base = 'proposed by Claude'
+    return base + ('; approvals by a test script, not the owner' if run.get('scripted') else '')
 
 
 def items(p, who='proposed by Claude'):
@@ -84,7 +88,8 @@ def approve(run_id, from_file=None, scripted=False):
             if (x.get('item'), x.get('kind')) not in known or x.get('decision') not in DECISIONS:
                 raise ValueError(f'not an item or decision of this plan: {clean(raw)}')
             parse(f'{x["decision"]} {x.get("note", "")}')
-            lines.append({'item': x['item'], 'kind': x['kind'], 'decision': x['decision'], 'by': by, 'via': 'studio',
+            via = 'studio' if x.get('via') == 'studio' else 'file'  # what made the file: the studio marks its lines
+            lines.append({'item': x['item'], 'kind': x['kind'], 'decision': x['decision'], 'by': by, 'via': via,
                           'at': x.get('at') or runs.now(), 'note': x.get('note', '')})
         _append(run_id, lines)
         print(f'{len(lines)} decisions recorded from {from_file}.')

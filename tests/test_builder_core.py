@@ -203,7 +203,7 @@ class Gate(Base):
     def test_from_studio_file(self):
         name = self.fixture_run()
         src = self.tmp / 'export.jsonl'
-        src.write_text(json.dumps({'item': 'off', 'kind': 'source', 'decision': 'approve', 'note': ''}) + '\n')
+        src.write_text(json.dumps({'item': 'off', 'kind': 'source', 'decision': 'approve', 'via': 'studio', 'note': ''}) + '\n')
         with redirect_stdout(io.StringIO()):
             gate.approve(name, from_file=src)
         line = json.loads((self.tmp / name / 'approvals.jsonl').read_text())

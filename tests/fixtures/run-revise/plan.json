@@ -1,0 +1,116 @@
+{
+  "run": "run-revise",
+  "domain": "food",
+  "proposed_by": "claude",
+  "models": {
+    "needs": "claude-opus-5-5",
+    "mapping": "claude-sonnet-5-5"
+  },
+  "needs": [
+    {
+      "id": "need-1",
+      "what": "What each ingredient is a kind of, with its allergens and diet flags.",
+      "why": "Allergen and vegan lines depend on an ingredient and its parents.",
+      "note": "",
+      "proposed_by": "claude",
+      "sources": [
+        {
+          "source_id": "off",
+          "url": "https://raw.githubusercontent.com/openfoodfacts/openfoodfacts-server/ebb4273df717e176456c15b48099d948163df6b9/taxonomies/food/ingredients.txt",
+          "licence": "ODbL 1.0",
+          "why_this": "The Open Food Facts ingredient taxonomy at a pinned commit.",
+          "reused": false,
+          "proposed_by": "claude",
+          "fetch": {
+            "status": 200,
+            "record": "fetches/004.json",
+            "sha256": "bdabd502f0a5b6a380283deb1093c4c9f091dd36a6dcc5d50710c2bf2960c35f"
+          },
+          "counted": true,
+          "mapping": {
+            "tool": "import_off_taxonomy",
+            "fields": [
+              {
+                "from": "< en:Parent line",
+                "to": "(:Ingredient)-[:IS_A]->(:Ingredient)"
+              },
+              {
+                "from": "allergens:en: line",
+                "to": "(:Ingredient)-[:CARRIES]->(:Allergen)"
+              }
+            ],
+            "feeds_facts": [
+              "allergens",
+              "vegan",
+              "vegetarian"
+            ],
+            "used_by_claims": [
+              "faq.allergens",
+              "hero.badges"
+            ],
+            "note": "",
+            "proposed_by": "claude"
+          }
+        }
+      ]
+    },
+    {
+      "id": "need-2",
+      "what": "Past food recalls with the FDA reason text.",
+      "why": "A recipe change can be replayed against real recalls.",
+      "note": "",
+      "proposed_by": "claude",
+      "sources": [
+        {
+          "source_id": "openfda-food-enforcement",
+          "url": "https://api.fda.gov/food/enforcement.json",
+          "licence": "Public domain (openFDA)",
+          "why_this": "FDA food enforcement records with recall numbers.",
+          "reused": false,
+          "proposed_by": "claude",
+          "fetch": {
+            "status": 200,
+            "record": "fetches/005.json",
+            "sha256": "5f4949391392577afc476918b8e8efc94eb3099bf3aef51d63c3d2e619661250"
+          },
+          "counted": true,
+          "mapping": {
+            "tool": "import_openfda_recalls",
+            "fields": [
+              {
+                "from": "recall_number",
+                "to": "(:Recall {id})"
+              }
+            ],
+            "feeds_facts": [],
+            "used_by_claims": [],
+            "note": "No page line uses recalls yet.",
+            "proposed_by": "claude"
+          }
+        },
+        {
+          "source_id": "bars-blog",
+          "url": "https://example.com/snack-bar-list",
+          "licence": "unknown",
+          "why_this": "A list of snack bars. Not on the allow-list, so it does not count.",
+          "reused": false,
+          "proposed_by": "claude",
+          "fetch": {
+            "status": "blocked",
+            "record": "fetches/006.json",
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "counted": false,
+          "mapping": null
+        }
+      ]
+    }
+  ],
+  "answers": [
+    {
+      "item": "off",
+      "question": "why this commit and not the latest?",
+      "answer": "A pinned commit keeps every cited line number stable for replay."
+    }
+  ]
+}

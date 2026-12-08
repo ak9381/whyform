@@ -1,7 +1,7 @@
-"""Rebuild tests/fixtures/run-min/ and tests/fixtures/run-loop/: recorded runs whose model responses and fetched pages
+"""Rebuild tests/fixtures/run-min/, run-loop/ and run-revise/: recorded runs whose model responses and fetched pages
 are hand-written here. Neither is a real Claude run. run-min stops after the plan. run-loop goes on: scripted approvals
 (by "script", so the run is flagged scripted and is never shown as owner-approved), a recorded import tool loop and the
-check. Run it after a change to the planning or import prompts: python tests/fixtures/make_run_min.py"""
+check. run-revise adds an ask, a pointed source and one plan --revise pass before the approvals. Run it after a change to the planning or import prompts: python tests/fixtures/make_run_min.py"""
 import builtins, contextlib, io, json, pathlib, shutil, sys, tempfile
 from unittest import mock
 
@@ -59,15 +59,37 @@ def tool_turn(model, n, call):
             'stop_reason': 'tool_use', 'usage': {'input_tokens': 2000, 'output_tokens': 40}}
 
 
+# run-revise: the owner asks a question and points to another source, Claude answers in one --revise pass, the owner
+# approves, then the same import loop. Answers per round: off, off.mapping, openfda, openfda.mapping, bars-blog.
+ROUND_1 = ['ask why this commit and not the latest?', '', '', '', 'use https://www.fda.gov/food/recalls-outbreaks-emergencies']
+ROUND_2 = ['approve', 'approve', 'approve', 'approve', '']
+NEEDS_REVISED = dict(NEEDS, answers=[{'item': 'off', 'question': 'why this commit and not the latest?',
+                                      'answer': 'A pinned commit keeps every cited line number stable for replay.'}])
+PLAN = [('plan.needs', NEEDS), ('plan.mapping', MAPPINGS)]
+IMPORT = [('import', t) for t in TURNS]
+SEQ = {'run-min': PLAN, 'run-loop': PLAN + IMPORT,
+       'run-revise': PLAN + [('plan.needs', NEEDS_REVISED), ('plan.mapping', MAPPINGS)] + IMPORT}
+
+
+def scripted(name, answers):
+    answers, real = iter(answers), builtins.input
+    builtins.input = lambda prompt='': next(answers)
+    try:
+        with contextlib.redirect_stdout(io.StringIO()):
+            gate.approve(name, scripted=True)
+    finally:
+        builtins.input = real
+
+
 def main():
     tmp = pathlib.Path(tempfile.mkdtemp())
-    seq = iter([('plan.needs', NEEDS), ('plan.mapping', MAPPINGS)] * 2 + [('import', t) for t in TURNS])
-    n = iter(range(1, 100))
+    seqs = {k: iter(v) for k, v in SEQ.items()}
+    counts = {k: iter(range(1, 100)) for k in SEQ}
 
     def fake_live(run, step, b):
-        want, out = next(seq)
+        want, out = next(seqs[run])
         assert want == step, (want, step)
-        k = next(n)
+        k = next(counts[run])
         if step == 'import':
             return 2000, tool_turn(b['model'], k, out)
         return 1000, response(step, b['model'], out, 1 if step == 'plan.needs' else 2)
@@ -78,21 +100,21 @@ def main():
         runs.create('run-min', ROOT / 'runs' / 'briefs' / 'food-us.json')
         plan.plan('run-min')
         runs.update('run-min', fixture='hand-written responses; not a real Claude run')
-        n = iter(range(1, 100))
         runs.create('run-loop', ROOT / 'runs' / 'briefs' / 'food-us.json')
         plan.plan('run-loop')
         runs.update('run-loop', fixture='hand-written responses; not a real Claude run')
-        answers = iter(ANSWERS)
-        real = builtins.input
-        builtins.input = lambda prompt='': next(answers)
-        try:
-            with contextlib.redirect_stdout(io.StringIO()):
-                gate.approve('run-loop', scripted=True)
-        finally:
-            builtins.input = real
+        scripted('run-loop', ANSWERS)
         steps.import_('run-loop')
         steps.check('run-loop')
-    for name in ('run-min', 'run-loop'):
+        runs.create('run-revise', ROOT / 'runs' / 'briefs' / 'food-us.json')
+        plan.plan('run-revise')
+        runs.update('run-revise', fixture='hand-written responses; not a real Claude run')
+        scripted('run-revise', ROUND_1)
+        plan.plan('run-revise', revise=True)
+        scripted('run-revise', ROUND_2)
+        steps.import_('run-revise')
+        steps.check('run-revise')
+    for name in SEQ:
         out = ROOT / 'tests' / 'fixtures' / name
         shutil.rmtree(out, ignore_errors=True)
         shutil.copytree(tmp / name, out)

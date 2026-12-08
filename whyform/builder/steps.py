@@ -3,7 +3,8 @@
   import <run-id>           Claude (claude-sonnet-5-5) calls the import tools for the approved plan, at most 12 turns.
   import <run-id> --direct  the approved plan's tools in plan order, no model call (the cut-line fallback).
   check <run-id>            no model: citations resolve, the pack binds, the plan binds, a rebuild gives the committed export.
-  replay <run-id>           offline, from the recordings: plan, import and check again, compared byte for byte.
+  replay <run-id>           offline, from the recordings: plan (and every --revise pass), import and check again,
+                            compared byte for byte, plan.vN.json included.
 
 The model only chooses which approved tool to call next. It can pass one argument, a source id from the approved plan;
 the tools refuse anything else. Every call and result is in calls/ and tool-log.jsonl, and replays in a dry run."""
@@ -275,9 +276,11 @@ def replay(run_id):
     """Rerun plan, import and check from the recordings, offline, in a temp folder. Returns the files that differ."""
     src = runs.folder(run_id)
     committed = runs.read_json(src / 'plan.json')
-    if list(src.glob('plan.v*.json')):
-        # shortcut: a revised plan replays only its last planning pass; upgrade when a committed run used --revise
-        raise ValueError(f'replay: {run_id} was revised with plan --revise; replay covers unrevised runs only')
+    passes = runs.read_json(src / 'run.json').get('revisions', [])
+    versions = sorted(src.glob('plan.v*.json'), key=lambda p: int(p.stem.split('.v')[1]))
+    if len(versions) != len(passes):
+        raise ValueError(f'replay: {run_id} has {len(versions)} plan.vN.json files but run.json records '
+                         f'{len(passes)} revise passes')
     tmp, saved, was_dry = pathlib.Path(tempfile.mkdtemp(prefix='whyform-replay-')), runs.RUNS, client.DRY
     try:
         dst = tmp / run_id
@@ -297,13 +300,17 @@ def replay(run_id):
                 plan.template(run_id)
             else:
                 plan.plan(run_id)
+                for r in passes:  # each --revise pass, fed only the approval lines that existed when it ran
+                    plan.plan(run_id, revise=True, upto=r['approvals_lines'])
             recorded_import = any(runs.read_json(p).get('step') == 'import' for p in (dst / 'calls').glob('*.json'))
             try:
                 import_(run_id, direct=not recorded_import)
             except ImportFailed:
                 pass  # a failed import is compared as it was committed
             check(run_id)
-        return [f for f in COMPARED if not (src / f).exists() or (src / f).read_bytes() != (dst / f).read_bytes()]
+        names = [v.name for v in versions] + list(COMPARED)
+        return [f for f in names if not (dst / f).exists() or not (src / f).exists()
+                or (src / f).read_bytes() != (dst / f).read_bytes()]
     finally:
         runs.RUNS, client.DRY = saved, was_dry
         client.reset_cursor(run_id)

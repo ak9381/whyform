@@ -1,0 +1,91 @@
+{
+  "step": "import",
+  "at": "2026-12-08T00:00:00Z",
+  "counted_input_tokens": 2000,
+  "request": {
+    "model": "claude-sonnet-5-5",
+    "max_tokens": 4000,
+    "system": "You run the Whyform builder's import tools for a plan the owner approved. You never write facts: each tool is fixed code that reads a committed snapshot.\n\nCall each tool once for each approved source, in the order of the plan, passing only the source_id given for it. A tool may refuse; read its reason. When every approved source is imported, or a tool cannot run, stop and say so in one plain sentence.",
+    "messages": [
+      {
+        "role": "user",
+        "content": "The approved plan, in order (JSON):\n[\n {\n  \"licence\": \"ODbL 1.0\",\n  \"need\": \"need-1\",\n  \"source_id\": \"off\",\n  \"tool\": \"import_off_taxonomy\",\n  \"url\": \"https://raw.githubusercontent.com/openfoodfacts/openfoodfacts-server/ebb4273df717e176456c15b48099d948163df6b9/taxonomies/food/ingredients.txt\",\n  \"what\": \"What each ingredient is a kind of, with its allergens and diet flags.\"\n },\n {\n  \"licence\": \"Public domain (openFDA)\",\n  \"need\": \"need-2\",\n  \"source_id\": \"openfda-food-enforcement\",\n  \"tool\": \"import_openfda_recalls\",\n  \"url\": \"https://api.fda.gov/food/enforcement.json\",\n  \"what\": \"Past food recalls with the FDA reason text.\"\n }\n]"
+      }
+    ],
+    "thinking": {
+      "type": "adaptive"
+    },
+    "output_config": {
+      "effort": "low"
+    },
+    "tools": [
+      {
+        "name": "import_off_taxonomy",
+        "description": "Fixed import code. Writes: Ingredient nodes (id, vegan, vegetarian), (:Ingredient)-[:IS_A]->(:Ingredient), (:Ingredient)-[:CARRIES]->(:Allergen); each with its source line",
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "source_id": {
+              "type": "string",
+              "enum": [
+                "off"
+              ]
+            }
+          },
+          "required": [
+            "source_id"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "import_openfda_recalls",
+        "description": "Fixed import code. Writes: Recall nodes (id = recall number, event_id, classification, reason, report_date, has_list), (:Recall)-[:LISTS]->(:Ingredient), (:Recall)-[:UNDECLARED]->(:Allergen); firm, address and description fields are never written",
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "source_id": {
+              "type": "string",
+              "enum": [
+                "openfda-food-enforcement"
+              ]
+            }
+          },
+          "required": [
+            "source_id"
+          ],
+          "additionalProperties": false
+        }
+      }
+    ],
+    "betas": [
+      "server-side-fallback-2026-07-01"
+    ],
+    "fallbacks": [
+      {
+        "model": "claude-sonnet-5"
+      }
+    ]
+  },
+  "response": {
+    "id": "msg_fixture_005",
+    "type": "message",
+    "role": "assistant",
+    "model": "claude-sonnet-5-5",
+    "content": [
+      {
+        "type": "tool_use",
+        "id": "toolu_fixture_005",
+        "name": "import_off_taxonomy",
+        "input": {
+          "source_id": "off"
+        }
+      }
+    ],
+    "stop_reason": "tool_use",
+    "usage": {
+      "input_tokens": 2000,
+      "output_tokens": 40
+    }
+  }
+}

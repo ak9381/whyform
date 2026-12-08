@@ -1,0 +1,6 @@
+{"item": "off", "kind": "source", "decision": "ask", "by": "script", "via": "cli", "at": "2026-12-08T00:00:00Z", "note": "why this commit and not the latest?"}
+{"item": "bars-blog", "kind": "source", "decision": "use", "by": "script", "via": "cli", "at": "2026-12-08T00:00:00Z", "note": "https://www.fda.gov/food/recalls-outbreaks-emergencies"}
+{"item": "off", "kind": "source", "decision": "approve", "by": "script", "via": "cli", "at": "2026-12-08T00:00:00Z", "note": ""}
+{"item": "off.mapping", "kind": "mapping", "decision": "approve", "by": "script", "via": "cli", "at": "2026-12-08T00:00:00Z", "note": ""}
+{"item": "openfda-food-enforcement", "kind": "source", "decision": "approve", "by": "script", "via": "cli", "at": "2026-12-08T00:00:00Z", "note": ""}
+{"item": "openfda-food-enforcement.mapping", "kind": "mapping", "decision": "approve", "by": "script", "via": "cli", "at": "2026-12-08T00:00:00Z", "note": ""}

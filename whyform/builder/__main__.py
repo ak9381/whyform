@@ -109,7 +109,7 @@ def main(argv=None):
             if not client.is_dry():
                 ap.error('replay runs offline: add --dry-run')
             diff = steps.replay(a.run)
-            print(f'replay {a.run}: ' + ('plan.json, graph-delta.json and check.json are byte-identical.' if not diff
+            print(f'replay {a.run}: ' + ('plan.json (and any plan.vN.json), graph-delta.json and check.json are byte-identical.' if not diff
                                          else 'differs in ' + ', '.join(diff)))
             return 1 if diff else 0
         elif a.step == 'rehearse':
