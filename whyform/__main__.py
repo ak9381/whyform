@@ -10,7 +10,7 @@
   python -m whyform edit daybreak-bar-us en:date=>en:honey                  swap an ingredient
 """
 import glob, json, os, shutil, sys
-from . import engine, sources
+from . import engine, pack, sources
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 STORE = os.environ.get('WHYFORM_RL', os.path.join(ROOT, 'whyform.rl'))
@@ -99,6 +99,10 @@ def build():
         if e['parser'] != 'off_taxonomy':
             counts[e['id']] = sources.PARSERS[e['parser']](c, e, lock)
     sources.write_run(c, lock, counts)
+    engine.add_pack(c, pack.load())
+    fails = pack.check(pack.load(), c)
+    if fails:
+        raise SystemExit('the claim pack does not bind:\n' + '\n'.join(fails))
     print(f'built {STORE} from {len(lock)} verified sources: '
           + '; '.join(f'{k} {n} nodes, {r} relationships' for k, (n, r) in counts.items()))
 

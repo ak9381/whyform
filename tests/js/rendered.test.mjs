@@ -14,7 +14,8 @@ const root = new URL('../../', import.meta.url);
 const read = p => fs.readFileSync(new URL(p, root));
 const load = () => Whyform.load({ graphJson: read('docs/data/graph.json').toString(), wasmBytes: read('docs/vendor/relate/relate_bg.wasm') });
 const text = html => html.replace(/<(script|style|title)[\s\S]*?<\/\1>/g, ' ').replace(/<[^>]*>/g, ' ').replace(/&[a-z]+;/g, ' ');
-const CLAIM_RE = new RegExp(`(${Object.keys(CLAIMS).map(k => k.replace('.', '\\.')).join('|')})`);
+const IDS = [...Object.keys(CLAIMS), ...JSON.parse(read('data/packs/food.claims.json')).claims.map(c => c.id)];
+const CLAIM_RE = new RegExp(`(${IDS.map(k => k.replace('.', '\\.')).join('|')})`);
 function clean(html, where) {
   const t = text(html);
   for (const re of [/\ben:/, /\b[a-z]+_[a-z_]+\b/, /\b(mrp|emi)\b/, CLAIM_RE, /daybreak-bar/]) {

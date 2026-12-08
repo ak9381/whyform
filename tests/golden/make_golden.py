@@ -11,7 +11,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(HERE)))
 from tests.test_ads import RANDOM  # noqa: E402
 from tests.test_engine import fresh  # noqa: E402
 from whyform import catalogue, engine  # noqa: E402
-from whyform.claims import ad_parts  # noqa: E402
+from whyform.claims import ad_parts, fill  # noqa: E402
 from whyform.export import write  # noqa: E402
 
 IN, US = 'daybreak-bar', 'daybreak-bar-us'
@@ -59,6 +59,13 @@ SCENARIOS = {
 SCENARIOS.update(RANDOM)  # 50 seeded valid edits per demo product (tests/test_ads.py)
 POINTS = [(-0.8, 0.0), (0.4, -0.3), (0.0, 1.2), (-0.25, 0.5)]
 DECODE = [(0.0, 0.0), (-0.6, 0.9)]
+SRC = 'Ingredient facts come from {sources}.'
+TEMPLATES = [({'template': SRC, 'when': 'sources'}, {'sources': s}) for s in ([], ['A (ODbL 1.0, ebb4273)'], ['A', 'B'], ['A', 'B', 'C'])] + [
+    ({'template': SRC, 'when': 'sources'}, {}),
+    ({'template': '{n} days, {ok}, {t}. {n}!', 'when': 'n'}, {'n': 30.0, 'ok': True, 't': 'plain $& text'}),
+    ({'template': '{n} days', 'when': 'n'}, {'n': 0}),
+    ({'template': '{n} and {ok}', 'when': 'ok'}, {'n': 2.5, 'ok': False}),
+    ({'template': 'No slots at all.', 'when': 't'}, {'t': 'x'})]  # tests/js/pack.test.mjs: claims.fill in both engines
 CAT_PARTS = ['en:coconut-oil']
 CAT_CHANGES = [{'part': 'supplier/en:coconut-oil', 'swap': 'en:coconut-oil', 'with': 'en:ghee'},
                {'node': 'en:date', 'set': {'allergens': 'en:sesame-seeds'}}]
@@ -116,6 +123,7 @@ def main():
         'conflicts': [{'pid': p, 'viewer': v, 'hops': h, 'out': engine.conflicts(c0, p, v, hops=h)}
                       for p in pids for v in viewers for h in (0, 8)],
         'catalogue': catalogue_golden(),
+        'templates': [{'spec': s, 'facts': f, 'out': fill(s, f)} for s, f in TEMPLATES],
     }
     with open(os.path.join(HERE, 'expected.json'), 'w', encoding='utf-8') as fh:
         json.dump(out, fh, ensure_ascii=False, indent=1)

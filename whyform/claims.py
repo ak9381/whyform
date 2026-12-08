@@ -1,4 +1,6 @@
-"""Every line Whyform writes, per surface, and the facts it uses. A render returning None hides the line."""
+"""Every line Whyform writes, per surface, and the facts it uses. A render returning None hides the line.
+Template lines (data/packs/food.claims.json) render with fill(); the code renders below stay as code."""
+import re
 
 
 def money(f, v):
@@ -164,3 +166,24 @@ CLAIMS = {
 def render(cid, facts, name):
     text = CLAIMS[cid][2](facts)
     return None if text is None else text.replace('{name}', name)
+
+
+# ---------- template lines from a claim pack: {fact} slots and one `when` fact, nothing else (JS: fill in claims.js) ----------
+SLOT = re.compile(r'\{([a-z_]+)\}')
+
+
+def _say(v):
+    """A fact in words: a list joins with commas and "and", a whole number has no ".0", a boolean is yes or no."""
+    if isinstance(v, list):
+        w = [_say(x) for x in v]
+        return ', '.join(w[:-1]) + ' and ' + w[-1] if len(w) > 1 else ''.join(w)
+    if isinstance(v, bool):
+        return 'yes' if v else 'no'
+    return str(int(v)) if isinstance(v, float) and v.is_integer() else str(v)
+
+
+def fill(spec, facts):
+    """A template line, or None (hidden) when its `when` fact is empty, false, zero or missing."""
+    if not facts.get(spec['when']):
+        return None
+    return SLOT.sub(lambda m: _say(facts[m.group(1)]), spec['template'])

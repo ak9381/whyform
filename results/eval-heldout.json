@@ -4,7 +4,7 @@
   "edits": 600,
   "lines_scored": 11400,
   "approved_lines_at_edit": 3682,
-  "lines_that_had_to_change": 1227,
+  "lines_that_had_to_change": 1259,
   "edits_by_kind": {
    "recipe": 308,
    "pricing": 208,
@@ -13,7 +13,7 @@
  },
  "totals": {
   "find_replace": {
-   "M1": 1147,
+   "M1": 1148,
    "M2": 69,
    "M3": 0
   },
@@ -24,7 +24,7 @@
   },
   "regenerate_all": {
    "M1": 0,
-   "M2": 3247,
+   "M2": 3237,
    "M3": 6000
   },
   "recompute_flat": {
@@ -68,7 +68,7 @@
   },
   "pricing": {
    "find_replace": {
-    "M1": 664,
+    "M1": 665,
     "M2": 38,
     "M3": 0
    },
@@ -79,7 +79,7 @@
    },
    "regenerate_all": {
     "M1": 0,
-    "M2": 1013,
+    "M2": 1003,
     "M3": 2080
    },
    "recompute_flat": {
@@ -123,7 +123,7 @@
  },
  "split": "heldout",
  "seed": 13,
- "date": "2026-12-07",
+ "date": "2026-12-08",
  "pass_rule": {
   "graph_M1_zero": true,
   "graph_M2_zero": true,
@@ -157,5 +157,5 @@
   "eval-39"
  ],
  "pool_size": 40,
- "seconds": 4.0
+ "seconds": 4.2
 }

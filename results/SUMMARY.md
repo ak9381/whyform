@@ -1,15 +1,15 @@
 # Eval results: fact and recipe edits on generated lines
 
-Run 2026-12-07, seed 13, `python eval/run_eval.py` (4.0s for both splits). Preregistration: `eval/PREREG.md`.
+Run 2026-12-08, seed 13, `python eval/run_eval.py` (4.2s for both splits). Preregistration: `eval/PREREG.md`.
 Raw numbers: `results/eval-heldout.json`, `results/eval-dev.json`.
 
 ## Held out (headline): 20 products, 600 edits, 11400 lines scored
 
 | Method | M1 wrong lines left | M2 approved lines needlessly rewritten | M3 facts recomputed (per edit) |
 |---|---|---|---|
-| find_replace | 1147 | 69 | 0 (0.00) |
+| find_replace | 1148 | 69 | 0 (0.00) |
 | one_hop | 2212 | 420 | 1160 (1.93) |
-| regenerate_all | 0 | 3247 | 6000 (10.00) |
+| regenerate_all | 0 | 3237 | 6000 (10.00) |
 | recompute_flat | 0 | 0 | 6000 (10.00) |
 | **graph** (Relate) | 0 | 0 | 1678 (2.80) |
 
@@ -22,16 +22,16 @@ M1 / M2 by edit kind:
 | Edit kind | edits | find_replace | one_hop | regenerate_all | recompute_flat | graph |
 |---|---|---|---|---|---|---|
 | recipe | 308 | 449 / 0 | 1631 / 401 | 0 / 1733 | 0 / 0 | 0 / 0 |
-| pricing | 208 | 664 / 38 | 581 / 19 | 0 / 1013 | 0 / 0 | 0 / 0 |
+| pricing | 208 | 665 / 38 | 581 / 19 | 0 / 1003 | 0 / 0 | 0 / 0 |
 | proof_rival | 84 | 34 / 31 | 0 / 0 | 0 / 501 | 0 / 0 | 0 / 0 |
 
 ## Dev: 20 products, 600 edits
 
 | Method | M1 wrong lines left | M2 approved lines needlessly rewritten | M3 facts recomputed (per edit) |
 |---|---|---|---|
-| find_replace | 1072 | 68 | 0 (0.00) |
+| find_replace | 1074 | 68 | 0 (0.00) |
 | one_hop | 2383 | 393 | 1137 (1.90) |
-| regenerate_all | 0 | 2661 | 6000 (10.00) |
+| regenerate_all | 0 | 2651 | 6000 (10.00) |
 | recompute_flat | 0 | 0 | 6000 (10.00) |
 | **graph** (Relate) | 0 | 0 | 1706 (2.84) |
 
@@ -40,7 +40,7 @@ Pass rule on dev: **MET**.
 | Edit kind | edits | find_replace | one_hop | regenerate_all | recompute_flat | graph |
 |---|---|---|---|---|---|---|
 | recipe | 300 | 350 / 0 | 1800 / 376 | 0 / 1349 | 0 / 0 | 0 / 0 |
-| pricing | 210 | 698 / 35 | 583 / 17 | 0 / 882 | 0 / 0 | 0 / 0 |
+| pricing | 210 | 700 / 35 | 583 / 17 | 0 / 872 | 0 / 0 | 0 / 0 |
 | proof_rival | 90 | 24 / 33 | 0 / 0 | 0 / 430 | 0 / 0 | 0 / 0 |
 
 ## What the numbers say

@@ -25168,5 +25168,107 @@
     }
    }
   ]
- }
+ },
+ "templates": [
+  {
+   "spec": {
+    "template": "Ingredient facts come from {sources}.",
+    "when": "sources"
+   },
+   "facts": {
+    "sources": []
+   },
+   "out": null
+  },
+  {
+   "spec": {
+    "template": "Ingredient facts come from {sources}.",
+    "when": "sources"
+   },
+   "facts": {
+    "sources": [
+     "A (ODbL 1.0, ebb4273)"
+    ]
+   },
+   "out": "Ingredient facts come from A (ODbL 1.0, ebb4273)."
+  },
+  {
+   "spec": {
+    "template": "Ingredient facts come from {sources}.",
+    "when": "sources"
+   },
+   "facts": {
+    "sources": [
+     "A",
+     "B"
+    ]
+   },
+   "out": "Ingredient facts come from A and B."
+  },
+  {
+   "spec": {
+    "template": "Ingredient facts come from {sources}.",
+    "when": "sources"
+   },
+   "facts": {
+    "sources": [
+     "A",
+     "B",
+     "C"
+    ]
+   },
+   "out": "Ingredient facts come from A, B and C."
+  },
+  {
+   "spec": {
+    "template": "Ingredient facts come from {sources}.",
+    "when": "sources"
+   },
+   "facts": {},
+   "out": null
+  },
+  {
+   "spec": {
+    "template": "{n} days, {ok}, {t}. {n}!",
+    "when": "n"
+   },
+   "facts": {
+    "n": 30.0,
+    "ok": true,
+    "t": "plain $& text"
+   },
+   "out": "30 days, yes, plain $& text. 30!"
+  },
+  {
+   "spec": {
+    "template": "{n} days",
+    "when": "n"
+   },
+   "facts": {
+    "n": 0
+   },
+   "out": null
+  },
+  {
+   "spec": {
+    "template": "{n} and {ok}",
+    "when": "ok"
+   },
+   "facts": {
+    "n": 2.5,
+    "ok": false
+   },
+   "out": null
+  },
+  {
+   "spec": {
+    "template": "No slots at all.",
+    "when": "t"
+   },
+   "facts": {
+    "t": "x"
+   },
+   "out": "No slots at all."
+  }
+ ]
 }

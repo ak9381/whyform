@@ -5,8 +5,7 @@ so the server works on a temp copy unless WHYFORM_WRITE=1.
 """
 import atexit, json, os, re, shutil, sys, tempfile
 import relate
-from . import engine
-from .claims import CLAIMS
+from . import engine, pack
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PROTOCOL = '2025-06-18'
@@ -16,6 +15,7 @@ TEXT = re.compile(r"'(?:\\.|[^'\\])*'|\"(?:\\.|[^\"\\])*\"|`[^`]*`|//[^\n]*|/\*.
 _s = lambda **props: {'type': 'object', 'properties': props, 'required': list(props), 'additionalProperties': False}
 STR = {'type': 'string'}
 PRODUCT = {'type': 'string', 'description': 'product id, e.g. daybreak-bar'}
+LINES = sorted(c['id'] for c in pack.load()['claims'])
 
 TOOLS = [
     {'name': 'grow', 'description': 'Every line Whyform has written for a product, grouped by surface '
@@ -38,11 +38,11 @@ TOOLS = [
                                     'part': {'type': 'string', 'description': 'a part name, e.g. "chocolate chips"; omit for the top level'}}}},
     {'name': 'why', 'description': 'Why a line reads the way it does: the path from the last change in this session that rewrote it, '
                                    'or else the facts it is built from.',
-     'inputSchema': _s(product=PRODUCT, claim={'type': 'string', 'enum': sorted(CLAIMS)})},
+     'inputSchema': _s(product=PRODUCT, claim={'type': 'string', 'enum': LINES})},
     {'name': 'approve_line', 'description': 'A person approves a line, optionally in their own wording. It stays as written until '
                                             'a change makes it untrue.',
      'inputSchema': {'type': 'object', 'additionalProperties': False, 'required': ['product', 'claim'],
-                     'properties': {'product': PRODUCT, 'claim': {'type': 'string', 'enum': sorted(CLAIMS)},
+                     'properties': {'product': PRODUCT, 'claim': {'type': 'string', 'enum': LINES},
                                     'wording': {'type': 'string', 'description': 'optional custom wording'}}}},
     {'name': 'set_taste', 'description': "Set the client's taste leans, each 0..1 between two poles (voice, density, colour, copy, "
                                          "texture, signal). Returns the canonical technique id each one leans to.",
@@ -100,9 +100,12 @@ class Server:
         if (product, claim) in self.last:
             l = self.last[(product, claim)]
             return {'claim': claim, 'path': l['path'], 'change': l['change'], 'before': l['before'], 'after': l['after']}
-        uses = engine.q(self.c, 'MATCH (cl:Claim {id: $c})-[:USES]->(f:Fact) RETURN f.key AS fact, f.value AS value ORDER BY fact',
+        uses = engine.q(self.c, 'MATCH (cl:Claim {id: $c})-[:USES]->(f:Fact) OPTIONAL MATCH (f)-[:FROM_SOURCE]->(s:Source) '
+                                'RETURN f.key AS fact, f.value AS value, collect(s.id) AS src ORDER BY fact',
                         c=f'{self._product(product)}:{claim}')
-        return {'claim': claim, 'no_change_yet': True, 'uses': [{'fact': u['fact'], 'value': json.loads(u['value'])} for u in uses]}
+        return {'claim': claim, 'no_change_yet': True,  # a fact from a source: the path ends at that Source node
+                'uses': [dict({'fact': u['fact'], 'value': json.loads(u['value'])}, **({'from_sources': sorted(u['src'])} if u['src'] else {}))
+                         for u in uses]}
 
     def approve_line(self, product, claim, wording=None):
         return {'claim': claim, 'shown': engine.approve(self.c, self._product(product), claim, wording or None)}

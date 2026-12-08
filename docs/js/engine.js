@@ -451,7 +451,7 @@ export class Whyform {
     const pairs = [
       'MATCH (a:Product {id: $p})-[r:CONTAINS|COMPETES_WITH]->(b) RETURN a, type(r) AS t, b',
       'MATCH (:Product {id: $p})-[:CONTAINS|COMPETES_WITH]->(a)-[r:CONTAINS]->(b) RETURN a, type(r) AS t, b',
-      'MATCH (a:Fact {product: $p})-[r:DERIVES_FROM]->(b) RETURN a, type(r) AS t, b',
+      'MATCH (a:Fact {product: $p})-[r:DERIVES_FROM|FROM_SOURCE]->(b) RETURN a, type(r) AS t, b',
       'MATCH (a:Claim {product: $p})-[r:USES]->(b) RETURN a, type(r) AS t, b',
       'MATCH (a:Concern)-[r:ANSWERED_BY]->(b:Claim {product: $p}) RETURN a, type(r) AS t, b',
     ];

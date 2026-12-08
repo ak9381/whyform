@@ -169,7 +169,8 @@ export function renderPage({ name, plan, lines, facts, recipe, design, k, change
     const d = design[sec.concern];
     if (!d) return '';
     const tpl = T[d.pattern] || T['faq-accordion'];
-    return `<section class="pg-sec p-${d.pattern}" data-concern="${sec.concern}">${chip(d)}${warn(sec)}${tpl({ ...base, sec })}</section>`;
+    const foot = sec.concern === 'allergy' && lines['trust.sources'] ? `<p class="pg-src">${mark('trust.sources')}</p>` : ''; // where the allergy facts come from
+    return `<section class="pg-sec p-${d.pattern}" data-concern="${sec.concern}">${chip(d)}${warn(sec)}${tpl({ ...base, sec })}${foot}</section>`;
   }).join('');
   return `<article class="pg${k.grain ? ' pg-grain' : ''}${k.v.density >= 0.6 ? ' pg-dense' : ''}" style="${pageCss(k)}">${hero}${body}</article>`;
 }

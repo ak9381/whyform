@@ -224,6 +224,7 @@ input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 
 .pg-warn { border: 2px solid #b5341f; background: #fff4f1; color: #7c1d0f; border-radius: calc(var(--pg-radius) + 2px); padding: 14px 16px; margin-bottom: 12px; }
 .pg-warn b { display: block; font-size: 17px; margin-bottom: 4px; }
 .pg-warn .path { font: 12px var(--mono); }
+.pg-src { font-size: 13px; opacity: .75; margin: 12px 0 0; }
 
 .pg-dense .pg-tag { font-size: 15px; }
 @container (max-width: 620px) {

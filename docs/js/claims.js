@@ -142,3 +142,22 @@ export function render(cid, facts, name) {
   const text = CLAIMS[cid][2](facts);
   return text === null ? null : text.replaceAll('{name}', () => name);
 }
+
+// ---------- template lines from a claim pack: {fact} slots and one `when` fact, nothing else (Python: claims.fill) ----------
+const SLOT = /\{([a-z_]+)\}/g;
+
+// A fact in words: a list joins with commas and "and", a whole number has no ".0", a boolean is yes or no.
+function say(v) {
+  if (Array.isArray(v)) {
+    const w = v.map(say);
+    return w.length > 1 ? `${w.slice(0, -1).join(', ')} and ${w.at(-1)}` : w.join('');
+  }
+  return typeof v === 'boolean' ? (v ? 'yes' : 'no') : String(v);
+}
+
+// A template line, or null (hidden) when its `when` fact is empty, false, zero or missing.
+export function fill(spec, facts) {
+  const w = facts[spec.when];
+  if (Array.isArray(w) ? !w.length : !w) return null;
+  return spec.template.replace(SLOT, (_, k) => say(facts[k]));
+}

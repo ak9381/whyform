@@ -110,16 +110,16 @@ Not generated: brand names, logos beyond a wordmark, search volumes, backlinks o
 
 **Mode: single file.** `whyform.rl` is committed (built by `python -m whyform build`), so judges can open it and query it. The same graph is exported to `docs/data/graph.json` and loaded into `@relate/relate-wasm` 1.5.0 in the browser, where every edit and every drag runs as Cypher. Why single file: one portable artefact a judge can inspect, the same data in CLI, MCP and browser.
 
-**What the graph models (10,296 nodes, 18,693 relationships):**
+**What the graph models (10,301 nodes, 18,747 relationships):**
 
 | Layer | Nodes and relationships |
 |---|---|
 | Ingredient taxonomy (Open Food Facts) | 5,895 `Ingredient`, 6,348 `IS_A`, `CARRIES` to `Allergen`. Each one has `src` and `line`: the source and the line of the file that states it |
-| FDA recall records (openFDA) | 1,574 `Recall` in `whyform.rl` (11,649 nodes in all): recall number, event id, class, report date and whether a printed ingredient list exists. No free text from FDA is stored. The browser export keeps the 221 with a printed list, to stay under 2.6 MB; `Recall -CITED_IN-> Source`, `Recall -LISTS-> Ingredient` (printed tokens that match a name exactly), `Recall -UNDECLARED-> Allergen` |
-| Sources | `Source` (url, pinned ref, licence, sha256), `Run -IMPORTED {nodes, rels}-> Source`, `Run -DECIDED-> Approval -OF-> Source` |
+| FDA recall records (openFDA) | 1,574 `Recall` in `whyform.rl` (11,654 nodes in all): recall number, event id, class, report date and whether a printed ingredient list exists. No free text from FDA is stored. The browser export keeps the 221 with a printed list, to stay under 2.6 MB; `Recall -CITED_IN-> Source`, `Recall -LISTS-> Ingredient` (printed tokens that match a name exactly), `Recall -UNDECLARED-> Allergen` |
+| Sources | `Source` (url, pinned ref, licence, sha256), `Run -IMPORTED {nodes, rels}-> Source`, `Run -DECIDED-> Approval -OF-> Source`, `Fact -FROM_SOURCE-> Source` (the food facts and the `sources` fact) |
 | The brand's recipe | `Product -CONTAINS-> Part -CONTAINS-> Ingredient`, a rival `Product` via `COMPETES_WITH` |
 | Facts | `Fact -DERIVES_FROM-> Fact` (list price, sale, code, savings, ships free, delivered, instalments) and food facts derived from the recipe |
-| Lines | `Claim -USES-> Fact` for 19 lines on six surfaces |
+| Lines | `Claim -USES-> Fact` for 20 lines on six surfaces, all listed in the claim pack `data/packs/food.claims.json` (`Claim -IN_PACK-> Pack`): 19 rendered in code, and one template line, the Sources line under the allergy answers |
 | Readers | `Viewer -WORRIES {weight}-> Concern -SERVES_ROLE-> Role`, `Viewer -AVOIDS-> Allergen`, `Concern -ANSWERED_BY-> Claim` |
 | Client taste | `Client -LEANS {value}-> TasteDim -POLE-> TastePole -NAMES-> Technique` |
 | Real sections | 179 captured pages, `Site -HAS-> Section -IS-> Pattern`, `Section -STYLED_WITH-> Technique`, `Pattern -FITS-> PageSlot` |
@@ -164,19 +164,19 @@ Two evaluations, each preregistered. `bash repro.sh` reruns both. Every number b
 
 On 7 Dec the page tagline became a line like every other, built from the recipe, so each product now has 19 lines in the held-out eval and 8 in the catalogue eval, and both were rerun once; the counts that moved are listed in the dated notes at the end of `eval/PREREG.md` and `eval/PREREG-catalogue.md`.
 
-### 1. Held-out edits (n = 600 edits, run 2026-12-07)
+### 1. Held-out edits (n = 600 edits, run 2026-12-08)
 
 `eval/PREREG.md` states the metrics and pass rule; it was written before the evaluation code, and both landed in the same commit (`64f5df0`), so git alone cannot prove the order. Rerun: `python eval/run_eval.py` (about four seconds). Raw numbers: `results/eval-heldout.json`. Held out: 20 synthetic products built from real Open Food Facts ingredient ids, 600 edits (ingredient swaps, additions, removals, price, review and rival changes), 19 lines each, 30% of lines approved with custom wording.
 
 | Method | Wrong lines left | Approved lines rewritten for nothing | Facts recomputed (all 600 edits) |
 |---|---|---|---|
-| Find and replace | 1,147 | 69 | 0 |
+| Find and replace | 1,148 | 69 | 0 |
 | One-hop lookup | 2,212 | 420 | 1,160 |
-| Regenerate everything | 0 | 3,247 | 6,000 |
+| Regenerate everything | 0 | 3,237 | 6,000 |
 | Recompute every fact, then diff (flat script) | 0 | 0 | 6,000 |
 | **Whyform on Relate** | **0** | **0** | **1,678** |
 
-Read it honestly: the flat recompute-and-diff script ties on correctness, because these facts can all be computed. The graph recomputes about a quarter as much (28.0%), returns the path for every change, and is one store you can query. On 8 Dec the vegan answer rule changed (it now names only animal-derived ingredients), so the baselines' counts moved and the graph's did not; see the dated note at the end of `eval/PREREG.md`. In the Open Food Facts taxonomy, 1,386 of 1,462 allergen facts (94.8%) and 1,457 of 1,560 not-vegan facts (93.4%) sit only on an ancestor (`python scripts/taxonomy_depth.py`), which is why the one-hop lookup misses so much. Pass rule: **met**. Full tables: `results/SUMMARY.md`.
+Read it honestly: the flat recompute-and-diff script ties on correctness, because these facts can all be computed. The graph recomputes about a quarter as much (28.0%), returns the path for every change, and is one store you can query. On 8 Dec the vegan answer rule changed (it now names only animal-derived ingredients), so the baselines' counts moved and the graph's did not. Later on 8 Dec the price ad's second description gained the stated return policy, so that line now also reads the return days, and the baselines moved again by a few lines; see the dated notes at the end of `eval/PREREG.md`. A 20th line, the Sources line, is a template line in the claim pack and is outside both evaluations. In the Open Food Facts taxonomy, 1,386 of 1,462 allergen facts (94.8%) and 1,457 of 1,560 not-vegan facts (93.4%) sit only on an ancestor (`python scripts/taxonomy_depth.py`), which is why the one-hop lookup misses so much. Pass rule: **met**. Full tables: `results/SUMMARY.md`.
 
 ### 2. A catalogue of real bars (n = 200 changes on 1,000 products, run 2026-12-07)
 
@@ -224,7 +224,7 @@ Rebuild from source, offline: `python -m whyform build && python -m whyform.expo
 - Recipe edits always recompute the three food facts (allergens, vegan, vegetarian), all of which depend on the recipe; price edits recompute only the facts downstream of the one changed.
 - A drag position not yet visited takes 61.58 ms at p50 and 70.61 ms at p95 in Relate WebAssembly (Node 22, n = 200 positions: 2 products, 4 readers, a 5 by 5 grid across the map; `node scripts/bench_design.mjs`, `results/design-browser.json`, 2026-12-07). Positions already visited are cached and run no query.
 - The pinned Open Food Facts file comments out the barley malt extract parent of barley malt syrup, so the walk draws no gluten from it. 17 of the 1,000 bars list it. Whyform never writes Gluten-free without a certificate, so no free-from line is affected; the allergy answer omits gluten from that ingredient. This is the upstream file's state, not a statement about any bar's label.
-- The browser graph loads more slowly since the sources were added. Measured 2026-12-08 in Node 22, median of 5 loads: the food slice (no design sections) loads in 659 ms against 408 ms before (+62%), and the full export in 2,403 ms against 2,210 ms (+9%). `docs/data/graph.json` is 2,278,197 bytes.
+- The browser graph loads more slowly since the sources were added. Measured 2026-12-08 in Node 22, median of 5 loads: the food slice (no design sections) loads in 659 ms against 408 ms before (+62%), and the full export in 2,403 ms against 2,210 ms (+9%). `docs/data/graph.json` is 2,282,720 bytes.
 - Reviews are never written by Whyform. Review templates show empty, labelled slots until real reviews exist, and social proof is hidden under 20 reviews.
 
 ## Prior work, tools and AI use

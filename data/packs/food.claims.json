@@ -1,0 +1,22 @@
+{"pack": "food", "claims": [
+  {"id": "hero.badges", "surface": "page", "uses": ["vegan", "allergens", "certified_gluten_free"], "answers": ["allergy", "diet"], "render": "code"},
+  {"id": "hero.tagline", "surface": "page", "uses": ["vegan"], "answers": [], "render": "code"},
+  {"id": "hero.price", "surface": "page", "uses": ["code_price", "mrp", "market"], "answers": ["price"], "render": "code"},
+  {"id": "offer.savings", "surface": "page", "uses": ["savings", "savings_pct", "market"], "answers": ["price"], "render": "code"},
+  {"id": "offer.shipping", "surface": "page", "uses": ["ships_free", "ship_threshold", "ship_fee", "market"], "answers": ["delivery"], "render": "code"},
+  {"id": "pricing.emi", "surface": "page", "uses": ["emi", "emi_months", "market"], "answers": ["price"], "render": "code"},
+  {"id": "faq.allergens", "surface": "page", "uses": ["allergens"], "answers": ["allergy"], "render": "code"},
+  {"id": "faq.vegan", "surface": "page", "uses": ["vegan"], "answers": ["diet"], "render": "code"},
+  {"id": "faq.returns", "surface": "page", "uses": ["return_days"], "answers": ["delivery"], "render": "code"},
+  {"id": "ad.diet", "surface": "ads", "uses": ["vegan", "allergens", "certified_gluten_free"], "answers": [], "render": "code"},
+  {"id": "ad.price", "surface": "ads", "uses": ["savings_pct", "ships_free", "return_days"], "answers": [], "render": "code"},
+  {"id": "seo.title", "surface": "seo", "uses": ["vegan", "allergens", "certified_gluten_free", "name"], "answers": [], "render": "code"},
+  {"id": "seo.description", "surface": "seo", "uses": ["code_price", "allergens", "market"], "answers": [], "render": "code"},
+  {"id": "jsonld.offer", "surface": "schema", "uses": ["code_price", "market", "in_stock"], "answers": [], "render": "code"},
+  {"id": "jsonld.diet", "surface": "schema", "uses": ["vegan", "vegetarian", "allergens", "certified_gluten_free"], "answers": [], "render": "code"},
+  {"id": "aeo.answer", "surface": "aeo", "uses": ["vegan", "allergens", "name"], "answers": [], "render": "code"},
+  {"id": "proof.reviews", "surface": "page", "uses": ["review_avg", "review_count", "demo"], "answers": ["proof"], "render": "code"},
+  {"id": "compare.rival", "surface": "page", "uses": ["allergens", "vegan", "rival_allergens", "rival_vegan", "rival_price", "code_price", "rival_name", "market"], "answers": ["compare"], "render": "code"},
+  {"id": "email.subject", "surface": "email", "uses": ["savings_pct", "vegan", "name"], "answers": [], "render": "code"},
+  {"id": "trust.sources", "surface": "page", "uses": ["sources"], "answers": ["allergy"], "render": {"template": "Ingredient facts come from {sources}.", "when": "sources"}}
+]}

@@ -13,9 +13,11 @@ const read = p => fs.readFileSync(new URL(p, root));
 const US = 'daybreak-bar-us';
 const visible = html => html.replace(/<(script|style|title)[\s\S]*?<\/\1>/g, '').replace(/<[^>]*>/g, ' '); // text only, attributes dropped
 
-test('every claim id has a label, and only claim ids do', () => {
-  assert.deepEqual(Object.keys(LINE_NAMES).sort(), Object.keys(CLAIMS).sort());
-  for (const id of Object.keys(CLAIMS)) assert.match(lineName(id), /^[A-Z][a-z]*( [a-z]+)*$/i, id);
+test('every line in the claim pack has a label, and only those lines do', () => {
+  const ids = JSON.parse(read('data/packs/food.claims.json')).claims.map(c => c.id);
+  assert.ok(Object.keys(CLAIMS).every(k => ids.includes(k)));
+  assert.deepEqual(Object.keys(LINE_NAMES).sort(), [...ids].sort());
+  for (const id of ids) assert.match(lineName(id), /^[A-Z][a-z]*( [a-z]+)*$/i, id);
   assert.equal(lineName('faq.allergens'), 'Allergy answer');
 });
 

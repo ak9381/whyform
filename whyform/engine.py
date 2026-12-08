@@ -5,6 +5,7 @@ Graph (all in one Relate store):
   (:Product)-[:CONTAINS]->(:Part)-[:CONTAINS]->(:Ingredient)   the brand's recipe, nested
   (:Fact)-[:DERIVES_FROM]->(:Fact | :Product)            pricing formulas; food facts derive from the recipe
   (:Claim)-[:USES]->(:Fact)                              every generated line, per surface
+  (:Fact)-[:FROM_SOURCE]->(:Source), (:Claim)-[:IN_PACK]->(:Pack)   where food facts come from; the claim pack
   (:Product)-[:COMPETES_WITH]->(:Product)                a hand-entered rival, its recipe walked the same way
   (:Viewer)-[:WORRIES {weight}]->(:Concern)-[:ANSWERED_BY]->(:Claim), (:Concern)-[:SERVES_ROLE]->(:Role)
   (:Client)-[:LEANS {value}]->(:TasteDim)-[:POLE]->(:TastePole)-[:NAMES]->(:Technique)
@@ -16,7 +17,7 @@ import re
 import os
 import relate
 from . import pricing
-from .claims import CLAIMS, render
+from .claims import CLAIMS, fill, render
 from .off import parse_cited
 
 FOOD = ['allergens', 'vegan', 'vegetarian']
@@ -193,6 +194,35 @@ def grow(c, pid, approved=None):
           id=f'{pid}:{cid}', p=pid, k=cid, s=surface, t=text, sh=approved[cid]['wording'] if is_ok else text, a=is_ok)
         for u in uses:
             q(c, 'MATCH (cl:Claim {id: $c}), (f:Fact {id: $f}) CREATE (cl)-[:USES]->(f)', c=f'{pid}:{cid}', f=f'{pid}:{u}')
+
+
+SOURCES = ('MATCH (:Product {id: $p})-[:CONTAINS*1..4]->(i:Ingredient) MATCH (s:Source {id: i.src}) '
+           'RETURN DISTINCT s.id AS id, s.name AS name, s.licence AS licence, s.pinned AS pinned ORDER BY id')
+
+
+def add_pack(c, pack):
+    """After the Source nodes: each product's sources fact (name, licence, short pinned ref of every source behind its
+    recipe), FROM_SOURCE from its food facts, the pack's template lines, and IN_PACK for every line in the pack.
+    shortcut: sources is not re-derived on edit; every recipe ingredient is an Open Food Facts node, so it cannot change.
+    Re-derive it in edit when a second ingredient source exists."""
+    q(c, 'CREATE (:Pack {id: $id})', id=pack['pack'])
+    for pid in [r['id'] for r in q(c, 'MATCH (p:Product) WHERE p.rival IS NULL RETURN p.id AS id ORDER BY id')]:
+        src = q(c, SOURCES, p=pid)
+        q(c, 'MATCH (p:Product {id: $p}) CREATE (:Fact {id: $id, product: $p, key: "sources", value: $v, base: false})-[:DERIVES_FROM]->(p)',
+          id=f'{pid}:sources', p=pid, v=json.dumps([f"{s['name']} ({s['licence']}, {s['pinned'][:7]})" for s in src]))
+        q(c, 'MATCH (f:Fact {product: $p}) WHERE f.key IN $ks MATCH (s:Source) WHERE s.id IN $ids CREATE (f)-[:FROM_SOURCE]->(s)',
+          p=pid, ks=FOOD + ['sources'], ids=[s['id'] for s in src])
+        facts = stored_facts(c, pid)
+        for cl in pack['claims']:
+            if cl['render'] == 'code':
+                continue
+            text = fill(cl['render'], facts)
+            q(c, 'CREATE (:Claim {id: $id, product: $p, key: $k, surface: $s, text: $t, shown: $t, approved: false})',
+              id=f"{pid}:{cl['id']}", p=pid, k=cl['id'], s=cl['surface'], t=text)
+            q(c, 'MATCH (cl:Claim {id: $c}) UNWIND $us AS u MATCH (f:Fact {id: $p + ":" + u}) CREATE (cl)-[:USES]->(f)',
+              c=f"{pid}:{cl['id']}", p=pid, us=cl['uses'])
+    q(c, 'MATCH (k:Pack {id: $id}) MATCH (cl:Claim) WHERE cl.key IN $ks CREATE (cl)-[:IN_PACK]->(k)',
+      id=pack['pack'], ks=[cl['id'] for cl in pack['claims']])
 
 
 # ---------- edit ----------

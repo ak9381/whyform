@@ -19,6 +19,7 @@ export const LINE_NAMES = {
   'proof.reviews': 'Reviews',
   'compare.rival': 'Comparison',
   'email.subject': 'Email subject',
+  'trust.sources': 'Sources',
 };
 export const lineName = id => LINE_NAMES[id] ?? id;
 // en:whey-protein-isolate -> whey protein isolate (any two-letter taxonomy prefix)
@@ -30,7 +31,7 @@ export const FACT_NAMES = {
   savings_pct: 'Savings percent', ships_free: 'Free shipping', delivered: 'Delivered price', emi: 'Monthly payment',
   allergens: 'Allergens', vegan: 'Vegan', vegetarian: 'Vegetarian', market: 'Market', review_avg: 'Rating', review_count: 'Reviews',
   demo: 'Sample data', certified_gluten_free: 'Gluten free certificate', rival_price: 'Rival price', rival_name: 'Rival',
-  rival_allergens: 'Rival allergens', rival_vegan: 'Rival vegan', name: 'Product name', in_stock: 'In stock',
+  rival_allergens: 'Rival allergens', rival_vegan: 'Rival vegan', name: 'Product name', in_stock: 'In stock', sources: 'Sources',
 };
 export const factName = k => FACT_NAMES[k] ?? nice(k);
 // A price path, fact by fact: the first one changed, each next one is worked out from the one before.

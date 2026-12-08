@@ -151,13 +151,14 @@ class Citations(unittest.TestCase):
         self.assertEqual((types.count('DECIDED'), types.count('OF'), types.count('IMPORTED')), (2, 2, 2))
 
     def test_new_types_come_after_the_old_ones(self):
-        new = {'Source', 'Recall', 'Run', 'Approval'}
+        new, pack = {'Source', 'Recall', 'Run', 'Approval'}, {'Pack', 'Fact', 'Claim'}  # then the claim pack step (Task 30)
         labels = [l[0] for l, _ in self.nodes]
-        first = min(i for i, l in enumerate(labels) if l in new)
-        self.assertTrue(all(l in new for l in labels[first:]))
+        first, last = min(i for i, l in enumerate(labels) if l in new), labels.index('Pack')
+        self.assertTrue(all(l in new for l in labels[first:last]) and all(l in pack for l in labels[last:]))
         rtypes = [t for t, *_ in self.rels]
-        first = rtypes.index('CITED_IN')
-        self.assertEqual(rtypes[first:], sorted(rtypes[first:], key=['CITED_IN', 'LISTS', 'UNDECLARED', 'DECIDED', 'OF', 'IMPORTED'].index))
+        first, last = rtypes.index('CITED_IN'), len(rtypes) - rtypes[::-1].index('IMPORTED')
+        self.assertEqual(rtypes[first:last], sorted(rtypes[first:last], key=['CITED_IN', 'LISTS', 'UNDECLARED', 'DECIDED', 'OF', 'IMPORTED'].index))
+        self.assertEqual(set(rtypes[last:]), {'DERIVES_FROM', 'FROM_SOURCE', 'USES', 'IN_PACK'})
 
 
 class NoFreeText(unittest.TestCase):
