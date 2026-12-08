@@ -1,0 +1,16 @@
+{
+ "recall_number": "F-0926-2023",
+ "classification": "Class II",
+ "report_date": "20230531",
+ "mapped_tokens": [
+  "cream cheese",
+  "salt",
+  "paprika"
+ ],
+ "one_hop_found": [],
+ "path": [
+  "en:cream-cheese",
+  "en:cheese",
+  "en:dairy"
+ ]
+}

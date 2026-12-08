@@ -16,7 +16,7 @@ The same walk keeps a brand's own lines true. A supplier switches a protein bar 
 recipe -> en:whey-protein-isolate -> en:whey-protein -> en:milk-proteins -> en:milk
 ```
 
-The page re-orders itself to warn a parent buying for a child with a milk allergy. The India product tells the same story with coconut oil becoming ghee.
+The page re-orders itself to warn a parent buying for a child with a milk allergy. Daybreak is fictional. A real FDA recall record, F-0926-2023, shows the same kind of path from a printed list: cream cheese, a kind of cheese, a kind of dairy, which carries milk (Results, section 3). The India product tells the same story with coconut oil becoming ghee.
 
 On 200 changes to 1,000 real bars, Whyform recomputes 5.4% of the products a full flat recompute does (10,822 of 200,000, run 2026-12-07) and returns the path behind every rewritten line.
 
@@ -165,7 +165,7 @@ It is small on purpose: it trains in seconds, runs in a browser tab, and each ax
 
 ## Results (preregistered)
 
-Two evaluations, each preregistered. `bash repro.sh` reruns both. Every number below is copied from a file in `results/`; `tests/test_docs.py` checks that it still matches.
+Three evaluations, each preregistered. `bash repro.sh` reruns all three. Every number below is copied from a file in `results/`; `tests/test_docs.py` checks that it still matches.
 
 On 7 Dec the page tagline became a line like every other, built from the recipe, so each product now has 19 lines in the held-out eval and 8 in the catalogue eval, and both were rerun once; the counts that moved are listed in the dated notes at the end of `eval/PREREG.md` and `eval/PREREG-catalogue.md`.
 
@@ -203,6 +203,24 @@ Why the walk misses those 490 (`scripts/miss_causes.py`, `results/miss-causes.js
 In batches of 5 changes, the graph names the correct cause for 87.7% of rewritten lines (9,770 of 11,138, n = 40 batches, 2026-12-07); the one-hop index 45.6%; the full flat recompute 0.0%. A full flat recompute keeps no link from a line to the change behind it, so it names no cause. Running the flat recompute once per change, each change alone from the base, names the correct cause for 98.8% (11,005 of 11,138), more than the graph, at 5,000 products recomputed per batch against the graph's 229.7. Against that baseline the graph wins on cost (about 22 times fewer products recomputed), not on accuracy.
 
 More tables (by change kind, every size, timings, the miss causes, C3 for every method): `results/SUMMARY.md` and `results/CATALOGUE.md`.
+
+### 3. FDA recall replay (n = 40 records, 26 recall events, run 2026-12-08)
+
+`eval/PREREG-recalls.md` states the funnel and the pass rule, and was committed before the replay code. The data are 1,574 openFDA food enforcement records (snapshot of 2026-12-07). Rerun: `python eval/run_recalls.py` (offline, about a second). Raw numbers: `results/recalls.json`; every record by recall number, FDA's reason text, the paths and the miss list: `results/RECALLS.md`.
+
+- 1,574 records (708 events) say "undeclared". 432 records (182 events) name milk, sulphite recalls left out.
+- 48 records (31 events) print an ingredient list. 8 of them already print the word milk, so the label may be a corrected one. They are reported apart.
+- That leaves 40 records (26 events), the denominator.
+- The walk derives the allergen FDA says was undeclared in 20 records (12 events). One hop derives it in 0 records (0 events).
+- 20 misses: in 18 no printed token mapped to a milk source, in 2 a milk source token did not map.
+
+Pass rule: **pass** (the walk in at least 40% of records and one hop in under 10%). The pilot of 7 Dec, seen before the preregistration, is disclosed in `results/RECALLS.md`. 17 of the 20 walk paths go through butter, which the taxonomy files under dairy. A walk can only reach milk when a milk source was printed; no graph sees an ingredient that was never written down. Built to catch, as a draft for a person to check. The example by the fixed rule is recall F-0926-2023 (Class II; no Class I record had a path of two or more hops). FDA's reason: "Undeclared milk". The printed list has cream cheese:
+
+```
+en:cream-cheese -> en:cheese -> en:dairy -> carries en:milk
+```
+
+The wheat, egg and tree nut tables are secondary and change no pass rule: the walk derives none of them in the records that count (row 5). A list that says "flour" reaches no gluten in this taxonomy.
 
 ## Where the data lives
 
