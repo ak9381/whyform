@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { Whyform } from '../../docs/js/engine.js';
+import { Whyform, OWN } from '../../docs/js/engine.js';
 import { pyRoundN } from '../../docs/js/pricing.js';
 import { loadCatalogue, touched, facts, lines, apply, cause, allergenPath } from '../../docs/js/catalogue.js';
 
@@ -103,4 +103,29 @@ test('browser-only reads', async () => {
     assert.ok(map.every(s => s.id && s.pattern && s.site && typeof s.x === 'number' && typeof s.y === 'number'), m);
     assert.deepEqual([map[0].x, map[0].y], latent[m].coords[map[0].id]);
   }
+});
+
+test('parity: own product file (read, then add)', async () => {
+  const wf = await load();
+  const count = () => wf.query('MATCH (x) RETURN count(x) AS n')[0].n + wf.query('MATCH ()-[r]->() RETURN count(r) AS n')[0].n;
+  const base = count();
+  for (const exp of expected.own) {
+    let got;
+    try { got = wf.readProduct(exp.text); } catch (e) { assert.equal(e.message, exp.error, exp.text.slice(0, 80)); continue; }
+    assert.equal(exp.error, undefined, exp.text.slice(0, 80));
+    assert.deepEqual(got, [exp.product, exp.flagged]);
+    wf.addProduct(got[0]);
+    assert.deepEqual(wf.lines(OWN), exp.lines);
+    assert.deepEqual(wf.facts(OWN), exp.facts);
+    wf.dropProduct(OWN); // a second file starts clean: nothing of the first is left
+    assert.equal(count(), base);
+  }
+});
+
+test('parity: before you change it (impact)', async () => {
+  const wf = await load();
+  const fixture = JSON.parse(read('tests/fixtures/catalogue-min.json'));
+  loadCatalogue(wf, { products: fixture.map(p => [p.code, p.name, p.recipe]) }, expected.catalogue.parts);
+  wf.addProduct(wf.readProduct(expected.own[0].text)[0]);
+  for (const exp of expected.impact) assert.deepEqual(wf.impact(exp.kind, exp.id), exp.out, `${exp.kind} ${exp.id}`);
 });

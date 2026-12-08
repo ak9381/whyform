@@ -1,7 +1,7 @@
 // Whyform in the browser: the same Relate graph and the same Cypher as whyform/engine.py,
 // run on Relate compiled to WebAssembly. Load docs/data/graph.json (python -m whyform.export).
 import init, { RelateDb } from '../vendor/relate/relate.js';
-import { BASE, derive, pyRoundN } from './pricing.js';
+import { BASE, DERIVED, derive, pyRoundN } from './pricing.js';
 import { CLAIMS, render } from './claims.js';
 
 const FOOD = ['allergens', 'vegan', 'vegetarian'];
@@ -71,6 +71,20 @@ MATCH (:Pattern {id: $p})<-[:IS]-(s:Section)-[:STYLED_WITH]->(t:Technique)<-[:NA
 RETURN d.id AS dim, t.id AS technique, sum((l.value - 0.5) * 2 * (CASE e.\`end\` WHEN 1 THEN 1 ELSE -1 END)) AS push
 ORDER BY push DESC LIMIT 1
 `;
+
+// ---------- a person's own product file (the studio's "Use your own product"; Python: engine.read_product) ----------
+export const OWN = 'my-product', OWN_MAX = 64 * 1024, LIST_MAX = 60, ID_MAX = 100;
+const refuse = words => new Error(`${words} Nothing was loaded.`);
+const own = (key, v) => { try { return checkFact(key, v); } catch (e) { throw refuse(e.message.replace(' Nothing was changed.', '')); } };
+const isObj = v => v !== null && typeof v === 'object' && !Array.isArray(v);
+const get = (o, k, d) => (Object.hasOwn(o, k) ? o[k] : d); // Python's dict.get: a null stays null
+
+// ---------- before you change it: every product and line one node reaches, in one walk (Python: engine.impact) ----------
+export const IMPACT = { Allergen: 'MATCH (:Allergen {id: $id})<-[:CARRIES]-(:Ingredient)', Ingredient: 'MATCH (:Ingredient {id: $id})' };
+export const IMPACT_WALK = '<-[:IS_A*0..8]-(:Ingredient)<-[:CONTAINS*1..2]-(p:Product) WHERE p.rival IS NULL WITH DISTINCT p '
+  + 'OPTIONAL MATCH (p)<-[:DERIVES_FROM]-(f:Fact)<-[:USES]-(cl:Claim) WHERE f.key IN $keys '
+  + 'RETURN p.id AS id, p.catalogue AS catalogue, collect(DISTINCT cl.key) AS lines ORDER BY id';
+export const impactKeys = kind => (kind === 'Allergen' ? ['allergens'] : [...FOOD]);
 
 export class Whyform {
   constructor(db) {
@@ -458,6 +472,137 @@ export class Whyform {
       out[dim] = r.length ? { ...r[0], value: v } : { value: v };
     }
     return out;
+  }
+
+  // ---------- a person's own product ----------
+
+  // Known taxonomy ids from a list, once each, in order; plain-text ids that are not in the taxonomy go to flagged.
+  _ids(xs, flagged) {
+    if (!(Array.isArray(xs) && xs.length > 0 && xs.length <= LIST_MAX)) throw refuse(`Each ingredient list must hold 1 to ${LIST_MAX} ids.`);
+    for (const x of xs) {
+      if (!(typeof x === 'string' && x.length > 0 && [...x].length <= ID_MAX && !NAME_BAD.test(x) && VISIBLE.test(x))) {
+        throw refuse('Each ingredient must be a taxonomy id, such as en:oat-flakes.');
+      }
+    }
+    const ids = [...new Set(xs)];
+    const known = new Set(this.query('UNWIND $ids AS i MATCH (x:Ingredient {id: i}) RETURN x.id AS id', { ids }).map(r => r.id));
+    flagged.push(...ids.filter(x => !known.has(x)));
+    return ids.filter(x => known.has(x));
+  }
+
+  // [product for addProduct, ids not in the taxonomy]; the first problem is named in plain words and nothing is loaded.
+  readProduct(text) {
+    if (new TextEncoder().encode(text).length > OWN_MAX) throw refuse('The file is over 64 KB.');
+    let p;
+    try { p = JSON.parse(text); } catch { throw refuse('The file is not JSON.'); }
+    if (!isObj(p)) throw refuse('The file must be one product: a JSON object.');
+    const name = own('name', get(p, 'name', null));
+    const market = get(p, 'market', 'us');
+    if (market !== 'us' && market !== 'in') throw refuse('market must be "us" or "in".');
+    const items = get(p, 'recipe', null), flagged = [], recipe = [], parts = new Set();
+    if (!(Array.isArray(items) && items.length > 0 && items.length <= LIST_MAX)) throw refuse(`recipe must be a list of 1 to ${LIST_MAX} items.`);
+    for (const item of items) {
+      if (typeof item === 'string') {
+        for (const i of this._ids([item], flagged)) if (!recipe.includes(i)) recipe.push(i);
+        continue;
+      }
+      if (!(isObj(item) && typeof get(item, 'part', null) === 'string')) throw refuse('Each recipe item must be an ingredient id or a part: {"part": name, "contains": [ids]}.');
+      const part = own('name', item.part);
+      if (parts.has(part)) throw refuse('Two parts have the same name.');
+      parts.add(part);
+      const inside = this._ids(get(item, 'contains', null), flagged);
+      if (inside.length) recipe.push({ part, contains: inside });
+    }
+    if (!recipe.length) throw refuse('None of the ingredients are in the taxonomy.');
+    const pr = isObj(get(p, 'pricing', null)) ? p.pricing : {};
+    const out = { id: OWN, name, market, recipe, pricing: Object.fromEntries(BASE.map(k => [k, own(k, get(pr, k, null))])),
+      in_stock: own('in_stock', get(p, 'in_stock', true)) };
+    const pf = isObj(get(p, 'proof', null)) ? p.proof : {};
+    out.proof = { review_avg: own('review_avg', get(pf, 'review_avg', 0)), review_count: own('review_count', get(pf, 'review_count', 0)), demo: false };
+    out.labels = { certified_gluten_free: isObj(get(p, 'labels', null)) && get(p.labels, 'certified_gluten_free', null) === true };
+    if (get(p, 'rival', null) !== null) {
+      if (!isObj(p.rival)) throw refuse('rival must be an object with a name, a price and a recipe.');
+      out.rival = { name: own('name', get(p.rival, 'name', null)), price: own('rival_price', get(p.rival, 'price', null)), recipe: this._ids(get(p.rival, 'recipe', null), flagged) };
+    }
+    return [out, [...new Set(flagged)].sort()];
+  }
+
+  // Python: engine.add_product, query for query.
+  addProduct(product) {
+    const pid = product.id;
+    this.query('CREATE (:Product {id: $id, name: $name})', { id: pid, name: product.name });
+    for (const item of product.recipe) {
+      if (typeof item === 'string') { this._contains(pid, 'Product', item); continue; }
+      const part = `${pid}/${item.part}`;
+      this.query('MATCH (p:Product {id: $p}) CREATE (p)-[:CONTAINS]->(:Part {id: $id, name: $n})', { p: pid, id: part, n: item.part });
+      for (const ing of item.contains) this._contains(part, 'Part', ing);
+    }
+    for (const k of BASE) {
+      this.query('CREATE (:Fact {id: $id, product: $p, key: $k, value: $v, base: true})', { id: `${pid}:${k}`, p: pid, k, v: JSON.stringify(product.pricing[k]) });
+    }
+    for (const k of Object.keys(DERIVED)) this.query('CREATE (:Fact {id: $id, product: $p, key: $k, base: false})', { id: `${pid}:${k}`, p: pid, k });
+    for (const [k, [ins]] of Object.entries(DERIVED)) {
+      for (const i of ins) this.query('MATCH (a:Fact {id: $a}), (b:Fact {id: $b}) CREATE (a)-[:DERIVES_FROM]->(b)', { a: `${pid}:${k}`, b: `${pid}:${i}` });
+    }
+    for (const k of FOOD) {
+      this.query('MATCH (p:Product {id: $p}) CREATE (:Fact {id: $id, product: $p, key: $k, base: false})-[:DERIVES_FROM]->(p)', { id: `${pid}:${k}`, p: pid, k });
+    }
+    const proof = product.proof || {}, rival = product.rival;
+    const extra = { name: product.name, market: product.market ?? 'in', review_avg: proof.review_avg ?? 0, review_count: proof.review_count ?? 0,
+      demo: Boolean(proof.demo), in_stock: Boolean(product.in_stock ?? true), certified_gluten_free: Boolean(product.labels?.certified_gluten_free),
+      rival_price: rival ? rival.price : 0, rival_name: rival ? rival.name : '' };
+    if (rival) {
+      const rid = `${pid}~rival`;
+      this.query('MATCH (p:Product {id: $p}) CREATE (p)-[:COMPETES_WITH]->(:Product {id: $r, name: $n, rival: true})', { p: pid, r: rid, n: rival.name });
+      for (const ing of rival.recipe) this._contains(rid, 'Product', ing);
+      const rf = this.foodFacts(rid);
+      Object.assign(extra, { rival_allergens: rf.allergens, rival_vegan: rf.vegan });
+    } else Object.assign(extra, { rival_allergens: [], rival_vegan: '' });
+    for (const [k, v] of Object.entries(extra)) {
+      this.query('CREATE (:Fact {id: $id, product: $p, key: $k, value: $v, base: true})', { id: `${pid}:${k}`, p: pid, k, v: JSON.stringify(v) });
+    }
+    this._save(pid, { ...derive(this.facts(pid)), ...this.foodFacts(pid) }); // grow: every fact, then every line
+    const facts = this.facts(pid), name = this._name(pid);
+    for (const [cid, [surface, uses]] of Object.entries(CLAIMS)) {
+      const text = render(cid, facts, name);
+      this.query('CREATE (:Claim {id: $id, product: $p, key: $k, surface: $s, text: $t, shown: $t, approved: false})',
+        { id: `${pid}:${cid}`, p: pid, k: cid, s: surface, t: text });
+      for (const u of uses) this.query('MATCH (cl:Claim {id: $c}), (f:Fact {id: $f}) CREATE (cl)-[:USES]->(f)', { c: `${pid}:${cid}`, f: `${pid}:${u}` });
+    }
+    this.query('MATCH (k:Concern) UNWIND k.claims AS key MATCH (cl:Claim {product: $p, key: key}) MERGE (k)-[:ANSWERED_BY]->(cl)', { p: pid });
+  }
+
+  // The claim pack's template lines (and the sources fact they read), as the build gives every product (Python: add_pack).
+  // shortcut: the template text is copied from a built product whose sources fact is the same, since the pack file is not
+  // in the browser; every recipe ingredient is an Open Food Facts node, so the sources always match. Port claims.fill when not.
+  packFrom(pid, ref) {
+    const src = this.query('MATCH (:Product {id: $p})-[:CONTAINS*1..4]->(i:Ingredient) MATCH (s:Source {id: i.src}) '
+      + 'RETURN DISTINCT s.id AS id, s.name AS name, s.licence AS licence, s.pinned AS pinned ORDER BY id', { p: pid });
+    if (!src.length) return;
+    const value = JSON.stringify(src.map(s => `${s.name} (${s.licence}, ${s.pinned.slice(0, 7)})`));
+    if (this.query('MATCH (f:Fact {id: $id}) RETURN f.value AS v', { id: `${ref}:sources` })[0]?.v !== value) return;
+    this.query('MATCH (p:Product {id: $p}) CREATE (:Fact {id: $id, product: $p, key: "sources", value: $v, base: false})-[:DERIVES_FROM]->(p)', { id: `${pid}:sources`, p: pid, v: value });
+    this.query('MATCH (f:Fact {product: $p}) WHERE f.key IN $ks MATCH (s:Source) WHERE s.id IN $ids CREATE (f)-[:FROM_SOURCE]->(s)', { p: pid, ks: [...FOOD, 'sources'], ids: src.map(s => s.id) });
+    for (const t of this.query('MATCH (cl:Claim {product: $r})-[:IN_PACK]->(k:Pack) WHERE NOT cl.key IN $code RETURN cl.key AS key, cl.surface AS s, cl.text AS t, k.id AS pack, '
+      + '[(cl)-[:USES]->(f:Fact) | f.key] AS uses', { r: ref, code: Object.keys(CLAIMS) })) {
+      this.query('CREATE (:Claim {id: $id, product: $p, key: $k, surface: $s, text: $t, shown: $t, approved: false})', { id: `${pid}:${t.key}`, p: pid, k: t.key, s: t.s, t: t.t });
+      this.query('MATCH (cl:Claim {id: $c}) UNWIND $us AS u MATCH (f:Fact {id: $p + ":" + u}) CREATE (cl)-[:USES]->(f)', { c: `${pid}:${t.key}`, p: pid, us: t.uses });
+      this.query('MATCH (cl:Claim {id: $c}), (k:Pack {id: $k}) CREATE (cl)-[:IN_PACK]->(k)', { c: `${pid}:${t.key}`, k: t.pack });
+    }
+    this.query('MATCH (k:Concern) UNWIND k.claims AS key MATCH (cl:Claim {product: $p, key: key}) MERGE (k)-[:ANSWERED_BY]->(cl)', { p: pid });
+  }
+
+  // A loaded product leaves no trace: its lines, facts, parts, rival, taste and the product itself.
+  dropProduct(pid) {
+    this.query('MATCH (x) WHERE (x:Claim OR x:Fact) AND x.product = $p DETACH DELETE x', { p: pid });
+    this.query('MATCH (x) WHERE (x:Product OR x:Client) AND (x.id = $p OR x.id = $r) DETACH DELETE x', { p: pid, r: `${pid}~rival` });
+    this.query('MATCH (x:Part) WHERE x.id STARTS WITH $p DETACH DELETE x', { p: `${pid}/` });
+  }
+
+  // [{id, catalogue, lines}] by id: every product whose recipe walks up to the node, with the lines that read what it can move.
+  impact(kind, id) {
+    return this.query(IMPACT[kind] + IMPACT_WALK, { id, keys: impactKeys(kind) })
+      .map(r => ({ id: r.id, catalogue: Boolean(r.catalogue), lines: [...r.lines].sort() }));
   }
 
   // ---------- canvas ----------

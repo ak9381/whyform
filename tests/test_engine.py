@@ -251,3 +251,40 @@ class Cli(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class OwnProduct(unittest.TestCase):
+    """A person's own product file (the studio's "Use your own product"): checked, flagged, a draft, never demo numbers."""
+
+    def test_sample_file_reads_and_grows(self):
+        c = fresh()
+        with open(os.path.join(HERE, '..', 'docs', 'data', 'sample-product.json')) as fh:
+            text = fh.read()
+        p = json.loads(text)
+        p['recipe'] = [i for i in p['recipe'] if isinstance(i, str)] + ['en:unicorn-dust']  # the test taxonomy is a cut
+        p['approved'] = {'faq.returns': {'value_text': '30-day easy returns.', 'wording': 'Words from a file'}}
+        product, flagged = engine.read_product(c, json.dumps(p))
+        self.assertEqual(product['id'], engine.OWN)
+        self.assertIn('en:unicorn-dust', flagged)
+        self.assertNotIn('en:unicorn-dust', product['recipe'])
+        self.assertFalse(product['proof']['demo'])
+        engine.add_product(c, product)
+        self.assertNotIn('Words from a file', engine.lines(c, engine.OWN).values())  # approved wording is not read
+
+    def test_bad_files_load_nothing(self):
+        c = fresh()
+        for text, words in (('x' * (engine.OWN_MAX + 1), 'over 64 KB'), ('{', 'not JSON'), ('[]', 'JSON object'),
+                            ('{"name": "a", "recipe": ["en:nope"]}', 'None of the ingredients')):
+            with self.assertRaisesRegex(ValueError, words + '.*Nothing was loaded.'):
+                engine.read_product(c, text)
+
+
+class Impact(unittest.TestCase):
+    def test_one_walk_from_an_allergen_or_ingredient(self):
+        c = fresh()
+        engine.edit(c, 'daybreak-bar-us', {'swap': 'en:pea-protein', 'with': 'en:whey-protein-isolate'})
+        rows = engine.impact(c, 'Allergen', 'en:milk')
+        self.assertEqual([r['id'] for r in rows], ['daybreak-bar-us'])
+        self.assertIn('faq.allergens', rows[0]['lines'])
+        self.assertNotIn('faq.returns', rows[0]['lines'])
+        self.assertEqual([r['id'] for r in engine.impact(c, 'Ingredient', 'en:almond')], ['daybreak-bar', 'daybreak-bar-us'])

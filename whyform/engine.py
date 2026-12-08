@@ -143,6 +143,113 @@ def add_product(c, product):
     link_concerns(c, pid)
 
 
+# ---------- a person's own product file (the studio's "Use your own product"; JS: readProduct) ----------
+
+OWN = 'my-product'  # the one product loaded from a person's file
+OWN_MAX = 64 * 1024  # bytes of the file
+LIST_MAX = 60  # items in a recipe, a part or a rival's recipe
+ID_MAX = 100  # code points in an ingredient id
+
+
+def _refuse(words):
+    return ValueError(f'{words} Nothing was loaded.')
+
+
+def _own(key, v):
+    try:
+        return check_fact(key, v)
+    except ValueError as e:
+        raise _refuse(str(e).replace(' Nothing was changed.', '')) from None
+
+
+def _no_constant(name):
+    raise ValueError(name)
+
+
+def _ids(c, xs, flagged):
+    """Known taxonomy ids from a list, once each, in order; plain-text ids that are not in the taxonomy go to flagged."""
+    if not (isinstance(xs, list) and 0 < len(xs) <= LIST_MAX):
+        raise _refuse(f'Each ingredient list must hold 1 to {LIST_MAX} ids.')
+    for x in xs:
+        if not (isinstance(x, str) and 0 < len(x) <= ID_MAX and not NAME_BAD.search(x) and visible(x)):
+            raise _refuse('Each ingredient must be a taxonomy id, such as en:oat-flakes.')
+    xs = list(dict.fromkeys(xs))
+    known = {r['id'] for r in q(c, 'UNWIND $ids AS i MATCH (x:Ingredient {id: i}) RETURN x.id AS id', ids=xs)}
+    flagged.extend(x for x in xs if x not in known)
+    return [x for x in xs if x in known]
+
+
+def read_product(c, text):
+    """A person's product file, in the shape of data/demo/*.json: (product for add_product, ids not in the taxonomy).
+    Plain values only, checked in a fixed order; the first problem is named in plain words and nothing is loaded.
+    The id is always OWN, the reviews are never demo numbers, and approved wording is not read: every line is a draft."""
+    if len(text.encode('utf-8')) > OWN_MAX:
+        raise _refuse('The file is over 64 KB.')
+    try:
+        p = json.loads(text, parse_constant=_no_constant)
+    except (ValueError, RecursionError):
+        raise _refuse('The file is not JSON.') from None
+    if not isinstance(p, dict):
+        raise _refuse('The file must be one product: a JSON object.')
+    name = _own('name', p.get('name'))
+    market = p.get('market', 'us')
+    if market not in ('us', 'in'):
+        raise _refuse('market must be "us" or "in".')
+    items, flagged, recipe, parts = p.get('recipe'), [], [], set()
+    if not (isinstance(items, list) and 0 < len(items) <= LIST_MAX):
+        raise _refuse(f'recipe must be a list of 1 to {LIST_MAX} items.')
+    for item in items:
+        if isinstance(item, str):
+            recipe.extend(i for i in _ids(c, [item], flagged) if i not in recipe)
+            continue
+        if not (isinstance(item, dict) and isinstance(item.get('part'), str)):
+            raise _refuse('Each recipe item must be an ingredient id or a part: {"part": name, "contains": [ids]}.')
+        part = _own('name', item['part'])
+        if part in parts:
+            raise _refuse('Two parts have the same name.')
+        parts.add(part)
+        inside = _ids(c, item.get('contains'), flagged)
+        if inside:
+            recipe.append({'part': part, 'contains': inside})
+    if not recipe:
+        raise _refuse('None of the ingredients are in the taxonomy.')
+    pr = p.get('pricing') if isinstance(p.get('pricing'), dict) else {}
+    out = {'id': OWN, 'name': name, 'market': market, 'recipe': recipe,
+           'pricing': {k: _own(k, pr.get(k)) for k in pricing.BASE}, 'in_stock': _own('in_stock', p.get('in_stock', True))}
+    pf = p.get('proof') if isinstance(p.get('proof'), dict) else {}
+    out['proof'] = {'review_avg': _own('review_avg', pf.get('review_avg', 0)),
+                    'review_count': _own('review_count', pf.get('review_count', 0)), 'demo': False}
+    labels = p.get('labels') if isinstance(p.get('labels'), dict) else {}
+    out['labels'] = {'certified_gluten_free': labels.get('certified_gluten_free') is True}
+    rival = p.get('rival')
+    if rival is not None:
+        if not isinstance(rival, dict):
+            raise _refuse('rival must be an object with a name, a price and a recipe.')
+        out['rival'] = {'name': _own('name', rival.get('name')), 'price': _own('rival_price', rival.get('price')),
+                        'recipe': _ids(c, rival.get('recipe'), flagged)}
+    return out, sorted(set(flagged))
+
+
+# ---------- before you change it: every product and line that one node reaches, in one walk (JS: impact) ----------
+
+IMPACT = {'Allergen': 'MATCH (:Allergen {id: $id})<-[:CARRIES]-(:Ingredient)', 'Ingredient': 'MATCH (:Ingredient {id: $id})'}
+IMPACT_WALK = ('<-[:IS_A*0..8]-(:Ingredient)<-[:CONTAINS*1..2]-(p:Product) WHERE p.rival IS NULL WITH DISTINCT p '
+               'OPTIONAL MATCH (p)<-[:DERIVES_FROM]-(f:Fact)<-[:USES]-(cl:Claim) WHERE f.key IN $keys '
+               'RETURN p.id AS id, p.catalogue AS catalogue, collect(DISTINCT cl.key) AS lines ORDER BY id')
+
+
+def impact_keys(kind):
+    """The facts a change to this node can move: an allergen moves the allergen facts; an ingredient all three."""
+    return ['allergens'] if kind == 'Allergen' else list(FOOD)
+
+
+def impact(c, kind, node_id):
+    """Every product whose recipe walks up to this node (an allergen: through an ingredient that carries it), with the
+    lines that read the facts it can move. [{id, catalogue, lines}] by id."""
+    rows = q(c, IMPACT[kind] + IMPACT_WALK, id=node_id, keys=impact_keys(kind))
+    return [{'id': r['id'], 'catalogue': bool(r['catalogue']), 'lines': sorted(r['lines'])} for r in rows]
+
+
 def _contains(c, parent_id, label, ing):
     found = q(c, f'MATCH (a:{label} {{id: $a}}), (i:Ingredient {{id: $i}}) CREATE (a)-[:CONTAINS]->(i) RETURN i.id AS id',
               a=parent_id, i=ing)

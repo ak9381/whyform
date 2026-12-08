@@ -73,6 +73,56 @@ CAT_CHANGES = [{'part': 'supplier/en:coconut-oil', 'swap': 'en:coconut-oil', 'wi
                {'node': 'en:date', 'set': {'allergens': 'en:sesame-seeds'}}]
 
 
+_GOOD = {'name': 'Hill Oat Bar', 'market': 'us', 'recipe': ['en:oat-flakes', 'en:unicorn-dust', 'en:almond', 'en:almond',
+          {'part': 'chips', 'contains': ['en:cocoa-paste', 'en:cocoa-butter', 'xx:not-real']}],
+          'pricing': {'mrp': 4.5, 'sale_pct': 0, 'code_pct': 10, 'ship_threshold': 25, 'ship_fee': 5, 'emi_months': 4, 'return_days': 14},
+          'proof': {'review_avg': 4.2, 'review_count': 31, 'demo': True}, 'labels': {'certified_gluten_free': 'yes'},
+          'rival': {'name': 'A big brand bar', 'price': 3, 'recipe': ['en:whey-protein', 'en:sugar']},
+          'approved': {'faq.returns': {'value_text': 'x', 'wording': 'y'}}, 'id': 'daybreak-bar-us'}
+_MIN = {'name': ' <b>Bar</b> & "co" ', 'recipe': ['en:ghee'], 'pricing': {k: 1 for k in ('mrp', 'sale_pct', 'code_pct', 'ship_threshold',
+        'ship_fee', 'emi_months', 'return_days')}, 'market': 'in'}
+OWN_FILES = [json.dumps(_GOOD), json.dumps(_MIN), json.dumps({**_MIN, 'rival': None, 'in_stock': False}),
+             'x' * (64 * 1024 + 1), '{"name": "a",}', '[1, 2]', '{"name": NaN}', '\ufeff{}', json.dumps({**_MIN, 'name': ''}),
+             json.dumps({**_MIN, 'name': None}), json.dumps({**_MIN, 'market': 'uk'}), json.dumps({**_MIN, 'market': None}),
+             json.dumps({**_MIN, 'recipe': []}), json.dumps({**_MIN, 'recipe': 'en:ghee'}), json.dumps({**_MIN, 'recipe': [1]}),
+             json.dumps({**_MIN, 'recipe': [{'contains': ['en:ghee']}]}), json.dumps({**_MIN, 'recipe': ['en:a\nb']}),
+             json.dumps({**_MIN, 'recipe': ['x' * 101]}), json.dumps({**_MIN, 'recipe': ['en:nope', 'xx:nope']}),
+             json.dumps({**_MIN, 'recipe': [{'part': 'p', 'contains': ['en:ghee']}, {'part': 'p ', 'contains': ['en:almond']}]}),
+             json.dumps({**_MIN, 'recipe': [{'part': 'p', 'contains': []}]}), json.dumps({**_MIN, 'recipe': ['en:ghee'] * 61}),
+             json.dumps({**_MIN, 'pricing': None}), json.dumps({**_MIN, 'pricing': {**_MIN['pricing'], 'mrp': 0}}),
+             json.dumps({**_MIN, 'pricing': {**_MIN['pricing'], 'emi_months': True}}), json.dumps({**_MIN, 'in_stock': 'yes'}),
+             json.dumps({**_MIN, 'in_stock': None}), json.dumps({**_MIN, 'proof': {'review_avg': 6}}),
+             json.dumps({**_MIN, 'rival': 'x'}), json.dumps({**_MIN, 'rival': {'name': 'r', 'price': 0, 'recipe': ['en:ghee']}}),
+             json.dumps({**_MIN, 'rival': {'name': 'r', 'price': 2}})]  # tests/js/parity.test.mjs: own product
+IMPACTS = [('Allergen', 'en:milk'), ('Ingredient', 'en:dairy'), ('Ingredient', 'en:almond'), ('Allergen', 'en:nuts'),
+           ('Ingredient', 'en:nope'), ('Allergen', 'en:lupin')]
+
+
+def own_golden():
+    out = []
+    for text in OWN_FILES:
+        c = fresh()
+        try:
+            product, flagged = engine.read_product(c, text)
+        except ValueError as e:
+            out.append({'text': text, 'error': str(e)})
+            continue
+        engine.add_product(c, product)
+        out.append({'text': text, 'product': product, 'flagged': flagged, 'lines': engine.lines(c, engine.OWN),
+                    'facts': engine.stored_facts(c, engine.OWN)})
+    return out
+
+
+def impact_golden():
+    """Before you change it: on the fresh store with the catalogue fixture and one own product loaded."""
+    with open(os.path.join(os.path.dirname(HERE), 'fixtures', 'catalogue-min.json')) as fh:
+        products = json.load(fh)
+    c = fresh()
+    catalogue.load(c, products, CAT_PARTS)
+    engine.add_product(c, engine.read_product(c, OWN_FILES[0])[0])
+    return [{'kind': k, 'id': i, 'out': engine.impact(c, k, i)} for k, i in IMPACTS]
+
+
 def run(c, pid, step):
     try:
         if 'edit' in step:
@@ -149,6 +199,8 @@ def main():
                       for p in pids for v in viewers for h in (0, 8)],
         'catalogue': catalogue_golden(),
         'templates': [{'spec': s, 'facts': f, 'out': fill(s, f)} for s, f in TEMPLATES],
+        'own': own_golden(),
+        'impact': impact_golden(),
     }
     out['run_evidence'], out['plan_items'] = runs_golden()
     out['plan_labels'] = labels_golden()
