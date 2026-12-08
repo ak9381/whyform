@@ -836,7 +836,7 @@ function renderShip() {
     'keywords.txt': ['text/plain', () => kw],
   };
   $('#growCards').innerHTML = CARDS.map(([label, surf, file]) => `<li><b>${label}</b>
-    <button class="pill small ghost" type="button" data-why="${surf}" aria-label="Why: ${label}">Why</button>
+    <button class="pill small ghost" type="button" data-why="${surf}" aria-label="Show: ${label}">Show</button>
     <button class="pill small" type="button" data-dl="${file}" aria-label="Download: ${label}">Download</button></li>`).join('');
   $('#ship').innerHTML = `
     <label class="ship-url">Page address <input id="shipUrl" type="url" value="${esc(url)}" spellcheck="false"></label>
@@ -864,9 +864,8 @@ async function dl(file) {
 $('#viewShip').addEventListener('click', ev => {
   const d = ev.target.closest('[data-dl]'), w = ev.target.closest('[data-why]');
   if (d) dl(d.dataset.dl);
-  if (w) { // that surface in the preview, with its Why on
+  if (w) { // that surface in the preview; the header's Why stays the one Why control
     setSurf(w.dataset.why);
-    if (!state.showWhy) $('#srcBtn').click();
     $('.right2').scrollIntoView({ block: 'start' });
   }
 });

@@ -87,8 +87,12 @@ T['bento-grid'] = c => {
   <div class="t-b brand"><p>${esc(c.recipe.length)} ingredients</p></div><div class="t-b"><p>${c.mark('offer.savings')}</p></div></div></div>`;
 };
 
-T['zigzag-features'] = c => `<div class="t-zig">${head(c)}${(Object.keys(c.sec.lines).filter(k => k !== 'hero.badges').length ? Object.keys(c.sec.lines).filter(k => k !== 'hero.badges') : Object.keys(c.sec.lines)).map((key, i) =>
-  `<div class="t-zig-row${i % 2 ? ' flip' : ''}"><div class="t-zig-art" aria-hidden="true">${glyph(i)}</div><p>${c.mark(key)}</p></div>`).join('')}</div>`;
+T['zigzag-features'] = c => {
+  const keys = Object.keys(c.sec.lines).filter(k => k !== 'hero.badges').length ? Object.keys(c.sec.lines).filter(k => k !== 'hero.badges') : Object.keys(c.sec.lines);
+  // one row has nothing to zigzag against: the line alone, no decorative art
+  return `<div class="t-zig">${head(c)}${keys.map((key, i) => keys.length === 1 ? `<div class="t-zig-row single"><p>${c.mark(key)}</p></div>`
+    : `<div class="t-zig-row${i % 2 ? ' flip' : ''}"><div class="t-zig-art" aria-hidden="true">${glyph(i)}</div><p>${c.mark(key)}</p></div>`).join('')}</div>`;
+};
 
 T['compare-slider'] = c => `<div class="t-compare">${head(c)}<div class="t-compare-in" style="--cut:55%">
   <div class="t-side us"><b>${esc(c.name)}</b><p>${esc(listAllergens(c.facts.allergens))}</p><p>${esc(money(c.facts, c.facts.code_price))}</p></div>

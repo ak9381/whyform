@@ -126,3 +126,18 @@ test('workflow: reader cards, node cards and the preview switch read plainly', a
   assert.match(text(nodeCard(wf, { label: 'Recall', id: 'F-0001-2025' })), /FDA recall F-0001-2025 Source: openFDA, record F-0001-2025/);
   assert.deepEqual(['hero.badges', 'ad.diet', 'seo.title', 'jsonld.offer', 'aeo.answer', 'email.subject'].map(surfaceOf), ['page', 'ads', 'google', 'google', 'ai', 'email']);
 });
+
+test('fix round 1: a one-row zigzag has no empty art; the rival reads mid-sentence; Grow cards say Show', async () => {
+  const wf = await load();
+  const plan = wf.pagePlan(US, 'allergy-parent');
+  const d = { pattern: 'zigzag-features', sections: 3 };
+  const html = renderPage({ name: 'Bar', plan, lines: wf.lines(US), facts: wf.facts(US), recipe: recipeNotes(wf, US),
+    design: { hero: { pattern: 'split-hero' }, compare: d }, k: decode(NEUTRAL, wf.palettes()), showWhy: false });
+  const zig = html.slice(html.indexOf('data-concern="compare"'));
+  assert.match(zig, /t-zig-row single/);
+  assert.doesNotMatch(zig.slice(0, zig.indexOf('</section>')), /t-zig-art/);
+  assert.match(wf.lines(US)['compare.rival'], /^Unlike the usual protein bar/);
+  const js = read('docs/js/studio.js').toString();
+  assert.match(js, />Show<\/button>/);
+  assert.doesNotMatch(js, /data-why="\$\{surf\}"[^>]*>Why</);
+});

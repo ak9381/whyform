@@ -182,6 +182,7 @@ input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 
 
 .t-zig-row { display: grid; grid-template-columns: 110px 1fr; gap: var(--pg-gap); align-items: center; margin-bottom: 14px; }
 .t-zig-row.flip { grid-template-columns: 1fr 110px; }
+.t-zig-row.single { grid-template-columns: 1fr; }
 .t-zig-row.flip .t-zig-art { order: 2; }
 .t-zig-art svg { width: 100%; fill: var(--pg-soft); stroke: var(--pg-brand); stroke-width: 2; }
 .t-zig-row p { font-size: 18px; margin: 0; }
