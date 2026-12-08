@@ -36,18 +36,13 @@ On your machine (Python 3.12 venv, Node 22): `python3 -m http.server -d docs 800
 
 ## Why this matters
 
-In FDA recalls for major food allergens from fiscal years 2013 to 2019, labelling errors caused 71.1% of the recalls with a known root cause (914 of 1,286), and milk was the most common allergen (37.5%) (J. Food Protection 2023, https://doi.org/10.1016/j.jfp.2023.100069). In U.S. PIRG Education Fund's count of 2024 US food recall announcements, undeclared allergens or ingredients were the top cause: 101 of 296 (34%) ([Food for Thought 2025](https://pirg.org/illinois/edfund/resources/food-for-thought-2025/)). On 905 real Open Food Facts bars, an ingredient-only lookup misses 1,436 of 2,268 allergens the bars declare (63.3%); walking the taxonomy misses 490 (21.6%) (`results/CATALOGUE.md`). Whyform's output is a draft for a person, never a label or a safety check.
+In FDA recalls for major food allergens from fiscal years 2013 to 2019, labelling errors caused 71.1% of the recalls with a known root cause (914 of 1,286), and milk was the most common allergen (37.5%) (J. Food Protection 2023, https://doi.org/10.1016/j.jfp.2023.100069). In U.S. PIRG Education Fund's count of 2024 US food recall announcements, undeclared allergens or ingredients were the top cause: 101 of 296 (34%) ([Food for Thought 2025](https://pirg.org/illinois/edfund/resources/food-for-thought-2025/)). On 905 real Open Food Facts bars, a one-hop lookup misses 1,436 of 2,268 allergens the bars declare (63.3%); walking the taxonomy misses 490 (21.6%) (`results/CATALOGUE.md`). Whyform's output is a draft for a person, never a label or a safety check.
 
 The problem is not only food. A price falls under the free shipping threshold and "Ships free" stays up. A recipe changes on Thursday and the page, three ads, the Google listing and the launch email still say vegan. Food is where we can measure it on public data.
 
 ## How the domain graph was built
 
-<!-- FOOD-001 START. Replace the paragraph between START and END once runs/food-001/run.json has status complete and is not scripted.
-New text: "Built by the Whyform builder. Planned by Claude. Approved by the owner. The run is committed as evidence." then the
-run folder runs/food-001/, the real cost from runs/ledger.jsonl, and the numbers from results/BUILDER.md after
-python eval/run_builder.py. tests/test_docs.py fails if the owner wording appears before the run is committed. -->
 The owner's real run, food-001, is not committed yet, so no sentence here says that Claude planned this graph or that the owner approved it. The committed `whyform.rl` was built offline by `python -m whyform build` from the pinned sources in `data/sources.lock.json`, with no model call. The builder that will make the real run is built and tested on fixture runs (hand-written responses, approvals by a script); `results/BUILDER.md` scores it.
-<!-- FOOD-001 END -->
 
 How the builder works (`runs/README.md` has every file and command):
 
@@ -229,6 +224,8 @@ cypher {"query":"MATCH (:Ingredient {id: \"en:ghee\"})-[:IS_A*1..4]->(a) RETURN 
   -> en:butterfat, en:milkfat, en:fat, en:oil-and-fat, en:dairy
 ```
 
+The studio's whey switch is on the US bar: `change_recipe {"product":"daybreak-bar-us","action":"swap","ingredient":"en:pea-protein","with":"en:whey-protein-isolate"}`. A swap or removal of an ingredient the product does not have is refused, and the error lists that product's ingredients.
+
 Check it yourself: `node worker/smoke.mjs https://whyform-mcp.told-you-so.workers.dev/mcp` makes 20 calls over two sessions. The code is in `worker/` (a front Worker and one Durable Object per session, on the unchanged `docs/js/engine.js`). The local server keeps edits and has all eight tools.
 
 ## Results (preregistered)
@@ -262,7 +259,7 @@ Read it honestly: the flat recompute-and-diff script ties on correctness, becaus
 | (c) Full flat recompute | 0 | 200,000 |
 | **Whyform on Relate** | **0** | **10,822** |
 
-Read it honestly: (c) ties with the graph on correctness. The graph's win over (c) is cost: it recomputes 5.4% of the products (c) recomputes. In Python wall time the graph is slower than (c) at p95 (99.09 ms against 16.01 ms per change). Why: each change runs one graph traversal in Relate from Python, while (c) is a plain loop over 1,000 products in memory. In Relate WebAssembly (Node 22) the graph's p50 is 19.29 ms per change (n = 200 changes, 1,000 products, `results/catalogue-browser.json`, 2026-12-07). On the real recipes, an ingredient-only lookup misses 1,436 of 2,268 declared allergens (63.3%, n = 905 products); the taxonomy walk misses 490 (21.6%). 3 ingredient and property pairs have equal-depth ancestors that disagree; ties are broken alphabetically. Pass rule: **met** (all four clauses). On 8 Dec the vegan answer rule changed (it now names only animal-derived ingredients), so the baselines' counts and the C3 n moved; the graph's wrong lines (0) and products recomputed did not. See the dated note at the end of `eval/PREREG-catalogue.md`.
+Read it honestly: (c) ties with the graph on correctness. The graph's win over (c) is cost: it recomputes 5.4% of the products (c) recomputes. In Python wall time the graph is slower than (c) at p95 (99.09 ms against 16.01 ms per change). Why: each change runs one graph traversal in Relate from Python, while (c) is a plain loop over 1,000 products in memory. In Relate WebAssembly (Node 22) the graph's p50 is 19.29 ms per change (n = 200 changes, 1,000 products, `results/catalogue-browser.json`, 2026-12-07). On the real recipes, a one-hop lookup misses 1,436 of 2,268 declared allergens (63.3%, n = 905 products); the taxonomy walk misses 490 (21.6%). 3 ingredient and property pairs have equal-depth ancestors that disagree; ties are broken alphabetically. Pass rule: **met** (all four clauses). On 8 Dec the vegan answer rule changed (it now names only animal-derived ingredients), so the baselines' counts and the C3 n moved; the graph's wrong lines (0) and products recomputed did not. See the dated note at the end of `eval/PREREG-catalogue.md`.
 
 Why the walk misses those 490 (`scripts/miss_causes.py`, `results/miss-causes.json`): 267 come from listed ids that are not in the taxonomy, 39 from taxonomy gaps, and 184 from declared tags with no source in the taxonomy (label-only text such as fr:avoine).
 
@@ -315,7 +312,7 @@ python -m whyform design daybreak-bar-us student '{"density":0.9,"signal":0.8}'
 
 3. **Your own recipe.** Copy `data/demo/daybreak-bar-us.json`, change the name, recipe and prices (ingredient ids are Open Food Facts taxonomy ids), then `python -m whyform build && python -m whyform.export` and serve `docs/`. The studio cannot load a product file yet.
 
-Tests: `python -m unittest` (offline: every source is committed in `data/sources/`), `npm test` (the browser engine matches Python exactly) and `bash repro.sh` (every test and every measurement, ends with `REPRO OK`).
+Tests: `python -m unittest` (offline: every source the build reads is committed in `data/sources/`), `npm test` (the browser engine matches Python exactly) and `bash repro.sh` (every test and every measurement, ends with `REPRO OK`).
 
 ## Where the data lives
 
@@ -329,13 +326,13 @@ Tests: `python -m unittest` (offline: every source is committed in `data/sources
 | `data/sections/slice.json` | Structure only for 1,876 sections on 179 public pages: page type, region, pattern id and technique ids per section. No copy, headlines or images |
 | `data/sections/latent.json` | The trained design models |
 | `data/sources/off-ingredients/ingredients.txt` | The Open Food Facts ingredient taxonomy at a pinned commit (ODbL) |
-| `data/sources/openfda-food-enforcement/records.json` | 1,574 openFDA food enforcement records with "undeclared" in the reason, report dates 2023-01-04 to 2026-11-25, verbatim (public domain). Only the recall number, event id, class, report date, the allergen words that FDA's reason names and the printed tokens that match a taxonomy name exactly enter the graph. No free text from a record (reason, product description, firm, address, codes) is stored in the graph or shown. The recall eval reads the reason from this file |
+| `data/sources/openfda-food-enforcement/derived.json` | Derived from 1,574 openFDA food enforcement records with "undeclared" in the reason, report dates 2023-01-04 to 2026-11-25 (public domain). The verbatim records hold free text, so they are not committed; the lock pins their sha256. Per record this file holds only the recall number, event id, class, report date, whether a list is printed, the printed tokens that equal a taxonomy name, and which fixed allergen, nut and sulphite words the reason and the other tokens hold. No reason, product description, firm, address or code text. The build and the recall eval read this file. `python scripts/fetch_sources.py --fda` re-fetches the verbatim records into a gitignored path, checks the pinned sha256 and re-derives it |
 | `data/sources/vt/design.json` | A curated slice of visual-taxonomy at `d5b077c` (prior work, Apache-2.0 per NOTICE): 7 house palettes, 2 genre palette rules, 12 role cards, 53 pattern cards, 37 components, 25 tell names and 11 provisional section types, each with its file and line. Third-party text, brand names, screenshot paths, site colour sets, critiques of named sites, checker fields, images, the fonts catalogue and the palettes credited to another creator are left out. Refetch with `WHYFORM_VT=<a local clone> python scripts/fetch_sources.py vt` |
 | `data/sources.lock.json` | Each source's url, pinned ref, licence, parser, fetch time, bytes and sha256 (for visual-taxonomy, also each file read) |
 | `runs/` | Builder runs, one folder each, and the briefs (`runs/README.md`) |
 | `tests/fixtures/ingredients-min.txt` | A small cut of the Open Food Facts taxonomy for tests |
 
-Rebuild from source, offline: `python -m whyform build && python -m whyform.export`. The build checks every snapshot against its sha256 in the lock file and makes no network call. Two builds give the same `docs/data/graph.json`, byte for byte. To refetch the snapshots (needs network): `python scripts/fetch_sources.py`.
+Rebuild from source, offline: `python -m whyform build && python -m whyform.export`. The build checks every committed snapshot (for openFDA, the derived file) against its sha256 in the lock file and makes no network call. Two builds give the same `docs/data/graph.json`, byte for byte. To refetch the snapshots (needs network): `python scripts/fetch_sources.py`.
 
 ## Limits
 

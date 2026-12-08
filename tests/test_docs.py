@@ -93,7 +93,7 @@ class Docs(unittest.TestCase):
 
     def test_why_this_matters(self):
         m = self.cat['miss_rate']
-        quote = (f"On {m['products']} real Open Food Facts bars, an ingredient-only lookup misses {n(m['missed_one_hop'])} of "
+        quote = (f"On {m['products']} real Open Food Facts bars, a one-hop lookup misses {n(m['missed_one_hop'])} of "
                  f"{n(m['declared'])} allergens the bars declare ({pct(m['one_hop'])}); walking the taxonomy misses "
                  f"{n(m['missed_walk'])} ({pct(m['walk'])})")
         for doc in (README,):
@@ -281,11 +281,12 @@ class Builder(unittest.TestCase):
     def test_no_owner_wording_before_the_real_run(self):
         real = self.o['runs']['real_run']
         owner = real['kind'] == 'real' and real['status'] == 'complete'
-        doc = read(README)
-        self.assertIn('<!-- FOOD-001 START', doc)
-        self.assertIn('<!-- FOOD-001 END -->', doc)
+        # The switch rule for food-001 lives only here, not as notes in the public files. Once runs/food-001/run.json is
+        # complete, not scripted and not a fixture, with plan.json proposed_by "claude", the landing's step 2 span may say
+        # the agent wording below. Once the owner's real run is complete, the README paragraph under "How the domain graph
+        # was built" may say: "Built by the Whyform builder. Planned by Claude. Approved by the owner. The run is committed
+        # as evidence.", then the run folder, the real cost from runs/ledger.jsonl and the numbers from results/BUILDER.md.
         landing, agent = read(LANDING), 'An agent plans the data. You approve. Every fact keeps its source.'
-        self.assertIn('<!-- FOOD-001:', landing)
         run = os.path.join(ROOT, 'runs', 'food-001')
         claude_run = False
         if os.path.exists(os.path.join(run, 'run.json')):
@@ -296,19 +297,19 @@ class Builder(unittest.TestCase):
             self.assertNotIn(f'<span>{agent}</span>', landing)
             self.assertIn('<span>The builder loads only the sources you approve. Every fact keeps its source.</span>', landing)
         if not owner:  # the marked paragraph is switched only once food-001 is committed
-            for name in (README, 'DEVPOST.md'):
+            for name in (README,):
                 text = read(name)
                 self.assertNotIn('Planned by Claude. Approved by the owner.', text.replace('"Built by the Whyform builder. '
                                  'Planned by Claude. Approved by the owner.', ''), name)
                 self.assertIn('not committed yet', text, name)
 
 
-STORY = ('README.md', 'DEVPOST.md', 'VIDEO.md')
+STORY = ('README.md',)  # the Devpost text and the video script are drafted outside the public repo
 BANNED = r'\bprevent(s|ed)?\b|keeps learning|\branks\b|autonomous|single biggest|conversion|revenue|more traffic|guarantee'
 
 
 class Story(unittest.TestCase):
-    """README, DEVPOST and the video script tell one story with the same numbers and the same honesty rules."""
+    """The README keeps the honesty rules: no banned words, no long dashes, Neo4j only where allowed."""
 
     def test_banned_words_and_dashes(self):
         for name in STORY:
@@ -320,42 +321,7 @@ class Story(unittest.TestCase):
                     self.assertTrue('Relate by Neo4j Hackathon entry' in line or 'Apache-2.0, Neo4j)' in line, line)
             # "safe" only inside "safety check"
             self.assertEqual(re.findall(r'\bsafe\w*', text.lower()), ['safety'] * len(re.findall(r'\bsafe\w*', text.lower())), name)
-            if name != 'VIDEO.md':
-                self.assertIn('not affiliated with neo4j', text.lower(), name)
-
-    def test_every_number_comes_from_the_readme_or_results(self):
-        """Each number in DEVPOST.md and VIDEO.md appears in README.md or a results file."""
-        pool = read(README) + ''.join(read('results', f) for f in os.listdir(os.path.join(ROOT, 'results')))
-        own = {'110', '1440', '900', '260', '1.5', '2', '1', '4', '3', '5'}  # video length, screen size, word cap, seconds, list and step numbers
-        for name in ('DEVPOST.md', 'VIDEO.md'):
-            text = re.sub(r'\b\d:\d\d\b|Spoken words: .*', '', read(name))  # time codes; the word count is checked below
-            text = re.sub(r'https?://\S+|github\.com/\S+|`[^`]*`', '', text)
-            missing = sorted({num.rstrip('.,') for num in re.findall(r'(?<![\w.])\d[\d,.]*\d%?|(?<![\w.])\d%?', text)}
-                             - own - {'2024', '2026', '9'})
-            self.assertEqual([x for x in missing if x not in pool], [], name)
-
-    def test_video_numbers_and_length(self):
-        v, rec, d = read('VIDEO.md'), res('recalls.json')['pass_rule'], res('design-browser.json')
-        self.assertIn(f"Walk {rec['walk']} of {rec['n']} records, one hop {rec['one_hop']}.", v)
-        words = {20: 'twenty', 40: 'forty', 0: 'none'}
-        self.assertIn(f"On {words[rec['n']]} FDA recall records that print their ingredients, the walk derives the "
-                      f"undeclared milk in {words[rec['walk']]}. One hop, in {words[rec['one_hop']]}.", v)
-        self.assertIn(f"{d['p50_ms']} ms at p50, Relate WebAssembly, n = {d['n']} positions.", v)
-        self.assertIn('pea protein to whey', v)
-        rows = [l.split('|')[3] for l in v.splitlines() if re.match(r'\| [01]:\d\d to', l)]
-        count = {}
-        for ver in ('A', 'B'):
-            total = 0
-            for sp in rows:
-                if 'Version A' in sp:
-                    sp = sp.split('Version B:')[0] if ver == 'A' else sp.split('Version B:')[1]
-                total += sum(len(q.split()) for q in re.findall(r'"([^"]+)"', sp))
-            count[ver] = total
-        self.assertIn(f"Spoken words: {count['A']} with version A, {count['B']} with version B", v)
-        self.assertLess(max(count.values()), 260)
-        self.assertTrue(v.rstrip().count('whyform.pages.dev') >= 2)
-        last = rows[-1]
-        self.assertIn('Vibe marketing, with receipts.', last)
+            self.assertIn('not affiliated with neo4j', text.lower(), name)
 
 
 if __name__ == '__main__':
@@ -375,12 +341,9 @@ class Sweep5(unittest.TestCase):
         engine.edit(c, us, {'swap': 'en:pea-protein', 'with': 'en:whey-protein-isolate'})
         after = order()
         self.assertEqual((before[0], before[1], after[0], after[-1]), ('allergy', 'diet', 'allergy', 'diet'))
-        for f in (README, 'DEVPOST.md', 'VIDEO.md'):
-            t = read(f)
-            self.assertNotIn('moves to the top', t, f)
-            self.assertIn('the diet answer drops to the bottom', t, f)
-        self.assertEqual(read(README).lower().count('the diet answer drops to the bottom'), 2)  # story step 4, 60-second step 2
-        self.assertEqual(read('VIDEO.md').count('the diet answer drops to the bottom'), 2)  # scene 6 shot and spoken
+        t = read(README)
+        self.assertNotIn('moves to the top', t)
+        self.assertEqual(t.lower().count('the diet answer drops to the bottom'), 2)  # story step 4, 60-second step 2
 
     def test_graph_step_words_match_the_page(self):
         js = read('docs', 'js', 'sources.js')
@@ -391,11 +354,6 @@ class Sweep5(unittest.TestCase):
         for s in (f'"{title}"', f'"{chip}"', 'the 3 sources', '"Pinned in the committed lock file"'):
             self.assertIn(s, step5)
         self.assertIn('Pinned in the committed lock file', js)
-        scene = next(l for l in read('VIDEO.md').splitlines() if l.startswith('| 0:22 to 0:38'))
-        b = scene.split('Version B:')[1]
-        for s in (f'"{title}"', f'"{chip}', '"Pinned in the committed lock file"'):
-            self.assertIn(s, b)
-        self.assertNotIn('test script', b)
 
     def test_step_3_names_a_real_control(self):
         doc = read(README)

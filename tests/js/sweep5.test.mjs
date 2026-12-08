@@ -58,7 +58,7 @@ test('M3: the recall label shows the walk and says it is not a label check', () 
   assert.equal(RECALL_LABEL, 'A real FDA recall record, shown by recall number, to show the walk. Not a label check.');
   const readme = read('README.md');
   assert.ok(readme.includes(RECALL_LABEL), 'README Results 3');
-  for (const f of ['README.md', 'DEVPOST.md', 'VIDEO.md', 'docs/studio.html', 'docs/index.html', 'docs/js/views.js']) {
+  for (const f of ['README.md', 'docs/studio.html', 'docs/index.html', 'docs/js/views.js']) {
     assert.doesNotMatch(read(f), /built to catch/i, f);
   }
 });
