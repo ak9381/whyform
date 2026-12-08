@@ -125,6 +125,7 @@ def labels_golden():
 
 def main():
     c0 = fresh()
+    sources.vt_design(c0, next(e for e in sources.read_lock() if e['id'] == 'vt'), None)  # palettes for the page decoder
     write(c0, os.path.join(HERE, 'graph.json'))
     viewers = [r['id'] for r in engine.q(c0, 'MATCH (v:Viewer) RETURN v.id AS id')]
     scen = {}

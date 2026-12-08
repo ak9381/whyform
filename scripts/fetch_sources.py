@@ -1,7 +1,7 @@
 """Fetch the source snapshots once into data/sources/ and record them in data/sources.lock.json. Needs the network.
 
   python scripts/fetch_sources.py                 fetch every source
-  python scripts/fetch_sources.py off             fetch one (ids: off, fda)
+  python scripts/fetch_sources.py off             fetch one (ids: off, fda, vt; vt reads a local clone set in WHYFORM_VT)
   python scripts/fetch_sources.py --verify        recompute every sha256 offline and compare with the lock
 
 The build never fetches: it reads the committed snapshots and verifies them against the lock.

@@ -23,6 +23,55 @@
       "fetched_at": "2026-12-07T20:14:20Z",
       "bytes": 1841361,
       "sha256": "5c160546f6b639bee7e506e808fcb1078d8167a083bc10775dbe9be98c3020d9"
+    },
+    {
+      "id": "vt",
+      "name": "visual-taxonomy design data (prior work, same author)",
+      "url": "https://github.com/ak9381/visual-taxonomy",
+      "pinned": "d5b077c444f28df0e6bc3a9b8c36b81cf8c2ef0a",
+      "licence": "Apache-2.0 (granted by its author in NOTICE)",
+      "parser": "vt_design",
+      "file": "vt/design.json",
+      "fetched_at": "2026-12-08T04:52:11Z",
+      "bytes": 47586,
+      "sha256": "5cb4b50bb90a76b7f2572956400e3e368d819522879b66e9fe5e4fff463db388",
+      "files": [
+        {
+          "path": "data/taste/palettes.yaml",
+          "bytes": 12352,
+          "sha256": "086ab63a1a7674b40475234ff4bfadceb077c54f1bf717ebc7dc430cebf35fa2"
+        },
+        {
+          "path": "data/taste/genres.yaml",
+          "bytes": 11212,
+          "sha256": "837cb6ee907206a1c699cbef1505f1afd3736f1e3e92fcf75a7436d3d11f331e"
+        },
+        {
+          "path": "data/page-jobs/roles.yaml",
+          "bytes": 11805,
+          "sha256": "4d2912b1dcdc2628b3abfb03ff52e29ea76c8f720f99cd321eae77cd9ecd79df"
+        },
+        {
+          "path": "data/ui/patterns.yaml",
+          "bytes": 32828,
+          "sha256": "965e6fbff4886bab313654a2263a5e2a8c618bce601aa6ee19711d9c0c43309b"
+        },
+        {
+          "path": "data/ui/components.yaml",
+          "bytes": 11785,
+          "sha256": "582d177acf388e7007f20aac2695715e3d0bf6fce99db3e907402e8c68635bf1"
+        },
+        {
+          "path": "data/taste/tells.yaml",
+          "bytes": 15819,
+          "sha256": "68a45af44fa6740a9f20e0d14cbe29aafe0ca60f3201721fcdecf3c7cd667fd8"
+        },
+        {
+          "path": "data/anatomy/candidates.yaml",
+          "bytes": 132417,
+          "sha256": "26806d7e13ce431c98ee3b2c9a54b6b8bc1c3ed4aef078ed43f99eeb7124c1c6"
+        }
+      ]
     }
   ]
 }

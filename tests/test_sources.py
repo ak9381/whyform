@@ -17,7 +17,7 @@ def sha(path):
 class Lock(unittest.TestCase):
     def test_lock_verifies_offline(self):
         lock = sources.verify()
-        self.assertEqual([e['id'] for e in lock], ['off', 'fda'])
+        self.assertEqual([e['id'] for e in lock], ['off', 'fda', 'vt'])
         for e in lock:
             self.assertEqual({k: e[k] for k in sources.SOURCES[e['id']]}, sources.SOURCES[e['id']])
             self.assertTrue(e['fetched_at'] and e['bytes'] > 0 and len(e['sha256']) == 64)
@@ -25,7 +25,7 @@ class Lock(unittest.TestCase):
                               'runpy.run_path("scripts/fetch_sources.py", run_name="__main__")'],
                              cwd=ROOT, capture_output=True, text=True)
         self.assertEqual(out.returncode, 0, out.stderr)
-        self.assertEqual(out.stdout.count('\nok ') + out.stdout.startswith('ok '), 2)
+        self.assertEqual(out.stdout.count('\nok ') + out.stdout.startswith('ok '), 3)
 
     def test_taxonomy_snapshot_is_the_pinned_file(self):
         self.assertEqual(sha(sources.OFF_TXT), '89402aa615dc7647b370f64d9199941302a74e557fa2ed11af7e5f93cd64313b')
@@ -144,20 +144,21 @@ class Citations(unittest.TestCase):
 
     def test_provenance_nodes(self):
         src = {p['id']: p for l, p in self.nodes if l == ['Source']}
-        self.assertEqual(set(src), {'off', 'fda'})
+        self.assertEqual(set(src), {'off', 'fda', 'vt'})
         for e in sources.read_lock():
             self.assertEqual({k: src[e['id']][k] for k in sources.SOURCE_PROPS}, {k: e[k] for k in sources.SOURCE_PROPS})
         types = [t for t, *_ in self.rels]
-        self.assertEqual((types.count('DECIDED'), types.count('OF'), types.count('IMPORTED')), (2, 2, 2))
+        self.assertEqual((types.count('DECIDED'), types.count('OF'), types.count('IMPORTED')), (3, 3, 3))
 
     def test_new_types_come_after_the_old_ones(self):
-        new, pack = {'Source', 'Recall', 'Run', 'Approval'}, {'Pack', 'Fact', 'Claim'}  # then the claim pack step (Task 30)
+        new, pack = {'Source', 'Recall', 'Genre', 'Palette', 'Component', 'Tell', 'Run', 'Approval'}, {'Pack', 'Fact', 'Claim'}  # then the claim pack step (Task 30)
         labels = [l[0] for l, _ in self.nodes]
         first, last = min(i for i, l in enumerate(labels) if l in new), labels.index('Pack')
         self.assertTrue(all(l in new for l in labels[first:last]) and all(l in pack for l in labels[last:]))
         rtypes = [t for t, *_ in self.rels]
         first, last = rtypes.index('CITED_IN'), len(rtypes) - rtypes[::-1].index('IMPORTED')
-        self.assertEqual(rtypes[first:last], sorted(rtypes[first:last], key=['CITED_IN', 'LISTS', 'UNDECLARED', 'DECIDED', 'OF', 'IMPORTED'].index))
+        self.assertEqual(rtypes[first:last], sorted(rtypes[first:last], key=['CITED_IN', 'LISTS', 'UNDECLARED', 'FOR_GENRE', 'USES_COMPONENT',
+                                                                             'SUGGESTS', 'DECIDED', 'OF', 'IMPORTED'].index))
         self.assertEqual(set(rtypes[last:]), {'DERIVES_FROM', 'FROM_SOURCE', 'USES', 'IN_PACK'})
 
 

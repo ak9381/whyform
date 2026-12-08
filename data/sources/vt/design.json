@@ -1,0 +1,1622 @@
+{
+ "source": "visual-taxonomy",
+ "commit": "d5b077c444f28df0e6bc3a9b8c36b81cf8c2ef0a",
+ "note": "Curated slice of github.com/ak9381/visual-taxonomy at d5b077c444f28df0e6bc3a9b8c36b81cf8c2ef0a (prior work by the same author, Apache-2.0 per NOTICE), extracted by whyform/vt.py. Each record keeps the file and line it starts on. Left out: third-party text, brand names, screenshot paths, site colour sets, critiques of named sites, checker fields, images, the fonts catalogue and the palettes credited to another creator.",
+ "palettes": [
+  {
+   "id": "indigo-madder",
+   "name": "Indigo and Madder",
+   "origin": "house",
+   "scheme": "light",
+   "base_dark": {
+    "name": "Indigo",
+    "hex": "#1C2340"
+   },
+   "base_support": {
+    "name": "Unbleached Cotton",
+    "hex": "#F4EEE3"
+   },
+   "accent": {
+    "name": "Madder Red",
+    "hex": "#B3261E"
+   },
+   "mood": "Natural-dye heritage: indigo text on cotton, a madder red for Buy.",
+   "genres": [
+    "ethnicwear-d2c",
+    "d2c-food"
+   ],
+   "india_notes": [
+    "Indigo and madder are classic natural dyes in Indian block print and handloom, so the palette reads as craft rather than fashion-template.",
+    "For wedding edits, red is commonly read as bridal and auspicious in many communities; check with the brand for its own regions."
+   ],
+   "file": "data/taste/palettes.yaml",
+   "line": 82
+  },
+  {
+   "id": "turmeric-loom",
+   "name": "Turmeric Loom",
+   "origin": "house",
+   "scheme": "light",
+   "base_dark": {
+    "name": "Kattha Brown",
+    "hex": "#2B1A12"
+   },
+   "base_support": {
+    "name": "Raw Silk",
+    "hex": "#F6EFE2"
+   },
+   "accent": {
+    "name": "Turmeric",
+    "hex": "#B47918"
+   },
+   "mood": "Sun-warm and handmade; good for festive edits without going gold.",
+   "genres": [
+    "ethnicwear-d2c",
+    "d2c-food"
+   ],
+   "india_notes": [
+    "Turmeric yellow carries ceremonial associations (haldi) for many families; it suits festive and wedding edits, but test it on everyday ranges."
+   ],
+   "file": "data/taste/palettes.yaml",
+   "line": 94
+  },
+  {
+   "id": "kokum-cream",
+   "name": "Kokum and Cream",
+   "origin": "house",
+   "scheme": "light",
+   "base_dark": {
+    "name": "Kokum Dark",
+    "hex": "#3A1420"
+   },
+   "base_support": {
+    "name": "Malai Cream",
+    "hex": "#FBF4E9"
+   },
+   "accent": {
+    "name": "Kokum",
+    "hex": "#9C1F4A"
+   },
+   "mood": "Appetite and warmth for sweets, drinks and coastal food.",
+   "genres": [
+    "d2c-food"
+   ],
+   "india_notes": [
+    "Packaged food labels in India carry a green (veg) or brown (non-veg) symbol under FSSAI labelling rules; keep the brand accent clearly different from both so the mark stays readable. Check the current FSSAI rules before printing."
+   ],
+   "file": "data/taste/palettes.yaml",
+   "line": 149
+  },
+  {
+   "id": "masala-dark",
+   "name": "Masala Dark",
+   "origin": "house",
+   "scheme": "dark",
+   "base_dark": {
+    "name": "Roasted Clove",
+    "hex": "#1A0F0A"
+   },
+   "base_support": {
+    "name": "Cinnamon",
+    "hex": "#3B2417"
+   },
+   "accent": {
+    "name": "Haldi",
+    "hex": "#F2A541"
+   },
+   "mood": "Spice-box depth for masalas, chai and premium snacks.",
+   "genres": [
+    "d2c-food"
+   ],
+   "india_notes": [
+    "A dark ground makes food photos rich, but check that product photos are lit warm, or the page turns muddy."
+   ],
+   "file": "data/taste/palettes.yaml",
+   "line": 160
+  },
+  {
+   "id": "chilli-leaf",
+   "name": "Chilli and Leaf",
+   "origin": "house",
+   "scheme": "light",
+   "base_dark": {
+    "name": "Curry Leaf",
+    "hex": "#1F2A1A"
+   },
+   "base_support": {
+    "name": "Rice Paper",
+    "hex": "#F6F1E4"
+   },
+   "accent": {
+    "name": "Chilli Red",
+    "hex": "#C62A1A"
+   },
+   "mood": "Fresh and hot: pickles, sauces, snacks.",
+   "genres": [
+    "d2c-food"
+   ],
+   "india_notes": [
+    "The leaf-green text sits near the FSSAI veg-mark green; keep the veg mark on white with its border so it stays distinct."
+   ],
+   "file": "data/taste/palettes.yaml",
+   "line": 171
+  },
+  {
+   "id": "graphite-signal",
+   "name": "Graphite Signal",
+   "origin": "house",
+   "scheme": "light",
+   "base_dark": {
+    "name": "Graphite",
+    "hex": "#14161A"
+   },
+   "base_support": {
+    "name": "Off-white",
+    "hex": "#F5F5F2"
+   },
+   "accent": {
+    "name": "Signal Blue",
+    "hex": "#1F5BFF"
+   },
+   "mood": "Product-first and quiet; the blue marks what to click.",
+   "genres": [
+    "b2b-saas",
+    "generic"
+   ],
+   "india_notes": [
+    "A single blue works across Indian languages and regions; avoid pairing it with a purple gradient (a common template tell)."
+   ],
+   "file": "data/taste/palettes.yaml",
+   "line": 204
+  },
+  {
+   "id": "ink-coral",
+   "name": "Ink and Coral",
+   "origin": "house",
+   "scheme": "dark",
+   "base_dark": {
+    "name": "Night Ink",
+    "hex": "#0D1117"
+   },
+   "base_support": {
+    "name": "Slate",
+    "hex": "#1E2632"
+   },
+   "accent": {
+    "name": "Coral",
+    "hex": "#FF6B5B"
+   },
+   "mood": "A friendly dark theme for apps and consumer tech.",
+   "genres": [
+    "generic",
+    "b2b-saas"
+   ],
+   "india_notes": [
+    "Avoid saffron, white and green together as a brand trio; it reads as the national flag, and the Flag Code limits commercial use of the flag."
+   ],
+   "file": "data/taste/palettes.yaml",
+   "line": 237
+  }
+ ],
+ "genres": [
+  {
+   "id": "d2c-food",
+   "name": "D2C food, snacks and beverages",
+   "palette": "A warm light ground or a deep spice-dark base, one appetite accent (chilli, kokum, haldi) on the buy button; keep it clearly apart from the veg / non-veg marks.",
+   "file": "data/taste/genres.yaml",
+   "line": 87
+  },
+  {
+   "id": "generic",
+   "name": "Any other page",
+   "palette": "One accent used for meaning; neutrals elsewhere.",
+   "file": "data/taste/genres.yaml",
+   "line": 132
+  }
+ ],
+ "roles": [
+  {
+   "id": "offer",
+   "name": "Offer",
+   "description": "States plainly what is being sold, to whom, and the single promise that makes it worth a click.",
+   "buyer_worries": [
+    "Is this even for someone like me?",
+    "What exactly do I get, and what does it cost me?"
+   ],
+   "file": "data/page-jobs/roles.yaml",
+   "line": 6
+  },
+  {
+   "id": "proof",
+   "name": "Proof",
+   "description": "The evidence that the promise is real. Umbrella role for the specific proof subtypes a page can carry.",
+   "buyer_worries": [
+    "Can I believe any of this?",
+    "Have they actually done it, or is it just claims?"
+   ],
+   "file": "data/page-jobs/roles.yaml",
+   "line": 24
+  },
+  {
+   "id": "proof-process-visibility",
+   "name": "Proof — process visibility",
+   "description": "Shows the work actually happening over time — progress reports, site updates, stage-by-stage photos — so a buyer who cannot stand there in person can see it is real and moving.",
+   "buyer_worries": [
+    "If I pay, will anything actually happen?",
+    "I can't be there — how do I know it isn't a scam or stalled?",
+    "Will I be kept in the dark after I hand over money?"
+   ],
+   "file": "data/page-jobs/roles.yaml",
+   "line": 40
+  },
+  {
+   "id": "proof-credentials",
+   "name": "Proof — credentials",
+   "description": "Establishes who is behind the offer and why they are qualified — track record, registrations, awards, named people and institutions.",
+   "buyer_worries": [
+    "Who are these people and are they any good?",
+    "Are they qualified / registered / real?"
+   ],
+   "file": "data/page-jobs/roles.yaml",
+   "line": 62
+  },
+  {
+   "id": "proof-testimonials",
+   "name": "Proof — testimonials",
+   "description": "Lets past customers vouch in their own words, so a prospect hears the promise confirmed by someone like them.",
+   "buyer_worries": [
+    "Has anyone like me actually been happy with this?",
+    "Are these reviews even real?"
+   ],
+   "file": "data/page-jobs/roles.yaml",
+   "line": 81
+  },
+  {
+   "id": "proof-documents",
+   "name": "Proof — documents",
+   "description": "Surfaces the paperwork a serious buyer will demand — approvals, invoices, certificates, legal documents — as viewable evidence.",
+   "buyer_worries": [
+    "Where is the paperwork that proves this is legitimate?",
+    "Will I get a proper invoice / approval / certificate?"
+   ],
+   "file": "data/page-jobs/roles.yaml",
+   "line": 99
+  },
+  {
+   "id": "proof-guarantees",
+   "name": "Proof — guarantees",
+   "description": "Backs the promise with an explicit guarantee or warranty, converting a claim into a commitment the seller is bound to.",
+   "buyer_worries": [
+    "What if it doesn't work out — am I stuck?",
+    "Do they stand behind this, or is it buyer-beware?"
+   ],
+   "file": "data/page-jobs/roles.yaml",
+   "line": 118
+  },
+  {
+   "id": "objection-handling",
+   "name": "Objection handling",
+   "description": "Anticipates the specific reasons a buyer would say no and answers them before they leave.",
+   "buyer_worries": [
+    "But what about [the thing that usually goes wrong]?",
+    "This sounds too good / too hard / too risky."
+   ],
+   "file": "data/page-jobs/roles.yaml",
+   "line": 135
+  },
+  {
+   "id": "how-it-works",
+   "name": "How it works",
+   "description": "Makes the path from 'I'm interested' to 'I'm done' legible as a few clear steps, so the process feels manageable.",
+   "buyer_worries": [
+    "What actually happens if I start?",
+    "Is this going to be complicated or slow?"
+   ],
+   "file": "data/page-jobs/roles.yaml",
+   "line": 152
+  },
+  {
+   "id": "cta",
+   "name": "Call to action",
+   "description": "Gives the convinced buyer one obvious, low-friction next step to take right now.",
+   "buyer_worries": [
+    "OK, I'm interested — now what do I do?",
+    "Is this going to be a hassle to start?"
+   ],
+   "file": "data/page-jobs/roles.yaml",
+   "line": 169
+  },
+  {
+   "id": "identity",
+   "name": "Identity",
+   "description": "Signals who this brand is and what it stands for, so the offer feels like it comes from a specific, trustable someone rather than a template.",
+   "buyer_worries": [
+    "Who am I actually dealing with?",
+    "Does this feel legit and for me, culturally?"
+   ],
+   "file": "data/page-jobs/roles.yaml",
+   "line": 186
+  },
+  {
+   "id": "risk-reversal",
+   "name": "Risk reversal",
+   "description": "Shifts the perceived risk off the buyer — refunds, escrow, staged payments, verification — so saying yes feels safe.",
+   "buyer_worries": [
+    "What happens to my money if this goes wrong?",
+    "Am I the one taking all the risk here?"
+   ],
+   "file": "data/page-jobs/roles.yaml",
+   "line": 203
+  }
+ ],
+ "patterns": [
+  {
+   "id": "sticky-header",
+   "name": "Sticky header",
+   "category": "navigation",
+   "problem": "People lose access to navigation and key actions as they scroll long pages.",
+   "solution": "Keep a compact header pinned to the top, optionally shrinking or hiding on scroll-down and reappearing on scroll-up.",
+   "components": [
+    "top-bar",
+    "button",
+    "search-field"
+   ],
+   "file": "data/ui/patterns.yaml",
+   "line": 4
+  },
+  {
+   "id": "mobile-bottom-nav",
+   "name": "Mobile bottom navigation",
+   "category": "navigation",
+   "problem": "Top-left hamburger menus are hard to reach one-handed and hide the main destinations.",
+   "solution": "Pin 3 to 5 labelled destinations at the bottom of the screen on mobile.",
+   "components": [
+    "bottom-nav"
+   ],
+   "file": "data/ui/patterns.yaml",
+   "line": 13
+  },
+  {
+   "id": "mega-menu",
+   "name": "Mega menu",
+   "category": "navigation",
+   "problem": "Large catalogues need many categories visible without deep clicking.",
+   "solution": "A wide panel under the top bar with grouped columns of links, headings and an optional promo tile.",
+   "components": [
+    "top-bar",
+    "link"
+   ],
+   "file": "data/ui/patterns.yaml",
+   "line": 22
+  },
+  {
+   "id": "breadcrumb-trail",
+   "name": "Breadcrumb trail",
+   "category": "navigation",
+   "problem": "Visitors from search land deep in a hierarchy without context.",
+   "solution": "Show the path back to home above the page title.",
+   "components": [
+    "breadcrumb"
+   ],
+   "file": "data/ui/patterns.yaml",
+   "line": 30
+  },
+  {
+   "id": "tabbed-sections",
+   "name": "Tabbed sections",
+   "category": "navigation",
+   "problem": "Several peer views compete for the same space.",
+   "solution": "Tabs switch the panel while keeping context.",
+   "components": [
+    "tabs"
+   ],
+   "file": "data/ui/patterns.yaml",
+   "line": 38
+  },
+  {
+   "id": "split-hero",
+   "name": "Split hero",
+   "category": "hero",
+   "problem": "Need to show both a clear value proposition and a product visual above the fold.",
+   "solution": "Two-column hero with headline, subcopy and CTA on one side and an image or demo on the other; stacks on mobile.",
+   "components": [
+    "button",
+    "image-media"
+   ],
+   "file": "data/ui/patterns.yaml",
+   "line": 47
+  },
+  {
+   "id": "statement-hero",
+   "name": "Big statement hero",
+   "category": "hero",
+   "problem": "The brand needs to land one idea with maximum impact.",
+   "solution": "Oversized headline filling the viewport with minimal supporting elements and one CTA.",
+   "components": [
+    "button"
+   ],
+   "file": "data/ui/patterns.yaml",
+   "line": 55
+  },
+  {
+   "id": "campaign-hero",
+   "name": "Campaign / topical hero",
+   "category": "hero",
+   "problem": "The homepage should react to a current moment (sale, match day, festival) without a redesign.",
+   "solution": "A CMS-driven hero slot with scheduled creative, start/end dates and an evergreen fallback.",
+   "components": [
+    "image-media",
+    "button",
+    "badge"
+   ],
+   "file": "data/ui/patterns.yaml",
+   "line": 63
+  },
+  {
+   "id": "video-hero",
+   "name": "Background video hero",
+   "category": "hero",
+   "problem": "The product is best explained in motion.",
+   "solution": "Muted looping video behind the headline with a poster image and a pause control.",
+   "components": [
+    "video-player",
+    "button"
+   ],
+   "file": "data/ui/patterns.yaml",
+   "line": 72
+  },
+  {
+   "id": "bento-grid",
+   "name": "Bento grid",
+   "category": "content-layout",
+   "problem": "Many features of unequal importance need to be shown together.",
+   "solution": "A grid of tiles of different sizes, with the most important feature taking the largest tile.",
+   "components": [
+    "card"
+   ],
+   "file": "data/ui/patterns.yaml",
+   "line": 82
+  },
+  {
+   "id": "zigzag-features",
+   "name": "Alternating feature rows",
+   "category": "content-layout",
+   "problem": "A long list of features becomes monotonous.",
+   "solution": "Rows of image + text that alternate sides, each focused on one benefit.",
+   "components": [
+    "image-media"
+   ],
+   "file": "data/ui/patterns.yaml",
+   "line": 90
+  },
+  {
+   "id": "scrollytelling",
+   "name": "Scroll storytelling",
+   "category": "content-layout",
+   "problem": "A narrative (brand story, report) needs to unfold step by step.",
+   "solution": "Sections that pin and reveal content as the user scrolls. The build-reveal variant pins one frame that grows from a line drawing to the finished photo in dated stages, with a stepper, a stage chip and a running figure (such as paid so far) that move only with the stage they belong to; the same steps exist as plain text.",
+   "components": [
+    "image-media",
+    "stepper",
+    "badge"
+   ],
+   "file": "data/ui/patterns.yaml",
+   "line": 98
+  },
+  {
+   "id": "faq-accordion",
+   "name": "FAQ accordion",
+   "category": "content-layout",
+   "problem": "Many questions would make the page very long.",
+   "solution": "Questions as accordion headers; answers revealed on demand.",
+   "components": [
+    "accordion"
+   ],
+   "file": "data/ui/patterns.yaml",
+   "line": 110
+  },
+  {
+   "id": "product-grid",
+   "name": "Product grid",
+   "category": "cards-collections",
+   "problem": "Shoppers need to scan and compare many products quickly.",
+   "solution": "Uniform cards with image, name, price, rating and quick action in a responsive grid.",
+   "components": [
+    "card",
+    "price-tag",
+    "rating-stars",
+    "badge",
+    "button"
+   ],
+   "file": "data/ui/patterns.yaml",
+   "line": 119
+  },
+  {
+   "id": "horizontal-rail",
+   "name": "Horizontal content rail",
+   "category": "cards-collections",
+   "problem": "Many collections need to fit on one mobile home screen.",
+   "solution": "Titled rows of horizontally scrolling cards, each rail a theme.",
+   "components": [
+    "carousel",
+    "card"
+   ],
+   "file": "data/ui/patterns.yaml",
+   "line": 127
+  },
+  {
+   "id": "featured-card",
+   "name": "Featured item card",
+   "category": "cards-collections",
+   "problem": "One item in a set must be promoted without breaking the layout.",
+   "solution": "Same card grammar but larger, highlighted or labelled (e.g. \"Recommended\").",
+   "components": [
+    "card",
+    "badge"
+   ],
+   "file": "data/ui/patterns.yaml",
+   "line": 136
+  },
+  {
+   "id": "single-column-form",
+   "name": "Single-column form",
+   "category": "forms-input",
+   "problem": "Multi-column forms cause skipped fields and slow completion.",
+   "solution": "One field per row, labels above fields, grouped with headings.",
+   "components": [
+    "text-input",
+    "select",
+    "radio-group",
+    "checkbox",
+    "button"
+   ],
+   "file": "data/ui/patterns.yaml",
+   "line": 145
+  },
+  {
+   "id": "inline-validation",
+   "name": "Inline validation with error summary",
+   "category": "forms-input",
+   "problem": "Users submit and then hunt for what went wrong.",
+   "solution": "Validate on blur, show the message next to the field, and on submit list all errors at the top with links to each field.",
+   "components": [
+    "text-input",
+    "alert-banner"
+   ],
+   "file": "data/ui/patterns.yaml",
+   "line": 153
+  },
+  {
+   "id": "multi-step-form",
+   "name": "Multi-step form",
+   "category": "forms-input",
+   "problem": "Long forms feel overwhelming.",
+   "solution": "Split into short steps with a progress indicator and the ability to go back. Use visible radio groups for short choices and a select only for long lists.",
+   "components": [
+    "stepper",
+    "button",
+    "text-input",
+    "radio-group",
+    "select"
+   ],
+   "file": "data/ui/patterns.yaml",
+   "line": 162
+  },
+  {
+   "id": "phone-otp-login",
+   "name": "Phone number + OTP login",
+   "category": "forms-input",
+   "problem": "Passwords are a barrier; many users identify by mobile number.",
+   "solution": "Ask for mobile number, send OTP, auto-read it where the platform allows, offer resend with countdown.",
+   "components": [
+    "text-input",
+    "otp-input",
+    "button"
+   ],
+   "file": "data/ui/patterns.yaml",
+   "line": 171
+  },
+  {
+   "id": "faceted-filters",
+   "name": "Faceted filters",
+   "category": "search-filter",
+   "problem": "Large catalogues are impossible to browse linearly.",
+   "solution": "Filter groups (price, brand, size) with counts; on mobile in a bottom sheet with \"Apply\".",
+   "components": [
+    "checkbox",
+    "chip",
+    "drawer",
+    "button"
+   ],
+   "file": "data/ui/patterns.yaml",
+   "line": 181
+  },
+  {
+   "id": "search-suggestions",
+   "name": "Search with suggestions",
+   "category": "search-filter",
+   "problem": "Users misspell or do not know the exact name.",
+   "solution": "Show recent, popular and typo-tolerant suggestions as the user types.",
+   "components": [
+    "search-field"
+   ],
+   "file": "data/ui/patterns.yaml",
+   "line": 189
+  },
+  {
+   "id": "filter-chips",
+   "name": "Quick filter chips",
+   "category": "search-filter",
+   "problem": "Full filter panels are too heavy for the most common refinements.",
+   "solution": "A scrollable row of chips for top filters above results.",
+   "components": [
+    "chip"
+   ],
+   "file": "data/ui/patterns.yaml",
+   "line": 198
+  },
+  {
+   "id": "pricing-table",
+   "name": "Pricing comparison",
+   "category": "data-display",
+   "problem": "Buyers struggle to compare plans.",
+   "solution": "Columns per plan, the recommended plan highlighted, features as rows, clear CTAs.",
+   "components": [
+    "table",
+    "card",
+    "badge",
+    "button",
+    "price-tag"
+   ],
+   "file": "data/ui/patterns.yaml",
+   "line": 207
+  },
+  {
+   "id": "kpi-dashboard",
+   "name": "KPI dashboard",
+   "category": "data-display",
+   "problem": "Managers need status at a glance.",
+   "solution": "A top row of stat tiles followed by charts and a detail table.",
+   "components": [
+    "stat-tile",
+    "table"
+   ],
+   "file": "data/ui/patterns.yaml",
+   "line": 215
+  },
+  {
+   "id": "timeline",
+   "name": "Timeline",
+   "category": "data-display",
+   "problem": "Events or order status over time are hard to read as text.",
+   "solution": "Vertical line connecting dated steps, current step emphasised. The weekly-frame variant is a dated photo card per step (same spot, same hour each week) with a status badge.",
+   "components": [
+    "stepper",
+    "card",
+    "image-media",
+    "badge"
+   ],
+   "file": "data/ui/patterns.yaml",
+   "line": 223
+  },
+  {
+   "id": "toast-confirmation",
+   "name": "Toast confirmation with undo",
+   "category": "feedback-status",
+   "problem": "Users need to know an action succeeded without being interrupted.",
+   "solution": "A short toast with an Undo action for reversible operations.",
+   "components": [
+    "toast",
+    "button"
+   ],
+   "file": "data/ui/patterns.yaml",
+   "line": 234
+  },
+  {
+   "id": "skeleton-loading",
+   "name": "Skeleton loading",
+   "category": "feedback-status",
+   "problem": "Spinners make waits feel longer and cause layout shift.",
+   "solution": "Placeholder shapes that match the final layout.",
+   "components": [
+    "skeleton"
+   ],
+   "file": "data/ui/patterns.yaml",
+   "line": 242
+  },
+  {
+   "id": "friendly-error-page",
+   "name": "Friendly 404 / error page",
+   "category": "feedback-status",
+   "problem": "Dead ends lose users and feel broken.",
+   "solution": "Explain plainly, keep the brand voice, offer search and popular links.",
+   "components": [
+    "empty-state",
+    "search-field",
+    "button"
+   ],
+   "file": "data/ui/patterns.yaml",
+   "line": 251
+  },
+  {
+   "id": "onboarding-carousel",
+   "name": "Onboarding walkthrough",
+   "category": "onboarding",
+   "problem": "New users do not understand the core value quickly.",
+   "solution": "Two or three skippable screens, each with one benefit and one illustration.",
+   "components": [
+    "carousel",
+    "button"
+   ],
+   "file": "data/ui/patterns.yaml",
+   "line": 260
+  },
+  {
+   "id": "empty-state-cta",
+   "name": "Empty state with first action",
+   "category": "onboarding",
+   "problem": "Blank screens give no direction.",
+   "solution": "Illustration, one-line explanation and the single action that fills the screen.",
+   "components": [
+    "empty-state",
+    "button"
+   ],
+   "file": "data/ui/patterns.yaml",
+   "line": 268
+  },
+  {
+   "id": "product-detail-page",
+   "name": "Product detail page",
+   "category": "commerce-checkout",
+   "problem": "Shoppers need enough confidence to buy without touching the product.",
+   "solution": "Gallery, price, variants, delivery estimate, key specs, reviews and a sticky add-to-cart on mobile.",
+   "components": [
+    "image-media",
+    "price-tag",
+    "rating-stars",
+    "button",
+    "sticky-cta-bar",
+    "accordion"
+   ],
+   "file": "data/ui/patterns.yaml",
+   "line": 277
+  },
+  {
+   "id": "cart-drawer",
+   "name": "Cart drawer",
+   "category": "commerce-checkout",
+   "problem": "Navigating to a cart page interrupts browsing.",
+   "solution": "Slide-in cart with items (each a compact card with its price), totals and a checkout CTA.",
+   "components": [
+    "drawer",
+    "price-tag",
+    "button",
+    "card"
+   ],
+   "file": "data/ui/patterns.yaml",
+   "line": 286
+  },
+  {
+   "id": "upi-first-checkout",
+   "name": "UPI-first payment step",
+   "category": "commerce-checkout",
+   "problem": "Card-first checkouts do not match how most Indian users pay.",
+   "solution": "Put UPI (app intent on mobile, QR on desktop) first, then cards, net banking, wallets and COD; remember last used method.",
+   "components": [
+    "payment-method-list",
+    "radio-group",
+    "button"
+   ],
+   "file": "data/ui/patterns.yaml",
+   "line": 294
+  },
+  {
+   "id": "sticky-add-to-cart",
+   "name": "Sticky add-to-cart",
+   "category": "commerce-checkout",
+   "problem": "On long mobile product pages the buy button scrolls away.",
+   "solution": "Bottom-pinned bar with price and primary CTA once the main CTA leaves the viewport.",
+   "components": [
+    "sticky-cta-bar",
+    "price-tag",
+    "button"
+   ],
+   "file": "data/ui/patterns.yaml",
+   "line": 303
+  },
+  {
+   "id": "review-summary",
+   "name": "Review summary",
+   "category": "trust-social-proof",
+   "problem": "Shoppers want proof from people like them.",
+   "solution": "Average rating, distribution bars, photo reviews and verified-buyer labels.",
+   "components": [
+    "rating-stars",
+    "testimonial",
+    "badge"
+   ],
+   "file": "data/ui/patterns.yaml",
+   "line": 312
+  },
+  {
+   "id": "logo-wall",
+   "name": "Customer logo wall",
+   "category": "trust-social-proof",
+   "problem": "B2B visitors need quick credibility.",
+   "solution": "Greyscale logo strip of recognisable customers near the hero.",
+   "components": [
+    "logo-strip"
+   ],
+   "file": "data/ui/patterns.yaml",
+   "line": 320
+  },
+  {
+   "id": "trust-badges",
+   "name": "Trust and guarantee badges",
+   "category": "trust-social-proof",
+   "problem": "First-time buyers fear fraud or bad returns.",
+   "solution": "Short, specific guarantees (secure payment, easy returns, COD) near the purchase action. The strip variant is one thin row above the fold that can mix a logo strip, badges and one or two stat tiles.",
+   "components": [
+    "badge",
+    "logo-strip",
+    "stat-tile"
+   ],
+   "file": "data/ui/patterns.yaml",
+   "line": 328
+  },
+  {
+   "id": "lightbox-gallery",
+   "name": "Lightbox gallery",
+   "category": "media",
+   "problem": "Thumbnails are too small to judge detail.",
+   "solution": "Thumbnails that open a full-screen viewer with swipe and zoom.",
+   "components": [
+    "image-media",
+    "modal"
+   ],
+   "file": "data/ui/patterns.yaml",
+   "line": 338
+  },
+  {
+   "id": "masonry-moodboard",
+   "name": "Masonry moodboard",
+   "category": "media",
+   "problem": "Images of mixed aspect ratios waste space in a strict grid.",
+   "solution": "Column-based masonry layout preserving each image's ratio. (This repo's site/ gallery is a candidate.)",
+   "components": [
+    "image-media",
+    "card",
+    "chip"
+   ],
+   "file": "data/ui/patterns.yaml",
+   "line": 346
+  },
+  {
+   "id": "language-switch",
+   "name": "Language switch in native script",
+   "category": "localization",
+   "problem": "Users cannot find their language when options are written in English.",
+   "solution": "List each language in its own script (हिन्दी, ಕನ್ನಡ, தமிழ்), remember the choice, keep URLs per locale.",
+   "components": [
+    "language-switcher"
+   ],
+   "file": "data/ui/patterns.yaml",
+   "line": 355
+  },
+  {
+   "id": "lite-mode",
+   "name": "Lite / low-bandwidth mode",
+   "category": "localization",
+   "problem": "Heavy pages fail on slow networks and low-end devices.",
+   "solution": "Serve compressed images, defer video, and offer a text-first mode.",
+   "components": [
+    "image-media",
+    "skeleton"
+   ],
+   "file": "data/ui/patterns.yaml",
+   "line": 365
+  },
+  {
+   "id": "festive-theme-layer",
+   "name": "Festive theme layer",
+   "category": "localization",
+   "problem": "Seasonal campaigns require redesigning pages each time.",
+   "solution": "A token-based theme overlay (colours, illustrations, banner copy) scheduled by date and region on top of the base system.",
+   "components": [
+    "image-media",
+    "badge"
+   ],
+   "file": "data/ui/patterns.yaml",
+   "line": 374
+  },
+  {
+   "id": "ledger-row",
+   "name": "Ledger row",
+   "category": "data-display",
+   "problem": "Buyers paying in stages cannot see what has been paid, what is due and what is late without asking.",
+   "solution": "One row per payment stage with date, stage, amount and a status shown as colour, icon and word together (upcoming stages are listed with their amount before anything is due); a running total closes the list. The sample variant carries a visible SAMPLE DATA badge until real data exists.",
+   "components": [
+    "table",
+    "badge",
+    "price-tag"
+   ],
+   "file": "data/ui/patterns.yaml",
+   "line": 383
+  },
+  {
+   "id": "floor-plan-viewer",
+   "name": "Floor plan viewer",
+   "category": "media",
+   "problem": "A flat plan image is unreadable on a phone, and buyers cannot tell which unit or room they are looking at.",
+   "solution": "A zoomable plan with + / − / reset controls, unit selection and a room list (name and size) beside or below it that doubles as the text alternative.",
+   "components": [
+    "image-media",
+    "button",
+    "skeleton",
+    "table"
+   ],
+   "file": "data/ui/patterns.yaml",
+   "line": 395
+  },
+  {
+   "id": "location-map",
+   "name": "Location map with plain distances",
+   "category": "media",
+   "problem": "Interactive maps are slow on budget phones, fail without JavaScript and still do not answer \"how far is the school?\".",
+   "solution": "A static map image as first paint plus a list of plain distances to named places; the interactive map loads on request. Credit the map data and link to the official flood map rather than grading flood risk yourself.",
+   "components": [
+    "image-media",
+    "link",
+    "table"
+   ],
+   "file": "data/ui/patterns.yaml",
+   "line": 405
+  },
+  {
+   "id": "compare-slider",
+   "name": "Before / after compare slider",
+   "category": "media",
+   "problem": "Two images of the same view (drawing and built, before and after) are hard to compare side by side on a phone.",
+   "solution": "Two aligned images stacked in one frame with a draggable divider; a native range input drives the split, with labels on each side and the handle kept inside the frame at both ends.",
+   "components": [
+    "image-media",
+    "range-slider"
+   ],
+   "file": "data/ui/patterns.yaml",
+   "line": 416
+  },
+  {
+   "id": "emi-calculator",
+   "name": "EMI calculator with APR",
+   "category": "forms-input",
+   "problem": "An EMI shown without fees and the annual percentage rate misleads borrowers and can breach lending disclosure rules.",
+   "solution": "Inputs for amount, rate and tenure; the result shows the EMI, the total payable and the APR including fees, with a link to the lender's Key Fact Statement.",
+   "components": [
+    "text-input",
+    "stat-tile",
+    "price-tag",
+    "link"
+   ],
+   "file": "data/ui/patterns.yaml",
+   "line": 426
+  },
+  {
+   "id": "regulatory-disclosure",
+   "name": "Regulatory disclosure block",
+   "category": "trust-social-proof",
+   "problem": "Ads and project pages that hide the registration number and approvals look like fraud and can breach advertising rules.",
+   "solution": "A compact block with the regulator's registration number, the sanction or approval reference and the ad disclaimer, placed wherever a price or project name appears in an ad context; a longer footer variant carries the full text and links.",
+   "components": [
+    "badge",
+    "link"
+   ],
+   "file": "data/ui/patterns.yaml",
+   "line": 437
+  },
+  {
+   "id": "land-listing-card",
+   "name": "Land listing card (book a visit)",
+   "category": "cards-collections",
+   "problem": "Land and high-value property cannot be sold through a cart, but listing cards that look like products invite a Buy click that goes nowhere.",
+   "solution": "A card with photo, location, size, indicative price and status, and one action, \"Book a visit\"; it says \"Not sold online\" and never shows an add-to-cart.",
+   "components": [
+    "card",
+    "image-media",
+    "badge",
+    "price-tag",
+    "button"
+   ],
+   "file": "data/ui/patterns.yaml",
+   "line": 448
+  },
+  {
+   "id": "gst-invoice-summary",
+   "name": "GST invoice summary",
+   "category": "commerce-checkout",
+   "problem": "B2B buyers need a tax-correct summary to claim input tax credit, and a single \"tax\" line is not enough.",
+   "solution": "A summary with seller and buyer GSTIN, HSN or SAC per line, taxable value, CGST + SGST for intra-state or IGST for inter-state supply, and the total in rupees.",
+   "components": [
+    "table",
+    "price-tag"
+   ],
+   "file": "data/ui/patterns.yaml",
+   "line": 459
+  },
+  {
+   "id": "grievance-officer-footer",
+   "name": "Grievance officer footer",
+   "category": "trust-social-proof",
+   "problem": "Indian buyers and data principals need a named person to complain to, and shops that hide one lose trust and can breach consumer and data-protection rules.",
+   "solution": "A footer block on every page with the grievance officer's name, contact, response times and a link to the privacy notice.",
+   "components": [
+    "link"
+   ],
+   "file": "data/ui/patterns.yaml",
+   "line": 470
+  },
+  {
+   "id": "tz-slot-picker",
+   "name": "Time-zone slot picker",
+   "category": "forms-input",
+   "problem": "Buyers abroad book calls at the wrong hour when slots are shown only in IST, or only in their time.",
+   "solution": "Slots listed with the buyer's local time and IST side by side, the buyer's time zone detected and editable, a choice of WhatsApp or Zoom, and a clear confirmation.",
+   "components": [
+    "chip",
+    "radio-group",
+    "select",
+    "button"
+   ],
+   "file": "data/ui/patterns.yaml",
+   "line": 481
+  }
+ ],
+ "components": [
+  {
+   "id": "button",
+   "name": "Button",
+   "definition": "Triggers an action. Primary, secondary and tertiary variants signal importance.",
+   "a11y": [
+    "Use <button> for actions, <a> for navigation",
+    "Visible focus ring"
+   ],
+   "file": "data/ui/components.yaml",
+   "line": 3
+  },
+  {
+   "id": "link",
+   "name": "Link",
+   "definition": "Navigates to another page or location.",
+   "file": "data/ui/components.yaml",
+   "line": 4
+  },
+  {
+   "id": "top-bar",
+   "name": "Top bar / header",
+   "definition": "Persistent strip with logo, primary navigation and key actions.",
+   "file": "data/ui/components.yaml",
+   "line": 5
+  },
+  {
+   "id": "bottom-nav",
+   "name": "Bottom navigation bar",
+   "definition": "3 to 5 top-level destinations pinned to the bottom of a mobile screen.",
+   "a11y": [
+    "Label every icon with text"
+   ],
+   "file": "data/ui/components.yaml",
+   "line": 6
+  },
+  {
+   "id": "drawer",
+   "name": "Drawer / side sheet",
+   "definition": "Panel that slides in from an edge for navigation, filters or details.",
+   "a11y": [
+    "Trap focus while open",
+    "Close on Escape"
+   ],
+   "file": "data/ui/components.yaml",
+   "line": 7
+  },
+  {
+   "id": "tabs",
+   "name": "Tabs",
+   "definition": "Switch between peer views in the same context.",
+   "a11y": [
+    "role=tablist/tab/tabpanel with arrow-key support"
+   ],
+   "file": "data/ui/components.yaml",
+   "line": 8
+  },
+  {
+   "id": "breadcrumb",
+   "name": "Breadcrumb",
+   "definition": "Shows the path from home to the current page.",
+   "file": "data/ui/components.yaml",
+   "line": 9
+  },
+  {
+   "id": "card",
+   "name": "Card",
+   "definition": "Container that groups an image, title, metadata and action about one item.",
+   "file": "data/ui/components.yaml",
+   "line": 10
+  },
+  {
+   "id": "badge",
+   "name": "Badge / tag",
+   "definition": "Small label for status, category or count.",
+   "file": "data/ui/components.yaml",
+   "line": 11
+  },
+  {
+   "id": "chip",
+   "name": "Chip",
+   "definition": "Compact selectable element for filters, choices or entered values.",
+   "file": "data/ui/components.yaml",
+   "line": 12
+  },
+  {
+   "id": "text-input",
+   "name": "Text input",
+   "definition": "Single-line field with label, hint and error message.",
+   "a11y": [
+    "Always a visible <label>",
+    "aria-describedby for hint and error"
+   ],
+   "file": "data/ui/components.yaml",
+   "line": 13
+  },
+  {
+   "id": "otp-input",
+   "name": "OTP input",
+   "definition": "Segmented or single field for a one-time passcode.",
+   "a11y": [
+    "autocomplete=\"one-time-code\"",
+    "inputmode=\"numeric\""
+   ],
+   "file": "data/ui/components.yaml",
+   "line": 14
+  },
+  {
+   "id": "select",
+   "name": "Select / dropdown",
+   "definition": "Choose one option from a list.",
+   "file": "data/ui/components.yaml",
+   "line": 15
+  },
+  {
+   "id": "radio-group",
+   "name": "Radio group",
+   "definition": "Choose exactly one of a small set of visible options.",
+   "file": "data/ui/components.yaml",
+   "line": 16
+  },
+  {
+   "id": "checkbox",
+   "name": "Checkbox",
+   "definition": "Toggle an independent option on or off.",
+   "file": "data/ui/components.yaml",
+   "line": 17
+  },
+  {
+   "id": "stepper",
+   "name": "Stepper / progress indicator",
+   "definition": "Shows position within a multi-step flow.",
+   "file": "data/ui/components.yaml",
+   "line": 18
+  },
+  {
+   "id": "modal",
+   "name": "Modal dialog",
+   "definition": "Interrupting layer that requires a decision before continuing.",
+   "a11y": [
+    "Focus trap",
+    "Return focus on close",
+    "Escape closes"
+   ],
+   "file": "data/ui/components.yaml",
+   "line": 19
+  },
+  {
+   "id": "toast",
+   "name": "Toast / snackbar",
+   "definition": "Brief, non-blocking message about a completed action.",
+   "a11y": [
+    "role=\"status\" (polite)"
+   ],
+   "file": "data/ui/components.yaml",
+   "line": 20
+  },
+  {
+   "id": "alert-banner",
+   "name": "Alert banner",
+   "definition": "Persistent inline message for warnings, errors or important info.",
+   "a11y": [
+    "role=\"alert\" only for urgent errors"
+   ],
+   "file": "data/ui/components.yaml",
+   "line": 21
+  },
+  {
+   "id": "skeleton",
+   "name": "Skeleton loader",
+   "definition": "Grey placeholder shapes that mirror the layout while content loads.",
+   "a11y": [
+    "aria-busy=\"true\" on the container"
+   ],
+   "file": "data/ui/components.yaml",
+   "line": 22
+  },
+  {
+   "id": "accordion",
+   "name": "Accordion",
+   "definition": "Stack of headers that expand to reveal content.",
+   "file": "data/ui/components.yaml",
+   "line": 23
+  },
+  {
+   "id": "carousel",
+   "name": "Carousel",
+   "definition": "Horizontally scrolling set of items.",
+   "a11y": [
+    "No auto-advance or provide pause",
+    "Visible prev/next controls"
+   ],
+   "file": "data/ui/components.yaml",
+   "line": 24
+  },
+  {
+   "id": "table",
+   "name": "Data table",
+   "definition": "Rows and columns for comparing structured data.",
+   "file": "data/ui/components.yaml",
+   "line": 25
+  },
+  {
+   "id": "stat-tile",
+   "name": "Stat tile",
+   "definition": "One big number with label and trend.",
+   "file": "data/ui/components.yaml",
+   "line": 26
+  },
+  {
+   "id": "rating-stars",
+   "name": "Rating",
+   "definition": "Displays or captures a score, usually 1 to 5 stars.",
+   "a11y": [
+    "Expose the numeric value as text"
+   ],
+   "file": "data/ui/components.yaml",
+   "line": 27
+  },
+  {
+   "id": "avatar",
+   "name": "Avatar",
+   "definition": "Picture or initials representing a person or brand.",
+   "file": "data/ui/components.yaml",
+   "line": 28
+  },
+  {
+   "id": "search-field",
+   "name": "Search field",
+   "definition": "Input with search affordance, suggestions and clear button.",
+   "file": "data/ui/components.yaml",
+   "line": 29
+  },
+  {
+   "id": "price-tag",
+   "name": "Price display",
+   "definition": "Price with currency, discounts (MRP strike-through) and tax notes.",
+   "file": "data/ui/components.yaml",
+   "line": 30
+  },
+  {
+   "id": "payment-method-list",
+   "name": "Payment method list",
+   "definition": "Selectable list of payment options with logos and saved methods.",
+   "file": "data/ui/components.yaml",
+   "line": 31
+  },
+  {
+   "id": "language-switcher",
+   "name": "Language switcher",
+   "definition": "Control for choosing the interface language, each option written in its own script.",
+   "a11y": [
+    "lang attribute on each option label"
+   ],
+   "file": "data/ui/components.yaml",
+   "line": 32
+  },
+  {
+   "id": "image-media",
+   "name": "Responsive image",
+   "definition": "Image with art-directed sources, lazy loading and alt text.",
+   "file": "data/ui/components.yaml",
+   "line": 33
+  },
+  {
+   "id": "range-slider",
+   "name": "Range slider",
+   "definition": "Native range input for choosing a value along a track, such as a compare divider, a budget or a tenure.",
+   "a11y": [
+    "Native <input type=\"range\"> with a visible <label>",
+    "aria-valuetext when the number alone is not meaningful",
+    "Arrow keys, Page Up/Down, Home and End",
+    "Handle hit area at least 44 by 44 px and kept inside the track at min and max",
+    "Visible focus ring; disabled is shown with more than colour"
+   ],
+   "file": "data/ui/components.yaml",
+   "line": 34
+  },
+  {
+   "id": "video-player",
+   "name": "Video player",
+   "definition": "Embedded video with poster, captions and controls.",
+   "a11y": [
+    "Captions track",
+    "No autoplay with sound"
+   ],
+   "file": "data/ui/components.yaml",
+   "line": 35
+  },
+  {
+   "id": "testimonial",
+   "name": "Testimonial / review block",
+   "definition": "Quote with person, photo and context.",
+   "file": "data/ui/components.yaml",
+   "line": 36
+  },
+  {
+   "id": "logo-strip",
+   "name": "Logo strip",
+   "definition": "Row of client or partner logos.",
+   "file": "data/ui/components.yaml",
+   "line": 37
+  },
+  {
+   "id": "empty-state",
+   "name": "Empty state",
+   "definition": "What a screen shows when there is nothing yet.",
+   "file": "data/ui/components.yaml",
+   "line": 38
+  },
+  {
+   "id": "sticky-cta-bar",
+   "name": "Sticky CTA bar",
+   "definition": "Action bar pinned to the bottom of the viewport on mobile.",
+   "file": "data/ui/components.yaml",
+   "line": 39
+  }
+ ],
+ "tells": [
+  {
+   "id": "placeholder-media",
+   "name": "Empty image box or \"photo needed\" placeholder",
+   "file": "data/taste/tells.yaml",
+   "line": 9
+  },
+  {
+   "id": "bracket-copy",
+   "name": "Bracketed or lorem placeholder copy",
+   "file": "data/taste/tells.yaml",
+   "line": 20
+  },
+  {
+   "id": "mock-banner",
+   "name": "Mock or concept banner on the page",
+   "file": "data/taste/tells.yaml",
+   "line": 31
+  },
+  {
+   "id": "default-font",
+   "name": "Default typeface (Inter, Roboto, Arial, system stack)",
+   "file": "data/taste/tells.yaml",
+   "line": 41
+  },
+  {
+   "id": "second-wave-font",
+   "name": "Second-wave AI font (Space Grotesk, Instrument Serif, Geist, Syne, Fraunces)",
+   "file": "data/taste/tells.yaml",
+   "line": 53
+  },
+  {
+   "id": "accent-one-word",
+   "name": "One word of the headline in another colour or italic",
+   "file": "data/taste/tells.yaml",
+   "line": 65
+  },
+  {
+   "id": "eyebrow-label",
+   "name": "Tracked ALL-CAPS eyebrow above the heading",
+   "file": "data/taste/tells.yaml",
+   "line": 77
+  },
+  {
+   "id": "middot-meta",
+   "name": "Meta strings joined with middle dots (A · B · C)",
+   "file": "data/taste/tells.yaml",
+   "line": 88
+  },
+  {
+   "id": "arrow-links",
+   "name": "Arrows appended to link and button text (→ ↗)",
+   "file": "data/taste/tells.yaml",
+   "line": 99
+  },
+  {
+   "id": "mono-labels",
+   "name": "Monospace face for small labels",
+   "file": "data/taste/tells.yaml",
+   "line": 110
+  },
+  {
+   "id": "purple-gradient",
+   "name": "Purple, violet or indigo gradient",
+   "file": "data/taste/tells.yaml",
+   "line": 121
+  },
+  {
+   "id": "gradient-text",
+   "name": "Gradient headline text",
+   "file": "data/taste/tells.yaml",
+   "line": 133
+  },
+  {
+   "id": "shadcn-defaults",
+   "name": "Untouched shadcn/ui theme (0.5rem radius, default tokens)",
+   "file": "data/taste/tells.yaml",
+   "line": 144
+  },
+  {
+   "id": "soft-shadow-cards",
+   "name": "Same soft grey shadow under every card",
+   "file": "data/taste/tells.yaml",
+   "line": 155
+  },
+  {
+   "id": "emoji-icons",
+   "name": "Emoji used as icons or bullets",
+   "file": "data/taste/tells.yaml",
+   "line": 166
+  },
+  {
+   "id": "cream-serif-clay",
+   "name": "Warm cream background with serif display and clay accent",
+   "file": "data/taste/tells.yaml",
+   "line": 177
+  },
+  {
+   "id": "stat-strip",
+   "name": "Row of equal stat cells under the hero",
+   "file": "data/taste/tells.yaml",
+   "line": 189
+  },
+  {
+   "id": "three-card-grid",
+   "name": "Three identical icon cards",
+   "file": "data/taste/tells.yaml",
+   "line": 200
+  },
+  {
+   "id": "split-hero",
+   "name": "Text-left, box-right split hero",
+   "file": "data/taste/tells.yaml",
+   "line": 211
+  },
+  {
+   "id": "equal-ctas",
+   "name": "Two or more equal-weight hero buttons",
+   "file": "data/taste/tells.yaml",
+   "line": 222
+  },
+  {
+   "id": "low-contrast-body",
+   "name": "Body text below 4.5:1 contrast",
+   "file": "data/taste/tells.yaml",
+   "line": 232
+  },
+  {
+   "id": "flat-scale",
+   "name": "Flat type scale",
+   "file": "data/taste/tells.yaml",
+   "line": 244
+  },
+  {
+   "id": "palette-sprawl",
+   "name": "Too many accent colours",
+   "file": "data/taste/tells.yaml",
+   "line": 255
+  },
+  {
+   "id": "font-sprawl",
+   "name": "More than three font families",
+   "file": "data/taste/tells.yaml",
+   "line": 266
+  },
+  {
+   "id": "same-direction",
+   "name": "The \"different directions\" are one layout",
+   "file": "data/taste/tells.yaml",
+   "line": 277
+  }
+ ],
+ "candidates": [
+  {
+   "id": "prov-announcement-bar",
+   "kind": "section_type",
+   "description": "Thin full-width promo/announcement strip above the header (shipping, sale, launch).",
+   "file": "data/anatomy/candidates.yaml",
+   "line": 8
+  },
+  {
+   "id": "prov-content-section",
+   "kind": "section_type",
+   "description": "Generic prose/content band that fits no specific pattern.",
+   "file": "data/anatomy/candidates.yaml",
+   "line": 320
+  },
+  {
+   "id": "prov-cta-band",
+   "kind": "section_type",
+   "description": "Short closing call-to-action band: one heading + a primary button, little else.",
+   "file": "data/anatomy/candidates.yaml",
+   "line": 2417
+  },
+  {
+   "id": "prov-feature-grid",
+   "kind": "section_type",
+   "description": "Uniform multi-card feature/benefit grid (not bento, not alternating rows, not product cards).",
+   "file": "data/anatomy/candidates.yaml",
+   "line": 2682
+  },
+  {
+   "id": "prov-footer",
+   "kind": "section_type",
+   "description": "Site footer chrome with no grievance-officer block.",
+   "file": "data/anatomy/candidates.yaml",
+   "line": 2730
+  },
+  {
+   "id": "prov-gallery-section",
+   "kind": "section_type",
+   "description": "Image gallery / moodboard-like block (not a lightbox or masonry library).",
+   "file": "data/anatomy/candidates.yaml",
+   "line": 2816
+  },
+  {
+   "id": "prov-newsletter-signup",
+   "kind": "section_type",
+   "description": "Email capture / newsletter subscribe block.",
+   "file": "data/anatomy/candidates.yaml",
+   "line": 4824
+  },
+  {
+   "id": "prov-site-header",
+   "kind": "section_type",
+   "description": "Top site header/nav that is not sticky or fixed (no sticky-header match).",
+   "file": "data/anatomy/candidates.yaml",
+   "line": 5173
+  },
+  {
+   "id": "prov-stats-band",
+   "kind": "section_type",
+   "description": "Marketing stat strip: a row of big numbers with labels (not a live KPI dashboard).",
+   "file": "data/anatomy/candidates.yaml",
+   "line": 5206
+  },
+  {
+   "id": "prov-steps-band",
+   "kind": "section_type",
+   "description": "A how-it-works / numbered-steps band rendered as plain blocks (no timeline component).",
+   "file": "data/anatomy/candidates.yaml",
+   "line": 5229
+  },
+  {
+   "id": "prov-testimonial-wall",
+   "kind": "section_type",
+   "description": "Testimonials/quotes without an aggregate star rating (no review-summary match).",
+   "file": "data/anatomy/candidates.yaml",
+   "line": 5235
+  }
+ ]
+}

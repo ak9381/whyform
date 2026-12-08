@@ -1,0 +1,13 @@
+{
+  "note": "Which house palette a taste picks. A pole may suggest one palette. The strongest lean wins; on a tie the earlier line wins. A taste with no lean gets the neutral palette. The palettes and their genre rules come from visual-taxonomy d5b077c (data/sources/vt); this choice is Whyform's.",
+  "neutral": "kokum-cream",
+  "suggests": [
+    {"pole": "muted", "palette": "kokum-cream", "why": "Two calm tones: one deep kokum accent on cream."},
+    {"pole": "vivid", "palette": "chilli-leaf", "why": "One loud colour: a chilli red on rice paper."},
+    {"pole": "crafted", "palette": "turmeric-loom", "why": "Made by hand: a turmeric accent on raw silk."},
+    {"pole": "clean", "palette": "graphite-signal", "why": "Clean grid: graphite on off-white, one blue for the action."},
+    {"pole": "editorial", "palette": "indigo-madder", "why": "Quietly confident: indigo text on cotton, madder red to buy."},
+    {"pole": "plain", "palette": "ink-coral", "why": "Straight talk: a plain dark ground and one coral action."},
+    {"pole": "warm", "palette": "masala-dark", "why": "Like a friend: a spice-box dark ground with a haldi accent."}
+  ]
+}

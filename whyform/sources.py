@@ -4,8 +4,8 @@ Snapshots live in data/sources/<dir>/ and are listed in data/sources.lock.json w
 only these files: it verifies every hash, runs each source's parser and makes no network call. fetch() is the only
 code that touches the network, and only scripts/fetch_sources.py (or the builder's fetch tools) calls it.
 """
-import datetime, hashlib, json, pathlib, re, time, urllib.request
-from . import engine, off
+import datetime, hashlib, json, os, pathlib, re, time, urllib.request
+from . import engine, off, vt
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 DIR = ROOT / 'data' / 'sources'
@@ -26,6 +26,10 @@ SOURCES = {  # fixed facts per source; fetch() adds fetched_at, bytes and sha256
         'name': 'openFDA food enforcement reports',
         'url': FDA_URL, 'pinned': f'search={FDA_SEARCH}', 'licence': 'Public domain (openFDA, CC0 1.0)',
         'parser': 'openfda_enforcement', 'file': 'openfda-food-enforcement/records.json'},
+    'vt': {
+        'name': 'visual-taxonomy design data (prior work, same author)', 'url': 'https://github.com/ak9381/visual-taxonomy',
+        'pinned': vt.COMMIT, 'licence': 'Apache-2.0 (granted by its author in NOTICE)', 'parser': 'vt_design',
+        'file': 'vt/design.json'},
 }
 OFF_TXT = DIR / SOURCES['off']['file']
 
@@ -60,18 +64,29 @@ def _fetch_fda():
     return (json.dumps(records, indent=1, ensure_ascii=False) + '\n').encode('utf-8')
 
 
-FETCH = {'off': _fetch_off, 'fda': _fetch_fda}
+def _fetch_vt():
+    """From a local clone of visual-taxonomy ($WHYFORM_VT) at the pinned commit; the lock records every file read."""
+    repo = os.environ.get('WHYFORM_VT')
+    if not repo:
+        raise SystemExit('set WHYFORM_VT to a local clone of github.com/ak9381/visual-taxonomy')
+    data, files = vt.extract(vt.read_git(repo))
+    return (json.dumps(data, indent=1, ensure_ascii=False) + '\n').encode('utf-8'), {'files': files}
+
+
+FETCH = {'off': _fetch_off, 'fda': _fetch_fda, 'vt': _fetch_vt}
 
 
 def fetch(source_id):
     """Download one source into data/sources/ and update its lock entry. Returns the entry."""
-    data = FETCH[source_id]()
+    data, extra = FETCH[source_id](), {}
+    if isinstance(data, tuple):  # (bytes, extra lock fields), e.g. vt's per-file hashes
+        data, extra = data
     path = DIR / SOURCES[source_id]['file']
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_bytes(data)
     entry = {'id': source_id, **SOURCES[source_id],
              'fetched_at': datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'),
-             'bytes': len(data), 'sha256': hashlib.sha256(data).hexdigest()}
+             'bytes': len(data), 'sha256': hashlib.sha256(data).hexdigest(), **extra}
     lock = read_lock() if LOCK.exists() else []
     lock = [e for e in lock if e['id'] != source_id] + [entry]
     lock.sort(key=lambda e: list(SOURCES).index(e['id']))
@@ -225,7 +240,13 @@ def openfda_enforcement(c, entry, lock):
     return len(recalls), len(recalls) + len(lists) + len(undecl)
 
 
-PARSERS = {'off_taxonomy': off_taxonomy, 'openfda_enforcement': openfda_enforcement}
+def vt_design(c, entry, lock):
+    """Palettes, genre rules, role and pattern cards, components, tells and the candidate flag (whyform/vt.py)."""
+    return vt.write(c, engine.q, path(entry), ROOT / 'data' / 'sections' / 'slice.json', ROOT / 'data' / 'packs' / 'palettes.json',
+                    src=entry['id'])
+
+
+PARSERS = {'off_taxonomy': off_taxonomy, 'openfda_enforcement': openfda_enforcement, 'vt_design': vt_design}
 SOURCE_PROPS = ('id', 'name', 'url', 'licence', 'pinned', 'sha256', 'fetched_at', 'bytes', 'parser')
 
 

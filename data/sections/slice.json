@@ -1,5 +1,5 @@
 {
-"note": "Structure only, derived from Whyform v12 captures of 179 public pages (homepages, pricing, product and more) (Nov to Dec 2026): which section pattern each homepage uses, in order, and which canonical Iris technique ids it shows. No copy, headlines or images. Pattern, role and technique ids are canonical Iris taxonomy ids (prior work, visual-taxonomy d5b077c).",
+"note": "Structure only, derived from Whyform v12 captures of 179 public pages (homepages, pricing, product and more) (Nov to Dec 2026): which section pattern each homepage uses, in order, and which canonical Iris technique ids it shows. No copy, headlines or images. Role and technique ids are canonical Iris taxonomy ids (prior work, visual-taxonomy d5b077c). Pattern ids are canonical too, except those in candidates: provisional section types from the same taxonomy, stored without their prov- prefix.",
 "sites": [
 {
 "id": "1mg",
@@ -18027,5 +18027,22 @@
 "pattern": "trust-badges",
 "role": "risk-reversal"
 }
-]
+],
+"candidates": {
+"announcement-bar": "prov-announcement-bar",
+"content": "prov-content-section",
+"content:identity": "prov-content-section",
+"content:media": "prov-content-section",
+"content:proof": "prov-content-section",
+"content:risk": "prov-content-section",
+"cta-band": "prov-cta-band",
+"feature-grid": "prov-feature-grid",
+"footer": "prov-footer",
+"gallery-section": "prov-gallery-section",
+"newsletter-signup": "prov-newsletter-signup",
+"site-header": "prov-site-header",
+"stats-band": "prov-stats-band",
+"steps-band": "prov-steps-band",
+"testimonial-wall": "prov-testimonial-wall"
+}
 }
