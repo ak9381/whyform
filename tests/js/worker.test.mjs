@@ -77,6 +77,17 @@ test('cost guard: shapes that grow the shared wasm memory or run past the CPU li
     'MATCH (i:Ingredient) WHERE i.id IN $ids RETURN i.id', 'RETURN "range(" AS s'])) assert.doesNotThrow(() => guard(q), q);
   assert.equal(guard('MATCH (n) RETURN n;'), `MATCH (n) RETURN n\nLIMIT ${MAX_ROWS + 1}`); // a LIMIT is added when missing
   assert.equal(guard('MATCH (n) RETURN n LIMIT 5'), 'MATCH (n) RETURN n LIMIT 5');
+  // an explicit big LIMIT, at the end or inside WITH, is clamped, and the final RETURN is always capped
+  assert.equal(guard('MATCH (n) RETURN n LIMIT 1000000'), `MATCH (n) RETURN n LIMIT ${MAX_ROWS + 1}`);
+  assert.equal(guard('MATCH (n) WITH n LIMIT 100000 RETURN n.id AS id'), `MATCH (n) WITH n LIMIT ${MAX_ROWS + 1} RETURN n.id AS id\nLIMIT ${MAX_ROWS + 1}`);
+  assert.equal(guard('RETURN "LIMIT 9999" AS s LIMIT 3'), 'RETURN "LIMIT 9999" AS s LIMIT 3'); // text inside a string is left alone
+  for (const q of ['MATCH (n) RETURN n LIMIT $n', 'MATCH (n) RETURN n LIMIT 10 * 1000']) assert.throws(() => guard(q), /plain number/, q);
+  assert.throws(() => guard('MATCH (n:Fact) RETURN n.id UNION MATCH (m {id: "x"}) RETURN m.id'), /UNION/);
+  assert.match(call('cypher', { query: 'MATCH (i:Ingredient) RETURN i.id AS id LIMIT 1000000' })[1], new RegExp(`at most ${MAX_ROWS}`));
+  assert.match(call('cypher', { query: 'MATCH (i:Ingredient) WITH i LIMIT 100000 RETURN i.id AS id' })[1], new RegExp(`at most ${MAX_ROWS}`));
+  // a name reused after WITH, or a labelled start, is a new scan, not the variable from before
+  for (const q of ['MATCH (a:Recall) WITH count(a) AS c MATCH (a:Ingredient) MATCH (b:Ingredient) RETURN c',
+    'MATCH (a:Recall) WITH count(*) AS c MATCH (a) RETURN c', 'UNWIND $x AS a MATCH (a:Ingredient) MATCH (b:Recall) RETURN a']) assert.throws(() => guard(q), /cartesian/, q);
 });
 
 test('a what-if never leaves the graph changed: change_recipe, edit_fact, then grow shows the base lines', () => {

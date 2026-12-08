@@ -46,28 +46,46 @@ export function guard(query) {
   }
   if (ways.size > 1 || ways.has('') || ways.has('<>')) throw new Error('keep every relationship one way: all -> or all <-');
   if (scans(code) > 1) throw new Error('two patterns are not joined (a cartesian product): connect them, or match one by id');
-  return /\bLIMIT\b/i.test(code) ? query : `${query.replace(/[\s;]+$/, '')}\nLIMIT ${MAX_ROWS + 1}`; // one over, so the cap below can say so
+  if (/\bUNION\b/i.test(code)) throw new Error('UNION is not allowed here');
+  if (/\bLIMIT\s+\d+\s*[-+*/%^]/i.test(code)) throw new Error('LIMIT needs a plain number');
+  // every LIMIT is clamped to one over the row cap (rows are built before the cap below can count them)
+  query = query.replace(new RegExp(`(${TEXT.source})|\\bLIMIT\\b(\\s*)([^\\s;]*)`, 'gi'), (m, text, sp, n) => {
+    if (text) return m;
+    if (!/^\d+$/.test(n)) throw new Error('LIMIT needs a plain number');
+    return `LIMIT${sp}${Math.min(Number(n), MAX_ROWS + 1)}`;
+  });
+  const last = code.search(/\bRETURN\b(?![\s\S]*\bRETURN\b)/i);
+  return last >= 0 && /\bLIMIT\b/i.test(code.slice(last)) ? query : `${query.replace(/[\s;]+$/, '')}\nLIMIT ${MAX_ROWS + 1}`; // one over, so the cap can say so
 }
 
-// How many MATCH patterns start at a node that is neither bound earlier nor matched by id: each one scans a whole label.
+const topSplit = text => { // split on commas outside brackets
+  const parts = [];
+  let depth = 0, part = '';
+  for (const ch of text) {
+    depth += '([{'.includes(ch) - ')]}'.includes(ch);
+    if (ch === ',' && !depth) parts.push(part), part = ''; else part += ch;
+  }
+  return [...parts, part];
+};
+const CLAUSE = /\b(OPTIONAL\s+MATCH|MATCH|WITH|UNWIND|WHERE|RETURN|ORDER|SKIP|LIMIT)\b([\s\S]*?)(?=\b(?:OPTIONAL\s+MATCH|MATCH|WITH|UNWIND|WHERE|RETURN|ORDER|SKIP|LIMIT)\b|$)/gi;
+
+// How many MATCH patterns scan a whole label: a start node that is labelled, or not in scope, and not matched by id.
+// WITH resets the scope to what it projects, so a name reused after WITH is a new scan.
 function scans(code) {
-  const bound = new Set();
-  let n = 0, at = 0;
-  for (const m of code.matchAll(/\bMATCH\b([\s\S]*?)(?=\b(?:WHERE|RETURN|WITH|OPTIONAL|MATCH|UNWIND|ORDER|SKIP|LIMIT|UNION)\b|$)/gi)) {
-    for (const [, v] of code.slice(at, m.index).matchAll(/\bAS\s+(\w+)/gi)) bound.add(v);
-    at = m.index;
-    let depth = 0, part = '';
-    const parts = [];
-    for (const ch of m[1]) {
-      depth += '([{'.includes(ch) - ')]}'.includes(ch);
-      if (ch === ',' && !depth) parts.push(part), part = ''; else part += ch;
-    }
-    parts.push(part);
-    for (const p of parts) {
-      const start = /^\s*(?:\w+\s*=\s*)?\(\s*(\w+)?[^{)]*(\{[^}]*\})?/.exec(p);
-      if (!start) continue;
-      if (!(start[1] && bound.has(start[1])) && !/\bid\s*:/.test(start[2] || '')) n++;
-      for (const [, v] of p.matchAll(/\(\s*(\w+)/g)) bound.add(v);
+  let bound = new Set(), n = 0;
+  for (const [, kw, body] of code.matchAll(CLAUSE)) {
+    const k = kw.toUpperCase();
+    if (k === 'WITH' && !/^\s*\*/.test(body)) {
+      bound = new Set(topSplit(body).map(i => (/\bAS\s+(\w+)\s*$/i.exec(i) || /^\s*(\w+)\s*$/.exec(i) || [])[1]).filter(Boolean));
+    } else if (k === 'UNWIND') {
+      for (const [, v] of body.matchAll(/\bAS\s+(\w+)/gi)) bound.add(v);
+    } else if (k.endsWith('MATCH')) {
+      for (const p of topSplit(body)) {
+        const start = /^\s*(?:\w+\s*=\s*)?\(\s*(\w+)?\s*(:[^{)]*)?(\{[^}]*\})?/.exec(p);
+        if (!start) continue;
+        if (!(start[1] && bound.has(start[1]) && !start[2]) && !/\bid\s*:/.test(start[3] || '')) n++;
+        for (const [, v] of p.matchAll(/\(\s*(\w+)/g)) bound.add(v);
+      }
     }
   }
   return n;
