@@ -1,0 +1,321 @@
+// whyform-app, the hosted API. The front Worker checks the origin, the body size, the invite code and Turnstile, then
+// talks to one Accounts object (codes, caps, ledger, rate limits, kill switch) and one Run object per run.
+// Free of Cloudflare imports, so Node tests drive it with a fake env. Logs carry the method, route, run id and status
+// only: never the brief, the plan, a code or a header.
+
+// PROD-PLAN section 3. Money is counted in micro dollars so sums stay exact.
+export const CAPS = {
+  totalUsd: 20, dayUsd: 5, dayRuns: 40, runUsd: 2.5,
+  codeUsd: 5, codeRuns: 10, codeDayRuns: 3,
+  active: 3, codeActive: 1,
+  callsPerMinute: 30, failsPerIpHour: 5, startsPerIpDay: 20,
+  revisesPerRun: 1, asksPerRun: 3, askChars: 200, // for the Run object (Task 56)
+  field: 80, note: 600,
+};
+export const MAX_BODY = 64 * 1024;
+// shortcut: a run that never calls finish() frees its slot after an hour; Task 56 calls finish() when a run ends
+export const ACTIVE_MS = 60 * 60 * 1000;
+const ORIGIN = 'https://whyform.pages.dev', DEV_ORIGIN = 'http://localhost:8790';
+const SITEVERIFY = 'https://challenges.cloudflare.com/turnstile/v0/siteverify';
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/, HASH = /^[0-9a-f]{64}$/;
+const BRIEF_FIELDS = ['domain', 'market', 'sells', 'note', 'example_product'], BRIEF_NEEDS = ['domain', 'market', 'sells', 'note'];
+
+const PAUSED = 'Hosted runs are paused.';
+const USED_UP = "Today's hosted runs are used up. Try after midnight UTC, or open the recorded run.";
+const BAD_CODE = 'That invite code is not valid.';
+const NO_RUN = 'Run not found.';
+
+export const sha256 = async s => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))]
+  .map(b => b.toString(16).padStart(2, '0')).join('');
+const micro = usd => Math.round(usd * 1e6), usd = m => `$${(m / 1e6).toFixed(2)}`;
+const OK = { ok: true };
+const no = (status, message, extra = {}) => ({ ok: false, status, message, ...extra });
+const dayOf = now => new Date(now).toISOString().slice(0, 10);
+const toMidnight = now => 86400 - Math.floor(now / 1000) % 86400;
+const prune = (active, now) => { for (const [id, at] of Object.entries(active)) if (now - at >= ACTIVE_MS) delete active[id]; return Object.keys(active); };
+
+// The one object that holds every code, cap, counter and ledger line. Keys: global, code:<sha256>, run:<id>, ip:<ip>.
+// Its methods are called over Durable Object RPC: by the front Worker, and by the planner and the Run object
+// (reserve before each model call, settle after, finish when the run ends).
+export class AccountsCore {
+  constructor(store, now = Date.now) {
+    Object.assign(this, { store, now, calls: new Map() });
+  }
+
+  async global() {
+    const g = (await this.store.get('global')) ?? { paused: false, usd: 0, day: '', dayUsd: 0, dayRuns: 0, active: {} }, d = dayOf(this.now());
+    return g.day === d ? g : { ...g, day: d, dayUsd: 0, dayRuns: 0 };
+  }
+
+  async ip(ip) {
+    const now = this.now(), h = Math.floor(now / 3600000), d = dayOf(now), r = (await this.store.get(`ip:${ip}`)) ?? {};
+    return { h, fails: r.h === h ? r.fails : 0, d, starts: r.d === d ? r.starts : 0 };
+  }
+
+  async status() {
+    return { paused: (await this.global()).paused };
+  }
+
+  // hash is null for a missing or malformed code. Checks the address lock, the code, the per-code call rate and,
+  // when runId is given, that this code started that run.
+  async auth(hash, ip, runId) {
+    const now = this.now(), r = await this.ip(ip);
+    if (r.fails >= CAPS.failsPerIpHour) return no(429, 'Too many wrong codes from this address. Try again in an hour.', { retry: (r.h + 1) * 3600 - Math.floor(now / 1000) });
+    if (!hash || !(await this.store.get(`code:${hash}`))) {
+      await this.store.put(`ip:${ip}`, { ...r, fails: r.fails + 1 });
+      return no(401, BAD_CODE);
+    }
+    // shortcut: the per-minute count lives in this object's memory and resets if it is evicted; fine at 30 a minute
+    const w = Math.floor(now / 60000), c = this.calls.get(hash);
+    if (this.calls.size > 10000) this.calls.clear();
+    if (!c || c.w !== w) this.calls.set(hash, { w, n: 1 });
+    else if (++c.n > CAPS.callsPerMinute) return no(429, `At most ${CAPS.callsPerMinute} calls a minute per code.`, { retry: 60 });
+    if (runId && (await this.store.get(`run:${runId}`))?.code !== hash) return no(404, NO_RUN);
+    return OK;
+  }
+
+  // A new run, after auth and Turnstile. It needs room for its whole $2.50 cap in the code, daily and total pools.
+  async start(hash, ip, runId) {
+    const now = this.now(), g = await this.global(), r = await this.ip(ip), code = await this.store.get(`code:${hash}`), room = micro(CAPS.runUsd);
+    if (g.paused) return no(503, PAUSED);
+    if (!code) return no(401, BAD_CODE);
+    if (r.starts >= CAPS.startsPerIpDay) return no(429, `At most ${CAPS.startsPerIpDay} run starts a day from one address. Try again after midnight UTC.`, { retry: toMidnight(now) });
+    const mine = prune(code.active, now);
+    if (mine.length >= CAPS.codeActive) return no(409, 'You have a run in progress. Open it.', { run: mine[0] });
+    if (prune(g.active, now).length >= CAPS.active) return no(429, 'Three hosted runs are in progress. Try again in a few minutes.', { retry: 60 });
+    if (code.day !== g.day) Object.assign(code, { day: g.day, dayRuns: 0 });
+    if (code.runs >= CAPS.codeRuns) return no(403, `This invite code has used its ${CAPS.codeRuns} runs.`);
+    if (code.dayRuns >= CAPS.codeDayRuns) return no(429, `This invite code has used its ${CAPS.codeDayRuns} runs for today. Try after midnight UTC.`, { retry: toMidnight(now) });
+    if (code.usd + room > micro(CAPS.codeUsd)) return no(403, `This invite code has used its $${CAPS.codeUsd} budget.`);
+    if (g.usd + room > micro(CAPS.totalUsd)) return no(503, 'The hosted pool is used up. Open the recorded run.');
+    if (g.dayRuns >= CAPS.dayRuns || g.dayUsd + room > micro(CAPS.dayUsd)) return no(429, USED_UP, { retry: toMidnight(now) });
+    code.active[runId] = g.active[runId] = now;
+    code.runs++, code.dayRuns++, g.dayRuns++;
+    await this.store.put({
+      global: g, [`code:${hash}`]: code, [`ip:${ip}`]: { ...r, starts: r.starts + 1 },
+      [`run:${runId}`]: { code: hash, at: new Date(now).toISOString(), usd: 0, open: null, ledger: [] },
+    });
+    return OK;
+  }
+
+  // Before each model call: the call's worst case. Refused if it would pass the run, code, daily or total cap.
+  // One open reservation per run; it counts at its worst case until settled.
+  async reserve(runId, usdWorstCase) {
+    if (!(Number.isFinite(usdWorstCase) && usdWorstCase > 0)) return no(400, 'A reservation needs a positive dollar amount.');
+    const g = await this.global(), run = await this.store.get(`run:${runId}`);
+    if (!run) return no(404, NO_RUN);
+    if (g.paused) return no(503, PAUSED);
+    if (run.open) return no(409, 'This run already has a call reserved. Settle it first.');
+    const code = await this.store.get(`code:${run.code}`), u = micro(usdWorstCase);
+    for (const [spent, cap, name] of [[run.usd, CAPS.runUsd, 'run'], [code.usd, CAPS.codeUsd, 'code'], [g.dayUsd, CAPS.dayUsd, 'daily'], [g.usd, CAPS.totalUsd, 'total']]) {
+      if (spent + u > micro(cap)) return no(402, `Refused: this call could cost ${usd(u)} and the ${name} cap is ${usd(micro(cap))} (${usd(spent)} spent).`);
+    }
+    run.open = { usd: u, day: g.day };
+    run.usd += u, code.usd += u, g.usd += u, g.dayUsd += u;
+    run.ledger.push({ at: new Date(this.now()).toISOString(), status: 'reserved', usd: u / 1e6 });
+    await this.store.put({ global: g, [`code:${run.code}`]: code, [`run:${runId}`]: run });
+    return OK;
+  }
+
+  // After the call: replace the open worst case with the real cost.
+  async settle(runId, usdActual) {
+    if (!(Number.isFinite(usdActual) && usdActual >= 0)) return no(400, 'A settlement needs a dollar amount of zero or more.');
+    const g = await this.global(), run = await this.store.get(`run:${runId}`);
+    if (!run) return no(404, NO_RUN);
+    if (!run.open) return no(409, 'This run has no call reserved.');
+    const code = await this.store.get(`code:${run.code}`), delta = micro(usdActual) - run.open.usd;
+    run.usd += delta, code.usd += delta, g.usd += delta;
+    if (run.open.day === g.day) g.dayUsd += delta; // a call reserved yesterday stays on yesterday
+    run.open = null;
+    run.ledger.push({ at: new Date(this.now()).toISOString(), status: 'settled', usd: usdActual });
+    await this.store.put({ global: g, [`code:${run.code}`]: code, [`run:${runId}`]: run });
+    return OK;
+  }
+
+  // The run ended (complete, failed or deleted): its code and the system get the slot back.
+  async finish(runId) {
+    const g = await this.global(), run = await this.store.get(`run:${runId}`);
+    if (!run) return no(404, NO_RUN);
+    const code = await this.store.get(`code:${run.code}`);
+    delete g.active[runId], delete code.active[runId];
+    await this.store.put({ global: g, [`code:${run.code}`]: code });
+    return OK;
+  }
+
+  async addInvite(hash) {
+    if (!HASH.test(hash)) return no(400, 'Send the SHA-256 of the code as 64 hex characters.');
+    if (await this.store.get(`code:${hash}`)) return no(409, 'That code is already stored.');
+    await this.store.put(`code:${hash}`, { created: new Date(this.now()).toISOString(), usd: 0, runs: 0, day: '', dayRuns: 0, active: {} });
+    return OK;
+  }
+
+  async setPaused(paused) {
+    await this.store.put('global', { ...(await this.global()), paused });
+    return OK;
+  }
+}
+
+// One run. Task 56 fills this in: the planning steps on alarms, the other states, receipts and approvals.
+// For now it keeps the brief and the state "new".
+export class RunCore {
+  constructor(store) {
+    this.store = store;
+  }
+
+  async init(id, brief) {
+    if (await this.store.get('run')) return no(409, 'This run already exists.');
+    await this.store.put('run', { id, state: 'new', brief, created: new Date().toISOString() });
+    return OK;
+  }
+
+  async get() {
+    const run = await this.store.get('run');
+    return run ? { ok: true, run: { id: run.id, state: run.state, brief: run.brief } } : no(404, NO_RUN);
+  }
+
+  async approve() {
+    return (await this.store.get('run')) ? no(409, 'This run has no plan to approve yet.') : no(404, NO_RUN);
+  }
+
+  async wipe() {
+    await this.store.deleteAll();
+    return OK;
+  }
+}
+
+export function checkBrief(b) {
+  if (!b || typeof b !== 'object' || Array.isArray(b)) return 'Send a brief.';
+  const extra = Object.keys(b).find(k => !BRIEF_FIELDS.includes(k));
+  if (extra) return `The brief has an unknown field: ${extra.slice(0, 40)}.`;
+  for (const k of BRIEF_NEEDS) if (typeof b[k] !== 'string' || !b[k].trim()) return `The brief needs a ${k}.`;
+  if ('example_product' in b && typeof b.example_product !== 'string') return 'The brief needs example_product as text.';
+  if (b.note.length > CAPS.note) return `Keep the note under ${CAPS.note} characters.`;
+  const long = BRIEF_FIELDS.find(k => k !== 'note' && b[k]?.length > CAPS.field);
+  if (long) return `Keep the ${long} field under ${CAPS.field} characters.`;
+  if (b.domain !== 'food') return 'Only the food domain runs here for now.';
+  return null;
+}
+
+async function turnstile(token, secret, ip) {
+  if (typeof token !== 'string' || !token || token.length > 2048) return false;
+  const form = new FormData();
+  form.append('secret', secret), form.append('response', token), form.append('remoteip', ip);
+  try {
+    return (await (await fetch(SITEVERIFY, { method: 'POST', body: form })).json()).success === true;
+  } catch {
+    return false;
+  }
+}
+
+// The body, read as a stream and dropped past `max` bytes whatever Content-Length says. null when too big.
+async function readBody(req, max = MAX_BODY) {
+  if (!req.body) return '';
+  const reader = req.body.getReader(), parts = [];
+  let size = 0;
+  for (let r; !(r = await reader.read()).done;) {
+    size += r.value.byteLength;
+    if (size > max) return reader.cancel(), null;
+    parts.push(r.value);
+  }
+  const all = new Uint8Array(size);
+  parts.reduce((at, p) => (all.set(p, at), at + p.byteLength), 0);
+  return new TextDecoder().decode(all);
+}
+
+export const app = {
+  async fetch(req, env) {
+    const url = new URL(req.url), origin = req.headers.get('origin'), ip = req.headers.get('cf-connecting-ip') || 'local';
+    const allowed = env.DEV ? [ORIGIN, DEV_ORIGIN] : [ORIGIN];
+    const cors = { Vary: 'Origin', ...(allowed.includes(origin) ? {
+      'Access-Control-Allow-Origin': origin, 'Access-Control-Allow-Methods': 'GET, POST, DELETE, OPTIONS',
+      'Access-Control-Allow-Headers': 'Authorization, Content-Type', 'Access-Control-Max-Age': '600',
+    } : {}) };
+    const m = /^\/api\/runs\/([^/]+)(?:\/(approvals|graph))?$/.exec(url.pathname), runId = m && UUID.test(m[1]) ? m[1] : null;
+    const send = (status, body, headers = {}) => {
+      console.log(JSON.stringify({ m: req.method, route: m ? `runs/${m[2] ?? ':id'}` : url.pathname.slice(0, 40), run: runId, status }));
+      return body === null ? new Response(null, { status, headers: { ...cors, ...headers } }) : Response.json(body, { status, headers: { ...cors, ...headers } });
+    };
+    const fail = r => send(r.status, { error: r.message, ...(r.run ? { run: r.run } : {}) }, r.retry ? { 'Retry-After': String(r.retry) } : {});
+    const accounts = env.ACCOUNTS.get(env.ACCOUNTS.idFromName('accounts'));
+    const body = async () => {
+      if (Number(req.headers.get('content-length')) > MAX_BODY) return no(413, `Request over ${MAX_BODY / 1024} KB.`);
+      const text = await readBody(req);
+      if (text === null) return no(413, `Request over ${MAX_BODY / 1024} KB.`);
+      try {
+        const v = JSON.parse(text);
+        return v && typeof v === 'object' && !Array.isArray(v) ? { ok: true, v } : no(400, 'Send one JSON object.');
+      } catch {
+        return no(400, 'Send one JSON object.');
+      }
+    };
+
+    if (origin !== null && !allowed.includes(origin)) return send(403, { error: 'This origin may not call the Whyform API.' });
+    if (req.method === 'OPTIONS') return send(204, null);
+    if (url.pathname === '/api/health' && req.method === 'GET') return send(200, { ok: true, ...(await accounts.status()) });
+
+    if (url.pathname.startsWith('/api/admin/')) {
+      if (!env.ADMIN_TOKEN) return send(404, { error: 'Not found.' });
+      const given = (req.headers.get('authorization') ?? '').replace(/^Bearer /, '');
+      if (await sha256(given) !== await sha256(env.ADMIN_TOKEN)) return fail(await accounts.auth(null, ip)); // counts as a wrong code
+      if (req.method !== 'POST') return send(405, { error: 'Use POST.' }, { Allow: 'POST' });
+      const b = await body();
+      if (!b.ok) return fail(b);
+      if (url.pathname === '/api/admin/invites') {
+        const r = await accounts.addInvite(b.v.hash);
+        return r.ok ? send(201, { ok: true }) : fail(r);
+      }
+      if (url.pathname === '/api/admin/pause') {
+        if (typeof b.v.paused !== 'boolean') return send(400, { error: 'Send {"paused": true} or {"paused": false}.' });
+        await accounts.setPaused(b.v.paused);
+        return send(200, { ok: true, paused: b.v.paused });
+      }
+      return send(404, { error: 'Not found.' });
+    }
+
+    const isStart = url.pathname === '/api/runs';
+    if (!isStart && !runId) return send(404, { error: 'Not found.' });
+    const code = /^Bearer ([0-9a-f]{32})$/.exec(req.headers.get('authorization') ?? '')?.[1];
+    const hash = code ? await sha256(code) : null;
+    const a = await accounts.auth(hash, ip, runId);
+    if (!a.ok) return fail(a);
+
+    if (isStart) {
+      if (req.method !== 'POST') return send(405, { error: 'Use POST.' }, { Allow: 'POST' });
+      const b = await body();
+      if (!b.ok) return fail(b);
+      const bad = checkBrief(b.v.brief);
+      if (bad) return send(400, { error: bad });
+      if (!env.TURNSTILE_SECRET) return send(503, { error: 'The human check is not set up yet.' });
+      if (!(await turnstile(b.v.turnstile, env.TURNSTILE_SECRET, ip))) return send(403, { error: 'The human check failed. Reload the page and try again.' });
+      const id = crypto.randomUUID(), s = await accounts.start(hash, ip, id);
+      if (!s.ok) return fail(s);
+      const made = await env.RUN.get(env.RUN.idFromName(id)).init(id, b.v.brief).catch(() => no(500, 'The run could not be created. Try again.'));
+      if (!made.ok) return await accounts.finish(id), fail(made);
+      return send(201, { id });
+    }
+
+    const run = env.RUN.get(env.RUN.idFromName(runId)), only = (method, allow) => req.method === method || send(405, { error: `Use ${allow}.` }, { Allow: allow });
+    if (m[2] === 'graph') {
+      const ok = only('GET', 'GET');
+      return ok === true ? send(501, { error: 'The hosted graph is not ready yet.' }) : ok;
+    }
+    if (m[2] === 'approvals') {
+      const ok = only('POST', 'POST');
+      if (ok !== true) return ok;
+      const b = await body();
+      if (!b.ok) return fail(b);
+      const r = await run.approve(b.v);
+      return r.ok ? send(200, r) : fail(r);
+    }
+    if (req.method === 'GET') {
+      const r = await run.get();
+      return r.ok ? send(200, r.run) : fail(r);
+    }
+    if (req.method === 'DELETE') {
+      await run.wipe();
+      await accounts.finish(runId);
+      return send(204, null);
+    }
+    return send(405, { error: 'Use GET or DELETE.' }, { Allow: 'GET, DELETE' });
+  },
+};

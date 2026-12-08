@@ -1,0 +1,23 @@
+# Whyform hosted beta API. Free plan: SQLite-backed Durable Objects only.
+# Secrets are set by the owner with `wrangler secret put` and never written to a file:
+# ANTHROPIC_API_KEY, TURNSTILE_SECRET, ADMIN_TOKEN.
+# DEV is never set here; `npm run dev` passes it so http://localhost:8790 may call the API.
+name = "whyform-app"
+main = "src/index.js"
+compatibility_date = "2026-10-30"
+workers_dev = true
+
+[[durable_objects.bindings]]
+name = "ACCOUNTS"
+class_name = "Accounts"
+
+[[durable_objects.bindings]]
+name = "RUN"
+class_name = "Run"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Accounts", "Run"]
+
+[observability]
+enabled = false
