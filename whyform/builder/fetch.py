@@ -14,11 +14,19 @@ EXCERPT = 2000
 FDA_KEEP = ('recall_number', 'event_id', 'classification', 'report_date', 'status')  # no FDA free text, ever
 
 
+FDA_RECALL_PATH = re.compile(r'recall|enforcement', re.I)
+
+
 def _excerpt(url, data):
-    """The first EXCERPT characters kept with a fetch and shown to the model. For api.fda.gov the record keeps its
-    field names, but every value outside FDA_KEEP becomes "<text>": firms, addresses and reasons never leave here."""
+    """The first EXCERPT characters kept with a fetch and shown to the model. url is the final URL, after redirects.
+    For api.fda.gov the record keeps its field names, but every value outside FDA_KEEP becomes "<text>": firms,
+    addresses and reasons never leave here. Another fda.gov page about recalls or enforcement keeps nothing."""
     text = data.decode('utf-8', 'replace')
-    if urllib.parse.urlsplit(url).hostname != 'api.fda.gov':
+    u = urllib.parse.urlsplit(url)
+    host = (u.hostname or '').lower()
+    if host != 'api.fda.gov':
+        if (host == 'fda.gov' or host.endswith('.fda.gov')) and FDA_RECALL_PATH.search(u.path):
+            return ''
         return text[:EXCERPT]
     try:
         doc = json.loads(text)
@@ -88,17 +96,17 @@ def _tls():
 
 
 def _live(url, extra_hosts):
-    """(status, bytes, truncated). Errors become a status string; nothing raises."""
+    """(status, bytes, truncated, final URL after redirects). Errors become a status string; nothing raises."""
     opener = urllib.request.build_opener(_Redirects(extra_hosts), urllib.request.HTTPSHandler(context=_tls()))
     req = urllib.request.Request(url, method='GET', headers={'User-Agent': USER_AGENT})
     try:
         with opener.open(req, timeout=TIMEOUT_S) as r:
             data = r.read(CAP_BYTES + 1)
-            return r.status, data[:CAP_BYTES], len(data) > CAP_BYTES
+            return r.status, data[:CAP_BYTES], len(data) > CAP_BYTES, r.geturl()
     except urllib.error.HTTPError as e:
-        return e.code, b'', False
+        return e.code, b'', False, url
     except (urllib.error.URLError, OSError, ValueError) as e:
-        return f'error: {type(e).__name__}', b'', False
+        return f'error: {type(e).__name__}', b'', False, url
 
 
 def get(run, url, extra_hosts=()):
@@ -109,11 +117,12 @@ def get(run, url, extra_hosts=()):
         return rec
     note = url_problem(url) or ('' if allowed(url, extra_hosts) else 'host not on the allow-list')
     if note:
-        status, data, truncated = 'blocked', b'', False
+        status, data, truncated, final = 'blocked', b'', False, url
     else:
-        status, data, truncated = _live(url, extra_hosts)
+        status, data, truncated, *final = _live(url, extra_hosts)  # a test stub may return no final URL
+        final = final[0] if final else url
     rec = {'url': url, 'at': runs.now(), 'status': status, 'note': note, 'bytes': len(data), 'truncated': truncated,
-           'sha256': hashlib.sha256(data).hexdigest(), 'text': _excerpt(url, data)}
+           'sha256': hashlib.sha256(data).hexdigest(), 'text': _excerpt(final, data)}
     runs.write_json(runs.next_file(runs.folder(run) / 'fetches'), rec)
     return rec
 

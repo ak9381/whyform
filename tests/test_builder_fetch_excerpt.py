@@ -19,3 +19,27 @@ class FdaExcerpt(unittest.TestCase):
 
     def test_unparseable_fda_text_keeps_nothing(self):
         self.assertEqual(fetch._excerpt('https://api.fda.gov/food/enforcement.json', b'Acme <html>'), '')
+
+
+class FdaFinalHost(unittest.TestCase):
+    RECORD = json.dumps({'results': [{'recall_number': 'F-1', 'recalling_firm': 'Acme Snacks'}]}).encode()
+
+    def test_redirect_to_api_fda_gov_is_scrubbed_by_the_final_host(self):
+        from unittest import mock
+        from whyform.builder import runs
+        with mock.patch.object(fetch, '_live', return_value=(200, self.RECORD, False, 'https://api.fda.gov/food/x.json')), \
+                mock.patch.object(runs, 'write_json'), mock.patch.object(runs, 'next_file'), \
+                mock.patch.object(fetch.client, 'is_dry', return_value=False):
+            rec = fetch.get('r1', 'https://www.fda.gov/go')
+        self.assertNotIn('Acme', rec['text'])
+        self.assertIn('"recalling_firm": "<text>"', rec['text'])
+        self.assertEqual(rec['url'], 'https://www.fda.gov/go')
+
+    def test_fda_recall_and_enforcement_pages_keep_nothing(self):
+        for u in ('https://www.fda.gov/safety/recalls-market-withdrawals-safety-alerts/acme',
+                  'https://fda.gov/x/Enforcement-Reports', 'https://www.accessdata.fda.gov/RECALL/x'):
+            self.assertEqual(fetch._excerpt(u, b'Acme Snacks recalls bars'), '', u)
+
+    def test_open_fda_docs_and_other_fda_pages_are_unchanged(self):
+        self.assertEqual(fetch._excerpt('https://open.fda.gov/apis/food/', b'docs ' * 10), 'docs ' * 10)
+        self.assertEqual(fetch._excerpt('https://www.fda.gov/food/labeling', b'x' * 3000), 'x' * fetch.EXCERPT)

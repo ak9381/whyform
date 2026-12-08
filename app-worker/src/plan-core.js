@@ -119,13 +119,20 @@ export function allowed(url, extraHosts = []) {
 // The first n code points, as a Python slice counts them.
 const head = (s, n) => { let i = 0, k = 0; for (const c of s) { if (k++ === n) return s.slice(0, i); i += c.length; } return s; };
 
-// fetch._excerpt: the first EXCERPT characters. For api.fda.gov the record keeps its field names, but every value
-// outside FDA_KEEP becomes "<text>": firms, addresses and reasons never leave here.
+const FDA_RECALL_PATH = /recall|enforcement/i;
+
+// fetch._excerpt: the first EXCERPT characters. url is the final URL, after redirects. For api.fda.gov the record
+// keeps its field names, but every value outside FDA_KEEP becomes "<text>": firms, addresses and reasons never leave
+// here. Another fda.gov page about recalls or enforcement keeps nothing.
 export function excerpt(url, bytes) {
   const text = new TextDecoder('utf-8', { ignoreBOM: true }).decode(bytes);
-  let host = null;
-  try { host = urlsplit(url).host; } catch { /* not a URL: not api.fda.gov */ }
-  if (host !== 'api.fda.gov') return head(text, EXCERPT);
+  let u = { host: null, path: '' };
+  try { u = urlsplit(url); } catch { /* not a URL: not an fda.gov host */ }
+  const host = u.host ?? '';
+  if (host !== 'api.fda.gov') {
+    if ((host === 'fda.gov' || host.endsWith(HOST_SUFFIX)) && FDA_RECALL_PATH.test(u.path)) return '';
+    return head(text, EXCERPT);
+  }
   let doc;
   try { doc = JSON.parse(text); } catch { return ''; }
   const scrub = (x, key = null) => {
@@ -158,10 +165,12 @@ async function readCapped(res) {
   return all;
 }
 
-// fetch._live: (status, bytes, truncated). GET only, a generic user agent, redirects followed by hand and refused
+// fetch._live: (status, bytes, truncated, final URL). GET only, a generic user agent, redirects followed by hand and refused
 // off the list, 10 s for the whole fetch. Errors become a status string; nothing throws.
+// shortcut: Workers fetch asks for and decodes gzip, urllib does not, so a hosted live fetch's bytes, sha256 and
+// text can differ from a CLI live fetch of the same URL; replay uses the records, so it is unaffected.
 async function live(url, extraHosts, http) {
-  const signal = AbortSignal.timeout(TIMEOUT_MS);
+  const signal = AbortSignal.timeout(TIMEOUT_MS), start = url;
   try {
     for (let hop = 0; ; hop++) {
       const res = await http(url, { method: 'GET', redirect: 'manual', headers: { 'User-Agent': USER_AGENT }, signal });
@@ -169,28 +178,28 @@ async function live(url, extraHosts, http) {
       if ([301, 302, 303, 307, 308].includes(res.status) && loc && hop < MAX_REDIRECTS) {
         await res.body?.cancel().catch(() => {});
         const next = new URL(loc, url).href;
-        if (!allowed(next, extraHosts)) return ['error: URLError', new Uint8Array(0), false];
+        if (!allowed(next, extraHosts)) return ['error: URLError', new Uint8Array(0), false, url];
         url = next;
         continue;
       }
       if (res.status < 200 || res.status >= 300) {
         await res.body?.cancel().catch(() => {});
-        return [res.status, new Uint8Array(0), false];
+        return [res.status, new Uint8Array(0), false, url];
       }
       const data = await readCapped(res);
-      return [res.status, data.slice(0, CAP_BYTES), data.length > CAP_BYTES];
+      return [res.status, data.slice(0, CAP_BYTES), data.length > CAP_BYTES, url];
     }
   } catch (e) {
-    return [`error: ${e?.name === 'TimeoutError' ? 'TimeoutError' : 'URLError'}`, new Uint8Array(0), false];
+    return [`error: ${e?.name === 'TimeoutError' ? 'TimeoutError' : 'URLError'}`, new Uint8Array(0), false, start];
   }
 }
 
 // fetch.get, live: one fetch record, the shape of fetches/NNN.json. A URL off the list is recorded, not fetched.
 export async function fetchRecord(url, extraHosts = [], { fetch: http = globalThis.fetch, now = nowStamp } = {}) {
   const note = urlProblem(url) || (allowed(url, extraHosts) ? '' : 'host not on the allow-list');
-  const [status, data, truncated] = note ? ['blocked', new Uint8Array(0), false] : await live(url, extraHosts, http);
+  const [status, data, truncated, final] = note ? ['blocked', new Uint8Array(0), false, url] : await live(url, extraHosts, http);
   return { url, at: now(), status, note, bytes: data.length, truncated,
-    sha256: hex(await crypto.subtle.digest('SHA-256', data)), text: excerpt(url, data) };
+    sha256: hex(await crypto.subtle.digest('SHA-256', data)), text: excerpt(final, data) };
 }
 
 const TAG = /<\s*\/?\s*fetched[\s_-]*data/gi; // any spacing or case of the block's own tags

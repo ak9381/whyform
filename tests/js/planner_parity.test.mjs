@@ -239,3 +239,31 @@ test('pyJson writes Python json.dumps bytes', () => {
   assert.equal(pyJson({ b: [], a: { z: 1, y: 'ü' } }, { indent: 1, sort: true }), '{\n "a": {\n  "y": "ü",\n  "z": 1\n },\n "b": []\n}');
   assert.equal(pyJson({ a: ' \n"' }, { ascii: true }), '{"a": "\\u2028\\n\\""}');
 });
+
+test('fda.gov: the scrub follows the final host; recall and enforcement pages keep nothing; docs are unchanged', async () => {
+  const record = JSON.stringify({ results: [{ recall_number: 'F-1', recalling_firm: 'Acme Snacks' }] });
+  const { http } = stub({
+    'https://www.fda.gov/go': () => new Response(null, { status: 302, headers: { location: 'https://api.fda.gov/food/x.json' } }),
+    'https://api.fda.gov/food/x.json': () => new Response(record),
+    'https://www.fda.gov/safety/recalls-market-withdrawals-safety-alerts/acme': () => new Response('Acme Snacks recalls bars'),
+  });
+  const moved = await fetchRecord('https://www.fda.gov/go', [], { fetch: http });
+  assert.equal(moved.url, 'https://www.fda.gov/go');
+  assert.equal(moved.text.includes('Acme'), false);
+  assert.equal(moved.text.includes('"recalling_firm": "<text>"'), true);
+  const page = await fetchRecord('https://www.fda.gov/safety/recalls-market-withdrawals-safety-alerts/acme', [], { fetch: http });
+  assert.deepEqual([page.status, page.text, page.bytes > 0], [200, '', true]);
+  const enc = s => new TextEncoder().encode(s);
+  for (const u of ['https://fda.gov/x/Enforcement-Reports', 'https://www.accessdata.fda.gov/RECALL/x']) assert.equal(excerpt(u, enc('Acme')), '', u);
+  assert.equal(excerpt('https://open.fda.gov/apis/food/', enc('docs '.repeat(10))), 'docs '.repeat(10));
+  assert.equal(excerpt('https://www.fda.gov/food/labeling', enc('x'.repeat(3000))), 'x'.repeat(2000));
+});
+
+test('a failed settle stops the pass with its message', async () => {
+  const { http } = claude(CALLS);
+  const err = await plan({ runId: 'r', brief: json('brief.json'), inputs: INPUTS, env: ENV, fetch: http, get: recorded(FETCHES),
+    accounts: { reserve: async () => ({ ok: true }), settle: async () => ({ ok: false, message: 'This run has no call reserved.' }) } })
+    .catch(e => e);
+  assert.ok(err instanceof PlanFailed);
+  assert.equal(err.message, 'This run has no call reserved.');
+});

@@ -125,7 +125,8 @@ async function call(ctx, step, model, system, user, schema) {
     await ctx.accounts.settle(ctx.runId, worst);
     throw e;
   }
-  await ctx.accounts.settle(ctx.runId, settledCost(resp.usage ?? {}, model, resp.model ?? model, worst));
+  const settled = await ctx.accounts.settle(ctx.runId, settledCost(resp.usage ?? {}, model, resp.model ?? model, worst));
+  if (!settled?.ok) throw new PlanFailed(settled?.message ?? 'The call could not be settled.');
   ctx.calls.push({ step, at: ctx.now(), counted_input_tokens: n, request: b, response: resp });
   return resp;
 }
