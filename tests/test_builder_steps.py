@@ -100,6 +100,9 @@ class Import(Loop):
         self.assertEqual(tools.lock_id('off-ingredients-taxonomy', off['url']), 'off')
         self.assertEqual(tools.lock_id('off-ingredients-taxonomy', 'https://example.org/other.txt'), 'off-ingredients-taxonomy')
         self.assertEqual(tools.lock_id('openfda-food-enforcement'), 'fda')
+        self.assertEqual(tools.lock_id('x', 'https://api.fda.gov/food/enforcement.json?limit=1'), 'fda')
+        self.assertFalse(tools.same_endpoint('https://api.fda.gov/food/enforcement.json', 'https://api.fda.gov/drug/enforcement.json'))
+        self.assertFalse(tools.same_endpoint('https://api.fda.gov/food/enforcement.json', 'http://api.fda.gov/food/enforcement.json'))
 
     def test_a_refused_call_is_logged_and_returned_to_the_model(self):
         name = self.loop_run()

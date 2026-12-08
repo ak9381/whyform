@@ -5,7 +5,7 @@ Every tool takes a run and one source id from that run's plan. It refuses a sour
 the owner, a source the plan maps to another tool, and a plan URL that is not the locked snapshot's URL. import_* tools
 verify the locked sha256 first and read only the committed snapshot. fetch_* tools are the only ones that use the network,
 once, to refresh a committed snapshot and its lock entry; they refuse in a dry run."""
-import glob, json, os
+import glob, json, os, urllib.parse
 from . import client, runs
 from .. import engine, sources
 
@@ -21,11 +21,18 @@ class Refused(ValueError):
     pass
 
 
+def same_endpoint(a, b):
+    """Same scheme, host and path. The query is ignored: imports read the locked snapshot, fetched with the lock's own
+    pinned query, never the plan URL's."""
+    pa, pb = urllib.parse.urlsplit(a), urllib.parse.urlsplit(b)
+    return (pa.scheme, pa.hostname, pa.path.rstrip('/')) == (pb.scheme, pb.hostname, pb.path.rstrip('/'))
+
+
 def lock_id(source_id, url=None):
     """The lock entry a plan source names. Its URL decides when it equals a locked URL: a planner may name the same
     snapshot with any id."""
     if url:
-        e = next((e for e in sources.read_lock() if e['url'] == url), None)
+        e = next((e for e in sources.read_lock() if same_endpoint(e['url'], url)), None)
         if e:
             return e['id']
     return PLAN_TO_LOCK.get(source_id, source_id)
@@ -65,7 +72,7 @@ def gate(run_id, tool, source_id):
         if lock_id(source_id, s['url']) != LOCK_OF[tool]:
             raise Refused(f'{tool}: source {source_id} is not the {LOCK_OF[tool]} snapshot')
         entry = next(e for e in sources.read_lock() if e['id'] == LOCK_OF[tool])
-        if s['url'] != entry['url']:
+        if not same_endpoint(s['url'], entry['url']):
             raise Refused(f'{tool}: the approved URL {s["url"]} is not the locked URL {entry["url"]}')
     return s
 
