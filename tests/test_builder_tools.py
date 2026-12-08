@@ -4,7 +4,7 @@ from unittest import mock
 from whyform import engine, sources
 from whyform.builder import client, runs, tools
 
-RECORDS = sources.DIR / sources.SOURCES['fda']['file']
+RECORDS = sources.DIR / sources.FDA_DERIVED  # the committed derived file: one row per record
 LOOP = runs.ROOT / 'tests' / 'fixtures' / 'run-loop'  # approved by a script, hand-written responses
 
 

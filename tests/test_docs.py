@@ -166,7 +166,7 @@ class Docs(unittest.TestCase):
         import shutil, tempfile
         from whyform import engine
         g = json.loads(read('docs', 'data', 'graph.json'))
-        records = json.loads(read('data', 'sources', 'openfda-food-enforcement', 'records.json'))
+        records = json.loads(read('data', 'sources', 'openfda-food-enforcement', 'derived.json'))
         with tempfile.TemporaryDirectory() as d:  # Relate rewrites a store file on open: query a copy
             shutil.copy(os.path.join(ROOT, 'whyform.rl'), os.path.join(d, 'w.rl'))
             store = engine.q(engine.connect(os.path.join(d, 'w.rl')), 'MATCH (x) RETURN count(x) AS n')[0]['n']
