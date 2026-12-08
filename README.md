@@ -128,9 +128,9 @@ The flat script ties on correctness. The graph recomputes about a quarter as muc
 
 (c) ties on correctness; the graph recomputes 5.4% of the products. In Python the graph is slower at p95 (99.09 ms against 16.01 ms per change). In Relate WebAssembly (Node 22) the graph's p50 is 19.29 ms per change (n = 200 changes, 1,000 products, `results/catalogue-browser.json`, 2026-12-07).
 
-**3. FDA recall replay** (n = 40 records, 26 recall events, run 2026-12-08). The walk derives the allergen FDA says was undeclared in 20 records; one hop in 0. Pass rule: **pass**. A walk sees only what was printed. The studio labels it: "A real FDA recall record, shown by recall number, to show the walk. Not a label check." Every record: `results/RECALLS.md`.
+**3. FDA recall replay** (n = 40 records, 26 recall events, run 2026-12-08). The walk derives the allergen FDA says was undeclared in 20 records; one hop in 0. Pass rule: **pass**. A walk sees only what was printed. Read it narrowly: 17 of the 20 walk paths go through butter, which the taxonomy files under dairy. The 7 Dec pilot was seen before preregistration (`results/RECALLS.md`). The studio labels it: "A real FDA recall record, shown by recall number, to show the walk. Not a label check." Every record: `results/RECALLS.md`.
 
-**4. Builder harness** (fixture runs, run 2026-12-08). Citation precision as preregistered fails by 68 of 19,118 facts (a parent named by a synonym); a revised check caught 12 of 12 seeded faults in a blind retest. 0.00 dollars spent on model calls. `results/BUILDER.md`.
+**4. Builder harness** (fixture runs, run 2026-12-08). Citation precision as preregistered fails by 68 of 19,118 facts (a parent named by a synonym); the check as first built caught 1 of 12; a revised check caught 12 of 12 seeded faults in a blind retest. 0.00 dollars spent on model calls. `results/BUILDER.md`.
 
 ## Try it on your own product
 

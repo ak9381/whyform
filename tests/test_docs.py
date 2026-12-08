@@ -242,6 +242,15 @@ class Placement(unittest.TestCase):
             self.assertTrue(os.path.exists(os.path.join(ROOT, f)), f)
         self.assertNotRegex(doc, r'Relume|Framer|Figma')  # no named-tool comparison
 
+    def test_readme_keeps_the_honesty_lines(self):
+        """The short README still reads the recall replay narrowly and still names the check's first-built score."""
+        doc, rec, h3 = read(README), res('recalls.json'), res('builder.json')['h3']
+        butter = sum(r.get('token') == 'butter' for r in rec['records']['milk'] if r['walk'] and not r['guard'])
+        self.assertIn(f"Read it narrowly: {butter} of the {rec['pass_rule']['walk']} walk paths go through butter, which the taxonomy "
+                      'files under dairy. The 7 Dec pilot was seen before preregistration (`results/RECALLS.md`).', doc)
+        self.assertIn(f"the check as first built caught {h3['first_build']['caught']} of 12; a revised check caught "
+                      f"{h3['blind_retest']['caught']} of 12 seeded faults in a blind retest", doc)
+
     def test_results_cite_no_ignored_path(self):
         import glob, subprocess
         for md in glob.glob(os.path.join(ROOT, 'results', '*.md')):
