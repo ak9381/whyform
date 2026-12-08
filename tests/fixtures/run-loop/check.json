@@ -1,0 +1,27 @@
+{
+  "run": "run-loop",
+  "passed": true,
+  "import": {
+    "sources": [
+      "off",
+      "openfda-food-enforcement"
+    ],
+    "graph_delta_matches": true
+  },
+  "citations": {
+    "checked": 13893,
+    "failures": 0
+  },
+  "pack": {
+    "claims": 20,
+    "failures": 0
+  },
+  "plan_binding": {
+    "mappings": 2,
+    "failures": 0
+  },
+  "rebuild": {
+    "matches_committed_export": true
+  },
+  "failures": []
+}

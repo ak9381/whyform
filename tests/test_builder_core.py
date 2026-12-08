@@ -298,7 +298,10 @@ class FixRound1(Base):
             return 1, resp
         with mock.patch.object(client, '_live', fake_live):
             client.call(name, 'plan.needs', 'claude-opus-5-5', 'sys', [{'role': 'user', 'content': 'x'}])
-        self.assertTrue((self.tmp / name / 'calls' / '003.json').exists())
+        rec = json.loads((self.tmp / name / 'calls' / '003.json').read_text())
+        self.assertEqual((rec['step'], rec['response']['model']), ('plan.needs', 'claude-unlisted-9'))
+        line = [json.loads(x) for x in ledger.path().read_text().splitlines()][-1]
+        self.assertEqual((line['status'], line['run']), ('settled', name))
 
     def test_malformed_urls_are_rejected_without_a_fetch(self):
         for u in ('https://api.fda.gov:99999/', 'https://api.fda.gov:abc/', 'https://[::1/', 'https://api.fda.gov:8443/'):

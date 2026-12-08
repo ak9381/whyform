@@ -6,12 +6,17 @@
   python -m whyform.builder plan food-001 --template   the hand-written plan, no model call
   python -m whyform.builder approve food-001           decide on each source and mapping
   python -m whyform.builder approve food-001 --from approvals.jsonl   record the studio's file
+  python -m whyform.builder import food-001           Claude calls the import tools for the approved plan
+  python -m whyform.builder import food-001 --direct  the approved plan's tools in plan order, no model call
+  python -m whyform.builder check food-001            citations, pack, plan and rebuild; sets status complete
+  python -m whyform.builder replay food-001 --dry-run reruns plan, import and check offline and compares the files
   python -m whyform.builder rehearse                   practise plan and approve on a recorded run, no key
   python -m whyform.builder cost                       dollars and tokens from runs/ledger.jsonl
   --dry-run (or WHYFORM_BUILDER_DRY=1) replays recorded calls and fetches and makes no network call.
+  --runs DIR reads runs from DIR instead of runs/ (for example tests/fixtures).
 """
 import argparse, builtins, pathlib, shutil, sys, tempfile
-from . import client, gate, ledger, plan, runs
+from . import client, gate, ledger, plan, runs, steps
 
 LIVE = ('python -m whyform.builder new food-001 --brief runs/briefs/food-us.json',
         'python -m whyform.builder plan food-001',
@@ -61,18 +66,22 @@ def cost():
 def main(argv=None):
     ap = argparse.ArgumentParser(prog='python -m whyform.builder', description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('step', choices=('new', 'plan', 'approve', 'rehearse', 'cost'))
+    ap.add_argument('step', choices=('new', 'plan', 'approve', 'import', 'check', 'replay', 'rehearse', 'cost'))
     ap.add_argument('run', nargs='?')
     ap.add_argument('--brief')
     ap.add_argument('--template', action='store_true')
     ap.add_argument('--revise', action='store_true')
     ap.add_argument('--from', dest='from_file')
     ap.add_argument('--scripted', action='store_true', help='tests only; flags the run')
+    ap.add_argument('--direct', action='store_true', help='import with no model call')
+    ap.add_argument('--runs', help='the folder that holds the run (default runs/)')
     ap.add_argument('--dry-run', action='store_true')
     a = ap.parse_args(argv)
     if a.dry_run:
         client.DRY = True
-    if a.step in ('new', 'plan', 'approve') and not a.run:
+    if a.runs:
+        runs.RUNS = pathlib.Path(a.runs).resolve()
+    if a.step not in ('rehearse', 'cost') and not a.run:
         ap.error(f'{a.step} needs a run id')
     try:
         if a.step == 'new':
@@ -86,12 +95,29 @@ def main(argv=None):
             print(f'plan.json written: {len(p["needs"])} needs, {n} sources, {gate.label(runs.read(a.run), p)}.')
         elif a.step == 'approve':
             gate.approve(a.run, from_file=a.from_file, scripted=a.scripted)
+        elif a.step == 'import':
+            sess = steps.import_(a.run, direct=a.direct)
+            d = sess.delta()
+            print(f'imported {", ".join(d["sources"])}: {d["total"]["nodes"]} nodes, {d["total"]["rels"]} relationships. '
+                  f'Wrote tool-log.jsonl, sources.lock.json and graph-delta.json.')
+        elif a.step == 'check':
+            out = steps.check(a.run)
+            print('check passed: status complete.' if out['passed'] else
+                  'check failed:\n' + '\n'.join(gate.clean(f) for f in out['failures']))
+            return 0 if out['passed'] else 1
+        elif a.step == 'replay':
+            if not client.is_dry():
+                ap.error('replay runs offline: add --dry-run')
+            diff = steps.replay(a.run)
+            print(f'replay {a.run}: ' + ('plan.json, graph-delta.json and check.json are byte-identical.' if not diff
+                                         else 'differs in ' + ', '.join(diff)))
+            return 1 if diff else 0
         elif a.step == 'rehearse':
             rehearse()
         else:
             cost()
-    except (ValueError, plan.PlanFailed, ledger.BudgetExceeded, client.ReplayMismatch) as e:
-        print(e)
+    except (ValueError, plan.PlanFailed, ledger.BudgetExceeded, client.ReplayMismatch, steps.ImportFailed) as e:
+        print(gate.clean(e))  # model, page and file text can reach an error message
         return 1
     return 0
 

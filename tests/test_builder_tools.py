@@ -1,16 +1,26 @@
-"""The builder's import tools wrap the committed sources (Task 29)."""
-import json, unittest
+"""The builder's import tools wrap the committed sources (Task 29), for approved sources only (Task 31)."""
+import json, pathlib, shutil, tempfile, unittest
+from unittest import mock
 from whyform import engine, sources
-from whyform.builder import client, tools
+from whyform.builder import client, runs, tools
 
 RECORDS = sources.DIR / sources.SOURCES['fda']['file']
+LOOP = runs.ROOT / 'tests' / 'fixtures' / 'run-loop'  # approved by a script, hand-written responses
 
 
 class BuilderTools(unittest.TestCase):
+    def setUp(self):
+        tmp = pathlib.Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, tmp)
+        shutil.copytree(LOOP, tmp / 'run-loop')
+        p = mock.patch.object(runs, 'RUNS', tmp)
+        p.start()
+        self.addCleanup(p.stop)
+
     def test_import_tools_write_cited_facts_offline(self):
         c = engine.connect(':memory:')
-        a = tools.import_off_taxonomy(c)
-        b = tools.import_openfda_recalls(c)
+        a = tools.import_off_taxonomy(c, 'run-loop')
+        b = tools.import_openfda_recalls(c, 'run-loop')
         self.assertEqual((a['nodes'], a['rels']), (5895, 6348 + 76))
         self.assertEqual(b['nodes'], len(json.loads(RECORDS.read_text(encoding='utf-8'))))
         self.assertEqual(b['sha256'], sources.read_lock()[1]['sha256'])
@@ -21,7 +31,7 @@ class BuilderTools(unittest.TestCase):
         client.DRY = True
         try:
             with self.assertRaises(ValueError):
-                tools.fetch_openfda_recalls()
+                tools.fetch_openfda_recalls('run-loop')
         finally:
             client.reset()
 

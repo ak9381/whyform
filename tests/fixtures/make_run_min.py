@@ -1,11 +1,13 @@
-"""Rebuild tests/fixtures/run-min/: a recorded run whose model responses and fetched pages are hand-written here.
-It is not a real Claude run. Run it after a change to the planning prompts: python tests/fixtures/make_run_min.py"""
-import json, pathlib, shutil, sys, tempfile
+"""Rebuild tests/fixtures/run-min/ and tests/fixtures/run-loop/: recorded runs whose model responses and fetched pages
+are hand-written here. Neither is a real Claude run. run-min stops after the plan. run-loop goes on: scripted approvals
+(by "script", so the run is flagged scripted and is never shown as owner-approved), a recorded import tool loop and the
+check. Run it after a change to the planning or import prompts: python tests/fixtures/make_run_min.py"""
+import builtins, contextlib, io, json, pathlib, shutil, sys, tempfile
 from unittest import mock
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
-from whyform.builder import client, fetch, plan, runs  # noqa: E402
+from whyform.builder import client, fetch, gate, plan, runs, steps  # noqa: E402
 
 OFF = ('https://raw.githubusercontent.com/openfoodfacts/openfoodfacts-server/'
        'ebb4273df717e176456c15b48099d948163df6b9/taxonomies/food/ingredients.txt')
@@ -41,13 +43,33 @@ def response(step, model, out, n):
             'usage': {'input_tokens': 1000, 'output_tokens': 500}}
 
 
+# run-loop: the owner's answers per item (scripted), and the model's turns in the import loop
+ANSWERS = ['approve', 'approve', 'approve', 'approve', '']  # off, off.mapping, openfda, openfda.mapping, bars-blog
+TURNS = [('import_off_taxonomy', 'off'), ('import_openfda_recalls', 'openfda-food-enforcement'), None]
+
+
+def tool_turn(model, n, call):
+    if call is None:
+        return {'id': f'msg_fixture_{n:03d}', 'type': 'message', 'role': 'assistant', 'model': model,
+                'content': [{'type': 'text', 'text': 'Both approved sources are imported.'}], 'stop_reason': 'end_turn',
+                'usage': {'input_tokens': 2000, 'output_tokens': 20}}
+    name, sid = call
+    return {'id': f'msg_fixture_{n:03d}', 'type': 'message', 'role': 'assistant', 'model': model,
+            'content': [{'type': 'tool_use', 'id': f'toolu_fixture_{n:03d}', 'name': name, 'input': {'source_id': sid}}],
+            'stop_reason': 'tool_use', 'usage': {'input_tokens': 2000, 'output_tokens': 40}}
+
+
 def main():
     tmp = pathlib.Path(tempfile.mkdtemp())
-    seq = iter([('plan.needs', NEEDS), ('plan.mapping', MAPPINGS)])
+    seq = iter([('plan.needs', NEEDS), ('plan.mapping', MAPPINGS)] * 2 + [('import', t) for t in TURNS])
+    n = iter(range(1, 100))
 
     def fake_live(run, step, b):
         want, out = next(seq)
         assert want == step, (want, step)
+        k = next(n)
+        if step == 'import':
+            return 2000, tool_turn(b['model'], k, out)
         return 1000, response(step, b['model'], out, 1 if step == 'plan.needs' else 2)
 
     with mock.patch.object(runs, 'RUNS', tmp), mock.patch.object(runs, 'now', lambda: '2026-12-08T00:00:00Z'), \
@@ -56,11 +78,26 @@ def main():
         runs.create('run-min', ROOT / 'runs' / 'briefs' / 'food-us.json')
         plan.plan('run-min')
         runs.update('run-min', fixture='hand-written responses; not a real Claude run')
-    out = ROOT / 'tests' / 'fixtures' / 'run-min'
-    shutil.rmtree(out, ignore_errors=True)
-    shutil.copytree(tmp / 'run-min', out)
+        n = iter(range(1, 100))
+        runs.create('run-loop', ROOT / 'runs' / 'briefs' / 'food-us.json')
+        plan.plan('run-loop')
+        runs.update('run-loop', fixture='hand-written responses; not a real Claude run')
+        answers = iter(ANSWERS)
+        real = builtins.input
+        builtins.input = lambda prompt='': next(answers)
+        try:
+            with contextlib.redirect_stdout(io.StringIO()):
+                gate.approve('run-loop', scripted=True)
+        finally:
+            builtins.input = real
+        steps.import_('run-loop')
+        steps.check('run-loop')
+    for name in ('run-min', 'run-loop'):
+        out = ROOT / 'tests' / 'fixtures' / name
+        shutil.rmtree(out, ignore_errors=True)
+        shutil.copytree(tmp / name, out)
+        print(f'wrote {out}')
     shutil.rmtree(tmp)
-    print(f'wrote {out}')
 
 
 if __name__ == '__main__':

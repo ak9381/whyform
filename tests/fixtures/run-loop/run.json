@@ -1,0 +1,15 @@
+{
+  "id": "run-loop",
+  "domain": "food",
+  "started_at": "2026-12-08T00:00:00Z",
+  "status": "complete",
+  "scripted": true,
+  "model_calls": 5,
+  "models": [
+    "claude-opus-5-5",
+    "claude-sonnet-5-5"
+  ],
+  "builder_version": "1",
+  "fixture": "hand-written responses; not a real Claude run",
+  "import_via": "model"
+}

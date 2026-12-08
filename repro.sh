@@ -16,26 +16,34 @@ else
   echo "results/ is saved now and restored when this script exits. Set KEEP_RESULTS=1 to keep the new numbers."
 fi
 
-step "1/6 Python tests"
+step "1/7 Python tests"
 "$PY" -m unittest 2>&1 | tail -n 3
 
-step "2/6 Browser engine tests (Node)"
+step "2/7 Builder replay: plan, import and check rerun offline from the recordings, compared byte for byte"
+"$PY" -m whyform.builder replay run-loop --runs tests/fixtures --dry-run
+for f in runs/*/check.json; do
+  [ -e "$f" ] || continue
+  r="$(basename "$(dirname "$f")")"
+  "$PY" -m whyform.builder replay "$r" --dry-run
+done
+
+step "3/7 Browser engine tests (Node)"
 npm test --silent 2>&1 | tail -n 8
 
-step "3/6 Held-out eval (600 edits) and taxonomy depth"
+step "4/7 Held-out eval (600 edits) and taxonomy depth"
 "$PY" scripts/fetch_sources.py --verify
 "$PY" eval/run_eval.py > /dev/null
 "$PY" -c "import json; d = json.load(open('results/eval-heldout.json')); print('held-out:', d['counts']['edits'], 'edits, pass rule met:', d['pass_rule']['passed'])"
 "$PY" scripts/taxonomy_depth.py | tail -n 2
 
-step "4/6 Relate WASM bench (1,000 bars, 200 changes), before the eval so clause 4 reads fresh numbers"
+step "5/7 Relate WASM bench (1,000 bars, 200 changes), before the eval so clause 4 reads fresh numbers"
 node scripts/bench_catalogue.mjs | tail -n 1
 
-step "5/6 Catalogue eval (1,000 real bars, 200 changes)"
+step "6/7 Catalogue eval (1,000 real bars, 200 changes)"
 "$PY" eval/run_catalogue.py | tail -n 1
 "$PY" scripts/miss_causes.py
 
-step "6/6 Drag retrieval in Relate WASM (2 products, 4 readers, 5 x 5 grid)"
+step "7/7 Drag retrieval in Relate WASM (2 products, 4 readers, 5 x 5 grid)"
 node scripts/bench_design.mjs | tail -n 1
 
 echo

@@ -26,6 +26,20 @@ def reset():
     _cursor.clear()
 
 
+def reset_cursor(run):
+    for k in [k for k in _cursor if k[0] == run]:
+        del _cursor[k]
+
+
+def seek(run, kind, step):
+    """Dry run: start the replay at the first recorded call of this step, unless the cursor is already past it.
+    shortcut: a step run live twice replays from its first attempt; replay the second by hand if that happens."""
+    files = sorted((runs.folder(run) / kind).glob('[0-9][0-9][0-9].json'))
+    first = next((i for i, p in enumerate(files) if runs.read_json(p).get('step') == step), None)
+    if first is not None and _cursor.get((run, kind), 0) < first:
+        _cursor[(run, kind)] = first
+
+
 def next_recorded(run, kind):
     """The next calls/ or fetches/ file of a run, in order, for a dry run."""
     n = _cursor.get((run, kind), 0) + 1

@@ -82,7 +82,7 @@ def approve(run_id, from_file=None, scripted=False):
                 continue
             x = json.loads(raw)
             if (x.get('item'), x.get('kind')) not in known or x.get('decision') not in DECISIONS:
-                raise ValueError(f'not an item or decision of this plan: {raw}')
+                raise ValueError(f'not an item or decision of this plan: {clean(raw)}')
             parse(f'{x["decision"]} {x.get("note", "")}')
             lines.append({'item': x['item'], 'kind': x['kind'], 'decision': x['decision'], 'by': by, 'via': 'studio',
                           'at': x.get('at') or runs.now(), 'note': x.get('note', '')})
