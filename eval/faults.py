@@ -160,12 +160,14 @@ FAULTS = {1: ('An IS_A edge to the wrong parent', f1), 2: ('A removed allergen p
 
 
 def caught(check, names):
-    """check.json failed and one failure holds every word of one of the names (the faulted item or its rule)."""
+    """check.json failed and one failure holds every word of one of the names (the faulted item or its rule).
+    Returns the line of that failure that holds them."""
     if check is None or check.get('passed'):
         return False, None
     for f in check['failures']:
-        if any(all(w in f for w in ws) for ws in names):
-            return True, f
+        for ws in names:
+            if all(w in f for w in ws):
+                return True, next((x for x in f.split('\n') if all(w in x for w in ws)), f.split('\n')[0])
     return False, None
 
 

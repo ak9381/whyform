@@ -185,7 +185,7 @@ def read(c, snaps, synonyms_ok=False):
         recs = (s or {}).get('records', {}).get(p.get('id'), [])
         for k in sorted(set(p) - DERIVED):
             checked['Recall field'] += 1
-            fact = f'Recall {p.get("id")} {k}'
+            fact = f'Recall {p.get("id") or "(empty recall number)"} {k}'
             if r['record'] != p.get('id') or 'records' not in (s or {}):
                 miss('Recall field', fact, r['src'], r['record'], 'no CITED_IN to a locked record with its recall number')
             elif len(recs) != 1:

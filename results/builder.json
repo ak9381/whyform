@@ -1,0 +1,1590 @@
+{
+  "date": "2026-12-08",
+  "prereg": "eval/PREREG-builder.md",
+  "runs": {
+    "scored": [
+      {
+        "id": "run-min",
+        "dir": "tests/fixtures",
+        "kind": "fixture",
+        "status": "planned"
+      },
+      {
+        "id": "run-loop",
+        "dir": "tests/fixtures",
+        "kind": "fixture",
+        "status": "complete"
+      },
+      {
+        "id": "run-revise",
+        "dir": "tests/fixtures",
+        "kind": "fixture",
+        "status": "complete"
+      }
+    ],
+    "real_run": {
+      "id": "food-001",
+      "status": "not committed yet",
+      "kind": null
+    },
+    "fault_and_replay_target": "run-loop"
+  },
+  "h1": {
+    "store": "whyform.rl",
+    "snapshots_match_lock": {
+      "fda": true,
+      "off": true,
+      "vt": true
+    },
+    "preregistered": {
+      "checked": 19118,
+      "confirmed": 19050,
+      "by_kind": {
+        "Ingredient": 5895,
+        "IS_A": 6348,
+        "CARRIES": 76,
+        "diet": 503,
+        "Recall field": 6296
+      },
+      "precision": 0.996443,
+      "passed": false,
+      "misses": [
+        {
+          "kind": "IS_A",
+          "fact": "en:american-anglerfish -> en:monkfish",
+          "src": "off",
+          "line": 86400,
+          "why": "no `<` line in the block names the parent"
+        },
+        {
+          "kind": "IS_A",
+          "fact": "en:baby-corn -> en:sweetcorn",
+          "src": "off",
+          "line": 31432,
+          "why": "no `<` line in the block names the parent"
+        },
+        {
+          "kind": "IS_A",
+          "fact": "en:beluga-lentils -> en:black-lentils",
+          "src": "off",
+          "line": 69806,
+          "why": "no `<` line in the block names the parent"
+        },
+        {
+          "kind": "IS_A",
+          "fact": "en:black-bean-flour -> en:black-bean",
+          "src": "off",
+          "line": 67637,
+          "why": "no `<` line in the block names the parent"
+        },
+        {
+          "kind": "IS_A",
+          "fact": "en:blue-lupin -> en:lupin-bean",
+          "src": "off",
+          "line": 68252,
+          "why": "no `<` line in the block names the parent"
+        },
+        {
+          "kind": "IS_A",
+          "fact": "en:carob-seed-flour -> en:carob-bean",
+          "src": "off",
+          "line": 33123,
+          "why": "no `<` line in the block names the parent"
+        },
+        {
+          "kind": "IS_A",
+          "fact": "en:caroube-dalmate -> en:carob-bean",
+          "src": "off",
+          "line": 33118,
+          "why": "no `<` line in the block names the parent"
+        },
+        {
+          "kind": "IS_A",
+          "fact": "en:chicken-broth -> en:chicken",
+          "src": "off",
+          "line": 103313,
+          "why": "no `<` line in the block names the parent"
+        },
+        {
+          "kind": "IS_A",
+          "fact": "en:common-morel -> en:morel",
+          "src": "off",
+          "line": 84775,
+          "why": "no `<` line in the block names the parent"
+        },
+        {
+          "kind": "IS_A",
+          "fact": "en:crushed-tomato -> en:chopped-tomato",
+          "src": "off",
+          "line": 65581,
+          "why": "no `<` line in the block names the parent"
+        },
+        {
+          "kind": "IS_A",
+          "fact": "en:dried-kidney-beans -> en:red-bean",
+          "src": "off",
+          "line": 67740,
+          "why": "no `<` line in the block names the parent"
+        },
+        {
+          "kind": "IS_A",
+          "fact": "en:emmer-flour -> en:emmer",
+          "src": "off",
+          "line": 26882,
+          "why": "no `<` line in the block names the parent"
+        },
+        {
+          "kind": "IS_A",
+          "fact": "en:european-anglerfish-monkfish -> en:monkfish",
+          "src": "off",
+          "line": 86404,
+          "why": "no `<` line in the block names the parent"
+        },
+        {
+          "kind": "IS_A",
+          "fact": "en:extra-fine-sweat-peas -> en:sweet-peas",
+          "src": "off",
+          "line": 69288,
+          "why": "no `<` line in the block names the parent"
+        },
+        {
+          "kind": "IS_A",
+          "fact": "en:green-chili-paste -> en:green-chili-pepper",
+          "src": "off",
+          "line": 64721,
+          "why": "no `<` line in the block names the parent"
+        },
+        {
+          "kind": "IS_A",
+          "fact": "en:grey-salt-from-guérande -> en:grey-salt",
+          "src": "off",
+          "line": 10034,
+          "why": "no `<` line in the block names the parent"
+        },
+        {
+          "kind": "IS_A",
+          "fact": "en:italian-pepper -> en:bell-pepper",
+          "src": "off",
+          "line": 64366,
+          "why": "no `<` line in the block names the parent"
+        },
+        {
+          "kind": "IS_A",
+          "fact": "en:large-eggs -> en:egg",
+          "src": "off",
+          "line": 97514,
+          "why": "no `<` line in the block names the parent"
+        },
+        {
+          "kind": "IS_A",
+          "fact": "en:leafy-balsam-pear-tips -> en:bitter-melon",
+          "src": "off",
+          "line": 58669,
+          "why": "no `<` line in the block names the parent"
+        },
+        {
+          "kind": "IS_A",
+          "fact": "en:malted-wholemeal-rye-flakes -> en:whole-grain-rye-flakes",
+          "src": "off",
+          "line": 29070,
+          "why": "no `<` line in the block names the parent"
+        },
+        {
+          "kind": "IS_A",
+          "fact": "en:melted-cheese-preparation -> en:cheese-preparation",
+          "src": "off",
+          "line": 9370,
+          "why": "no `<` line in the block names the parent"
+        },
+        {
+          "kind": "IS_A",
+          "fact": "en:modified-tapioca-starch -> en:tapioca",
+          "src": "off",
+          "line": 61954,
+          "why": "no `<` line in the block names the parent"
+        },
+        {
+          "kind": "IS_A",
+          "fact": "en:nameko -> en:chestnut-mushroom",
+          "src": "off",
+          "line": 84868,
+          "why": "no `<` line in the block names the parent"
+        },
+        {
+          "kind": "IS_A",
+          "fact": "en:parboiled-italian-black-whole-grain-rice -> en:rice-from-italy",
+          "src": "off",
+          "line": 32160,
+          "why": "no `<` line in the block names the parent"
+        },
+        {
+          "kind": "IS_A",
+          "fact": "en:parboiled-organic-long-grain-rice -> en:long-grain-parboiled-rice",
+          "src": "off",
+          "line": 32298,
+          "why": "no `<` line in the block names the parent"
+        },
+        {
+          "kind": "IS_A",
+          "fact": "en:pasteurised-egg-white-powder -> en:powdered-egg-white",
+          "src": "off",
+          "line": 98153,
+          "why": "no `<` line in the block names the parent"
+        },
+        {
+          "kind": "IS_A",
+          "fact": "en:petit-beurre -> en:biscuit",
+          "src": "off",
+          "line": 102377,
+          "why": "no `<` line in the block names the parent"
+        },
+        {
+          "kind": "IS_A",
+          "fact": "en:raw-balsam-pear-pods -> en:bitter-melon",
+          "src": "off",
+          "line": 58675,
+          "why": "no `<` line in the block names the parent"
+        },
+        {
+          "kind": "IS_A",
+          "fact": "en:raw-winged-bean-tuber -> en:tuber",
+          "src": "off",
+          "line": 67224,
+          "why": "no `<` line in the block names the parent"
+        },
+        {
+          "kind": "IS_A",
+          "fact": "en:red-chili-paste -> en:red-chili-pepper",
+          "src": "off",
+          "line": 64679,
+          "why": "no `<` line in the block names the parent"
+        },
+        {
+          "kind": "IS_A",
+          "fact": "en:rehydrated-egg-white -> en:powdered-egg-white",
+          "src": "off",
+          "line": 98140,
+          "why": "no `<` line in the block names the parent"
+        },
+        {
+          "kind": "IS_A",
+          "fact": "en:roasted-buckwheat-kasha -> en:kasha",
+          "src": "off",
+          "line": 27782,
+          "why": "no `<` line in the block names the parent"
+        },
+        {
+          "kind": "IS_A",
+          "fact": "en:sablé -> en:biscuit",
+          "src": "off",
+          "line": 100723,
+          "why": "no `<` line in the block names the parent"
+        },
+        {
+          "kind": "IS_A",
+          "fact": "en:sheathed-woodtuft -> en:chestnut-mushroom",
+          "src": "off",
+          "line": 84889,
+          "why": "no `<` line in the block names the parent"
+        },
+        {
+          "kind": "IS_A",
+          "fact": "en:sheeps-or-goat-milk -> en:sheep-milk",
+          "src": "off",
+          "line": 3453,
+          "why": "no `<` line in the block names the parent"
+        },
+        {
+          "kind": "IS_A",
+          "fact": "en:shortbread -> en:biscuit",
+          "src": "off",
+          "line": 100707,
+          "why": "no `<` line in the block names the parent"
+        },
+        {
+          "kind": "IS_A",
+          "fact": "en:shortbread-cookies-from-brittany -> en:shortbread",
+          "src": "off",
+          "line": 100733,
+          "why": "no `<` line in the block names the parent"
+        },
+        {
+          "kind": "IS_A",
+          "fact": "en:skimmed-milk-yogurt-powder -> en:yogurt-powder",
+          "src": "off",
+          "line": 4260,
+          "why": "no `<` line in the block names the parent"
+        },
+        {
+          "kind": "IS_A",
+          "fact": "en:skimmed-sheeps-milk -> en:sheep-milk",
+          "src": "off",
+          "line": 3477,
+          "why": "no `<` line in the block names the parent"
+        },
+        {
+          "kind": "IS_A",
+          "fact": "en:small-red-beans -> en:red-bean",
+          "src": "off",
+          "line": 67733,
+          "why": "no `<` line in the block names the parent"
+        },
+        {
+          "kind": "IS_A",
+          "fact": "en:tomato-pulp -> en:chopped-tomato",
+          "src": "off",
+          "line": 65616,
+          "why": "no `<` line in the block names the parent"
+        },
+        {
+          "kind": "IS_A",
+          "fact": "en:unhydrogenated-palm-and-coconut-oil -> en:non-hydrogenated-palm-fat",
+          "src": "off",
+          "line": 17765,
+          "why": "no `<` line in the block names the parent"
+        },
+        {
+          "kind": "IS_A",
+          "fact": "en:white-lupin -> en:lupin-bean",
+          "src": "off",
+          "line": 68243,
+          "why": "no `<` line in the block names the parent"
+        },
+        {
+          "kind": "IS_A",
+          "fact": "en:whole-sheep-milk -> en:sheep-milk",
+          "src": "off",
+          "line": 3464,
+          "why": "no `<` line in the block names the parent"
+        },
+        {
+          "kind": "IS_A",
+          "fact": "en:wholemeal-cereal-flakes -> en:cereal-flakes",
+          "src": "off",
+          "line": 25424,
+          "why": "no `<` line in the block names the parent"
+        },
+        {
+          "kind": "IS_A",
+          "fact": "en:yellow-lupin -> en:lupin-bean",
+          "src": "off",
+          "line": 68260,
+          "why": "no `<` line in the block names the parent"
+        },
+        {
+          "kind": "IS_A",
+          "fact": "es:bifidobacterias-y-otros-fermentos-lácticos -> en:lactic-ferments",
+          "src": "off",
+          "line": 1401,
+          "why": "no `<` line in the block names the parent"
+        },
+        {
+          "kind": "IS_A",
+          "fact": "fi:omena--päärynä--ja-rypäletäysmehu-tiivisteestä -> en:pear-juice-concentrate",
+          "src": "off",
+          "line": 44261,
+          "why": "no `<` line in the block names the parent"
+        },
+        {
+          "kind": "IS_A",
+          "fact": "fr:arômes-naturels-d'agrumes-avec-autres-arômes-naturels -> en:natural-citrus-flavouring",
+          "src": "off",
+          "line": 22871,
+          "why": "no `<` line in the block names the parent"
+        },
+        {
+          "kind": "IS_A",
+          "fact": "fr:blanc-d'oeuf-en-poudre-de-poules-élevées-au-sol -> en:powdered-egg-white",
+          "src": "off",
+          "line": 98168,
+          "why": "no `<` line in the block names the parent"
+        },
+        {
+          "kind": "IS_A",
+          "fact": "fr:cheddar-orange-fondu -> en:red-cheddar",
+          "src": "off",
+          "line": 6903,
+          "why": "no `<` line in the block names the parent"
+        },
+        {
+          "kind": "IS_A",
+          "fact": "fr:haricots-rouges-précuits -> en:red-bean",
+          "src": "off",
+          "line": 67750,
+          "why": "no `<` line in the block names the parent"
+        },
+        {
+          "kind": "IS_A",
+          "fact": "fr:haricots-rouges-réhydratés -> en:red-bean",
+          "src": "off",
+          "line": 67753,
+          "why": "no `<` line in the block names the parent"
+        },
+        {
+          "kind": "IS_A",
+          "fact": "fr:lait-de-brebis-thermisé -> en:sheep-milk",
+          "src": "off",
+          "line": 3492,
+          "why": "no `<` line in the block names the parent"
+        },
+        {
+          "kind": "IS_A",
+          "fact": "fr:miel-de-carotte-récolté-dans-le-gatinais -> en:honey-from-the-gâtinais",
+          "src": "off",
+          "line": 93877,
+          "why": "no `<` line in the block names the parent"
+        },
+        {
+          "kind": "IS_A",
+          "fact": "fr:miel-de-tilleul-de-picardie -> en:linden-honey",
+          "src": "off",
+          "line": 94068,
+          "why": "no `<` line in the block names the parent"
+        },
+        {
+          "kind": "IS_A",
+          "fact": "fr:morilles-séchées -> en:morel",
+          "src": "off",
+          "line": 84738,
+          "why": "no `<` line in the block names the parent"
+        },
+        {
+          "kind": "IS_A",
+          "fact": "fr:mélanges-de-miels-d'acacia-originaires-et-non-originaires-de-l'union-européenne -> en:blend-of-eu-and-non-eu-honeys",
+          "src": "off",
+          "line": 93845,
+          "why": "no `<` line in the block names the parent"
+        },
+        {
+          "kind": "IS_A",
+          "fact": "fr:noisettes-entières-torréfiées -> en:hazelnut-kernel",
+          "src": "off",
+          "line": 71038,
+          "why": "no `<` line in the block names the parent"
+        },
+        {
+          "kind": "IS_A",
+          "fact": "fr:poulard-d'australie -> en:rivet-wheat",
+          "src": "off",
+          "line": 26473,
+          "why": "no `<` line in the block names the parent"
+        },
+        {
+          "kind": "IS_A",
+          "fact": "fr:poulard-d'auvergne -> en:rivet-wheat",
+          "src": "off",
+          "line": 26469,
+          "why": "no `<` line in the block names the parent"
+        },
+        {
+          "kind": "IS_A",
+          "fact": "fr:pulpe-de-tomates-avec-morceaux-et-purée-de-tomates -> en:chopped-tomato",
+          "src": "off",
+          "line": 65848,
+          "why": "no `<` line in the block names the parent"
+        },
+        {
+          "kind": "IS_A",
+          "fact": "fr:purée-de-tomates-mi-réduite-reconstituée -> en:tomato-semi-concentrate",
+          "src": "off",
+          "line": 65711,
+          "why": "no `<` line in the block names the parent"
+        },
+        {
+          "kind": "IS_A",
+          "fact": "fr:pétanielle-noire-de-nice -> en:rivet-wheat",
+          "src": "off",
+          "line": 26477,
+          "why": "no `<` line in the block names the parent"
+        },
+        {
+          "kind": "IS_A",
+          "fact": "fr:riz-long-italien-étuvé -> en:long-grain-parboiled-rice",
+          "src": "off",
+          "line": 32294,
+          "why": "no `<` line in the block names the parent"
+        },
+        {
+          "kind": "IS_A",
+          "fact": "fr:viande-et-gras-de-mouton -> en:mutton",
+          "src": "off",
+          "line": 12050,
+          "why": "no `<` line in the block names the parent"
+        },
+        {
+          "kind": "IS_A",
+          "fact": "fr:yaourt-britannique-à-faible-teneur-en-matières-grasses -> en:skimmed-yogurt",
+          "src": "off",
+          "line": 4331,
+          "why": "no `<` line in the block names the parent"
+        },
+        {
+          "kind": "IS_A",
+          "fact": "la:morchella-conica -> en:morel",
+          "src": "off",
+          "line": 84746,
+          "why": "no `<` line in the block names the parent"
+        }
+      ],
+      "completeness": {
+        "expected": 6463,
+        "found": 6355,
+        "parent_names_with_no_entry": 0,
+        "missing": [
+          {
+            "kind": "IS_A",
+            "fact": "bg:пшеничен-декстрин -> en:e1400",
+            "src": "off",
+            "line": 1026
+          },
+          {
+            "kind": "IS_A",
+            "fact": "bg:сорбитолов-сироп -> en:e420(ii)",
+            "src": "off",
+            "line": 35777
+          },
+          {
+            "kind": "IS_A",
+            "fact": "de:flüssiges-pektin -> en:e440",
+            "src": "off",
+            "line": 803
+          },
+          {
+            "kind": "IS_A",
+            "fact": "en:american-anglerfish -> en:anglerfish",
+            "src": "off",
+            "line": 86401
+          },
+          {
+            "kind": "IS_A",
+            "fact": "en:aromatic-caramel -> en:caramel",
+            "src": "off",
+            "line": 106153
+          },
+          {
+            "kind": "IS_A",
+            "fact": "en:baby-corn -> en:sweet-corn",
+            "src": "off",
+            "line": 31433
+          },
+          {
+            "kind": "IS_A",
+            "fact": "en:beluga-lentils -> fr:lentilles-noires",
+            "src": "off",
+            "line": 69807
+          },
+          {
+            "kind": "IS_A",
+            "fact": "en:black-bean-flour -> en:black-beans",
+            "src": "off",
+            "line": 67638
+          },
+          {
+            "kind": "IS_A",
+            "fact": "en:black-carrot -> en:anthocyanin",
+            "src": "off",
+            "line": 61217
+          },
+          {
+            "kind": "IS_A",
+            "fact": "en:blue-lupin -> en:lupin",
+            "src": "off",
+            "line": 68253
+          },
+          {
+            "kind": "IS_A",
+            "fact": "en:bramley-apple-purée -> en:apple-purée",
+            "src": "off",
+            "line": 44086
+          },
+          {
+            "kind": "IS_A",
+            "fact": "en:carob-seed-flour -> en:carob",
+            "src": "off",
+            "line": 33125
+          },
+          {
+            "kind": "IS_A",
+            "fact": "en:caroube-dalmate -> en:carob-seeds",
+            "src": "off",
+            "line": 33119
+          },
+          {
+            "kind": "IS_A",
+            "fact": "en:chicken-broth -> en:chickens",
+            "src": "off",
+            "line": 103315
+          },
+          {
+            "kind": "IS_A",
+            "fact": "en:common-morel -> en:morels",
+            "src": "off",
+            "line": 84776
+          },
+          {
+            "kind": "IS_A",
+            "fact": "en:corn-dextrin -> en:e1400",
+            "src": "off",
+            "line": 1034
+          },
+          {
+            "kind": "IS_A",
+            "fact": "en:crushed-tomato -> en:chopped-tomatoes",
+            "src": "off",
+            "line": 65582
+          },
+          {
+            "kind": "IS_A",
+            "fact": "en:dried-kidney-beans -> en:red-beans",
+            "src": "off",
+            "line": 67741
+          },
+          {
+            "kind": "IS_A",
+            "fact": "en:emmer-flour -> en:emmer-wheat",
+            "src": "off",
+            "line": 26883
+          },
+          {
+            "kind": "IS_A",
+            "fact": "en:european-anglerfish-monkfish -> en:anglerfish",
+            "src": "off",
+            "line": 86405
+          },
+          {
+            "kind": "IS_A",
+            "fact": "en:extra-fine-sweat-peas -> fr:petits-pois-doux",
+            "src": "off",
+            "line": 69289
+          },
+          {
+            "kind": "IS_A",
+            "fact": "en:fructooligosaccharide -> en:sweetener",
+            "src": "off",
+            "line": 36192
+          },
+          {
+            "kind": "IS_A",
+            "fact": "en:fruit-pectin -> en:e440",
+            "src": "off",
+            "line": 806
+          },
+          {
+            "kind": "IS_A",
+            "fact": "en:green-chili-paste -> en:green-chili",
+            "src": "off",
+            "line": 64722
+          },
+          {
+            "kind": "IS_A",
+            "fact": "en:grey-salt-from-guérande -> en:sel-gris",
+            "src": "off",
+            "line": 10035
+          },
+          {
+            "kind": "IS_A",
+            "fact": "en:immature-winged-bean-seed -> en:winged-bean",
+            "src": "off",
+            "line": 67240
+          },
+          {
+            "kind": "IS_A",
+            "fact": "en:italian-pepper -> en:sweet-pepper",
+            "src": "off",
+            "line": 64367
+          },
+          {
+            "kind": "IS_A",
+            "fact": "en:large-eggs -> en:eggs",
+            "src": "off",
+            "line": 97515
+          },
+          {
+            "kind": "IS_A",
+            "fact": "en:leafy-balsam-pear-tips -> en:balsam-pear",
+            "src": "off",
+            "line": 58670
+          },
+          {
+            "kind": "IS_A",
+            "fact": "en:lysozyme-from-eggs -> en:e1105",
+            "src": "off",
+            "line": 984
+          },
+          {
+            "kind": "IS_A",
+            "fact": "en:malted-wholemeal-rye-flakes -> en:wholemeal-rye-flakes",
+            "src": "off",
+            "line": 29071
+          },
+          {
+            "kind": "IS_A",
+            "fact": "en:maltitol-syrup -> en:maltitol",
+            "src": "off",
+            "line": 35762
+          },
+          {
+            "kind": "IS_A",
+            "fact": "en:mannan-oligosaccharides -> en:sweetener",
+            "src": "off",
+            "line": 36229
+          },
+          {
+            "kind": "IS_A",
+            "fact": "en:melted-cheese-preparation -> fr:préparation-fromagère",
+            "src": "off",
+            "line": 9371
+          },
+          {
+            "kind": "IS_A",
+            "fact": "en:milk-chocolate-with-sweetener -> en:sweetener",
+            "src": "off",
+            "line": 38360
+          },
+          {
+            "kind": "IS_A",
+            "fact": "en:modified-tapioca-starch -> en:tapioca-starch",
+            "src": "off",
+            "line": 61955
+          },
+          {
+            "kind": "IS_A",
+            "fact": "en:monk-fruit-extract -> en:sweetener",
+            "src": "off",
+            "line": 36239
+          },
+          {
+            "kind": "IS_A",
+            "fact": "en:mono-and-diglycerides-of-fatty-acids-of-vegetable-origin -> en:e471",
+            "src": "off",
+            "line": 861
+          },
+          {
+            "kind": "IS_A",
+            "fact": "en:nameko -> en:pholiota",
+            "src": "off",
+            "line": 84869
+          },
+          {
+            "kind": "IS_A",
+            "fact": "en:nigari -> en:e511",
+            "src": "off",
+            "line": 890
+          },
+          {
+            "kind": "IS_A",
+            "fact": "en:oat-husk-fiber -> en:oat-fiber",
+            "src": "off",
+            "line": 99197
+          },
+          {
+            "kind": "IS_A",
+            "fact": "en:oligosaccharides -> en:sweetener",
+            "src": "off",
+            "line": 36167
+          },
+          {
+            "kind": "IS_A",
+            "fact": "en:parboiled-italian-black-whole-grain-rice -> en:italian-rice",
+            "src": "off",
+            "line": 32163
+          },
+          {
+            "kind": "IS_A",
+            "fact": "en:parboiled-organic-long-grain-rice -> en:parboiled-long-grain-rice",
+            "src": "off",
+            "line": 32299
+          },
+          {
+            "kind": "IS_A",
+            "fact": "en:pasteurised-egg-white-powder -> en:egg-white-powder",
+            "src": "off",
+            "line": 98154
+          },
+          {
+            "kind": "IS_A",
+            "fact": "en:peruvian-carob-gum -> en:e410",
+            "src": "off",
+            "line": 33149
+          },
+          {
+            "kind": "IS_A",
+            "fact": "en:petit-beurre -> en:biscuits",
+            "src": "off",
+            "line": 102378
+          },
+          {
+            "kind": "IS_A",
+            "fact": "en:potato-dextrin -> en:e1400",
+            "src": "off",
+            "line": 1015
+          },
+          {
+            "kind": "IS_A",
+            "fact": "en:rapeseed-lecithin -> en:e322(i)",
+            "src": "off",
+            "line": 624
+          },
+          {
+            "kind": "IS_A",
+            "fact": "en:raw-balsam-pear-pods -> en:balsam-pear",
+            "src": "off",
+            "line": 58676
+          },
+          {
+            "kind": "IS_A",
+            "fact": "en:raw-winged-bean-tuber -> en:tuber-vegetable",
+            "src": "off",
+            "line": 67226
+          },
+          {
+            "kind": "IS_A",
+            "fact": "en:red-chili-paste -> en:red-chili",
+            "src": "off",
+            "line": 64680
+          },
+          {
+            "kind": "IS_A",
+            "fact": "en:rehydrated-egg-white -> en:egg-white-powder",
+            "src": "off",
+            "line": 98141
+          },
+          {
+            "kind": "IS_A",
+            "fact": "en:roasted-buckwheat-kasha -> en:buckwheat-kasha",
+            "src": "off",
+            "line": 27783
+          },
+          {
+            "kind": "IS_A",
+            "fact": "en:sablé -> en:biscuits",
+            "src": "off",
+            "line": 100724
+          },
+          {
+            "kind": "IS_A",
+            "fact": "en:sheathed-woodtuft -> en:pholiota",
+            "src": "off",
+            "line": 84890
+          },
+          {
+            "kind": "IS_A",
+            "fact": "en:sheeps-or-goat-milk -> en:sheeps-milk",
+            "src": "off",
+            "line": 3454
+          },
+          {
+            "kind": "IS_A",
+            "fact": "en:shortbread -> en:biscuits",
+            "src": "off",
+            "line": 100708
+          },
+          {
+            "kind": "IS_A",
+            "fact": "en:shortbread-cookies-from-brittany -> en:shortbread-cookies",
+            "src": "off",
+            "line": 100734
+          },
+          {
+            "kind": "IS_A",
+            "fact": "en:skimmed-milk-yogurt-powder -> de:joghurtpulver",
+            "src": "off",
+            "line": 4261
+          },
+          {
+            "kind": "IS_A",
+            "fact": "en:skimmed-sheeps-milk -> en:sheeps-milk",
+            "src": "off",
+            "line": 3479
+          },
+          {
+            "kind": "IS_A",
+            "fact": "en:small-red-beans -> en:red-beans",
+            "src": "off",
+            "line": 67734
+          },
+          {
+            "kind": "IS_A",
+            "fact": "en:sorrel-or-acid -> en:acid",
+            "src": "off",
+            "line": 64059
+          },
+          {
+            "kind": "IS_A",
+            "fact": "en:soya-lecithin -> en:e322i",
+            "src": "off",
+            "line": 511
+          },
+          {
+            "kind": "IS_A",
+            "fact": "en:sunflower-lecithin -> en:e322(i)",
+            "src": "off",
+            "line": 571
+          },
+          {
+            "kind": "IS_A",
+            "fact": "en:tapioca-dextrin -> en:e1400",
+            "src": "off",
+            "line": 1006
+          },
+          {
+            "kind": "IS_A",
+            "fact": "en:tomato-pulp -> en:chopped-tomatoes",
+            "src": "off",
+            "line": 65617
+          },
+          {
+            "kind": "IS_A",
+            "fact": "en:turnip-rape-lecithin -> en:e322(i)",
+            "src": "off",
+            "line": 648
+          },
+          {
+            "kind": "IS_A",
+            "fact": "en:unhydrogenated-palm-and-coconut-oil -> en:unhydrogenated-palm-fat",
+            "src": "off",
+            "line": 17766
+          },
+          {
+            "kind": "IS_A",
+            "fact": "en:vitamin-and-mineral-blend -> en:minerals",
+            "src": "off",
+            "line": 106336
+          },
+          {
+            "kind": "IS_A",
+            "fact": "en:vitamin-and-mineral-blend -> en:vitamins",
+            "src": "off",
+            "line": 106336
+          },
+          {
+            "kind": "IS_A",
+            "fact": "en:white-and-yellow-beeswax -> en:e901",
+            "src": "off",
+            "line": 917
+          },
+          {
+            "kind": "IS_A",
+            "fact": "en:white-lupin -> en:lupin",
+            "src": "off",
+            "line": 68244
+          },
+          {
+            "kind": "IS_A",
+            "fact": "en:whole-sheep-milk -> en:sheeps-milk",
+            "src": "off",
+            "line": 3465
+          },
+          {
+            "kind": "IS_A",
+            "fact": "en:wholemeal-cereal-flakes -> de:getreideflocken",
+            "src": "off",
+            "line": 25426
+          },
+          {
+            "kind": "IS_A",
+            "fact": "en:xanthan-gum-and-guar-gum -> en:xanthan-gum",
+            "src": "off",
+            "line": 33197
+          },
+          {
+            "kind": "IS_A",
+            "fact": "en:yellow-lupin -> en:lupin",
+            "src": "off",
+            "line": 68261
+          },
+          {
+            "kind": "IS_A",
+            "fact": "es:bifidobacterias-y-otros-fermentos-lácticos -> en:lactic-acid-bacteria",
+            "src": "off",
+            "line": 1402
+          },
+          {
+            "kind": "IS_A",
+            "fact": "fi:omena--päärynä--ja-rypäletäysmehu-tiivisteestä -> fr:jus-de-poire-concentré",
+            "src": "off",
+            "line": 44262
+          },
+          {
+            "kind": "IS_A",
+            "fact": "fr:arômes-naturels-d'agrumes-avec-autres-arômes-naturels -> fr:arôme-naturel-d'agrumes",
+            "src": "off",
+            "line": 22872
+          },
+          {
+            "kind": "IS_A",
+            "fact": "fr:blanc-d'oeuf-en-poudre-de-poules-élevées-au-sol -> en:egg-white-powder",
+            "src": "off",
+            "line": 98169
+          },
+          {
+            "kind": "IS_A",
+            "fact": "fr:cheddar-orange-fondu -> fr:cheddar-orange",
+            "src": "off",
+            "line": 6904
+          },
+          {
+            "kind": "IS_A",
+            "fact": "fr:haricots-rouges-précuits -> en:red-beans",
+            "src": "off",
+            "line": 67751
+          },
+          {
+            "kind": "IS_A",
+            "fact": "fr:haricots-rouges-réhydratés -> en:red-beans",
+            "src": "off",
+            "line": 67754
+          },
+          {
+            "kind": "IS_A",
+            "fact": "fr:lait-de-brebis-thermisé -> en:sheeps-milk",
+            "src": "off",
+            "line": 3493
+          },
+          {
+            "kind": "IS_A",
+            "fact": "fr:miel-de-carotte-récolté-dans-le-gatinais -> fr:miel-du-gâtinais",
+            "src": "off",
+            "line": 93878
+          },
+          {
+            "kind": "IS_A",
+            "fact": "fr:miel-de-tilleul-de-picardie -> fr:miel-de-tilleul",
+            "src": "off",
+            "line": 94069
+          },
+          {
+            "kind": "IS_A",
+            "fact": "fr:mono--et-diglycérides-d'acides-gras-et-stéaroyl-2-lactylate-de-sodium -> en:e471",
+            "src": "off",
+            "line": 887
+          },
+          {
+            "kind": "IS_A",
+            "fact": "fr:mono--et-diglycérides-d'acides-gras-et-stéaroyl-2-lactylate-de-sodium -> en:sodium-stearoyl-2-lactylate",
+            "src": "off",
+            "line": 887
+          },
+          {
+            "kind": "IS_A",
+            "fact": "fr:morilles-séchées -> en:morels",
+            "src": "off",
+            "line": 84739
+          },
+          {
+            "kind": "IS_A",
+            "fact": "fr:mélanges-de-miels-d'acacia-originaires-et-non-originaires-de-l'union-européenne -> fr:mélange-de-miels-originaires-et-non-originaires-de-l'ue",
+            "src": "off",
+            "line": 93846
+          },
+          {
+            "kind": "IS_A",
+            "fact": "fr:noisettes-entières-torréfiées -> fr:noisettes-entières",
+            "src": "off",
+            "line": 71039
+          },
+          {
+            "kind": "IS_A",
+            "fact": "fr:poulard-d'australie -> en:poulard-wheat",
+            "src": "off",
+            "line": 26474
+          },
+          {
+            "kind": "IS_A",
+            "fact": "fr:poulard-d'auvergne -> en:poulard-wheat",
+            "src": "off",
+            "line": 26470
+          },
+          {
+            "kind": "IS_A",
+            "fact": "fr:pulpe-de-tomates-avec-morceaux-et-purée-de-tomates -> en:chopped-tomatoes",
+            "src": "off",
+            "line": 65850
+          },
+          {
+            "kind": "IS_A",
+            "fact": "fr:purée-de-pommes-concentrée -> en:apple-purée",
+            "src": "off",
+            "line": 44094
+          },
+          {
+            "kind": "IS_A",
+            "fact": "fr:purée-de-pommes-françaises -> en:apple-purée",
+            "src": "off",
+            "line": 44091
+          },
+          {
+            "kind": "IS_A",
+            "fact": "fr:purée-de-tomates-mi-réduite-reconstituée -> fr:purée-de-tomate-mi-réduite",
+            "src": "off",
+            "line": 65712
+          },
+          {
+            "kind": "IS_A",
+            "fact": "fr:pétanielle-noire-de-nice -> en:poulard-wheat",
+            "src": "off",
+            "line": 26478
+          },
+          {
+            "kind": "IS_A",
+            "fact": "fr:riz-long-italien-étuvé -> en:parboiled-long-grain-rice",
+            "src": "off",
+            "line": 32295
+          },
+          {
+            "kind": "IS_A",
+            "fact": "fr:riz-thaï-complet-étuvé -> en:thaï-rice",
+            "src": "off",
+            "line": 32739
+          },
+          {
+            "kind": "IS_A",
+            "fact": "fr:sorbitols-et-glycérol -> en:e420",
+            "src": "off",
+            "line": 35773
+          },
+          {
+            "kind": "IS_A",
+            "fact": "fr:viande-et-gras-de-mouton -> en:sheeps-meat",
+            "src": "off",
+            "line": 12051
+          },
+          {
+            "kind": "IS_A",
+            "fact": "fr:yaourt-britannique-à-faible-teneur-en-matières-grasses -> en:low-fat-yogurt",
+            "src": "off",
+            "line": 4332
+          },
+          {
+            "kind": "IS_A",
+            "fact": "la:morchella-conica -> en:morels",
+            "src": "off",
+            "line": 84747
+          },
+          {
+            "kind": "IS_A",
+            "fact": "nl:e942-en-e941 -> en:e941",
+            "src": "off",
+            "line": 944
+          },
+          {
+            "kind": "IS_A",
+            "fact": "nl:e942-en-e941 -> en:e942",
+            "src": "off",
+            "line": 944
+          },
+          {
+            "kind": "IS_A",
+            "fact": "nl:scharrelei-eiwitpoeder -> en:egg-white-powder",
+            "src": "off",
+            "line": 98166
+          }
+        ]
+      }
+    },
+    "synonym_reading": {
+      "checked": 19118,
+      "confirmed": 19118,
+      "by_kind": {
+        "Ingredient": 5895,
+        "IS_A": 6348,
+        "CARRIES": 76,
+        "diet": 503,
+        "Recall field": 6296
+      },
+      "precision": 1.0,
+      "passed": true,
+      "misses": [],
+      "completeness": {
+        "expected": 6424,
+        "found": 6424,
+        "parent_names_with_no_entry": 39,
+        "missing": []
+      }
+    },
+    "prediction": "100%",
+    "pass_rule": "100% under the preregistered rule"
+  },
+  "h2": {
+    "claims": 20,
+    "products": 2,
+    "bindings": {
+      "1": 116,
+      "2": 12,
+      "3": 38,
+      "4": 2
+    },
+    "failures_per_rule": {
+      "1": 0,
+      "2": 0,
+      "3": 0,
+      "4": 0
+    },
+    "failures": [],
+    "passed": true
+  },
+  "h3": {
+    "run": "run-loop",
+    "run_kind": "fixture",
+    "control": {
+      "fault": 0,
+      "name": "control",
+      "applied": "none (control)",
+      "exit": 0,
+      "check_passed": true
+    },
+    "void": false,
+    "caught": 12,
+    "of": 12,
+    "missed": [],
+    "faults": [
+      {
+        "fault": 1,
+        "name": "An IS_A edge to the wrong parent",
+        "applied": "az:manna-yarması -> en:wheat-groats now points to bg:био-пшенично-брашно",
+        "exit": 1,
+        "check_passed": false,
+        "caught": true,
+        "named_by": "citation: IS_A az:manna-yarması -> bg:био-пшенично-брашно (src off, line 26078): no `<` line in the block names the parent"
+      },
+      {
+        "fault": 2,
+        "name": "A removed allergen property",
+        "applied": "CARRIES en:almond-protein -> en:nuts and its allergens value removed",
+        "exit": 1,
+        "check_passed": false,
+        "caught": true,
+        "named_by": "completeness: CARRIES en:almond-protein -> en:nuts is stated at src off, line 36454, and missing"
+      },
+      {
+        "fault": 3,
+        "name": "A citation line shifted by one block",
+        "applied": "IS_A az:manna-yarması -> en:wheat-groats line 26078 set to 26083",
+        "exit": 1,
+        "check_passed": false,
+        "caught": true,
+        "named_by": "citation: IS_A az:manna-yarması -> en:wheat-groats (src off, line 26083): no `<` line in the block names the parent"
+      },
+      {
+        "fault": 4,
+        "name": "A Source with a changed sha256",
+        "applied": "Source off sha256 first character 8 -> 9",
+        "exit": 1,
+        "check_passed": false,
+        "caught": true,
+        "named_by": "store: Source off sha256 is not the locked value"
+      },
+      {
+        "fault": 5,
+        "name": "An invented source URL not in the approvals",
+        "applied": "Source invented added; az:manna-yarması src set to invented",
+        "exit": 1,
+        "check_passed": false,
+        "caught": true,
+        "named_by": "citation: Ingredient az:manna-yarması (src invented, line 26079): src 'invented' is not a locked taxonomy snapshot"
+      },
+      {
+        "fault": 6,
+        "name": "An approval line removed",
+        "applied": "approvals.jsonl line 1 (approve off) removed",
+        "exit": 1,
+        "check_passed": false,
+        "caught": true,
+        "named_by": "approvals: the store cites source off, but run-loop has no approve line for it and its mapping"
+      },
+      {
+        "fault": 7,
+        "name": "A claim bound to a fact that does not exist",
+        "applied": "claim ad.diet uses no_such_fact",
+        "exit": 1,
+        "check_passed": false,
+        "caught": true,
+        "named_by": "rule 1: ad.diet uses \"no_such_fact\", but daybreak-bar has no such fact."
+      },
+      {
+        "fault": 8,
+        "name": "A template slot naming an undeclared fact",
+        "applied": "trust.sources template names {no_such_fact}",
+        "exit": 1,
+        "check_passed": false,
+        "caught": true,
+        "named_by": "rebuild: KeyError: 'no_such_fact'"
+      },
+      {
+        "fault": 9,
+        "name": "A Recall with a firm name left in a property",
+        "applied": "Recall '' gets a firm property (the record's recalling_firm)",
+        "exit": 1,
+        "check_passed": false,
+        "caught": true,
+        "named_by": "citation: Recall field Recall (empty recall number) firm (src fda, line ): the record does not hold the same value in that field"
+      },
+      {
+        "fault": 10,
+        "name": "A LISTS edge to an ingredient not in the printed list",
+        "applied": "LISTS F-0001-2025 -> az:manna-yarması added",
+        "exit": 1,
+        "check_passed": false,
+        "caught": true,
+        "named_by": "store: LISTS F-0001-2025 -> az:manna-yarması is not in a direct import of the approved sources"
+      },
+      {
+        "fault": 11,
+        "name": "A non-canonical ingredient id",
+        "applied": "Ingredient az:manna-yarması renamed 'az:manna-yarması X'",
+        "exit": 1,
+        "check_passed": false,
+        "caught": true,
+        "named_by": "citation: Ingredient az:manna-yarması X (src off, line 26079): the first name line gives 'az:manna-yarması'"
+      },
+      {
+        "fault": 12,
+        "name": "A snapshot byte changed after the lock",
+        "applied": "byte 1,585,526 of data/sources/off-ingredients/ingredients.txt XOR 1",
+        "exit": 1,
+        "check_passed": false,
+        "caught": true,
+        "named_by": "import: source off: data/sources/off-ingredients/ingredients.txt has sha256 96c2aad478958b310a45fe26ff8009aa95d8a83101efbec4a8ad586f166e4fed, the lock says 89402aa615dc7647b370f64d9199941302a74e557fa2ed11af7e5f93cd64313b"
+      }
+    ],
+    "passed": true,
+    "prediction": "at least 10 of 12",
+    "first_run": {
+      "check": "Task 31 check at 4cacb44",
+      "run": "run-loop",
+      "caught": 1,
+      "missed": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "control_passed": true,
+      "note": "eval/PREREG-builder.md, note of 8 Dec 2026, items 5 and 6"
+    }
+  },
+  "h4": {
+    "clone_of": "1db8a09",
+    "committed_sha256": "08b0c3290fe9eefb2f389d7f624894a008c6e3b1b18e5e01773e0ac5ecbea548",
+    "builds": [
+      {
+        "build": 1,
+        "exit": 0,
+        "sha256": "08b0c3290fe9eefb2f389d7f624894a008c6e3b1b18e5e01773e0ac5ecbea548"
+      },
+      {
+        "build": 2,
+        "exit": 0,
+        "sha256": "08b0c3290fe9eefb2f389d7f624894a008c6e3b1b18e5e01773e0ac5ecbea548"
+      }
+    ],
+    "replays": [
+      {
+        "run": "run-loop",
+        "run_kind": "fixture",
+        "exit": 0,
+        "identical": true,
+        "says": [
+          "replay run-loop: plan.json (and any plan.vN.json), graph-delta.json and check.json are byte-identical."
+        ]
+      },
+      {
+        "run": "run-revise",
+        "run_kind": "fixture",
+        "exit": 0,
+        "identical": true,
+        "says": [
+          "replay run-revise: plan.json (and any plan.vN.json), graph-delta.json and check.json are byte-identical."
+        ]
+      }
+    ],
+    "real_run_replayed": false,
+    "passed": true
+  },
+  "d1": [
+    {
+      "run": "run-min",
+      "run_kind": "fixture",
+      "proposed_by": "claude",
+      "decided_by": [],
+      "proposed": {
+        "needs": 2,
+        "sources": 3,
+        "mappings": 2
+      },
+      "sources_latest_decision": {
+        "approve": 0,
+        "reject": 0,
+        "use": 0,
+        "ask": 0,
+        "undecided": 3
+      },
+      "mappings_latest_decision": {
+        "approve": 0,
+        "reject": 0,
+        "use": 0,
+        "ask": 0,
+        "undecided": 2
+      },
+      "asked_lines": 0,
+      "valid": {
+        "sources_200": 2,
+        "sources": 3,
+        "mappings_real_tool_and_fields": 2,
+        "mappings": 2
+      },
+      "agreement": {
+        "sources": {
+          "both": 2,
+          "only_plan": [
+            "https://example.com/snack-bar-list"
+          ],
+          "only_template": [
+            "https://world.openfoodfacts.org/"
+          ]
+        },
+        "needs": {
+          "both": 2,
+          "only_plan": [],
+          "only_template": [
+            "need-3"
+          ]
+        },
+        "rule": "a need is in both when it shares a source URL with a need of the other plan"
+      }
+    },
+    {
+      "run": "run-loop",
+      "run_kind": "fixture",
+      "proposed_by": "claude",
+      "decided_by": [
+        "script"
+      ],
+      "proposed": {
+        "needs": 2,
+        "sources": 3,
+        "mappings": 2
+      },
+      "sources_latest_decision": {
+        "approve": 2,
+        "reject": 0,
+        "use": 0,
+        "ask": 0,
+        "undecided": 1
+      },
+      "mappings_latest_decision": {
+        "approve": 2,
+        "reject": 0,
+        "use": 0,
+        "ask": 0,
+        "undecided": 0
+      },
+      "asked_lines": 0,
+      "valid": {
+        "sources_200": 2,
+        "sources": 3,
+        "mappings_real_tool_and_fields": 2,
+        "mappings": 2
+      },
+      "agreement": {
+        "sources": {
+          "both": 2,
+          "only_plan": [
+            "https://example.com/snack-bar-list"
+          ],
+          "only_template": [
+            "https://world.openfoodfacts.org/"
+          ]
+        },
+        "needs": {
+          "both": 2,
+          "only_plan": [],
+          "only_template": [
+            "need-3"
+          ]
+        },
+        "rule": "a need is in both when it shares a source URL with a need of the other plan"
+      }
+    },
+    {
+      "run": "run-revise",
+      "run_kind": "fixture",
+      "proposed_by": "claude",
+      "decided_by": [
+        "script"
+      ],
+      "proposed": {
+        "needs": 2,
+        "sources": 3,
+        "mappings": 2
+      },
+      "sources_latest_decision": {
+        "approve": 2,
+        "reject": 0,
+        "use": 1,
+        "ask": 0,
+        "undecided": 0
+      },
+      "mappings_latest_decision": {
+        "approve": 2,
+        "reject": 0,
+        "use": 0,
+        "ask": 0,
+        "undecided": 0
+      },
+      "asked_lines": 1,
+      "valid": {
+        "sources_200": 2,
+        "sources": 3,
+        "mappings_real_tool_and_fields": 2,
+        "mappings": 2
+      },
+      "agreement": {
+        "sources": {
+          "both": 2,
+          "only_plan": [
+            "https://example.com/snack-bar-list"
+          ],
+          "only_template": [
+            "https://world.openfoodfacts.org/"
+          ]
+        },
+        "needs": {
+          "both": 2,
+          "only_plan": [],
+          "only_template": [
+            "need-3"
+          ]
+        },
+        "rule": "a need is in both when it shares a source URL with a need of the other plan"
+      }
+    }
+  ],
+  "d2": {
+    "status": "not run",
+    "reason": "the owner's run food-001 is not committed as complete yet, so the second brief is not run (clarification 5)",
+    "k": null,
+    "n": null
+  },
+  "c1": {
+    "ledger": "runs/ledger.jsonl",
+    "ledger_exists": false,
+    "calls": 0,
+    "unsettled_reservations": 0,
+    "per_step": {},
+    "per_model": {},
+    "total_usd": 0,
+    "real_run_usd": 0,
+    "prediction_usd": 5.0,
+    "cap_total_usd": 60.0,
+    "cap_run_usd": 12.0,
+    "prices_date": "2026-11-03"
+  }
+}

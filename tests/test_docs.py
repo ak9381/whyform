@@ -206,5 +206,50 @@ class Docs(unittest.TestCase):
             self.assertEqual((sum(h[1] == 'ancestor' for h in hits), len(hits)), (d[key]['ancestor_only'], d[key]['total']), key)
 
 
+class Builder(unittest.TestCase):
+    """results/BUILDER.md is made from results/builder.json, and the README quotes it."""
+
+    def setUp(self):
+        import sys
+        sys.path.insert(0, os.path.join(ROOT, 'eval'))
+        import run_builder
+        self.rb, self.o, self.md = run_builder, res('builder.json'), read('results', 'BUILDER.md')
+
+    def test_the_md_is_the_json(self):
+        self.assertEqual(self.md, self.rb.report(self.o))
+
+    def test_plain_words_and_an_honest_first_line(self):
+        self.assertNotRegex(self.md, '[\u2013\u2014]')
+        self.assertNotIn('learn', self.md.lower())
+        real = self.o['runs']['real_run']
+        owner = real['kind'] == 'real' and real['status'] == 'complete'
+        self.assertEqual(self.md.startswith('Built by the Whyform builder. Planned by Claude. Approved by the owner.'), owner)
+        if not owner:  # never claim a real run, an approval or a model call that did not happen
+            self.assertFalse(os.path.exists(os.path.join(ROOT, 'runs', 'food-001', 'check.json')))
+            self.assertIn("food-001, is not committed yet", self.md.splitlines()[0])
+            self.assertTrue(all(r['kind'] == 'fixture' for r in self.o['runs']['scored']))
+
+    def test_n_and_date_in_every_result(self):
+        o = self.o
+        self.assertEqual(o['date'], self.rb.DATE)
+        self.assertIn(f"n = {n(o['h1']['preregistered']['checked'])} facts, {o['date']}", self.md)
+        self.assertIn(f"n = 12 faults, {o['date']}", self.md)
+        self.assertEqual(len(o['h3']['faults']), 12)
+        self.assertEqual(o['h3']['caught'], sum(f['caught'] for f in o['h3']['faults']))
+        self.assertTrue(o['h3']['control']['check_passed'])
+
+    def test_readme_quotes_the_builder_numbers(self):
+        o, doc = self.o, read(README)
+        p, s, h3 = o['h1']['preregistered'], o['h1']['synonym_reading'], o['h3']
+        self.assertIn(f"### 4. Builder harness (fixture runs, run {o['date']})", doc)
+        self.assertIn(f"confirms {n(p['confirmed'])} of {n(p['checked'])} imported facts in `whyform.rl` under the "
+                      f"preregistered rule: a **{'pass' if p['passed'] else 'fail'}**, because {len(p['misses'])} `IS_A` edges", doc)
+        self.assertIn(f"it confirms {n(s['confirmed'])} of {n(s['checked'])}.", doc)
+        self.assertIn(f"caught {h3['caught']} of 12 seeded faults with a clean control, against "
+                      f"{h3['first_run']['caught']} of 12 before the fix", doc)
+        self.assertTrue(o['h4']['passed'])
+        self.assertIn(f"Spent on model calls so far: {o['c1']['total_usd']:.2f} dollars.", doc)
+
+
 if __name__ == '__main__':
     unittest.main()

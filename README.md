@@ -188,7 +188,7 @@ It is small on purpose: it trains in seconds, runs in a browser tab, and each ax
 
 ## Results (preregistered)
 
-Three evaluations, each preregistered. `bash repro.sh` reruns all three. Every number below is copied from a file in `results/`; `tests/test_docs.py` checks that it still matches.
+Four evaluations, each preregistered. `bash repro.sh` reruns all four. Every number below is copied from a file in `results/`; `tests/test_docs.py` checks that it still matches.
 
 On 7 Dec the page tagline became a line like every other, built from the recipe, so each product now has 19 lines in the held-out eval and 8 in the catalogue eval, and both were rerun once; the counts that moved are listed in the dated notes at the end of `eval/PREREG.md` and `eval/PREREG-catalogue.md`.
 
@@ -244,6 +244,10 @@ en:cream-cheese -> en:cheese -> en:dairy -> carries en:milk
 ```
 
 The wheat, egg and tree nut tables are secondary and change no pass rule: the walk derives none of them in the records that count (row 5). A list that says "flour" reaches no gluten in this taxonomy.
+
+### 4. Builder harness (fixture runs, run 2026-12-08)
+
+`eval/PREREG-builder.md` governs it. The owner's real run, `food-001`, is not committed yet, so these numbers come from the committed fixture runs (hand-written responses, approvals by a script). `python eval/run_builder.py` reruns unchanged once it is. A second reader confirms 19,050 of 19,118 imported facts in `whyform.rl` under the preregistered rule: a **fail**, because 68 `IS_A` edges name the parent by a synonym. Under a synonym reading added after that run, it confirms 19,118 of 19,118. The builder's check caught 12 of 12 seeded faults with a clean control, against 1 of 12 before the fix in the dated note. Two offline rebuilds give the committed export, and both fixture runs replay byte for byte. Spent on model calls so far: 0.00 dollars. Details: `results/BUILDER.md`.
 
 ## Where the data lives
 
