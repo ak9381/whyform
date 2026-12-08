@@ -301,7 +301,7 @@ def report(o):
          'that names the parent by a synonym, not by its id.', '',
          f"H3 seeded faults: {fb['caught']} of 12 caught by the check as first built.", '',
          '# Builder harness results', '',
-         f"Preregistration: `eval/PREREG-builder.md`, with its note of 8 Dec 2026. Run {o['date']}, offline (sockets "
+         f"Preregistration: `eval/PREREG-builder.md`, with its two dated notes of 8 Dec 2026. Run {o['date']}, offline (sockets "
          'blocked, no key, no model call). Raw numbers: `results/builder.json`. Rerun: `python eval/run_builder.py`.', '',
          '## Which runs were scored', '',
          '| Run | Folder | Kind | Status |', '|---|---|---|---|']
@@ -352,7 +352,7 @@ def report(o):
           f"| As first built ({fb['check']}) | first set | {fb['caught']} of 12 | {', '.join(map(str, fb['missed']))} |",
           f"| Revised, blind retest | new targets, fixed in a note before the run | {bl['caught']} of 12 | {missed(bl)} |",
           f"| Revised, not blind | first set again, after the rewrite | {sa['caught']} of 12 | {missed(sa)} |", '',
-          f"The preregistered result is the first row: {fb['caught']} of 12, a fail. The check as first built did not read "
+          f"The preregistered result is the first row: {fb['caught']} of 12, a fail. It is recorded from the first run at 4cacb44, not rerun. The check as first built did not read "
           'the committed store. The revised check was written after seeing those misses, so the third row is not '
           'evidence. The blind retest uses the same twelve kinds with new targets, fixed in the second note of 8 Dec '
           'in `eval/PREREG-builder.md` before anyone looked at which items they pick, and it ran once. Seeded faults '

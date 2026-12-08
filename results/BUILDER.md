@@ -6,7 +6,7 @@ H3 seeded faults: 1 of 12 caught by the check as first built.
 
 # Builder harness results
 
-Preregistration: `eval/PREREG-builder.md`, with its note of 8 Dec 2026. Run 2026-12-08, offline (sockets blocked, no key, no model call). Raw numbers: `results/builder.json`. Rerun: `python eval/run_builder.py`.
+Preregistration: `eval/PREREG-builder.md`, with its two dated notes of 8 Dec 2026. Run 2026-12-08, offline (sockets blocked, no key, no model call). Raw numbers: `results/builder.json`. Rerun: `python eval/run_builder.py`.
 
 ## Which runs were scored
 
@@ -125,7 +125,7 @@ Each fault applied alone to a fresh copy of the repository holding `run-loop` (f
 | Revised, blind retest | new targets, fixed in a note before the run | 12 of 12 | none |
 | Revised, not blind | first set again, after the rewrite | 12 of 12 | none |
 
-The preregistered result is the first row: 1 of 12, a fail. The check as first built did not read the committed store. The revised check was written after seeing those misses, so the third row is not evidence. The blind retest uses the same twelve kinds with new targets, fixed in the second note of 8 Dec in `eval/PREREG-builder.md` before anyone looked at which items they pick, and it ran once. Seeded faults are easier than real ones, so every row is an upper bound.
+The preregistered result is the first row: 1 of 12, a fail. It is recorded from the first run at 4cacb44, not rerun. The check as first built did not read the committed store. The revised check was written after seeing those misses, so the third row is not evidence. The blind retest uses the same twelve kinds with new targets, fixed in the second note of 8 Dec in `eval/PREREG-builder.md` before anyone looked at which items they pick, and it ran once. Seeded faults are easier than real ones, so every row is an upper bound.
 
 What the revised check compares against: for some rules it compares the store with a fresh direct import of the approved sources, so it uses the importer's own behaviour as the reference. Those rules catch a store that drifted from what the importer writes. They cannot catch a fault in the importer itself, because both sides would carry it. The citation reader, the completeness count and the lock checks do not use the importer.
 
