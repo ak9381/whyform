@@ -31,8 +31,8 @@ In FDA recalls for major food allergens from fiscal years 2013 to 2019, labellin
 ## Review in 60 seconds
 
 1. Open https://whyform.pages.dev/studio?demo=whey. The graph loads into Relate (WebAssembly) in your tab. No key, no server.
-2. Press **Pea protein to whey** and read the panel under it: one hop finds nothing, the graph finds milk 2 hops up, and 11 lines are rewritten. Press **Show lines** to see the path behind any of them.
-3. Under **Real data**, press **Same switch across 1,000 real bars**. The same change ripples through every real bar we linked to a test pea-protein supplier.
+2. Press **Make the switch** (your supplier switches pea protein to whey) and read the panel: one hop finds nothing, the graph finds milk 2 hops up, and 11 lines are rewritten. The path ends at its source line in the Open Food Facts taxonomy. Press **Show the lines** to see the path behind any of them, or **Undo**.
+3. Under **On real data**, press **Same switch on 1,000 real bars**. The same change ripples through every real bar we linked to a test pea-protein supplier.
 4. Press **Find a bar one hop misses**. Open Food Facts bar 00102469 declares milk; one hop finds gluten, peanuts and sesame but not milk; the graph walk finds milk through buttermilk, a kind of dairy. Or search any of the 1,000 bars by code or ingredient.
 
 On your machine, after the setup below (Python 3.12 venv, Node 22): `python3 -m http.server -d docs 8000`, then open http://localhost:8000/studio.html?demo=whey. `bash repro.sh` reruns every test and every measurement in about a minute and a half, and ends with `REPRO OK`.
@@ -44,9 +44,9 @@ Move a cursor across a map of real web page sections and the page rebuilds itsel
 ## Longer tour
 
 1. Open https://whyform.pages.dev/studio (or serve the folder yourself: `python3 -m http.server -d docs 8000`, then http://localhost:8000/studio.html). The whole graph loads into Relate compiled to WebAssembly in your tab. No key, no server.
-2. Follow the steps on the rail: a short brief (your product name and market), the Graph step (the builder's plan, where the owner approves each source and mapping and saves the approvals as a file; once a completed run is in the graph it shows that run read-only), six quick taste pairs (or skip) and your taste profile, pick a reader and read their analysis, then **drag the ring on the design map**. Each slot of the page is retrieved from the nearest real sections; the strings show which ones. The line under the map reports how long Relate took on your machine.
-3. Open **Facts** and press **Pea protein to whey**. The panel under it reads: one hop finds nothing, the graph finds milk 2 hops up, 11 lines rewritten, and the returns answer was approved and is still true, so it is kept.
-4. Open **Graph** for the canvas of the product's neighbourhood (eye or tree view, hops and spacing sliders).
+2. Follow the steps on the rail: a short brief (your product name and market), the Graph step (the builder's plan, where the owner approves each source and mapping and saves the approvals as a file; once a completed run is in the graph it shows that run read-only), six quick taste pairs (or skip) and your taste on the map, pick a reader, then **drag the ring on the design map** (Design). The preview switches between Page, Ads, Google result, AI answer and Email; **Why** shows each section's page job, its pattern and a design hypothesis label. Each slot of the page is retrieved from the nearest real sections; the strings show which ones. The line under the map reports how long Relate took on your machine.
+3. In **Keep it true**, press **Make the switch**. The panel reads: one hop finds nothing, the graph finds milk 2 hops up, 11 lines rewritten, and "Kept: the returns answer. Approved and still true."
+4. The **Graph** step also holds the canvas of the product's neighbourhood (eye or tree view, hops and spacing sliders); click any dot to see its source line. **Grow** downloads every output.
 
 Or from a terminal (Python 3.12):
 
@@ -88,7 +88,7 @@ Readers in the demo: a parent buying for a child with a milk allergy, a gym regu
 
 ## What Whyform generates
 
-All of it is derived from the graph in your browser, and the Ship step downloads each file:
+All of it is derived from the graph in your browser, and the Grow step downloads each file:
 
 - the product page, as one HTML file
 - a search ad: three headlines and two descriptions, each within Google's responsive search ad length limits (headlines up to 30 characters, descriptions up to 90, per [Google Ads Help](https://support.google.com/google-ads/answer/7684791)). Each part shows its count, and every demo state in the tests fits (`tests/test_ads.py`). When too few true lines fit, the ad is left out (in `copy.txt`)

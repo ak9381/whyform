@@ -154,11 +154,12 @@ function setupGraph() {
   // ---------- states ----------
   const cg = $('#cg');
   let hops = 2, playing = !reduced, timer = 0, undone = false;
+  const found = nice(wf.query('MATCH (:Ingredient {id: $i})-[:CARRIES]->(a:Allergen) RETURN a.id AS a', { i: chain.at(-1) })[0]?.a ?? 'milk');
   const out = () => {
     const s = cg.dataset.state;
     $('#cgOut').textContent = s === 'before' ? 'Pea protein carries no allergen.'
-      : hops >= chain.length - 1 ? `Milk found ${chain.length - 1} hops up. ${res.lines.length} lines rewritten.`
-        : hops ? `Milk not reached in ${hops} hop${hops === 1 ? '' : 's'}. The page keeps “No dairy ingredients”.` : 'Whey protein isolate alone: no milk.';
+      : hops >= chain.length - 1 ? `One hop finds nothing. The graph finds ${found} ${chain.length - 1} hops up.`
+        : hops ? `Milk not reached in ${hops} hop${hops === 1 ? '' : 's'}. The page keeps “No dairy ingredients”.` : 'One hop finds nothing.';
   };
   const set = s => {
     cg.dataset.state = s;

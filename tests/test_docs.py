@@ -84,8 +84,6 @@ class Docs(unittest.TestCase):
         lead = (f"On {self.wasm['n_changes']} changes to {n(self.cat['n_products'])} real bars, ")
         self.has(README, re.escape(lead + f"Whyform recomputes {share} of the products a full flat recompute does "
                                    f"({n(b['graph']['recomputed'])} of {n(b['c_flat']['recomputed'])}, run {self.cat['date']})"), 'README lead share')
-        self.has(LANDING, re.escape(lead + f"the graph recomputes {share} of the products a full flat recompute does") + r'[^<]*' + re.escape(f"({self.cat['date']})"),
-                 'landing lead share')
         m = self.cat['miss_rate']
         self.has(README, re.escape(f"misses {n(m['missed_one_hop'])} of {n(m['declared'])} declared allergens "
                                    f"({pct(m['one_hop'])}, n = {m['products']} products); the taxonomy walk misses "
@@ -148,12 +146,16 @@ class Docs(unittest.TestCase):
 
     def test_landing_numbers(self):
         m = self.cat['miss_rate']
-        self.has(LANDING, re.escape(f'<p class="n red">{pct(m["one_hop"])}</p><p>missed by one hop</p>'
-                                    f'<p class="nn">{n(m["missed_one_hop"])} of {n(m["declared"])} declared allergens</p>'), 'one-hop miss rate')
+        self.has(LANDING, re.escape(f'<p class="n red">{pct(m["one_hop"])}</p><p>of declared allergens missed by a one-hop lookup</p>'
+                                    f'<p class="nn">{n(m["missed_one_hop"])} of {n(m["declared"])}, {m["products"]} real bars</p>'), 'one-hop miss rate')
         self.has(LANDING, re.escape(f'<p class="n teal">{pct(m["walk"])}</p><p>missed by the graph walk</p>'
                                     f'<p class="nn">{n(m["missed_walk"])} of {n(m["declared"])}</p>'), 'walk miss rate')
-        self.has(LANDING, re.escape(f'<p class="n plum">{n(m["products"])}</p><p>real bars</p>'), 'bars')
-        self.has(LANDING, re.escape('Drafts for a person, not a label.'), 'draft label')
+        # the PIRG tile carries the same count as the README sentence that cites it
+        pirg = re.search(r'top cause: (\d+) of (\d+) \((\d+)%\)', self.docs[README]).groups()
+        self.has(LANDING, re.escape(f'<p class="n plum">{pirg[2]}%</p><p>of US recall announcements in 2024 were undeclared allergens</p>'
+                                    f'<p class="nn">{pirg[0]} of {pirg[1]}, <a href="{PIRG}">U.S. PIRG Education Fund</a></p>'), 'PIRG tile')
+        self.assertEqual(pirg, ('101', '296', '34'))
+        self.has(LANDING, re.escape('Drafts for a person, not a label or a safety check.'), 'draft label')
         self.has(LANDING, re.escape('Sample numbers, fictional brand'), 'sample label')
 
     def test_node_and_relationship_count(self):
