@@ -17,7 +17,7 @@ Everything runs in your browser tab. No key, no sign-in, no model in the page. A
 1. **Brief.** A note: "We are a food marketing agency and we want to build our domain graph." (`runs/briefs/food-us.json`)
 2. **Graph.** The builder's planning step proposes the data, the owner approves each source, and fixed import tools load it with a source on every fact. Today's graph comes from an offline build with no model call (see "How the domain graph was built").
 3. **Taste, Reader, Design.** Six quick taste pairs, pick a reader, then drag the ring on the design map. The page and the ads rebuild from real web page sections, placed by our own small design model.
-4. **Keep it true.** The supplier switches pea protein to whey. One hop finds nothing. The graph finds milk 2 hops up. 11 lines rewrite themselves, the allergy answer moves to the top, and approved lines that are still true are kept.
+4. **Keep it true.** The supplier switches pea protein to whey. One hop finds nothing. The graph finds milk 2 hops up. 11 lines rewrite themselves, the diet answer drops to the bottom, and approved lines that are still true are kept.
 5. **Grow.** The page, ads, Google result, AI answer, email, product schema and a brand kit, each with a **Why**.
 
 Every output is a draft for a person, never a label or a safety check.
@@ -25,10 +25,10 @@ Every output is a draft for a person, never a label or a safety check.
 ## Review in 60 seconds
 
 1. Open https://whyform.pages.dev/studio?demo=whey. The graph loads into Relate (WebAssembly) in your tab and the studio opens on **Keep it true**.
-2. Press **Make the switch** (your supplier switches pea protein to whey). The panel reads: one hop finds nothing, the graph finds milk 2 hops up, 11 lines rewritten, and "Kept: the returns answer. Approved and still true." The allergy answer moves to the top of the page.
-3. Press **Why** in the preview bar. Open the why on a line: its path ends at its source line in the Open Food Facts taxonomy. Open the why on a section: its page job, its pattern and the real sections it was retrieved from, with the label "A design hypothesis, not a measured result."
+2. Press **Make the switch** (your supplier switches pea protein to whey). The panel reads: one hop finds nothing, the graph finds milk 2 hops up, 11 lines rewritten, and "Kept: the returns answer. Approved and still true." The diet answer drops to the bottom of the page.
+3. In the panel on the left, press **Show the lines** and pick any line (the Ad, say): its path ends at its source line in the Open Food Facts taxonomy. Then press **Why** in the preview bar and open the why on a section: its page job, its pattern and the real sections it was retrieved from, with the label "A design hypothesis, not a measured result."
 4. Under **On real data**, press **Replay an FDA recall**: record F-0926-2023, where the printed list has cream cheese and the walk reaches milk. Or press **Find a bar one hop misses** (Open Food Facts bar 00102469).
-5. Press **Graph** on the rail for the sources: the plan, the state of each source, and the canvas of the product's neighbourhood. Click any dot to see its source line.
+5. Press **Graph** on the rail. It reads "What this graph was built from" and "Builder: a fixed pipeline. No AI model ran.", then the 3 sources, each with its pinned ref, "Pinned in the committed lock file" and what it imported, and the canvas of the product's neighbourhood. Click any dot to see its source line.
 
 On your machine (Python 3.12 venv, Node 22): `python3 -m http.server -d docs 8000`, then open http://localhost:8000/studio.html?demo=whey. `bash repro.sh` reruns every test and every measurement and ends with `REPRO OK`.
 
@@ -127,12 +127,12 @@ What a graph does not win: a flat recompute-and-diff script ties on correctness 
 |---|---|
 | Ingredient taxonomy (Open Food Facts) | 5,895 `Ingredient`, 6,348 `IS_A`, `CARRIES` to `Allergen`. Each one has `src` and `line`: the source and the line of the file that states it |
 | FDA recall records (openFDA) | 1,574 `Recall` in `whyform.rl` (11,727 nodes in all): recall number, event id, class, report date and whether a printed ingredient list exists. No free text from FDA is stored. The browser export keeps the 221 with a printed list, to stay under 2.6 MB; `Recall -CITED_IN-> Source`, `Recall -LISTS-> Ingredient` (printed tokens that match a name exactly), `Recall -UNDECLARED-> Allergen` |
-| Sources | `Source` (url, pinned ref, licence, sha256), `Run -IMPORTED {nodes, rels}-> Source`, `Run -DECIDED-> Approval -OF-> Source`, `Fact -FROM_SOURCE-> Source` (the food facts and the `sources` fact) |
+| Sources | `Source` (url, pinned ref, licence, sha256), `Run -IMPORTED {nodes, rels}-> Source`, `Run -DECIDED-> Approval -OF-> Source`, `Fact -FROM_SOURCE-> Source` (the food facts and the `sources` fact). A completed builder run adds `Run -PLANNED-> Need -MET_BY-> Source`; none is committed yet, so `Need`, `PLANNED` and `MET_BY` are not in the counts |
 | The brand's recipe | `Product -CONTAINS-> Part -CONTAINS-> Ingredient`, a rival `Product` via `COMPETES_WITH` |
 | Facts | `Fact -DERIVES_FROM-> Fact` (list price, sale, code, savings, ships free, delivered, instalments) and food facts derived from the recipe |
 | Lines | `Claim -USES-> Fact` for 20 lines on six surfaces, all listed in the claim pack `data/packs/food.claims.json` (`Claim -IN_PACK-> Pack`): 19 rendered in code, and one template line, the Sources line under the allergy answers |
 | Readers | `Viewer -WORRIES {weight}-> Concern -SERVES_ROLE-> Role`, `Viewer -AVOIDS-> Allergen`, `Concern -ANSWERED_BY-> Claim` |
-| Client taste | `Client -LEANS {value}-> TasteDim -POLE-> TastePole -NAMES-> Technique` |
+| Client taste | `Client -LEANS {value}-> TasteDim -POLE-> TastePole -NAMES-> Technique`. `Client` and `LEANS` are written when a person sets a taste, so they are not in the counts |
 | Real sections | 179 captured pages, `Site -HAS-> Section -IS-> Pattern`, `Section -STYLED_WITH-> Technique`, `Pattern -FITS-> PageSlot` |
 | Our design model | `Model <-OF_MODEL- Embedding {x, y, loc} -EMBEDS-> Section`, `Loading -FOR-> Technique`, with a point index on `Embedding.loc` |
 | Design data (visual-taxonomy, prior work) | 7 house `Palette` -FOR_GENRE-> `Genre` (the genre's palette rule), `TastePole -SUGGESTS {why}-> Palette`, 37 `Component` with `Pattern -USES_COMPONENT-> Component`, 25 `Tell` (names only), and the role and pattern cards on `Role` and `Pattern`. Each one cites `src`, `file` and `line` |
@@ -282,7 +282,7 @@ More tables (by change kind, every size, timings, the miss causes, C3 for every 
 - The walk derives the allergen FDA says was undeclared in 20 records (12 events). One hop derives it in 0 records (0 events).
 - 20 misses: in 18 no printed token mapped to a milk source, in 2 a milk source token did not map.
 
-Pass rule: **pass** (the walk in at least 40% of records and one hop in under 10%). The pilot of 7 Dec, seen before the preregistration, is disclosed in `results/RECALLS.md`. Read it narrowly: 17 of the 20 walk paths go through butter, which the taxonomy files under dairy. A walk can only reach milk when a milk source was printed; no graph sees an ingredient that was never written down. Built to catch, as a draft for a person to check. The example by the fixed rule is recall F-0926-2023 (Class II; no Class I record had a path of two or more hops). FDA names undeclared milk, and the printed list has cream cheese:
+Pass rule: **pass** (the walk in at least 40% of records and one hop in under 10%). The pilot of 7 Dec, seen before the preregistration, is disclosed in `results/RECALLS.md`. Read it narrowly: 17 of the 20 walk paths go through butter, which the taxonomy files under dairy. A walk can only reach milk when a milk source was printed; no graph sees an ingredient that was never written down. The studio labels it: "A real FDA recall record, shown by recall number, to show the walk. Not a label check." The example by the fixed rule is recall F-0926-2023 (Class II; no Class I record had a path of two or more hops). FDA names undeclared milk, and the printed list has cream cheese:
 
 ```
 en:cream-cheese -> en:cheese -> en:dairy -> carries en:milk

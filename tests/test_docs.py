@@ -360,3 +360,45 @@ class Story(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class Sweep5(unittest.TestCase):
+    """QA sweep 5: the docs say what the page shows. The whey switch drops the diet answer to the bottom (the allergy
+    answer was already first), and the Graph step shows the committed build's sources under the fallback chip."""
+
+    def test_diet_answer_drops_to_the_bottom(self):
+        from whyform import engine
+        from tests.test_engine import fresh
+        c, us = fresh(), 'daybreak-bar-us'
+        order = lambda: [s['concern'] for s in engine.page_plan(c, us, 'allergy-parent')]
+        before = order()
+        engine.edit(c, us, {'swap': 'en:pea-protein', 'with': 'en:whey-protein-isolate'})
+        after = order()
+        self.assertEqual((before[0], before[1], after[0], after[-1]), ('allergy', 'diet', 'allergy', 'diet'))
+        for f in (README, 'DEVPOST.md', 'VIDEO.md'):
+            t = read(f)
+            self.assertNotIn('moves to the top', t, f)
+            self.assertIn('the diet answer drops to the bottom', t, f)
+        self.assertEqual(read(README).lower().count('the diet answer drops to the bottom'), 2)  # story step 4, 60-second step 2
+        self.assertEqual(read('VIDEO.md').count('the diet answer drops to the bottom'), 2)  # scene 6 shot and spoken
+
+    def test_graph_step_words_match_the_page(self):
+        js = read('docs', 'js', 'sources.js')
+        title = re.search(r"BUILT_TITLE = '([^']+)'", js).group(1)
+        chip = re.search(r"FALLBACK = '([^']+)'", js).group(1)
+        self.assertEqual(read('data', 'sources.lock.json').count('"id"'), 3)
+        step5 = next(l for l in read(README).splitlines() if l.startswith('5. Press **Graph**'))
+        for s in (f'"{title}"', f'"{chip}"', 'the 3 sources', '"Pinned in the committed lock file"'):
+            self.assertIn(s, step5)
+        self.assertIn('Pinned in the committed lock file', js)
+        scene = next(l for l in read('VIDEO.md').splitlines() if l.startswith('| 0:22 to 0:38'))
+        b = scene.split('Version B:')[1]
+        for s in (f'"{title}"', f'"{chip}', '"Pinned in the committed lock file"'):
+            self.assertIn(s, b)
+        self.assertNotIn('test script', b)
+
+    def test_step_3_names_a_real_control(self):
+        doc = read(README)
+        step3 = next(l for l in doc[doc.index('## Review in 60 seconds'):].splitlines() if l.startswith('3. '))
+        self.assertIn('**Show the lines**', step3)
+        self.assertIn("'Show the lines'", read('docs', 'js', 'views.js') + read('docs', 'js', 'studio.js'))
