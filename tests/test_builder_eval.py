@@ -95,5 +95,30 @@ class Reader(unittest.TestCase):
         self.assertNotIn('parse_cited', text)
 
 
+class Faults(unittest.TestCase):
+    """The check on a copy of the repository: the control passes, a seeded fault is caught by name. About 20 s."""
+
+    def test_control_passes_and_a_renamed_id_is_caught(self):
+        import sys, tempfile
+        sys.path.insert(0, str(ROOT / 'eval'))
+        import faults
+        self.assertEqual(sorted(faults.FAULTS), list(range(1, 13)))
+        with tempfile.TemporaryDirectory() as d:
+            control = faults.trial(0, 'run-loop', 'tests/fixtures', pathlib.Path(d))
+            fault = faults.trial(11, 'run-loop', 'tests/fixtures', pathlib.Path(d))
+        self.assertTrue(control['check_passed'], control)
+        self.assertEqual((fault['check_passed'], fault['caught']), (False, True), fault)
+        self.assertIn(' X', fault['named_by'])
+
+    def test_caught_needs_a_failed_check_that_names_the_item(self):
+        import sys
+        sys.path.insert(0, str(ROOT / 'eval'))
+        import faults
+        self.assertEqual(faults.caught(None, [['x']]), (False, None))
+        self.assertEqual(faults.caught({'passed': True, 'failures': []}, [['x']]), (False, None))
+        self.assertEqual(faults.caught({'passed': False, 'failures': ['rebuild: y']}, [['x']]), (False, None))
+        self.assertEqual(faults.caught({'passed': False, 'failures': ['a x b']}, [['a', 'b'], ['z']]), (True, 'a x b'))
+
+
 if __name__ == '__main__':
     unittest.main()

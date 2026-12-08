@@ -12,6 +12,19 @@
     "checked": 13893,
     "failures": 0
   },
+  "store": {
+    "facts_checked": 19118,
+    "facts_confirmed": 19118,
+    "rule": "synonyms",
+    "completeness": {
+      "expected": 6424,
+      "found": 6424
+    },
+    "sources_match_lock": true,
+    "cited_sources_approved": true,
+    "matches_direct_import": true,
+    "failures": 0
+  },
   "pack": {
     "claims": 20,
     "failures": 0

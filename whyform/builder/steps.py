@@ -9,7 +9,7 @@
 The model only chooses which approved tool to call next. It can pass one argument, a source id from the approved plan;
 the tools refuse anything else. Every call and result is in calls/ and tool-log.jsonl, and replays in a dry run."""
 import contextlib, hashlib, io, json, os, pathlib, shutil, tempfile
-from . import client, plan, runs, tools
+from . import client, plan, reader, runs, tools
 from .. import engine, pack, sources
 
 IMPORT_MODEL = 'claude-sonnet-5-5'
@@ -215,8 +215,83 @@ def _rebuild():
         return c, hashlib.sha256(pathlib.Path(out).read_bytes()).hexdigest(), tmp, None
     except SystemExit as e:
         return None, None, tmp, f'rebuild: {e}'
+    except Exception as e:  # a faulted input can crash the build; check still writes check.json
+        return None, None, tmp, f'rebuild: {type(e).__name__}: {e}'
     finally:
         cli.STORE = saved
+
+
+CAP = 50  # failure lines listed per part of the store check; the rest are counted
+COMPARED_LABELS = ('Ingredient', 'Allergen', 'Recall')
+COMPARED_TYPES = ('IS_A', 'CARRIES', 'LISTS', 'UNDECLARED', 'CITED_IN')
+
+
+def _capped(lines):
+    return lines[:CAP] + ([f'... and {len(lines) - CAP} more'] if len(lines) > CAP else [])
+
+
+def _rows(c):
+    """The imported part of a store as comparable rows. Property values are left out of the text, so a failure line
+    never repeats FDA free text."""
+    out = {}
+    for lab in COMPARED_LABELS:
+        for r in engine.q(c, f'MATCH (x:{lab}) RETURN x.id AS id, properties(x) AS p'):
+            out[f'{lab} {r["id"]}'] = r['p']
+    for t in COMPARED_TYPES:
+        for r in engine.q(c, f'MATCH (a)-[x:{t}]->(b) RETURN a.id AS a, b.id AS b, properties(x) AS p'):
+            out.setdefault(f'{t} {r["a"]} -> {r["b"]}', []).append(r['p'])
+    return {k: sorted(v, key=lambda p: json.dumps(p, sort_keys=True, default=str)) if isinstance(v, list) else v
+            for k, v in out.items()}
+
+
+def _store(run_id, rows, sess):
+    """The committed store (a copy of whyform.rl) against the snapshots, the lock, this run's approvals and a direct
+    import. Returns (summary, failures)."""
+    from .. import __main__ as cli
+    lock = {e['id']: e for e in sources.read_lock()}
+    ok_ids = {tools.lock_id(s['source_id']) for _, s in rows}
+    tmp = tempfile.mkdtemp(prefix='whyform-store-')
+    try:
+        shutil.copy(cli.STORE, os.path.join(tmp, 'w.rl'))  # Relate rewrites a store file on open
+        c = engine.connect(os.path.join(tmp, 'w.rl'))
+        h1 = reader.read(c, reader.load(runs.ROOT), synonyms_ok=True)
+        cite = [f'citation: {m["kind"]} {m["fact"]} (src {m["src"]}, line {m["line"]}): {m["why"]}' for m in h1['misses']]
+        cite += [f'citation: the {k} snapshot does not match its lock sha256' for k, v in h1['snapshots'].items() if not v]
+        comp = [f'completeness: {m["kind"]} {m["fact"]} is stated at src {m["src"]}, line {m["line"]}, and missing'
+                for m in h1['completeness']['missing']]
+        srcs = []
+        for r in engine.q(c, 'MATCH (s:Source) RETURN s.id AS id, properties(s) AS p ORDER BY id'):
+            e = lock.get(r['id'])
+            if e is None:
+                srcs.append(f'store: Source {r["id"]} is not in the lock')
+                continue
+            srcs += [f'store: Source {r["id"]} {k} is not the locked value' for k in sorted(e)
+                     if k not in ('file', 'files') and r['p'].get(k) != e[k]]
+        cited = {r['s'] for r in engine.q(c, 'MATCH (i:Ingredient) RETURN DISTINCT i.src AS s')}
+        cited |= {r['s'] for t in ('IS_A', 'CARRIES') for r in engine.q(c, f'MATCH ()-[x:{t}]->() RETURN DISTINCT x.src AS s')}
+        cited |= {r['s'] for r in engine.q(c, 'MATCH (:Recall)-[:CITED_IN]->(s:Source) RETURN DISTINCT s.id AS s')}
+        appr = [f'approvals: the store cites source {x}, but {run_id} has no approve line for it and its mapping'
+                for x in sorted(cited, key=str) if x not in ok_ids]
+        mine, theirs = _rows(c), _rows(sess.c)
+        diff = []
+        for k in sorted(set(mine) | set(theirs)):
+            a, b = mine.get(k), theirs.get(k)
+            if b is None:
+                diff.append(f'store: {k} is not in a direct import of the approved sources')
+            elif a is None:
+                diff.append(f'store: a direct import has {k}, the store does not')
+            elif a != b:
+                keys = sorted({x for p in (a if isinstance(a, list) else [a]) + (b if isinstance(b, list) else [b]) for x in p})
+                diff.append(f'store: {k} differs from a direct import (fields {", ".join(keys)})')
+        del c
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+    fails = _capped(cite) + _capped(comp) + srcs + appr + _capped(diff)
+    summary = {'facts_checked': h1['checked'], 'facts_confirmed': h1['confirmed'], 'rule': h1['rule'],
+               'completeness': {'expected': h1['completeness']['expected'], 'found': h1['completeness']['found']},
+               'sources_match_lock': not srcs, 'cited_sources_approved': not appr, 'matches_direct_import': not diff,
+               'failures': len(cite) + len(comp) + len(srcs) + len(appr) + len(diff)}
+    return summary, fails
 
 
 def check(run_id):
@@ -226,13 +301,15 @@ def check(run_id):
     for _, s in rows:  # the same tools again, directly: deterministic, so the graph delta must match
         try:
             sess.call(s['mapping']['tool'], {'source_id': s['source_id']})
-        except tools.Refused as e:
+        except (tools.Refused, ValueError) as e:  # ValueError: a snapshot that no longer matches its lock
             fails.append(f'import: {e}')
     delta_ok = (d / 'graph-delta.json').exists() and runs.read_json(d / 'graph-delta.json') == sess.delta()
     if not delta_ok:
         fails.append('graph delta: a direct import does not give the committed graph-delta.json')
     checked, cfails = _citations(sess.c)
     fails += cfails
+    store, sfails = _store(run_id, rows, sess)
+    fails += sfails
 
     c, sha, tmp, rfail = _rebuild()
     try:
@@ -242,7 +319,11 @@ def check(run_id):
         elif not rebuilt:
             fails.append('rebuild: the export does not match docs/data/graph.json')
         pk = pack.load()
-        pfails = pack.check(pk, c) if c else ['no store']
+        if not c:  # the rebuild failed: bind the pack to the committed store instead
+            from .. import __main__ as cli
+            shutil.copy(cli.STORE, os.path.join(tmp, 'committed.rl'))
+            c = engine.connect(os.path.join(tmp, 'committed.rl'))
+        pfails = pack.check(pk, c)
         fails += [f'pack: {f}' for f in pfails]
         facts = {r['k'] for r in engine.q(c, 'MATCH (f:Fact) RETURN DISTINCT f.key AS k')} if c else set()
     finally:
@@ -258,6 +339,7 @@ def check(run_id):
     out = {'run': run_id, 'passed': not fails,
            'import': {'sources': [s['source_id'] for _, s in rows], 'graph_delta_matches': delta_ok},
            'citations': {'checked': checked, 'failures': len(cfails)},
+           'store': store,
            'pack': {'claims': len(pk['claims']), 'failures': len(pfails)},
            'plan_binding': {'mappings': len(rows), 'failures': len(bfails)},
            'rebuild': {'matches_committed_export': rebuilt and not rfail},

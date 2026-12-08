@@ -191,7 +191,7 @@ def read(c, snaps, synonyms_ok=False):
             elif len(recs) != 1:
                 miss('Recall field', fact, r['src'], r['record'], f'{len(recs)} snapshot records have that recall number')
             elif RECALL_KEY.get(k, k) not in recs[0] or recs[0][RECALL_KEY.get(k, k)] != p[k]:
-                miss('Recall field', fact, r['src'], r['record'], f'the record does not hold {p[k]!r} in that field')
+                miss('Recall field', fact, r['src'], r['record'], 'the record does not hold the same value in that field')
 
     n = sum(checked.values())
     return {'checked': n, 'confirmed': n - len(misses), 'by_kind': checked, 'misses': misses,
