@@ -66,7 +66,7 @@ test('parity: catalogue', async () => {
   assert.equal(allergenPath(wf, 'en:pea-protein'), null);
   // the studio button's count is the data it loads
   const data = JSON.parse(read('docs/data/catalogue.json'));
-  assert.ok(read('docs/studio.html').toString().includes(`across ${data.n.toLocaleString('en-US')} real bars`));
+  assert.ok(read('docs/studio.html').toString().includes(`on ${data.n.toLocaleString('en-US')} real bars`));
 });
 
 test('pyRoundN matches Python round(x, n)', () => {
