@@ -5,7 +5,7 @@ import { BASE } from '../../docs/js/pricing.js';
 
 export const PROTOCOL = '2025-06-18';
 export const PROTOCOLS = ['2025-11-25', '2025-06-18', '2025-03-26']; // initialize-based revisions; echoed when asked for
-export const MAX_ROWS = 200, MAX_REPLY = 256 * 1024, CYPHER_MS = 2000;
+export const MAX_ROWS = 200, MAX_REPLY = 256 * 1024, CYPHER_MS = 2000, MAX_QUERY = 2048, MAX_HOPS = 8;
 // Python: whyform/mcp.py WRITES and TEXT. CALL is refused too: there is no rollback in the browser engine.
 const WRITES = /\b(CREATE|INSERT|MERGE|SET|DELETE|REMOVE|DROP|LOAD|CALL|FOREACH)\b/i;
 const TEXT = /'(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*"|`[^`]*`|\/\/[^\n]*|\/\*[\s\S]*?\*\//g; // strings, names, comments
@@ -22,6 +22,55 @@ export function slice(graph) {
 export function readOnly(query) {
   const bad = WRITES.exec(String(query).replace(TEXT, ' '));
   if (bad) throw new Error(`read-only: ${bad[1].toUpperCase()} is not allowed`);
+}
+
+// One wasm instance serves every session in an isolate and its memory never shrinks, so a query that builds a big list
+// or walks without a bound would hurt every session there. Refuse those shapes, then cap the rows. Returns the query to run.
+export function guard(query) {
+  query = String(query);
+  if (query.length > MAX_QUERY) throw new Error(`the query is over ${MAX_QUERY} characters`);
+  readOnly(query);
+  const code = query.replace(TEXT, ' ');
+  const no = /\b(range|reduce)\s*\(/i.exec(code);
+  if (no) throw new Error(`${no[1]}() is not allowed here`);
+  if ((code.match(/\b(UNWIND|IN)\b/gi) || []).length > 1) throw new Error('at most one UNWIND or IN per query');
+  const ways = new Set();
+  let longs = 0;
+  for (const [, into, rel = '', out] of code.matchAll(/(<?)-(?:\s*\[([^\]]*)\]\s*)?-(>?)/g)) {
+    ways.add(into + out);
+    const m = /\*\s*(\d+)?\s*(\.\.)?\s*(\d+)?/.exec(rel);
+    if (!m) continue;
+    const top = m[2] ? m[3] : m[1];
+    if (top === undefined || Number(top) > MAX_HOPS) throw new Error(`a variable-length path needs an upper bound of ${MAX_HOPS} or less, like *1..${MAX_HOPS}`);
+    if (++longs > 2) throw new Error('at most 2 variable-length paths per query');
+  }
+  if (ways.size > 1 || ways.has('') || ways.has('<>')) throw new Error('keep every relationship one way: all -> or all <-');
+  if (scans(code) > 1) throw new Error('two patterns are not joined (a cartesian product): connect them, or match one by id');
+  return /\bLIMIT\b/i.test(code) ? query : `${query.replace(/[\s;]+$/, '')}\nLIMIT ${MAX_ROWS + 1}`; // one over, so the cap below can say so
+}
+
+// How many MATCH patterns start at a node that is neither bound earlier nor matched by id: each one scans a whole label.
+function scans(code) {
+  const bound = new Set();
+  let n = 0, at = 0;
+  for (const m of code.matchAll(/\bMATCH\b([\s\S]*?)(?=\b(?:WHERE|RETURN|WITH|OPTIONAL|MATCH|UNWIND|ORDER|SKIP|LIMIT|UNION)\b|$)/gi)) {
+    for (const [, v] of code.slice(at, m.index).matchAll(/\bAS\s+(\w+)/gi)) bound.add(v);
+    at = m.index;
+    let depth = 0, part = '';
+    const parts = [];
+    for (const ch of m[1]) {
+      depth += '([{'.includes(ch) - ')]}'.includes(ch);
+      if (ch === ',' && !depth) parts.push(part), part = ''; else part += ch;
+    }
+    parts.push(part);
+    for (const p of parts) {
+      const start = /^\s*(?:\w+\s*=\s*)?\(\s*(\w+)?[^{)]*(\{[^}]*\})?/.exec(p);
+      if (!start) continue;
+      if (!(start[1] && bound.has(start[1])) && !/\bid\s*:/.test(start[2] || '')) n++;
+      for (const [, v] of p.matchAll(/\(\s*(\w+)/g)) bound.add(v);
+    }
+  }
+  return n;
 }
 
 const obj = (props, required = Object.keys(props)) => ({ type: 'object', properties: props, required, additionalProperties: false });
@@ -131,9 +180,9 @@ export class Tools {
   }
 
   cypher({ query, params }) {
-    readOnly(query);
+    const q = guard(query);
     const t = Date.now();
-    const rows = this.wf.query(query, params ?? null);
+    const rows = this.wf.query(q, params ?? null);
     // shortcut: wasm runs to the end once started; the budget is checked after, and the object's own CPU limit is the hard stop
     if (Date.now() - t > CYPHER_MS) throw new Error(`the query took over ${CYPHER_MS / 1000} s; add a LIMIT or a narrower MATCH`);
     if (rows.length > MAX_ROWS) throw new Error(`${rows.length} rows; at most ${MAX_ROWS}. Add a LIMIT.`);

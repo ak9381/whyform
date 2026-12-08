@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { Whyform } from '../../docs/js/engine.js';
-import { MAX_ROWS, TOOLS, Tools, handle, limiter, readOnly, slice } from '../../worker/src/mcp.js';
+import { MAX_ROWS, TOOLS, Tools, guard, handle, limiter, readOnly, slice } from '../../worker/src/mcp.js';
 
 const root = new URL('../../', import.meta.url);
 const read = p => fs.readFileSync(new URL(p, root));
@@ -51,6 +51,32 @@ test('read-only guard: writes and CALL are refused, words inside strings, names 
   assert.match(msg, /DELETE is not allowed/);
   assert.match(call('cypher', { query: 'MATCH (i:Ingredient) RETURN i.id AS id' })[1], new RegExp(`at most ${MAX_ROWS}`));
   assert.equal(call('cypher', { query: 'MATCH (i:Ingredient) RETURN count(i) AS n' })[1][0].n > 5000, true); // the graph is intact
+});
+
+test('cost guard: shapes that grow the shared wasm memory or run past the CPU limit are refused', () => {
+  // each of these, measured in Node on this graph, grew memory past 128 MB or ran over 30 s
+  for (const [q, why] of [
+    ['WITH range(1,1200000) AS r RETURN size(r)', /range/],
+    ['UNWIND range(1,3000) AS x UNWIND range(1,3000) AS y RETURN count(*)', /range/],
+    ['MATCH (a:Recall),(b:Ingredient) WITH collect(b.id) AS l RETURN size(l) AS n', /cartesian/],
+    ['MATCH (a:Recall) MATCH (b:Ingredient) RETURN count(*)', /cartesian/],
+    ['MATCH (a:Ingredient)-[:IS_A*1..3]-(b) RETURN count(*) AS n', /one way/],
+    ['MATCH (a:Ingredient)-[:IS_A]->(p)<-[:IS_A]-(s) RETURN count(*) AS n', /one way/],
+    ['MATCH (a:Ingredient) WITH collect(a) AS l UNWIND l AS x UNWIND l AS y RETURN count(*)', /one UNWIND or IN/],
+    ['MATCH (a:Ingredient) WITH collect(a.id) AS l UNWIND l AS y RETURN sum(size([x IN l | x + y])) AS n', /one UNWIND or IN/],
+    ['MATCH (a:Ingredient) WITH collect(a.id) AS l RETURN reduce(s = "", x IN l | s + s) AS s', /reduce/],
+    ['MATCH (a)-[:IS_A*]->(b) RETURN b', /upper bound/], ['MATCH (a)-[*2..]->(b) RETURN b', /upper bound/],
+    ['MATCH (a)-[*1..9]->(b) RETURN b', /upper bound/], ['MATCH (a)-[*12]->(b) RETURN b', /upper bound/],
+    ['MATCH (a)-[*1..2]->()-[*1..2]->()-[*1..2]->(b) RETURN b', /at most 2 variable-length/],
+    ['RETURN 1 AS x // ' + 'x'.repeat(2100), /over 2048/],
+  ]) assert.throws(() => guard(q), why, q);
+  for (const q of golden.calls.filter(c => c.name === 'cypher').map(c => c.arguments.query).concat([
+    'MATCH (:Ingredient {id: "en:ghee"})<-[:IS_A*1..4]-(a) RETURN a.id AS id', 'MATCH (p:Product {id: "a"}), (q:Product {id: "b"}) RETURN p, q',
+    'MATCH (r:Recall)-[:LISTS]->(i:Ingredient) WITH i, count(r) AS n MATCH (i)-[:IS_A*1..8]->(a) RETURN a.id, n',
+    'MATCH (cl:Claim {id: $c})-[:USES]->(f:Fact) OPTIONAL MATCH (f)-[:FROM_SOURCE]->(s:Source) RETURN f.key, collect(s.id) AS src',
+    'MATCH (i:Ingredient) WHERE i.id IN $ids RETURN i.id', 'RETURN "range(" AS s'])) assert.doesNotThrow(() => guard(q), q);
+  assert.equal(guard('MATCH (n) RETURN n;'), `MATCH (n) RETURN n\nLIMIT ${MAX_ROWS + 1}`); // a LIMIT is added when missing
+  assert.equal(guard('MATCH (n) RETURN n LIMIT 5'), 'MATCH (n) RETURN n LIMIT 5');
 });
 
 test('a what-if never leaves the graph changed: change_recipe, edit_fact, then grow shows the base lines', () => {
