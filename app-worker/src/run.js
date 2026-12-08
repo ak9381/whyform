@@ -6,7 +6,7 @@
 // spends nothing: the client's model fetches through recordFetch and sends its plan to submitPlan, which runs
 // plan-core's checks. Logs carry the method, run id, step, state and cost only.
 import { CAPS, MAX_BODY, NO_RUN, no, sha256 } from './app.js';
-import { MAPPING_SCHEMA, NEEDS_SCHEMA, asData, assemblePlan, checkMappings, checkNeeds, countedSources, fetchRecord }
+import { MAPPING_SCHEMA, NEEDS_SCHEMA, asData, assemblePlan, checkMappings, checkNeeds, countedSources, fetchRecord, runFile }
   from './plan-core.js';
 import { PRICES, PlanFailed, plan as hostedPlan } from './planner.js';
 import INPUTS from './food-inputs.json' with { type: 'json' };
@@ -18,6 +18,7 @@ export const NO_USE = 'Naming a new source is not open yet. Reject with a reason
 const OPEN = ['new', 'planning', 'planned']; // an MCP run still takes fetches and plans
 const pad = n => String(n).padStart(3, '0');
 const round6 = x => Math.round(x * 1e6) / 1e6;
+const planSha = p => sha256(runFile(p)); // of the plan.json bytes the CLI would write
 const randomHex = bytes => [...crypto.getRandomValues(new Uint8Array(bytes))].map(b => b.toString(16).padStart(2, '0')).join('');
 
 // ledger.spent: settled dollars, plus the worst case of every reservation never settled.
@@ -58,7 +59,7 @@ export class RunCore {
   // accounts: the Accounts object (reserve, settle, finish). fetch: HTTP for Claude and the sources. record: one URL
   // to a fetch record (tests pass recorded ones).
   constructor(store, { env = {}, accounts = null, fetch = (...a) => globalThis.fetch(...a), record = fetchRecord, now = Date.now } = {}) {
-    Object.assign(this, { store, env, accounts, http: fetch, record, now });
+    Object.assign(this, { store, env, accounts, http: fetch, record, now, inflight: new Set() });
   }
 
   stamp() { return new Date(this.now()).toISOString().slice(0, 19) + 'Z'; } // runs.now()
@@ -88,7 +89,7 @@ export class RunCore {
 
   // An MCP run's key: 'token' (the agent's access token) or 'secret' (the approval link). A hosted run has neither.
   async access(key) {
-    const meta = await this.store.get('meta'), h = typeof key === 'string' ? await sha256(key) : null;
+    const h = typeof key === 'string' ? await sha256(key) : null, meta = await this.store.get('meta');
     const role = !meta?.token ? null : h === meta.secret ? 'secret' : h === meta.token ? 'token' : null;
     return role ? { ok: true, role } : no(401, 'That run key is not valid.');
   }
@@ -101,7 +102,7 @@ export class RunCore {
     return { ok: true, run: {
       id: run.id, planner: run.planner, state: run.status, started_at: run.started_at, events: meta.events,
       cost_usd: spent(await this.store.get('ledger.jsonl')), ...(meta.error ? { error: meta.error } : {}),
-      brief: await this.store.get('brief.json'), plan: (await this.store.get('plan.json')) ?? null,
+      brief: await this.store.get('brief.json'), plan: (await this.store.get('plan.json')) ?? null, plan_sha: meta.plan_sha ?? null,
       approvals: await this.store.get('approvals.jsonl'),
       left: hosted ? { revises: CAPS.revisesPerRun - meta.revises, asks: CAPS.asksPerRun - meta.asks }
         : { asks: CAPS.asksPerRun - meta.asks, fetches: CAPS.mcpFetches - meta.fetches, submits: CAPS.mcpSubmits - meta.submits },
@@ -134,6 +135,7 @@ export class RunCore {
     } catch (e) {
       err = e;
     }
+    const sha = out ? await planSha(out.plan) : null; // hashed before the reads, so nothing runs between read and write
     const now = await this.store.get('run.json'), m = await this.store.get('meta');
     if (!now) return; // deleted while planning
     const { fetches = [] } = out ?? err, puts = {};
@@ -145,7 +147,7 @@ export class RunCore {
         puts[`plan.v${++m.versions}.json`] = previous;
         now.revisions = [...(now.revisions ?? []), { pass: (now.revisions?.length ?? 0) + 1, approvals_lines: approvals.length, calls: files }];
       }
-      puts['plan.json'] = out.plan, now.status = 'planned';
+      puts['plan.json'] = out.plan, now.status = 'planned', m.plan_sha = sha;
       m.events.push({ at: this.stamp(), step: 'planned', text: `The plan is ready: ${planItems(out.plan).length} items to review.` });
     } else if (err.invalid) puts['plan.invalid.json'] = err.invalid;
     await this.store.put({ ...puts, 'run.json': now, meta: m });
@@ -213,13 +215,16 @@ export class RunCore {
 
   // ---- Approvals: only the authenticated approvals route calls this ----
 
-  // body: { decisions: [{ item, kind, decision, note }], next?: 'approve' | 'revise' }. Lines are appended as
-  // { item, kind, decision, by: 'owner', via: 'studio-hosted', at: server time, note }, all or none.
+  // body: { plan_sha, decisions: [{ item, kind, decision, note }], next?: 'approve' | 'revise' }. plan_sha is the one
+  // GET returned: an approval binds to the plan the owner saw. Lines are appended as { item, kind, decision,
+  // by: 'owner', via: 'studio-hosted', at: server time, note, plan_sha }, all or none. Only lines for the current
+  // plan count toward approve and revise.
   async approve(body) {
     const run = await this.store.get('run.json');
     if (!run) return no(404, NO_RUN);
     if (run.status !== 'planned') return no(409, ['new', 'planning'].includes(run.status) ? 'This run has no plan to approve yet.' : 'This run is past approval.');
     const p = await this.store.get('plan.json'), meta = await this.store.get('meta'), lines = await this.store.get('approvals.jsonl');
+    if (body.plan_sha !== meta.plan_sha) return no(409, 'The plan changed. Review it again.');
     const known = new Set(planItems(p).map(([i, k]) => `${i}\n${k}`)), list = body.decisions ?? [], next = body.next;
     if (!Array.isArray(list) || list.length > 50) return no(400, 'Send decisions as a list of at most 50.');
     if (next !== undefined && next !== 'approve' && next !== 'revise') return no(400, 'next is approve or revise.');
@@ -229,23 +234,23 @@ export class RunCore {
       if (!x || typeof x !== 'object' || !known.has(`${x.item}\n${x.kind}`)) return no(400, 'A decision names an item that is not in this plan.');
       if ((x.note ?? '') !== '' && typeof x.note !== 'string') return no(400, 'A note is text.');
       const note = (x.note ?? '').trim();
-      if (note.length > CAPS.askChars) return no(400, `Keep each note under ${CAPS.askChars} characters.`);
+      if (note.length > CAPS.askChars) return no(400, `Keep each note to ${CAPS.askChars} characters or fewer.`);
       const bad = decisionProblem(x.decision, note);
       if (bad) return no(400, bad);
       if (x.decision === 'ask' && ++asks > CAPS.asksPerRun) return no(400, `At most ${CAPS.asksPerRun} questions per run.`);
-      add.push({ item: x.item, kind: x.kind, decision: x.decision, by: 'owner', via: 'studio-hosted', at, note });
+      add.push({ item: x.item, kind: x.kind, decision: x.decision, by: 'owner', via: 'studio-hosted', at, note, plan_sha: meta.plan_sha });
     }
-    const all = [...lines, ...add];
+    const all = [...lines, ...add], current = all.filter(l => l.plan_sha === meta.plan_sha);
     if (next === 'approve') {
-      const said = Object.fromEntries(all.map(l => [l.item, l.decision])); // tools.decisions: a later line wins
-      if (!p.needs.some(n => n.sources.some(s => s.mapping && said[s.source_id] === 'approve' && said[`${s.source_id}.mapping`] === 'approve'))) {
+      const said = Object.fromEntries(current.map(l => [`${l.item}\n${l.kind}`, l.decision])); // tools.decisions: a later line wins
+      if (!p.needs.some(n => n.sources.some(s => s.mapping && said[`${s.source_id}\nsource`] === 'approve' && said[`${s.source_id}.mapping\nmapping`] === 'approve'))) {
         return no(409, 'Approve at least one source and its mapping first.');
       }
     }
     if (next === 'revise') {
       if (run.planner === 'mcp') return no(409, 'Your AI client revises this plan. Ask it to submit a new one.');
       if (meta.revises >= CAPS.revisesPerRun) return no(409, 'This run has used its one revise.');
-      if (!all.some(l => l.decision !== 'approve')) return no(409, 'Add a reject, use or ask note before you revise.');
+      if (!current.some(l => l.decision !== 'approve')) return no(409, 'Add a reject, use or ask note before you revise.');
       run.status = 'planning', meta.revises++;
     }
     meta.asks = asks;
@@ -259,10 +264,11 @@ export class RunCore {
   // ---- MCP (Task 60 wires these to tools): no model, no money ----
 
   async mcp(token) {
+    const h = typeof token === 'string' ? await sha256(token) : null; // before the reads: callers write meta back with no other await between
     const run = await this.store.get('run.json');
     if (!run || run.planner !== 'mcp') return no(404, NO_RUN);
     const meta = await this.store.get('meta');
-    if (typeof token !== 'string' || (await sha256(token)) !== meta.token) return no(401, 'That run key is not valid.');
+    if (!h || h !== meta.token) return no(401, 'That run key is not valid.');
     if (!OPEN.includes(run.status)) return no(409, 'This plan is approved. It takes no more fetches or plans.');
     return { ok: true, run, meta };
   }
@@ -275,14 +281,18 @@ export class RunCore {
     const { run, meta } = g;
     if (typeof url !== 'string' || !url || url.length > 2048) return no(400, 'Send one URL.');
     let file = meta.urls[url];
-    if (!file) {
+    const fresh = !file;
+    if (fresh) {
       if (meta.fetches >= CAPS.mcpFetches) return no(429, `This run has used its ${CAPS.mcpFetches} fetches.`);
       file = meta.urls[url] = `fetches/${pad(++meta.fetches)}.json`; // the slot is taken before the fetch starts
       run.status = run.status === 'new' ? 'planning' : run.status;
       await this.store.put({ meta, 'run.json': run });
-      const rec = await this.record(url, [], { fetch: this.http });
-      await this.store.put(file, rec);
-      await this.note('fetch', `Fetched a source: ${rec.status}.`);
+    }
+    // a new slot, or one whose fetch died with an earlier instance of this object: fetch it (counted once)
+    if (!this.inflight.has(url) && !(await this.store.get(file))) {
+      this.inflight.add(url);
+      try { await this.store.put(file, await this.record(url, [], { fetch: this.http })); } finally { this.inflight.delete(url); }
+      if (fresh) await this.note('fetch', `Fetched a source: ${(await this.store.get(file)).status}.`);
     }
     const rec = await this.store.get(file);
     if (!rec) return no(409, 'That URL is still being fetched. Try again in a moment.');
@@ -297,6 +307,9 @@ export class RunCore {
     const g = await this.mcp(token);
     if (!g.ok) return g;
     const { run, meta } = g;
+    if (meta.plan_sha && (await this.store.get('approvals.jsonl')).some(l => l.plan_sha === meta.plan_sha)) {
+      return no(409, 'The owner is reviewing this plan. Wait for their answer.');
+    }
     if (meta.submits >= CAPS.mcpSubmits) return no(429, `This run has used its ${CAPS.mcpSubmits} plan submits.`);
     if (JSON.stringify(out ?? null).length > MAX_BODY) return no(413, `A plan over ${MAX_BODY / 1024} KB.`);
     meta.submits++;
@@ -325,7 +338,9 @@ export class RunCore {
       return bad(e.invalid?.errors ?? ['the plan could not be assembled']);
     }
     p.planned_by = MCP_BY;
+    const sha = await planSha(p);
     const previous = await this.store.get('plan.json'), m = await this.store.get('meta'), puts = { 'plan.json': p };
+    m.plan_sha = sha;
     if (previous) puts[`plan.v${++m.versions}.json`] = previous;
     run.status = 'planned';
     m.events.push({ at: this.stamp(), step: 'planned', text: `The plan is ready: ${planItems(p).length} items to review.` });

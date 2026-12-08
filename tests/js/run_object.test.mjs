@@ -63,6 +63,7 @@ async function hosted(id = 'food-001', { http = claude().http } = {}) {
   return { run, accounts };
 }
 
+const shaOf = run => run.store.m.get('meta')?.plan_sha;
 const decide = (item, kind, decision, note = '') => ({ item, kind, decision, note });
 const approveAll = p => p.needs.flatMap(n => n.sources.flatMap(s =>
   [decide(s.source_id, 'source', 'approve'), ...(s.mapping ? [decide(`${s.source_id}.mapping`, 'mapping', 'approve')] : [])]));
@@ -108,11 +109,11 @@ test('approvals: checked as gate.py, appended all or none with by owner, via stu
   let t = Date.UTC(2026, 11, 10, 9, 0, 0);
   const { run, accounts } = await hosted();
   run.now = () => t;
-  assert.match((await run.approve({ decisions: [] })).message, /no plan to approve yet/);
+  assert.match((await run.approve({ plan_sha: shaOf(run), decisions: [] })).message, /no plan to approve yet/);
   await run.alarm();
   const p = run.store.m.get('plan.json'), sid = p.needs[0].sources[0].source_id;
   const bad = async (decisions, re, extra = {}) => {
-    const r = await run.approve({ decisions, ...extra });
+    const r = await run.approve({ plan_sha: shaOf(run), decisions, ...extra });
     assert.equal(r.ok, false, JSON.stringify(decisions));
     assert.match(r.message, re);
   };
@@ -122,7 +123,7 @@ test('approvals: checked as gate.py, appended all or none with by owner, via stu
   await bad([decide(sid, 'source', 'reject', '  ')], /reject needs a reason/);
   await bad([decide(sid, 'source', 'ask')], /ask needs a question/);
   for (const url of ['http://example.com/x', 'https://example.com/data']) await bad([decide(sid, 'source', 'use', url)], /^Naming a new source is not open yet\. Reject with a reason instead\.$/);
-  await bad([decide(sid, 'source', 'ask', 'x'.repeat(201))], /under 200/);
+  await bad([decide(sid, 'source', 'ask', 'x'.repeat(201))], /200 characters or fewer/);
   await bad([decide(sid, 'source', 'approve', 7)], /note is text/);
   await bad(Array(4).fill(decide(sid, 'source', 'ask', 'Why?')), /At most 3 questions/);
   await bad([], /next is approve or revise/, { next: 'go' });
@@ -130,13 +131,18 @@ test('approvals: checked as gate.py, appended all or none with by owner, via stu
   await bad([decide(sid, 'source', 'approve'), decide('nope', 'source', 'approve')], /not in this plan/);
   assert.deepEqual(run.store.m.get('approvals.jsonl'), []); // nothing half written
 
-  const ok = await run.approve({ decisions: [decide(sid, 'source', 'ask', ' Is this the newest file? '), decide(sid, 'source', 'approve')] });
+  const ok = await run.approve({ plan_sha: shaOf(run), decisions: [decide(sid, 'source', 'ask', ' Is this the newest file? '), decide(sid, 'source', 'approve')] });
   assert.deepEqual(ok, { ok: true, state: 'planned', added: 2 });
-  assert.deepEqual(run.store.m.get('approvals.jsonl')[0],
-    { item: sid, kind: 'source', decision: 'ask', by: 'owner', via: 'studio-hosted', at: '2026-12-10T09:00:00Z', note: 'Is this the newest file?' });
+  assert.deepEqual(run.store.m.get('approvals.jsonl')[0], { item: sid, kind: 'source', decision: 'ask', by: 'owner', via: 'studio-hosted',
+    at: '2026-12-10T09:00:00Z', note: 'Is this the newest file?', plan_sha: await sha256(runFile(p)) });
+  assert.equal((await run.get()).run.plan_sha, await sha256(runFile(p)));
+  for (const plan_sha of [undefined, 'f'.repeat(64)]) {
+    const r = await run.approve({ plan_sha, decisions: [decide(sid, 'source', 'approve')] });
+    assert.deepEqual([r.status, r.message], [409, 'The plan changed. Review it again.']);
+  }
   await bad([], /at least one source and its mapping/, { next: 'approve' });
   t += 1000;
-  const done = await run.approve({ decisions: approveAll(p), next: 'approve' });
+  const done = await run.approve({ plan_sha: shaOf(run), decisions: approveAll(p), next: 'approve' });
   assert.deepEqual(done, { ok: true, state: 'approved', added: 18 });
   assert.equal(run.store.m.get('approvals.jsonl').length, 20);
   assert.deepEqual((await accounts.global()).active, {}); // the hosted slot is free: no more spending
@@ -148,10 +154,10 @@ test('hosted revise: one pass on the next alarm, with the owner notes; old plan 
   const { run } = await hosted();
   await run.alarm();
   const p = run.store.m.get('plan.json'), sid = p.needs[0].sources[0].source_id;
-  assert.match((await run.approve({ decisions: approveAll(p), next: 'revise' })).message, /reject, use or ask note/);
-  const r = await run.approve({ decisions: [decide(sid, 'source', 'reject', 'This file is too old.')], next: 'revise' });
+  assert.match((await run.approve({ plan_sha: shaOf(run), decisions: approveAll(p), next: 'revise' })).message, /reject, use or ask note/);
+  const r = await run.approve({ plan_sha: shaOf(run), decisions: [decide(sid, 'source', 'reject', 'This file is too old.')], next: 'revise' });
   assert.deepEqual(r, { ok: true, state: 'planning', added: 1 });
-  assert.match((await run.approve({ decisions: [] })).message, /no plan to approve yet/);
+  assert.match((await run.approve({ plan_sha: shaOf(run), decisions: [] })).message, /no plan to approve yet/);
   await run.alarm();
   const s = run.store.m, req = JSON.parse(s.get('calls/003.json').request.messages[0].content.slice('Inputs (JSON):\n'.length));
   assert.deepEqual(req.owner_feedback, [{ item: sid, kind: 'source', decision: 'reject', note: 'This file is too old.' }]);
@@ -161,7 +167,7 @@ test('hosted revise: one pass on the next alarm, with the owner notes; old plan 
   assert.equal(s.get('plan.json').needs[0].sources[0].fetch.record, 'fetches/011.json');
   const rj = s.get('run.json');
   assert.deepEqual([rj.status, rj.model_calls, rj.revisions], ['planned', 4, [{ pass: 1, approvals_lines: 1, calls: ['calls/003.json', 'calls/004.json'] }]]);
-  assert.match((await run.approve({ decisions: [decide(sid, 'source', 'ask', 'Again?')], next: 'revise' })).message, /used its one revise/);
+  assert.match((await run.approve({ plan_sha: shaOf(run), decisions: [decide(sid, 'source', 'ask', 'Again?')], next: 'revise' })).message, /used its one revise/);
 });
 
 test('hosted failure: a refused reservation fails the run, frees the slot and never throws; a retried alarm fails too', async () => {
@@ -291,10 +297,52 @@ test('mcp: a resubmit keeps the old plan as plan.vN.json; fetch cap 18; approval
   for (let i = 0; run.store.m.get('meta').fetches < CAPS.mcpFetches; i++) await run.recordFetch(token, `https://api.fda.gov/x${i}`);
   assert.match((await run.recordFetch(token, 'https://api.fda.gov/one-more')).message, /used its 18 fetches/);
   const p = run.store.m.get('plan.json');
-  assert.match((await run.approve({ decisions: [decide(p.needs[0].sources[0].source_id, 'source', 'ask', 'Why?')], next: 'revise' })).message, /AI client revises/);
-  assert.equal((await run.approve({ decisions: approveAll(p), next: 'approve' })).state, 'approved');
+  assert.match((await run.approve({ plan_sha: shaOf(run), decisions: [decide(p.needs[0].sources[0].source_id, 'source', 'ask', 'Why?')], next: 'revise' })).message, /AI client revises/);
+  assert.equal((await run.approve({ plan_sha: shaOf(run), decisions: approveAll(p), next: 'approve' })).state, 'approved');
   assert.equal((await run.recordFetch(token, urls[0])).status, 409);
   assert.equal((await run.submitPlan(token, PLAN)).status, 409);
+});
+
+test('approvals bind to the plan the owner saw: a swapped plan inherits no approval, and the client cannot swap under review', async () => {
+  const { run, token } = await mcpRun();
+  for (const u of urls) await run.recordFetch(token, u);
+  assert.equal((await run.submitPlan(token, PLAN)).ok, true);
+  const v1 = run.store.m.get('plan.json'), sha1 = shaOf(run);
+  // v2: same ids, the first source moved to another URL that returned 200
+  const v2 = structuredClone(PLAN), first = v2.needs[0].sources[0];
+  first.url = urls.find(u => u !== first.url && FETCHES.find(r => r.url === u)?.status === 200);
+  // the client resubmits before the owner posts: the owner's post for v1 is refused
+  assert.equal((await run.submitPlan(token, v2)).ok, true);
+  const sha2 = shaOf(run);
+  assert.notEqual(sha1, sha2);
+  assert.equal((await run.approve({ plan_sha: sha1, decisions: approveAll(v1), next: 'approve' })).message, 'The plan changed. Review it again.');
+  // the owner reviews v2; now the client cannot swap in a v3
+  assert.equal((await run.approve({ plan_sha: sha2, decisions: [decide(first.source_id, 'source', 'approve')] })).ok, true);
+  assert.equal((await run.submitPlan(token, PLAN)).message, 'The owner is reviewing this plan. Wait for their answer.');
+  // and even a swap that got past that check would inherit nothing: lines for an older plan do not count
+  const lines = run.store.m.get('approvals.jsonl');
+  run.store.m.set('approvals.jsonl', [...approveAll(v1).map(l => ({ ...l, by: 'owner', via: 'studio-hosted', at: 'x', plan_sha: sha1 })), ...lines]);
+  const r = await run.approve({ plan_sha: sha2, decisions: [], next: 'approve' });
+  assert.deepEqual([r.status, r.message], [409, 'Approve at least one source and its mapping first.']);
+  assert.equal(run.store.m.get('run.json').status, 'planned');
+});
+
+test('hosted: after a revise, the lines for the old plan do not approve the new one', async () => {
+  const { run } = await hosted('r6');
+  await run.alarm();
+  const p = run.store.m.get('plan.json'), sid = p.needs[0].sources[0].source_id;
+  await run.approve({ plan_sha: shaOf(run), decisions: [...approveAll(p), decide(sid, 'source', 'reject', 'Too old.')], next: 'revise' });
+  await run.alarm();
+  const r = await run.approve({ plan_sha: shaOf(run), decisions: [], next: 'approve' });
+  assert.equal(r.message, 'Approve at least one source and its mapping first.');
+});
+
+test('mcp: a fetch slot whose fetch died with the object is fetched again and counted once', async () => {
+  const { run, token } = await mcpRun();
+  await run.recordFetch(token, urls[0]);
+  run.store.m.delete('fetches/001.json'); // as if the object died between taking the slot and writing the record
+  const again = await run.recordFetch(token, urls[0]);
+  assert.deepEqual([again.ok, again.record, again.fetches_left], [true, 'fetches/001.json', 17]);
 });
 
 // ---- The front Worker with MCP runs ----
@@ -329,7 +377,7 @@ test('routes: an MCP run is read with its token or secret; approvals need the se
   await accounts.addInvite(await sha256(code));
   assert.equal((await call('GET', `/api/runs/${id}`, code)).status, 404); // an invite code opens only its own runs
 
-  const body = { decisions: approveAll(p), next: 'approve' };
+  const body = { plan_sha: shaOf(run), decisions: approveAll(p), next: 'approve' };
   const byToken = await call('POST', `/api/runs/${id}/approvals`, token, { ...body, turnstile: TOKEN });
   assert.equal(byToken.status, 403);
   assert.equal(verifies, 0);
@@ -339,7 +387,10 @@ test('routes: an MCP run is read with its token or secret; approvals need the se
   assert.equal(ok.status, 200);
   assert.deepEqual(await ok.json(), { ok: true, state: 'approved', added: 18 });
   assert.equal(run.store.m.get('approvals.jsonl')[0].via, 'studio-hosted');
-  assert.equal((await call('DELETE', `/api/runs/${id}`, token)).status, 204);
+  const hid = '11111111-2222-4333-8444-777777777777';
+  await env.RUN.get(hid).init(hid, BRIEF);
+  assert.equal((await call('GET', `/api/runs/${hid}`, token)).status, 401); // an MCP key opens no hosted run
+  assert.equal((await call('DELETE', `/api/runs/${id}`, secret)).status, 204);
   assert.equal(run.store.m.size, 0);
   const out = logs.join('\n');
   for (const s of [token, secret, BRIEF.note, TOKEN, 'Bearer']) assert.ok(!out.includes(s), s);
