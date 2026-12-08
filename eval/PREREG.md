@@ -80,3 +80,15 @@ the pass rule is still met. Old numbers are in git history.
 
 Correction (added 8 Dec 2026): the QA sweep 4 note above says "added 7 Dec 2026"; it was committed on 8 Dec 2026 (IST), and the
 vegan answer rule changed that day. Nothing else in it changes.
+
+---
+Deviation (added 8 Dec 2026, Task 30; the text above is unchanged): `ad.price` description 2 used to repeat headline 3
+("20% off today."). It now adds the stated return policy from the `return_days` fact ("20% off today. 30-day easy
+returns."), so the line uses `savings_pct`, `ships_free` and `return_days`. The eval was rerun once. Lines scored (11,400),
+edits (600) and the seeded approval draw are unchanged. More lines have to change (held-out 1,227 -> 1,259, dev
+1,143 -> 1,172), so the baselines moved: held-out find_replace M1 1,147 -> 1,148 and regenerate_all M2 3,247 -> 3,237;
+dev find_replace M1 1,072 -> 1,074 and regenerate_all M2 2,661 -> 2,651. Graph M1 and M2 stay 0, graph M3 stays 1,678
+held-out and 1,706 dev, and the pass rule is still met on both splits. Old numbers are in git history.
+
+A 20th line, trust.sources, was added on 8 Dec. It is outside both evaluations' line sets. It is a template line in
+`data/packs/food.claims.json`, not a code render in `CLAIMS`, and this eval scores the 19 lines in `CLAIMS` only.

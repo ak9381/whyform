@@ -124,3 +124,8 @@ Relate WASM bench was not rerun: it measures time, not lines.
 
 Correction (added 8 Dec 2026): the QA sweep 4 note above says "added 7 Dec 2026"; it was committed on 8 Dec 2026 (IST), and the
 vegan answer rule changed that day. Nothing else in it changes.
+
+Note (added 8 Dec 2026, Task 30): a 20th line, trust.sources, was added on 8 Dec. It is outside both evaluations' line
+sets. It is a template line in `data/packs/food.claims.json`, not a code render in `CLAIMS`, and its fact (`sources`)
+is not a food fact, so the eight catalogue lines are unchanged. The `ad.price` change of the same day is not a catalogue
+line either. This eval was not rerun for it.
