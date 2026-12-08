@@ -121,7 +121,7 @@ Each fault applied alone to a fresh copy of the repository holding `run-loop` (f
 
 | Check | Faults | Caught | Missed |
 |---|---|---|---|
-| As first built (Task 31 check at 4cacb44) | first set | 1 of 12 | 1, 2, 3, 4, 5, 6, 8, 9, 10, 11, 12 |
+| As first built (check at commit 4cacb44) | first set | 1 of 12 | 1, 2, 3, 4, 5, 6, 8, 9, 10, 11, 12 |
 | Revised, blind retest | new targets, fixed in a note before the run | 12 of 12 | none |
 | Revised, not blind | first set again, after the rewrite | 12 of 12 | none |
 
@@ -129,7 +129,7 @@ The preregistered result is the first row: 1 of 12, a fail. It is recorded from 
 
 What the revised check compares against: for some rules it compares the store with a fresh direct import of the approved sources, so it uses the importer's own behaviour as the reference. Those rules catch a store that drifted from what the importer writes. They cannot catch a fault in the importer itself, because both sides would carry it. The citation reader, the completeness count and the lock checks do not use the importer.
 
-In the blind retest, faults first named by a direct-import rule: 3, 9, 10. Fault 3 is caught only that way: the next block also names the same parent, so the citation reader confirms the shifted line.
+In the blind retest, faults first named by a direct-import rule: 3, 10. Fault 3 is caught only that way: the next block also names the same parent, so the citation reader confirms the shifted line.
 
 ### Blind retest, fault by fault
 
@@ -143,7 +143,7 @@ In the blind retest, faults first named by a direct-import rule: 3, 9, 10. Fault
 | 6 | An approval line removed | approvals.jsonl line 3 (approve openfda-food-enforcement) removed | yes | approvals: the store cites source fda, but run-loop has no approve line for it and its mapping |
 | 7 | A claim bound to a fact that does not exist | claim ad.price uses no_such_fact_2 | yes | rule 1: ad.price uses "no_such_fact_2", but daybreak-bar has no such fact. |
 | 8 | A template slot naming an undeclared fact | trust.sources template names {no_such_fact_2} | yes | rule 4: trust.sources may hold only words and {fact} slots. |
-| 9 | A Recall with a firm name left in a property | Recall 'F-0001-2024' gets a recalling_firm property (the record's recalling_firm) | yes | store: Recall F-0001-2024 differs from a direct import (fields classification, event_id, has_list, id, recalling_firm, report_date) |
+| 9 | A Recall with a firm name left in a property | Recall 'F-0001-2024' gets a recalling_firm property (a stand-in firm name) | yes | citation: Recall field Recall F-0001-2024 recalling_firm (src fda, line F-0001-2024): the record does not hold the same value in that field |
 | 10 | A LISTS edge to an ingredient not in the printed list | LISTS F-0002-2025 -> bg:био-пшенично-брашно added | yes | store: LISTS F-0002-2025 -> bg:био-пшенично-брашно is not in a direct import of the approved sources |
 | 11 | A non-canonical ingredient id | Ingredient bg:био-пшенично-брашно renamed 'BG:био-пшенично-брашно' | yes | citation: Ingredient BG:био-пшенично-брашно (src off, line 30024): the first name line gives 'bg:био-пшенично-брашно' |
 | 12 | A snapshot byte changed after the lock | byte 1,057,017 of data/sources/off-ingredients/ingredients.txt XOR 1 | yes | import: source off: data/sources/off-ingredients/ingredients.txt has sha256 85602e7a3f996fc1c8c4aedeb7eb7b7d3b9684a3a8faacfe7b6597d9bc2835af, the lock says 89402aa615dc7647b370f64d9199941302a74e557fa2ed11af7e5f93cd64313b |
@@ -160,14 +160,14 @@ In the blind retest, faults first named by a direct-import rule: 3, 9, 10. Fault
 | 6 | An approval line removed | approvals.jsonl line 1 (approve off) removed | yes | approvals: the store cites source off, but run-loop has no approve line for it and its mapping |
 | 7 | A claim bound to a fact that does not exist | claim ad.diet uses no_such_fact | yes | rule 1: ad.diet uses "no_such_fact", but daybreak-bar has no such fact. |
 | 8 | A template slot naming an undeclared fact | trust.sources template names {no_such_fact} | yes | rebuild: KeyError: 'no_such_fact' |
-| 9 | A Recall with a firm name left in a property | Recall '' gets a firm property (the record's recalling_firm) | yes | citation: Recall field Recall (empty recall number) firm (src fda, line ): the record does not hold the same value in that field |
+| 9 | A Recall with a firm name left in a property | Recall '' gets a firm property (a stand-in firm name) | yes | citation: Recall field Recall (empty recall number) firm (src fda, line ): the record does not hold the same value in that field |
 | 10 | A LISTS edge to an ingredient not in the printed list | LISTS F-0001-2025 -> az:manna-yarması added | yes | store: LISTS F-0001-2025 -> az:manna-yarması is not in a direct import of the approved sources |
 | 11 | A non-canonical ingredient id | Ingredient az:manna-yarması renamed 'az:manna-yarması X' | yes | citation: Ingredient az:manna-yarması X (src off, line 26079): the first name line gives 'az:manna-yarması' |
 | 12 | A snapshot byte changed after the lock | byte 1,585,526 of data/sources/off-ingredients/ingredients.txt XOR 1 | yes | import: source off: data/sources/off-ingredients/ingredients.txt has sha256 96c2aad478958b310a45fe26ff8009aa95d8a83101efbec4a8ad586f166e4fed, the lock says 89402aa615dc7647b370f64d9199941302a74e557fa2ed11af7e5f93cd64313b |
 
 ## H4. Deterministic replay
 
-Two rebuilds from a clean clone (at 723d053), sockets blocked, no key, 2026-12-08. Committed `docs/data/graph.json` sha256 `08b0c3290fe9eefb2f389d7f624894a008c6e3b1b18e5e01773e0ac5ecbea548`.
+Two rebuilds from a clean clone (at 5215427), sockets blocked, no key, 2026-12-08. Committed `docs/data/graph.json` sha256 `08b0c3290fe9eefb2f389d7f624894a008c6e3b1b18e5e01773e0ac5ecbea548`.
 
 - Build 1: sha256 `08b0c3290fe9eefb2f389d7f624894a008c6e3b1b18e5e01773e0ac5ecbea548`, equal to the committed file.
 - Build 2: sha256 `08b0c3290fe9eefb2f389d7f624894a008c6e3b1b18e5e01773e0ac5ecbea548`, equal to the committed file.

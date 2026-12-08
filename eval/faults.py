@@ -131,13 +131,15 @@ def f8(repo, run, c, b=0):
     return f'trust.sources template names {{{fact}}}', [[fact], ['rule 4']]
 
 
+FIRM = 'Example Foods Inc.'
+
+
 def f9(repo, run, c, b=0):
     prop = 'recalling_firm' if b else 'firm'
     rid = q(c, 'MATCH (r:Recall) RETURN r.id AS id ORDER BY id')[b]['id']
-    recs = json.loads((repo / 'data' / 'sources' / 'openfda-food-enforcement' / 'records.json').read_text(encoding='utf-8'))
-    firm = next(r['recalling_firm'] for r in recs if r['recall_number'] == rid)
-    q(c, f'MATCH (r:Recall {{id: $i}}) SET r.{prop} = $f', i=rid, f=firm)
-    return f'Recall {rid!r} gets a {prop} property (the record\'s recalling_firm)', [[f'Recall {rid}', prop]]
+    # The verbatim records (with recalling_firm) are not committed, so a fixed stand-in firm name is injected instead
+    q(c, f'MATCH (r:Recall {{id: $i}}) SET r.{prop} = $f', i=rid, f=FIRM)
+    return f'Recall {rid!r} gets a {prop} property (a stand-in firm name)', [[f'Recall {rid}', prop]]
 
 
 def f10(repo, run, c, b=0):

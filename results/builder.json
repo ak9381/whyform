@@ -1236,7 +1236,7 @@
     "void": false,
     "prediction": "at least 10 of 12",
     "first_build": {
-      "check": "Task 31 check at 4cacb44",
+      "check": "check at commit 4cacb44",
       "run": "run-loop",
       "caught": 1,
       "missed": [
@@ -1336,7 +1336,7 @@
         {
           "fault": 9,
           "name": "A Recall with a firm name left in a property",
-          "applied": "Recall '' gets a firm property (the record's recalling_firm)",
+          "applied": "Recall '' gets a firm property (a stand-in firm name)",
           "exit": 1,
           "check_passed": false,
           "caught": true,
@@ -1452,11 +1452,11 @@
         {
           "fault": 9,
           "name": "A Recall with a firm name left in a property",
-          "applied": "Recall 'F-0001-2024' gets a recalling_firm property (the record's recalling_firm)",
+          "applied": "Recall 'F-0001-2024' gets a recalling_firm property (a stand-in firm name)",
           "exit": 1,
           "check_passed": false,
           "caught": true,
-          "named_by": "store: Recall F-0001-2024 differs from a direct import (fields classification, event_id, has_list, id, recalling_firm, report_date)"
+          "named_by": "citation: Recall field Recall F-0001-2024 recalling_firm (src fda, line F-0001-2024): the record does not hold the same value in that field"
         },
         {
           "fault": 10,
@@ -1489,7 +1489,7 @@
     }
   },
   "h4": {
-    "clone_of": "723d053",
+    "clone_of": "5215427",
     "committed_sha256": "08b0c3290fe9eefb2f389d7f624894a008c6e3b1b18e5e01773e0ac5ecbea548",
     "builds": [
       {

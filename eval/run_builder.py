@@ -21,7 +21,7 @@ REAL = 'food-001'
 FIXTURES = ('run-min', 'run-loop', 'run-revise')
 SECOND_BRIEF = ROOT / 'runs' / 'briefs' / 'food-in-drink.json'
 PREDICT = {'h1': '100%', 'h3': 'at least 10 of 12', 'c1_usd': 5.0}
-FIRST_FAULT_RUN = {'check': 'Task 31 check at 4cacb44', 'run': 'run-loop', 'caught': 1,
+FIRST_FAULT_RUN = {'check': 'check at commit 4cacb44', 'run': 'run-loop', 'caught': 1,
                    'missed': [1, 2, 3, 4, 5, 6, 8, 9, 10, 11, 12], 'control_passed': True,
                    'note': 'eval/PREREG-builder.md, note of 8 Dec 2026, items 5 and 6'}
 NO_NET = ('import socket\n'
