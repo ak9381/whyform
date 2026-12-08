@@ -160,3 +160,37 @@ Added after review, before any builder or harness code exists and before any mod
    browser JS engine on relate-wasm (`docs/js/engine.js` and `docs/js/claims.js`).
 5. If `food-001` does not complete (a failed step, a failed check, or no owner approval), the second brief is not run.
    D2 is then published as "not run", with the reason. H1 to H4, D1 and C1 are published on whatever the run produced.
+
+## Note, 8 Dec 2026: the first harness runs, two readings and a fix to check
+Added after the first runs of the harness, before the real run `food-001` exists. The text above is unchanged. Every
+number in this note is from the committed store at 4cacb44 and the fixture run `run-loop` (hand-written responses,
+approvals by a script). None is from a real Claude run or an owner approval.
+
+1. H1, as preregistered. The second reader (`whyform/builder/reader.py`) confirms 19,050 of 19,118 facts in the
+   committed store `whyform.rl`. All 68 misses are `IS_A` edges whose `<` line names the parent by a synonym: a name on
+   the parent's own name lines, not its id. This stays the H1 result, and it is a fail.
+2. Completeness under the same rule: 6,355 of 6,463 edges found. Of the 108 gaps, 69 are parents named by a synonym
+   (the edge exists, to the entry that holds that name). 39 are `<` names that are no entry's name in the snapshot, so
+   there is no node to point at.
+3. A changed reading, used by `check` from now on: a `<` line confirms an `IS_A` edge when it gives the parent's id or
+   any name on the parent's own stanza. A `<` name that is no stanza's name is not expected to have an edge. Under this
+   reading: 19,118 of 19,118 facts and 6,424 of 6,424 edges. Both readings are published side by side. The second is
+   not preregistered.
+4. Readings of the text, stated: each fact is read at its own `line` (an edge at the edge's line). The `<` lines of a
+   node sit above its name line, so completeness reads parent lines from the whole stanza that holds the cited line.
+   "The committed graph" is the committed store, with all 1,574 recalls. Recall nodes hold no free text (Task 29), so
+   the recall facts are `id`, `classification`, `event_id` and `report_date`; `has_list` is derived, not a snapshot
+   field, and is not checked.
+5. H3, first run, with the Task 31 `check`: caught 1 of 12 (fault 7), clean control. Missed: 1, 2, 3, 4, 5, 6, 8, 9,
+   10, 11, 12. `check` did not read the committed store at all, so faults in the store were not seen. Fault 6 failed
+   but no failure named the approval. Fault 8 crashed the rebuild before the pack rules ran. Fault 12 crashed `check`
+   before `check.json` was written.
+6. The fix. `check` now reads a copy of the committed store and fails on: any miss of the reader (reading 3), any
+   completeness gap, a `Source` node that is not its lock entry, a cited source with no approve line in the run, and
+   any difference from a direct import of the approved sources (Ingredient, Allergen, Recall, IS_A, CARRIES, LISTS,
+   UNDECLARED, CITED_IN). A snapshot that fails its lock, or a crashed rebuild, is a failure line, not a crash. When the
+   rebuild fails, the pack rules run on the committed store. The twelve faults and their targets are unchanged.
+7. H3, second run, with the fixed `check`: caught 12 of 12, clean control. Both numbers are published. The new rules
+   were written after seeing which faults were missed, so 12 of 12 is an upper bound twice over.
+8. `food-001` is not committed yet. The harness (`eval/run_builder.py`) scores the fixture runs now, says so, and
+   reruns unchanged on `food-001` once it is committed.
