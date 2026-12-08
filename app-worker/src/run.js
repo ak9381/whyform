@@ -1,0 +1,342 @@
+// One run, one Durable Object. Its storage keys are the file names the Python CLI writes in runs/<id>/, so a later
+// receipts export unpacks as is: run.json, brief.json, plan.json (plan.vN.json, plan.invalid.json), approvals.jsonl
+// (a list of lines, append only), calls/NNN.json, fetches/NNN.json, ledger.jsonl (this run's lines). One more key,
+// meta, holds progress events, counters and the MCP key hashes.
+// A hosted run plans on an alarm and spends through the Accounts object. An MCP run (Task 60) makes no model call and
+// spends nothing: the client's model fetches through recordFetch and sends its plan to submitPlan, which runs
+// plan-core's checks. Logs carry the method, run id, step, state and cost only.
+import { CAPS, MAX_BODY, NO_RUN, no, sha256 } from './app.js';
+import { MAPPING_SCHEMA, NEEDS_SCHEMA, asData, assemblePlan, checkMappings, checkNeeds, countedSources, fetchRecord, urlsplit }
+  from './plan-core.js';
+import { PRICES, PlanFailed, plan as hostedPlan } from './planner.js';
+import INPUTS from './food-inputs.json' with { type: 'json' };
+
+export const STATES = ['new', 'planning', 'planned', 'approved', 'imported', 'complete', 'failed'];
+export const MCP_BY = 'client model via MCP';
+const DECISIONS = ['approve', 'reject', 'use', 'ask'];
+const OPEN = ['new', 'planning', 'planned']; // an MCP run still takes fetches and plans
+const pad = n => String(n).padStart(3, '0');
+const round6 = x => Math.round(x * 1e6) / 1e6;
+const randomHex = bytes => [...crypto.getRandomValues(new Uint8Array(bytes))].map(b => b.toString(16).padStart(2, '0')).join('');
+
+// ledger.spent: settled dollars, plus the worst case of every reservation never settled.
+export function spent(lines) {
+  const settled = new Set(lines.filter(x => x.status === 'settled').map(x => x.id));
+  return round6(lines.reduce((sum, x) => sum + (x.status === 'settled' || !settled.has(x.id) ? x.usd : 0), 0));
+}
+
+// gate.items: every (item, kind) the owner can decide on.
+export const planItems = p => p.needs.flatMap(n => n.sources.flatMap(s =>
+  [[s.source_id, 'source'], ...(s.mapping ? [[`${s.source_id}.mapping`, 'mapping']] : [])]));
+
+// gate.parse, as plain sentences.
+function decisionProblem(decision, note) {
+  if (!DECISIONS.includes(decision)) return 'Each decision is approve, reject, use or ask.';
+  if (decision === 'reject' && !note) return 'A reject needs a reason.';
+  if (decision === 'ask' && !note) return 'An ask needs a question.';
+  if (decision === 'use') {
+    try { if (urlsplit(note).scheme !== 'https') return 'A use line needs an https URL.'; } catch { return 'A use line needs an https URL.'; }
+  }
+  return null;
+}
+
+// The shape structured output enforces on the hosted planner: types, required keys, no extra keys.
+function fits(v, s, at, errs) {
+  if (errs.length >= 20) return errs;
+  if (s.type === 'string') { if (typeof v !== 'string') errs.push(`${at} must be text`); }
+  else if (s.type === 'array') {
+    if (!Array.isArray(v)) errs.push(`${at} must be a list`);
+    else v.forEach((x, i) => fits(x, s.items, `${at}[${i}]`, errs));
+  } else if (!v || typeof v !== 'object' || Array.isArray(v)) errs.push(`${at} must be an object`);
+  else {
+    for (const k of Object.keys(v)) if (!(k in s.properties)) errs.push(`${at}.${k.slice(0, 40)} is not a field`);
+    for (const k of s.required) k in v ? fits(v[k], s.properties[k], `${at}.${k}`, errs) : errs.push(`${at}.${k} is missing`);
+  }
+  return errs;
+}
+
+export class RunCore {
+  // accounts: the Accounts object (reserve, settle, finish). fetch: HTTP for Claude and the sources. record: one URL
+  // to a fetch record (tests pass recorded ones).
+  constructor(store, { env = {}, accounts = null, fetch = (...a) => globalThis.fetch(...a), record = fetchRecord, now = Date.now } = {}) {
+    Object.assign(this, { store, env, accounts, http: fetch, record, now });
+  }
+
+  stamp() { return new Date(this.now()).toISOString().slice(0, 19) + 'Z'; } // runs.now()
+
+  async note(step, text) {
+    const meta = await this.store.get('meta');
+    if (!meta) return; // wiped while a step ran
+    meta.events.push({ at: this.stamp(), step, text });
+    await this.store.put('meta', meta);
+  }
+
+  // planner: 'hosted' (the front Worker, after Accounts.start) or 'mcp' (Task 60). An MCP run returns its access
+  // token and approval secret once; only their SHA-256 is stored.
+  async init(id, brief, planner = 'hosted') {
+    if (await this.store.get('run.json')) return no(409, 'This run already exists.');
+    if (planner !== 'hosted' && planner !== 'mcp') return no(400, 'The planner is hosted or mcp.');
+    const mcp = planner === 'mcp', keys = mcp ? { token: randomHex(32), secret: randomHex(32) } : {};
+    const run = { id, domain: brief.domain, started_at: this.stamp(), status: 'new', scripted: false, model_calls: 0, models: [],
+      builder_version: '1', planner, ...(mcp ? { planned_by: MCP_BY } : {}) };
+    const meta = { events: [{ at: run.started_at, step: 'new', text: 'Run created.' }], calls: 0, fetches: 0, versions: 0,
+      revises: 0, asks: 0, submits: 0, pass: false, urls: {},
+      ...(mcp ? { token: await sha256(keys.token), secret: await sha256(keys.secret) } : {}) };
+    await this.store.put({ 'run.json': run, 'brief.json': brief, meta, 'approvals.jsonl': [], 'ledger.jsonl': [] });
+    if (!mcp) await this.store.setAlarm(this.now());
+    return { ok: true, ...keys };
+  }
+
+  // An MCP run's key: 'token' (the agent's access token) or 'secret' (the approval link). A hosted run has neither.
+  async access(key) {
+    const meta = await this.store.get('meta'), h = typeof key === 'string' ? await sha256(key) : null;
+    const role = !meta?.token ? null : h === meta.secret ? 'secret' : h === meta.token ? 'token' : null;
+    return role ? { ok: true, role } : no(401, 'That run key is not valid.');
+  }
+
+  // The status a page polls: state, progress events and cost so far, plus the brief, plan and approvals it shows.
+  async get() {
+    const run = await this.store.get('run.json');
+    if (!run) return no(404, NO_RUN);
+    const meta = await this.store.get('meta'), hosted = run.planner === 'hosted';
+    return { ok: true, run: {
+      id: run.id, planner: run.planner, state: run.status, started_at: run.started_at, events: meta.events,
+      cost_usd: spent(await this.store.get('ledger.jsonl')), ...(meta.error ? { error: meta.error } : {}),
+      brief: await this.store.get('brief.json'), plan: (await this.store.get('plan.json')) ?? null,
+      approvals: await this.store.get('approvals.jsonl'),
+      left: hosted ? { revises: CAPS.revisesPerRun - meta.revises, asks: CAPS.asksPerRun - meta.asks }
+        : { asks: CAPS.asksPerRun - meta.asks, fetches: CAPS.mcpFetches - meta.fetches, submits: CAPS.mcpSubmits - meta.submits },
+    } };
+  }
+
+  // ---- Hosted: one plan pass per alarm ----
+
+  async alarm() {
+    const run = await this.store.get('run.json'), meta = await this.store.get('meta');
+    if (!run || run.planner !== 'hosted' || !['new', 'planning'].includes(run.status)) return;
+    // an alarm retried after the object died mid-pass: its open reservation stays counted at the worst case
+    if (meta.pass) return this.end(run.id, 'failed', 'The planning step stopped before it finished. Start a new run.');
+    const revise = run.status === 'planning'; // the approvals route set it for a revise pass
+    run.status = 'planning', meta.pass = true;
+    meta.events.push({ at: this.stamp(), step: 'plan', text: revise ? 'Revising the plan with your notes.' : 'Planning started.' });
+    await this.store.put({ 'run.json': run, meta });
+
+    const approvals = await this.store.get('approvals.jsonl'), previous = revise ? await this.store.get('plan.json') : null;
+    let out, err;
+    try {
+      out = await hostedPlan({ runId: run.id, brief: await this.store.get('brief.json'), inputs: INPUTS, approvals, revise,
+        previousPlan: previous, fetchOffset: meta.fetches, env: this.env, accounts: this.ledgered(run.id), fetch: this.http,
+        get: async (url, hosts) => {
+          const rec = await this.record(url, hosts, { fetch: this.http });
+          await this.note('fetch', `Fetched a source: ${rec.status}.`);
+          return rec;
+        } });
+    } catch (e) {
+      err = e;
+    }
+    const now = await this.store.get('run.json'), m = await this.store.get('meta');
+    if (!now) return; // deleted while planning
+    const { calls = [], fetches = [] } = out ?? err, puts = {}, files = calls.map((c, i) => `calls/${pad(m.calls + i + 1)}.json`);
+    calls.forEach((c, i) => { puts[files[i]] = c; });
+    fetches.forEach((f, i) => { puts[`fetches/${pad(m.fetches + i + 1)}.json`] = f; });
+    now.model_calls += calls.length;
+    now.models = [...new Set([...now.models, ...calls.map(c => c.response.model ?? c.request.model)])].sort();
+    m.calls += calls.length, m.fetches += fetches.length, m.pass = false;
+    if (out) {
+      if (previous) {
+        puts[`plan.v${++m.versions}.json`] = previous;
+        now.revisions = [...(now.revisions ?? []), { pass: (now.revisions?.length ?? 0) + 1, approvals_lines: approvals.length, calls: files }];
+      }
+      puts['plan.json'] = out.plan, now.status = 'planned';
+      m.events.push({ at: this.stamp(), step: 'planned', text: `The plan is ready: ${planItems(out.plan).length} items to review.` });
+    } else if (err.invalid) puts['plan.invalid.json'] = err.invalid;
+    await this.store.put({ ...puts, 'run.json': now, meta: m });
+    if (!out) return this.end(run.id, 'failed', err instanceof PlanFailed || err.invalid ? `Planning failed: ${err.message}` : 'Planning failed. Start a new run.');
+    await this.log('alarm', run.id, revise ? 'plan.revise' : 'plan', 'planned');
+  }
+
+  // The run stops (failed) or stops spending (approved): the hosted slot goes back to the Accounts object.
+  async end(id, state, error = null) {
+    const run = await this.store.get('run.json'), meta = await this.store.get('meta');
+    run.status = state, meta.pass = false;
+    if (error) meta.error = error, meta.events.push({ at: this.stamp(), step: state, text: error });
+    await this.store.put({ 'run.json': run, meta });
+    if (run.planner === 'hosted') await this.accounts?.finish(id);
+    await this.log('end', id, state, state);
+  }
+
+  async log(m, run, step, state) {
+    console.log(JSON.stringify({ m, run, step, state, usd: spent((await this.store.get('ledger.jsonl')) ?? []) }));
+  }
+
+  // The Accounts object, with each reserve and settle also written as a ledger.py line in this run's ledger.jsonl.
+  // shortcut: total_usd is this run's total (the hosted pool total lives in the Accounts object)
+  ledgered(runId) {
+    let open = null;
+    const add = async line => {
+      const lines = await this.store.get('ledger.jsonl');
+      if (!lines) return; // wiped
+      lines.push({ ...line, total_usd: round6(spent(lines) + line.usd - (line.status === 'settled' ? open.usd : 0)) });
+      await this.store.put('ledger.jsonl', lines);
+    };
+    return {
+      reserve: async (id, usd, info = {}) => {
+        const r = await this.accounts.reserve(id, usd);
+        if (!r.ok) return r;
+        open = { id: randomHex(6), usd: round6(usd), ...info };
+        await add({ id: open.id, at: this.stamp(), run: runId, step: info.step, model: info.model, status: 'reserved',
+          input_tokens: info.input_tokens, max_tokens: info.max_tokens, usd: open.usd });
+        await this.note(info.step, `Asking ${info.model} (${info.step}).`);
+        return r;
+      },
+      settle: async (id, usd, info = {}) => {
+        const r = await this.accounts.settle(id, usd);
+        if (!r.ok || !open) return r;
+        const u = info.usage ?? {}, served = info.served ?? open.model;
+        const note = info.failed ? 'the call failed; settled at the reserved worst case'
+          : !PRICES[served] ? `served by ${served}, which has no price here; settled at the reserved worst case`
+          : served !== open.model ? `fallback to ${served}; priced at both models` : '';
+        await add({ id: open.id, at: this.stamp(), run: runId, step: open.step, model: open.model, served_by: served, status: 'settled',
+          ...Object.fromEntries(['input_tokens', 'output_tokens', 'cache_creation_input_tokens', 'cache_read_input_tokens'].map(k => [k, u[k] ?? 0])),
+          usd: round6(Math.min(usd, open.usd)), note }); // the Accounts object clamps the same way
+        open = null;
+        return r;
+      },
+    };
+  }
+
+  // ---- Approvals: only the authenticated approvals route calls this ----
+
+  // body: { decisions: [{ item, kind, decision, note }], next?: 'approve' | 'revise' }. Lines are appended as
+  // { item, kind, decision, by: 'owner', via: 'studio-hosted', at: server time, note }, all or none.
+  async approve(body) {
+    const run = await this.store.get('run.json');
+    if (!run) return no(404, NO_RUN);
+    if (run.status !== 'planned') return no(409, ['new', 'planning'].includes(run.status) ? 'This run has no plan to approve yet.' : 'This run is past approval.');
+    const p = await this.store.get('plan.json'), meta = await this.store.get('meta'), lines = await this.store.get('approvals.jsonl');
+    const known = new Set(planItems(p).map(([i, k]) => `${i}\n${k}`)), list = body.decisions ?? [], next = body.next;
+    if (!Array.isArray(list) || list.length > 50) return no(400, 'Send decisions as a list of at most 50.');
+    if (next !== undefined && next !== 'approve' && next !== 'revise') return no(400, 'next is approve or revise.');
+    const at = this.stamp(), add = [];
+    let asks = meta.asks;
+    for (const x of list) {
+      if (!x || typeof x !== 'object' || !known.has(`${x.item}\n${x.kind}`)) return no(400, 'A decision names an item that is not in this plan.');
+      if ((x.note ?? '') !== '' && typeof x.note !== 'string') return no(400, 'A note is text.');
+      const note = (x.note ?? '').trim();
+      if (note.length > CAPS.askChars) return no(400, `Keep each note under ${CAPS.askChars} characters.`);
+      const bad = decisionProblem(x.decision, note);
+      if (bad) return no(400, bad);
+      if (x.decision === 'ask' && ++asks > CAPS.asksPerRun) return no(400, `At most ${CAPS.asksPerRun} questions per run.`);
+      add.push({ item: x.item, kind: x.kind, decision: x.decision, by: 'owner', via: 'studio-hosted', at, note });
+    }
+    const all = [...lines, ...add];
+    if (next === 'approve') {
+      const said = Object.fromEntries(all.map(l => [l.item, l.decision])); // tools.decisions: a later line wins
+      if (!p.needs.some(n => n.sources.some(s => s.mapping && said[s.source_id] === 'approve' && said[`${s.source_id}.mapping`] === 'approve'))) {
+        return no(409, 'Approve at least one source and its mapping first.');
+      }
+    }
+    if (next === 'revise') {
+      if (run.planner === 'mcp') return no(409, 'Your AI client revises this plan. Ask it to submit a new one.');
+      if (meta.revises >= CAPS.revisesPerRun) return no(409, 'This run has used its one revise.');
+      if (!all.some(l => l.decision !== 'approve')) return no(409, 'Add a reject, use or ask note before you revise.');
+      run.status = 'planning', meta.revises++;
+    }
+    meta.asks = asks;
+    if (add.length) meta.events.push({ at, step: 'approvals', text: `${add.length} decisions recorded.` });
+    await this.store.put({ 'approvals.jsonl': all, 'run.json': run, meta });
+    if (next === 'revise') await this.store.setAlarm(this.now());
+    if (next === 'approve') await this.end(run.id, 'approved');
+    return { ok: true, state: next === 'approve' ? 'approved' : run.status, added: add.length };
+  }
+
+  // ---- MCP (Task 60 wires these to tools): no model, no money ----
+
+  async mcp(token) {
+    const run = await this.store.get('run.json');
+    if (!run || run.planner !== 'mcp') return no(404, NO_RUN);
+    const meta = await this.store.get('meta');
+    if (typeof token !== 'string' || (await sha256(token)) !== meta.token) return no(401, 'That run key is not valid.');
+    if (!OPEN.includes(run.status)) return no(409, 'This plan is approved. It takes no more fetches or plans.');
+    return { ok: true, run, meta };
+  }
+
+  // One source fetch under plan-core's rules (no owner-named hosts). A URL already fetched in this run comes back
+  // from its record and does not count. Returns the excerpt as a <fetched_data> block for the client's model.
+  async recordFetch(token, url) {
+    const g = await this.mcp(token);
+    if (!g.ok) return g;
+    const { run, meta } = g;
+    if (typeof url !== 'string' || !url || url.length > 2048) return no(400, 'Send one URL.');
+    let file = meta.urls[url];
+    if (!file) {
+      if (meta.fetches >= CAPS.mcpFetches) return no(429, `This run has used its ${CAPS.mcpFetches} fetches.`);
+      file = meta.urls[url] = `fetches/${pad(++meta.fetches)}.json`; // the slot is taken before the fetch starts
+      run.status = run.status === 'new' ? 'planning' : run.status;
+      await this.store.put({ meta, 'run.json': run });
+      const rec = await this.record(url, [], { fetch: this.http });
+      await this.store.put(file, rec);
+      await this.note('fetch', `Fetched a source: ${rec.status}.`);
+    }
+    const rec = await this.store.get(file);
+    if (!rec) return no(409, 'That URL is still being fetched. Try again in a moment.');
+    return { ok: true, record: file, status: rec.status, note: rec.note, sha256: rec.sha256, data: asData(rec),
+      fetches_left: CAPS.mcpFetches - (await this.store.get('meta')).fetches };
+  }
+
+  // The client model's plan: { needs, answers, mappings } in the shapes of NEEDS_SCHEMA and MAPPING_SCHEMA, every
+  // source URL fetched first with recordFetch. Every submit counts, valid or not. A valid one becomes plan.json with
+  // planned_by 'client model via MCP'; a later one is a revise and keeps the old plan as plan.vN.json.
+  async submitPlan(token, out) {
+    const g = await this.mcp(token);
+    if (!g.ok) return g;
+    const { run, meta } = g;
+    if (meta.submits >= CAPS.mcpSubmits) return no(429, `This run has used its ${CAPS.mcpSubmits} plan submits.`);
+    if (JSON.stringify(out ?? null).length > MAX_BODY) return no(413, `A plan over ${MAX_BODY / 1024} KB.`);
+    meta.submits++;
+    await this.store.put('meta', meta);
+    const left = CAPS.mcpSubmits - meta.submits, bad = errors => this.rejectPlan(errors, out, left);
+    if (!out || typeof out !== 'object' || Array.isArray(out)) return bad(['plan must be an object']);
+    const { mappings, ...needs } = out;
+    let errs = [...fits(needs, NEEDS_SCHEMA, 'plan', []), ...fits({ mappings }, MAPPING_SCHEMA, 'plan', [])];
+    if (errs.length) return bad(errs);
+    if ((errs = checkNeeds(needs)).length) return bad(errs);
+    if (needs.needs.length > 6 || needs.needs.some(n => n.sources.length > 3)) return bad(['at most 6 needs and 3 sources per need']);
+    const fetched = new Map(), records = new Map();
+    for (const s of needs.needs.flatMap(n => n.sources)) {
+      const file = meta.urls[s.url], rec = file && await this.store.get(file);
+      if (!rec) errs.push(`source ${s.source_id}: fetch its URL first`);
+      else fetched.set(s.url, rec), records.set(s.url, file);
+    }
+    if (errs.length) return bad(errs);
+    const counted = countedSources(needs, fetched).map(s => s.source_id);
+    if ((errs = checkMappings({ mappings }, counted, INPUTS)).length) return bad(errs);
+    let p;
+    try {
+      p = assemblePlan({ run: run.id, domain: run.domain, needs, needsModel: null, mappings: new Map(mappings.map(m => [m.source_id, m])),
+        mappingModel: null, fetched, records, approved: [], ctx: INPUTS });
+    } catch (e) {
+      return bad(e.invalid?.errors ?? ['the plan could not be assembled']);
+    }
+    p.planned_by = MCP_BY;
+    const previous = await this.store.get('plan.json'), m = await this.store.get('meta'), puts = { 'plan.json': p };
+    if (previous) puts[`plan.v${++m.versions}.json`] = previous;
+    run.status = 'planned';
+    m.events.push({ at: this.stamp(), step: 'planned', text: `The plan is ready: ${planItems(p).length} items to review.` });
+    await this.store.put({ ...puts, 'run.json': run, meta: m });
+    await this.log('submitPlan', run.id, 'plan', 'planned');
+    return { ok: true, state: 'planned', items: planItems(p).length, submits_left: left };
+  }
+
+  async rejectPlan(errors, output, left) {
+    await this.store.put('plan.invalid.json', { step: 'plan', errors, output });
+    await this.note('plan', `A submitted plan had ${errors.length} problems.`);
+    return no(422, 'The plan has problems. Fix them and submit again.', { errors: errors.slice(0, 20), submits_left: left });
+  }
+
+  async wipe() {
+    await this.store.deleteAlarm();
+    await this.store.deleteAll();
+    return { ok: true };
+  }
+}

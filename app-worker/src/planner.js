@@ -116,16 +116,18 @@ async function call(ctx, step, model, system, user, schema) {
   const count = Object.fromEntries(['model', 'system', 'messages', 'tools', 'thinking', 'output_config'].filter(k => k in b).map(k => [k, b[k]]));
   const n = (await api(ctx.env, ctx.http, 'messages/count_tokens', count)).input_tokens;
   const worst = worstCase(model, n, b.max_tokens);
-  const held = await ctx.accounts.reserve(ctx.runId, worst);
+  // the third argument is for the Run object's ledger lines; the Accounts object reads only the first two
+  const held = await ctx.accounts.reserve(ctx.runId, worst, { step, model, input_tokens: n, max_tokens: b.max_tokens });
   if (!held.ok) throw new PlanFailed(held.message);
   let resp;
   try {
     resp = dropNulls(await api(ctx.env, ctx.http, 'messages', b));
   } catch (e) {
-    await ctx.accounts.settle(ctx.runId, worst);
+    await ctx.accounts.settle(ctx.runId, worst, { step, model, failed: true });
     throw e;
   }
-  const settled = await ctx.accounts.settle(ctx.runId, settledCost(resp.usage ?? {}, model, resp.model ?? model, worst));
+  const served = resp.model ?? model, usage = resp.usage ?? {};
+  const settled = await ctx.accounts.settle(ctx.runId, settledCost(usage, model, served, worst), { step, model, served, usage });
   if (!settled?.ok) throw new PlanFailed(settled?.message ?? 'The call could not be settled.');
   ctx.calls.push({ step, at: ctx.now(), counted_input_tokens: n, request: b, response: resp });
   return resp;

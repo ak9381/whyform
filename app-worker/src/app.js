@@ -1,5 +1,6 @@
 // whyform-app, the hosted API. The front Worker checks the origin, the body size, the invite code and Turnstile, then
-// talks to one Accounts object (codes, caps, ledger, rate limits, kill switch) and one Run object per run.
+// talks to one Accounts object (codes, caps, ledger, rate limits, kill switch) and one Run object per run (run.js).
+// A hosted run is read with the invite code that started it; an MCP run with its access token or approval secret.
 // Free of Cloudflare imports, so Node tests drive it with a fake env. Logs carry the method, route, run id and status
 // only: never the brief, the plan, a code or a header.
 
@@ -9,7 +10,7 @@ export const CAPS = {
   codeUsd: 5, codeRuns: 10, codeDayRuns: 3,
   active: 3, codeActive: 1,
   callsPerMinute: 30, failsPerIpHour: 5, startsPerIpDay: 20,
-  revisesPerRun: 1, asksPerRun: 3, askChars: 200, // for the Run object (Task 56)
+  revisesPerRun: 1, asksPerRun: 3, askChars: 200, mcpFetches: 18, mcpSubmits: 3, // for the Run object (run.js)
   field: 80, note: 600,
 };
 export const MAX_BODY = 64 * 1024;
@@ -23,13 +24,14 @@ const BRIEF_FIELDS = ['domain', 'market', 'sells', 'note', 'example_product'], B
 const PAUSED = 'Hosted runs are paused.';
 const USED_UP = "Today's hosted runs are used up. Try after midnight UTC, or open the recorded run.";
 const BAD_CODE = 'That invite code is not valid.';
-const NO_RUN = 'Run not found.';
+const HUMAN_FAILED = 'The human check failed. Reload the page and try again.';
+export const NO_RUN = 'Run not found.';
 
 export const sha256 = async s => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))]
   .map(b => b.toString(16).padStart(2, '0')).join('');
 const micro = usd => Math.round(usd * 1e6), usd = m => `$${(m / 1e6).toFixed(2)}`;
 const OK = { ok: true };
-const no = (status, message, extra = {}) => ({ ok: false, status, message, ...extra });
+export const no = (status, message, extra = {}) => ({ ok: false, status, message, ...extra });
 const dayOf = now => new Date(now).toISOString().slice(0, 10);
 const toMidnight = now => 86400 - Math.floor(now / 1000) % 86400;
 const prune = (active, now) => { for (const [id, at] of Object.entries(active)) if (now - at >= ACTIVE_MS) delete active[id]; return Object.keys(active); };
@@ -175,34 +177,6 @@ export class AccountsCore {
   }
 }
 
-// One run. Task 56 fills this in: the planning steps on alarms, the other states, receipts and approvals.
-// For now it keeps the brief and the state "new".
-export class RunCore {
-  constructor(store) {
-    this.store = store;
-  }
-
-  async init(id, brief) {
-    if (await this.store.get('run')) return no(409, 'This run already exists.');
-    await this.store.put('run', { id, state: 'new', brief, created: new Date().toISOString() });
-    return OK;
-  }
-
-  async get() {
-    const run = await this.store.get('run');
-    return run ? { ok: true, run: { id: run.id, state: run.state, brief: run.brief } } : no(404, NO_RUN);
-  }
-
-  async approve() {
-    return (await this.store.get('run')) ? no(409, 'This run has no plan to approve yet.') : no(404, NO_RUN);
-  }
-
-  async wipe() {
-    await this.store.deleteAll();
-    return OK;
-  }
-}
-
 export function checkBrief(b) {
   if (!b || typeof b !== 'object' || Array.isArray(b)) return 'Send a brief.';
   const extra = Object.keys(b).find(k => !BRIEF_FIELDS.includes(k));
@@ -258,6 +232,7 @@ export const app = {
     };
     const fail = r => send(r.status, { error: r.message, ...(r.run ? { run: r.run } : {}) }, r.retry ? { 'Retry-After': String(r.retry) } : {});
     const accounts = env.ACCOUNTS.get(env.ACCOUNTS.idFromName('accounts'));
+    const human = token => turnstile(token, env.TURNSTILE_SECRET, ip, env.DEV ? ['whyform.pages.dev', 'localhost'] : ['whyform.pages.dev']);
     const body = async () => {
       if (Number(req.headers.get('content-length')) > MAX_BODY) return no(413, `Request over ${MAX_BODY / 1024} KB.`);
       const text = await readBody(req);
@@ -297,10 +272,19 @@ export const app = {
 
     const isStart = url.pathname === '/api/runs';
     if (!isStart && !runId) return send(404, { error: 'Not found.' });
-    const code = /^Bearer ([0-9a-f]{32})$/.exec(req.headers.get('authorization') ?? '')?.[1];
-    const hash = code ? await sha256(code) : null;
-    const a = await accounts.auth(hash, ip, runId);
-    if (!a.ok) return fail(a);
+    const bearer = req.headers.get('authorization') ?? '', code = /^Bearer ([0-9a-f]{32})$/.exec(bearer)?.[1];
+    const key = runId && /^Bearer ([0-9a-f]{64})$/.exec(bearer)?.[1]; // an MCP run's access token or approval secret
+    let role = null;
+    if (key) {
+      const lock = await accounts.locked(ip);
+      if (!lock.ok) return fail(lock);
+      const r = await env.RUN.get(env.RUN.idFromName(runId)).access(key);
+      if (!r.ok) return await accounts.auth(null, ip), fail(r); // counts as a wrong code
+      role = r.role;
+    } else {
+      const a = await accounts.auth(code ? await sha256(code) : null, ip, runId);
+      if (!a.ok) return fail(a);
+    }
 
     if (isStart) {
       if (req.method !== 'POST') return send(405, { error: 'Use POST.' }, { Allow: 'POST' });
@@ -309,8 +293,8 @@ export const app = {
       const bad = checkBrief(b.v.brief);
       if (bad) return send(400, { error: bad });
       if (!env.TURNSTILE_SECRET) return send(503, { error: 'The human check is not set up yet.' });
-      if (!(await turnstile(b.v.turnstile, env.TURNSTILE_SECRET, ip, env.DEV ? ['whyform.pages.dev', 'localhost'] : ['whyform.pages.dev']))) return send(403, { error: 'The human check failed. Reload the page and try again.' });
-      const id = crypto.randomUUID(), s = await accounts.start(hash, ip, id);
+      if (!(await human(b.v.turnstile))) return send(403, { error: HUMAN_FAILED });
+      const hash = await sha256(code), id = crypto.randomUUID(), s = await accounts.start(hash, ip, id);
       if (!s.ok) return fail(s);
       const made = await env.RUN.get(env.RUN.idFromName(id)).init(id, b.v.brief).catch(() => no(500, 'The run could not be created. Try again.'));
       if (!made.ok) return await accounts.cancel(id, ip), fail(made);
@@ -327,7 +311,13 @@ export const app = {
       if (ok !== true) return ok;
       const b = await body();
       if (!b.ok) return fail(b);
-      const r = await run.approve(b.v);
+      if (role === 'token') return send(403, { error: 'Approvals need the approval link, not the agent key.' });
+      if (role === 'secret') { // an MCP run: the person who opened the approval link passes Turnstile on each post
+        if (!env.TURNSTILE_SECRET) return send(503, { error: 'The human check is not set up yet.' });
+        if (!(await human(b.v.turnstile))) return send(403, { error: HUMAN_FAILED });
+      }
+      const { turnstile: _, ...decisions } = b.v;
+      const r = await run.approve(decisions);
       return r.ok ? send(200, r) : fail(r);
     }
     if (req.method === 'GET') {
@@ -336,7 +326,7 @@ export const app = {
     }
     if (req.method === 'DELETE') {
       await run.wipe();
-      await accounts.finish(runId);
+      if (!role) await accounts.finish(runId);
       return send(204, null);
     }
     return send(405, { error: 'Use GET or DELETE.' }, { Allow: 'GET, DELETE' });

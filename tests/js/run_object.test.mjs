@@ -1,0 +1,331 @@
+// The Run object (app-worker/src/run.js): the hosted plan pass on an alarm with the real Accounts ledger, receipts in
+// the CLI's file shapes, the status view, approvals as gate.py checks them, revise, failure, delete, and the MCP
+// methods Task 60 wires to tools. Recorded food-001 calls and fetches stand in for Claude and the web; no key, no network.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { AccountsCore, CAPS, app, sha256 } from '../../app-worker/src/app.js';
+import { RunCore, MCP_BY, spent } from '../../app-worker/src/run.js';
+import { runFile } from '../../app-worker/src/plan-core.js';
+import { textOf } from '../../app-worker/src/planner.js';
+import { newCode } from '../../app-worker/scripts/invite.mjs';
+
+const DIR = new URL('../fixtures/food-001/', import.meta.url);
+const raw = p => readFileSync(new URL(p, DIR), 'utf8');
+const json = p => JSON.parse(raw(p));
+const pad = i => String(i).padStart(3, '0');
+const CALLS = [1, 2].map(i => json(`calls/${pad(i)}.json`));
+const FETCHES = Array.from({ length: 10 }, (_, i) => json(`fetches/${pad(i + 1)}.json`));
+const BRIEF = json('brief.json');
+const ENV = { ANTHROPIC_API_KEY: 'fake-key-for-tests' };
+const PASS = '1x0000000000000000000000000000000AA', TOKEN = 'XXXX.DUMMY.TOKEN.XXXX'; // Cloudflare test keys
+
+const logs = [];
+console.log = (...a) => logs.push(a.join(' '));
+
+class Store {
+  m = new Map();
+  alarm = null;
+  async get(k) { return structuredClone(this.m.get(k)); }
+  async put(k, v) { for (const [a, b] of Object.entries(typeof k === 'object' ? k : { [k]: v })) this.m.set(a, structuredClone(b)); }
+  async delete(k) { return this.m.delete(k); }
+  async deleteAll() { this.m.clear(); }
+  async setAlarm(t) { this.alarm = t; }
+  async deleteAlarm() { this.alarm = null; }
+}
+
+// Claude, replaying the recorded responses in order (count, then call). Counts what reached the API.
+function claude(calls = CALLS, hook = async () => {}) {
+  const sent = [];
+  let i = 0;
+  const http = async url => {
+    sent.push(url);
+    await hook(sent.length);
+    const rec = calls[Math.floor(i / 2) % calls.length];
+    i++;
+    if (url.endsWith('/messages/count_tokens?beta=true')) return Response.json({ input_tokens: rec.counted_input_tokens });
+    return Response.json(rec.response);
+  };
+  return { http, sent };
+}
+const byUrl = async url => {
+  const rec = FETCHES.find(r => r.url === url);
+  return rec ? structuredClone(rec) : { url, at: '2026-12-09T00:00:00Z', status: 404, note: '', bytes: 0, truncated: false, sha256: 'e3b0', text: '' };
+};
+
+async function hosted(id = 'food-001', { http = claude().http } = {}) {
+  const accounts = new AccountsCore(new Store()), hash = 'a'.repeat(64);
+  await accounts.addInvite(hash);
+  assert.equal((await accounts.start(hash, '10.9.0.1', id)).ok, true);
+  const run = new RunCore(new Store(), { env: ENV, accounts, fetch: http, record: byUrl });
+  assert.equal((await run.init(id, BRIEF)).ok, true);
+  return { run, accounts };
+}
+
+const decide = (item, kind, decision, note = '') => ({ item, kind, decision, note });
+const approveAll = p => p.needs.flatMap(n => n.sources.flatMap(s =>
+  [decide(s.source_id, 'source', 'approve'), ...(s.mapping ? [decide(`${s.source_id}.mapping`, 'mapping', 'approve')] : [])]));
+
+test('hosted: the alarm runs one plan pass; receipts are the CLI files, byte for byte where food-001 has them', async () => {
+  const { run, accounts } = await hosted();
+  assert.ok(run.store.alarm > 0);
+  logs.length = 0;
+  await run.alarm();
+  const s = run.store.m, view = (await run.get()).run;
+  assert.equal(view.state, 'planned');
+  assert.equal(runFile(s.get('plan.json')), raw('plan.json'));
+  for (const i of [1, 2]) {
+    const c = s.get(`calls/${pad(i)}.json`);
+    assert.deepEqual([c.step, c.counted_input_tokens, c.request, c.response], [CALLS[i - 1].step, CALLS[i - 1].counted_input_tokens, CALLS[i - 1].request, CALLS[i - 1].response]);
+  }
+  for (let i = 1; i <= 10; i++) assert.equal(runFile(s.get(`fetches/${pad(i)}.json`)), raw(`fetches/${pad(i)}.json`));
+  const r = s.get('run.json');
+  assert.deepEqual([r.status, r.model_calls, r.models, r.planner, r.builder_version, r.scripted], ['planned', 2, ['claude-opus-5-5', 'claude-sonnet-5-5'], 'hosted', '1', false]);
+  assert.deepEqual(s.get('brief.json'), BRIEF);
+  // ledger.py lines: worst case reserved, real cost settled, same numbers as runs/ledger.jsonl for food-001
+  const ledger = s.get('ledger.jsonl');
+  assert.deepEqual(ledger.map(l => [l.status, l.step, l.model, l.usd]), [
+    ['reserved', 'plan.needs', 'claude-opus-5-5', 0.758576], ['settled', 'plan.needs', 'claude-opus-5-5', 0.094276],
+    ['reserved', 'plan.mapping', 'claude-sonnet-5-5', 0.37879], ['settled', 'plan.mapping', 'claude-sonnet-5-5', 0.050796]]);
+  assert.equal(ledger[0].id, ledger[1].id);
+  assert.equal(ledger[1].served_by, 'claude-opus-5-5');
+  assert.equal(ledger[1].output_tokens, CALLS[0].response.usage.output_tokens);
+  assert.equal(view.cost_usd, 0.145072);
+  assert.equal((await accounts.store.get('run:food-001')).open, null);
+  // progress: created, started, two calls, ten fetches, ready
+  assert.deepEqual(view.events.map(e => e.step), ['new', 'plan', 'plan.needs', ...Array(10).fill('fetch'), 'plan.mapping', 'planned']);
+  assert.equal(view.events.at(-1).text, 'The plan is ready: 18 items to review.');
+  // logs: method, run, step, state, cost; never the brief or the plan
+  assert.deepEqual(logs.map(l => JSON.parse(l)), [{ m: 'alarm', run: 'food-001', step: 'plan', state: 'planned', usd: 0.145072 }]);
+  assert.equal(JSON.stringify(ledger).includes(ENV.ANTHROPIC_API_KEY), false);
+  for (const k of s.keys()) assert.equal(JSON.stringify(s.get(k)).includes(ENV.ANTHROPIC_API_KEY), false, k);
+  await run.alarm(); // a stray alarm on a planned run does nothing
+  assert.equal(s.get('run.json').model_calls, 2);
+});
+
+test('approvals: checked as gate.py, appended all or none with by owner, via studio-hosted and server time', async () => {
+  let t = Date.UTC(2026, 11, 10, 9, 0, 0);
+  const { run, accounts } = await hosted();
+  run.now = () => t;
+  assert.match((await run.approve({ decisions: [] })).message, /no plan to approve yet/);
+  await run.alarm();
+  const p = run.store.m.get('plan.json'), sid = p.needs[0].sources[0].source_id;
+  const bad = async (decisions, re, extra = {}) => {
+    const r = await run.approve({ decisions, ...extra });
+    assert.equal(r.ok, false, JSON.stringify(decisions));
+    assert.match(r.message, re);
+  };
+  await bad([decide('nope', 'source', 'approve')], /not in this plan/);
+  await bad([decide(sid, 'mapping-x', 'approve')], /not in this plan/);
+  await bad([decide(sid, 'source', 'maybe')], /approve, reject, use or ask/);
+  await bad([decide(sid, 'source', 'reject', '  ')], /reject needs a reason/);
+  await bad([decide(sid, 'source', 'ask')], /ask needs a question/);
+  await bad([decide(sid, 'source', 'use', 'http://example.com/x')], /https URL/);
+  await bad([decide(sid, 'source', 'ask', 'x'.repeat(201))], /under 200/);
+  await bad([decide(sid, 'source', 'approve', 7)], /note is text/);
+  await bad(Array(4).fill(decide(sid, 'source', 'ask', 'Why?')), /At most 3 questions/);
+  await bad([], /next is approve or revise/, { next: 'go' });
+  await bad('x', /list of at most 50/);
+  await bad([decide(sid, 'source', 'approve'), decide('nope', 'source', 'approve')], /not in this plan/);
+  assert.deepEqual(run.store.m.get('approvals.jsonl'), []); // nothing half written
+
+  const ok = await run.approve({ decisions: [decide(sid, 'source', 'ask', ' Is this the newest file? '), decide(sid, 'source', 'approve')] });
+  assert.deepEqual(ok, { ok: true, state: 'planned', added: 2 });
+  assert.deepEqual(run.store.m.get('approvals.jsonl')[0],
+    { item: sid, kind: 'source', decision: 'ask', by: 'owner', via: 'studio-hosted', at: '2026-12-10T09:00:00Z', note: 'Is this the newest file?' });
+  await bad([], /at least one source and its mapping/, { next: 'approve' });
+  t += 1000;
+  const done = await run.approve({ decisions: approveAll(p), next: 'approve' });
+  assert.deepEqual(done, { ok: true, state: 'approved', added: 18 });
+  assert.equal(run.store.m.get('approvals.jsonl').length, 20);
+  assert.deepEqual((await accounts.global()).active, {}); // the hosted slot is free: no more spending
+  await bad([decide(sid, 'source', 'approve')], /past approval/);
+  assert.equal((await run.get()).run.left.asks, CAPS.asksPerRun - 1);
+});
+
+test('hosted revise: one pass on the next alarm, with the owner notes; old plan kept as plan.v1.json', async () => {
+  const { run } = await hosted();
+  await run.alarm();
+  const p = run.store.m.get('plan.json'), sid = p.needs[0].sources[0].source_id;
+  assert.match((await run.approve({ decisions: approveAll(p), next: 'revise' })).message, /reject, use or ask note/);
+  const r = await run.approve({ decisions: [decide(sid, 'source', 'reject', 'This file is too old.')], next: 'revise' });
+  assert.deepEqual(r, { ok: true, state: 'planning', added: 1 });
+  assert.match((await run.approve({ decisions: [] })).message, /no plan to approve yet/);
+  await run.alarm();
+  const s = run.store.m, req = JSON.parse(s.get('calls/003.json').request.messages[0].content.slice('Inputs (JSON):\n'.length));
+  assert.deepEqual(req.owner_feedback, [{ item: sid, kind: 'source', decision: 'reject', note: 'This file is too old.' }]);
+  assert.ok(req.previous_plan);
+  assert.equal(runFile(s.get('plan.v1.json')), raw('plan.json'));
+  assert.ok(s.get('fetches/020.json'));
+  assert.equal(s.get('plan.json').needs[0].sources[0].fetch.record, 'fetches/011.json');
+  const rj = s.get('run.json');
+  assert.deepEqual([rj.status, rj.model_calls, rj.revisions], ['planned', 4, [{ pass: 1, approvals_lines: 1, calls: ['calls/003.json', 'calls/004.json'] }]]);
+  assert.match((await run.approve({ decisions: [decide(sid, 'source', 'ask', 'Again?')], next: 'revise' })).message, /used its one revise/);
+});
+
+test('hosted failure: a refused reservation fails the run, frees the slot and never throws; a retried alarm fails too', async () => {
+  const { run, accounts } = await hosted();
+  await accounts.setPaused(true);
+  await run.alarm();
+  const v = (await run.get()).run;
+  assert.deepEqual([v.state, v.error], ['failed', 'Planning failed: Hosted runs are paused.']);
+  assert.deepEqual((await accounts.global()).active, {});
+  assert.equal(v.cost_usd, 0);
+
+  // invalid output twice: kept in plan.invalid.json, both calls billed and kept
+  const junk = structuredClone(CALLS[0]);
+  junk.response.content = [{ type: 'text', text: '{"needs": [], "answers": []}' }];
+  const b = await hosted('r2', { http: claude([junk]).http });
+  await b.run.alarm();
+  const s = b.run.store.m;
+  assert.equal(s.get('run.json').status, 'failed');
+  assert.deepEqual(s.get('plan.invalid.json').errors, ['the plan has no needs']);
+  assert.ok(s.get('calls/002.json') && !s.get('calls/003.json'));
+  assert.equal(s.get('ledger.jsonl').length, 4);
+
+  // the object died mid-pass: the retried alarm marks it failed instead of paying again
+  const c = await hosted('r3');
+  const meta = c.run.store.m.get('meta');
+  c.run.store.m.set('meta', { ...meta, pass: true });
+  c.run.store.m.set('run.json', { ...c.run.store.m.get('run.json'), status: 'planning' });
+  await c.run.alarm();
+  assert.match((await c.run.get()).run.error, /stopped before it finished/);
+});
+
+test('delete mid-pass: the pass finds the object wiped and writes nothing back', async () => {
+  let run;
+  ({ run } = await hosted('r4', { http: claude(CALLS, async n => { if (n === 2) await run.wipe(); }).http }));
+  await run.alarm();
+  assert.equal(run.store.m.size, 0);
+  assert.equal(run.store.alarm, null);
+});
+
+// ---- MCP ----
+
+const needsOut = JSON.parse(textOf(CALLS[0].response)), mapOut = JSON.parse(textOf(CALLS[1].response));
+const PLAN = { ...needsOut, mappings: mapOut.mappings };
+const urls = needsOut.needs.flatMap(n => n.sources.map(s => s.url));
+
+async function mcpRun(id = '11111111-2222-4333-8444-555555555555') {
+  const http = async () => assert.fail('an MCP run makes no request of its own but the source fetch');
+  const run = new RunCore(new Store(), { fetch: http, record: byUrl });
+  const keys = await run.init(id, BRIEF, 'mcp');
+  return { run, ...keys, id };
+}
+
+test('mcp: keys are random and stored as SHA-256 only; no alarm, no model, no money', async () => {
+  const { run, ok, token, secret } = await mcpRun();
+  assert.equal(ok, true);
+  assert.match(token, /^[0-9a-f]{64}$/);
+  assert.match(secret, /^[0-9a-f]{64}$/);
+  assert.notEqual(token, secret);
+  const stored = JSON.stringify([...run.store.m]);
+  assert.ok(!stored.includes(token) && !stored.includes(secret) && stored.includes(await sha256(token)));
+  assert.equal(run.store.alarm, null);
+  assert.deepEqual(await run.access(token), { ok: true, role: 'token' });
+  assert.deepEqual(await run.access(secret), { ok: true, role: 'secret' });
+  assert.equal((await run.access('0'.repeat(64))).status, 401);
+  assert.equal((await run.recordFetch(secret, urls[0])).status, 401); // the approval secret is not the agent key
+  assert.equal((await run.submitPlan('nope', PLAN)).status, 401);
+  const { run: h } = await hosted('h1');
+  assert.equal((await h.access(token)).status, 401);
+  assert.equal((await h.recordFetch(token, urls[0])).status, 404);
+});
+
+test('mcp: recordFetch and submitPlan run plan-core checks; a valid plan matches food-001 but for who planned it', async () => {
+  const { run, token, id } = await mcpRun();
+  const f = await run.recordFetch(token, urls[0]);
+  assert.deepEqual([f.ok, f.record, f.status, f.fetches_left], [true, 'fetches/001.json', 200, 17]);
+  assert.match(f.data, /^<fetched_data url=".*" status="200">\n/);
+  assert.equal((await run.recordFetch(token, urls[0])).fetches_left, 17); // same URL: from its record, not counted
+  assert.equal((await run.get()).run.state, 'planning');
+
+  const shape = await run.submitPlan(token, { needs: 'x', answers: [], mappings: [], extra: 1 });
+  assert.equal(shape.status, 422);
+  assert.deepEqual(shape.errors, ['plan.extra is not a field', 'plan.needs must be a list']);
+  assert.equal(shape.submits_left, 2);
+  const unfetched = await run.submitPlan(token, PLAN);
+  assert.ok(unfetched.errors.some(e => /fetch its URL first/.test(e)));
+  assert.equal(run.store.m.get('plan.invalid.json').errors.length, unfetched.errors.length);
+
+  for (const u of urls) assert.equal((await run.recordFetch(token, u)).ok, true);
+  const good = await run.submitPlan(token, PLAN);
+  assert.deepEqual(good, { ok: true, state: 'planned', items: 18, submits_left: 0 });
+  const p = run.store.m.get('plan.json'), want = json('plan.json');
+  // fetches came in another order, so record numbers differ; the rest is food-001's plan
+  const strip = x => ({ ...x, needs: x.needs.map(n => ({ ...n, sources: n.sources.map(s => ({ ...s, fetch: { ...s.fetch, record: null } })) })) });
+  assert.deepEqual(strip(p), strip({ ...want, run: id, models: { needs: null, mapping: null }, planned_by: MCP_BY }));
+  assert.equal((await run.submitPlan(token, PLAN)).status, 429);
+  const v = (await run.get()).run;
+  assert.deepEqual([v.cost_usd, v.left.submits, run.store.m.get('ledger.jsonl').length], [0, 0, 0]);
+  assert.equal(run.store.m.get('run.json').planned_by, MCP_BY);
+});
+
+test('mcp: a resubmit keeps the old plan as plan.vN.json; fetch cap 18; approval closes fetch and submit', async () => {
+  const { run, token } = await mcpRun();
+  for (const u of urls) await run.recordFetch(token, u);
+  assert.equal((await run.submitPlan(token, PLAN)).ok, true);
+  const one = structuredClone(PLAN);
+  one.mappings.find(m => m.source_id === one.needs[0].sources[0].source_id).note = 'Second pass.';
+  assert.equal((await run.submitPlan(token, one)).ok, true);
+  assert.ok(run.store.m.get('plan.v1.json'));
+  for (let i = 0; run.store.m.get('meta').fetches < CAPS.mcpFetches; i++) await run.recordFetch(token, `https://api.fda.gov/x${i}`);
+  assert.match((await run.recordFetch(token, 'https://api.fda.gov/one-more')).message, /used its 18 fetches/);
+  const p = run.store.m.get('plan.json');
+  assert.match((await run.approve({ decisions: [decide(p.needs[0].sources[0].source_id, 'source', 'ask', 'Why?')], next: 'revise' })).message, /AI client revises/);
+  assert.equal((await run.approve({ decisions: approveAll(p), next: 'approve' })).state, 'approved');
+  assert.equal((await run.recordFetch(token, urls[0])).status, 409);
+  assert.equal((await run.submitPlan(token, PLAN)).status, 409);
+});
+
+// ---- The front Worker with MCP runs ----
+
+test('routes: an MCP run is read with its token or secret; approvals need the secret plus Turnstile', async () => {
+  let verifies = 0;
+  globalThis.fetch = async (url, init) => {
+    assert.equal(url, 'https://challenges.cloudflare.com/turnstile/v0/siteverify');
+    verifies++;
+    return Response.json({ success: init.body.get('response') === TOKEN, hostname: 'whyform.pages.dev' });
+  };
+  const accounts = new AccountsCore(new Store()), runs = new Map();
+  const env = { TURNSTILE_SECRET: PASS, ACCOUNTS: { idFromName: n => n, get: () => accounts },
+    RUN: { idFromName: n => n, get: id => runs.get(id) ?? runs.set(id, new RunCore(new Store(), { accounts, record: byUrl })).get(id) } };
+  const call = (method, path, key, body, ip = '10.7.0.1') => app.fetch(new Request('https://app.whyform.test' + path, { method,
+    headers: { Origin: 'https://whyform.pages.dev', 'cf-connecting-ip': ip, ...(key ? { Authorization: `Bearer ${key}` } : {}),
+      ...(body ? { 'Content-Type': 'application/json' } : {}) }, body: body && JSON.stringify(body) }), env);
+
+  const id = '11111111-2222-4333-8444-666666666666', run = env.RUN.get(id), { token, secret } = await run.init(id, BRIEF, 'mcp');
+  for (const u of urls) await run.recordFetch(token, u);
+  await run.submitPlan(token, PLAN);
+  const p = run.store.m.get('plan.json');
+  logs.length = 0;
+  for (const k of [token, secret]) {
+    const r = await call('GET', `/api/runs/${id}`, k);
+    assert.equal(r.status, 200);
+    assert.equal((await r.json()).state, 'planned');
+  }
+  assert.equal((await call('GET', `/api/runs/${id}`, 'f'.repeat(64), null, '10.7.0.2')).status, 401);
+  assert.equal((await accounts.ip('10.7.0.2')).fails, 1); // a wrong key counts like a wrong code
+  const code = newCode();
+  await accounts.addInvite(await sha256(code));
+  assert.equal((await call('GET', `/api/runs/${id}`, code)).status, 404); // an invite code opens only its own runs
+
+  const body = { decisions: approveAll(p), next: 'approve' };
+  const byToken = await call('POST', `/api/runs/${id}/approvals`, token, { ...body, turnstile: TOKEN });
+  assert.equal(byToken.status, 403);
+  assert.equal(verifies, 0);
+  assert.equal((await call('POST', `/api/runs/${id}/approvals`, secret, body)).status, 403);
+  assert.equal((await call('POST', `/api/runs/${id}/approvals`, secret, { ...body, turnstile: 'wrong' })).status, 403);
+  const ok = await call('POST', `/api/runs/${id}/approvals`, secret, { ...body, turnstile: TOKEN });
+  assert.equal(ok.status, 200);
+  assert.deepEqual(await ok.json(), { ok: true, state: 'approved', added: 18 });
+  assert.equal(run.store.m.get('approvals.jsonl')[0].via, 'studio-hosted');
+  assert.equal((await call('DELETE', `/api/runs/${id}`, token)).status, 204);
+  assert.equal(run.store.m.size, 0);
+  const out = logs.join('\n');
+  for (const s of [token, secret, BRIEF.note, TOKEN, 'Bearer']) assert.ok(!out.includes(s), s);
+});
+
+test('spent counts an open reservation at its worst case, as ledger.py does', () => {
+  assert.equal(spent([{ id: 'a', status: 'reserved', usd: 1 }, { id: 'a', status: 'settled', usd: 0.2 }, { id: 'b', status: 'reserved', usd: 0.5 }]), 0.7);
+});

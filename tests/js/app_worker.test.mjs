@@ -3,7 +3,8 @@
 // Turnstile secrets are Cloudflare's published test keys.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { AccountsCore, CAPS, MAX_BODY, RunCore, app, sha256 } from '../../app-worker/src/app.js';
+import { AccountsCore, CAPS, MAX_BODY, app, sha256 } from '../../app-worker/src/app.js';
+import { RunCore } from '../../app-worker/src/run.js';
 import { newCode } from '../../app-worker/scripts/invite.mjs';
 
 const PASS = '1x0000000000000000000000000000000AA', FAIL = '2x0000000000000000000000000000000AA'; // Cloudflare test secrets
@@ -26,6 +27,8 @@ class Store {
   async put(k, v) { for (const [a, b] of Object.entries(typeof k === 'object' ? k : { [k]: v })) this.m.set(a, structuredClone(b)); }
   async delete(k) { return this.m.delete(k); }
   async deleteAll() { this.m.clear(); }
+  async setAlarm(t) { this.alarm = t; }
+  async deleteAlarm() { this.alarm = null; }
 }
 
 let ipN = 0;
@@ -36,7 +39,7 @@ function fake({ now = Date.now, env: extra = {} } = {}) {
   const env = {
     TURNSTILE_SECRET: PASS, ADMIN_TOKEN: ADMIN, ...extra,
     ACCOUNTS: { idFromName: n => n, get: () => accounts },
-    RUN: { idFromName: n => n, get: id => runs.get(id) ?? runs.set(id, new RunCore(new Store())).get(id) },
+    RUN: { idFromName: n => n, get: id => runs.get(id) ?? runs.set(id, new RunCore(new Store(), { accounts })).get(id) },
   };
   const invite = async () => { const c = newCode(); await accounts.addInvite(await sha256(c)); return c; };
   return { env, accounts, runs, invite };
@@ -97,7 +100,9 @@ test('a run starts with a code and a Turnstile token, returns its id, and is rea
   assert.match(id, /^[0-9a-f-]{36}$/);
   const got = await api(f.env, 'GET', `/api/runs/${id}`, { code });
   assert.equal(got.status, 200);
-  assert.deepEqual(await got.json(), { id, state: 'new', brief: BRIEF });
+  const view = await got.json();
+  assert.deepEqual([view.id, view.planner, view.state, view.brief, view.plan, view.cost_usd], [id, 'hosted', 'new', BRIEF, null, 0]);
+  assert.ok(f.runs.get(id).store.alarm > 0); // the plan pass is scheduled
   assert.equal((await api(f.env, 'GET', `/api/runs/${id}`, { code: other })).status, 404);
   assert.equal((await api(f.env, 'GET', `/api/runs/${id}`)).status, 401);
   assert.equal((await api(f.env, 'GET', '/api/runs/not-a-uuid', { code })).status, 404);
