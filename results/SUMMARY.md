@@ -60,7 +60,7 @@ Pass rule on dev: **MET**.
 
 ## What is real and what is synthetic
 
-- Real: the Open Food Facts ingredient taxonomy (`data/off/ingredients.txt`, 40 common snack ingredient ids
+- Real: the Open Food Facts ingredient taxonomy (`data/sources/off-ingredients/ingredients.txt`, 40 common snack ingredient ids
   from it, Indian ones included: ghee, paneer, jaggery, chickpea flour (besan), finger millet (ragi), cardamom, yogurt);
   the engine (`whyform/engine.py`, `whyform/claims.py`, `whyform/pricing.py`) running on Relate 1.5.0 in memory.
 - Synthetic: the 40 products (recipes, parts, prices, reviews, rivals), the 30 edits each, which 30% of lines are
