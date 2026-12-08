@@ -25,7 +25,7 @@
 
 <nav class="journey" aria-label="Your progress">
   <ol>
-    <li data-step="brief">Brief</li><li data-step="taste">Taste</li><li data-step="audience">Audience</li>
+    <li data-step="brief">Brief</li><li data-step="graph">Graph</li><li data-step="taste">Taste</li><li data-step="audience">Audience</li>
     <li data-step="design">Design</li><li data-step="true">Keep it true</li><li data-step="ship">Ship</li>
   </ol>
 </nav>
@@ -51,7 +51,17 @@
     </div>
     <div class="brief-card" id="briefCard"></div>
   </div>
-  <p class="step-actions"><button class="pill red" type="button" id="briefNext">Next: your taste</button></p>
+  <p class="step-actions"><button class="pill red" type="button" id="briefNext">See the plan</button></p>
+</section>
+
+<section id="stepGraph" class="step" hidden aria-labelledby="graphTitle">
+  <div class="step-head">
+    <h1 id="graphTitle">Here is the plan. Approve it.</h1>
+    <p class="step-sub" id="graphLabel"></p>
+    <p class="step-sub">You approve. The builder loads.</p>
+  </div>
+  <div class="gate" id="graphBody"></div>
+  <p class="step-actions"><button class="pill ghost" type="button" id="graphBack">Back</button> <button class="pill red" type="button" id="graphNext">Next: your taste</button></p>
 </section>
 
 <section id="stepTaste" class="step" hidden aria-labelledby="tasteTitle">

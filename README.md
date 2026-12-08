@@ -44,7 +44,7 @@ Move a cursor across a map of real web page sections and the page rebuilds itsel
 ## Longer tour
 
 1. Open https://whyform.pages.dev/studio (or serve the folder yourself: `python3 -m http.server -d docs 8000`, then http://localhost:8000/studio.html). The whole graph loads into Relate compiled to WebAssembly in your tab. No key, no server.
-2. Follow the six steps on the rail: a short brief (your product name and market), six quick taste pairs (or skip) and your taste profile, pick a reader and read their analysis, then **drag the ring on the design map**. Each slot of the page is retrieved from the nearest real sections; the strings show which ones. The line under the map reports how long Relate took on your machine.
+2. Follow the steps on the rail: a short brief (your product name and market), the Graph step (the builder's plan, where the owner approves each source; until a real run is committed it says "Builder: a fixed pipeline. No AI model ran."), six quick taste pairs (or skip) and your taste profile, pick a reader and read their analysis, then **drag the ring on the design map**. Each slot of the page is retrieved from the nearest real sections; the strings show which ones. The line under the map reports how long Relate took on your machine.
 3. Open **Facts** and press **Pea protein to whey**. The panel under it reads: one hop finds nothing, the graph finds milk 2 hops up, 11 lines rewritten, and the returns answer was approved and is still true, so it is kept.
 4. Open **Graph** for the canvas of the product's neighbourhood (eye or tree view, hops and spacing sliders).
 

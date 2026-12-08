@@ -19,7 +19,8 @@ test('journey: every step has a next line and a because line', () => {
 
 test('journey: every relationship type in BECAUSE exists in the graph', async () => {
   const graph = JSON.parse(read('tests/golden/graph.json'));
-  const types = new Set(graph.rels.map(r => r[0]));
+  // run evidence (PLANNED, MET_BY, DECIDED, OF) is only in a graph with a completed run: the fixture run's golden graph
+  const types = new Set([...graph.rels, ...JSON.parse(read('tests/golden/runs.json')).rels].map(r => r[0]));
   // LEANS is written by saveTaste, so check it on a live graph after one taste is saved.
   const wf = await Whyform.load({ graphJson: JSON.stringify(graph), wasmBytes: read('docs/vendor/relate/relate_bg.wasm') });
   wf.saveTaste('daybreak-bar', { voice: 0.5 });

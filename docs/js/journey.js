@@ -1,8 +1,9 @@
-// The six steps of the studio, what comes after each, and the graph path each one walks.
-export const STEPS = ['brief', 'taste', 'audience', 'design', 'true', 'ship'];
+// The seven steps of the studio, what comes after each, and the graph path each one walks.
+export const STEPS = ['brief', 'graph', 'taste', 'audience', 'design', 'true', 'ship'];
 
 export const NEXT = {
-  brief: 'Next: say how your brand should feel',
+  brief: 'Next: see the plan and approve it',
+  graph: 'Next: say how your brand should feel',
   taste: 'Next: pick who reads the page',
   audience: 'Next: design the page on the map',
   design: 'Next: open Facts and try one change',
@@ -10,6 +11,7 @@ export const NEXT = {
 };
 
 export const BECAUSE = {
+  graph: 'Run -PLANNED-> Need -MET_BY-> Source and Run -DECIDED-> Approval -OF-> Source',
   taste: 'Client -LEANS-> TasteDim -POLE-> TastePole -NAMES-> Technique',
   audience: 'Viewer -WORRIES-> Concern and Viewer -AVOIDS-> Allergen',
   design: 'Embedding -EMBEDS-> Section -IS-> Pattern -FITS-> PageSlot',

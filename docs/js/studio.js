@@ -7,6 +7,7 @@ import { loadCatalogue, touched, facts, lines, apply, cause, allergenPath, barSe
 import { drawRipple } from './ripple.js';
 import { metaTags, sitemapXml, robotsTxt, llmsTxt, brandKit, keywords, keywordsTxt, jsonld as shipJsonld } from './shippack.js';
 import { STEPS, NEXT, BECAUSE, clearStale, applied } from './journey.js';
+import { planItems, checkDecision, approvalsJsonl, proposedChip, mappingWords, runChip, decisionLine, runEvidence, FALLBACK, SAVED_NOTE } from './sources.js';
 import { nice, plainError } from './labels.js';
 import { esc, recipeNotes, recipeRows, rivalNote, audienceHtml, whyParts, pathHtml, highlights, causeHtml, barHtml } from './views.js';
 
@@ -54,7 +55,7 @@ async function boot() {
     return;
   }
   const step = saved('step') || 'brief';
-  ({ brief: startBrief, taste: startTaste, profile: startProfile, audience: startReader }[step] || openStudio)();
+  ({ brief: startBrief, graph: startGraph, taste: startTaste, profile: startProfile, audience: startReader }[step] || openStudio)();
 }
 
 // ---------- the journey rail ----------
@@ -75,6 +76,7 @@ document.querySelector('.journey').addEventListener('click', ev => {
   if (!li || !['done', 'now'].includes(li.className)) return; // only steps already reached
   const go = li.dataset.step;
   if (go === 'brief') startBrief();
+  else if (go === 'graph') startGraph();
   else if (go === 'taste') startProfile();
   else if (go === 'audience') startReader();
   else { openStudio(); $({ design: '#tabMap', true: '#tabFacts', ship: '#tabShip' }[go]).click(); }
@@ -111,8 +113,105 @@ function startBrief() {
     nameIn.value = wf.productName(pid());
     paint();
   };
-  $('#briefNext').onclick = startTaste;
+  $('#briefNext').onclick = startGraph;
   paint();
+}
+
+// ---------- step 2: the plan, the owner's approval, the saved run ----------
+// Decisions come only from this person's clicks: nothing is decided in advance and nothing is uploaded.
+const gate = { plan: null, brief: null, decisions: new Map() };
+const link = url => /^https:\/\//.test(url || '') ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(url)}</a>` : esc(url);
+
+function startGraph() {
+  show('stepGraph'); setStep('graph'); save('step', 'graph'); restart = null;
+  $('#graphBack').onclick = startBrief;
+  $('#graphNext').onclick = startTaste;
+  const done = runEvidence(wf).filter(r => r.status === 'complete');
+  if (done.length) paintRun(done.sort((a, b) => a.planned_at.localeCompare(b.planned_at)).at(-1));
+  else paintGate();
+}
+
+// The saved run, read-only, from the Run, Need, Source and Approval nodes in the graph.
+function paintRun(run) {
+  $('#graphTitle').textContent = run.scripted ? 'Here is the plan, from a test run.' : 'Here is the plan the owner approved.';
+  $('#graphLabel').textContent = runChip(run);
+  $('#graphBody').innerHTML = `<blockquote class="gate-note">${esc(run.note)}</blockquote>` + run.needs.map(n => `
+    <section class="gate-need"><h2>${esc(n.what)}</h2><p>${esc(n.why)}</p>${n.sources.map(s => `
+      <div class="gate-src">
+        <p><b>${esc(s.name)}</b> · ${esc(s.licence)} · ${link(s.url)} <span class="gate-chip">${esc(proposedChip(s.proposed_by, run.fixture))}</span></p>
+        <ul>${s.decisions.map(d => `<li>${esc(decisionLine(d))}</li>`).join('') || '<li>No decision recorded.</li>'}</ul>
+        <p class="mono">${s.nodes == null ? 'Not imported.' : `Imported ${s.nodes.toLocaleString()} nodes and ${s.rels.toLocaleString()} relationships.`}</p>
+      </div>`).join('')}</section>`).join('');
+}
+
+// The gate: a plan.json the owner opens from disk, decided item by item, saved as approvals.jsonl.
+function paintGate() {
+  $('#graphTitle').textContent = 'Here is the plan. Approve it.';
+  $('#graphLabel').textContent = FALLBACK; // no completed run is in the graph yet
+  if (!gate.plan) {
+    $('#graphBody').innerHTML = `<p class="gate-open"><label>Open your run's plan.json, and its brief.json for the note
+      <input type="file" id="planFile" accept=".json,application/json" multiple></label></p><p class="gate-err" id="gateErr" aria-live="polite"></p>`;
+    $('#planFile').onchange = openPlan;
+    return;
+  }
+  const p = gate.plan, rows = planItems(p);
+  const row = x => `<div class="gate-dec" data-item="${esc(x.item)}">
+      <span class="gate-state" aria-live="polite">${esc(stateText(x.item))}</span>
+      ${[['approve', 'Approve'], ['reject', 'Reject'], ['use', 'Point to another source'], ['ask', 'Ask']]
+        .map(([d, t]) => `<button class="pill small${d === 'approve' ? ' dark' : ''}" type="button" data-d="${d}" aria-label="${t}: ${esc(x.item)}">${t}</button>`).join(' ')}</div>`;
+  $('#graphBody').innerHTML = (gate.brief ? `<blockquote class="gate-note">${esc(gate.brief.note)}</blockquote>` : '')
+    + p.needs.map(n => `<section class="gate-need"><h2>${esc(n.what)}</h2><p>${esc(n.why)}</p>${n.sources.map(s => `
+      <div class="gate-src">
+        <p><b>${esc(s.source_id)}</b> · ${esc(s.licence)} · ${link(s.url)} <span class="gate-chip">${esc(proposedChip(s.proposed_by))}</span></p>
+        <p>${esc(s.why_this)}${s.counted ? '' : ` Not counted: the URL gave ${esc(s.fetch?.status)}, not 200.`}</p>
+        ${row(rows.find(x => x.item === s.source_id))}
+        ${s.mapping ? `<p class="gate-map">${esc(mappingWords(s.mapping))}</p>${row(rows.find(x => x.item === `${s.source_id}.mapping`))}` : ''}
+      </div>`).join('')}</section>`).join('')
+    + `<p class="gate-line">Nothing loads until you approve.</p>
+      <p class="step-actions"><button class="pill red" type="button" id="gateApprove">Approve and load</button>
+        <button class="pill ghost" type="button" id="gateDownload"${gate.decisions.size ? '' : ' disabled'}>Download approvals</button></p>
+      <p class="gate-saved">${esc(SAVED_NOTE)}</p><p class="gate-err" id="gateErr" aria-live="polite"></p>`;
+  document.querySelectorAll('.gate-dec button').forEach(b => { b.onclick = () => decide(b.closest('.gate-dec').dataset.item, b.dataset.d); });
+  $('#gateDownload').onclick = saveApprovals;
+  $('#gateApprove').onclick = () => { // the person's click approves every counted item they have not decided
+    for (const x of planItems(gate.plan)) if (x.source.counted && !gate.decisions.has(x.item)) record(x.item, 'approve', '');
+    paintGate(); saveApprovals();
+  };
+}
+
+function stateText(item) {
+  const d = gate.decisions.get(item);
+  if (!d) return 'Not decided';
+  return { approve: 'Approved', reject: `Rejected: ${d.note}`, use: `Points to ${d.note}`, ask: `Asked: ${d.note}` }[d.decision];
+}
+
+function record(item, decision, note) {
+  const x = planItems(gate.plan).find(i => i.item === item);
+  gate.decisions.set(item, { item, kind: x.kind, decision, note: checkDecision(decision, note), at: new Date().toISOString().replace(/\.\d+Z$/, 'Z') });
+}
+
+function decide(item, decision) {
+  const ask = { reject: 'Why reject it?', use: 'The https URL of the source to use instead', ask: 'Your question for the planner' }[decision];
+  const note = ask ? prompt(ask) : '';
+  if (note === null) return; // cancelled
+  try { record(item, decision, note); paintGate(); document.querySelector(`.gate-dec[data-item="${CSS.escape(item)}"] button[data-d="${decision}"]`)?.focus(); }
+  catch (err) { $('#gateErr').textContent = err.message; }
+}
+
+function saveApprovals() {
+  download('approvals.jsonl', 'application/jsonl', approvalsJsonl([...gate.decisions.values()]));
+  $('#gateErr').textContent = `Saved approvals.jsonl. Next, in your terminal: python -m whyform.builder approve ${gate.plan.run} --from approvals.jsonl, then python -m whyform.builder import ${gate.plan.run}.`;
+}
+
+async function openPlan(ev) {
+  try {
+    for (const f of ev.target.files) {
+      const j = JSON.parse(await f.text());
+      if (Array.isArray(j.needs)) { planItems(j); gate.plan = j; gate.decisions.clear(); } else if (typeof j.note === 'string') gate.brief = j;
+    }
+    if (!gate.plan) throw new Error('No plan.json among the files you opened.');
+    paintGate();
+  } catch (err) { $('#gateErr').textContent = `This is not a plan the builder wrote. ${err.message}`; }
 }
 
 // ---------- the map's geometry for the current market ----------
@@ -241,7 +340,7 @@ function analyse() {
   $('#anNext').onclick = () => { save('step', 'studio'); openStudio(); };
 }
 
-function show(id) { for (const s of ['stepBrief', 'stepTaste', 'stepProfile', 'stepReader', 'studio']) $(`#${s}`).hidden = s !== id; }
+function show(id) { for (const s of ['stepBrief', 'stepGraph', 'stepTaste', 'stepProfile', 'stepReader', 'studio']) $(`#${s}`).hidden = s !== id; }
 
 // ---------- the studio ----------
 function openStudio() {
