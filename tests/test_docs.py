@@ -284,6 +284,17 @@ class Builder(unittest.TestCase):
         doc = read(README)
         self.assertIn('<!-- FOOD-001 START', doc)
         self.assertIn('<!-- FOOD-001 END -->', doc)
+        landing, agent = read(LANDING), 'An agent plans the data. You approve. Every fact keeps its source.'
+        self.assertIn('<!-- FOOD-001:', landing)
+        run = os.path.join(ROOT, 'runs', 'food-001')
+        claude_run = False
+        if os.path.exists(os.path.join(run, 'run.json')):
+            r, p = json.loads(read(run, 'run.json')), json.loads(read(run, 'plan.json'))
+            claude_run = (r.get('status') == 'complete' and not r.get('scripted') and not r.get('fixture')
+                          and p.get('proposed_by') == 'claude')
+        if not claude_run:  # the landing's agent wording waits for a real, owner-approved Claude run
+            self.assertNotIn(f'<span>{agent}</span>', landing)
+            self.assertIn('<span>The builder loads only the sources you approve. Every fact keeps its source.</span>', landing)
         if not owner:  # the marked paragraph is switched only once food-001 is committed
             for name in (README, 'DEVPOST.md'):
                 text = read(name)
