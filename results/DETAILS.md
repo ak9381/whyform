@@ -1,0 +1,167 @@
+# Whyform in detail
+
+The parts of the README that are reference: the graph's counts, its queries, the design model, every file Whyform makes, the hosted MCP endpoint, the terminal and where the data lives.
+
+## The graph, counted
+
+**Counts in the browser export (10,374 nodes, 18,834 relationships).** A node with two labels counts under each. The store `whyform.rl` also keeps every recall record (see the layer table in the README).
+
+| Node label | Count | Relationship type | Count |
+|---|---|---|---|
+| `Ingredient` | 5,895 | `IS_A` | 6,348 |
+| `Section` | 1,876 | `STYLED_WITH` | 2,404 |
+| `Embedding` | 1,843 | `OF_MODEL` | 1,893 |
+| `Recall` | 221 | `HAS` | 1,876 |
+| `Site` | 179 | `IS` | 1,876 |
+| `Fact` | 58 | `EMBEDS` | 1,843 |
+| `Loading` | 50 | `LISTS` | 1,663 |
+| `Pattern` | 43 | `CITED_IN` | 221 |
+| `Claim` | 40 | `USES` | 116 |
+| `Component` | 37 | `UNDECLARED` | 112 |
+| `Technique` | 28 | `CARRIES` | 76 |
+| `Tell` | 25 | `USES_COMPONENT` | 70 |
+| `Allergen` | 13 | `FOR` | 50 |
+| `Role` | 12 | `SERVES` | 43 |
+| `TastePole` | 12 | `IN_PACK` | 40 |
+| `PageSlot` | 7 | `DERIVES_FROM` | 38 |
+| `Palette` | 7 | `CONTAINS` | 31 |
+| `Concern` | 6 | `WORRIES` | 24 |
+| `TasteDim` | 6 | `ANSWERED_BY` | 22 |
+| `Product` | 4 | `FITS` | 21 |
+| `Viewer` | 4 | `POLE` | 12 |
+| `Approval` | 3 | `NAMES` | 12 |
+| `Source` | 3 | `FROM_SOURCE` | 8 |
+| `Genre` | 2 | `SERVES_ROLE` | 7 |
+| `Model` | 2 | `FOR_GENRE` | 7 |
+| `Part` | 2 | `SUGGESTS` | 7 |
+| `Pack` | 1 | `AVOIDS` | 3 |
+| `Run` | 1 | `DECIDED` | 3 |
+| `Slot` | 1 | `IMPORTED` | 3 |
+| | | `OF` | 3 |
+| | | `COMPETES_WITH` | 2 |
+
+Role and technique ids are canonical ids from the Iris visual taxonomy (see Prior work). Of the 43 pattern ids, 28 are canonical and 15 are not: they are provisional section types (`prov-*` in the taxonomy) stored without the prefix. Five of the page templates use them: `feature-grid`, `testimonial-wall`, `stats-band`, `steps-band` and `cta-band`. Each `Pattern` node says which it is (`canonical`, and `candidate` with the `prov-` id).
+
+## More queries
+
+```cypher
+// Does the recipe reach something this reader avoids? (the depth flip: hops 0 finds nothing, hops 8 finds milk)
+MATCH (v:Viewer {id: 'allergy-parent'})-[:AVOIDS]->(a:Allergen)
+MATCH (:Product {id: 'daybreak-bar-us'})-[:CONTAINS*1..4]->(i:Ingredient)
+MATCH up=(i)-[:IS_A*0..8]->(x:Ingredient) MATCH (x)-[:CARRIES]->(a)
+RETURN a.id, [n IN nodes(up) | n.id]
+
+// Drag: which real sections are nearest the cursor, for every page slot (anchored on the point index)
+MATCH (e:Embedding {model: 'whyform-latent-us'}) WHERE point.distance(e.loc, point({x: $x, y: $y})) < $r
+MATCH (e)-[:EMBEDS]->(s:Section)-[:IS]->(p:Pattern)-[:FITS]->(slot:PageSlot) WHERE slot.id IN $slots
+RETURN slot.id, p.id, min(point.distance(e.loc, point({x: $x, y: $y})))
+
+// A price edit: only facts downstream of the one you changed are recomputed
+MATCH (s:Fact {id: 'daybreak-bar-us:mrp'})<-[:DERIVES_FROM*1..10]-(d:Fact) RETURN d.key
+```
+
+## Design by dragging
+
+Move the ring across a map of real web page sections and the page rebuilds itself from the sections Relate retrieves. Each product retrieves only from its own market's design model. The same graph builds the product page, its ads, its Google snippet, its schema, its AI-answer text and its launch email.
+
+**Taste.** Six pairs of "which do you prefer", or skip. Research on taste backs asking rather than assuming one house style: people agree about faces and landscapes far more than about designed things such as architecture and art ([Cognition 2018](https://doi.org/10.1016/j.cognition.2018.06.009)), and rank orders of liking shift within two weeks ([Front. Hum. Neurosci. 2017](https://doi.org/10.3389/fnhum.2017.00289)), so **Again** is one press. Six picks are far fewer than those studies used, so the profile is a nudge on a default, not a measurement of a person.
+
+**Readers.** A reader is what they worry about, not their age or country: a parent buying for a child with a milk allergy, a gym regular, a gift buyer who avoids nuts (tree nuts and peanuts, the same set as the "No nut ingredients" badge), a student. In a study of 2.4 million website ratings, age, gender, country and education explained little of what people liked (marginal R² = .07, [CHI 2014](https://eecs.harvard.edu/~kgajos/papers/2014/reinecke14visual.pdf)). Markets: the United States (dollars, pay in four, 30-day returns) and India (rupees, MRP, EMI).
+
+**Every colour has a reason.** The taste picks one of 7 house palettes from visual-taxonomy: the strongest lean toward a pole that suggests a palette wins (`data/packs/palettes.json`; a taste with no lean gets Kokum and Cream). `docs/js/palette.js` derives eight colour roles from it, pushing text to 7:1 and small text to 4.5:1, and picks a label colour for the accent that reaches 4.5:1. A test runs the whole taste grid (5 values on each of 6 dimensions, 15,625 settings): body text and button labels reach 4.5:1 and large text and icons 3:1 in every one. The Why button on the studio page lists each colour with its role, ratio and rule. No colour is claimed to cause a feeling. Before this, the label on filled badges and brand tiles measured 3.07:1 to 4.65:1 (25 colour and finish settings, 8 Dec 2026).
+
+**Our design model.** `scripts/train_latent.py` trains a small linear autoencoder (PCA with two components, found by power iteration in plain Python) per market, on which canonical techniques each real section shows. It places every section on the two-dimensional design map; the browser and the CLI retrieve from it through Relate.
+
+| Model | Trained on | Held-out reconstruction error vs predicting the average section |
+|---|---|---|
+| `whyform-latent-us` | 865 sections from 103 US and global English-language marketing pages | 41% lower (173 held-out sections) |
+| `whyform-latent-in` | 978 sections from 113 India and global marketing pages | 40% lower (196 held-out sections) |
+
+It is small on purpose: it trains in seconds, runs in a browser tab, and each axis is described by canonical technique ids. It has not been tested with people: we have no preference study showing that its layouts beat a simpler choice.
+
+## What Whyform generates
+
+All of it is derived from the graph in your browser, and the Grow step downloads each file:
+
+- the product page, as one HTML file
+- a search ad: three headlines and two descriptions, each within Google's responsive search ad length limits (headlines up to 30 characters, descriptions up to 90, per [Google Ads Help](https://support.google.com/google-ads/answer/7684791)). Each part shows its count, and every demo state in the tests fits (`tests/test_ads.py`). When too few true lines fit, the ad is left out (in `copy.txt`)
+- the Google title and description
+- Open Graph and Twitter tags
+- the product schema: price, availability, a description, a drawn product image (PNG), and diet facts as product properties
+- an answer for AI assistants, as plain text to show on the visible page (in `copy.txt`)
+- `sitemap.xml` and `robots.txt`
+- the launch email subject
+- a brand kit from your taste profile: a house palette with a reason, type, voice rules and a wordmark. Every colour comes with its role, its use and its contrast ratio, as design tokens (`tokens.json`), CSS variables (`brand.css`) and a table (`brand.md`)
+- a product image: the drawn wrapper as a 1200 by 1200 PNG
+- keywords derived from the graph
+
+Also emitted: `llms.txt`. Google says Search does not use it.
+
+Not generated: brand names, logos beyond a wordmark, search volumes, backlinks or rankings. No traffic is promised.
+
+## Use the live MCP endpoint
+
+`https://whyform-mcp.told-you-so.workers.dev/mcp` serves the Relate graph to any MCP client over streamable HTTP (protocol `2025-06-18`, JSON replies). No key, no sign-in. Paste this into Cursor's `mcp.json` (or any client that takes a server URL):
+
+```json
+{ "mcpServers": { "whyform": { "url": "https://whyform-mcp.told-you-so.workers.dev/mcp" } } }
+```
+
+Claude Code: `claude mcp add --transport http whyform https://whyform-mcp.told-you-so.workers.dev/mcp`.
+
+Six tools: `products`, `grow`, `why`, `change_recipe`, `edit_fact` and a read-only `cypher`. The two edits are what-ifs: each reply shows the lines that would change and why, then the edit is undone. Each session gets its own copy of the graph in memory, and `why` remembers the last what-if of that session. Nothing is stored and no model is called. Limits: 30 calls a minute, 64 KB in, 256 KB out, 200 Cypher rows. Writes and `CALL` in Cypher are refused. Three real calls in one session:
+
+```text
+change_recipe {"product":"daybreak-bar","action":"swap","ingredient":"en:coconut-oil","with":"en:ghee"}
+  -> hero.badges "Vegan. No dairy ingredients. Gluten-free. Seriously good." becomes "Gluten-free"
+why {"product":"daybreak-bar","claim":"faq.allergens"}
+  -> path recipe > en:ghee > en:butterfat > en:milkfat > en:dairy > faq.allergens; "Contains: nuts." becomes "Contains: milk, nuts."
+cypher {"query":"MATCH (:Ingredient {id: \"en:ghee\"})-[:IS_A*1..4]->(a) RETURN a.id AS id"}
+  -> en:butterfat, en:milkfat, en:fat, en:oil-and-fat, en:dairy
+```
+
+The studio's whey switch is on the US bar: `change_recipe {"product":"daybreak-bar-us","action":"swap","ingredient":"en:pea-protein","with":"en:whey-protein-isolate"}`. A swap or removal of an ingredient the product does not have is refused, and the error lists that product's ingredients.
+
+Check it yourself: `node worker/smoke.mjs https://whyform-mcp.told-you-so.workers.dev/mcp` makes 20 calls over two sessions. The code is in `worker/` (a front Worker and one Durable Object per session, on the unchanged `docs/js/engine.js`). The local server keeps edits and has all eight tools.
+
+## From a terminal
+
+On a scratch copy of the store:
+
+```bash
+python -m venv .venv && . .venv/bin/activate
+pip install -r requirements.txt                       # relate-db==1.5.0, nothing else
+python -m whyform show daybreak-bar-us                # every line, read from the committed whyform.rl
+cp whyform.rl /tmp/wf.rl                              # one scratch copy, so edit and plan share a store
+WHYFORM_RL=/tmp/wf.rl python -m whyform edit daybreak-bar-us 'en:pea-protein=>en:whey-protein-isolate'
+WHYFORM_RL=/tmp/wf.rl python -m whyform plan daybreak-bar-us allergy-parent
+python -m whyform design daybreak-bar-us student '{"density":0.9,"signal":0.8}'
+```
+
+`plan` after the whey edit moves the allergy worry from weight 1.0 to 2.0 and the diet worry from second to last (0.6 to 0.18). Without `WHYFORM_RL`, `show`, `plan`, `design` and `edit` work on a temporary copy, so the committed store never changes. Other changes: `+en:milk-solids@"chocolate chips"` adds to a part, `mrp=36` changes a price.
+
+## Where the data lives
+
+| Path | What |
+|---|---|
+| `whyform.rl` | The Relate store (single file), committed |
+| `docs/data/graph.json` | The same graph for the browser |
+| `data/catalogue/bars.json` | 1,000 Open Food Facts cereal and energy bars (real recipes, ODbL), used by the catalogue eval and the studio's catalogue button |
+| `data/demo/` | Two demo products (fictional brand "Daybreak"; real ingredient ids) |
+| `data/packs/` | Readers and their worries, taste dimensions, page slots, and which palette each taste pole suggests (`palettes.json`) |
+| `data/sections/slice.json` | Structure only for 1,876 sections on 179 public pages: page type, region, pattern id and technique ids per section. No copy, headlines or images |
+| `data/sections/latent.json` | The trained design models |
+| `data/sources/off-ingredients/ingredients.txt` | The Open Food Facts ingredient taxonomy at a pinned commit (ODbL) |
+| `data/sources/openfda-food-enforcement/derived.json` | Derived from 1,574 openFDA food enforcement records with "undeclared" in the reason, report dates 2023-01-04 to 2026-11-25 (public domain). The verbatim records hold free text, so they are not committed; the lock pins their sha256. Per record this file holds only the recall number, event id, class, report date, whether a list is printed, the printed tokens that equal a taxonomy name, and which fixed allergen, nut and sulphite words the reason and the other tokens hold. No reason, product description, firm, address or code text. The build and the recall eval read this file. `python scripts/fetch_sources.py --fda` re-fetches the verbatim records into a gitignored path, checks the pinned sha256 and re-derives it |
+| `data/sources/vt/design.json` | A curated slice of visual-taxonomy at `d5b077c` (prior work, Apache-2.0 per NOTICE): 7 house palettes, 2 genre palette rules, 12 role cards, 53 pattern cards, 37 components, 25 tell names and 11 provisional section types, each with its file and line. Third-party text, brand names, screenshot paths, site colour sets, critiques of named sites, checker fields, images, the fonts catalogue and the palettes credited to another creator are left out. Refetch with `WHYFORM_VT=<a local clone> python scripts/fetch_sources.py vt` |
+| `data/sources.lock.json` | Each source's url, pinned ref, licence, parser, fetch time, bytes and sha256 (for visual-taxonomy, also each file read) |
+| `runs/` | Builder runs, one folder each, and the briefs (`runs/README.md`) |
+| `tests/fixtures/ingredients-min.txt` | A small cut of the Open Food Facts taxonomy for tests |
+
+Rebuild from source, offline: `python -m whyform build && python -m whyform.export`. The build checks every committed snapshot (for openFDA, the derived file) against its sha256 in the lock file and makes no network call. Two builds give the same `docs/data/graph.json`, byte for byte. To refetch the snapshots (needs network): `python scripts/fetch_sources.py`.
+
+## Timings and other limits
+
+- A drag position not yet visited takes 61.58 ms at p50 and 70.61 ms at p95 in Relate WebAssembly (Node 22, n = 200 positions: 2 products, 4 readers, a 5 by 5 grid across the map; `node scripts/bench_design.mjs`, `results/design-browser.json`, 2026-12-07). Positions already visited are cached and run no query.
+- The pinned Open Food Facts file comments out the barley malt extract parent of barley malt syrup, so the walk draws no gluten from it. 17 of the 1,000 bars list it. Whyform never writes Gluten-free without a certificate, so no free-from line is affected; the allergy answer omits gluten from that ingredient. This is the upstream file's state, not a statement about any bar's label.
+- The browser graph loads more slowly since the sources were added. Measured 2026-12-08 in Node 22, median of 5 loads: the food slice (no design sections) loads in 659 ms against 408 ms before (+62%), and the full export in 2,403 ms against 2,210 ms (+9%). The design data added 38,556 bytes after that measurement: `docs/data/graph.json` is 2,321,276 bytes.

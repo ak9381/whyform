@@ -5,6 +5,8 @@ import json, os, re, unittest
 
 ROOT = os.path.join(os.path.dirname(__file__), '..')
 README, LANDING = 'README.md', os.path.join('docs', 'index.html')
+# the README keeps the headlines; the full tables, dated notes and reference parts live here, pinned the same way
+EVALS, DETAILS = os.path.join('results', 'EVALS.md'), os.path.join('results', 'DETAILS.md')
 
 
 def read(*p):
@@ -25,7 +27,7 @@ def pct(x):
 
 
 def row_re(doc, label, cells):
-    if doc == README:  # markdown row, cells may be bold
+    if doc != LANDING:  # markdown row, cells may be bold
         return r'\|\s*\**' + re.escape(label) + r'\**\s*\|' + ''.join(r'\s*\**' + re.escape(c) + r'\**\s*\|' for c in cells)
     return re.escape(f'<td>{label}</td>' + ''.join(f'<td>{c}</td>' for c in cells))
 
@@ -42,7 +44,7 @@ CAT_LABELS = {'a_trigger': '(a) Per-product trigger', 'b_one_hop': '(b) One-hop 
 
 class Docs(unittest.TestCase):
     def setUp(self):
-        self.docs = {README: read(README), LANDING: read(LANDING)}
+        self.docs = {README: read(README), LANDING: read(LANDING), EVALS: read(EVALS), DETAILS: read(DETAILS)}
         self.held = res('eval-heldout.json')
         self.cat = res('catalogue.json')
         self.big = self.cat['sizes'][str(self.cat['n_products'])]
@@ -85,10 +87,10 @@ class Docs(unittest.TestCase):
         self.has(README, re.escape(lead + f"Whyform recomputes {share} of the products a full flat recompute does "
                                    f"({n(b['graph']['recomputed'])} of {n(b['c_flat']['recomputed'])}, run {self.cat['date']})"), 'README lead share')
         m = self.cat['miss_rate']
-        self.has(README, re.escape(f"misses {n(m['missed_one_hop'])} of {n(m['declared'])} declared allergens "
+        self.has(EVALS, re.escape(f"misses {n(m['missed_one_hop'])} of {n(m['declared'])} declared allergens "
                                    f"({pct(m['one_hop'])}, n = {m['products']} products); the taxonomy walk misses "
                                    f"{n(m['missed_walk'])} ({pct(m['walk'])})"), 'miss rate')
-        self.has(README, re.escape(f"{self.cat['ties']['n']} ingredient and property pairs have equal-depth ancestors"), 'ties')
+        self.has(EVALS, re.escape(f"{self.cat['ties']['n']} ingredient and property pairs have equal-depth ancestors"), 'ties')
         self.has(README, re.escape(f"`results/catalogue-browser.json`, {self.wasm['date']}"), 'WASM date')
 
     def test_why_this_matters(self):
@@ -98,8 +100,9 @@ class Docs(unittest.TestCase):
                  f"{n(m['missed_walk'])} ({pct(m['walk'])})")
         for doc in (README,):
             self.has(doc, re.escape(quote), 'why-this-matters miss rate')
-            self.has(doc, r'71\.1% of the recalls with a known root cause \(914 of 1,286\)[^\n]{0,200}37\.5%[^\n]{0,200}' + re.escape(SHARMA),
-                     'Sharma et al. figures next to their source')
+            self.has(doc, r'71\.1% of the recalls with a known root cause \(914 of 1,286\)[^\n]{0,40}' + re.escape(SHARMA),
+                     'Sharma et al. figure next to its source')
+            self.assertNotIn('37.5%', self.docs[doc])  # the abstract gives no n for its milk share, so it is not quoted
             self.has(doc, re.escape("In U.S. PIRG Education Fund's count of 2024 US food recall announcements, undeclared allergens "
                                     'or ingredients were the top cause: 101 of 296 (34%)') + r'[^\n]{0,80}' + re.escape(PIRG), 'PIRG count, scoped, next to its source')
             self.assertNotIn('single biggest', self.docs[doc])
@@ -110,16 +113,16 @@ class Docs(unittest.TestCase):
         self.assertEqual(sum(mc['counts'].values()), mc['missed_walk'])
         self.assertEqual((mc['missed_walk'], mc['declared']), (m['missed_walk'], m['declared']))
         k = mc['counts']
-        self.has(README, re.escape(f"{n(k['dropped_ids'])} come from listed ids that are not in the taxonomy, "
+        self.has(EVALS, re.escape(f"{n(k['dropped_ids'])} come from listed ids that are not in the taxonomy, "
                                    f"{n(k['taxonomy_gap'])} from taxonomy gaps, and {n(k['no_carrier'])} from declared tags "
                                    'with no source in the taxonomy'), 'miss causes')
-        self.has(README, re.escape(f"Why the walk misses those {n(mc['missed_walk'])}"), 'miss causes total')
+        self.has(EVALS, re.escape(f"Why the walk misses those {n(mc['missed_walk'])}"), 'miss causes total')
 
     def test_c3_cause_naming(self):
         c3 = self.cat['c3']
         total, sc, sh = c3['changed_lines'], c3['scored'], c3['share']
-        self.has(README, re.escape(f"{c3['batches']} batches of 5 consecutive changes"), 'C3 batches')
-        self.has(README, re.escape(f"n = {n(total)} lines are rewritten across the {n(self.cat['n_products'])} products"), 'C3 n')
+        self.has(EVALS, re.escape(f"{c3['batches']} batches of 5 consecutive changes"), 'C3 batches')
+        self.has(EVALS, re.escape(f"n = {n(total)} lines are rewritten across the {n(self.cat['n_products'])} products"), 'C3 n')
         head = (f"the graph names the correct cause for {pct(sh['graph'])} of rewritten lines ({n(sc['graph'])} of {n(total)}, "
                 f"n = {c3['batches']} batches, {self.cat['date']}); the one-hop index {pct(sh['b_one_hop'])}; "
                 f"the full flat recompute {pct(sh['c_flat'])}.")
@@ -128,7 +131,7 @@ class Docs(unittest.TestCase):
                f"the graph, at {n(cost['flat_per_change']).removesuffix('.0')} "
                f"products recomputed per batch against the graph's {cost['graph']}.")
         self.assertGreater(sh['flat_per_change'], sh['graph'])  # if this flips, the wording "more than the graph" must change
-        for doc in (README,):
+        for doc in (EVALS,):
             self.has(doc, re.escape(head), 'C3 headline')
             self.has(doc, re.escape(fpc), 'C3 flat per change')
 
@@ -136,13 +139,13 @@ class Docs(unittest.TestCase):
         bars = json.loads(read('data', 'catalogue', 'bars.json'))['products']
         flat = lambda r: [x for i in r for x in ([i] if isinstance(i, str) else i.get('contains', []))]
         k = sum('en:barley-malt-syrup' in flat(b['recipe']) for b in bars)
-        self.has(README, re.escape(f"{k} of the {n(len(bars))} bars list it."), 'barley malt syrup count')
+        self.has(DETAILS, re.escape(f"{k} of the {n(len(bars))} bars list it."), 'barley malt syrup count')
 
     def test_drag_timing(self):
         d = res('design-browser.json')
-        self.has(README, re.escape(f"{d['p50_ms']} ms at p50 and {d['p95_ms']} ms at p95 in Relate WebAssembly "
+        self.has(DETAILS, re.escape(f"{d['p50_ms']} ms at p50 and {d['p95_ms']} ms at p95 in Relate WebAssembly "
                                    f"(Node 22, n = {d['n']} positions"), 'drag p50 and p95')
-        self.has(README, re.escape(f"`results/design-browser.json`, {d['date']}"), 'drag date')
+        self.has(DETAILS, re.escape(f"`results/design-browser.json`, {d['date']}"), 'drag date')
 
     def test_landing_numbers(self):
         m = self.cat['miss_rate']
@@ -173,7 +176,7 @@ class Docs(unittest.TestCase):
         self.has(README, re.escape(f"1,574 `Recall` in `whyform.rl` ({n(store)} nodes in all)"), 'store recall and node count')
         self.assertEqual(len(records), 1574)
         self.has(README, re.escape(f"keeps the {sum(l == ['Recall'] for l, _ in g['nodes'])} with a printed list"), 'exported recalls')
-        self.has(README, re.escape(f"`docs/data/graph.json` is {n(os.path.getsize(os.path.join(ROOT, 'docs', 'data', 'graph.json')))} bytes"),
+        self.has(DETAILS, re.escape(f"`docs/data/graph.json` is {n(os.path.getsize(os.path.join(ROOT, 'docs', 'data', 'graph.json')))} bytes"),
                  'export size')
 
     def test_readme_order_and_two_result_tables(self):
@@ -184,7 +187,7 @@ class Docs(unittest.TestCase):
         self.assertEqual([doc.index(h) for h in heads], sorted(doc.index(h) for h in heads))
         self.assertLess(doc.index('Bar 00102469 declares milk'), doc.index('## Results'))
         self.assertNotIn('Second feature', doc)
-        results = doc[doc.index('## Results'):doc.index('## Where the data lives')]
+        results = doc[doc.index('## Results'):doc.index('## Try it on your own product')]
         self.assertEqual(sum(1 for line in results.splitlines() if re.match(r'\|[-|]+\|$', line)), 2)
 
     def test_schema_counts_table(self):
@@ -192,8 +195,9 @@ class Docs(unittest.TestCase):
         g = json.loads(read('docs', 'data', 'graph.json'))
         labels = collections.Counter(l for ls, _ in g['nodes'] for l in ls)
         types = collections.Counter(r[0] for r in g['rels'])
-        doc = self.docs[README]
-        table = doc[doc.index('| Node label | Count |'):doc.index('**What the graph models:**')]
+        doc = self.docs[DETAILS]
+        table = doc[doc.index('| Node label | Count |'):]
+        table = table[:table.index('\n\n')]
         got_l, got_t = {}, {}
         for line in table.splitlines()[2:]:
             cells = [c.strip().strip('`') for c in line.strip().strip('|').split('|')]
@@ -209,7 +213,7 @@ class Docs(unittest.TestCase):
         a, v = d['allergens'], d['vegan']
         quote = (f"{n(a['ancestor_only'])} of {n(a['total'])} allergen facts ({pct(a['share'])}) and "
                  f"{n(v['ancestor_only'])} of {n(v['total'])} not-vegan facts ({pct(v['share'])})")
-        for doc in (README,):
+        for doc in (EVALS,):
             self.has(doc, re.escape(quote), 'taxonomy depth')
 
     @unittest.skipUnless(os.path.exists(os.path.join(ROOT, 'data', 'sources', 'off-ingredients', 'ingredients.txt')),
@@ -225,6 +229,25 @@ class Docs(unittest.TestCase):
             hits = [taxonomy_depth.nearest(nodes, i, key) for i in nodes]
             hits = [h for h in hits if h[0] and (want is None or h[0] == want)]
             self.assertEqual((sum(h[1] == 'ancestor' for h in hits), len(hits)), (d[key]['ancestor_only'], d[key]['total']), key)
+
+
+class Placement(unittest.TestCase):
+    """The README is the short story; the moved parts stay linked; no results file points at a path git ignores."""
+
+    def test_short_readme_links_the_rest(self):
+        doc = read(README)
+        self.assertLess(len(doc.encode('utf-8')), 17000)
+        for f in ('results/EVALS.md', 'results/DETAILS.md', 'docs/data/sample-product.json'):
+            self.assertIn(f, doc)
+            self.assertTrue(os.path.exists(os.path.join(ROOT, f)), f)
+        self.assertNotRegex(doc, r'Relume|Framer|Figma')  # no named-tool comparison
+
+    def test_results_cite_no_ignored_path(self):
+        import glob, subprocess
+        for md in glob.glob(os.path.join(ROOT, 'results', '*.md')):
+            for path in set(re.findall(r'`([\w.-]+(?:/[\w.-]+)+)`', read(md))):
+                ignored = subprocess.run(['git', 'check-ignore', '-q', path], cwd=ROOT).returncode == 0
+                self.assertFalse(ignored, f'{os.path.basename(md)} cites {path}, which git ignores')
 
 
 class Builder(unittest.TestCase):
@@ -261,7 +284,7 @@ class Builder(unittest.TestCase):
         self.assertTrue(o['h3']['control']['check_passed'])
 
     def test_readme_quotes_the_builder_numbers(self):
-        o, doc = self.o, read(README)
+        o, doc = self.o, read(EVALS)
         p, s, h3 = o['h1']['preregistered'], o['h1']['synonym_reading'], o['h3']
         self.assertIn(f"### 4. Builder harness (fixture runs, run {o['date']})", doc)
         self.assertIn(f"Citation precision as preregistered: **{'pass' if p['passed'] else 'fail'}**, {n(p['confirmed'])} of "

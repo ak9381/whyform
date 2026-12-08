@@ -60,8 +60,8 @@ class RecallReplay(unittest.TestCase):
 
     def test_readme_quotes_the_result(self):
         p, f, ex = self.res['pass_rule'], self.res['funnels']['milk'], self.res['example']
-        doc = read('README.md')
-        sec = doc[doc.index('### 3. FDA recall replay'):doc.index('## Where the data lives')]
+        doc = read('results', 'EVALS.md')  # the README keeps the headline; the funnel lives in results/EVALS.md
+        sec = doc[doc.index('### 3. FDA recall replay'):doc.index('### 4. Builder harness')]
         for row in ('1_imported', '2_named', '3_with_list', '5_list_bearing', '7_walk', '8_one_hop'):
             self.assertIn(f"{f[row]['records']:,} records ({f[row]['events']:,} events)", sec, row)
         self.assertIn(f"Pass rule: **{p['result']}**", sec)
