@@ -223,3 +223,9 @@ blind). "Sorted" means plain string order. Each fault is applied alone to a fres
 
 Caught means, as before: `check.json` fails and one failure names the faulted item (the edge `child -> parent`, the
 ingredient or recall id, the source id with `sha256` or the approval, the fact name) or its rule.
+
+Note (added 8 Dec 2026; the text above is unchanged): the verbatim openFDA records are no longer committed (they hold
+free text), so fault 9 cannot copy a record's `recalling_firm`. It injects the fixed stand-in firm name
+"Example Foods Inc." into the same property on the same `Recall` node. The check reads the property, not its value, so
+the fault is caught the same way. The Recall field reading of H1 reads the committed derived file, which keeps every
+field a `Recall` node has.

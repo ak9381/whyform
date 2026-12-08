@@ -117,3 +117,9 @@ Added after review, before any replay code was written and before any record was
 (d) "Milk" as a whole word inside a longer token also counts (for example "skim milk", "nonfat milk"). Matching is always on whole words, never on substrings.
 (e) A record "contains a milk word" when a whole-word match exists after step (a). If both sub-rows apply to one record, "a milk source token did not map" wins.
 (f) The ingredient list starts after the first "ingredients" token. A colon is optional. Text inside parentheses stays part of the list. If no such token exists, the record has no list.
+
+Note (added 8 Dec 2026; the text above is unchanged): the verbatim openFDA snapshot holds free text, so it is no longer
+committed. Its sha256 stays pinned in `data/sources.lock.json`. The replay now reads a committed derived file,
+`data/sources/openfda-food-enforcement/derived.json`, made from that snapshot by the same list, token and word rules
+(`whyform/sources.py` derive()). The replay was rerun once on it: every count, record and event is unchanged.
+`python scripts/fetch_sources.py --fda` re-fetches the snapshot, checks its sha256 and re-derives.
