@@ -98,11 +98,13 @@ function rival(f) {
   if (diffs.length) bits.push('no ' + diffs.join(', '));
   if (f.vegan === 'yes' && f.rival_vegan !== 'yes') bits.push('fully plant-based');
   if (!bits.length) {
-    return f.code_price !== f.rival_price ? `Same allergens as ${f.rival_name}, ${f.code_price > f.rival_price ? '+' : '-'}`
+    return f.code_price !== f.rival_price ? `Same allergens as ${rivalName(f)}, ${f.code_price > f.rival_price ? '+' : '-'}`
       + `${money(f, Math.abs(f.code_price - f.rival_price))} on price.` : null;
   }
-  return `Unlike ${f.rival_name} (${money(f, f.rival_price)}): ` + bits.join(' and ') + '.';
+  return `Unlike ${rivalName(f)} (${money(f, f.rival_price)}): ` + bits.join(' and ') + '.';
 }
+// mid-sentence, a rival name that starts with "The " reads lowercase (Python: claims._rival_name)
+const rivalName = f => String(f.rival_name).replace(/^The /, 'the ');
 
 // id: [surface, facts used, render]
 export const CLAIMS = {

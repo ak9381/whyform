@@ -110,7 +110,7 @@ class Profiles(unittest.TestCase):
 
     def test_rival_recipe_is_walked_too(self):
         lines = engine.lines(fresh(), 'daybreak-bar')
-        self.assertEqual(lines['compare.rival'], 'Unlike The usual protein bar (₹399): no milk, peanuts, soybeans and fully plant-based.')
+        self.assertEqual(lines['compare.rival'], 'Unlike the usual protein bar (₹399): no milk, peanuts, soybeans and fully plant-based.')
         self.assertEqual(lines['proof.reviews'], 'Sample numbers for a fictional brand: rated 4.6 out of 5 by 212 buyers')
 
     def test_few_reviews_are_not_shown_as_proof(self):

@@ -122,8 +122,14 @@ def _rival(f):
     if f['vegan'] == 'yes' and f['rival_vegan'] != 'yes':
         bits.append('fully plant-based')
     if not bits:
-        return f"Same allergens as {f['rival_name']}, {'+' if f['code_price'] > f['rival_price'] else '-'}{money(f, abs(f['code_price'] - f['rival_price']))} on price." if f['code_price'] != f['rival_price'] else None
-    return f"Unlike {f['rival_name']} ({money(f, f['rival_price'])}): " + ' and '.join(bits) + '.'
+        return f"Same allergens as {_rival_name(f)}, {'+' if f['code_price'] > f['rival_price'] else '-'}{money(f, abs(f['code_price'] - f['rival_price']))} on price." if f['code_price'] != f['rival_price'] else None
+    return f"Unlike {_rival_name(f)} ({money(f, f['rival_price'])}): " + ' and '.join(bits) + '.'
+
+
+def _rival_name(f):
+    """Mid-sentence, a rival name that starts with "The " reads lowercase (JS: claims.js rivalName)."""
+    n = str(f['rival_name'])
+    return 'the ' + n[4:] if n.startswith('The ') else n
 
 
 # id: (surface, facts used, render)
