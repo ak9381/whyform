@@ -9,7 +9,7 @@ import { drawRipple } from './ripple.js';
 import { metaTags, sitemapXml, robotsTxt, llmsTxt, brandKit, keywords, keywordsTxt, jsonld as shipJsonld } from './shippack.js';
 import { STEPS, NEXT, BECAUSE, clearStale, applied } from './journey.js';
 import { planItems, checkDecision, approvalsJsonl, proposedChip, mappingWords, runChip, decisionLine, runEvidence, SAVED_NOTE, openedLabel, sourceChip,
-  FALLBACK, BUILT_TITLE, PICK_LABEL, NOT_PLAN, isPlan, link, builtFrom, builtFromHtml } from './sources.js';
+  FALLBACK, BUILT_TITLE, PICK_LABEL, NOT_PLAN, isPlan, link, builtFrom, builtFromHtml, designParts } from './sources.js';
 import { nice, plainError, readerName, READER_SHORT } from './labels.js';
 import { esc, recipeNotes, recipeRows, rivalNote, whyParts, pathHtml, highlights, causeHtml, barHtml, nodeCard, surfaceOf, askFirst, undoOf,
   sectionRoles, topWorry, keepSlots, recallHtml, ttSumHtml } from './views.js';
@@ -119,6 +119,7 @@ function setStep(name) {
   const ol = $('.journey ol'), now = ol.children[at]; // on a phone the rail scrolls: keep the current step in view
   if (now) ol.scrollLeft += now.getBoundingClientRect().left - ol.getBoundingClientRect().left - 12;
   $('#stepPath').textContent = BECAUSE[name] || '';
+  document.querySelectorAll('[data-schema]').forEach(p => { p.textContent = BECAUSE[name] || ''; }); // the graph path, inside each Why only
   document.documentElement.style.setProperty('--rail', `${$('.journey').offsetHeight}px`); // the sticky panel starts below the rail
   save('step', name);
   // a new step or screen: focus its heading, so a keyboard or screen-reader user hears where they are (not on first load)
@@ -207,16 +208,19 @@ function startGraph() {
 }
 
 // The three sources as tiles: icon, the node count the import recorded (read live), a tick. The count runs up once.
-const TILE = { off: ['leaf', 'Ingredients', 'teal'], fda: ['shield', 'Recalls', 'plum'], vt: ['grid', 'Design', 'ochre'] };
+const TILE = { off: ['leaf', 'Ingredients', 'teal'], fda: ['shield', 'Recalls', 'plum'], vt: ['grid', 'Design parts', 'ochre'] };
 function paintTiles() {
   const rows = builtFrom(wf).sort((a, b) => Object.keys(TILE).indexOf(a.id) - Object.keys(TILE).indexOf(b.id));
   $('#srcTiles').innerHTML = rows.map((r, i) => {
     const [ic, word, colour] = TILE[r.id] || ['files', r.name, 'grey'];
-    const line = `Imported ${Number(r.nodes).toLocaleString('en-US')} nodes and ${Number(r.rels).toLocaleString('en-US')} relationships from ${r.name}.`;
+    const parts = r.id === 'vt' ? designParts(wf) : null; // the 71: genres, palettes, components and tells, counted in the graph
+    const what = parts && parts.reduce((a, [, n]) => a + n, 0) === Number(r.nodes) ? ` They are ${parts.map(([w, n]) => `${n} ${w}`).join(', ').replace(/, ([^,]*)$/, ' and $1')}.` : '';
+    const line = `Imported ${Number(r.nodes).toLocaleString('en-US')} nodes and ${Number(r.rels).toLocaleString('en-US')} relationships from ${r.name}.${what}`;
     return `<li class="tile ${colour}" style="--i:${i}" title="${esc(line)}">${icon(ic)}<b class="tile-n" data-n="${Number(r.nodes)}">${Number(r.nodes).toLocaleString('en-US')}</b>
       <span>${esc(word)} ${icon('tick', 'tick')}</span><span class="sr-only">${esc(line)}</span></li>`;
   }).join('');
   $('#srcTiles').querySelectorAll('.tile-n').forEach(b => countUp(b, +b.dataset.n));
+  $('#tileWhy').innerHTML = [...$('#srcTiles').querySelectorAll('.tile')].map(t => `<li>${esc(t.title)}</li>`).join(''); // each number's source, behind Why
 }
 
 // The saved run, read-only, from the Run, Need, Source and Approval nodes in the graph.

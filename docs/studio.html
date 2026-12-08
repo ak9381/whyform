@@ -59,7 +59,7 @@
       </figure>
       <p class="step-sub" id="briefClaude" hidden>Claude planned the graph from this note.</p>
       <p class="step-sub">The demo bar is fictional. Its ingredients are real.</p>
-      <p class="why-foot">No AI model runs in this page.</p>
+      <p class="why-schema mono" data-schema aria-hidden="true"></p><p class="why-foot">No AI model runs in this page.</p>
     </div>
   </div>
   <p class="step-actions"><button class="pill red" type="button" id="briefNext">Next</button></p>
@@ -73,10 +73,11 @@
     <h2 class="why-h" id="graphHead">What this graph was built from</h2>
     <p class="step-sub" id="graphLabel"></p>
     <p class="step-sub" id="graphHow" hidden>You approve. The builder loads.</p>
+    <ul class="tile-why" id="tileWhy"></ul>
     <div class="gate" id="graphBody"></div>
     <div class="legend" id="legend"></div>
     <p class="step-sub">Click any dot to see its source.</p>
-    <p class="why-foot">No AI model runs in this page.</p>
+    <p class="why-schema mono" data-schema aria-hidden="true"></p><p class="why-foot">No AI model runs in this page.</p>
   </div>
   <div class="view-graph" aria-label="The graph">
     <div class="graph-host dots" id="graphHost"></div>
@@ -107,7 +108,7 @@
   <div class="why-only why-box">
     <p class="step-sub">Two answers place you on the design map. Four set your style. You can change all of it later under Style.</p>
     <p class="step-sub">Pick with a tap, or the left and right arrow keys.</p>
-    <p class="why-foot">No AI model runs in this page.</p>
+    <p class="why-schema mono" data-schema aria-hidden="true"></p><p class="why-foot">No AI model runs in this page.</p>
   </div>
   <button class="pill ghost small skip" id="tasteSkip" type="button">Skip</button>
 </section>
@@ -122,7 +123,7 @@
       <div class="profile-map dots" id="profileMap" aria-label="Where your taste lands on the design map"></div>
       <ul class="profile-dims" id="profileDims"></ul>
     </div>
-    <p class="why-foot">No AI model runs in this page.</p>
+    <p class="why-schema mono" data-schema aria-hidden="true"></p><p class="why-foot">No AI model runs in this page.</p>
   </div>
   <p class="step-actions"><button class="pill ghost" type="button" id="profileRedo">Again</button> <button class="pill red" type="button" id="profileNext">Next</button></p>
 </section>
@@ -135,7 +136,7 @@
     <ul class="reader-full" id="readerFull"></ul>
     <p class="step-sub">The page answers their biggest worry first.</p>
     <p class="step-sub">Each reader has worries with weights. The heaviest worry the product can answer goes first. A change to the product can change the order.</p>
-    <p class="why-foot">No AI model runs in this page.</p>
+    <p class="why-schema mono" data-schema aria-hidden="true"></p><p class="why-foot">No AI model runs in this page.</p>
   </div>
   <p class="step-actions sticky-next"><button class="pill red" type="button" id="readerNext">Next</button></p>
 </section>
@@ -159,7 +160,7 @@
         <p class="model-card" id="modelCard"></p>
         <h3>Style</h3>
         <div class="taste-sliders" id="tasteSliders"></div>
-        <p class="why-foot">No AI model runs in this page.</p>
+        <p class="why-schema mono" data-schema aria-hidden="true"></p><p class="why-foot">No AI model runs in this page.</p>
       </div>
       <p class="step-actions"><button class="pill red" type="button" id="designNext">Next</button></p>
     </div>
@@ -171,7 +172,7 @@
       <p class="switch"><button class="pill red" type="button" id="tryFirst" data-try='{"swap":"en:pea-protein","with":"en:whey-protein-isolate"}'>Make the switch</button></p>
       <section class="why" id="why" tabindex="-1" aria-live="polite" hidden></section>
       <p class="step-actions tt-actions"><button class="pill small ghost" type="button" id="moreBtn" aria-expanded="false" aria-controls="moreSheet">More</button> <button class="pill red" type="button" id="trueNext">Next</button></p>
-      <p class="why-only why-foot">No AI model runs in this page.</p>
+      <p class="why-only why-schema mono" data-schema aria-hidden="true"></p><p class="why-only why-foot">No AI model runs in this page.</p>
     </div>
 
     <div class="sheet" id="moreSheet" role="dialog" aria-labelledby="moreTitle" hidden>
@@ -219,7 +220,7 @@
       </details>
       <div class="why-only why-box">
         <p class="why-note">Drafts for a person to approve. No traffic or ranking is promised. Search volumes not measured.</p>
-        <p class="why-foot">No AI model runs in this page.</p>
+        <p class="why-schema mono" data-schema aria-hidden="true"></p><p class="why-foot">No AI model runs in this page.</p>
       </div>
       <p class="step-actions grow-actions"><span class="ship-note">Drafts for a person</span> <button class="pill red" type="button" id="kitBtn">Download all</button></p>
       <p class="ship-note" id="kitNote" aria-live="polite"></p>

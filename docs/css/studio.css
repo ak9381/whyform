@@ -617,3 +617,16 @@ body:not(.why-on) #why:not(:has(> :not(.why-only))) { display: none; } /* only W
   .g-thumb > .surfaces { width: 220%; transform: scale(.45); }
 }
 @media (pointer: coarse) { .why-btn, .surf-tab, #moreBtn, .more-files summary, #previewClose, #surfDl, .skip { min-height: 44px; } }
+
+/* fix round 1: the schema line lives only inside Why; graph labels show on hover or focus, the product name always */
+.journey .step-path { display: none; }
+.why-schema { font-size: 11px; color: var(--wf-ink-soft); margin: 10px 0 0; overflow-wrap: anywhere; }
+.why-schema:empty { display: none; }
+.tile-why { margin: 0 0 10px; padding-left: 18px; font-size: 14px; display: grid; gap: 4px; }
+#graphHost .gc-t:not(.gc-serif) { opacity: 0; transition: opacity .15s; }
+#graphHost .gc-n:hover, #graphHost .gc-n:focus-visible, #graphHost .gc-n.on { opacity: 1; }
+#graphHost .gc-n:hover .gc-t, #graphHost .gc-n:focus .gc-t, #graphHost .gc-n.on .gc-t { opacity: 1; }
+#graphHost .gc-n .gc-box { fill-opacity: .9; }
+@media (prefers-reduced-motion: reduce) { #graphHost .gc-t { transition: none; } }
+/* with its label hidden a boxed node is a small box; it opens to its full width with its label */
+#graphHost .gc-n:not(:hover):not(:focus):not(.on) .gc-box { x: -7px; width: 14px; }

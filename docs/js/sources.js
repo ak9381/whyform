@@ -141,3 +141,8 @@ export function runEvidence(wf) {
     })),
   }));
 }
+
+// What the visual-taxonomy import counts, by kind, read from the graph (whyform/vt.py write: genres, palettes, components
+// and tells). The Graph step's Design tile names these, so its number is a count of real things, not a vague "design".
+export const DESIGN_KINDS = [['Genre', 'genres'], ['Palette', 'palettes'], ['Component', 'components'], ['Tell', 'tells']];
+export const designParts = wf => DESIGN_KINDS.map(([label, word]) => [word, wf.query(`MATCH (x:${label} {src: "vt"}) RETURN count(x) AS n`)[0].n]);

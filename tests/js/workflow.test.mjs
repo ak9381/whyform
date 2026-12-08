@@ -157,3 +157,17 @@ test('visual first: every honesty label keeps its short form on the first layer,
   const whys = html.match(/<button class="pill small ghost why-btn" type="button"[^>]*aria-pressed="false">Why<\/button>/g) || [];
   assert.equal(whys.length, 7, 'brief, graph, pairs, taste result, reader, grow and the preview bar');
 });
+
+test('fix round 1: the Design tile counts real design parts; the schema line is only behind Why; graph labels wait for hover or focus', async () => {
+  const wf = await load();
+  const { designParts, builtFrom } = await import('../../docs/js/sources.js');
+  const vt = builtFrom(wf).find(r => r.id === 'vt'), parts = designParts(wf);
+  assert.deepEqual(parts.map(p => p[0]), ['genres', 'palettes', 'components', 'tells']);
+  assert.equal(parts.reduce((a, [, n]) => a + n, 0), vt.nodes, 'the tile number is the sum of the parts it names');
+  const js = read('docs/js/studio.js').toString(), css = read('docs/css/studio.css').toString(), html = read('docs/studio.html').toString();
+  assert.match(js, /vt: \['grid', 'Design parts', 'ochre'\]/);
+  assert.match(css, /\.journey \.step-path \{ display: none; \}/);
+  assert.equal((html.match(/data-schema aria-hidden="true"/g) || []).length, 8);
+  assert.match(css, /#graphHost \.gc-t:not\(\.gc-serif\) \{ opacity: 0;/);
+  assert.match(css, /#graphHost \.gc-n:hover \.gc-t, #graphHost \.gc-n:focus \.gc-t/);
+});
