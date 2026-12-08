@@ -2,6 +2,8 @@
 
 **Keep it true. When a fact behind a product changes, Whyform rewrites every line it touches and shows why.**
 
+Demo: a fictional food brand on real Open Food Facts data.
+
 On 905 real Open Food Facts bars, an ingredient-only lookup misses 1,436 of 2,268 allergens the bars declare (63.3%); walking the taxonomy misses 490 (21.6%) (`results/CATALOGUE.md`). Whyform walks the taxonomy in one Relate graph. Bar 00102469 declares milk. One hop finds gluten, peanuts and sesame but not milk. The graph walk finds milk through buttermilk, a kind of dairy:
 
 ```

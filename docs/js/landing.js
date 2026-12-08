@@ -126,7 +126,7 @@ function setupGraph() {
     const dx = anchor === 'end' ? -12 : anchor === 'start' ? 12 : 0, dy = anchor === 'middle' ? (n.y < 0 ? -14 : 22) : 4;
     const cls = `n ${n.kind} p-${n.phase}${st ? ' hot' : ''}${n.id === SWAP.swap || n.id === SWAP.with ? ' swap' : ''}`;
     if (n.kind === 'hub') {
-      html += `<g class="${cls}"><circle r="34"/><text class="serif" y="64" text-anchor="middle">${esc(wf.productName(P))}</text></g>`;
+      html += `<g class="${cls}"><circle r="34"/><text class="serif" y="-48" text-anchor="middle">${esc(wf.productName(P))}</text></g>`;
     } else if (n.kind === 'part') {
       const w = n.name.length * 7.2 + 16;
       html += `<g class="${cls}" transform="translate(${n.x},${n.y})"><rect x="${-w / 2}" y="-11" width="${w}" height="22" rx="2"/><text y="4" text-anchor="middle">${esc(n.name)}</text></g>`;

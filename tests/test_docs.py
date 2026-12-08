@@ -152,7 +152,7 @@ class Docs(unittest.TestCase):
                                     f'<p class="nn">{n(m["missed_walk"])} of {n(m["declared"])}</p>'), 'walk miss rate')
         # the PIRG tile carries the same count as the README sentence that cites it
         pirg = re.search(r'top cause: (\d+) of (\d+) \((\d+)%\)', self.docs[README]).groups()
-        self.has(LANDING, re.escape(f'<p class="n plum">{pirg[2]}%</p><p>of US recall announcements in 2024 were undeclared allergens</p>'
+        self.has(LANDING, re.escape(f'<p class="n plum">{pirg[2]}%</p><p>of US recall announcements in 2024 were undeclared allergens or ingredients</p>'
                                     f'<p class="nn">{pirg[0]} of {pirg[1]}, <a href="{PIRG}">U.S. PIRG Education Fund</a></p>'), 'PIRG tile')
         self.assertEqual(pirg, ('101', '296', '34'))
         self.has(LANDING, re.escape('Drafts for a person, not a label or a safety check.'), 'draft label')
