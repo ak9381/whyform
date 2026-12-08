@@ -42,6 +42,33 @@ export function proposedChip(by, fixture = '') {
   return { claude: 'Claude proposed', builder: 'Builder proposed', owner: 'Owner proposed' }[by] || 'Proposed';
 }
 
+// Who made a plan, by the same rule as whyform/builder/gate.py label(run, plan, dry=False). Files opened from disk are
+// not a replay, so only a run.json with model calls and no fixture flag says Claude.
+export function planLabel(run, plan) {
+  let base;
+  if (plan.proposed_by === 'builder') base = 'hand-written template (no model call)';
+  else if (run.fixture) base = 'hand-written fixture (not a real Claude run)';
+  else if (!run.model_calls) base = 'recorded (replay of a saved Claude run)';
+  else base = 'proposed by Claude';
+  return base + (run.scripted ? '; approvals by a test script, not the owner' : '');
+}
+
+// The line over an opened plan. Without its run.json the page cannot check who made it, and says so.
+export function openedLabel(run, plan) {
+  if (!run) return `Plan file you opened. It says: proposed by ${plan.proposed_by}. Not checked on this page.`;
+  return `Plan file you opened, with its run.json: ${planLabel(run, plan)}.`;
+}
+
+// The chip on each source of an opened plan. "Claude proposed" only when run.json shows a real Claude plan.
+export function sourceChip(run, plan, by) {
+  if (!run) return `File says: ${by}`;
+  const label = planLabel(run, plan);
+  if (label.startsWith('hand-written template')) return 'Builder proposed';
+  if (label.startsWith('hand-written fixture')) return 'Hand-written fixture';
+  if (label.startsWith('recorded')) return 'Recorded';
+  return proposedChip(by);
+}
+
 export function mappingWords(m) {
   if (!m) return 'No mapping: nothing from this source is imported.';
   const fields = m.fields.map(f => `${f.from} becomes ${f.to}`).join('; ');
@@ -50,9 +77,10 @@ export function mappingWords(m) {
 
 const day = at => String(at || '').slice(0, 10);
 
-// The chip over a saved run. A scripted run (approved by a test script) is never shown as owner-approved.
+// The chip over a saved run. A fixture or scripted run is never shown as Claude's plan or as owner-approved.
 export function runChip(run) {
-  if (run.scripted) return 'Scripted test run with hand-written responses. Not approved by the owner. No model runs on this page.';
+  if (run.fixture) return `Hand-written fixture run, not a real Claude run.${run.scripted ? ' Approved by a test script, not the owner.' : ''} No model runs on this page.`;
+  if (run.scripted) return 'Scripted test run. Approved by a test script, not the owner. No model runs on this page.';
   if (run.proposed_by === 'builder') return FALLBACK;
   return `Recorded run. Planned by Claude on ${day(run.planned_at)}. Imported by deterministic tools. No model runs on this page.`;
 }

@@ -7,7 +7,7 @@ import { loadCatalogue, touched, facts, lines, apply, cause, allergenPath, barSe
 import { drawRipple } from './ripple.js';
 import { metaTags, sitemapXml, robotsTxt, llmsTxt, brandKit, keywords, keywordsTxt, jsonld as shipJsonld } from './shippack.js';
 import { STEPS, NEXT, BECAUSE, clearStale, applied } from './journey.js';
-import { planItems, checkDecision, approvalsJsonl, proposedChip, mappingWords, runChip, decisionLine, runEvidence, FALLBACK, SAVED_NOTE } from './sources.js';
+import { planItems, checkDecision, approvalsJsonl, proposedChip, mappingWords, runChip, decisionLine, runEvidence, SAVED_NOTE, openedLabel, sourceChip } from './sources.js';
 import { nice, plainError } from './labels.js';
 import { esc, recipeNotes, recipeRows, rivalNote, audienceHtml, whyParts, pathHtml, highlights, causeHtml, barHtml } from './views.js';
 
@@ -119,7 +119,10 @@ function startBrief() {
 
 // ---------- step 2: the plan, the owner's approval, the saved run ----------
 // Decisions come only from this person's clicks: nothing is decided in advance and nothing is uploaded.
-const gate = { plan: null, brief: null, decisions: new Map() };
+const gate = { plan: null, brief: null, run: null, decisions: new Map() };
+// run.json counts only when it is the opened plan's own run
+const gateRun = () => (gate.run && gate.plan && gate.run.id === gate.plan.run ? gate.run : null);
+const undecided = () => planItems(gate.plan).filter(x => x.source.counted && !gate.decisions.has(x.item));
 const link = url => /^https:\/\//.test(url || '') ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(url)}</a>` : esc(url);
 
 function startGraph() {
@@ -133,7 +136,7 @@ function startGraph() {
 
 // The saved run, read-only, from the Run, Need, Source and Approval nodes in the graph.
 function paintRun(run) {
-  $('#graphTitle').textContent = run.scripted ? 'Here is the plan, from a test run.' : 'Here is the plan the owner approved.';
+  $('#graphTitle').textContent = run.scripted || run.fixture ? 'Here is the plan, from a test run.' : 'Here is the plan the owner approved.';
   $('#graphLabel').textContent = runChip(run);
   $('#graphBody').innerHTML = `<blockquote class="gate-note">${esc(run.note)}</blockquote>` + run.needs.map(n => `
     <section class="gate-need"><h2>${esc(n.what)}</h2><p>${esc(n.why)}</p>${n.sources.map(s => `
@@ -147,9 +150,9 @@ function paintRun(run) {
 // The gate: a plan.json the owner opens from disk, decided item by item, saved as approvals.jsonl.
 function paintGate() {
   $('#graphTitle').textContent = 'Here is the plan. Approve it.';
-  $('#graphLabel').textContent = FALLBACK; // no completed run is in the graph yet
+  $('#graphLabel').textContent = gate.plan ? openedLabel(gateRun(), gate.plan) : ''; // no claim about who proposed until a plan is open
   if (!gate.plan) {
-    $('#graphBody').innerHTML = `<p class="gate-open"><label>Open your run's plan.json, and its brief.json for the note
+    $('#graphBody').innerHTML = `<p class="gate-open"><label>Open your run's plan.json, with its run.json and brief.json
       <input type="file" id="planFile" accept=".json,application/json" multiple></label></p><p class="gate-err" id="gateErr" aria-live="polite"></p>`;
     $('#planFile').onchange = openPlan;
     return;
@@ -162,22 +165,25 @@ function paintGate() {
   $('#graphBody').innerHTML = (gate.brief ? `<blockquote class="gate-note">${esc(gate.brief.note)}</blockquote>` : '')
     + p.needs.map(n => `<section class="gate-need"><h2>${esc(n.what)}</h2><p>${esc(n.why)}</p>${n.sources.map(s => `
       <div class="gate-src">
-        <p><b>${esc(s.source_id)}</b> · ${esc(s.licence)} · ${link(s.url)} <span class="gate-chip">${esc(proposedChip(s.proposed_by))}</span></p>
+        <p><b>${esc(s.source_id)}</b> · ${esc(s.licence)} · ${link(s.url)} <span class="gate-chip">${esc(sourceChip(gateRun(), p, s.proposed_by))}</span></p>
         <p>${esc(s.why_this)}${s.counted ? '' : ` Not counted: the URL gave ${esc(s.fetch?.status)}, not 200.`}</p>
         ${row(rows.find(x => x.item === s.source_id))}
         ${s.mapping ? `<p class="gate-map">${esc(mappingWords(s.mapping))}</p>${row(rows.find(x => x.item === `${s.source_id}.mapping`))}` : ''}
       </div>`).join('')}</section>`).join('')
     + `<p class="gate-line">Nothing loads until you approve.</p>
-      <p class="step-actions"><button class="pill red" type="button" id="gateApprove">Approve and load</button>
+      <p class="step-actions"><button class="pill red" type="button" id="gateApprove">${esc(approveText(undecided().length))}</button>
         <button class="pill ghost" type="button" id="gateDownload"${gate.decisions.size ? '' : ' disabled'}>Download approvals</button></p>
+      <p class="gate-saved">Items you rejected, pointed or asked about stay as you set them.</p>
       <p class="gate-saved">${esc(SAVED_NOTE)}</p><p class="gate-err" id="gateErr" aria-live="polite"></p>`;
   document.querySelectorAll('.gate-dec button').forEach(b => { b.onclick = () => decide(b.closest('.gate-dec').dataset.item, b.dataset.d); });
   $('#gateDownload').onclick = saveApprovals;
   $('#gateApprove').onclick = () => { // the person's click approves every counted item they have not decided
-    for (const x of planItems(gate.plan)) if (x.source.counted && !gate.decisions.has(x.item)) record(x.item, 'approve', '');
+    for (const x of undecided()) record(x.item, 'approve', '');
     paintGate(); saveApprovals();
   };
 }
+
+const approveText = n => (n ? `Approve the ${n} undecided item${n === 1 ? '' : 's'} and save` : 'Save approvals');
 
 function stateText(item) {
   const d = gate.decisions.get(item);
@@ -207,7 +213,9 @@ async function openPlan(ev) {
   try {
     for (const f of ev.target.files) {
       const j = JSON.parse(await f.text());
-      if (Array.isArray(j.needs)) { planItems(j); gate.plan = j; gate.decisions.clear(); } else if (typeof j.note === 'string') gate.brief = j;
+      if (Array.isArray(j.needs)) { planItems(j); gate.plan = j; gate.decisions.clear(); }
+      else if ('model_calls' in j && typeof j.id === 'string') gate.run = j;
+      else if (typeof j.note === 'string') gate.brief = j;
     }
     if (!gate.plan) throw new Error('No plan.json among the files you opened.');
     paintGate();

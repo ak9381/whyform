@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { Whyform } from '../../docs/js/engine.js';
-import { planItems, checkDecision, approvalsJsonl, proposedChip, runChip, decisionLine, runEvidence, mappingWords, FALLBACK } from '../../docs/js/sources.js';
+import { planItems, checkDecision, approvalsJsonl, proposedChip, runChip, decisionLine, runEvidence, mappingWords, FALLBACK, planLabel, openedLabel, sourceChip } from '../../docs/js/sources.js';
 
 const root = new URL('../../', import.meta.url);
 const read = p => fs.readFileSync(new URL(p, root));
@@ -47,4 +47,19 @@ test('sources: the chip follows proposed_by, and a scripted run is never owner-a
   assert.equal(decisionLine({ by: 'owner', kind: 'source', decision: 'reject', note: 'old data' }), 'Rejected: old data');
   assert.match(decisionLine({ by: 'owner', kind: 'source', decision: 'use', note: 'https://x.org/' }), /^Owner pointed to this source/);
   for (const t of [FALLBACK, runChip(run), mappingWords(null)]) assert.doesNotMatch(t, /[–—]/);
+});
+
+test('sources: an opened plan is labelled by the gate.label rule, and never "Claude proposed" for a fixture or template', () => {
+  for (const c of expected.plan_labels) assert.equal(planLabel(c.run, { proposed_by: c.proposed_by }), c.out, JSON.stringify(c));
+  const fixture = JSON.parse(read('tests/fixtures/run-loop/run.json'));
+  const plan = JSON.parse(read('tests/fixtures/run-loop/plan.json'));
+  assert.equal(plan.proposed_by, 'claude');
+  assert.equal(sourceChip(fixture, plan, 'claude'), 'Hand-written fixture');
+  assert.equal(sourceChip({ model_calls: 2 }, { proposed_by: 'builder' }, 'builder'), 'Builder proposed');
+  assert.equal(sourceChip({ model_calls: 0 }, plan, 'claude'), 'Recorded');
+  assert.equal(sourceChip({ model_calls: 2 }, plan, 'claude'), 'Claude proposed');
+  assert.equal(sourceChip(null, plan, 'claude'), 'File says: claude');
+  assert.equal(openedLabel(null, plan), 'Plan file you opened. It says: proposed by claude. Not checked on this page.');
+  assert.match(openedLabel(fixture, plan), /hand-written fixture/);
+  assert.match(runChip({ fixture: 'x', scripted: false, proposed_by: 'claude' }), /^Hand-written fixture run, not a real Claude run\. No model/);
 });

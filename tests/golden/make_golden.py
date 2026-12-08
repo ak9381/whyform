@@ -113,6 +113,16 @@ def runs_golden():
     return engine.run_evidence(c), [[i, k] for i, k, _ in gate.items(plan)]
 
 
+# (run.json, plan proposed_by) pairs for the studio's planLabel, against gate.label with no replay (tests/js/sources.test.mjs)
+LABEL_RUNS = [{'model_calls': 2}, {'model_calls': 0}, {'model_calls': 2, 'fixture': 'hand-written'},
+              {'model_calls': 2, 'scripted': True}, {'model_calls': 2, 'fixture': 'x', 'scripted': True}, {}]
+
+
+def labels_golden():
+    return [{'run': r, 'proposed_by': by, 'out': gate.label(r, {'proposed_by': by}, dry=False)}
+            for r in LABEL_RUNS for by in ('claude', 'builder')]
+
+
 def main():
     c0 = fresh()
     write(c0, os.path.join(HERE, 'graph.json'))
@@ -139,6 +149,7 @@ def main():
         'templates': [{'spec': s, 'facts': f, 'out': fill(s, f)} for s, f in TEMPLATES],
     }
     out['run_evidence'], out['plan_items'] = runs_golden()
+    out['plan_labels'] = labels_golden()
     with open(os.path.join(HERE, 'expected.json'), 'w', encoding='utf-8') as fh:
         json.dump(out, fh, ensure_ascii=False, indent=1)
     print(f"wrote {len(scen)} scenarios for {len(viewers)} viewers, {len(out['design_at'])} design_at, "
