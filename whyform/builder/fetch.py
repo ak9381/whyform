@@ -1,7 +1,7 @@
 """GET only, https only, on an allow-list of hosts, 2 MB cap, 10 s timeout, a generic user agent, no redirect off the
 list. Each fetch is logged to fetches/NNN.json and replays in a dry run. Fetched text is untrusted data: it reaches the
 model only inside a marked data block."""
-import hashlib, re, urllib.error, urllib.parse, urllib.request
+import hashlib, re, ssl, urllib.error, urllib.parse, urllib.request
 from . import client, runs
 
 HOSTS = ('api.fda.gov', 'world.openfoodfacts.org', 'wiki.openfoodfacts.org', 'schema.org')
@@ -54,9 +54,18 @@ class _Redirects(urllib.request.HTTPRedirectHandler):
         return super().redirect_request(req, fp, code, msg, headers, newurl)
 
 
+def _tls():
+    """Verify HTTPS with certifi's CA list when present: python.org builds on macOS ship without system CAs."""
+    try:
+        import certifi
+        return ssl.create_default_context(cafile=certifi.where())
+    except ImportError:
+        return ssl.create_default_context()
+
+
 def _live(url, extra_hosts):
     """(status, bytes, truncated). Errors become a status string; nothing raises."""
-    opener = urllib.request.build_opener(_Redirects(extra_hosts))
+    opener = urllib.request.build_opener(_Redirects(extra_hosts), urllib.request.HTTPSHandler(context=_tls()))
     req = urllib.request.Request(url, method='GET', headers={'User-Agent': USER_AGENT})
     try:
         with opener.open(req, timeout=TIMEOUT_S) as r:
