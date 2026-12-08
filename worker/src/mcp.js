@@ -185,7 +185,14 @@ export class Tools {
       change.with = kw.with;
     }
     if (part) change.part = part;
-    return this._edit(product, change);
+    try {
+      return this._edit(product, change);
+    } catch (e) {
+      if (action === 'add' || !e.message.includes(' is not in ')) throw e;
+      const [holder, label] = part ? [`${product}/${part}`, 'Part'] : [product, 'Product'];
+      const have = this.wf.query(`MATCH (:${label} {id: $h})-[r:CONTAINS]->(i:Ingredient) RETURN i.id AS id ORDER BY coalesce(r.at, id(r))`, { h: holder });
+      throw new Error(`${e.message}. Its ingredients: ${have.map(r => r.id).join(', ')}`);
+    }
   }
 
   why({ product, claim }) {

@@ -51,6 +51,10 @@ class McpOverStdio(unittest.TestCase):
         self.assertEqual(changed['faq.allergens']['after'], 'Contains: milk, nuts.')
         _, why = self.call('why', product='daybreak-bar', claim='faq.allergens')
         self.assertEqual(why['path'], ['recipe', 'en:ghee', 'en:butterfat', 'en:milkfat', 'en:dairy', 'faq.allergens'])
+        res, _ = self.call('change_recipe', product='daybreak-bar', action='swap', ingredient='en:pea-protein',
+                           **{'with': 'en:whey-protein-isolate'})  # pea protein is in daybreak-bar-us: the error names the recipe
+        self.assertTrue(res['isError'])
+        self.assertRegex(res['content'][0]['text'], r"'en:pea-protein' is not in daybreak-bar\. Its ingredients: en:\S+, .*en:sea-salt")
 
     def test_3_edit_fact(self):
         _, res = self.call('edit_fact', product='daybreak-bar', fact='mrp', value=449)

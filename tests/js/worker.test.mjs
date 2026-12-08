@@ -100,6 +100,9 @@ test('a what-if never leaves the graph changed: change_recipe, edit_fact, then g
   call('edit_fact', { product: 'daybreak-bar-us', fact: 'name', value: 'Renamed' });
   call('edit_fact', { product: 'daybreak-bar-us', fact: 'mrp', value: 10 });
   assert.ok(call('change_recipe', { product: 'daybreak-bar', action: 'swap', ingredient: 'en:coconut-oil', with: 'en:nope' })[0]); // fails, still restored
+  const [bad, msg] = call('change_recipe', { product: 'daybreak-bar', action: 'swap', ingredient: 'en:pea-protein', with: 'en:whey-protein-isolate' });
+  assert.ok(bad);
+  assert.match(msg, /'en:pea-protein' is not in daybreak-bar\. Its ingredients: en:\S+, .*en:sea-salt/); // names the recipe to pick from
   assert.deepEqual(snap(), base);
   // the session remembers the path of its last what-if, as the local server does
   assert.deepEqual(call('why', { product: 'daybreak-bar', claim: 'faq.allergens' })[1].path, ['chocolate chips', 'en:peanut', 'faq.allergens']);

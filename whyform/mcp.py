@@ -94,7 +94,15 @@ class Server:
             change['with'] = kw['with']
         if part:
             change['part'] = part
-        return self._edit(product, change)
+        try:
+            return self._edit(product, change)
+        except ValueError as e:
+            if action == 'add' or ' is not in ' not in str(e):
+                raise
+            holder, label = (f'{product}/{part}', 'Part') if part else (product, 'Product')
+            have = engine.q(self.c, f'MATCH (:{label} {{id: $h}})-[r:CONTAINS]->(i:Ingredient) RETURN i.id AS id '
+                                    'ORDER BY coalesce(r.at, id(r))', h=holder)
+            raise ValueError(f'{e}. Its ingredients: {", ".join(r["id"] for r in have)}') from None
 
     def why(self, product, claim):
         if (product, claim) in self.last:
