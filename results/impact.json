@@ -1,0 +1,10 @@
+{
+ "date": "2026-12-08",
+ "node": "v22.23.4",
+ "node_id": "en:milk",
+ "n_walks": 20,
+ "n_products": 1000,
+ "demo_lines": 8,
+ "bars_reached": 256,
+ "p50_ms": 6.01
+}

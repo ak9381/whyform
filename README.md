@@ -46,7 +46,15 @@ The owner's real run, food-001, is not committed yet, so no sentence here says t
 
 ## Why this is more than a lookup
 
-A lookup table keyed by the listed ingredient sees only that row. In food, the fact usually sits higher up: in the Open Food Facts taxonomy, most allergen and not-vegan facts sit only on an ancestor (`results/EVALS.md`, section 1). So the answer is a walk of unknown length up `IS_A`, then one `CARRIES` edge.
+A flat script that recomputes every fact and diffs can get the same lines right. From one run it does not give you three things, and Whyform does:
+
+- **The path on every rewritten line.** Each line returns the nodes of the walk that caused it, ending at a source line.
+- **The impact before you edit.** **Before you change it** walks backwards from a node to the lines that read it. After the whey switch, milk reaches 8 lines on the demo bar and 256 of 1,000 real bars, in one walk of 6.01 ms at p50 (n = 20 walks, Relate WebAssembly, Node 22, `results/impact.json`, 2026-12-08).
+- **The cause of a change.** In batches of 5 changes, the graph names the correct cause for 87.7% of rewritten lines (9,770 of 11,138, n = 40 batches, `results/EVALS.md`, section 2). A full flat recompute names none.
+
+What a graph does not win: the flat script ties on correctness in both evaluations, and running it once per change, each change alone, names the cause for 98.8% (11,005 of 11,138), more than the graph. The graph's edge is cost, the path and the impact walk, not correctness. On 200 changes to 1,000 real bars, Whyform recomputes 5.4% of the products a full flat recompute does (10,822 of 200,000, run 2026-12-07).
+
+Why a lookup is not enough: a lookup table keyed by the listed ingredient sees only that row. In food, the fact usually sits higher up: in the Open Food Facts taxonomy, most allergen and not-vegan facts sit only on an ancestor (`results/EVALS.md`, section 1). So the answer is a walk of unknown length up `IS_A`, then one `CARRIES` edge.
 
 Bar 00102469 declares milk. One hop finds gluten, peanuts and sesame but not milk. The graph walk finds milk through buttermilk, a kind of dairy:
 
@@ -60,13 +68,7 @@ The whey change in the demo is the same walk on the brand's own recipe:
 recipe -> en:whey-protein-isolate -> en:whey-protein -> en:milk-proteins -> en:milk
 ```
 
-Three things a graph gives here that a table does not, in one query each:
-
-- **The path is the receipt.** Every rewritten line returns the nodes of the walk that caused it, ending at a source line.
-- **A change walks backwards to its lines.** Every line is a `Claim` node with `USES` edges to facts, so a change touches only the lines that depend on it. On 200 changes to 1,000 real bars, Whyform recomputes 5.4% of the products a full flat recompute does (10,822 of 200,000, run 2026-12-07) and returns the path behind every rewritten line. **Before you change it** runs that walk the other way round, before any edit.
-- **Words and layout hang off the same graph.** Readers worry about things, worries are answered by lines, and lines sit in page sections. When the whey change makes the allergy worry heavier, the page reorders itself.
-
-What a graph does not win: a flat recompute-and-diff script ties on correctness in both evaluations, and running the flat recompute once per change names the cause of a rewritten line more often than the graph does (`results/EVALS.md`, section 2). The graph's edge is cost and the path, not correctness.
+Words and layout hang off the same graph. Readers worry about things, worries are answered by lines, and lines sit in page sections. When the whey change makes the allergy worry heavier, the page reorders itself.
 
 ## How it uses Relate
 
@@ -88,13 +90,14 @@ What a graph does not win: a flat recompute-and-diff script ties on correctness 
 | Our design model | `Model <-OF_MODEL- Embedding {x, y, loc} -EMBEDS-> Section`, `Loading -FOR-> Technique`, with a point index on `Embedding.loc` |
 | Design data (visual-taxonomy, prior work) | 7 house `Palette` -FOR_GENRE-> `Genre`, `TastePole -SUGGESTS {why}-> Palette`, 37 `Component` with `Pattern -USES_COMPONENT-> Component`, 25 `Tell` (names only). Each one cites `src`, `file` and `line` |
 
-**Every decision is a traversal.** The depth flip: one hop finds nothing, eight find milk.
+Claim counts are per product, not per line of the claim pack: 20 lines each on 2 demo products (`daybreak-bar-us` and `daybreak-bar`) is 40 `Claim` nodes in `docs/data/graph.json`.
+
+**Every decision is a traversal.** The depth flip: one hop from whey protein isolate finds nothing, two hops find milk. Run on the committed store, this returns 1 row: `en:milk`, 2 hops, path `en:whey-protein-isolate`, `en:whey-protein`, `en:milk-proteins` (which carries milk).
 
 ```cypher
-MATCH (v:Viewer {id: 'allergy-parent'})-[:AVOIDS]->(a:Allergen)
-MATCH (:Product {id: 'daybreak-bar-us'})-[:CONTAINS*1..4]->(i:Ingredient)
-MATCH up=(i)-[:IS_A*0..8]->(x:Ingredient) MATCH (x)-[:CARRIES]->(a)
-RETURN a.id, [n IN nodes(up) | n.id]
+MATCH up=(i:Ingredient {id: 'en:whey-protein-isolate'})-[:IS_A*0..8]->(x:Ingredient)
+MATCH (x)-[:CARRIES]->(a:Allergen {id: 'en:milk'})
+RETURN a.id AS allergen, length(up) AS hops, [n IN nodes(up) | n.id] AS path
 ```
 
 The drag, the price edit and the rest: `results/DETAILS.md`.

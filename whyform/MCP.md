@@ -1,6 +1,6 @@
 # Whyform MCP server
 
-Hosted, no install: `https://whyform-mcp.told-you-so.workers.dev/mcp` (streamable HTTP). Client setup, tools and limits: README, "Use the live MCP endpoint".
+Hosted, no install: `https://whyform-mcp.told-you-so.workers.dev/mcp` (streamable HTTP). Client setup, tools and limits: `results/DETAILS.md`, "Use the live MCP endpoint".
 
 `python -m whyform.mcp` speaks MCP over stdio (newline-delimited JSON-RPC 2.0, protocol `2025-06-18`). No API key, no network.
 

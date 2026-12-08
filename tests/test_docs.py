@@ -108,6 +108,33 @@ class Docs(unittest.TestCase):
             self.assertNotIn('single biggest', self.docs[doc])
             self.has(doc, re.escape('a draft for a person, never a label or a safety check'), 'draft disclaimer')
 
+    def test_round7_readme_numbers(self):
+        """Claim count, the printed depth query's output, the impact walk and the cause-naming lead are all quoted from data."""
+        import shutil, tempfile
+        from whyform import engine
+        doc, g, imp, c3 = self.docs[README], json.loads(read('docs', 'data', 'graph.json')), res('impact.json'), self.cat['c3']
+        claims = [nd for ls, nd in g['nodes'] if 'Claim' in ls]
+        per = {p: sum(1 for x in claims if x['product'] == p) for p in {x['product'] for x in claims}}
+        self.assertEqual(sorted(per.values()), [20, 20])
+        self.has(README, re.escape(f"20 lines each on {len(per)} demo products") + r'[^\n]*' + re.escape(f"is {len(claims)} `Claim` nodes"), 'claim count')
+        d = tempfile.mkdtemp()
+        shutil.copy('whyform.rl', os.path.join(d, 'w.rl'))
+        c = engine.connect(os.path.join(d, 'w.rl'))
+        up = "MATCH up=(i:Ingredient {id: 'en:whey-protein-isolate'})-[:IS_A*0..%s]->(x:Ingredient) MATCH (x)-[:CARRIES]->(a:Allergen {id: 'en:milk'}) RETURN a.id AS a, length(up) AS h"
+        self.assertEqual(engine.q(c, up % 1), [])
+        rows = engine.q(c, up % 8)
+        self.assertEqual([(r['a'], r['h']) for r in rows], [('en:milk', 2)])
+        self.has(README, re.escape(f"returns {len(rows)} row: `en:milk`, {rows[0]['h']} hops"), 'printed query output')
+        self.assertIn('RETURN a.id AS allergen, length(up) AS hops', doc)
+        self.assertNotIn('eight find milk', doc)
+        self.assertEqual((imp['node_id'], imp['n_products']), ('en:milk', 1000))
+        self.has(README, re.escape(f"milk reaches {imp['demo_lines']} lines on the demo bar and {imp['bars_reached']} of {n(imp['n_products'])} real bars, "
+                                   f"in one walk of {imp['p50_ms']} ms at p50 (n = {imp['n_walks']} walks") + r'[^\n]*' + re.escape(f"`results/impact.json`, {imp['date']}"), 'impact walk')
+        self.has(README, re.escape(f"names the correct cause for {c3['share']['graph'] * 100:.1f}% of rewritten lines "
+                                   f"({n(c3['scored']['graph'])} of {n(c3['changed_lines'])}, n = {c3['batches']} batches"), 'cause naming lead')
+        self.has(README, re.escape(f"names the cause for {c3['share']['flat_per_change'] * 100:.1f}% ({n(c3['scored']['flat_per_change'])} of {n(c3['changed_lines'])})"), 'flat per-change cause')
+        self.assertLess(doc.index('From one run it does not give you three things'), doc.index('What a graph does not win'))
+
     def test_miss_causes(self):
         mc, m = res('miss-causes.json'), self.cat['miss_rate']
         self.assertEqual(sum(mc['counts'].values()), mc['missed_walk'])
