@@ -1,5 +1,7 @@
 # Whyform MCP server
 
+Hosted, no install: `https://whyform-mcp.told-you-so.workers.dev/mcp` (streamable HTTP). Client setup, tools and limits: README, "Use the live MCP endpoint".
+
 `python -m whyform.mcp` speaks MCP over stdio (newline-delimited JSON-RPC 2.0, protocol `2025-06-18`). No API key, no network.
 
 Tools: `grow`, `plan_page`, `edit_fact`, `change_recipe`, `why`, `approve_line`, `set_taste`, `cypher` (read-only: queries with CREATE, INSERT, MERGE, SET, DELETE, REMOVE, DROP, LOAD, CALL or FOREACH are refused; words inside a string literal or a comment do not count, and every query runs in a transaction that is rolled back, so nothing it does is kept). Malformed messages, unknown tools and arguments that do not fit a tool's schema get a JSON-RPC error (-32600, -32601 or -32602), and the server keeps serving.
