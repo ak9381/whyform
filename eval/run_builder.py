@@ -113,17 +113,22 @@ def h2():
 # ---------- H3 ----------
 
 def h3(t):
+    """The first fault set (clarification 2) and the blind retest set (second note of 8 Dec 2026), one shared control."""
     with tempfile.TemporaryDirectory() as d:
         rows = [faults.trial(n, t['id'], t['dir'], pathlib.Path(d)) for n in range(13)]
+        blind = [faults.trial(n, t['id'], t['dir'], pathlib.Path(d), blind=True) for n in range(1, 13)]
     control, rows = rows[0], rows[1:]
-    for r in rows:
-        if r['named_by']:
-            r['named_by'] = r['named_by'][:300]
-    k = sum(r['caught'] for r in rows)
     void = not control['check_passed']
-    return {'run': t['id'], 'run_kind': t['kind'], 'control': control, 'void': void, 'caught': None if void else k,
-            'of': 12, 'missed': [r['fault'] for r in rows if not r['caught']], 'faults': rows,
-            'passed': not void and k >= 10, 'prediction': PREDICT['h3'], 'first_run': FIRST_FAULT_RUN}
+
+    def part(rs):
+        for r in rs:
+            if r['named_by']:
+                r['named_by'] = r['named_by'][:300]
+        k = sum(r['caught'] for r in rs)
+        return {'caught': None if void else k, 'of': 12, 'missed': [r['fault'] for r in rs if not r['caught']],
+                'passed': not void and k >= 10, 'faults': rs}
+    return {'run': t['id'], 'run_kind': t['kind'], 'control': control, 'void': void, 'prediction': PREDICT['h3'],
+            'first_build': FIRST_FAULT_RUN, 'same_faults_after_rewrite': part(rows), 'blind_retest': part(blind)}
 
 
 # ---------- H4 ----------
@@ -289,7 +294,13 @@ def report(o):
              'nothing here.')
     h1p, h1s, h2_, h3_, h4_, c = o['h1']['preregistered'], o['h1']['synonym_reading'], o['h2'], o['h3'], o['h4'], o['c1']
     pc = lambda x: f'{100 * x:.2f}%'
-    L = [first, '', '# Builder harness results', '',
+    fb, sa, bl = h3_['first_build'], h3_['same_faults_after_rewrite'], h3_['blind_retest']
+    L = [first, '',
+         f"H1 citation precision, as preregistered: {'PASS' if h1p['passed'] else 'FAIL'}, {n(h1p['confirmed'])} of "
+         f"{n(h1p['checked'])} facts confirmed ({pc(h1p['precision'])}). {len(h1p['misses'])} `IS_A` edges cite a line "
+         'that names the parent by a synonym, not by its id.', '',
+         f"H3 seeded faults: {fb['caught']} of 12 caught by the check as first built.", '',
+         '# Builder harness results', '',
          f"Preregistration: `eval/PREREG-builder.md`, with its note of 8 Dec 2026. Run {o['date']}, offline (sockets "
          'blocked, no key, no model call). Raw numbers: `results/builder.json`. Rerun: `python eval/run_builder.py`.', '',
          '## Which runs were scored', '',
@@ -305,13 +316,14 @@ def report(o):
           '| Reading | Confirmed | Precision | Completeness (edges found) | Pass (100%) |', '|---|---|---|---|---|',
           f"| Preregistered | {n(h1p['confirmed'])} of {n(h1p['checked'])} | {pc(h1p['precision'])} | "
           f"{n(h1p['completeness']['found'])} of {n(h1p['completeness']['expected'])} | {'pass' if h1p['passed'] else 'fail'} |",
-          f"| Synonym reading (after the first run, not preregistered) | {n(h1s['confirmed'])} of {n(h1s['checked'])} | "
+          f"| Synonym reading: rule added after seeing the data (dated note) | {n(h1s['confirmed'])} of {n(h1s['checked'])} | "
           f"{pc(h1s['precision'])} | {n(h1s['completeness']['found'])} of {n(h1s['completeness']['expected'])} | "
           f"{'pass' if h1s['passed'] else 'fail'} |", '',
           f"Prediction: {o['h1']['prediction']}. Result under the preregistered rule: "
           f"{'pass' if h1p['passed'] else 'fail'}. All {len(h1p['misses'])} misses are `IS_A` edges whose `<` line names "
           'the parent by one of its synonyms, not by its id. The synonym reading accepts a `<` line that gives any name '
-          "on the parent's own stanza. `check` uses the synonym reading. Completeness under the synonym reading leaves "
+          "on the parent's own stanza. `check` runs under the synonym reading, so the owner's run is not blocked by "
+          "these 68 edges; that choice was made after seeing the data. Completeness under the synonym reading leaves "
           f"out {h1s['completeness']['parent_names_with_no_entry']} `<` names that are no entry's name in the "
           'snapshot, so there is no node to point at.', '',
           'Readings of the text: each fact is read at its own `line` (an edge at the edge\'s line). Parent lines for '
@@ -325,21 +337,37 @@ def report(o):
           f"{o['date']}). Pass: 0 failures. Result: {'pass' if h2_['passed'] else 'fail'}.", '',
           '| Rule | Bindings checked | Failures |', '|---|---|---|']
     L += [f"| {k} | {n(v)} | {h2_['failures_per_rule'][k]} |" for k, v in h2_['bindings'].items()]
-    fr = h3_['first_run']
+    def table(rows):
+        return ['| # | Fault | Applied | Caught | First failure that names it |', '|---|---|---|---|---|'] + [
+            f"| {r['fault']} | {r['name']} | {r['applied']} | {'yes' if r['caught'] else 'no'} | "
+            f"{(r['named_by'] or '').replace('|', '/')} |" for r in rows]
+
+    missed = lambda x: ', '.join(map(str, x['missed'])) or 'none'
     L += ['', '## H3. Seeded faults', '',
           f"Each fault applied alone to a fresh copy of the repository holding `{h3_['run']}` ({h3_['run_kind']}), then "
-          f"`python -m whyform.builder check` on the copy, blind (n = 12 faults, {o['date']}). Control (no fault): "
-          f"check {'passed' if h3_['control']['check_passed'] else 'failed, so the result is void'}.", '',
-          f"Caught {h3_['caught']} of 12. Prediction: {h3_['prediction']}. Result: "
-          f"{'void' if h3_['void'] else ('pass' if h3_['passed'] else 'fail')}. Missed: "
-          f"{', '.join(map(str, h3_['missed'])) or 'none'}.", '',
-          f"First run, with the {fr['check']} on {fr['run']}: caught {fr['caught']} of 12, clean control. Missed: "
-          f"{', '.join(map(str, fr['missed']))}. That check did not read the committed store. The fix and both numbers "
-          'are in the preregistration note. The new check rules were written after seeing those misses, and seeded '
-          'faults are easier than real ones, so the number above is an upper bound.', '',
-          '| # | Fault | Applied | Caught | First failure that names it |', '|---|---|---|---|---|']
-    L += [f"| {r['fault']} | {r['name']} | {r['applied']} | {'yes' if r['caught'] else 'no'} | "
-          f"{(r['named_by'] or '').replace('|', '/')} |" for r in h3_['faults']]
+          f"`python -m whyform.builder check` on the copy, not told which fault (n = 12 faults, {o['date']}). Control "
+          f"(no fault): check {'passed' if h3_['control']['check_passed'] else 'failed, so the results are void'}. "
+          f"Prediction: {h3_['prediction']}.", '',
+          '| Check | Faults | Caught | Missed |', '|---|---|---|---|',
+          f"| As first built ({fb['check']}) | first set | {fb['caught']} of 12 | {', '.join(map(str, fb['missed']))} |",
+          f"| Revised, blind retest | new targets, fixed in a note before the run | {bl['caught']} of 12 | {missed(bl)} |",
+          f"| Revised, not blind | first set again, after the rewrite | {sa['caught']} of 12 | {missed(sa)} |", '',
+          f"The preregistered result is the first row: {fb['caught']} of 12, a fail. The check as first built did not read "
+          'the committed store. The revised check was written after seeing those misses, so the third row is not '
+          'evidence. The blind retest uses the same twelve kinds with new targets, fixed in the second note of 8 Dec '
+          'in `eval/PREREG-builder.md` before anyone looked at which items they pick, and it ran once. Seeded faults '
+          'are easier than real ones, so every row is an upper bound.', '',
+          'What the revised check compares against: for some rules it compares the store with a fresh direct import of '
+          'the approved sources, so it uses the importer\'s own behaviour as the reference. Those rules catch a store '
+          'that drifted from what the importer writes. They cannot catch a fault in the importer itself, because both '
+          'sides would carry it. The citation reader, the completeness count and the lock checks do not use the '
+          'importer.', '',
+          'In the blind retest, faults first named by a direct-import rule: '
+          + (', '.join(str(r['fault']) for r in bl['faults'] if 'direct import' in (r['named_by'] or '')) or 'none')
+          + '.' + (' Fault 3 is caught only that way: the next block also names the same parent, so the citation reader '
+                   'confirms the shifted line.' if 'direct import' in (bl['faults'][2]['named_by'] or '') else ''), '',
+          '### Blind retest, fault by fault', ''] + table(bl['faults']) + [
+          '', '### First set, after the rewrite (not blind), fault by fault', ''] + table(sa['faults'])
     L += ['', '## H4. Deterministic replay', '',
           f"Two rebuilds from a clean clone (at {h4_['clone_of']}), sockets blocked, no key, {o['date']}. Committed "
           f"`docs/data/graph.json` sha256 `{h4_['committed_sha256']}`.", '']
@@ -392,8 +420,8 @@ def main():
     (ROOT / 'results' / 'builder.json').write_text(json.dumps(o, indent=2, ensure_ascii=False) + '\n', encoding='utf-8')
     (ROOT / 'results' / 'BUILDER.md').write_text(report(o), encoding='utf-8')
     print(f"builder: H1 {o['h1']['preregistered']['confirmed']} of {o['h1']['preregistered']['checked']} "
-          f"(synonym reading {o['h1']['synonym_reading']['confirmed']}); faults caught {o['h3']['caught']} of 12 on "
-          f"{o['h3']['run']}; replay {'pass' if o['h4']['passed'] else 'fail'}; real run {o['runs']['real_run']['status']}")
+          f"(synonym reading {o['h1']['synonym_reading']['confirmed']}); faults caught {o['h3']['first_build']['caught']} of 12 as first built, "
+          f"{o['h3']['blind_retest']['caught']} of 12 in the blind retest on {o['h3']['run']}; replay {'pass' if o['h4']['passed'] else 'fail'}; real run {o['runs']['real_run']['status']}")
 
 
 if __name__ == '__main__':

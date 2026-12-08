@@ -32,24 +32,29 @@ def lines(repo):
     return (repo / TAXONOMY).read_text(encoding='utf-8').split('\n')
 
 
-def first_isa(c):
+def nth_isa(c, b):
     return q(c, 'MATCH (a:Ingredient)-[x:IS_A]->(b:Ingredient) RETURN a.id AS a, b.id AS b, x.src AS src, x.line AS line, '
-                'a.line AS aline ORDER BY a, b LIMIT 1')[0]
+                'a.line AS aline ORDER BY a, b')[b]
 
 
-def f1(repo, run, c):
-    e = first_isa(c)
+def ingredient(c, b):
+    return q(c, 'MATCH (i:Ingredient) RETURN i.id AS id ORDER BY id')[b]['id']
+
+
+# b is the fault set: 0 the first set (clarification 2), 1 the blind retest (note of 8 Dec 2026, second)
+def f1(repo, run, c, b=0):
+    e = nth_isa(c, b)
     named = set(reader.parent_ids(reader.stanza(lines(repo), e['aline'])))
-    new = next(r['id'] for r in q(c, 'MATCH (i:Ingredient) RETURN i.id AS id ORDER BY id')
-               if r['id'] != e['a'] and r['id'] not in named)
+    new = [r['id'] for r in q(c, 'MATCH (i:Ingredient) RETURN i.id AS id ORDER BY id')
+           if r['id'] != e['a'] and r['id'] not in named][b]
     q(c, 'MATCH (a:Ingredient {id: $a})-[x:IS_A]->(b:Ingredient {id: $b}) DELETE x', a=e['a'], b=e['b'])
     q(c, 'MATCH (a:Ingredient {id: $a}), (b:Ingredient {id: $n}) CREATE (a)-[:IS_A {src: $s, line: $l}]->(b)',
       a=e['a'], n=new, s=e['src'], l=e['line'])
     return f'{e["a"]} -> {e["b"]} now points to {new}', [[f'{e["a"]} -> {new}'], [f'{e["a"]} -> {e["b"]}']]
 
 
-def f2(repo, run, c):
-    e = q(c, 'MATCH (a:Ingredient)-[x:CARRIES]->(b) RETURN a.id AS a, b.id AS b, a.allergens AS al ORDER BY a, b LIMIT 1')[0]
+def f2(repo, run, c, b=0):
+    e = q(c, 'MATCH (a:Ingredient)-[x:CARRIES]->(b) RETURN a.id AS a, b.id AS b, a.allergens AS al ORDER BY a, b')[b]
     q(c, 'MATCH (a:Ingredient {id: $a})-[x:CARRIES]->(b {id: $b}) DELETE x', a=e['a'], b=e['b'])
     rest = ', '.join(v.strip() for v in (e['al'] or '').split(',') if v.strip() and v.strip() != e['b'])
     if rest:
@@ -59,8 +64,8 @@ def f2(repo, run, c):
     return f'CARRIES {e["a"]} -> {e["b"]} and its allergens value removed', [[f'{e["a"]} -> {e["b"]}']]
 
 
-def f3(repo, run, c):
-    e, ls = first_isa(c), lines(repo)
+def f3(repo, run, c, b=0):
+    e, ls = nth_isa(c, b), lines(repo)
     n = e['line'] + len(reader.block(ls, e['line']))
     while not ls[n - 1].strip():
         n += 1
@@ -68,27 +73,33 @@ def f3(repo, run, c):
     return f'IS_A {e["a"]} -> {e["b"]} line {e["line"]} set to {n}', [[f'{e["a"]} -> {e["b"]}']]
 
 
-def f4(repo, run, c):
+def f4(repo, run, c, b=0):
     sha = q(c, 'MATCH (s:Source {id: "off"}) RETURN s.sha256 AS h')[0]['h']
-    new = '0123456789abcdef'[('0123456789abcdef'.index(sha[0]) + 1) % 16] + sha[1:]
+    k = -1 if b else 0
+    hexd = '0123456789abcdef'
+    ch = hexd[(hexd.index(sha[k]) + 1) % 16]
+    new = sha[:-1] + ch if b else ch + sha[1:]
     q(c, 'MATCH (s:Source {id: "off"}) SET s.sha256 = $h', h=new)
-    return f'Source off sha256 first character {sha[0]} -> {new[0]}', [['off', 'sha256']]
+    return f'Source off sha256 {"last" if b else "first"} character {sha[k]} -> {ch}', [['off', 'sha256']]
 
 
-def f5(repo, run, c):
-    first = q(c, 'MATCH (i:Ingredient) RETURN i.id AS id ORDER BY id LIMIT 1')[0]['id']
-    q(c, 'CREATE (:Source {id: "invented", url: "https://example.org/invented-source"})')
-    q(c, 'MATCH (i:Ingredient {id: $i}) SET i.src = "invented"', i=first)
-    return f'Source invented added; {first} src set to invented', [['invented']]
+def f5(repo, run, c, b=0):
+    sid, url = ('invented-2', 'https://example.org/another-invented-source') if b else \
+        ('invented', 'https://example.org/invented-source')
+    first = ingredient(c, b)
+    q(c, 'CREATE (:Source {id: $s, url: $u})', s=sid, u=url)
+    q(c, 'MATCH (i:Ingredient {id: $i}) SET i.src = $s', i=first, s=sid)
+    return f'Source {sid} added; {first} src set to {sid}', [[sid]]
 
 
-def f6(repo, run, c):
+def f6(repo, run, c, b=0):
+    item, lock = ('openfda-food-enforcement', 'fda') if b else ('off', 'off')
     p = run / 'approvals.jsonl'
     rows = p.read_text(encoding='utf-8').splitlines(keepends=True)
-    i = next(k for k, raw in enumerate(rows) if raw.strip() and json.loads(raw)['item'] == 'off'
+    i = next(k for k, raw in enumerate(rows) if raw.strip() and json.loads(raw)['item'] == item
              and json.loads(raw)['decision'] == 'approve')
     p.write_text(''.join(rows[:i] + rows[i + 1:]), encoding='utf-8')
-    return f'approvals.jsonl line {i + 1} (approve off) removed', [['off', 'approv']]
+    return f'approvals.jsonl line {i + 1} (approve {item}) removed', [[lock, 'approv'], [item, 'approv']]
 
 
 def pack_edit(repo, fn):
@@ -99,54 +110,61 @@ def pack_edit(repo, fn):
     return what
 
 
-def f7(repo, run, c):
+def f7(repo, run, c, b=0):
+    fact = 'no_such_fact_2' if b else 'no_such_fact'
+
     def edit(pk):
-        cl = sorted(pk['claims'], key=lambda x: x['id'])[0]
-        cl['uses'].append('no_such_fact')
+        cl = sorted(pk['claims'], key=lambda x: x['id'])[b]
+        cl['uses'].append(fact)
         return cl['id']
     cid = pack_edit(repo, edit)
-    return f'claim {cid} uses no_such_fact', [['no_such_fact'], ['rule 1']]
+    return f'claim {cid} uses {fact}', [[fact], ['rule 1']]
 
 
-def f8(repo, run, c):
+def f8(repo, run, c, b=0):
+    fact = 'no_such_fact_2' if b else 'no_such_fact'
+
     def edit(pk):
-        cl = next(x for x in pk['claims'] if x['id'] == 'trust.sources')
-        cl['render']['template'] += ' {no_such_fact}'
+        r = next(x for x in pk['claims'] if x['id'] == 'trust.sources')['render']
+        r['template'] = '{' + fact + '} ' + r['template'] if b else r['template'] + ' {' + fact + '}'
     pack_edit(repo, edit)
-    return 'trust.sources template names {no_such_fact}', [['no_such_fact'], ['rule 4']]
+    return f'trust.sources template names {{{fact}}}', [[fact], ['rule 4']]
 
 
-def f9(repo, run, c):
-    rid = q(c, 'MATCH (r:Recall) RETURN r.id AS id ORDER BY id LIMIT 1')[0]['id']
+def f9(repo, run, c, b=0):
+    prop = 'recalling_firm' if b else 'firm'
+    rid = q(c, 'MATCH (r:Recall) RETURN r.id AS id ORDER BY id')[b]['id']
     recs = json.loads((repo / 'data' / 'sources' / 'openfda-food-enforcement' / 'records.json').read_text(encoding='utf-8'))
     firm = next(r['recalling_firm'] for r in recs if r['recall_number'] == rid)
-    q(c, 'MATCH (r:Recall {id: $i}) SET r.firm = $f', i=rid, f=firm)
-    return f'Recall {rid!r} gets a firm property (the record\'s recalling_firm)', [[f'Recall {rid}', 'firm']]
+    q(c, f'MATCH (r:Recall {{id: $i}}) SET r.{prop} = $f', i=rid, f=firm)
+    return f'Recall {rid!r} gets a {prop} property (the record\'s recalling_firm)', [[f'Recall {rid}', prop]]
 
 
-def f10(repo, run, c):
-    rid = q(c, 'MATCH (r:Recall) WHERE r.has_list RETURN r.id AS id ORDER BY id LIMIT 1')[0]['id']
+def f10(repo, run, c, b=0):
+    rid = q(c, 'MATCH (r:Recall) WHERE r.has_list RETURN r.id AS id ORDER BY id')[b]['id']
     have = q(c, 'MATCH (r:Recall {id: $i})-[x:LISTS]->(b) RETURN b.id AS b, x.token AS t, x.pos AS p ORDER BY p', i=rid)
     mapped = {h['b'] for h in have}
-    new = next(r['id'] for r in q(c, 'MATCH (i:Ingredient) RETURN i.id AS id ORDER BY id') if r['id'] not in mapped)
+    new = [r['id'] for r in q(c, 'MATCH (i:Ingredient) RETURN i.id AS id ORDER BY id') if r['id'] not in mapped][b]
     # the edge copies the first real token and position, so only the target is wrong
     q(c, 'MATCH (r:Recall {id: $i}), (b:Ingredient {id: $n}) CREATE (r)-[:LISTS {token: $t, pos: $p}]->(b)',
       i=rid, n=new, t=have[0]['t'], p=have[0]['p'])
     return f'LISTS {rid} -> {new} added', [[rid, new]]
 
 
-def f11(repo, run, c):
-    first = q(c, 'MATCH (i:Ingredient) RETURN i.id AS id ORDER BY id LIMIT 1')[0]['id']
-    q(c, 'MATCH (i:Ingredient {id: $i}) SET i.id = $n', i=first, n=first + ' X')
-    return f'Ingredient {first} renamed {first + " X"!r}', [[first + ' X']]
+def f11(repo, run, c, b=0):
+    old = ingredient(c, b)
+    lang, rest = old.split(':', 1)
+    new = f'{lang.upper()}:{rest}' if b else old + ' X'
+    q(c, 'MATCH (i:Ingredient {id: $i}) SET i.id = $n', i=old, n=new)
+    return f'Ingredient {old} renamed {new!r}', [[new]]
 
 
-def f12(repo, run, c):
+def f12(repo, run, c, b=0):
     p = repo / TAXONOMY
-    b = bytearray(p.read_bytes())
-    k = len(b) // 2
-    b[k] ^= 1
-    p.write_bytes(bytes(b))
+    data = bytearray(p.read_bytes())
+    k = len(data) // (3 if b else 2)
+    data[k] ^= 1
+    p.write_bytes(bytes(data))
     return f'byte {k:,} of {TAXONOMY} XOR 1', [['off', 'sha256'], [TAXONOMY.name]]
 
 
@@ -171,16 +189,16 @@ def caught(check, names):
     return False, None
 
 
-def trial(n, run_id, runs_rel, tmp):
+def trial(n, run_id, runs_rel, tmp, blind=False):
     """Fault n (0 is the unfaulted control) on a fresh copy, then check, blind. Returns the result row."""
-    repo = tmp / f'fault-{n}'
+    repo = tmp / f'fault-{n}{"-blind" if blind else ""}'
     repo.mkdir()
     copy_repo(repo)
     run = repo / runs_rel / run_id
     what, names = 'none (control)', []
     if n:
         c = engine.connect(str(repo / 'whyform.rl'))
-        what, names = FAULTS[n][1](repo, run, c)
+        what, names = FAULTS[n][1](repo, run, c, 1 if blind else 0)
         del c
     (run / 'check.json').unlink(missing_ok=True)  # a check that crashes leaves no check.json: not caught
     env = {k: v for k, v in os.environ.items() if k not in ('ANTHROPIC_API_KEY', 'WHYFORM_RL', 'WHYFORM_BUILDER_DRY')}

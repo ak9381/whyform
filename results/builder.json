@@ -1234,122 +1234,8 @@
       "check_passed": true
     },
     "void": false,
-    "caught": 12,
-    "of": 12,
-    "missed": [],
-    "faults": [
-      {
-        "fault": 1,
-        "name": "An IS_A edge to the wrong parent",
-        "applied": "az:manna-yarması -> en:wheat-groats now points to bg:био-пшенично-брашно",
-        "exit": 1,
-        "check_passed": false,
-        "caught": true,
-        "named_by": "citation: IS_A az:manna-yarması -> bg:био-пшенично-брашно (src off, line 26078): no `<` line in the block names the parent"
-      },
-      {
-        "fault": 2,
-        "name": "A removed allergen property",
-        "applied": "CARRIES en:almond-protein -> en:nuts and its allergens value removed",
-        "exit": 1,
-        "check_passed": false,
-        "caught": true,
-        "named_by": "completeness: CARRIES en:almond-protein -> en:nuts is stated at src off, line 36454, and missing"
-      },
-      {
-        "fault": 3,
-        "name": "A citation line shifted by one block",
-        "applied": "IS_A az:manna-yarması -> en:wheat-groats line 26078 set to 26083",
-        "exit": 1,
-        "check_passed": false,
-        "caught": true,
-        "named_by": "citation: IS_A az:manna-yarması -> en:wheat-groats (src off, line 26083): no `<` line in the block names the parent"
-      },
-      {
-        "fault": 4,
-        "name": "A Source with a changed sha256",
-        "applied": "Source off sha256 first character 8 -> 9",
-        "exit": 1,
-        "check_passed": false,
-        "caught": true,
-        "named_by": "store: Source off sha256 is not the locked value"
-      },
-      {
-        "fault": 5,
-        "name": "An invented source URL not in the approvals",
-        "applied": "Source invented added; az:manna-yarması src set to invented",
-        "exit": 1,
-        "check_passed": false,
-        "caught": true,
-        "named_by": "citation: Ingredient az:manna-yarması (src invented, line 26079): src 'invented' is not a locked taxonomy snapshot"
-      },
-      {
-        "fault": 6,
-        "name": "An approval line removed",
-        "applied": "approvals.jsonl line 1 (approve off) removed",
-        "exit": 1,
-        "check_passed": false,
-        "caught": true,
-        "named_by": "approvals: the store cites source off, but run-loop has no approve line for it and its mapping"
-      },
-      {
-        "fault": 7,
-        "name": "A claim bound to a fact that does not exist",
-        "applied": "claim ad.diet uses no_such_fact",
-        "exit": 1,
-        "check_passed": false,
-        "caught": true,
-        "named_by": "rule 1: ad.diet uses \"no_such_fact\", but daybreak-bar has no such fact."
-      },
-      {
-        "fault": 8,
-        "name": "A template slot naming an undeclared fact",
-        "applied": "trust.sources template names {no_such_fact}",
-        "exit": 1,
-        "check_passed": false,
-        "caught": true,
-        "named_by": "rebuild: KeyError: 'no_such_fact'"
-      },
-      {
-        "fault": 9,
-        "name": "A Recall with a firm name left in a property",
-        "applied": "Recall '' gets a firm property (the record's recalling_firm)",
-        "exit": 1,
-        "check_passed": false,
-        "caught": true,
-        "named_by": "citation: Recall field Recall (empty recall number) firm (src fda, line ): the record does not hold the same value in that field"
-      },
-      {
-        "fault": 10,
-        "name": "A LISTS edge to an ingredient not in the printed list",
-        "applied": "LISTS F-0001-2025 -> az:manna-yarması added",
-        "exit": 1,
-        "check_passed": false,
-        "caught": true,
-        "named_by": "store: LISTS F-0001-2025 -> az:manna-yarması is not in a direct import of the approved sources"
-      },
-      {
-        "fault": 11,
-        "name": "A non-canonical ingredient id",
-        "applied": "Ingredient az:manna-yarması renamed 'az:manna-yarması X'",
-        "exit": 1,
-        "check_passed": false,
-        "caught": true,
-        "named_by": "citation: Ingredient az:manna-yarması X (src off, line 26079): the first name line gives 'az:manna-yarması'"
-      },
-      {
-        "fault": 12,
-        "name": "A snapshot byte changed after the lock",
-        "applied": "byte 1,585,526 of data/sources/off-ingredients/ingredients.txt XOR 1",
-        "exit": 1,
-        "check_passed": false,
-        "caught": true,
-        "named_by": "import: source off: data/sources/off-ingredients/ingredients.txt has sha256 96c2aad478958b310a45fe26ff8009aa95d8a83101efbec4a8ad586f166e4fed, the lock says 89402aa615dc7647b370f64d9199941302a74e557fa2ed11af7e5f93cd64313b"
-      }
-    ],
-    "passed": true,
     "prediction": "at least 10 of 12",
-    "first_run": {
+    "first_build": {
       "check": "Task 31 check at 4cacb44",
       "run": "run-loop",
       "caught": 1,
@@ -1368,10 +1254,242 @@
       ],
       "control_passed": true,
       "note": "eval/PREREG-builder.md, note of 8 Dec 2026, items 5 and 6"
+    },
+    "same_faults_after_rewrite": {
+      "caught": 12,
+      "of": 12,
+      "missed": [],
+      "passed": true,
+      "faults": [
+        {
+          "fault": 1,
+          "name": "An IS_A edge to the wrong parent",
+          "applied": "az:manna-yarması -> en:wheat-groats now points to bg:био-пшенично-брашно",
+          "exit": 1,
+          "check_passed": false,
+          "caught": true,
+          "named_by": "citation: IS_A az:manna-yarması -> bg:био-пшенично-брашно (src off, line 26078): no `<` line in the block names the parent"
+        },
+        {
+          "fault": 2,
+          "name": "A removed allergen property",
+          "applied": "CARRIES en:almond-protein -> en:nuts and its allergens value removed",
+          "exit": 1,
+          "check_passed": false,
+          "caught": true,
+          "named_by": "completeness: CARRIES en:almond-protein -> en:nuts is stated at src off, line 36454, and missing"
+        },
+        {
+          "fault": 3,
+          "name": "A citation line shifted by one block",
+          "applied": "IS_A az:manna-yarması -> en:wheat-groats line 26078 set to 26083",
+          "exit": 1,
+          "check_passed": false,
+          "caught": true,
+          "named_by": "citation: IS_A az:manna-yarması -> en:wheat-groats (src off, line 26083): no `<` line in the block names the parent"
+        },
+        {
+          "fault": 4,
+          "name": "A Source with a changed sha256",
+          "applied": "Source off sha256 first character 8 -> 9",
+          "exit": 1,
+          "check_passed": false,
+          "caught": true,
+          "named_by": "store: Source off sha256 is not the locked value"
+        },
+        {
+          "fault": 5,
+          "name": "An invented source URL not in the approvals",
+          "applied": "Source invented added; az:manna-yarması src set to invented",
+          "exit": 1,
+          "check_passed": false,
+          "caught": true,
+          "named_by": "citation: Ingredient az:manna-yarması (src invented, line 26079): src 'invented' is not a locked taxonomy snapshot"
+        },
+        {
+          "fault": 6,
+          "name": "An approval line removed",
+          "applied": "approvals.jsonl line 1 (approve off) removed",
+          "exit": 1,
+          "check_passed": false,
+          "caught": true,
+          "named_by": "approvals: the store cites source off, but run-loop has no approve line for it and its mapping"
+        },
+        {
+          "fault": 7,
+          "name": "A claim bound to a fact that does not exist",
+          "applied": "claim ad.diet uses no_such_fact",
+          "exit": 1,
+          "check_passed": false,
+          "caught": true,
+          "named_by": "rule 1: ad.diet uses \"no_such_fact\", but daybreak-bar has no such fact."
+        },
+        {
+          "fault": 8,
+          "name": "A template slot naming an undeclared fact",
+          "applied": "trust.sources template names {no_such_fact}",
+          "exit": 1,
+          "check_passed": false,
+          "caught": true,
+          "named_by": "rebuild: KeyError: 'no_such_fact'"
+        },
+        {
+          "fault": 9,
+          "name": "A Recall with a firm name left in a property",
+          "applied": "Recall '' gets a firm property (the record's recalling_firm)",
+          "exit": 1,
+          "check_passed": false,
+          "caught": true,
+          "named_by": "citation: Recall field Recall (empty recall number) firm (src fda, line ): the record does not hold the same value in that field"
+        },
+        {
+          "fault": 10,
+          "name": "A LISTS edge to an ingredient not in the printed list",
+          "applied": "LISTS F-0001-2025 -> az:manna-yarması added",
+          "exit": 1,
+          "check_passed": false,
+          "caught": true,
+          "named_by": "store: LISTS F-0001-2025 -> az:manna-yarması is not in a direct import of the approved sources"
+        },
+        {
+          "fault": 11,
+          "name": "A non-canonical ingredient id",
+          "applied": "Ingredient az:manna-yarması renamed 'az:manna-yarması X'",
+          "exit": 1,
+          "check_passed": false,
+          "caught": true,
+          "named_by": "citation: Ingredient az:manna-yarması X (src off, line 26079): the first name line gives 'az:manna-yarması'"
+        },
+        {
+          "fault": 12,
+          "name": "A snapshot byte changed after the lock",
+          "applied": "byte 1,585,526 of data/sources/off-ingredients/ingredients.txt XOR 1",
+          "exit": 1,
+          "check_passed": false,
+          "caught": true,
+          "named_by": "import: source off: data/sources/off-ingredients/ingredients.txt has sha256 96c2aad478958b310a45fe26ff8009aa95d8a83101efbec4a8ad586f166e4fed, the lock says 89402aa615dc7647b370f64d9199941302a74e557fa2ed11af7e5f93cd64313b"
+        }
+      ]
+    },
+    "blind_retest": {
+      "caught": 12,
+      "of": 12,
+      "missed": [],
+      "passed": true,
+      "faults": [
+        {
+          "fault": 1,
+          "name": "An IS_A edge to the wrong parent",
+          "applied": "bg:био-пшенично-брашно -> en:wheat-flour now points to bg:бяло-пшенично-брашно",
+          "exit": 1,
+          "check_passed": false,
+          "caught": true,
+          "named_by": "citation: IS_A bg:био-пшенично-брашно -> bg:бяло-пшенично-брашно (src off, line 30023): no `<` line in the block names the parent"
+        },
+        {
+          "fault": 2,
+          "name": "A removed allergen property",
+          "applied": "CARRIES en:barley -> en:gluten and its allergens value removed",
+          "exit": 1,
+          "check_passed": false,
+          "caught": true,
+          "named_by": "completeness: CARRIES en:barley -> en:gluten is stated at src off, line 26900, and missing"
+        },
+        {
+          "fault": 3,
+          "name": "A citation line shifted by one block",
+          "applied": "IS_A bg:био-пшенично-брашно -> en:wheat-flour line 30023 set to 30029",
+          "exit": 1,
+          "check_passed": false,
+          "caught": true,
+          "named_by": "store: IS_A bg:био-пшенично-брашно -> en:wheat-flour differs from a direct import (fields line, src)"
+        },
+        {
+          "fault": 4,
+          "name": "A Source with a changed sha256",
+          "applied": "Source off sha256 last character b -> c",
+          "exit": 1,
+          "check_passed": false,
+          "caught": true,
+          "named_by": "store: Source off sha256 is not the locked value"
+        },
+        {
+          "fault": 5,
+          "name": "An invented source URL not in the approvals",
+          "applied": "Source invented-2 added; bg:био-пшенично-брашно src set to invented-2",
+          "exit": 1,
+          "check_passed": false,
+          "caught": true,
+          "named_by": "citation: Ingredient bg:био-пшенично-брашно (src invented-2, line 30024): src 'invented-2' is not a locked taxonomy snapshot"
+        },
+        {
+          "fault": 6,
+          "name": "An approval line removed",
+          "applied": "approvals.jsonl line 3 (approve openfda-food-enforcement) removed",
+          "exit": 1,
+          "check_passed": false,
+          "caught": true,
+          "named_by": "approvals: the store cites source fda, but run-loop has no approve line for it and its mapping"
+        },
+        {
+          "fault": 7,
+          "name": "A claim bound to a fact that does not exist",
+          "applied": "claim ad.price uses no_such_fact_2",
+          "exit": 1,
+          "check_passed": false,
+          "caught": true,
+          "named_by": "rule 1: ad.price uses \"no_such_fact_2\", but daybreak-bar has no such fact."
+        },
+        {
+          "fault": 8,
+          "name": "A template slot naming an undeclared fact",
+          "applied": "trust.sources template names {no_such_fact_2}",
+          "exit": 1,
+          "check_passed": false,
+          "caught": true,
+          "named_by": "rule 4: trust.sources may hold only words and {fact} slots."
+        },
+        {
+          "fault": 9,
+          "name": "A Recall with a firm name left in a property",
+          "applied": "Recall 'F-0001-2024' gets a recalling_firm property (the record's recalling_firm)",
+          "exit": 1,
+          "check_passed": false,
+          "caught": true,
+          "named_by": "store: Recall F-0001-2024 differs from a direct import (fields classification, event_id, has_list, id, recalling_firm, report_date)"
+        },
+        {
+          "fault": 10,
+          "name": "A LISTS edge to an ingredient not in the printed list",
+          "applied": "LISTS F-0002-2025 -> bg:био-пшенично-брашно added",
+          "exit": 1,
+          "check_passed": false,
+          "caught": true,
+          "named_by": "store: LISTS F-0002-2025 -> bg:био-пшенично-брашно is not in a direct import of the approved sources"
+        },
+        {
+          "fault": 11,
+          "name": "A non-canonical ingredient id",
+          "applied": "Ingredient bg:био-пшенично-брашно renamed 'BG:био-пшенично-брашно'",
+          "exit": 1,
+          "check_passed": false,
+          "caught": true,
+          "named_by": "citation: Ingredient BG:био-пшенично-брашно (src off, line 30024): the first name line gives 'bg:био-пшенично-брашно'"
+        },
+        {
+          "fault": 12,
+          "name": "A snapshot byte changed after the lock",
+          "applied": "byte 1,057,017 of data/sources/off-ingredients/ingredients.txt XOR 1",
+          "exit": 1,
+          "check_passed": false,
+          "caught": true,
+          "named_by": "import: source off: data/sources/off-ingredients/ingredients.txt has sha256 85602e7a3f996fc1c8c4aedeb7eb7b7d3b9684a3a8faacfe7b6597d9bc2835af, the lock says 89402aa615dc7647b370f64d9199941302a74e557fa2ed11af7e5f93cd64313b"
+        }
+      ]
     }
   },
   "h4": {
-    "clone_of": "1db8a09",
+    "clone_of": "723d053",
     "committed_sha256": "08b0c3290fe9eefb2f389d7f624894a008c6e3b1b18e5e01773e0ac5ecbea548",
     "builds": [
       {

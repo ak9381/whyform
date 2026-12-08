@@ -234,19 +234,26 @@ class Builder(unittest.TestCase):
         self.assertEqual(o['date'], self.rb.DATE)
         self.assertIn(f"n = {n(o['h1']['preregistered']['checked'])} facts, {o['date']}", self.md)
         self.assertIn(f"n = 12 faults, {o['date']}", self.md)
-        self.assertEqual(len(o['h3']['faults']), 12)
-        self.assertEqual(o['h3']['caught'], sum(f['caught'] for f in o['h3']['faults']))
+        for part in ('same_faults_after_rewrite', 'blind_retest'):
+            self.assertEqual(len(o['h3'][part]['faults']), 12)
+            self.assertEqual(o['h3'][part]['caught'], sum(f['caught'] for f in o['h3'][part]['faults']))
         self.assertTrue(o['h3']['control']['check_passed'])
 
     def test_readme_quotes_the_builder_numbers(self):
         o, doc = self.o, read(README)
         p, s, h3 = o['h1']['preregistered'], o['h1']['synonym_reading'], o['h3']
         self.assertIn(f"### 4. Builder harness (fixture runs, run {o['date']})", doc)
-        self.assertIn(f"confirms {n(p['confirmed'])} of {n(p['checked'])} imported facts in `whyform.rl` under the "
-                      f"preregistered rule: a **{'pass' if p['passed'] else 'fail'}**, because {len(p['misses'])} `IS_A` edges", doc)
-        self.assertIn(f"it confirms {n(s['confirmed'])} of {n(s['checked'])}.", doc)
-        self.assertIn(f"caught {h3['caught']} of 12 seeded faults with a clean control, against "
-                      f"{h3['first_run']['caught']} of 12 before the fix", doc)
+        self.assertIn(f"Citation precision as preregistered: **{'pass' if p['passed'] else 'fail'}**, {n(p['confirmed'])} of "
+                      f"{n(p['checked'])} imported facts in `whyform.rl` confirmed ({100 * p['precision']:.2f}%), because "
+                      f"{len(p['misses'])} `IS_A` edges", doc)
+        self.assertIn(f"(dated note), {n(s['confirmed'])} of {n(s['checked'])};", doc)
+        self.assertIn(f"the check as first built caught {h3['first_build']['caught']} of 12. A revised check caught "
+                      f"{h3['blind_retest']['caught']} of 12 in a blind retest", doc)
+        self.assertIn(f"(and {h3['same_faults_after_rewrite']['caught']} of 12 on the first faults after the rewrite", doc)
+        self.assertTrue(self.md.splitlines()[2].startswith(
+            f"H1 citation precision, as preregistered: {'PASS' if p['passed'] else 'FAIL'}, {n(p['confirmed'])} of"))
+        self.assertEqual(self.md.splitlines()[4], f"H3 seeded faults: {h3['first_build']['caught']} of 12 caught by the "
+                         'check as first built.')
         self.assertTrue(o['h4']['passed'])
         self.assertIn(f"Spent on model calls so far: {o['c1']['total_usd']:.2f} dollars.", doc)
 
