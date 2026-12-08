@@ -254,7 +254,7 @@ None of these changes the pass rule. Wheat is scored as en:gluten and egg as en:
 ## Deviations
 
 - SPEC section 4 puts the reason on the Recall node. Recall nodes hold no FDA free text (Task 29), so the replay reads `reason_for_recall` and `product_description` from the committed snapshot by recall number, after checking its sha256 against the lock. Mapped tokens are read from the LISTS edges, and the replay asserts they equal the snapshot's tokens at the same positions.
-- The preregistration (section 9) asks for FDA's reason text quoted per record. It is not reproduced: the standing privacy rule keeps all FDA free text out of public files. Each row gives the recall number instead.
+- The preregistration (sections 6, 9 and 10) asks for FDA's reason text quoted per record. It is not reproduced: the standing privacy rule keeps all FDA free text out of public files. Each row gives the recall number instead.
 - Tree nut words are not listed in the preregistration. The replay uses almond, cashew, pecan, walnut, hazelnut, pistachio, macadamia, brazil nut, pine nut and coconut, singular and plural, fixed before the first run. The clarification (a) phrases are removed before nut matching too, as written, so a nut butter phrase from that list names no nut. The row 4 guard applies to the nut words.
 - Clarification (d) ("milk" as a whole word inside a longer token) is applied to the row 4 guard. For wheat and egg the guard uses their own words.
 - The example rule names a Class I record. No Class I record has a walk path of 2 or more hops, so the rule ran over every class.

@@ -341,7 +341,7 @@ def report(o):
           'reads `reason_for_recall` and `product_description` from the committed snapshot by recall number, after checking '
           'its sha256 against the lock. Mapped tokens are read from the LISTS edges, and the replay asserts they equal the '
           'snapshot\'s tokens at the same positions.',
-          '- The preregistration (section 9) asks for FDA\'s reason text quoted per record. It is not reproduced: the '
+          '- The preregistration (sections 6, 9 and 10) asks for FDA\'s reason text quoted per record. It is not reproduced: the '
           'standing privacy rule keeps all FDA free text out of public files. Each row gives the recall number instead.',
           '- Tree nut words are not listed in the preregistration. The replay uses almond, cashew, pecan, walnut, hazelnut, '
           'pistachio, macadamia, brazil nut, pine nut and coconut, singular and plural, fixed before the first run. The '
