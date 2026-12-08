@@ -9,7 +9,7 @@
   python -m whyform edit daybreak-bar-us +en:milk-solids@"chocolate chips"   add an ingredient (to a part)
   python -m whyform edit daybreak-bar-us en:date=>en:honey                  swap an ingredient
 """
-import glob, json, os, shutil, sys
+import glob, json, os, pathlib, shutil, sys
 from . import engine, pack, sources
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -77,8 +77,52 @@ def main(argv):
             shutil.rmtree(tmp, ignore_errors=True)
 
 
-def build():
-    """Offline: every source comes from data/sources/ and must match data/sources.lock.json. No network call."""
+def read_runs(folder=None, include_scripted=False):
+    """Rows for engine.add_runs: every run folder with status complete. A scripted run (approved by a script, not the
+    owner) is left out; only a test passes include_scripted, and the studio labels such a run as a scripted test run."""
+    from .builder.tools import lock_id
+    folder = os.path.join(ROOT, 'runs') if folder is None else str(folder)
+    read = lambda *p: json.loads(pathlib.Path(*p).read_text(encoding='utf-8'))
+    rows = []
+    for name in sorted(os.listdir(folder)) if os.path.isdir(folder) else []:
+        d = os.path.join(folder, name)
+        if not os.path.exists(os.path.join(d, 'run.json')) or name == 'build':
+            continue
+        run = read(d, 'run.json')
+        if run.get('status') != 'complete' or (run.get('scripted') and not include_scripted):
+            continue
+        plan, brief, delta = read(d, 'plan.json'), read(d, 'brief.json'), read(d, 'graph-delta.json')
+        calls = [read(f) for f in sorted(glob.glob(os.path.join(d, 'calls', '[0-9][0-9][0-9].json')))]
+        planned = [x['at'] for x in calls if x.get('step', '').startswith('plan')]
+        with open(os.path.join(d, 'approvals.jsonl'), encoding='utf-8') as fh:
+            approvals = [json.loads(x) for x in fh if x.strip()]
+        ledger = os.path.join(folder, 'ledger.jsonl')
+        with open(ledger, encoding='utf-8') if os.path.exists(ledger) else open(os.devnull) as fh:
+            spent = [json.loads(x) for x in fh if x.strip()]
+        settled = {x['id'] for x in spent if x['status'] == 'settled'}
+        cost = sum(x['usd'] for x in spent if x['run'] == name and (x['status'] == 'settled' or x['id'] not in settled))
+        rows.append({
+            'run': {'id': name, 'domain': run['domain'], 'note': brief['note'], 'started_at': run['started_at'],
+                    'planned_at': planned[0] if planned else run['started_at'], 'status': run['status'],
+                    'scripted': bool(run.get('scripted')), 'fixture': run.get('fixture', ''),
+                    'model_calls': run['model_calls'], 'models': run['models'], 'cost_usd': round(cost, 6),
+                    'proposed_by': plan['proposed_by'], 'planned_model': (plan.get('models') or {}).get('needs') or ''},
+            'needs': [{'id': f'{name}/{n["id"]}', 'what': n['what'], 'why': n['why'], 'pos': i,
+                       'sources': [{'source': lock_id(s['source_id']), 'url': s['url'], 'licence': s['licence'],
+                                    'proposed_by': s['proposed_by'], 'reused': s['reused'], 'pos': j}
+                                   for j, s in enumerate(n['sources'])]}
+                      for i, n in enumerate(plan['needs'])],
+            'approvals': [{'id': f'{name}/{k}', 'seq': k, 'source': lock_id(a['item'].removesuffix('.mapping')),
+                           **{f: a[f] for f in ('item', 'kind', 'decision', 'by', 'via', 'at', 'note')}}
+                          for k, a in enumerate(approvals, 1)],
+            'imported': [{'source': x['lock'] or lock_id(sid), 'nodes': sum(x['nodes'].values()),
+                          'rels': sum(x['rels'].values())} for sid, x in delta['sources'].items()]})
+    return rows
+
+
+def build(runs_dir=None, include_scripted=False):
+    """Offline: every source comes from data/sources/ and must match data/sources.lock.json. No network call.
+    Completed, owner-approved builder runs in runs/ are added last as run evidence (engine.add_runs)."""
     try:
         lock = sources.verify()
     except ValueError as e:
@@ -92,7 +136,7 @@ def build():
     engine.load_taste(c, os.path.join(ROOT, 'data', 'packs', 'taste.json'))
     engine.load_sections(c, os.path.join(ROOT, 'data', 'sections', 'slice.json'), os.path.join(ROOT, 'data', 'packs', 'slots.json'))
     for f in sorted(glob.glob(os.path.join(ROOT, 'data', 'demo', '*.json'))):
-        engine.add_product(c, json.load(open(f)))
+        engine.add_product(c, json.loads(pathlib.Path(f).read_text(encoding='utf-8')))
     # new node and edge types go after everything above, so earlier ids and row order do not move
     sources.write_sources(c, lock)
     for e in lock:
@@ -103,8 +147,11 @@ def build():
     fails = pack.check(pack.load(), c)
     if fails:
         raise SystemExit('the claim pack does not bind:\n' + '\n'.join(fails))
+    done = read_runs(runs_dir, include_scripted)
+    engine.add_runs(c, done)
     print(f'built {STORE} from {len(lock)} verified sources: '
-          + '; '.join(f'{k} {n} nodes, {r} relationships' for k, (n, r) in counts.items()))
+          + '; '.join(f'{k} {n} nodes, {r} relationships' for k, (n, r) in counts.items())
+          + f'; {len(done)} completed builder run{"" if len(done) == 1 else "s"}')
 
 
 def run(c, cmd, argv):

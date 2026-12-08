@@ -7,6 +7,7 @@ Graph (all in one Relate store):
   (:Claim)-[:USES]->(:Fact)                              every generated line, per surface
   (:Fact)-[:FROM_SOURCE]->(:Source), (:Claim)-[:IN_PACK]->(:Pack)   where food facts come from; the claim pack
   (:Product)-[:COMPETES_WITH]->(:Product)                a hand-entered rival, its recipe walked the same way
+  (:Run)-[:PLANNED]->(:Need)-[:MET_BY]->(:Source), (:Run)-[:DECIDED]->(:Approval)-[:OF]->(:Source)   builder runs
   (:Viewer)-[:WORRIES {weight}]->(:Concern)-[:ANSWERED_BY]->(:Claim), (:Concern)-[:SERVES_ROLE]->(:Role)
   (:Client)-[:LEANS {value}]->(:TasteDim)-[:POLE]->(:TastePole)-[:NAMES]->(:Technique)
 Role and Technique ids are canonical Iris taxonomy ids.
@@ -223,6 +224,58 @@ def add_pack(c, pack):
               c=f"{pid}:{cl['id']}", p=pid, us=cl['uses'])
     q(c, 'MATCH (k:Pack {id: $id}) MATCH (cl:Claim) WHERE cl.key IN $ks CREATE (cl)-[:IN_PACK]->(k)',
       id=pack['pack'], ks=[cl['id'] for cl in pack['claims']])
+
+
+# ---------- builder runs (run evidence) ----------
+
+def add_runs(c, rows):
+    """Committed builder runs as Run, Need and Approval nodes (whyform/__main__.py read_runs gives the rows):
+    (:Run)-[:PLANNED]->(:Need)-[:MET_BY {proposed_by, reused, pos}]->(:Source), (:Run)-[:DECIDED]->(:Approval)-[:OF]->(:Source),
+    (:Run)-[:IMPORTED {nodes, rels}]->(:Source). A proposed source with no snapshot gets a Source node with candidate: true."""
+    for r in rows:
+        rid = r['run']['id']
+        q(c, 'CREATE (x:Run) SET x = $p', p=r['run'])
+        have = {x['id'] for x in q(c, 'MATCH (s:Source) RETURN s.id AS id')}
+        new = {s['source']: s for n in r['needs'] for s in n['sources'] if s['source'] not in have}
+        q(c, 'UNWIND $s AS s CREATE (:Source {id: s.source, name: s.source, url: s.url, licence: s.licence, candidate: true})',
+          s=list(new.values()))
+        q(c, 'UNWIND $n AS n MATCH (x:Run {id: $r}) CREATE (x)-[:PLANNED]->(:Need {id: n.id, what: n.what, why: n.why, pos: n.pos})',
+          r=rid, n=[{k: n[k] for k in ('id', 'what', 'why', 'pos')} for n in r['needs']])
+        q(c, 'UNWIND $m AS m MATCH (n:Need {id: m.need}), (s:Source {id: m.source}) '
+             'CREATE (n)-[:MET_BY {proposed_by: m.proposed_by, reused: m.reused, pos: m.pos}]->(s)',
+          m=[dict(s, need=n['id']) for n in r['needs'] for s in n['sources']])
+        q(c, 'UNWIND $a AS a CREATE (x:Approval) SET x = a.p', a=[{'p': {k: v for k, v in a.items() if k != 'source'}}
+                                                                 for a in r['approvals']])
+        q(c, 'UNWIND $a AS a MATCH (x:Run {id: $r}), (y:Approval {id: a}) CREATE (x)-[:DECIDED]->(y)',
+          r=rid, a=[a['id'] for a in r['approvals']])
+        q(c, 'UNWIND $a AS a MATCH (y:Approval {id: a.id}), (s:Source {id: a.source}) CREATE (y)-[:OF]->(s)',
+          a=[{'id': a['id'], 'source': a['source']} for a in r['approvals']])
+        q(c, 'UNWIND $i AS i MATCH (x:Run {id: $r}), (s:Source {id: i.source}) CREATE (x)-[:IMPORTED {nodes: i.nodes, rels: i.rels}]->(s)',
+          r=rid, i=r['imported'])
+
+
+# The studio's Graph step reads a run with these same queries (docs/js/sources.js runEvidence).
+RUN_Q = ('MATCH (r:Run) WHERE r.id <> "build" RETURN r.id AS id, r.note AS note, r.planned_at AS planned_at, '
+         'r.proposed_by AS proposed_by, r.planned_model AS model, r.scripted AS scripted, r.fixture AS fixture, '
+         'r.status AS status, r.model_calls AS model_calls ORDER BY id')
+NEED_Q = 'MATCH (:Run {id: $r})-[:PLANNED]->(n:Need) RETURN n.id AS id, n.what AS what, n.why AS why ORDER BY n.pos'
+SOURCE_Q = ('MATCH (:Need {id: $n})-[m:MET_BY]->(s:Source) OPTIONAL MATCH (:Run {id: $r})-[i:IMPORTED]->(s) '
+            'RETURN s.id AS id, s.name AS name, s.licence AS licence, s.url AS url, s.candidate AS candidate, '
+            'm.proposed_by AS proposed_by, m.reused AS reused, i.nodes AS nodes, i.rels AS rels ORDER BY m.pos')
+DECISION_Q = ('MATCH (:Run {id: $r})-[:DECIDED]->(a:Approval)-[:OF]->(:Source {id: $s}) '
+              'RETURN a.item AS item, a.kind AS kind, a.decision AS decision, a.by AS by, a.at AS at, a.note AS note ORDER BY a.seq')
+
+
+def run_evidence(c):
+    """Every builder run in the graph (not the build itself), per need its sources, decisions and import counts."""
+    out = []
+    for r in q(c, RUN_Q):
+        needs = []
+        for n in q(c, NEED_Q, r=r['id']):
+            srcs = [dict(s, decisions=q(c, DECISION_Q, r=r['id'], s=s['id'])) for s in q(c, SOURCE_Q, r=r['id'], n=n['id'])]
+            needs.append(dict(n, sources=srcs))
+        out.append(dict(r, needs=needs))
+    return out
 
 
 # ---------- edit ----------

@@ -10,7 +10,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(os.path.dirname(HERE)))
 from tests.test_ads import RANDOM  # noqa: E402
 from tests.test_engine import fresh  # noqa: E402
-from whyform import catalogue, engine  # noqa: E402
+from whyform import __main__ as cli, catalogue, engine, sources  # noqa: E402
+from whyform.builder import gate, runs as builder_runs  # noqa: E402
 from whyform.claims import ad_parts, fill  # noqa: E402
 from whyform.export import write  # noqa: E402
 
@@ -100,6 +101,18 @@ def catalogue_golden():
     return {'parts': CAT_PARTS, 'changes': out}
 
 
+def runs_golden():
+    """The recorded fixture run as run evidence (scripted, so only this explicit flag loads it), in a small store with
+    the locked Sources: tests/golden/runs.json for the studio's Graph step (tests/js/sources.test.mjs)."""
+    fixtures = os.path.join(os.path.dirname(HERE), 'fixtures')
+    c = engine.connect(':memory:')
+    sources.write_sources(c, sources.read_lock())
+    engine.add_runs(c, cli.read_runs(fixtures, include_scripted=True))
+    write(c, os.path.join(HERE, 'runs.json'))
+    plan = builder_runs.read_json(os.path.join(fixtures, 'run-loop', 'plan.json'))
+    return engine.run_evidence(c), [[i, k] for i, k, _ in gate.items(plan)]
+
+
 def main():
     c0 = fresh()
     write(c0, os.path.join(HERE, 'graph.json'))
@@ -125,6 +138,7 @@ def main():
         'catalogue': catalogue_golden(),
         'templates': [{'spec': s, 'facts': f, 'out': fill(s, f)} for s, f in TEMPLATES],
     }
+    out['run_evidence'], out['plan_items'] = runs_golden()
     with open(os.path.join(HERE, 'expected.json'), 'w', encoding='utf-8') as fh:
         json.dump(out, fh, ensure_ascii=False, indent=1)
     print(f"wrote {len(scen)} scenarios for {len(viewers)} viewers, {len(out['design_at'])} design_at, "

@@ -25270,5 +25270,126 @@
    },
    "out": "No slots at all."
   }
+ ],
+ "run_evidence": [
+  {
+   "id": "run-loop",
+   "note": "We are a food marketing agency and we want to build the domain graph.",
+   "planned_at": "2026-12-08T00:00:00Z",
+   "proposed_by": "claude",
+   "model": "claude-opus-5-5",
+   "scripted": true,
+   "fixture": "hand-written responses; not a real Claude run",
+   "status": "complete",
+   "model_calls": 5,
+   "needs": [
+    {
+     "id": "run-loop/need-1",
+     "what": "What each ingredient is a kind of, with its allergens and diet flags.",
+     "why": "Allergen and vegan lines depend on an ingredient and its parents.",
+     "sources": [
+      {
+       "id": "off",
+       "name": "Open Food Facts ingredients taxonomy",
+       "licence": "ODbL 1.0",
+       "url": "https://raw.githubusercontent.com/openfoodfacts/openfoodfacts-server/ebb4273df717e176456c15b48099d948163df6b9/taxonomies/food/ingredients.txt",
+       "candidate": null,
+       "proposed_by": "claude",
+       "reused": false,
+       "nodes": 5909,
+       "rels": 6424,
+       "decisions": [
+        {
+         "item": "off",
+         "kind": "source",
+         "decision": "approve",
+         "by": "script",
+         "at": "2026-12-08T00:00:00Z",
+         "note": ""
+        },
+        {
+         "item": "off.mapping",
+         "kind": "mapping",
+         "decision": "approve",
+         "by": "script",
+         "at": "2026-12-08T00:00:00Z",
+         "note": ""
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "run-loop/need-2",
+     "what": "Past food recalls with the FDA reason text.",
+     "why": "A recipe change can be replayed against real recalls.",
+     "sources": [
+      {
+       "id": "fda",
+       "name": "openFDA food enforcement reports",
+       "licence": "Public domain (openFDA, CC0 1.0)",
+       "url": "https://api.fda.gov/food/enforcement.json",
+       "candidate": null,
+       "proposed_by": "claude",
+       "reused": false,
+       "nodes": 1575,
+       "rels": 4139,
+       "decisions": [
+        {
+         "item": "openfda-food-enforcement",
+         "kind": "source",
+         "decision": "approve",
+         "by": "script",
+         "at": "2026-12-08T00:00:00Z",
+         "note": ""
+        },
+        {
+         "item": "openfda-food-enforcement.mapping",
+         "kind": "mapping",
+         "decision": "approve",
+         "by": "script",
+         "at": "2026-12-08T00:00:00Z",
+         "note": ""
+        }
+       ]
+      },
+      {
+       "id": "bars-blog",
+       "name": "bars-blog",
+       "licence": "unknown",
+       "url": "https://example.com/snack-bar-list",
+       "candidate": true,
+       "proposed_by": "claude",
+       "reused": false,
+       "nodes": null,
+       "rels": null,
+       "decisions": []
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "plan_items": [
+  [
+   "off",
+   "source"
+  ],
+  [
+   "off.mapping",
+   "mapping"
+  ],
+  [
+   "openfda-food-enforcement",
+   "source"
+  ],
+  [
+   "openfda-food-enforcement.mapping",
+   "mapping"
+  ],
+  [
+   "bars-blog",
+   "source"
+  ]
  ]
 }
