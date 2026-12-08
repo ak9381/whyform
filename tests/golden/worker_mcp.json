@@ -1,0 +1,917 @@
+{
+ "calls": [
+  {
+   "name": "grow",
+   "arguments": {
+    "product": "daybreak-bar"
+   },
+   "reply": {
+    "ads": {
+     "ad.diet": {
+      "line": "Vegan. No dairy ingredients | Gluten-free\nVegan. No dairy ingredients. Gluten-free. Snack without the guesswork.",
+      "approved": false
+     },
+     "ad.price": {
+      "line": "20% off today. Ships free\n20% off today. Ships free. 7-day easy returns.",
+      "approved": false
+     }
+    },
+    "aeo": {
+     "aeo.answer": {
+      "line": "Is Daybreak Choco Almond Bar vegan? Yes. It contains nuts.",
+      "approved": false
+     }
+    },
+    "email": {
+     "email.subject": {
+      "line": "20% off Daybreak Choco Almond Bar (vegan)",
+      "approved": false
+     }
+    },
+    "page": {
+     "compare.rival": {
+      "line": "Unlike the usual protein bar (₹399): no milk, peanuts, soybeans and fully plant-based.",
+      "approved": false
+     },
+     "faq.allergens": {
+      "line": "Contains: nuts.",
+      "approved": false
+     },
+     "faq.returns": {
+      "line": "7 days to change your mind, no questions asked.",
+      "approved": true
+     },
+     "faq.vegan": {
+      "line": "Yes, every ingredient is plant-based.",
+      "approved": false
+     },
+     "hero.badges": {
+      "line": "Vegan. No dairy ingredients. Gluten-free. Seriously good.",
+      "approved": true
+     },
+     "hero.price": {
+      "line": "₹479 (MRP ₹599)",
+      "approved": false
+     },
+     "hero.tagline": {
+      "line": "Nothing in it comes from an animal.",
+      "approved": false
+     },
+     "offer.savings": {
+      "line": "You save ₹120 (20% off)",
+      "approved": false
+     },
+     "offer.shipping": {
+      "line": "Ships free",
+      "approved": false
+     },
+     "pricing.emi": {
+      "line": "Or ₹160/month for 3 months",
+      "approved": false
+     },
+     "proof.reviews": {
+      "line": "Sample numbers for a fictional brand: rated 4.6 out of 5 by 212 buyers",
+      "approved": false
+     },
+     "trust.sources": {
+      "line": "Ingredient facts come from Open Food Facts ingredients taxonomy (ODbL 1.0, ebb4273).",
+      "approved": false
+     }
+    },
+    "schema": {
+     "jsonld.diet": {
+      "line": "\"additionalProperty\": [{\"@type\": \"PropertyValue\", \"name\": \"Diet\", \"value\": \"Vegan\"}, {\"@type\": \"PropertyValue\", \"name\": \"Diet\", \"value\": \"Vegetarian\"}, {\"@type\": \"PropertyValue\", \"name\": \"Diet\", \"value\": \"Gluten-free\"}]",
+      "approved": false
+     },
+     "jsonld.offer": {
+      "line": "\"offers\": {\"@type\": \"Offer\", \"price\": \"479\", \"priceCurrency\": \"INR\", \"availability\": \"https://schema.org/InStock\"}",
+      "approved": false
+     }
+    },
+    "seo": {
+     "seo.description": {
+      "line": "₹479. Contains nuts.",
+      "approved": false
+     },
+     "seo.title": {
+      "line": "Daybreak Choco Almond Bar | Vegan · No dairy ingredients · Gluten-free",
+      "approved": false
+     }
+    }
+   }
+  },
+  {
+   "name": "why",
+   "arguments": {
+    "product": "daybreak-bar",
+    "claim": "faq.allergens"
+   },
+   "reply": {
+    "claim": "faq.allergens",
+    "no_change_yet": true,
+    "uses": [
+     {
+      "fact": "allergens",
+      "value": [
+       "en:nuts"
+      ],
+      "from_sources": [
+       "off"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "why",
+   "arguments": {
+    "product": "daybreak-bar-us",
+    "claim": "trust.sources"
+   },
+   "reply": {
+    "claim": "trust.sources",
+    "no_change_yet": true,
+    "uses": [
+     {
+      "fact": "sources",
+      "value": [
+       "Open Food Facts ingredients taxonomy (ODbL 1.0, ebb4273)"
+      ],
+      "from_sources": [
+       "off"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "cypher",
+   "arguments": {
+    "query": "MATCH (:Ingredient {id: $i})-[:IS_A]->(p) RETURN p.id AS id",
+    "params": {
+     "i": "en:ghee"
+    }
+   },
+   "reply": [
+    {
+     "id": "en:butterfat"
+    }
+   ]
+  },
+  {
+   "name": "cypher",
+   "arguments": {
+    "query": "MATCH (cl:Claim)-[:USES]->(f:Fact) WHERE cl.product = \"daybreak-bar\" RETURN cl.key AS k, count(f) AS n ORDER BY k"
+   },
+   "reply": [
+    {
+     "k": "ad.diet",
+     "n": 3
+    },
+    {
+     "k": "ad.price",
+     "n": 3
+    },
+    {
+     "k": "aeo.answer",
+     "n": 3
+    },
+    {
+     "k": "compare.rival",
+     "n": 8
+    },
+    {
+     "k": "email.subject",
+     "n": 3
+    },
+    {
+     "k": "faq.allergens",
+     "n": 1
+    },
+    {
+     "k": "faq.returns",
+     "n": 1
+    },
+    {
+     "k": "faq.vegan",
+     "n": 1
+    },
+    {
+     "k": "hero.badges",
+     "n": 3
+    },
+    {
+     "k": "hero.price",
+     "n": 3
+    },
+    {
+     "k": "hero.tagline",
+     "n": 1
+    },
+    {
+     "k": "jsonld.diet",
+     "n": 4
+    },
+    {
+     "k": "jsonld.offer",
+     "n": 3
+    },
+    {
+     "k": "offer.savings",
+     "n": 3
+    },
+    {
+     "k": "offer.shipping",
+     "n": 4
+    },
+    {
+     "k": "pricing.emi",
+     "n": 3
+    },
+    {
+     "k": "proof.reviews",
+     "n": 3
+    },
+    {
+     "k": "seo.description",
+     "n": 3
+    },
+    {
+     "k": "seo.title",
+     "n": 4
+    },
+    {
+     "k": "trust.sources",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "name": "change_recipe",
+   "arguments": {
+    "product": "daybreak-bar",
+    "action": "swap",
+    "ingredient": "en:coconut-oil",
+    "with": "en:ghee"
+   },
+   "reply": {
+    "reachable_facts": [
+     "allergens",
+     "vegan",
+     "vegetarian"
+    ],
+    "changed_facts": [
+     "allergens",
+     "vegan"
+    ],
+    "lines": [
+     {
+      "claim": "hero.badges",
+      "before": "Vegan. No dairy ingredients. Gluten-free. Seriously good.",
+      "after": "Gluten-free",
+      "was_approved": true,
+      "path": [
+       "recipe",
+       "en:ghee",
+       "en:butterfat",
+       "en:milkfat",
+       "en:dairy",
+       "hero.badges"
+      ]
+     },
+     {
+      "claim": "hero.tagline",
+      "before": "Nothing in it comes from an animal.",
+      "after": "Made with an animal ingredient.",
+      "was_approved": false,
+      "path": [
+       "recipe",
+       "en:ghee",
+       "en:butterfat",
+       "hero.tagline"
+      ]
+     },
+     {
+      "claim": "faq.allergens",
+      "before": "Contains: nuts.",
+      "after": "Contains: milk, nuts.",
+      "was_approved": false,
+      "path": [
+       "recipe",
+       "en:ghee",
+       "en:butterfat",
+       "en:milkfat",
+       "en:dairy",
+       "faq.allergens"
+      ]
+     },
+     {
+      "claim": "faq.vegan",
+      "before": "Yes, every ingredient is plant-based.",
+      "after": "No. Some ingredients are not plant-based, or may not be.",
+      "was_approved": false,
+      "path": [
+       "recipe",
+       "en:ghee",
+       "en:butterfat",
+       "faq.vegan"
+      ]
+     },
+     {
+      "claim": "ad.diet",
+      "before": "Vegan. No dairy ingredients | Gluten-free\nVegan. No dairy ingredients. Gluten-free. Snack without the guesswork.",
+      "after": "Gluten-free | Snack without the guesswork\nGluten-free. Snack without the guesswork.",
+      "was_approved": false,
+      "path": [
+       "recipe",
+       "en:ghee",
+       "en:butterfat",
+       "en:milkfat",
+       "en:dairy",
+       "ad.diet"
+      ]
+     },
+     {
+      "claim": "seo.title",
+      "before": "Daybreak Choco Almond Bar | Vegan · No dairy ingredients · Gluten-free",
+      "after": "Daybreak Choco Almond Bar | Gluten-free",
+      "was_approved": false,
+      "path": [
+       "recipe",
+       "en:ghee",
+       "en:butterfat",
+       "en:milkfat",
+       "en:dairy",
+       "seo.title"
+      ]
+     },
+     {
+      "claim": "seo.description",
+      "before": "₹479. Contains nuts.",
+      "after": "₹479. Contains milk, nuts.",
+      "was_approved": false,
+      "path": [
+       "recipe",
+       "en:ghee",
+       "en:butterfat",
+       "en:milkfat",
+       "en:dairy",
+       "seo.description"
+      ]
+     },
+     {
+      "claim": "jsonld.diet",
+      "before": "\"additionalProperty\": [{\"@type\": \"PropertyValue\", \"name\": \"Diet\", \"value\": \"Vegan\"}, {\"@type\": \"PropertyValue\", \"name\": \"Diet\", \"value\": \"Vegetarian\"}, {\"@type\": \"PropertyValue\", \"name\": \"Diet\", \"value\": \"Gluten-free\"}]",
+      "after": "\"additionalProperty\": [{\"@type\": \"PropertyValue\", \"name\": \"Diet\", \"value\": \"Vegetarian\"}, {\"@type\": \"PropertyValue\", \"name\": \"Diet\", \"value\": \"Gluten-free\"}]",
+      "was_approved": false,
+      "path": [
+       "recipe",
+       "en:ghee",
+       "en:butterfat",
+       "en:milkfat",
+       "en:dairy",
+       "jsonld.diet"
+      ]
+     },
+     {
+      "claim": "aeo.answer",
+      "before": "Is Daybreak Choco Almond Bar vegan? Yes. It contains nuts.",
+      "after": "Is Daybreak Choco Almond Bar vegan? No. It contains milk.",
+      "was_approved": false,
+      "path": [
+       "recipe",
+       "en:ghee",
+       "en:butterfat",
+       "en:milkfat",
+       "en:dairy",
+       "aeo.answer"
+      ]
+     },
+     {
+      "claim": "compare.rival",
+      "before": "Unlike the usual protein bar (₹399): no milk, peanuts, soybeans and fully plant-based.",
+      "after": "Unlike the usual protein bar (₹399): no peanuts, soybeans.",
+      "was_approved": false,
+      "path": [
+       "recipe",
+       "en:ghee",
+       "en:butterfat",
+       "en:milkfat",
+       "en:dairy",
+       "compare.rival"
+      ]
+     },
+     {
+      "claim": "email.subject",
+      "before": "20% off Daybreak Choco Almond Bar (vegan)",
+      "after": "20% off Daybreak Choco Almond Bar",
+      "was_approved": false,
+      "path": [
+       "recipe",
+       "en:ghee",
+       "en:butterfat",
+       "email.subject"
+      ]
+     }
+    ],
+    "untouched_approved": [
+     "faq.returns"
+    ]
+   }
+  },
+  {
+   "name": "why",
+   "arguments": {
+    "product": "daybreak-bar",
+    "claim": "faq.allergens"
+   },
+   "reply": {
+    "claim": "faq.allergens",
+    "path": [
+     "recipe",
+     "en:ghee",
+     "en:butterfat",
+     "en:milkfat",
+     "en:dairy",
+     "faq.allergens"
+    ],
+    "change": {
+     "swap": "en:coconut-oil",
+     "with": "en:ghee"
+    },
+    "before": "Contains: nuts.",
+    "after": "Contains: milk, nuts."
+   }
+  },
+  {
+   "name": "grow",
+   "arguments": {
+    "product": "daybreak-bar-us"
+   },
+   "reply": {
+    "ads": {
+     "ad.diet": {
+      "line": "Vegan. No dairy ingredients | Gluten-free\nVegan. No dairy ingredients. Gluten-free. Snack without the guesswork.",
+      "approved": false
+     },
+     "ad.price": {
+      "line": "20% off today\n20% off today. 30-day easy returns.",
+      "approved": false
+     }
+    },
+    "aeo": {
+     "aeo.answer": {
+      "line": "Is Daybreak Choco Almond Bar vegan? Yes. It contains nuts.",
+      "approved": false
+     }
+    },
+    "email": {
+     "email.subject": {
+      "line": "20% off Daybreak Choco Almond Bar (vegan)",
+      "approved": false
+     }
+    },
+    "page": {
+     "compare.rival": {
+      "line": "Unlike the usual protein bar ($30): no milk, peanuts, soybeans and fully plant-based.",
+      "approved": false
+     },
+     "faq.allergens": {
+      "line": "Contains: nuts.",
+      "approved": false
+     },
+     "faq.returns": {
+      "line": "30 days to change your mind, no questions asked.",
+      "approved": true
+     },
+     "faq.vegan": {
+      "line": "Yes, every ingredient is plant-based.",
+      "approved": false
+     },
+     "hero.badges": {
+      "line": "Vegan. No dairy ingredients. Gluten-free. Seriously good.",
+      "approved": true
+     },
+     "hero.price": {
+      "line": "$32 (was $40)",
+      "approved": false
+     },
+     "hero.tagline": {
+      "line": "Nothing in it comes from an animal.",
+      "approved": false
+     },
+     "offer.savings": {
+      "line": "You save $8 (20% off)",
+      "approved": false
+     },
+     "offer.shipping": {
+      "line": "Shipping $6 (free over $35)",
+      "approved": false
+     },
+     "pricing.emi": {
+      "line": "Or 4 interest-free payments of $9.50",
+      "approved": false
+     },
+     "proof.reviews": {
+      "line": "Sample numbers for a fictional brand: rated 4.6 out of 5 by 212 buyers",
+      "approved": false
+     },
+     "trust.sources": {
+      "line": "Ingredient facts come from Open Food Facts ingredients taxonomy (ODbL 1.0, ebb4273).",
+      "approved": false
+     }
+    },
+    "schema": {
+     "jsonld.diet": {
+      "line": "\"additionalProperty\": [{\"@type\": \"PropertyValue\", \"name\": \"Diet\", \"value\": \"Vegan\"}, {\"@type\": \"PropertyValue\", \"name\": \"Diet\", \"value\": \"Vegetarian\"}, {\"@type\": \"PropertyValue\", \"name\": \"Diet\", \"value\": \"Gluten-free\"}]",
+      "approved": false
+     },
+     "jsonld.offer": {
+      "line": "\"offers\": {\"@type\": \"Offer\", \"price\": \"32\", \"priceCurrency\": \"USD\", \"availability\": \"https://schema.org/InStock\"}",
+      "approved": false
+     }
+    },
+    "seo": {
+     "seo.description": {
+      "line": "$32. Contains nuts.",
+      "approved": false
+     },
+     "seo.title": {
+      "line": "Daybreak Choco Almond Bar | Vegan · No dairy ingredients · Gluten-free",
+      "approved": false
+     }
+    }
+   }
+  },
+  {
+   "name": "edit_fact",
+   "arguments": {
+    "product": "daybreak-bar-us",
+    "fact": "mrp",
+    "value": 10
+   },
+   "reply": {
+    "reachable_facts": [
+     "code_price",
+     "delivered",
+     "emi",
+     "sale_price",
+     "savings",
+     "savings_pct",
+     "ships_free"
+    ],
+    "changed_facts": [
+     "code_price",
+     "delivered",
+     "emi",
+     "mrp",
+     "sale_price",
+     "savings"
+    ],
+    "lines": [
+     {
+      "claim": "hero.price",
+      "before": "$32 (was $40)",
+      "after": "$8 (was $10)",
+      "was_approved": false,
+      "path": [
+       "mrp",
+       "hero.price"
+      ]
+     },
+     {
+      "claim": "offer.savings",
+      "before": "You save $8 (20% off)",
+      "after": "You save $2 (20% off)",
+      "was_approved": false,
+      "path": [
+       "mrp",
+       "savings",
+       "offer.savings"
+      ]
+     },
+     {
+      "claim": "pricing.emi",
+      "before": "Or 4 interest-free payments of $9.50",
+      "after": "Or 4 interest-free payments of $3.50",
+      "was_approved": false,
+      "path": [
+       "mrp",
+       "sale_price",
+       "code_price",
+       "delivered",
+       "emi",
+       "pricing.emi"
+      ]
+     },
+     {
+      "claim": "seo.description",
+      "before": "$32. Contains nuts.",
+      "after": "$8. Contains nuts.",
+      "was_approved": false,
+      "path": [
+       "mrp",
+       "sale_price",
+       "code_price",
+       "seo.description"
+      ]
+     },
+     {
+      "claim": "jsonld.offer",
+      "before": "\"offers\": {\"@type\": \"Offer\", \"price\": \"32\", \"priceCurrency\": \"USD\", \"availability\": \"https://schema.org/InStock\"}",
+      "after": "\"offers\": {\"@type\": \"Offer\", \"price\": \"8\", \"priceCurrency\": \"USD\", \"availability\": \"https://schema.org/InStock\"}",
+      "was_approved": false,
+      "path": [
+       "mrp",
+       "sale_price",
+       "code_price",
+       "jsonld.offer"
+      ]
+     }
+    ],
+    "untouched_approved": [
+     "faq.returns",
+     "hero.badges"
+    ]
+   }
+  },
+  {
+   "name": "why",
+   "arguments": {
+    "product": "daybreak-bar-us",
+    "claim": "hero.price"
+   },
+   "reply": {
+    "claim": "hero.price",
+    "path": [
+     "mrp",
+     "hero.price"
+    ],
+    "change": {
+     "fact": "mrp",
+     "value": 10
+    },
+    "before": "$32 (was $40)",
+    "after": "$8 (was $10)"
+   }
+  }
+ ],
+ "tools": [
+  {
+   "name": "grow",
+   "description": "Every line Whyform has written for a product, grouped by surface (page, ads, seo, schema, aeo, email). Shows approved wording where a person approved it.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "product": {
+      "type": "string",
+      "description": "product id, e.g. daybreak-bar"
+     }
+    },
+    "required": [
+     "product"
+    ],
+    "additionalProperties": false
+   }
+  },
+  {
+   "name": "plan_page",
+   "description": "The page sections in the order this viewer needs them (heaviest worry first), each with its concern, role, reason and lines. Viewers: allergy-parent, student, gift-buyer, ...",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "product": {
+      "type": "string",
+      "description": "product id, e.g. daybreak-bar"
+     },
+     "viewer": {
+      "type": "string",
+      "description": "viewer id from data/packs/viewers.json"
+     }
+    },
+    "required": [
+     "product",
+     "viewer"
+    ],
+    "additionalProperties": false
+   }
+  },
+  {
+   "name": "edit_fact",
+   "description": "Change one base fact (mrp, sale_pct, code_pct, ship_threshold, ship_fee, emi_months, return_days, review_avg, review_count, rival_price, in_stock, name). Re-derives only the facts that depend on it and returns every line that changed, with the path that explains why.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "product": {
+      "type": "string",
+      "description": "product id, e.g. daybreak-bar"
+     },
+     "fact": {
+      "type": "string",
+      "enum": [
+       "mrp",
+       "sale_pct",
+       "code_pct",
+       "ship_threshold",
+       "ship_fee",
+       "emi_months",
+       "return_days",
+       "review_avg",
+       "review_count",
+       "rival_price",
+       "in_stock",
+       "name"
+      ]
+     },
+     "value": {
+      "type": [
+       "number",
+       "string"
+      ],
+      "description": "new value: a number, or text for name"
+     }
+    },
+    "required": [
+     "product",
+     "fact",
+     "value"
+    ],
+    "additionalProperties": false
+   }
+  },
+  {
+   "name": "change_recipe",
+   "description": "Swap, add or remove an ingredient (an Open Food Facts id like en:ghee), at the top of the recipe or inside a part. Re-walks the taxonomy and returns the lines that changed, each with its IS_A path.",
+   "inputSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "product",
+     "action",
+     "ingredient"
+    ],
+    "properties": {
+     "product": {
+      "type": "string",
+      "description": "product id, e.g. daybreak-bar"
+     },
+     "action": {
+      "type": "string",
+      "enum": [
+       "swap",
+       "add",
+       "remove"
+      ]
+     },
+     "ingredient": {
+      "type": "string",
+      "description": "the ingredient to add or remove, or the one swapped out"
+     },
+     "with": {
+      "type": "string",
+      "description": "swap only: the ingredient that comes in"
+     },
+     "part": {
+      "type": "string",
+      "description": "a part name, e.g. \"chocolate chips\"; omit for the top level"
+     }
+    }
+   }
+  },
+  {
+   "name": "why",
+   "description": "Why a line reads the way it does: the path from the last change in this session that rewrote it, or else the facts it is built from.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "product": {
+      "type": "string",
+      "description": "product id, e.g. daybreak-bar"
+     },
+     "claim": {
+      "type": "string",
+      "enum": [
+       "ad.diet",
+       "ad.price",
+       "aeo.answer",
+       "compare.rival",
+       "email.subject",
+       "faq.allergens",
+       "faq.returns",
+       "faq.vegan",
+       "hero.badges",
+       "hero.price",
+       "hero.tagline",
+       "jsonld.diet",
+       "jsonld.offer",
+       "offer.savings",
+       "offer.shipping",
+       "pricing.emi",
+       "proof.reviews",
+       "seo.description",
+       "seo.title",
+       "trust.sources"
+      ]
+     }
+    },
+    "required": [
+     "product",
+     "claim"
+    ],
+    "additionalProperties": false
+   }
+  },
+  {
+   "name": "approve_line",
+   "description": "A person approves a line, optionally in their own wording. It stays as written until a change makes it untrue.",
+   "inputSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "product",
+     "claim"
+    ],
+    "properties": {
+     "product": {
+      "type": "string",
+      "description": "product id, e.g. daybreak-bar"
+     },
+     "claim": {
+      "type": "string",
+      "enum": [
+       "ad.diet",
+       "ad.price",
+       "aeo.answer",
+       "compare.rival",
+       "email.subject",
+       "faq.allergens",
+       "faq.returns",
+       "faq.vegan",
+       "hero.badges",
+       "hero.price",
+       "hero.tagline",
+       "jsonld.diet",
+       "jsonld.offer",
+       "offer.savings",
+       "offer.shipping",
+       "pricing.emi",
+       "proof.reviews",
+       "seo.description",
+       "seo.title",
+       "trust.sources"
+      ]
+     },
+     "wording": {
+      "type": "string",
+      "description": "optional custom wording"
+     }
+    }
+   }
+  },
+  {
+   "name": "set_taste",
+   "description": "Set the client's taste leans, each 0..1 between two poles (voice, density, colour, copy, texture, signal). Returns the canonical technique id each one leans to.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "product": {
+      "type": "string",
+      "description": "product id, e.g. daybreak-bar"
+     },
+     "values": {
+      "type": "object",
+      "additionalProperties": {
+       "type": "number",
+       "minimum": 0,
+       "maximum": 1
+      }
+     }
+    },
+    "required": [
+     "product",
+     "values"
+    ],
+    "additionalProperties": false
+   }
+  },
+  {
+   "name": "cypher",
+   "description": "Run a read-only Cypher query on the Relate graph (Ingredient IS_A, Product/Part CONTAINS, Fact DERIVES_FROM, Claim USES, Viewer WORRIES Concern). Writes are refused.",
+   "inputSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "query"
+    ],
+    "properties": {
+     "query": {
+      "type": "string"
+     },
+     "params": {
+      "type": "object"
+     }
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,86 @@
+// The hosted MCP endpoint (worker/src/mcp.js): JSON-RPC handler, read-only Cypher guard, what-if undo, limits, and
+// parity with the local Python server (tests/golden/worker_mcp.json from scripts/make_worker_golden.py).
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { Whyform } from '../../docs/js/engine.js';
+import { MAX_ROWS, TOOLS, Tools, handle, limiter, readOnly, slice } from '../../worker/src/mcp.js';
+
+const root = new URL('../../', import.meta.url);
+const read = p => fs.readFileSync(new URL(p, root));
+const golden = JSON.parse(read('tests/golden/worker_mcp.json'));
+const tools = new Tools(await Whyform.load({ graphJson: slice(JSON.parse(read('docs/data/graph.json'))), wasmBytes: read('docs/vendor/relate/relate_bg.wasm') }));
+let n = 0;
+const rpc = (method, params) => handle({ jsonrpc: '2.0', id: ++n, method, ...(params === undefined ? {} : { params }) }, () => tools);
+const call = (name, args) => {
+  const r = rpc('tools/call', { name, arguments: args }).result;
+  return [r.isError, r.isError ? r.content[0].text : JSON.parse(r.content[0].text)];
+};
+
+test('handshake, ping, tools/list and protocol errors', () => {
+  assert.equal(rpc('initialize', { protocolVersion: '2025-06-18', capabilities: {} }).result.protocolVersion, '2025-06-18');
+  assert.equal(rpc('initialize', { protocolVersion: '1900-01-01' }).result.protocolVersion, '2025-06-18');
+  assert.deepEqual(rpc('ping').result, {});
+  assert.deepEqual(rpc('tools/list').result.tools.map(t => t.name).sort(), ['change_recipe', 'cypher', 'edit_fact', 'grow', 'products', 'why']);
+  assert.equal(rpc('nope').error.code, -32601);
+  assert.equal(rpc('ping', [1]).error.code, -32602);
+  assert.equal(rpc('tools/call', { name: 'approve_line', arguments: {} }).error.code, -32602); // not hosted
+  assert.equal(rpc('tools/call', { name: 'edit_fact', arguments: { product: 'daybreak-bar', fact: 'savings', value: 1 } }).error.code, -32602);
+  assert.equal(rpc('tools/call', { name: 'grow', arguments: { product: 'daybreak-bar', x: 1 } }).error.code, -32602);
+  assert.match(call('grow', { product: 'nope' })[1], /no product 'nope'/);
+});
+
+test('the shared tools keep the local schemas; the two that write say they are what-ifs', () => {
+  for (const local of golden.tools) {
+    const hosted = TOOLS.find(t => t.name === local.name);
+    if (!hosted) continue;
+    assert.deepEqual(hosted.inputSchema, local.inputSchema, local.name);
+    assert.ok(hosted.description.startsWith(local.description.replace(/\.$/, '')), local.name);
+    assert.equal(hosted.description.endsWith('Hosted: what-if, not kept.'), ['edit_fact', 'change_recipe'].includes(local.name), local.name);
+  }
+});
+
+test('read-only guard: writes and CALL are refused, words inside strings, names and comments are not', () => {
+  for (const q of ['MATCH (n) DETACH DELETE n', 'create (:X)', "MATCH (f:Fact) set f.value = '1'", 'CALL db.labels()',
+    'MATCH (n) /* x */ SET n.a = 1', 'MERGE (:A)', 'MATCH (n) REMOVE n.x', 'FOREACH (x IN [1] | CREATE (:A))', 'LOAD CSV FROM "x" AS r RETURN r',
+    "RETURN 'it''s' AS a // x\nCREATE (:A)", 'DROP INDEX x']) assert.throws(() => readOnly(q), /read-only/, q);
+  for (const q of ["RETURN 'CREATE' AS x", 'RETURN "set it" AS x', '// DELETE\nRETURN 1 AS x', '/* MERGE\n */ RETURN 1 AS x',
+    'MATCH (n) RETURN n.`set` AS x LIMIT 1', "RETURN 'a\\'CREATE' AS x", 'MATCH (n:Settings) RETURN n LIMIT 1']) assert.doesNotThrow(() => readOnly(q), q);
+  const [err, msg] = call('cypher', { query: 'MATCH (n) DETACH DELETE n' });
+  assert.ok(err);
+  assert.match(msg, /DELETE is not allowed/);
+  assert.match(call('cypher', { query: 'MATCH (i:Ingredient) RETURN i.id AS id' })[1], new RegExp(`at most ${MAX_ROWS}`));
+  assert.equal(call('cypher', { query: 'MATCH (i:Ingredient) RETURN count(i) AS n' })[1][0].n > 5000, true); // the graph is intact
+});
+
+test('a what-if never leaves the graph changed: change_recipe, edit_fact, then grow shows the base lines', () => {
+  const snap = () => ['daybreak-bar', 'daybreak-bar-us'].map(p => [call('grow', { product: p })[1], tools.wf.recipe(p), tools.wf.facts(p), tools.wf.productName(p)]);
+  const base = snap();
+  const [, swap] = call('change_recipe', { product: 'daybreak-bar', action: 'swap', ingredient: 'en:coconut-oil', with: 'en:ghee' });
+  assert.equal(swap.lines.find(l => l.claim === 'faq.allergens').after, 'Contains: milk, nuts.');
+  call('change_recipe', { product: 'daybreak-bar', action: 'remove', ingredient: 'en:almond' });
+  call('change_recipe', { product: 'daybreak-bar', action: 'add', ingredient: 'en:peanut', part: 'chocolate chips' });
+  call('edit_fact', { product: 'daybreak-bar-us', fact: 'name', value: 'Renamed' });
+  call('edit_fact', { product: 'daybreak-bar-us', fact: 'mrp', value: 10 });
+  assert.ok(call('change_recipe', { product: 'daybreak-bar', action: 'swap', ingredient: 'en:coconut-oil', with: 'en:nope' })[0]); // fails, still restored
+  assert.deepEqual(snap(), base);
+  // the session remembers the path of its last what-if, as the local server does
+  assert.deepEqual(call('why', { product: 'daybreak-bar', claim: 'faq.allergens' })[1].path, ['chocolate chips', 'en:peanut', 'faq.allergens']);
+});
+
+test('parity: ten calls give the same reply as the local Python server', async () => {
+  const fresh = new Tools(await Whyform.load({ graphJson: slice(JSON.parse(read('docs/data/graph.json'))), wasmBytes: read('docs/vendor/relate/relate_bg.wasm') }));
+  for (const c of golden.calls) {
+    const r = handle({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: c.name, arguments: c.arguments } }, () => fresh).result;
+    assert.equal(r.isError, false, c.name);
+    assert.deepEqual(JSON.parse(r.content[0].text), c.reply, `${c.name} ${JSON.stringify(c.arguments)}`);
+  }
+});
+
+test('rate limit: a fixed window of 30 a minute per key', () => {
+  const ok = limiter(30), t = 120000;
+  for (let i = 0; i < 30; i++) assert.ok(ok('ip', t + i));
+  assert.equal(ok('ip', t + 31), false);
+  assert.ok(ok('other', t + 31));
+  assert.ok(ok('ip', t + 60000));
+});
