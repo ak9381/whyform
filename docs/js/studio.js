@@ -1,6 +1,7 @@
 import { Whyform, checkFact, NAME_MAX } from './engine.js';
 import { adParts, chars, HEADLINE, DESCRIPTION } from './claims.js';
-import { NEUTRAL, decode, renderPage, renderSurfaces, cleanPage as cleanHtml } from './page.js';
+import { NEUTRAL, decode, renderPage, renderSurfaces, barSvg, cleanPage as cleanHtml } from './page.js';
+import { icon } from './icons.js';
 import { GraphCanvas, LAYERS } from './canvas.js';
 import { DesignMap } from './map.js';
 import { loadCatalogue, touched, facts, lines, apply, cause, allergenPath, barSets, oneHopMiss } from './catalogue.js';
@@ -9,9 +10,9 @@ import { metaTags, sitemapXml, robotsTxt, llmsTxt, brandKit, keywords, keywordsT
 import { STEPS, NEXT, BECAUSE, clearStale, applied } from './journey.js';
 import { planItems, checkDecision, approvalsJsonl, proposedChip, mappingWords, runChip, decisionLine, runEvidence, SAVED_NOTE, openedLabel, sourceChip,
   FALLBACK, BUILT_TITLE, PICK_LABEL, NOT_PLAN, isPlan, link, builtFrom, builtFromHtml } from './sources.js';
-import { nice, plainError, readerName } from './labels.js';
+import { nice, plainError, readerName, READER_SHORT } from './labels.js';
 import { esc, recipeNotes, recipeRows, rivalNote, whyParts, pathHtml, highlights, causeHtml, barHtml, nodeCard, surfaceOf, askFirst, undoOf,
-  sectionRoles, topWorry, keepSlots, recallHtml } from './views.js';
+  sectionRoles, topWorry, keepSlots, recallHtml, ttSumHtml } from './views.js';
 
 const PRODUCT = { us: 'daybreak-bar-us', in: 'daybreak-bar' };
 const STYLE_DIMS = ['voice', 'colour', 'copy', 'texture'];         // set by sliders; density and signal come from the map
@@ -32,6 +33,43 @@ const state = {
 };
 let wf, pairs, viewers, map, canvas;
 const pid = () => PRODUCT[state.market];
+const REDUCED = matchMedia('(prefers-reduced-motion: reduce)');
+// A number that counts up to its value; with reduced motion it shows the end value at once.
+function countUp(el, n, ms = 1200) {
+  const fmt = v => v.toLocaleString('en-US');
+  if (REDUCED.matches) { el.textContent = fmt(n); return; }
+  const t0 = performance.now();
+  const tick = t => { const p = Math.min(1, (t - t0) / ms); el.textContent = fmt(Math.round(n * (1 - (1 - p) ** 3))); if (p < 1) requestAnimationFrame(tick); };
+  el.textContent = '0'; requestAnimationFrame(tick);
+}
+document.querySelectorAll('[data-icon]').forEach(s => { s.innerHTML = icon(s.dataset.icon); });
+
+// ---------- the one Why: a pill on every step; it shows every .why-only block, and in steps 5 to 7 the page's source lines ----------
+function setWhy(on) {
+  state.showWhy = on;
+  document.body.classList.toggle('why-on', on);
+  document.querySelectorAll('.why-btn').forEach(b => b.setAttribute('aria-pressed', String(on)));
+}
+document.addEventListener('click', ev => {
+  if (!ev.target.closest('.why-btn')) return;
+  setWhy(!state.showWhy);
+  if (!$('#studio').hidden && state.pos?.[state.market]) { const [x, y] = state.pos[state.market]; draw(x, y); }
+  if (state.showWhy && state.lastPath && $('#whyPath')) drawPath(...state.lastPath);
+});
+
+// ---------- the More sheet in Keep it true: over the left panel, a bottom sheet on a phone. Escape or Close shuts it ----------
+function openSheet() {
+  $('#moreSheet').hidden = false; $('#moreBtn').setAttribute('aria-expanded', 'true');
+  $('#moreTitle').focus();
+}
+function closeSheet(focus = true) {
+  if ($('#moreSheet').hidden) return;
+  $('#moreSheet').hidden = true; $('#moreBtn').setAttribute('aria-expanded', 'false');
+  if (focus) $('#moreBtn').focus();
+}
+$('#moreBtn').addEventListener('click', () => ($('#moreSheet').hidden ? openSheet() : closeSheet()));
+$('#moreClose').addEventListener('click', () => closeSheet());
+$('#moreSheet').addEventListener('keydown', ev => { if (ev.key === 'Escape' && !ev.target.closest('.recipe')) { ev.preventDefault(); closeSheet(); } });
 
 async function boot() {
   try {
@@ -50,6 +88,7 @@ async function boot() {
   pairs = wf.tastePairs();
   viewers = wf.viewers();
   $('#readerSelect').innerHTML = viewers.map(v => `<option value="${v.id}">${esc(readerName(v))}</option>`).join('');
+  readerIcon();
   $('#boot').hidden = true;
   try { if (saved('name')) rename(saved('name')); } catch { /* a stored name that no longer passes stays out */ }
   if (DEMO) {
@@ -85,6 +124,8 @@ function setStep(name) {
   // a new step or screen: focus its heading, so a keyboard or screen-reader user hears where they are (not on first load)
   const sec = document.querySelector('.step:not([hidden]), #studio:not([hidden])'), key = `${sec.id}|${name}`;
   if (sec.id === 'studio') $('#studioTitle').textContent = $(`.journey button[data-step="${name}"]`).textContent;
+  document.body.dataset.step = name;
+  if (seen !== key) { setWhy(false); closeSheet(false); }
   if (seen && seen !== key) sec.querySelector('h1').focus();
   seen = key;
 }
@@ -121,7 +162,11 @@ function startBrief() {
   const run = lastRun();
   $('#briefClaude').hidden = !(run && run.proposed_by === 'claude' && !run.fixture && !run.scripted);
   if (run?.note) $('#briefNote').textContent = `"${run.note}"`;
-  const paint = () => document.querySelectorAll('[data-brief-market]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.briefMarket === state.market)));
+  const bar = () => { // the drawn wrapper carries the typed name, and a price tag in the market's currency
+    const n = $('#briefName').value.trim() || wf.productName(pid());
+    $('#briefBar').innerHTML = `${barSvg(decode(NEUTRAL, wf.palettes()), n, 'big')}<span class="tag-price">${state.market === 'us' ? '$' : '₹'}</span>`;
+  };
+  const paint = () => { document.querySelectorAll('[data-brief-market]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.briefMarket === state.market))); bar(); };
   document.querySelectorAll('[data-brief-market]').forEach(b => { b.onclick = () => { state.market = b.dataset.briefMarket; save('market', state.market); syncPills(); paint(); }; });
   const nameIn = $('#briefName');
   nameIn.value = wf.productName(pid());
@@ -134,7 +179,7 @@ function startBrief() {
     $('#briefNext').disabled = Boolean(err);
     return !err;
   };
-  nameIn.oninput = check;
+  nameIn.oninput = () => { if (check()) bar(); };
   nameIn.onchange = () => { if (check()) rename(nameIn.value); };
   $('#briefNext').onclick = () => { if (check()) { rename(nameIn.value); startGraph(); } };
   check(); paint();
@@ -151,17 +196,33 @@ const OPEN = `<p class="gate-open"><label>${esc(PICK_LABEL)} Add its run.json an
 
 function startGraph() {
   show('stepGraph'); setStep('graph'); restart = null;
-  $('#graphBack').onclick = startBrief;
   $('#graphNext').onclick = startTaste;
   const run = lastRun();
   if (run) paintRun(run); else if (gate.plan) paintGate(); else paintBuilt();
+  $('#graphWhy').classList.toggle('keep', Boolean(gate.plan) && !run); // an opened plan is the action on screen, not a detail
+  // only a real, complete Claude run may say Claude planned it
+  $('#graphChip').textContent = run && run.proposed_by === 'claude' && !run.fixture && !run.scripted ? 'Planned by Claude' : 'No AI model ran';
+  paintTiles();
   drawGraph();
+}
+
+// The three sources as tiles: icon, the node count the import recorded (read live), a tick. The count runs up once.
+const TILE = { off: ['leaf', 'Ingredients', 'teal'], fda: ['shield', 'Recalls', 'plum'], vt: ['grid', 'Design', 'ochre'] };
+function paintTiles() {
+  const rows = builtFrom(wf).sort((a, b) => Object.keys(TILE).indexOf(a.id) - Object.keys(TILE).indexOf(b.id));
+  $('#srcTiles').innerHTML = rows.map((r, i) => {
+    const [ic, word, colour] = TILE[r.id] || ['files', r.name, 'grey'];
+    const line = `Imported ${Number(r.nodes).toLocaleString('en-US')} nodes and ${Number(r.rels).toLocaleString('en-US')} relationships from ${r.name}.`;
+    return `<li class="tile ${colour}" style="--i:${i}" title="${esc(line)}">${icon(ic)}<b class="tile-n" data-n="${Number(r.nodes)}">${Number(r.nodes).toLocaleString('en-US')}</b>
+      <span>${esc(word)} ${icon('tick', 'tick')}</span><span class="sr-only">${esc(line)}</span></li>`;
+  }).join('');
+  $('#srcTiles').querySelectorAll('.tile-n').forEach(b => countUp(b, +b.dataset.n));
 }
 
 // The saved run, read-only, from the Run, Need, Source and Approval nodes in the graph.
 function paintRun(run) {
   $('#graphHow').hidden = false;
-  $('#graphTitle').textContent = run.scripted || run.fixture ? 'Here is the plan, from a test run.' : 'Here is the plan the owner approved.';
+  $('#graphHead').textContent = run.scripted || run.fixture ? 'Here is the plan, from a test run.' : 'Here is the plan the owner approved.';
   $('#graphLabel').textContent = runChip(run);
   $('#graphBody').innerHTML = `<blockquote class="gate-note">${esc(run.note)}</blockquote>` + run.needs.map(n => `
     <section class="gate-need"><h2>${esc(n.what)}</h2><p>${esc(n.why)}</p>${n.sources.map(s => `
@@ -177,7 +238,7 @@ const ASK = { reject: 'Why reject it?', use: 'The https URL of the source to use
 // No builder run in the graph: what the committed build loaded, each source pinned by the lock file. The graph below is
 // already loaded, so nothing here asks for an approval; opening a plan is the secondary action.
 function paintBuilt() {
-  $('#graphTitle').textContent = BUILT_TITLE;
+  $('#graphHead').textContent = BUILT_TITLE;
   $('#graphLabel').textContent = FALLBACK;
   $('#graphHow').hidden = true;
   $('#graphBody').innerHTML = `${builtFromHtml(builtFrom(wf))}${OPEN}<p class="gate-err" id="gateErr" aria-live="polite"></p>`;
@@ -186,7 +247,8 @@ function paintBuilt() {
 
 // The gate: a plan.json the owner opens from disk, decided item by item, saved as approvals.jsonl.
 function paintGate() {
-  $('#graphTitle').textContent = 'Decide on the plan you opened.';
+  $('#graphHead').textContent = 'Decide on the plan you opened.';
+  $('#graphWhy').classList.add('keep');
   $('#graphLabel').textContent = openedLabel(gateRun(), gate.plan);
   $('#graphHow').hidden = false;
   const p = gate.plan, rows = planItems(p);
@@ -276,10 +338,12 @@ async function openPlan(ev) {
 // The graph canvas (the old Graph tab): click any dot to read its source.
 function drawGraph() {
   if (!canvas) {
-    canvas = new GraphCanvas($('#graphHost'), { onSelect: n => { if (n) $('#nodeInfo').innerHTML = nodeCard(wf, n); } });
+    canvas = new GraphCanvas($('#graphHost'), { onSelect: n => { if (n) { $('#nodeInfo').innerHTML = nodeCard(wf, n); $('#graphHost .gc-pulse')?.classList.remove('gc-pulse'); } } });
     $('#legend').innerHTML = Object.entries(LAYERS).filter(([k]) => k !== 'hub' && k !== 'taste').map(([k, v]) => `<span class="l-${k}">${v.name}</span>`).join('');
   }
   canvas.setData(wf.neighbourhood(pid(), +$('#hops').value));
+  // one dot pulses until a dot is tapped: the ingredient the Keep it true step will switch
+  $(`#graphHost [data-key="Ingredient|${state.market === 'us' ? 'en:pea-protein' : 'en:coconut-oil'}"]`)?.classList.add('gc-pulse');
 }
 
 // ---------- the map's geometry for the current market ----------
@@ -332,15 +396,22 @@ function startTaste() {
         <div class="thumb" aria-hidden="true">${renderPage({ name: wf.productName(pid()), plan, lines, facts, recipe, design, k, interactive: false, showWhy: false })}</div>
         <div class="cap"><b title="${esc(nice(pole.technique))}">${esc(pole.label)}</b></div></div>`;
     }).join('');
-    $('#pairOptions').querySelectorAll('.opt').forEach(o => {
-      const pick = () => {
-        answers[p.dim] = +o.dataset.end ? 0.85 : 0.15;
-        i += 1;
-        if (i < pairs.length) next(); else finishTaste(answers, info);
-      };
-      o.addEventListener('click', pick);
-      o.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); pick(); } });
+    let busy = false;
+    const opts = [...$('#pairOptions').querySelectorAll('.opt')];
+    const pick = o => { // the pick rings red and grows, the other fades, then the next pair comes in
+      if (busy) return; busy = true;
+      answers[p.dim] = +o.dataset.end ? 0.85 : 0.15;
+      o.classList.add('picked'); opts.forEach(x => { if (x !== o) x.classList.add('faded'); });
+      setTimeout(() => { i += 1; if (i < pairs.length) next(); else finishTaste(answers, info); }, REDUCED.matches ? 0 : 250);
+    };
+    opts.forEach(o => {
+      o.addEventListener('click', () => pick(o));
+      o.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); pick(o); } });
     });
+    $('#pairOptions').onkeydown = ev => { // left and right arrows pick too
+      const o = { ArrowLeft: opts[0], ArrowRight: opts[1] }[ev.key];
+      if (o) { ev.preventDefault(); pick(o); }
+    };
     $('#pairOptions .opt')?.focus();
   };
   $('#tasteSkip').onclick = () => finishTaste({}, info);
@@ -362,7 +433,11 @@ function startProfile() {
   const p = state.pos?.[state.market] || posFor({}, info);
   const t = styleAt(p[0], p[1], info);
   const words = tasteWords(info);
-  $('#profileTitle').textContent = `Your taste: ${words ? words.join(', ') : 'in the middle'}`;
+  $('#tasteChips').innerHTML = (words || ['in the middle']).map((w, j) => `<li style="--i:${j}">${esc(w)}</li>`).join('');
+  $('#tasteChips').setAttribute('aria-label', `Your taste: ${words ? words.join(', ') : 'in the middle'}`);
+  const plan = wf.pagePlan(pid(), state.viewer); // your page, drawn in your taste
+  $('#profilePage').innerHTML = renderPage({ name: wf.productName(pid()), plan, lines: wf.lines(pid()), facts: wf.facts(pid()), recipe: recipeNotes(wf, pid()),
+    design: wf.designAt(pid(), state.viewer, p[0], p[1], plan), k: decode(t, wf.palettes()), interactive: false, showWhy: false });
   const leans = wf.saveTaste(pid(), t);
   $('#profileDims').innerHTML = pairs.map(pr => {
     const v = t[pr.dim] ?? 0.5;
@@ -383,16 +458,33 @@ function startProfile() {
 // ---------- step 4: reader ----------
 function startReader() {
   show('stepReader'); setStep('reader'); restart = startReader;
-  const paint = () => {
+  const short = v => READER_SHORT[v.id] || { name: readerName(v), icon: 'page', word: '', worryIcon: 'page' };
+  const paint = (prev = null) => {
     $('#readerOptions').innerHTML = viewers.map(v => `<button type="button" data-v="${v.id}" aria-pressed="${v.id === state.viewer}">
-      <b>${esc(readerName(v))}</b><span>${esc(askFirst(wf, pid(), v.id))}</span></button>`).join('');
+      <span class="r-ic">${icon(short(v).icon)}</span><b>${esc(short(v).name)}</b><span class="r-worry">${icon(short(v).worryIcon)}${esc(short(v).word)}</span>
+      <span class="sr-only">${esc(readerName(v))}. ${esc(askFirst(wf, pid(), v.id))}</span></button>`).join('');
+    $('#readerFull').innerHTML = viewers.map(v => `<li><b>${esc(readerName(v))}</b> ${esc(askFirst(wf, pid(), v.id))}</li>`).join('');
+    outline(prev);
     $('#readerOptions').querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
-      state.viewer = b.dataset.v; save('viewer', state.viewer); $('#readerSelect').value = state.viewer; paint();
+      const was = state.viewer;
+      state.viewer = b.dataset.v; save('viewer', state.viewer); $('#readerSelect').value = state.viewer; readerIcon(); paint(was);
       $(`#readerOptions [data-v="${b.dataset.v}"]`).focus();
     }));
   };
   paint();
   $('#readerNext').onclick = () => openStudio('design');
+}
+
+// The tiny page outline under the reader cards: one bar per section in this reader's order, the first answer in red.
+// After a tap the red bar starts where that answer sat for the reader before, and slides to the top.
+function outline(prev) {
+  const plan = wf.pagePlan(pid(), state.viewer).map(s => s.concern);
+  const from = prev ? wf.pagePlan(pid(), prev).map(s => s.concern).indexOf(plan[0]) : 0;
+  $('#readerOutline').innerHTML = '<li class="o-hero"></li>' + plan.map((c, i) => `<li class="${i ? '' : 'o-first'}"${i ? '' : ` style="--from:${Math.max(0, from)}"`}></li>`).join('');
+}
+function readerIcon() {
+  $('#readerIcon').innerHTML = icon(READER_SHORT[state.viewer]?.icon || 'page');
+  $('#readerSelect').title = readerName(viewers.find(v => v.id === state.viewer) || { id: state.viewer });
 }
 
 // ---------- steps 5 to 7: controls on the left, the preview on the right ----------
@@ -410,6 +502,10 @@ function openStudio(to = view) {
     : [{ swap: 'en:coconut-oil', with: 'en:ghee' }, 'coconut oil', 'ghee'];
   $('#tryFirst').dataset.try = JSON.stringify(tryEdit);
   $('#story').textContent = `Your supplier switches ${from} to ${into}.`;
+  $('#swapFrom').textContent = from; $('#swapTo').textContent = into;
+  $('#studio').dataset.view = view;
+  $('#studio').classList.remove('open');
+  if (!state.undoKey) $('#tryFirst').textContent = 'Make the switch';
   buildSliders();
   setupMap();
   refreshPlan();
@@ -425,14 +521,27 @@ function setupMap() {
   if (!map) map = new DesignMap($('#mapHost'), { onMove: (x, y) => { state.moved = true; $('#mapHost').classList.remove('fresh'); schedule(x, y); } });
   map.setData(info.points, info.axes);
   $('#mapHost').classList.toggle('fresh', !state.moved); // the ring pulses until it is first moved
+  // first visit: a ghost dot leaves the ring and comes back, once. With reduced motion, three words say it instead.
+  $('#mapDrag').hidden = state.moved || !REDUCED.matches;
+  if (!state.moved && !REDUCED.matches && !ghosted) {
+    ghosted = true;
+    requestAnimationFrame(() => {
+      const c = $('#mapHost .dm-core')?.getBoundingClientRect(), h = $('#mapHost').getBoundingClientRect();
+      if (!c || !c.width) return;
+      const g = $('#mapGhost');
+      g.style.left = `${c.left - h.left + c.width / 2}px`; g.style.top = `${c.top - h.top + c.height / 2}px`;
+      g.classList.add('go');
+    });
+  }
   $('#modelCard').textContent = `Our own small model places ${info.points.length.toLocaleString('en-US')} real page sections on this map by the techniques they use. `
-    + 'It trains in seconds and runs in this tab. It has not been tested with people.';
+    + 'It trains in seconds and runs in this tab. It has not been tested with people. '
+    + `Left: ${info.axes.x.low.map(nice).join(', ')}. Right: ${info.axes.x.high.map(nice).join(', ')}. Top: ${info.axes.y.high.map(nice).join(', ')}. Bottom: ${info.axes.y.low.map(nice).join(', ')}.`;
   const p = state.pos?.[state.market] || posFor({}, info);
   map.place(p[0], p[1], { emit: false });
   schedule(p[0], p[1]);
 }
 
-let frame = 0, pending = null;
+let frame = 0, pending = null, ghosted = false;
 function schedule(x, y) {
   pending = [x, y];
   if (frame) return;
@@ -472,7 +581,8 @@ function draw(x, y) {
     cards: wf.patternCards(), roles: sectionRoles(wf, state.plan), kept: state.moved ? topWorry(wf, state.viewer) : null });
   $('#surfaces').innerHTML = renderSurfaces({ lines: args.lines, changed: state.changed, old: state.old, uses: state.showWhy ? usesOf() : null });
   map.strings(design);
-  $('#latency').textContent = kept.length ? 'Nothing new here. Keeping the last layout.' : `Relate answered in ${ms.toFixed(0)} ms`;
+  $('#latency').textContent = kept.length ? 'Nothing new here. Keeping the last layout.' : `Relate ${ms.toFixed(0)} ms`;
+  $('#latency').title = kept.length ? '' : `Relate answered in ${ms.toFixed(0)} ms`;
   state.pos = { ...(state.pos || {}), [state.market]: [x, y] };
   save('pos', state.pos);
   markSurfaces();
@@ -577,39 +687,47 @@ function undo(key) {
   state.changed = new Set(); state.old = {}; state.lastEdit = null;
   $('#why').hidden = true; showStory(true);
   refreshPlan(); renderFacts();
-  $('#tryFirst').focus();
+  if ($('#moreSheet').hidden) $('#tryFirst').focus();
 }
 
-// The story line and its button; after the switch its result takes their place (copy deck 3.9).
-const showStory = on => { $('#story').hidden = $('#tryFirst').parentElement.hidden = !on; };
-// Every why panel: a one-line result, then the body, then its buttons.
+// Before a change: the two chips and "Make the switch". After: the count, the chain and "Undo" on the same button.
+const showStory = on => {
+  $('#swapChips').hidden = !on; $('#ttSum').hidden = on;
+  if (on) { state.undoKey = null; $('#tryFirst').textContent = 'Make the switch'; }
+};
+// Every why panel: a one-line result, then the body behind Why. A message with no body (an error) stays on screen.
 function whyShell(sum, body, more = '') {
   const why = $('#why'); why.hidden = false;
-  showStory(true);
-  why.innerHTML = `<p class="why-sum">${esc(sum)}</p>${body}${more ? `<p class="why-btns">${more}</p>` : ''}`;
+  why.innerHTML = `<p class="why-sum${body ? ' why-only' : ''}">${esc(sum)}</p>${body ? `<div class="why-only">${body}${more ? `<p class="why-btns">${more}</p>` : ''}</div>` : ''}`;
 }
 
 // ---------- why: an Iris-like string, plus the depth flip ----------
 function renderWhy(res, change, ctx, key) {
   const why = $('#why');
   const { sum, body, more, pick } = whyParts(res, change, ctx, state.plan);
-  whyShell(sum, body, more);
-  showStory(key !== `${state.market}|${$('#tryFirst').dataset.try}`);
-  if ($('#tryFirst').parentElement.hidden) why.focus(); // the pressed button is gone: focus its result
+  whyShell(sum, body || ' ', more);
+  $('#ttSum').innerHTML = ttSumHtml(res, change, ctx);
+  showStory(false);
+  state.undoKey = key; $('#tryFirst').textContent = 'Undo'; // the same button takes the change back
+  $('#ttSum').querySelectorAll('.tt-n').forEach(b => countUp(b, +b.dataset.n, 700));
+  $('#ttSum').classList.toggle('play', !REDUCED.matches);
+  if (!$('#moreSheet').hidden) closeSheet(); // a change from the sheet: show its result on the panel
+  firstChange();
   if (!pick) return;
   why.querySelectorAll('.why-list button').forEach(b => b.addEventListener('click', () => {
     why.querySelectorAll('.why-list button').forEach(x => x.classList.toggle('dark', x === b));
     drawPath(res.lines.find(x => x.claim === b.dataset.claim), change);
   }));
-  $('#whyMore').onclick = ev => {
-    const open = $('#whyList').hidden; $('#whyList').hidden = !open;
-    ev.currentTarget.setAttribute('aria-expanded', String(open)); ev.currentTarget.textContent = open ? 'Hide the lines' : 'Show the lines';
-  };
-  $('#whyUndo').onclick = () => undo(key);
   drawPath(pick, change);
+}
+// On a wide screen the preview scrolls itself to the first rewritten line.
+function firstChange() {
+  const el = document.querySelector(`#${state.surf === 'page' ? 'viewPage' : 'surfaces'} .pg-new`);
+  if (el && innerWidth > 980) el.scrollIntoView({ block: 'center', behavior: REDUCED.matches ? 'auto' : 'smooth' });
 }
 
 function drawPath(line, change) {
+  state.lastPath = [line, change]; // drawn again when Why opens: a hidden panel has no size to draw in
   const host = $('#whyPath');
   host.innerHTML = pathHtml(wf, line, change);
   const nodes = [...host.querySelectorAll('.node')];
@@ -717,6 +835,7 @@ $('#recallBtn').addEventListener('click', async () => {
 // ---------- events ----------
 document.addEventListener('click', ev => {
   const t = ev.target.closest('[data-try]');
+  if (t && t.id === 'tryFirst' && state.undoKey) { undo(state.undoKey); return; }
   if (t) {
     const change = JSON.parse(t.dataset.try), key = `${state.market}|${t.dataset.try}`, story = state.stories[key];
     if (applied(wf.recipe(pid()), change, wf.facts(pid()), story?.change)) { // already in, even after a market round trip or another change
@@ -770,7 +889,7 @@ document.addEventListener('change', ev => {
   if (inp && inp.value !== '') doEdit({ fact: inp.dataset.fact, value: +inp.value });
 });
 $('#readerSelect').addEventListener('change', ev => {
-  state.viewer = ev.target.value; save('viewer', state.viewer); clearOutputs(); $('#why').hidden = true; showStory(true);
+  state.viewer = ev.target.value; save('viewer', state.viewer); readerIcon(); clearOutputs(); $('#why').hidden = true; showStory(true);
   if (!$('#stepReader').hidden) { startReader(); return; }
   if ($('#studio').hidden) return; // no page yet to replan
   refreshPlan();
@@ -821,7 +940,8 @@ ${metaTags(l, wf.facts(pid()), state.market, wf.productName(pid()), shipUrl())}
 <body>${cleanPage()}</body></html>`;
 }
 let files = {};
-const CARDS = [['Page', 'page', 'page.html'], ['Ads', 'ads', 'ads.txt'], ['Google result', 'google', 'google.txt'], ['AI answer', 'ai', 'ai-answer.txt'], ['Email', 'email', 'email.txt']];
+const CARDS = [['Page', 'page', 'page.html', 'page'], ['Ads', 'ads', 'ads.txt', 'megaphone'], ['Google', 'google', 'google.txt', 'magnifier'],
+  ['AI answer', 'ai', 'ai-answer.txt', 'bubble'], ['Email', 'email', 'email.txt', 'envelope']];
 function renderShip() {
   const l = wf.lines(pid()), f = wf.facts(pid()), name = wf.productName(pid());
   const ad = adParts(l); // too few true lines: the export leaves the ad out
@@ -857,9 +977,13 @@ function renderShip() {
     'product.png': ['image/png', () => fetch('img/product.png').then(r => { if (!r.ok) throw new Error(`img/product.png: HTTP ${r.status}`); return r.arrayBuffer(); })],
     'keywords.txt': ['text/plain', () => kw],
   };
-  $('#growCards').innerHTML = CARDS.map(([label, surf, file]) => `<li><b>${label}</b>
-    <button class="pill small ghost" type="button" data-why="${surf}" aria-label="Show: ${label}">Show</button>
-    <button class="pill small" type="button" data-dl="${file}" aria-label="Download: ${label}">Download</button></li>`).join('');
+  // the gallery: each surface as a live card drawn from the graph as it is now; a red dot where lines were rewritten
+  const hit = new Set([...state.changed].map(surfaceOf)), p = state.pos?.[state.market] || posFor({}, state.info);
+  const page = renderPage({ ...pageArgs(), design: state.design, k: decode(styleAt(p[0], p[1], state.info), wf.palettes()), changed: state.changed, old: state.old, interactive: false, showWhy: false });
+  const surfs = renderSurfaces({ lines: l, changed: state.changed, old: state.old });
+  $('#growCards').innerHTML = CARDS.map(([label, surf, , ic], i) => `<li class="g-${surf}" style="--i:${i}"><button type="button" class="g-card${hit.has(surf) ? ' has-dot' : ''}" data-why="${surf}">
+    <span class="g-label">${icon(ic)}${label}${hit.has(surf) ? '<span class="sr-only"> (lines changed)</span>' : ''}</span>
+    <span class="g-thumb" aria-hidden="true">${surf === 'page' ? page : `<span class="surfaces" data-show="${surf}">${surfs}</span>`}</span></button></li>`).join('');
   $('#ship').innerHTML = `
     <label class="ship-url">Page address <input id="shipUrl" type="url" value="${esc(url)}" spellcheck="false"></label>
     <ul class="ship-list">
@@ -878,8 +1002,10 @@ function renderShip() {
     </ul>
     <div class="ship-item"><b>Hand it to an agent</b><p>Run Whyform as an MCP server so a coding agent can grow the page through the same graph.</p><pre class="sf-code">${esc(mcp)}</pre><p>Hosted, no install: what-if only, nothing is kept. Or run it from a clone:</p><pre class="sf-code">${esc(mcpLocal)}</pre></div>`;
   $('#shipUrl').onchange = () => { renderShip(); $('#shipUrl').focus(); }; // the rerender replaces the input
+  const more = Object.keys(files).length - CARDS.length; // files that have no card of their own
+  $('#moreFilesSum').innerHTML = `${icon('files')}+${more}`;
+  $('#moreFilesSum').setAttribute('aria-label', `More files: ${more}`);
 }
-const KIT_NOTE = 'Drafts for a person to approve. No traffic or ranking is promised.';
 async function dl(file) {
   const [type, make] = files[file];
   let body;
@@ -888,17 +1014,34 @@ async function dl(file) {
 }
 $('#viewShip').addEventListener('click', ev => {
   const d = ev.target.closest('[data-dl]'), w = ev.target.closest('[data-why]');
-  if (d) { $('#kitNote').textContent = KIT_NOTE; dl(d.dataset.dl); } // a new click clears an old failure
-  if (w) { // that surface in the preview; the header's Why stays the one Why control
-    setSurf(w.dataset.why);
-    $('.right2').scrollIntoView({ block: 'start' });
-  }
+  if (d) { $('#kitNote').textContent = ''; dl(d.dataset.dl); } // a new click clears an old failure
+  if (w) openCard(w.dataset.why);
 });
+// A card opens large, as the preview of that surface with its Why lines and its own Download. Escape or Close shuts it.
+let cardFrom = null;
+function openCard(surf) {
+  cardFrom = document.activeElement;
+  setSurf(surf);
+  $('#studio').classList.add('open');
+  $('#surfDl').dataset.dl = CARDS.find(c => c[1] === surf)[2];
+  $('#surfDl').setAttribute('aria-label', `Download ${CARDS.find(c => c[1] === surf)[0]}`);
+  $('#previewClose').focus();
+}
+function closeCard() {
+  if (!$('#studio').classList.contains('open')) return;
+  $('#studio').classList.remove('open');
+  cardFrom?.focus();
+}
+$('#previewClose').addEventListener('click', closeCard);
+$('#surfDl').addEventListener('click', () => { $('#kitNote').textContent = ''; dl($('#surfDl').dataset.dl); });
+$('#preview').addEventListener('keydown', ev => { if (ev.key === 'Escape') closeCard(); });
 $('#kitBtn').addEventListener('click', async () => { // one file at a time: the browser may ask once to allow several downloads
-  $('#kitNote').textContent = KIT_NOTE;
+  $('#kitNote').textContent = '';
+  const btn = $('#kitBtn');
   for (const file of ['page.html', 'copy.txt', 'schema.json', 'llms.txt', 'sitemap.xml', 'robots.txt', 'keywords.txt', 'brand.json', 'tokens.json', 'brand.css', 'brand.md', 'wordmark.svg', 'product.png']) {
     await dl(file); await new Promise(r => setTimeout(r, 250));
   }
+  btn.classList.add('done'); setTimeout(() => btn.classList.remove('done'), 2000); // a tick on the button for two seconds
 });
 
 // ---------- graph canvas controls ----------
@@ -910,18 +1053,13 @@ $('#hops').addEventListener('input', ev => { $('#hopsVal').textContent = ev.targ
 $('#spacing').addEventListener('input', ev => { $('#spacingVal').textContent = `${ev.target.value}%`; canvas?.setSpacing(ev.target.value / 100); });
 $('#fitBtn').addEventListener('click', () => canvas?.fit());
 $('#restoreBtn').addEventListener('click', () => { $('#spacing').value = 100; $('#spacingVal').textContent = '100%'; canvas?.resetPlacements(); });
-$('#srcBtn').addEventListener('click', ev => {
-  state.showWhy = !state.showWhy;
-  ev.currentTarget.setAttribute('aria-pressed', String(state.showWhy));
-  const [x, y] = state.pos[state.market]; draw(x, y);
-});
-// Every "?" popover: Escape or a click outside closes it.
+// The gear and the More files chip: Escape or a click outside closes them.
 document.addEventListener('keydown', ev => {
-  const pop = ev.target.closest?.('details.pop');
+  const pop = ev.target.closest?.('details.gear, details.more-files');
   if (ev.key === 'Escape' && pop?.open) { pop.open = false; pop.querySelector('summary').focus(); }
 });
 document.addEventListener('click', ev => {
-  for (const pop of document.querySelectorAll('details.pop[open]')) if (!pop.contains(ev.target)) pop.open = false;
+  for (const pop of document.querySelectorAll('details.gear[open]')) if (!pop.contains(ev.target)) pop.open = false;
   if (!$('#resetAsk').hidden && !ev.target.closest('.reset')) resetAsk(false, false);
 });
 

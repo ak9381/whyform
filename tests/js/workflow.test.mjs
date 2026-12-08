@@ -7,7 +7,7 @@ import { Whyform } from '../../docs/js/engine.js';
 import { STEPS } from '../../docs/js/journey.js';
 import { readerName } from '../../docs/js/labels.js';
 import { NEUTRAL, PATTERNS, decode, renderPage } from '../../docs/js/page.js';
-import { recipeNotes, sectionRoles, topWorry, keepSlots, pathHtml, whyParts, undoOf, nodeCard, surfaceOf, askFirst } from '../../docs/js/views.js';
+import { recipeNotes, sectionRoles, topWorry, keepSlots, pathHtml, whyParts, undoOf, nodeCard, surfaceOf, askFirst, ttSumHtml } from '../../docs/js/views.js';
 
 const root = new URL('../../', import.meta.url);
 const read = p => fs.readFileSync(new URL(p, root));
@@ -100,8 +100,10 @@ test('workflow: the result lines use the copy deck', async () => {
   assert.match(t, /One hop finds nothing\. The graph finds milk 2 hops up\./);
   assert.match(t, /Kept: the returns answer[^.]*\. Approved and still true\./);
   assert.match(t, /Approved, now untrue: [^.]+\. Rewritten\./);
-  assert.match(t, /Show the lines/);
-  assert.match(t, /Undo/);
+  assert.doesNotMatch(p.body, /id="whyList"[^>]*hidden/); // the list is open behind Why
+  const sum = text(ttSumHtml(res, WHEY, ctx));
+  assert.match(sum, /^ ?11 lines rewritten whey milk 2 hops 1 kept 11 lines rewritten\. One hop finds nothing\. The graph finds milk 2 hops up: /);
+  assert.equal((ttSumHtml(res, WHEY, ctx).match(/<li/g) || []).length, 4, 'four dots: the changed ingredient to the allergen');
   const none = whyParts({ lines: [], changed_facts: [], untouched_approved: [] }, { fact: 'mrp' }, { planBefore, deep: [], oneHopAfter: [] }, wf.pagePlan(US, 'allergy-parent'));
   assert.equal(none.sum, 'Nothing depended on that. No lines changed.');
 });
@@ -138,6 +140,20 @@ test('fix round 1: a one-row zigzag has no empty art; the rival reads mid-senten
   assert.doesNotMatch(zig.slice(0, zig.indexOf('</section>')), /t-zig-art/);
   assert.match(wf.lines(US)['compare.rival'], /^Unlike the usual protein bar/);
   const js = read('docs/js/studio.js').toString();
-  assert.match(js, />Show<\/button>/);
+  assert.match(js, /class="g-card\$\{[^}]+\}" data-why="\$\{surf\}">/); // a Grow card is one real button that opens its surface
   assert.doesNotMatch(js, /data-why="\$\{surf\}"[^>]*>Why</);
+});
+
+test('visual first: every honesty label keeps its short form on the first layer, and no claim of a run or approval', () => {
+  const html = read('docs/studio.html').toString(), landing = read('docs/index.html').toString();
+  const visible = h => h.replace(/<(script|style)[\s\S]*?<\/\1>/g, ' ');
+  for (const label of ['Fictional bar, real ingredients', 'No AI model ran', 'Structure only. No affiliation.', 'Sample numbers, fictional brand',
+    '<span class="ship-note">Drafts for a person</span>', 'Real data, by code or recall number. Drafts for a person.']) assert.ok(html.includes(label), label);
+  assert.ok(landing.includes('Fictional brand, real ingredient data'));
+  // the More sheet opens with its label, before any real data in it
+  assert.ok(html.indexOf('Real data, by code or recall number.') < html.indexOf('id="recallBtn"'));
+  for (const bad of [/\bprevents?\b/i, /\bsafe\b/i, /\bcompliant\b/i, /\bagent ran\b/i, /owner approved/i]) assert.doesNotMatch(visible(html), bad);
+  // one Why per step, real buttons that toggle
+  const whys = html.match(/<button class="pill small ghost why-btn" type="button"[^>]*aria-pressed="false">Why<\/button>/g) || [];
+  assert.equal(whys.length, 7, 'brief, graph, pairs, taste result, reader, grow and the preview bar');
 });

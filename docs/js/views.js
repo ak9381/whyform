@@ -3,6 +3,7 @@
 import { money } from './claims.js';
 import { lineName, nice, factName, factSteps } from './labels.js';
 import { lines, facts, allergenPath } from './catalogue.js';
+import { icon } from './icons.js';
 
 export const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
@@ -148,7 +149,6 @@ export function whyParts(res, change, ctx, plan) {
   const flip = !('fact' in change) && fresh.length && !ctx.oneHopAfter.some(c => c.allergen === fresh[0].allergen)
     ? `<p class="flip"><span>One hop finds nothing.</span><span>The graph finds ${esc(nice(fresh[0].allergen))} ${up} hop${up === 1 ? '' : 's'} up.</span></p>` : '';
   const lead = plan[0]?.concern, moved = ctx.planBefore[0] !== lead ? ` The ${lead} answer moved to the top.` : '';
-  const undo = '<button class="pill small ghost" type="button" id="whyUndo">Undo</button>';
   if (!res.lines.length) return { sum: 'Nothing depended on that. No lines changed.', more: '', pick: null, body: flip };
   const pick = res.lines.find(l => l.claim === 'faq.allergens') || res.lines[0];
   const kept = res.untouched_approved.map(lineName), n = res.lines.length;
@@ -158,12 +158,32 @@ export function whyParts(res, change, ctx, plan) {
     pick,
     sum: `${n} line${n > 1 ? 's' : ''} rewritten.${moved}`,
     body: `${flip}
-    <div class="why-list" id="whyList" role="group" aria-label="Lines that changed" hidden>${res.lines.map(l => `<button class="pill small${l === pick ? ' dark' : ''}" type="button" data-claim="${l.claim}" title="${l.claim}">${esc(lineName(l.claim))}</button>`).join('')}
+    <div class="why-list" id="whyList" role="group" aria-label="Lines that changed">${res.lines.map(l => `<button class="pill small${l === pick ? ' dark' : ''}" type="button" data-claim="${l.claim}" title="${l.claim}">${esc(lineName(l.claim))}</button>`).join('')}
       ${untrue.length ? `<p class="why-note">Approved, now untrue: ${esc(untrue.join(', '))}. Rewritten.</p>` : ''}</div>
     <div class="why-path" id="whyPath"></div>
     ${kept.length ? `<p class="why-note">Kept: the ${esc(kept.map(low).join(' and the '))}. Approved and still true.</p>` : ''}`,
-    more: `<button class="pill small ghost" type="button" id="whyMore" aria-expanded="false" aria-controls="whyList">Show the lines</button> ${undo}`,
+    more: '', // the list is open behind Why; the switch button itself turns into Undo
   };
+}
+
+// Keep it true, first layer: the count, the hop chain (a cross on the hop that finds nothing, red on to the allergen) and
+// the kept count. Every number comes from the change's result. The sentence for screen readers carries the same facts.
+export function ttSumHtml(res, change, ctx) {
+  const n = res.lines.length, kept = res.untouched_approved.length;
+  const had = new Set((ctx.deepBefore || []).map(c => c.allergen)), fresh = ctx.deep.find(c => !had.has(c.allergen));
+  const said = [`${n} line${n === 1 ? '' : 's'} rewritten.`];
+  let chain = '';
+  if (fresh && !('fact' in change)) {
+    const ids = [...fresh.path, fresh.allergen], up = fresh.path.length - 1;
+    const missed = !ctx.oneHopAfter.some(c => c.allergen === fresh.allergen);
+    chain = `<div class="chain" aria-hidden="true"><span class="ch-end">${esc(nice(ids[0]).split(' ')[0])}</span><ol>${ids.map((id, i) =>
+      `<li class="${i === 1 && missed ? 'x' : ''}" title="${esc(nice(id))}" style="--i:${i}"><i></i></li>`).join('')}</ol><span class="ch-end red">${esc(nice(fresh.allergen))}</span></div>
+      <p class="ch-hops" aria-hidden="true">${up} hop${up === 1 ? '' : 's'}</p>`;
+    said.push(`${missed ? 'One hop finds nothing. ' : ''}The graph finds ${nice(fresh.allergen)} ${up} hop${up === 1 ? '' : 's'} up: ${ids.map(nice).join(', ')}.`);
+  }
+  if (kept) said.push(`${kept} approved line${kept === 1 ? '' : 's'} kept.`);
+  return `<p class="tt-big" aria-hidden="true"><b class="tt-n" data-n="${n}">${n}</b><span>line${n === 1 ? '' : 's'} rewritten</span></p>${chain}`
+    + (kept ? `<p class="tt-kept" aria-hidden="true">${icon('lock')}${kept} kept</p>` : '') + `<p class="sr-only">${esc(said.join(' '))}</p>`;
 }
 
 // A chip change's story, {res, old}, as the page highlights: the lines it rewrote and what they said before.
@@ -223,7 +243,7 @@ export function vpathHtml({ steps, line, badges }) {
     ? `<div class="pc"><ul class="pc-badges">${badgeList(line.after).map(b => `<li>${esc(b)}</li>`).join('')}${
       badgeList(line.before).filter(b => !badgeList(line.after).includes(b)).map(b => `<li class="gone"><del>${esc(b)}</del></li>`).join('')}</ul></div>`
     : `<div class="pc"><del>${esc(line.before)}</del><ins>${esc(line.after)}</ins></div>`;
-  return steps.map(([shape, colour, id, rel, label = nice(id)]) => `<li class="vp ${shape} ${colour}"><span class="mark" aria-hidden="true"></span><span class="mono" title="${esc(id)}">${esc(label)}</span> <span class="rel">${esc(rel)}</span></li>`).join('')
+  return steps.map(([shape, colour, id, rel, label = nice(id)]) => `<li class="vp ${shape} ${colour}" title="${esc(rel)}"><span class="mark" aria-hidden="true"></span><span class="mono" title="${esc(id)}">${esc(label)}</span> <span class="rel">${esc(rel)}</span></li>`).join('')
     + `<li class="vp vp-end"><span class="mark" aria-hidden="true"></span>${card}</li>`;
 }
 
