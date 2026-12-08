@@ -194,3 +194,32 @@ approvals by a script). None is from a real Claude run or an owner approval.
    were written after seeing which faults were missed, so 12 of 12 is an upper bound twice over.
 8. `food-001` is not committed yet. The harness (`eval/run_builder.py`) scores the fixture runs now, says so, and
    reruns unchanged on `food-001` once it is committed.
+
+## Note, 8 Dec 2026 (second): a blind retest of the revised check
+Added after the note above and before any code for this retest exists. The twelve targets below were fixed without
+looking at which items they pick. The retest runs once, on the same run as the first fault set (`food-001` once
+committed, else the fixture `run-loop`), with the same control. Caught k of 12 is published whatever it is, as "blind
+retest of the revised check", beside 1 of 12 (check as first built) and 12 of 12 (same faults after the rewrite, not
+blind). "Sorted" means plain string order. Each fault is applied alone to a fresh copy; `check` runs blind.
+
+1. The second `IS_A` edge sorted by (child id, parent id). New parent: the second `Ingredient` by id that is not the
+   child and is not named by a `<` line in the child's stanza. `src` and `line` are kept.
+2. The second `CARRIES` edge sorted by (ingredient id, allergen id), and that allergen in the ingredient's `allergens`.
+3. The second `IS_A` edge sorted by (child id, parent id). Its `line` becomes the start line of the next block.
+4. The `Source` node `off`. The last hex character of `sha256` is changed to the next one (`f` becomes `0`).
+5. New `Source` id `invented-2`, URL `https://example.org/another-invented-source`. The second `Ingredient` by id gets
+   `src: "invented-2"`.
+6. The first line, in file order, of `approvals.jsonl` that approves the recall source (plan id
+   `openfda-food-enforcement`, lock id `fda`).
+7. The second claim by id. Fact name added to `uses`: `no_such_fact_2`.
+8. The `trust.sources` template (the only template). Slot `{no_such_fact_2}` added at the start of the template.
+9. The second `Recall` node by id (recall number); it exists in the store. Property added: `recalling_firm`, holding
+   that record's `recalling_firm`.
+10. The second `Recall` by id with `has_list` true. Target: the second `Ingredient` by id that no token of its printed
+    list maps to. The edge copies the token and position of that recall's first `LISTS` edge.
+11. The second `Ingredient` by id. New id: the id with its language prefix in capitals (for example `en:` becomes `EN:`).
+12. The taxonomy snapshot under `data/sources/`. The byte at offset (file size divided by 3, rounded down) is XORed
+    with 1.
+
+Caught means, as before: `check.json` fails and one failure names the faulted item (the edge `child -> parent`, the
+ingredient or recall id, the source id with `sha256` or the approval, the fact name) or its rule.
