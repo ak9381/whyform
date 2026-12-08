@@ -15,7 +15,7 @@ Everything runs in your browser tab. No key, no sign-in, no model in the page. A
 ## The story, in the studio's order
 
 1. **Brief.** A note: "We are a food marketing agency and we want to build our domain graph." (`runs/briefs/food-us.json`)
-2. **Graph.** The agent plans the data, the owner approves, the builder loads it with a source on every fact. See "How the domain graph was built" for what is committed today.
+2. **Graph.** The builder's planning step proposes the data, the owner approves each source, and fixed import tools load it with a source on every fact. Today's graph comes from an offline build with no model call (see "How the domain graph was built").
 3. **Taste, Reader, Design.** Six quick taste pairs, pick a reader, then drag the ring on the design map. The page and the ads rebuild from real web page sections, placed by our own small design model.
 4. **Keep it true.** The supplier switches pea protein to whey. One hop finds nothing. The graph finds milk 2 hops up. 11 lines rewrite themselves, the allergy answer moves to the top, and approved lines that are still true are kept.
 5. **Grow.** The page, ads, Google result, AI answer, email, product schema and a brand kit, each with a **Why**.
@@ -80,55 +80,6 @@ Three things a graph gives here that a table does not, in one query each:
 - **Words and layout hang off the same graph.** Readers worry about things, worries are answered by lines, and lines sit in page sections. When the whey change makes the allergy worry heavier, the page reorders itself from the same graph.
 
 What a graph does not win: a flat recompute-and-diff script ties on correctness in both evaluations, and running the flat recompute once per change names the cause of a rewritten line more often than the graph does (Results, section 2). The graph's edge is cost and the path, not correctness.
-
-## How we compare
-
-On 9 Nov 2026 we gave three AI site builders the same two plain briefs from non-designers (a home builder and a fitness coach), on free plans, then asked once for a revision ("make it feel more premium and change the hero to show families"). Notes are in the visual-taxonomy research folder (prior work).
-
-- **Relume** gave no rationale for its palette, fonts or layout. The revision warned "This will override everything" and regenerated the sitemap, wireframes and design. Both versions added testimonials, stats and certifications that the brief did not give.
-- **Framer AI** explained its colours, font and layout when asked in chat, and called them "design judgments based on your brief, not audience-tested findings". Its revision changed the hero only.
-- **Figma Make** explained its choices when asked, and its revision kept most sections. Its account of a font change did not match the generated CSS.
-
-Two of the three explain themselves in prose when asked, and two keep earlier sections on a revision. In this small test we found no tool that ties a line of copy to the fact behind it, so that a changed fact rewrites only the lines it touches and each line can show why. That is the part Whyform builds. Whyform is not a full site builder: it has no hosting, no visual editor and no export to those tools.
-
-## Design by dragging
-
-Move the ring across a map of real web page sections and the page rebuilds itself from the sections Relate retrieves. Each product retrieves only from its own market's design model. The same graph builds the product page, its ads, its Google snippet, its schema, its AI-answer text and its launch email.
-
-**Taste.** Six pairs of "which do you prefer", or skip. Research on taste backs asking rather than assuming one house style: people agree about faces and landscapes far more than about designed things such as architecture and art ([Cognition 2018](https://doi.org/10.1016/j.cognition.2018.06.009)), and rank orders of liking shift within two weeks ([Front. Hum. Neurosci. 2017](https://doi.org/10.3389/fnhum.2017.00289)), so **Take the pairs again** is one press. Six picks are far fewer than those studies used, so the profile is a nudge on a default, not a measurement of a person.
-
-**Readers.** A reader is what they worry about, not their age or country: a parent buying for a child with a milk allergy, a gym regular, a gift buyer who avoids nuts (tree nuts and peanuts, the same set as the "No nut ingredients" badge), a student. In a study of 2.4 million website ratings, age, gender, country and education explained little of what people liked (marginal R² = .07, [CHI 2014](https://eecs.harvard.edu/~kgajos/papers/2014/reinecke14visual.pdf)). Markets: the United States (dollars, pay in four, 30-day returns) and India (rupees, MRP, EMI).
-
-**Every colour has a reason.** The taste picks one of 7 house palettes from visual-taxonomy: the strongest lean toward a pole that suggests a palette wins (`data/packs/palettes.json`; a taste with no lean gets Kokum and Cream). `docs/js/palette.js` derives eight colour roles from it, pushing text to 7:1 and small text to 4.5:1, and picks a label colour for the accent that reaches 4.5:1. A test runs the whole taste grid (5 values on each of 6 dimensions, 15,625 settings): body text and button labels reach 4.5:1 and large text and icons 3:1 in every one. The Why button on the studio page lists each colour with its role, ratio and rule. No colour is claimed to cause a feeling. Before this, the label on filled badges and brand tiles measured 3.07:1 to 4.65:1 (25 colour and finish settings, 8 Dec 2026).
-
-**Our design model.** `scripts/train_latent.py` trains a small linear autoencoder (PCA with two components, found by power iteration in plain Python) per market, on which canonical techniques each real section shows. It places every section on the two-dimensional design map; the browser and the CLI retrieve from it through Relate.
-
-| Model | Trained on | Held-out reconstruction error vs predicting the average section |
-|---|---|---|
-| `whyform-latent-us` | 865 sections from 103 US and global English-language marketing pages | 41% lower (173 held-out sections) |
-| `whyform-latent-in` | 978 sections from 113 India and global marketing pages | 40% lower (196 held-out sections) |
-
-It is small on purpose: it trains in seconds, runs in a browser tab, and each axis is described by canonical technique ids. It has not been tested with people: we have no preference study showing that its layouts beat a simpler choice.
-
-## What Whyform generates
-
-All of it is derived from the graph in your browser, and the Grow step downloads each file:
-
-- the product page, as one HTML file
-- a search ad: three headlines and two descriptions, each within Google's responsive search ad length limits (headlines up to 30 characters, descriptions up to 90, per [Google Ads Help](https://support.google.com/google-ads/answer/7684791)). Each part shows its count, and every demo state in the tests fits (`tests/test_ads.py`). When too few true lines fit, the ad is left out (in `copy.txt`)
-- the Google title and description
-- Open Graph and Twitter tags
-- the product schema: price, availability, a description, a drawn product image (PNG), and diet facts as product properties
-- an answer for AI assistants, as plain text to show on the visible page (in `copy.txt`)
-- `sitemap.xml` and `robots.txt`
-- the launch email subject
-- a brand kit from your taste profile: a house palette with a reason, type, voice rules and a wordmark. Every colour comes with its role, its use and its contrast ratio, as design tokens (`tokens.json`), CSS variables (`brand.css`) and a table (`brand.md`)
-- a product image: the drawn wrapper as a 1200 by 1200 PNG
-- keywords derived from the graph
-
-Also emitted: `llms.txt`. Google says Search does not use it.
-
-Not generated: brand names, logos beyond a wordmark, search volumes, backlinks or rankings. No traffic is promised.
 
 ## How it uses Relate
 
@@ -207,6 +158,55 @@ MATCH (s:Fact {id: 'daybreak-bar-us:mrp'})<-[:DERIVES_FROM*1..10]-(d:Fact) RETUR
 ```
 
 **MCP, for your own coding agent.** `python -m whyform.mcp` is an MCP server (stdio) with eight tools: `grow`, `plan_page`, `edit_fact`, `change_recipe`, `why`, `approve_line`, `set_taste`, and a read-only `cypher`. Setup snippets: `whyform/MCP.md`. A hosted copy needs no install: see below.
+
+## How we compare
+
+On 9 Nov 2026 we gave three AI site builders the same two plain briefs from non-designers (a home builder and a fitness coach), on free plans, then asked once for a revision ("make it feel more premium and change the hero to show families"). Our own test; the method is above and the notes are not public.
+
+- **Relume** gave no rationale for its palette, fonts or layout. The revision warned "This will override everything" and regenerated the sitemap, wireframes and design. Both versions added testimonials, stats and certifications that the brief did not give.
+- **Framer AI** explained its colours, font and layout when asked in chat, and called them "design judgments based on your brief, not audience-tested findings". Its revision changed the hero only.
+- **Figma Make** explained its choices when asked, and its revision kept most sections. Its account of a font change did not match the generated CSS.
+
+Two of the three explain themselves in prose when asked, and two keep earlier sections on a revision. In this small test we found no tool that ties a line of copy to the fact behind it, so that a changed fact rewrites only the lines it touches and each line can show why. That is the part Whyform builds. Whyform is not a full site builder: it has no hosting, no visual editor and no export to those tools.
+
+## Design by dragging
+
+Move the ring across a map of real web page sections and the page rebuilds itself from the sections Relate retrieves. Each product retrieves only from its own market's design model. The same graph builds the product page, its ads, its Google snippet, its schema, its AI-answer text and its launch email.
+
+**Taste.** Six pairs of "which do you prefer", or skip. Research on taste backs asking rather than assuming one house style: people agree about faces and landscapes far more than about designed things such as architecture and art ([Cognition 2018](https://doi.org/10.1016/j.cognition.2018.06.009)), and rank orders of liking shift within two weeks ([Front. Hum. Neurosci. 2017](https://doi.org/10.3389/fnhum.2017.00289)), so **Take the pairs again** is one press. Six picks are far fewer than those studies used, so the profile is a nudge on a default, not a measurement of a person.
+
+**Readers.** A reader is what they worry about, not their age or country: a parent buying for a child with a milk allergy, a gym regular, a gift buyer who avoids nuts (tree nuts and peanuts, the same set as the "No nut ingredients" badge), a student. In a study of 2.4 million website ratings, age, gender, country and education explained little of what people liked (marginal R² = .07, [CHI 2014](https://eecs.harvard.edu/~kgajos/papers/2014/reinecke14visual.pdf)). Markets: the United States (dollars, pay in four, 30-day returns) and India (rupees, MRP, EMI).
+
+**Every colour has a reason.** The taste picks one of 7 house palettes from visual-taxonomy: the strongest lean toward a pole that suggests a palette wins (`data/packs/palettes.json`; a taste with no lean gets Kokum and Cream). `docs/js/palette.js` derives eight colour roles from it, pushing text to 7:1 and small text to 4.5:1, and picks a label colour for the accent that reaches 4.5:1. A test runs the whole taste grid (5 values on each of 6 dimensions, 15,625 settings): body text and button labels reach 4.5:1 and large text and icons 3:1 in every one. The Why button on the studio page lists each colour with its role, ratio and rule. No colour is claimed to cause a feeling. Before this, the label on filled badges and brand tiles measured 3.07:1 to 4.65:1 (25 colour and finish settings, 8 Dec 2026).
+
+**Our design model.** `scripts/train_latent.py` trains a small linear autoencoder (PCA with two components, found by power iteration in plain Python) per market, on which canonical techniques each real section shows. It places every section on the two-dimensional design map; the browser and the CLI retrieve from it through Relate.
+
+| Model | Trained on | Held-out reconstruction error vs predicting the average section |
+|---|---|---|
+| `whyform-latent-us` | 865 sections from 103 US and global English-language marketing pages | 41% lower (173 held-out sections) |
+| `whyform-latent-in` | 978 sections from 113 India and global marketing pages | 40% lower (196 held-out sections) |
+
+It is small on purpose: it trains in seconds, runs in a browser tab, and each axis is described by canonical technique ids. It has not been tested with people: we have no preference study showing that its layouts beat a simpler choice.
+
+## What Whyform generates
+
+All of it is derived from the graph in your browser, and the Grow step downloads each file:
+
+- the product page, as one HTML file
+- a search ad: three headlines and two descriptions, each within Google's responsive search ad length limits (headlines up to 30 characters, descriptions up to 90, per [Google Ads Help](https://support.google.com/google-ads/answer/7684791)). Each part shows its count, and every demo state in the tests fits (`tests/test_ads.py`). When too few true lines fit, the ad is left out (in `copy.txt`)
+- the Google title and description
+- Open Graph and Twitter tags
+- the product schema: price, availability, a description, a drawn product image (PNG), and diet facts as product properties
+- an answer for AI assistants, as plain text to show on the visible page (in `copy.txt`)
+- `sitemap.xml` and `robots.txt`
+- the launch email subject
+- a brand kit from your taste profile: a house palette with a reason, type, voice rules and a wordmark. Every colour comes with its role, its use and its contrast ratio, as design tokens (`tokens.json`), CSS variables (`brand.css`) and a table (`brand.md`)
+- a product image: the drawn wrapper as a 1200 by 1200 PNG
+- keywords derived from the graph
+
+Also emitted: `llms.txt`. Google says Search does not use it.
+
+Not generated: brand names, logos beyond a wordmark, search volumes, backlinks or rankings. No traffic is promised.
 
 ## Use the live MCP endpoint
 
@@ -352,7 +352,7 @@ Rebuild from source, offline: `python -m whyform build && python -m whyform.expo
 
 ## Prior work, tools and AI use
 
-- **Prior work (disclosed):** the Iris visual taxonomy in `ak9381/visual-taxonomy` at commit `d5b077c` (before the contest, same author), whose canonical pattern, role and technique ids are reused here, the anatomy captures of public pages it produced, the design data slice in `data/sources/vt/design.json`, its palette code (`docs/js/palette.js` is ported from its `site/palette.js`) and its research notes quoted in "How we compare" and "Design by dragging". The author licenses the reused data and code under Apache-2.0 (NOTICE). Everything else in this repository was built during the contest.
+- **Prior work (disclosed):** the Iris visual taxonomy in `ak9381/visual-taxonomy` at commit `d5b077c` (before the contest, same author), whose canonical pattern, role and technique ids are reused here, the anatomy captures of public pages it produced, the design data slice in `data/sources/vt/design.json`, its palette code (`docs/js/palette.js` is ported from its `site/palette.js`). The author licenses the reused data and code under Apache-2.0 (NOTICE). Everything else in this repository was built during the contest.
 - **Third-party:** Relate (`relate-db` 1.5.0 and `@relate/relate-wasm` 1.5.0, Apache-2.0, Neo4j). Open Food Facts ingredient taxonomy (ODbL 1.0, see NOTICE). openFDA food enforcement records (public domain, see NOTICE). Google Fonts (Instrument Serif, Public Sans, IBM Plex Mono).
 - **AI use:** code, tests and copy were written with Claude Code under the author's direction and review. The builder's planning step calls Claude through the Anthropic API at build time only; the owner approves every source and mapping, and the import tools are deterministic. That real run is not committed yet, so no model has planned the committed graph. No model runs in the site, the CLI or either MCP server: no API key is needed and nothing is sent anywhere.
 
