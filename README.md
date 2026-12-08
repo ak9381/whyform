@@ -150,7 +150,30 @@ RETURN slot.id, p.id, min(point.distance(e.loc, point({x: $x, y: $y})))
 MATCH (s:Fact {id: 'daybreak-bar-us:mrp'})<-[:DERIVES_FROM*1..10]-(d:Fact) RETURN d.key
 ```
 
-**Agents.** `python -m whyform.mcp` is an MCP server (stdio) with eight tools: `grow`, `plan_page`, `edit_fact`, `change_recipe`, `why`, `approve_line`, `set_taste`, and a read-only `cypher`. Setup snippets: `whyform/MCP.md`.
+**Agents.** `python -m whyform.mcp` is an MCP server (stdio) with eight tools: `grow`, `plan_page`, `edit_fact`, `change_recipe`, `why`, `approve_line`, `set_taste`, and a read-only `cypher`. Setup snippets: `whyform/MCP.md`. A hosted copy needs no install: see below.
+
+## Use the live MCP endpoint
+
+`https://whyform-mcp.told-you-so.workers.dev/mcp` serves the Relate graph to any MCP client over streamable HTTP (protocol `2025-06-18`, JSON replies). No key, no sign-in. Paste this into Cursor's `mcp.json` (or any client that takes a server URL):
+
+```json
+{ "mcpServers": { "whyform": { "url": "https://whyform-mcp.told-you-so.workers.dev/mcp" } } }
+```
+
+Claude Code: `claude mcp add --transport http whyform https://whyform-mcp.told-you-so.workers.dev/mcp`.
+
+Six tools: `products`, `grow`, `why`, `change_recipe`, `edit_fact` and a read-only `cypher`. The two edits are what-ifs: each reply shows the lines that would change and why, then the edit is undone. Each session gets its own copy of the graph in memory, and `why` remembers the last what-if of that session. Nothing is stored and no model is called. Limits: 30 calls a minute, 64 KB in, 256 KB out, 200 Cypher rows. Writes and `CALL` in Cypher are refused. Three real calls in one session:
+
+```text
+change_recipe {"product":"daybreak-bar","action":"swap","ingredient":"en:coconut-oil","with":"en:ghee"}
+  -> hero.badges "Vegan. No dairy ingredients. Gluten-free. Seriously good." becomes "Gluten-free"
+why {"product":"daybreak-bar","claim":"faq.allergens"}
+  -> path recipe > en:ghee > en:butterfat > en:milkfat > en:dairy > faq.allergens; "Contains: nuts." becomes "Contains: milk, nuts."
+cypher {"query":"MATCH (:Ingredient {id: \"en:ghee\"})-[:IS_A*1..4]->(a) RETURN a.id AS id"}
+  -> en:butterfat, en:milkfat, en:fat, en:oil-and-fat, en:dairy
+```
+
+Check it yourself: `node worker/smoke.mjs https://whyform-mcp.told-you-so.workers.dev/mcp` makes 20 calls over two sessions. The code is in `worker/` (a front Worker and one Durable Object per session, on the unchanged `docs/js/engine.js`). The local server below keeps edits and has all eight tools.
 
 ## Our design model
 
