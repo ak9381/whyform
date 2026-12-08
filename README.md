@@ -25,10 +25,10 @@ Every output is a draft for a person, never a label or a safety check.
 ## Review in 60 seconds
 
 1. Open https://whyform.pages.dev/studio?demo=whey. The graph loads into Relate (WebAssembly) in your tab and the studio opens on **Keep it true**.
-2. Press **Make the switch** (your supplier switches pea protein to whey). The panel reads: one hop finds nothing, the graph finds milk 2 hops up, 11 lines rewritten, and "Kept: the returns answer. Approved and still true." The diet answer drops to the bottom of the page.
-3. In the panel on the left, press **Show the lines** and pick any line (the Ad, say): its path ends at its source line in the Open Food Facts taxonomy. Then press **Why** in the preview bar and open the why on a section: its page job, its pattern and the real sections it was retrieved from, with the label "A design hypothesis, not a measured result."
-4. Under **On real data**, press **Replay an FDA recall**: record F-0926-2023, where the printed list has cream cheese and the walk reaches milk. Or press **Find a bar one hop misses** (Open Food Facts bar 00102469).
-5. Press **Graph** on the rail. It reads "What this graph was built from" and "Builder: a fixed pipeline. No AI model ran.", then the 3 sources, each with its pinned ref, "Pinned in the committed lock file" and what it imported, and the canvas of the product's neighbourhood. Click any dot to see its source line.
+2. Press **Make the switch** (your supplier switches pea protein to whey). The panel shows 11 lines rewritten, the hop chain from whey to milk with a cross on the hop that finds nothing, "2 hops" and "1 kept"; the page strikes the old lines and marks the new ones. The diet answer drops to the bottom of the page. The same button now reads **Undo**.
+3. Press **Why** (top right of the preview). The panel reads: one hop finds nothing, the graph finds milk 2 hops up, and "Kept: the returns answer. Approved and still true." Pick any rewritten line (the Ad, say): its path ends at its source line in the Open Food Facts taxonomy. The same **Why** opens the why on each page section: its page job, its pattern and the real sections it was retrieved from, with the label "A design hypothesis, not a measured result."
+4. Press **More**, then under **On real data** press **Replay an FDA recall**: record F-0926-2023, where the printed list has cream cheese and the walk reaches milk. Or press **Find a bar one hop misses** (Open Food Facts bar 00102469).
+5. Press **Graph** on the rail. Three tiles count what each source imported, under the chip "No AI model ran". Press **Why**: it reads "What this graph was built from" and "Builder: a fixed pipeline. No AI model ran.", then the 3 sources, each with its pinned ref, "Pinned in the committed lock file" and what it imported. Click any dot on the canvas to see its source line.
 
 On your machine (Python 3.12 venv, Node 22): `python3 -m http.server -d docs 8000`, then open http://localhost:8000/studio.html?demo=whey. `bash repro.sh` reruns every test and every measurement and ends with `REPRO OK`.
 
@@ -173,7 +173,7 @@ Two of the three explain themselves in prose when asked, and two keep earlier se
 
 Move the ring across a map of real web page sections and the page rebuilds itself from the sections Relate retrieves. Each product retrieves only from its own market's design model. The same graph builds the product page, its ads, its Google snippet, its schema, its AI-answer text and its launch email.
 
-**Taste.** Six pairs of "which do you prefer", or skip. Research on taste backs asking rather than assuming one house style: people agree about faces and landscapes far more than about designed things such as architecture and art ([Cognition 2018](https://doi.org/10.1016/j.cognition.2018.06.009)), and rank orders of liking shift within two weeks ([Front. Hum. Neurosci. 2017](https://doi.org/10.3389/fnhum.2017.00289)), so **Take the pairs again** is one press. Six picks are far fewer than those studies used, so the profile is a nudge on a default, not a measurement of a person.
+**Taste.** Six pairs of "which do you prefer", or skip. Research on taste backs asking rather than assuming one house style: people agree about faces and landscapes far more than about designed things such as architecture and art ([Cognition 2018](https://doi.org/10.1016/j.cognition.2018.06.009)), and rank orders of liking shift within two weeks ([Front. Hum. Neurosci. 2017](https://doi.org/10.3389/fnhum.2017.00289)), so **Again** is one press. Six picks are far fewer than those studies used, so the profile is a nudge on a default, not a measurement of a person.
 
 **Readers.** A reader is what they worry about, not their age or country: a parent buying for a child with a milk allergy, a gym regular, a gift buyer who avoids nuts (tree nuts and peanuts, the same set as the "No nut ingredients" badge), a student. In a study of 2.4 million website ratings, age, gender, country and education explained little of what people liked (marginal R² = .07, [CHI 2014](https://eecs.harvard.edu/~kgajos/papers/2014/reinecke14visual.pdf)). Markets: the United States (dollars, pay in four, 30-day returns) and India (rupees, MRP, EMI).
 
@@ -298,7 +298,7 @@ The wheat, egg and tree nut tables are secondary and change no pass rule: the wa
 
 No outside brand has used Whyform yet. Three ways to try your own changes today:
 
-1. **In the studio.** Under **More changes** in Keep it true, add, remove or swap any ingredient by name, or lower the price. Every line that depends on it rewrites itself with its path.
+1. **In the studio.** Under **More**, then **More changes**, in Keep it true, add, remove or swap any ingredient by name, or lower the price. Every line that depends on it rewrites itself with its path.
 2. **From a terminal**, on a scratch copy of the store:
 
 ```bash

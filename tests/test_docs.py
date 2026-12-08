@@ -400,5 +400,8 @@ class Sweep5(unittest.TestCase):
     def test_step_3_names_a_real_control(self):
         doc = read(README)
         step3 = next(l for l in doc[doc.index('## Review in 60 seconds'):].splitlines() if l.startswith('3. '))
-        self.assertIn('**Show the lines**', step3)
-        self.assertIn("'Show the lines'", read('docs', 'js', 'views.js') + read('docs', 'js', 'studio.js'))
+        self.assertIn('**Why**', step3)  # the list of rewritten lines is open behind Why
+        self.assertIn('<div class="why-list" id="whyList" role="group" aria-label="Lines that changed">', read('docs', 'js', 'views.js'))
+        step4 = next(l for l in doc[doc.index('## Review in 60 seconds'):].splitlines() if l.startswith('4. '))
+        self.assertIn('**More**', step4)
+        self.assertIn('>More</button>', read('docs', 'studio.html'))
