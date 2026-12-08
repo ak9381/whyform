@@ -30,11 +30,10 @@ test('I1: the flip names only an allergen the change brought in', async () => {
   assert.match(panel(await load(), 'allergy-parent', WHEY).t, /One hop finds nothing\. The graph finds milk 2 hops up\./);
 });
 
-test('I2: "Now leads with" only when the first section changes', async () => {
+test('I2: "moved to the top" only when the first section changes', async () => {
   const parent = panel(await load(), 'allergy-parent', WHEY).t;
-  assert.doesNotMatch(parent, /Now leads with/);
-  assert.match(parent, /The diet answer moved down/);
-  assert.match(panel(await load(), 'gym-regular', WHEY).t, /Now leads with the compare answer/);
+  assert.doesNotMatch(parent, /moved to the top/);
+  assert.match(panel(await load(), 'gym-regular', WHEY).t, /The compare answer moved to the top\./);
 });
 
 test('I3: the first step of a removal reads "removed"', async () => {

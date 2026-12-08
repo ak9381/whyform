@@ -44,3 +44,11 @@ export function plainError(msg) {
     .replace(/\bdaybreak-bar(?:-us)?\b/g, 'the bar').replace(FACT_RE, k => factName(k));
   return (s[0].toUpperCase() + s.slice(1)).replace(/([^.])$/, '$1.');
 }
+// The reader cards and the Reading menu, in the copy deck's words (PROBLEM-AND-UX.md 5.2). The graph keeps its own names.
+export const READER_NAMES = {
+  'allergy-parent': 'A parent buying for a child with a milk allergy',
+  'gym-regular': 'A gym regular',
+  'gift-buyer': 'A gift buyer who avoids nuts',
+  student: 'A student',
+};
+export const readerName = v => READER_NAMES[v.id] ?? v.name;

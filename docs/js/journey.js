@@ -1,22 +1,22 @@
 // The seven steps of the studio, what comes after each, and the graph path each one walks.
-export const STEPS = ['brief', 'graph', 'taste', 'audience', 'design', 'true', 'ship'];
+export const STEPS = ['brief', 'graph', 'taste', 'reader', 'design', 'true', 'grow'];
 
 export const NEXT = {
   brief: 'Next: see the plan and approve it',
   graph: 'Next: say how your brand should feel',
   taste: 'Next: pick who reads the page',
-  audience: 'Next: design the page on the map',
-  design: 'Next: open Facts and try one change',
-  true: 'Next: ship the page and its copy',
+  reader: 'Next: design the page on the map',
+  design: 'Next: keep it true',
+  true: 'Next: grow',
 };
 
 export const BECAUSE = {
   graph: 'Run -PLANNED-> Need -MET_BY-> Source and Run -DECIDED-> Approval -OF-> Source',
   taste: 'Client -LEANS-> TasteDim -POLE-> TastePole -NAMES-> Technique',
-  audience: 'Viewer -WORRIES-> Concern and Viewer -AVOIDS-> Allergen',
-  design: 'Embedding -EMBEDS-> Section -IS-> Pattern -FITS-> PageSlot',
+  reader: 'Viewer -WORRIES-> Concern and Viewer -AVOIDS-> Allergen',
+  design: 'Embedding -EMBEDS-> Section -IS-> Pattern -FITS-> PageSlot and Concern -SERVES_ROLE-> Role',
   true: 'Product -CONTAINS-> Ingredient -IS_A-> Ingredient -CARRIES-> Allergen',
-  ship: 'Claim -USES-> Fact',
+  grow: 'Claim -USES-> Fact',
 };
 
 // Output that belongs to the old market or reader, emptied when either changes: the catalogue run and the real-bar panel.

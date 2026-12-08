@@ -66,7 +66,8 @@ export function stepsFor(wf, line, change) {
       else if (i === p.length - 1) steps.push({ kind: 'claim', label: lineName(k), id: k, rel: 'rewritten' });
       else {
         const a = wf.query('MATCH (a:Ingredient {id: $i}) RETURN a.allergens AS al, a.vegan AS ve', { i: k })[0] || {};
-        steps.push({ kind: 'food', label: nice(k), id: k, rel: (i === 1 ? ('remove' in change ? 'removed' : 'now contains') : 'a kind of') + (a.al ? `, carries ${nice(a.al)}` : a.ve === 'no' ? ', not vegan' : '') });
+        const has = a.al ? `carries ${nice(a.al)}` : a.ve === 'no' ? 'not vegan' : '';
+        steps.push({ kind: 'food', label: nice(k), id: k, rel: i === 1 ? ('remove' in change ? 'removed' : 'now contains') + (has && !a.al ? `, ${has}` : '') : has || 'a kind of' });
       }
     });
   }
@@ -75,35 +76,93 @@ export function stepsFor(wf, line, change) {
 
 export const pathHtml = (wf, line, change) => stepsFor(wf, line, change).map(s => `<div class="why-step ${s.kind}${s.kind === 'price' || s.kind === 'claim' ? ' box' : ''}">
     <span class="node" aria-hidden="true"></span><span class="lab"><span class="${s.kind === 'food' ? 'mono' : ''}"${s.id ? ` title="${esc(s.id)}"` : ''}>${esc(s.label)}</span><span class="rel">${esc(s.rel)}</span></span></div>`).join('') +
-  `<p class="why-line"><del>${esc(line.before ?? 'hidden')}</del><br><mark>${esc(line.after ?? 'Line removed')}</mark></p>`;
+  ('fact' in change ? '' : sourceHtml(wf, line.path.at(-2))); // the old and new wording are struck and marked on the page itself
 
-// ctx: {planBefore, deep, oneHopAfter}; plan: the reader's plan after the change. Returns the panel's parts.
+// Where a food fact comes from: the taxonomy line that says so, linked to the pinned file at that line.
+export function sourceRef(wf, ingredient) {
+  const r = wf.query('MATCH (i:Ingredient {id: $i}) MATCH (s:Source {id: i.src}) RETURN i.line AS line, s.name AS name, s.pinned AS pin, s.id AS src', { i: ingredient })[0];
+  if (!r || r.line == null) return null;
+  const url = r.src === 'off' ? `https://github.com/openfoodfacts/openfoodfacts-server/blob/${r.pin}/taxonomies/food/ingredients.txt#L${r.line}` : null;
+  return { text: `Source: ${r.name}, line ${r.line}`, url };
+}
+export function sourceHtml(wf, ingredient) {
+  const s = sourceRef(wf, ingredient);
+  if (!s) return '';
+  return `<p class="why-src">${s.url ? `<a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.text)}</a>` : esc(s.text)}</p>`;
+}
+
+// The card under the graph canvas for the dot a person clicks (copy deck 5.4).
+export function nodeCard(wf, n) {
+  if (n.label === 'Ingredient') {
+    const up = wf.query('MATCH (:Ingredient {id: $i})-[:IS_A]->(p:Ingredient) RETURN p.id AS p LIMIT 1', { i: n.id })[0];
+    return `<b title="${esc(n.id)}">${esc(nice(n.id))}</b> ${up ? `<span>A kind of ${esc(nice(up.p))}.</span> ` : ''}${sourceHtml(wf, n.id)}`;
+  }
+  if (n.label === 'Recall') return `<b>FDA recall ${esc(n.id)}</b> <span>Source: openFDA, record ${esc(n.id)}</span>`;
+  return `<b>${esc(n.name || n.question || nice(n.id || n.key))}</b>`;
+}
+
+// The preview surface a line is shown on: Page, Ads, Google result, AI answer or Email.
+export const surfaceOf = claim => ({ ad: 'ads', seo: 'google', jsonld: 'google', aeo: 'ai', email: 'email' }[claim.split('.')[0]] || 'page');
+
+// The reader card's line: the worry the page answers first for this reader.
+export function askFirst(wf, pid, viewer) {
+  const q = wf.pagePlan(pid, viewer)[0]?.question || '';
+  return `Asks first: ${q[0]?.toLowerCase() ?? ''}${q.slice(1)}`;
+}
+
+// The change that puts a change back. Lines approved before it are approved again by the caller, in their old wording.
+export function undoOf(change, factsBefore = {}) {
+  const part = change.part ? { part: change.part } : {};
+  if ('fact' in change) return { fact: change.fact, value: factsBefore[change.fact] };
+  if (change.swap) return { swap: change.with, with: change.swap, ...part };
+  if (change.add) return { remove: change.add, ...part };
+  return { add: change.remove, ...part };
+}
+
+// ---------- the section why: page-job role cards, and the section kept for the reader's top worry ----------
+// Each section's role card, from Concern -SERVES_ROLE-> Role (the hero from its Slot).
+export function sectionRoles(wf, plan) {
+  const cards = wf.roleCards(), out = {};
+  const hero = wf.query('MATCH (:Slot {id: "hero"})-[:SERVES_ROLE]->(r:Role) RETURN r.id AS r')[0];
+  if (hero) out.hero = cards[hero.r];
+  for (const s of plan) if (cards[s.role]) out[s.concern] = cards[s.role];
+  return out;
+}
+
+// The reader's top worry that a page job answers: Viewer -WORRIES-> Concern -SERVES_ROLE-> Role, the heaviest weight.
+export function topWorry(wf, viewer) {
+  return wf.query('MATCH (:Viewer {id: $v})-[w:WORRIES]->(k:Concern)-[:SERVES_ROLE]->(:Role) RETURN k.id AS k ORDER BY w.weight DESC, k LIMIT 1', { v: viewer })[0]?.k ?? null;
+}
+
+// A slot the drag found no section for keeps the one it had; returns the design and the slots kept that way.
+export function keepSlots(design, last, slots) {
+  const out = { ...design }, kept = [];
+  for (const s of slots) if (!out[s] && last?.[s]) { out[s] = last[s]; kept.push(s); }
+  return { design: out, kept };
+}
+
+// ctx: {planBefore, deep, oneHopAfter}; plan: the reader's plan after the change. Returns the panel's parts (copy deck 5.8).
 export function whyParts(res, change, ctx, plan) {
   const had = new Set((ctx.deepBefore || []).map(c => c.allergen)), fresh = ctx.deep.filter(c => !had.has(c.allergen)); // only what this change brought in
   const up = fresh[0]?.path.length - 1;
   const flip = !('fact' in change) && fresh.length && !ctx.oneHopAfter.some(c => c.allergen === fresh[0].allergen)
     ? `<p class="flip"><span>One hop finds nothing.</span><span>The graph finds ${esc(nice(fresh[0].allergen))} ${up} hop${up === 1 ? '' : 's'} up.</span></p>` : '';
-  const after = plan.map(s => s.concern), shift = c => after.indexOf(c) - ctx.planBefore.indexOf(c);
-  const far = [...ctx.planBefore].sort((a, b) => Math.abs(shift(b)) - Math.abs(shift(a)))[0]; // the section that moved most
-  const moved = ctx.planBefore[0] !== after[0] ? `<p class="moved">Now leads with the ${esc(after[0])} answer</p>`
-    : far && shift(far) ? `<p class="moved">The ${esc(far)} answer moved ${shift(far) > 0 ? 'down' : 'up'}</p>` : '';
-  if (!res.lines.length) {
-    return { sum: 'No line reads differently', more: '', pick: null,
-      body: `${flip}${moved}${res.changed_facts.length ? `<p class="why-empty">Moved: ${esc(res.changed_facts.map(factName).join(', '))}.</p>` : ''}` };
-  }
+  const lead = plan[0]?.concern, moved = ctx.planBefore[0] !== lead ? ` The ${lead} answer moved to the top.` : '';
+  const undo = '<button class="pill small ghost" type="button" id="whyUndo">Undo</button>';
+  if (!res.lines.length) return { sum: 'Nothing depended on that. No lines changed.', more: '', pick: null, body: flip };
   const pick = res.lines.find(l => l.claim === 'faq.allergens') || res.lines[0];
   const kept = res.untouched_approved.map(lineName), n = res.lines.length;
   const low = s => /^(Google|AI)\b/.test(s) ? s : s[0].toLowerCase() + s.slice(1);
   const untrue = res.lines.filter(l => l.was_approved).map(l => lineName(l.claim));
   return {
     pick,
-    sum: `${n} line${n > 1 ? 's' : ''} rewritten.`,
-    body: `${flip}${moved}
-    <div class="why-list" id="whyList" role="group" aria-label="Lines that changed" hidden>${res.lines.map(l => `<button class="pill small${l === pick ? ' dark' : ''}" type="button" data-claim="${l.claim}" title="${l.claim}">${esc(lineName(l.claim))}</button>`).join('')}</div>
+    sum: `${n} line${n > 1 ? 's' : ''} rewritten.${moved}`,
+    body: `${flip}
+    <div class="why-list" id="whyList" role="group" aria-label="Lines that changed" hidden>${res.lines.map(l => `<button class="pill small${l === pick ? ' dark' : ''}" type="button" data-claim="${l.claim}" title="${l.claim}">${esc(lineName(l.claim))}</button>`).join('')}
+      ${untrue.length ? `<p class="why-note">Approved, now untrue: ${esc(untrue.join(', '))}. Rewritten.</p>` : ''}</div>
     <div class="why-path" id="whyPath"></div>
-    ${untrue.length ? `<p class="why-note">Approved, now untrue: ${esc(untrue.join(', '))}.</p>` : ''}
-    ${kept.length ? `<p class="why-note">The ${esc(kept.map(low).join(' and '))} ${kept.length > 1 ? 'were' : 'was'} approved and ${kept.length > 1 ? 'are' : 'is'} still true; kept.</p>` : ''}`,
-    more: '<button class="pill small ghost" type="button" id="whyMore" aria-expanded="false" aria-controls="whyList">Show lines</button> ',
+    ${kept.length ? `<p class="why-note">Kept: the ${esc(kept.map(low).join(' and the '))}. Approved and still true.</p>` : ''}`,
+    more: `<button class="pill small ghost" type="button" id="whyMore" aria-expanded="false" aria-controls="whyList">Show the lines</button> ${undo}`,
   };
 }
 

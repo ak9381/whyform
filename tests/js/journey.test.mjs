@@ -10,7 +10,7 @@ const read = p => fs.readFileSync(new URL(p, root));
 
 test('journey: every step has a next line and a because line', () => {
   for (const s of STEPS) {
-    if (s !== 'ship') assert.ok(NEXT[s]?.startsWith('Next: '), `NEXT.${s}`);
+    if (s !== 'grow') assert.ok(NEXT[s]?.startsWith('Next: '), `NEXT.${s}`);
     if (s !== 'brief') assert.ok(BECAUSE[s], `BECAUSE.${s}`);
   }
   assert.deepEqual(Object.keys(BECAUSE).filter(k => !STEPS.includes(k)), []);

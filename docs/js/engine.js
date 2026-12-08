@@ -7,7 +7,7 @@ import { CLAIMS, render } from './claims.js';
 const FOOD = ['allergens', 'vegan', 'vegetarian'];
 const EXTRA = ['review_avg', 'review_count', 'rival_price', 'in_stock'];
 const EDITABLE = [...BASE, ...EXTRA, 'name'];
-const NAME_MAX = 60; // code points
+export const NAME_MAX = 60; // code points
 // Control, line or paragraph separators, BOM and bidi overrides: never in a name (Python: engine.NAME_BAD, same class).
 const NAME_BAD = /[\x00-\x1f\x7f-\x9f\u2028\u2029\ufeff\u202a-\u202e\u2066-\u2069]/u;
 // What each editable fact may hold: [test, plain words]. Checked before any write (Python: engine.VALID).
@@ -39,6 +39,8 @@ export function checkFact(key, v) {
   return v;
 }
 const BATCH = 1000;
+// Imported card text keeps its source's long dashes and [placeholders] (cited by line); the page shows it plainly.
+export const plain = t => (t == null ? t : String(t).replace(/\s*[\u2013\u2014]\s*/g, ', ').replace(/[[\]]/g, ''));
 
 const repr = s => `'${s}'`; // Python's repr() of a plain string, for matching error messages
 const pretty = id => id.replace(/^en:/, '').replaceAll('-', ' ');
@@ -301,7 +303,15 @@ export class Whyform {
   // Pattern cards: canonical or a provisional candidate, and the problem each canonical pattern solves (visual-taxonomy).
   patternCards() {
     return this._cards ??= Object.fromEntries(this.query('MATCH (p:Pattern) RETURN p.id AS id, p.canonical AS canonical, '
-      + 'p.candidate AS candidate, p.problem AS problem, p.solution AS solution').map(r => [r.id, r]));
+      + 'p.candidate AS candidate, p.problem AS problem, p.solution AS solution')
+      .map(r => [r.id, { ...r, problem: plain(r.problem), solution: plain(r.solution) }]));
+  }
+
+  // Page-job role cards (visual-taxonomy roles.yaml): the job a section does and the buyer worries it answers.
+  roleCards() {
+    return this._roles ??= Object.fromEntries(this.query('MATCH (r:Role) RETURN r.id AS id, r.name AS name, '
+      + 'r.description AS description, r.buyer_worries AS buyer_worries')
+      .map(r => [r.id, { ...r, name: plain(r.name), description: plain(r.description), buyer_worries: (r.buyer_worries || []).map(plain) }]));
   }
 
   // ---------- edit ----------

@@ -1,7 +1,7 @@
 // An Iris-style graph canvas: curved, colour-coded strings on a dot grid. Eye (radial) or tree layout,
 // a spacing control, pan, zoom, drag, fit to view, and a ripple that runs along a path.
 
-import { lineName, nice } from './labels.js';
+import { lineName, nice, factName } from './labels.js';
 const NS = 'http://www.w3.org/2000/svg';
 const el = (tag, attrs = {}, parent) => {
   const n = document.createElementNS(NS, tag);
@@ -40,7 +40,7 @@ export function layerOf(n, foodSet) {
 
 export function shortLabel(n) {
   if (n.label === 'Ingredient' || n.label === 'Allergen') return nice(n.id); // the canonical id is in the node's title
-  if (n.label === 'Fact') return n.id.split(':').pop();
+  if (n.label === 'Fact') return factName(n.id.split(':').pop());
   if (n.label === 'Claim') return lineName(n.id.split(':').pop());
   if (n.label === 'Part') return n.name || n.id.split('/').pop();
   if (n.label === 'Concern') return n.question || n.id;

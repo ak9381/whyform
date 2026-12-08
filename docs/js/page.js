@@ -1,5 +1,5 @@
 import { money, adItems, adParts, chars, HEADLINE, DESCRIPTION, NOT_ENOUGH } from './claims.js';
-import { nice } from './labels.js';
+import { nice, lineName, factName } from './labels.js';
 import { derive, pick, swatches } from './palette.js';
 
 // Decode a taste profile (six values, 0..1) into the look and voice of the generated page, then build the page
@@ -146,10 +146,12 @@ function glyph(i) {
   return `<svg viewBox="0 0 80 80">${shapes[i % 3]}</svg>`;
 }
 
-// The colours and why: the palette the taste picked, its genre rule, and each role with its ratio and use.
+// The colours and why, in the same Why style as a section: the palette the taste picked, its genre rule, and each role
+// with its ratio and use. The ratios are computed; the pick is a design hypothesis.
+const HYPOTHESIS = 'A design hypothesis, not a measured result.';
 function paletteWhy(k) {
   const { palette: p, why, roles } = k.palette, role = r => r.replace('_', ' ');
-  return `<details class="pg-why pg-pal"><summary>Colours: ${esc(p.name)}. ${esc(why)}</summary>
+  return `<details class="pg-why pg-pal"><summary class="mono">colours ← ${esc(p.name)}</summary><p>${esc(why)} ${HYPOTHESIS}</p>
   <p>Rule for ${esc(p.genre_name.toLowerCase())}: ${esc(p.rule)}</p><ul>${swatches(roles).map(x => `<li><span class="pg-sw" style="background:${x.hex}" aria-hidden="true"></span>
   <b>${role(x.role)}</b> ${x.hex}, ${x.ratio}:1 against ${role(x.on)}${x.min ? ` (needs ${x.min}:1)` : ', no text on it'}. ${esc(x.use)}</li>`).join('')}</ul></details>`;
 }
@@ -157,7 +159,8 @@ function paletteWhy(k) {
 // ---------- the page ----------
 // design: {slot: {pattern, sections, example_sites, driver_technique}}; plan: engine.pagePlan(pid, viewer)
 // cards: Whyform.patternCards(), so a provisional pattern id is labelled a candidate, never shown as canonical
-export function renderPage({ name, plan, lines, facts, recipe, design, k, changed = new Set(), old = {}, interactive = true, showWhy = true, cards = {} }) {
+// roles: views.sectionRoles(), the page-job role card per section; kept: the concern whose section is kept for the reader's top worry
+export function renderPage({ name, plan, lines, facts, recipe, design, k, changed = new Set(), old = {}, interactive = true, showWhy = true, cards = {}, roles = {}, kept = null }) {
   const mark = key => {
     const v = lines[key];
     if (changed.has(key)) return `<span class="pg-new" data-claim="${key}">${old[key] ? `<del>${esc(old[key])}</del> ` : ''}${esc(v ?? 'Line removed')}</span>`;
@@ -168,21 +171,28 @@ export function renderPage({ name, plan, lines, facts, recipe, design, k, change
   const label = id => { const c = cards[id];
     return c?.canonical === false ? `<span title="${esc(c.candidate)}: not yet a canonical taxonomy id">${esc(nice(id))} (candidate id)</span>`
       : `<span title="${esc(c?.problem ? `${id}: ${c.problem} ${c.solution}` : id)}">${esc(nice(id))}</span>`; };
-  const chip = d => showWhy && d ? `<p class="pg-why">${label(d.pattern)} ${d.nearest
-    ? `from the 3 nearest real sections on the map: ${esc([...new Set(d.example_sites)].map(site).join(', '))}`
-    : `retrieved from ${d.sections} real sections${d.example_sites?.length ? `, e.g. ${esc(d.example_sites.slice(0, 3).map(site).join(', '))}` : ''}`}</p>` : '';
+  // One Why per section: the retrieval line, then the role card, the pattern's problem, the kept line and the honesty label.
+  const chip = (d, slot) => {
+    if (!showWhy || !d) return '';
+    const r = roles[slot], problem = cards[d.pattern]?.problem, sites = [...new Set(d.example_sites || [])].filter(Boolean).slice(0, 3).map(site);
+    return `<details class="pg-why"><summary class="mono">${esc(slot)} ← ${label(d.pattern)} ← ${d.nearest ? `${d.nearest.length} real sections near the ring`
+      : `retrieved from ${d.sections} real sections`}</summary>${sites.length ? `<p>Real sections from ${esc(sites.join(', '))}.</p>` : ''}
+      ${r ? `<p><b>${esc(r.name)}.</b> ${esc(r.description)}${r.buyer_worries[0] ? ` Buyer worry: ${esc(r.buyer_worries[0])}` : ''}</p>` : ''}
+      ${problem ? `<p>Pattern: ${esc(problem)}</p>` : ''}${slot === kept ? `<p>Kept: the ${esc(slot)} answer, the top worry for this reader.</p>` : ''}
+      <p>${HYPOTHESIS}</p></details>`;
+  };
   const warn = sec => sec.warning?.length ? `<div class="pg-warn"><b>Contains ${esc(sec.warning.map(w => nice(w.allergen)).join(' and '))}. Not for a ${esc(nice(sec.warning[0].allergen).replace(/s$/, ''))} allergy.</b>
     <span class="path">${esc(sec.warning[0].path.map(nice).join(' \u2192 '))} \u2192 ${esc(nice(sec.warning[0].allergen))}</span></div>` : '';
   const base = { k, name, lines, facts, recipe: flatRecipe, mark, interactive, changed, old };
   const heroD = design.hero || { pattern: 'split-hero' };
   const heroSec = { question: '', lines: {} };
-  const hero = `<header class="pg-sec pg-hero p-${heroD.pattern}">${chip(design.hero)}${(T[heroD.pattern] || T['split-hero'])({ ...base, sec: heroSec })}</header>`;
+  const hero = `<header class="pg-sec pg-hero p-${heroD.pattern}">${chip(design.hero, 'hero')}${(T[heroD.pattern] || T['split-hero'])({ ...base, sec: heroSec })}</header>`;
   const body = plan.map(sec => {
     const d = design[sec.concern];
     if (!d) return '';
     const tpl = T[d.pattern] || T['faq-accordion'];
     const foot = sec.concern === 'allergy' && lines['trust.sources'] ? `<p class="pg-src">${mark('trust.sources')}</p>` : ''; // where the allergy facts come from
-    return `<section class="pg-sec p-${d.pattern}" data-concern="${sec.concern}">${chip(d)}${warn(sec)}${tpl({ ...base, sec })}${foot}</section>`;
+    return `<section class="pg-sec p-${d.pattern}" data-concern="${sec.concern}">${chip(d, sec.concern)}${warn(sec)}${tpl({ ...base, sec })}${foot}</section>`;
   }).join('');
   return `<article class="pg${k.grain ? ' pg-grain' : ''}${k.v.density >= 0.6 ? ' pg-dense' : ''}" style="${pageCss(k)}">${showWhy ? paletteWhy(k) : ''}${hero}${body}</article>`;
 }
@@ -193,7 +203,8 @@ export function cleanPage(args) {
 }
 
 // The other surfaces: ad, Google result, schema, answer engines, email.
-export function renderSurfaces({ lines, changed = new Set(), old = {} }) {
+// uses: {claim: [fact keys]} turns on the Why under each surface: the facts each line is built from.
+export function renderSurfaces({ lines, changed = new Set(), old = {}, uses = null }) {
   const m = key => {
     const v = lines[key];
     const was = old[key];
@@ -211,11 +222,13 @@ export function renderSurfaces({ lines, changed = new Set(), old = {} }) {
       : `<div data-claim="${key}">${body}</div>`;
   };
   const adHtml = adParts(lines) ? adClaim('ad.diet') + adClaim('ad.price') : `<em class="sf-none">${NOT_ENOUGH}</em>`;
+  const why = keys => (uses ? `<p class="pg-why"><b>Why this line</b>${keys.filter(k => uses[k]).map(k =>
+    `<span class="mono">${esc(lineName(k))} ← ${esc(uses[k].map(factName).join(', ').toLowerCase())}</span>`).join('')}</p>` : '');
   return [
-    ['Search ad', 'ad', adHtml],
-    ['Google result', 'seo', `<p class="sf-serp-t">${m('seo.title')}</p><p class="sf-serp-u">daybreak.example/bar</p><p>${m('seo.description')}</p>`],
-    ['Product schema', 'schema', `<pre class="sf-code">{\n  "@type": "Product",\n  ${m('jsonld.offer')},\n  ${m('jsonld.diet')}\n}</pre>`],
-    ['Answer engines', 'aeo', `<p>${m('aeo.answer')}</p>`],
-    ['Launch email', 'email', `<p class="sf-mail">Subject: ${m('email.subject')}</p>`],
-  ].map(([title, cls, html]) => `<section class="sf sf-${cls}"><h4>${title}</h4>${html}</section>`).join('');
+    ['Search ad', 'ad', adHtml, ['ad.diet', 'ad.price']],
+    ['Google result', 'seo', `<p class="sf-serp-t">${m('seo.title')}</p><p class="sf-serp-u">daybreak.example/bar</p><p>${m('seo.description')}</p>`, ['seo.title', 'seo.description']],
+    ['Product schema', 'schema', `<pre class="sf-code">{\n  "@type": "Product",\n  ${m('jsonld.offer')},\n  ${m('jsonld.diet')}\n}</pre>`, ['jsonld.offer', 'jsonld.diet']],
+    ['Answer engines', 'aeo', `<p>${m('aeo.answer')}</p>`, ['aeo.answer']],
+    ['Launch email', 'email', `<p class="sf-mail">Subject: ${m('email.subject')}</p>`, ['email.subject']],
+  ].map(([title, cls, html, keys]) => `<section class="sf sf-${cls}"><h4>${title}</h4>${html}${why(keys)}</section>`).join('');
 }

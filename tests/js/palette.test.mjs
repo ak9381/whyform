@@ -70,7 +70,7 @@ test('palette: the Why view lists every colour with its role, ratio and rule; th
   const k = decode({ colour: 0 }, wf.palettes());
   const args = { name: wf.productName(US), plan: [], lines: wf.lines(US), facts: wf.facts(US), recipe: [], design: { hero: { pattern: 'split-hero' } }, k };
   const html = renderPage({ ...args, showWhy: true });
-  assert.ok(html.includes('Colours: Kokum and Cream. Two calm tones'));
+  assert.ok(html.includes('colours ← Kokum and Cream</summary><p>Two calm tones'));
   for (const s of swatches(k.palette.roles)) assert.ok(html.includes(`${s.hex}, ${s.ratio}:1 against`), s.role);
   assert.ok(!renderPage({ ...args, showWhy: false }).includes('pg-pal'));
 });

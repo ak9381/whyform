@@ -7,7 +7,8 @@ import fs from 'node:fs';
 import { Whyform } from '../../docs/js/engine.js';
 import { CLAIMS } from '../../docs/js/claims.js';
 import { NEUTRAL, PATTERNS, decode, renderPage, cleanPage, renderSurfaces } from '../../docs/js/page.js';
-import { recipeNotes, recipeRows, rivalNote, audienceHtml, whyParts, pathHtml, barHtml, causeHtml, vpathHtml, landingPaths } from '../../docs/js/views.js';
+import { recipeNotes, recipeRows, rivalNote, audienceHtml, whyParts, pathHtml, barHtml, causeHtml, vpathHtml, landingPaths, sectionRoles, topWorry, askFirst } from '../../docs/js/views.js';
+import { readerName } from '../../docs/js/labels.js';
 import { loadCatalogue, touched, apply, cause, allergenPath, barSets, oneHopMiss } from '../../docs/js/catalogue.js';
 
 const root = new URL('../../', import.meta.url);
@@ -18,7 +19,7 @@ const IDS = [...Object.keys(CLAIMS), ...JSON.parse(read('data/packs/food.claims.
 const CLAIM_RE = new RegExp(`(${IDS.map(k => k.replace('.', '\\.')).join('|')})`);
 function clean(html, where) {
   const t = text(html);
-  for (const re of [/\ben:/, /\b[a-z]+_[a-z_]+\b/, /\b(mrp|emi)\b/, CLAIM_RE, /daybreak-bar/]) {
+  for (const re of [/[\u2013\u2014]/, /\ben:/, /\b[a-z]+_[a-z_]+\b/, /\b(mrp|emi)\b/, CLAIM_RE, /daybreak-bar/]) {
     const m = t.match(new RegExp(`.{0,40}${re.source}.{0,40}`));
     assert.ok(!m, `${where}: ${m?.[0]}`);
   }
@@ -38,13 +39,17 @@ function renderAll(wf, pid, where, changed = new Set(), old = {}) {
       const d = { pattern, sections: 3, example_sites: ['ideo', 'clickup'] };
       const design = { hero: d, ...Object.fromEntries(plan.map(s => [s.concern, d])) };
       for (const copy of [0.1, 0.9]) {
-        const args = { name, plan, lines, facts, recipe, design, k: decode({ ...NEUTRAL, copy }, wf.palettes()), changed, old };
+        const args = { name, plan, lines, facts, recipe, design, k: decode({ ...NEUTRAL, copy }, wf.palettes()), changed, old,
+          cards: wf.patternCards(), roles: sectionRoles(wf, plan), kept: topWorry(wf, v.id) }; // the section why: role and pattern cards
         clean(renderPage(args), `${where} page ${v.id} ${pattern}`);
         clean(cleanPage(args), `${where} clean page ${v.id} ${pattern}`);
       }
     }
   }
   clean(renderSurfaces({ lines, changed, old }), `${where} surfaces`);
+  const uses = Object.fromEntries(wf.query('MATCH (cl:Claim {product: $p})-[:USES]->(f:Fact) RETURN cl.key AS k, collect(f.key) AS f', { p: pid }).map(r => [r.k, r.f]));
+  clean(renderSurfaces({ lines, changed, old, uses }), `${where} surfaces with why`);
+  for (const v of wf.viewers()) clean(readerName(v) + askFirst(wf, pid, v.id), `${where} reader card ${v.id}`);
   clean(recipeRows(wf, pid, null), `${where} recipe`);
   clean(rivalNote(facts), `${where} rival`);
 }

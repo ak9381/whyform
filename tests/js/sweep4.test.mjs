@@ -75,7 +75,7 @@ test('M3: the kept approved line is named, the sum does not say "kept"', async (
   const res = wf.edit(US, WHEY);
   const p = whyParts(res, WHEY, { planBefore, deep: [], oneHopAfter: [] }, wf.pagePlan(US, 'allergy-parent'));
   assert.equal(p.sum, '11 lines rewritten.');
-  assert.match(text(p.body), /The returns answer was approved and is still true; kept\./);
+  assert.match(text(p.body), /Kept: the returns answer\. Approved and still true\./);
 });
 
 test('minor one-liners: recipe tags without hops, part names in labels, rival note, hero badges keep their id', async () => {
