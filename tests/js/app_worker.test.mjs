@@ -13,17 +13,18 @@ const ADMIN = 'fake-admin-token-for-tests';
 
 const logs = [];
 console.log = (...a) => logs.push(a.join(' '));
-let verifies = 0;
+let verifies = 0, host = 'whyform.pages.dev';
 globalThis.fetch = async (url, init) => {
   assert.equal(url, 'https://challenges.cloudflare.com/turnstile/v0/siteverify');
   verifies++;
-  return Response.json({ success: init.body.get('secret') === PASS && init.body.get('response') === 'XXXX.DUMMY.TOKEN.XXXX' });
+  return Response.json({ success: init.body.get('secret') === PASS && init.body.get('response') === 'XXXX.DUMMY.TOKEN.XXXX', hostname: host });
 };
 
 class Store {
   m = new Map();
   async get(k) { return structuredClone(this.m.get(k)); }
   async put(k, v) { for (const [a, b] of Object.entries(typeof k === 'object' ? k : { [k]: v })) this.m.set(a, structuredClone(b)); }
+  async delete(k) { return this.m.delete(k); }
   async deleteAll() { this.m.clear(); }
 }
 
@@ -301,4 +302,58 @@ test('DELETE wipes the run and frees the code; logs never carry the brief, the c
   const out = logs.join('\n');
   assert.ok(out.includes(id));
   for (const secret of [code, BRIEF.note, BRIEF.sells, 'XXXX.DUMMY', 'Bearer', '10.1.']) assert.ok(!out.includes(secret), secret);
+});
+
+test('admin: a locked address gets 429 even with the right token, and the compare is not reached', async () => {
+  const f = fake(), ip = freshIp(), hash = await sha256(newCode()), admin = t => ({ ip, body: { hash }, headers: { Authorization: `Bearer ${t}` } });
+  for (let i = 0; i < CAPS.failsPerIpHour; i++) assert.equal((await api(f.env, 'POST', '/api/admin/invites', admin(`wrong${i}`))).status, 401);
+  const r = await api(f.env, 'POST', '/api/admin/invites', admin(ADMIN));
+  assert.equal(r.status, 429);
+  assert.ok(Number(r.headers.get('retry-after')) > 0);
+  assert.equal((await f.accounts.store.get('ip:' + ip)).fails, CAPS.failsPerIpHour); // no count past the lock
+  assert.equal((await api(f.env, 'POST', '/api/admin/invites', { ...admin(ADMIN), ip: freshIp() })).status, 201);
+});
+
+test('Turnstile: a token solved on another hostname is refused; localhost only when DEV is set', async () => {
+  const f = fake(), code = await f.invite();
+  try {
+    host = 'evil.example';
+    assert.equal((await start(f.env, code)).status, 403);
+    host = 'localhost';
+    assert.equal((await start(f.env, code)).status, 403);
+    const dev = fake({ env: { DEV: '1' } });
+    assert.equal((await start(dev.env, await dev.invite())).status, 201);
+  } finally {
+    host = 'whyform.pages.dev';
+  }
+  assert.equal((await start(f.env, code)).status, 201);
+});
+
+test('settle clamps the real cost to the reservation and logs the overage as a number', async () => {
+  const f = fake(), id = await startId(f.env, await f.invite());
+  await f.accounts.reserve(id, 1);
+  logs.length = 0;
+  assert.deepEqual(await f.accounts.settle(id, 1.75), { ok: true });
+  assert.deepEqual(logs.map(l => JSON.parse(l)), [{ m: 'settle', run: id, overUsd: 0.75 }]);
+  const run = await f.accounts.store.get(`run:${id}`);
+  assert.equal(run.usd, 1000000);
+  assert.deepEqual(run.ledger.at(-1).usd, 1);
+  assert.equal((await f.accounts.store.get('global')).usd, 1000000);
+});
+
+test('when the Run object cannot be created, every counter start used is rolled back', async () => {
+  const f = fake(), code = await f.invite(), hash = await sha256(code), ip = freshIp();
+  const real = f.env.RUN.get;
+  f.env.RUN.get = () => ({ init: async () => { throw new Error('boom'); } });
+  const before = { g: await f.accounts.global(), c: await f.accounts.store.get(`code:${hash}`), i: await f.accounts.ip(ip) };
+  const r = await start(f.env, code, { ip });
+  assert.equal(r.status, 500);
+  assert.equal(await err(r), 'The run could not be created. Try again.');
+  const g = await f.accounts.global(), c = await f.accounts.store.get(`code:${hash}`);
+  assert.deepEqual([g.dayRuns, g.active], [before.g.dayRuns, {}]);
+  assert.deepEqual([c.runs, c.dayRuns, c.active], [before.c.runs, 0, {}]);
+  assert.equal((await f.accounts.ip(ip)).starts, before.i.starts);
+  assert.equal([...f.accounts.store.m.keys()].filter(k => k.startsWith('run:')).length, 0);
+  f.env.RUN.get = real;
+  assert.equal((await start(f.env, code, { ip })).status, 201);
 });

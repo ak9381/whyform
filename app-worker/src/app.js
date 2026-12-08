@@ -56,11 +56,17 @@ export class AccountsCore {
     return { paused: (await this.global()).paused };
   }
 
+  // An address with 5 wrong codes (or admin tokens) this clock hour is locked until the next hour.
+  async locked(ip) {
+    const r = await this.ip(ip);
+    return r.fails >= CAPS.failsPerIpHour ? no(429, 'Too many wrong codes from this address. Try again in an hour.', { retry: (r.h + 1) * 3600 - Math.floor(this.now() / 1000) }) : OK;
+  }
+
   // hash is null for a missing or malformed code. Checks the address lock, the code, the per-code call rate and,
   // when runId is given, that this code started that run.
   async auth(hash, ip, runId) {
-    const now = this.now(), r = await this.ip(ip);
-    if (r.fails >= CAPS.failsPerIpHour) return no(429, 'Too many wrong codes from this address. Try again in an hour.', { retry: (r.h + 1) * 3600 - Math.floor(now / 1000) });
+    const now = this.now(), r = await this.ip(ip), lock = await this.locked(ip);
+    if (!lock.ok) return lock;
     if (!hash || !(await this.store.get(`code:${hash}`))) {
       await this.store.put(`ip:${ip}`, { ...r, fails: r.fails + 1 });
       return no(401, BAD_CODE);
@@ -117,17 +123,19 @@ export class AccountsCore {
     return OK;
   }
 
-  // After the call: replace the open worst case with the real cost.
+  // After the call: replace the open worst case with the real cost. The cost is clamped to the reservation, so the
+  // caps hold; an overage (a bug, since max_retries is 0) is logged as a number.
   async settle(runId, usdActual) {
     if (!(Number.isFinite(usdActual) && usdActual >= 0)) return no(400, 'A settlement needs a dollar amount of zero or more.');
     const g = await this.global(), run = await this.store.get(`run:${runId}`);
     if (!run) return no(404, NO_RUN);
     if (!run.open) return no(409, 'This run has no call reserved.');
-    const code = await this.store.get(`code:${run.code}`), delta = micro(usdActual) - run.open.usd;
+    const real = Math.min(micro(usdActual), run.open.usd), code = await this.store.get(`code:${run.code}`), delta = real - run.open.usd;
+    if (micro(usdActual) > real) console.log(JSON.stringify({ m: 'settle', run: runId, overUsd: (micro(usdActual) - real) / 1e6 }));
     run.usd += delta, code.usd += delta, g.usd += delta;
     if (run.open.day === g.day) g.dayUsd += delta; // a call reserved yesterday stays on yesterday
     run.open = null;
-    run.ledger.push({ at: new Date(this.now()).toISOString(), status: 'settled', usd: usdActual });
+    run.ledger.push({ at: new Date(this.now()).toISOString(), status: 'settled', usd: real / 1e6 });
     await this.store.put({ global: g, [`code:${run.code}`]: code, [`run:${runId}`]: run });
     return OK;
   }
@@ -139,6 +147,18 @@ export class AccountsCore {
     const code = await this.store.get(`code:${run.code}`);
     delete g.active[runId], delete code.active[runId];
     await this.store.put({ global: g, [`code:${run.code}`]: code });
+    return OK;
+  }
+
+  // The Run object could not be created right after start(): undo what start() counted.
+  async cancel(runId, ip) {
+    const g = await this.global(), run = await this.store.get(`run:${runId}`);
+    if (!run) return no(404, NO_RUN);
+    const code = await this.store.get(`code:${run.code}`), r = await this.ip(ip);
+    delete g.active[runId], delete code.active[runId];
+    code.runs--, code.dayRuns--, g.dayRuns--;
+    await this.store.put({ global: g, [`code:${run.code}`]: code, [`ip:${ip}`]: { ...r, starts: Math.max(0, r.starts - 1) } });
+    await this.store.delete(`run:${runId}`);
     return OK;
   }
 
@@ -196,12 +216,13 @@ export function checkBrief(b) {
   return null;
 }
 
-async function turnstile(token, secret, ip) {
+async function turnstile(token, secret, ip, hosts) {
   if (typeof token !== 'string' || !token || token.length > 2048) return false;
   const form = new FormData();
   form.append('secret', secret), form.append('response', token), form.append('remoteip', ip);
   try {
-    return (await (await fetch(SITEVERIFY, { method: 'POST', body: form })).json()).success === true;
+    const j = await (await fetch(SITEVERIFY, { method: 'POST', body: form })).json();
+    return j.success === true && hosts.includes(j.hostname);
   } catch {
     return false;
   }
@@ -255,6 +276,8 @@ export const app = {
 
     if (url.pathname.startsWith('/api/admin/')) {
       if (!env.ADMIN_TOKEN) return send(404, { error: 'Not found.' });
+      const lock = await accounts.locked(ip); // before the compare, so a locked address cannot keep guessing
+      if (!lock.ok) return fail(lock);
       const given = (req.headers.get('authorization') ?? '').replace(/^Bearer /, '');
       if (await sha256(given) !== await sha256(env.ADMIN_TOKEN)) return fail(await accounts.auth(null, ip)); // counts as a wrong code
       if (req.method !== 'POST') return send(405, { error: 'Use POST.' }, { Allow: 'POST' });
@@ -286,11 +309,11 @@ export const app = {
       const bad = checkBrief(b.v.brief);
       if (bad) return send(400, { error: bad });
       if (!env.TURNSTILE_SECRET) return send(503, { error: 'The human check is not set up yet.' });
-      if (!(await turnstile(b.v.turnstile, env.TURNSTILE_SECRET, ip))) return send(403, { error: 'The human check failed. Reload the page and try again.' });
+      if (!(await turnstile(b.v.turnstile, env.TURNSTILE_SECRET, ip, env.DEV ? ['whyform.pages.dev', 'localhost'] : ['whyform.pages.dev']))) return send(403, { error: 'The human check failed. Reload the page and try again.' });
       const id = crypto.randomUUID(), s = await accounts.start(hash, ip, id);
       if (!s.ok) return fail(s);
       const made = await env.RUN.get(env.RUN.idFromName(id)).init(id, b.v.brief).catch(() => no(500, 'The run could not be created. Try again.'));
-      if (!made.ok) return await accounts.finish(id), fail(made);
+      if (!made.ok) return await accounts.cancel(id, ip), fail(made);
       return send(201, { id });
     }
 

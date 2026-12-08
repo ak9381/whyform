@@ -15,6 +15,8 @@ export class Accounts extends DurableObject {
   reserve(runId, usdWorstCase) { return this.core.reserve(runId, usdWorstCase); }
   settle(runId, usdActual) { return this.core.settle(runId, usdActual); }
   finish(runId) { return this.core.finish(runId); }
+  cancel(runId, ip) { return this.core.cancel(runId, ip); }
+  locked(ip) { return this.core.locked(ip); }
   addInvite(hash) { return this.core.addInvite(hash); }
   setPaused(paused) { return this.core.setPaused(paused); }
 }
