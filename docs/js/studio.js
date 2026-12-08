@@ -1,4 +1,4 @@
-import { Whyform, checkFact, NAME_MAX } from './engine.js';
+import { Whyform, checkFact, NAME_MAX, OWN, OWN_MAX } from './engine.js';
 import { adParts, chars, HEADLINE, DESCRIPTION } from './claims.js';
 import { NEUTRAL, decode, renderPage, renderSurfaces, barSvg, cleanPage as cleanHtml } from './page.js';
 import { icon } from './icons.js';
@@ -12,9 +12,10 @@ import { planItems, checkDecision, approvalsJsonl, proposedChip, mappingWords, r
   FALLBACK, BUILT_TITLE, PICK_LABEL, NOT_PLAN, isPlan, link, builtFrom, builtFromHtml, designParts } from './sources.js';
 import { nice, plainError, readerName, READER_SHORT } from './labels.js';
 import { esc, recipeNotes, recipeRows, rivalNote, whyParts, pathHtml, highlights, causeHtml, barHtml, nodeCard, surfaceOf, askFirst, undoOf,
-  sectionRoles, topWorry, keepSlots, recallHtml, ttSumHtml } from './views.js';
+  sectionRoles, topWorry, keepSlots, recallHtml, ttSumHtml, ownNote, impactHtml } from './views.js';
 
-const PRODUCT = { us: 'daybreak-bar-us', in: 'daybreak-bar' };
+const DEMO_PRODUCT = { us: 'daybreak-bar-us', in: 'daybreak-bar' };
+const PRODUCT = { ...DEMO_PRODUCT }; // a market's product becomes OWN once a person loads their own file
 const STYLE_DIMS = ['voice', 'colour', 'copy', 'texture'];         // set by sliders; density and signal come from the map
 const $ = s => document.querySelector(s);
 // ?demo=whey lands on the US whey change, ?demo=ghee on the India ghee one; a demo ignores and never writes saved state.
@@ -126,6 +127,7 @@ function setStep(name) {
   const sec = document.querySelector('.step:not([hidden]), #studio:not([hidden])'), key = `${sec.id}|${name}`;
   if (sec.id === 'studio') $('#studioTitle').textContent = $(`.journey button[data-step="${name}"]`).textContent;
   document.body.dataset.step = name;
+  ownLabels();
   if (seen !== key) { setWhy(false); closeSheet(false); }
   if (seen && seen !== key) sec.querySelector('h1').focus();
   seen = key;
@@ -143,6 +145,34 @@ document.querySelector('.journey').addEventListener('click', ev => {
 });
 
 function show(id) { for (const s of ['stepBrief', 'stepGraph', 'stepTaste', 'stepProfile', 'stepReader', 'studio']) $(`#${s}`).hidden = s !== id; scrollTo(0, 0); }
+
+// ---------- your own product: a file in the shape of data/demo/*.json, read in this tab only ----------
+// Labels follow the product on screen: our sample labels for the demo bar, plain ones for a person's own file.
+function ownLabels() {
+  const mine = pid() === OWN;
+  $('#briefChip').textContent = mine ? 'Your product, your file' : 'Fictional bar, real ingredients';
+  $('#previewLabel').textContent = mine ? 'Your numbers, your file' : 'Sample numbers, fictional brand';
+  for (const el of [$('#tryFirst').parentElement, $('#story')]) el.hidden = mine; // the demo switch is pea protein to whey: More has the changes for your recipe
+}
+async function loadOwn(file) {
+  const msg = $('#ownMsg');
+  msg.classList.remove('ok');
+  if (!file) return;
+  if (file.size > OWN_MAX) { msg.textContent = 'The file is over 64 KB. Nothing was loaded.'; return; } // before reading it
+  let product, flagged;
+  try { [product, flagged] = wf.readProduct(await file.text()); } catch (err) { msg.textContent = err.message; return; } // nothing changed
+  wf.dropProduct(OWN); // a second file replaces the first
+  wf.addProduct(product);
+  wf.packFrom(OWN, DEMO_PRODUCT[product.market]);
+  Object.assign(PRODUCT, DEMO_PRODUCT, { [product.market]: OWN });
+  state.market = product.market; save('market', state.market); syncPills();
+  Object.assign(state, { stories: {}, lastEdit: null, changed: new Set(), old: {}, moved: false });
+  clearOutputs(); $('#impOut').replaceChildren();
+  startBrief();
+  msg.classList.add('ok'); msg.innerHTML = ownNote(product.name, flagged);
+}
+$('#ownBtn').addEventListener('click', () => $('#ownFile').click());
+$('#ownFile').addEventListener('change', ev => { loadOwn(ev.target.files[0]); ev.target.value = ''; }); // the same file again reloads it
 
 // ---------- step 1: the brief ----------
 let restart = null; // the early step on screen, re-run when the market changes there
@@ -802,6 +832,35 @@ async function runCatalogue() {
   }
 }
 $('#catBtn').addEventListener('click', runCatalogue);
+
+// ---------- before you change it: one walk from an ingredient or allergen to every product and line it reaches ----------
+let allergens;
+function nodeOf(text) {
+  const t = text.trim().toLowerCase();
+  if (!t) return null;
+  const id = t.includes(':') ? t : `en:${t.replace(/\s+/g, '-')}`;
+  allergens ??= wf.query('MATCH (a:Allergen) RETURN a.id AS id ORDER BY id').map(r => r.id);
+  const al = allergens.find(a => a === id || nice(a) === t); // milk is the allergen; dairy the ingredient that carries it
+  if (al) return { kind: 'Allergen', id: al, label: nice(al) };
+  return wf.query('MATCH (i:Ingredient {id: $i}) RETURN i.id AS id', { i: id }).length ? { kind: 'Ingredient', id, label: nice(id) } : null;
+}
+$('#impInput').addEventListener('input', ev => {
+  allergens ??= wf.query('MATCH (a:Allergen) RETURN a.id AS id ORDER BY id').map(r => r.id);
+  const t = ev.target.value.trim().toLowerCase();
+  const opts = [...allergens.map(nice).filter(a => a.includes(t)), ...wf.searchIngredients(t, 8).map(x => nice(x.id))];
+  $('#impList').innerHTML = [...new Set(opts)].slice(0, 12).map(o => `<option value="${esc(o)}">`).join('');
+});
+$('#impForm').addEventListener('submit', async ev => {
+  ev.preventDefault();
+  const out = $('#impOut'), node = nodeOf($('#impInput').value), my = runId;
+  if (!node) { out.textContent = 'That is not in the graph. Try dairy or milk.'; return; }
+  const data = await barData(); // the 1,000 real bars join the graph on first use
+  if (!data || my !== runId) return;
+  const t0 = performance.now();
+  const rows = wf.impact(node.kind, node.id);
+  const ms = performance.now() - t0;
+  out.innerHTML = impactHtml({ ...node, rows, pid: pid(), ms, total: data.n });
+});
 
 // ---------- open a real bar: its label, one hop and the graph walk, side by side (by code, never by name) ----------
 function showBar(bar, sets = barSets(wf, bar)) { $('#barOut').innerHTML = barHtml(wf, bar, sets); }

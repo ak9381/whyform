@@ -1,0 +1,17 @@
+{
+  "name": "Your Oat Bar",
+  "market": "us",
+  "recipe": [
+    "en:oat-flakes",
+    "en:peanut",
+    "en:honey",
+    "en:sunflower-oil",
+    "en:sea-salt",
+    {"part": "chocolate coating", "contains": ["en:cocoa-paste", "en:sugar", "en:cocoa-butter", "en:soya-lecithin"]}
+  ],
+  "in_stock": true,
+  "pricing": {"mrp": 30, "sale_pct": 10, "code_pct": 0, "ship_threshold": 35, "ship_fee": 6, "emi_months": 4, "return_days": 30},
+  "proof": {"review_avg": 0, "review_count": 0},
+  "labels": {"certified_gluten_free": false},
+  "rival": {"name": "Another bar", "price": 28, "recipe": ["en:whey-protein", "en:sugar", "en:soya-lecithin"]}
+}

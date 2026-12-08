@@ -40,8 +40,8 @@ export const factSteps = path => path.map((k, i) => ({ id: k, label: factName(k)
 // shortcut: product ids are matched by the two demo ids; a third product needs its id here.
 const FACT_RE = new RegExp(`\\b(${Object.keys(FACT_NAMES).filter(k => k !== 'name').join('|')})\\b`, 'g');
 export function plainError(msg) {
-  const s = String(msg).replace(/'([^']*)'/g, (_, x) => nice(x)).replace(/\bdaybreak-bar(?:-us)?\/([^.:]+)/g, 'the $1')
-    .replace(/\bdaybreak-bar(?:-us)?\b/g, 'the bar').replace(FACT_RE, k => factName(k));
+  const s = String(msg).replace(/'([^']*)'/g, (_, x) => nice(x)).replace(/\b(?:daybreak-bar(?:-us)?|my-product)\/([^.:]+)/g, 'the $1')
+    .replace(/\b(?:daybreak-bar(?:-us)?|my-product)\b/g, 'the bar').replace(FACT_RE, k => factName(k));
   return (s[0].toUpperCase() + s.slice(1)).replace(/([^.])$/, '$1.');
 }
 // The reader cards and the Reading menu, in the copy deck's words (PROBLEM-AND-UX.md 5.2). The graph keeps its own names.

@@ -20,6 +20,7 @@ const P = {
   tick: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
   ring: '<circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="2.5"/>',
   swap: '<path d="M5 8h13l-3-3M19 16H6l3 3"/>',
+  upload: '<path d="M12 15V4M7.5 8.5L12 4l4.5 4.5"/><path d="M5 15v4h14v-4"/>',
 };
 export const icon = (name, cls = '') => `<svg class="ic ${cls}" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${P[name]}</svg>`;
 export const ICONS = Object.keys(P);

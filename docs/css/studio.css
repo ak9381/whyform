@@ -630,3 +630,15 @@ body:not(.why-on) #why:not(:has(> :not(.why-only))) { display: none; } /* only W
 @media (prefers-reduced-motion: reduce) { #graphHost .gc-t { transition: none; } }
 /* with its label hidden a boxed node is a small box; it opens to its full width with its label */
 #graphHost .gc-n:not(:hover):not(:focus):not(.on) .gc-box { x: -7px; width: 14px; }
+
+/* Brief: your own product file, an icon beside the name. Keep it true, More: before you change it */
+.brief-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; }
+.own-btn { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--wf-line); background: #fff; color: var(--wf-ink); display: grid; place-items: center; cursor: pointer; padding: 0; }
+.own-btn:hover { border-color: var(--wf-ink); }
+.own-btn .ic { width: 20px; height: 20px; }
+#ownMsg.ok { color: var(--wf-ink-soft); }
+.own-ok { color: var(--wf-ink); font-weight: 600; }
+.imp-out:empty { display: none; }
+.imp-out p { margin: 6px 0; font-size: 14px; }
+.imp-codes, .imp-time { font-size: 12px; color: var(--wf-ink-soft); }
+.imp-out pre { white-space: pre-wrap; word-break: break-word; }

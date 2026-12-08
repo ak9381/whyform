@@ -45,13 +45,18 @@
   <div class="step-head"><h1 id="briefTitle" tabindex="-1">Name your bar.</h1><button class="pill small ghost why-btn" type="button" aria-pressed="false">Why</button></div>
   <div class="brief">
     <div class="brief-bar" id="briefBar" aria-hidden="true"></div>
-    <label class="brief-name"><span class="sr-only">Product name</span><input id="briefName" autocomplete="off" spellcheck="false" aria-describedby="briefNameErr"></label>
+    <div class="brief-row">
+      <label class="brief-name"><span class="sr-only">Product name</span><input id="briefName" autocomplete="off" spellcheck="false" aria-describedby="briefNameErr"></label>
+      <button class="own-btn" type="button" id="ownBtn" aria-label="Use your own product" title="Use your own product"><span data-icon="upload"></span></button>
+      <input type="file" id="ownFile" accept=".json,application/json" hidden>
+    </div>
     <p class="brief-err" id="briefNameErr" aria-live="polite"></p>
+    <p class="brief-err" id="ownMsg" aria-live="polite"></p>
     <div class="brief-markets" role="group" aria-label="Market">
       <button type="button" class="brief-mk" data-brief-market="us" title="United States"><b><span class="glyph" aria-hidden="true">$</span> US</b><span class="why-only">Dollars, pay in 4, 30-day returns</span></button>
       <button type="button" class="brief-mk" data-brief-market="in" title="India"><b><span class="glyph" aria-hidden="true">₹</span> India</b><span class="why-only">Rupees, MRP and EMI, 7-day returns</span></button>
     </div>
-    <p class="chip-label">Fictional bar, real ingredients</p>
+    <p class="chip-label" id="briefChip">Fictional bar, real ingredients</p>
     <div class="why-only why-box">
       <figure class="note">
         <blockquote id="briefNote">"We are a food marketing agency and we want to build our domain graph."</blockquote>
@@ -59,6 +64,7 @@
       </figure>
       <p class="step-sub" id="briefClaude" hidden>Claude planned the graph from this note.</p>
       <p class="step-sub">The demo bar is fictional. Its ingredients are real.</p>
+      <p class="step-sub">Use your own product: a JSON file like the <a href="data/sample-product.json" download="sample-product.json">sample file</a>. It stays in this tab. Ingredients are taxonomy ids.</p>
       <p class="why-schema mono" data-schema aria-hidden="true"></p><p class="why-foot">No AI model runs in this page.</p>
     </div>
   </div>
@@ -183,6 +189,14 @@
         <button class="pill small" type="button" data-try='{"add":"en:milk-solids","part":"chocolate chips"}'>Milk solids in the chips</button>
         <button class="pill small" type="button" data-try='{"fact":"mrp","value":"low"}'>Lower the price</button>
       </div>
+      <h3>Before you change it</h3>
+      <form class="add imp" id="impForm">
+        <label for="impInput" class="sr-only">An ingredient or allergen</label>
+        <input id="impInput" list="impList" placeholder="An ingredient or allergen, such as dairy" autocomplete="off">
+        <button class="pill small dark" type="submit">Walk</button>
+      </form>
+      <datalist id="impList"></datalist>
+      <div class="imp-out" id="impOut" aria-live="polite"></div>
       <h3>Edit the recipe</h3>
       <p class="sub">What's in it</p>
       <ul class="recipe" id="recipe"></ul>
@@ -240,7 +254,7 @@
       <button class="pill small ghost why-btn" type="button" id="srcBtn" aria-pressed="false">Why</button>
     </div>
     <div class="frame">
-      <p class="preview-label">Sample numbers, fictional brand</p>
+      <p class="preview-label" id="previewLabel">Sample numbers, fictional brand</p>
       <div id="viewPage" class="view-page"></div>
       <div id="surfaces" class="surfaces" data-show="page"></div>
     </div>

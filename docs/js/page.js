@@ -50,7 +50,7 @@ export function barSvg(k, name, cls = '') {
   <path d="M14 34 L34 22 L34 128 L14 116 Z M306 34 L286 22 L286 128 L306 116 Z" fill="${k.ink}" opacity=".28"/>
   ${[42, 52, 62, 72, 82, 92, 102, 112].map(y => `<path d="M14 ${y} l-7 4 l7 4 M306 ${y} l7 4 l-7 4" fill="none" stroke="${k.ink}" opacity=".3"/>`).join('')}
   <text x="160" y="76" text-anchor="middle" fill="${k.onBrand}" font-family="${k.display.replace(/"/g, "'")}" font-size="${size}" font-weight="${k.displayWeight}">${words}</text>
-  <text x="160" y="102" text-anchor="middle" fill="${k.onBrand}" font-family="'Public Sans',sans-serif" font-size="11" letter-spacing="3">DAYBREAK</text>
+  <text x="160" y="102" text-anchor="middle" fill="${k.onBrand}" font-family="'Public Sans',sans-serif" font-size="11" letter-spacing="3">${name.startsWith('Daybreak ') ? 'DAYBREAK' : ''}</text>
 </svg>`;
 }
 

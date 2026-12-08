@@ -2,7 +2,9 @@
 // can render every panel and scan the text a person reads.
 import { money } from './claims.js';
 import { lineName, nice, factName, factSteps } from './labels.js';
-import { lines, facts, allergenPath } from './catalogue.js';
+import { lines, facts, allergenPath, FOOD_LINES } from './catalogue.js';
+import { CLAIMS } from './claims.js';
+import { impactKeys, IMPACT, IMPACT_WALK } from './engine.js';
 import { icon } from './icons.js';
 
 export const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -267,4 +269,26 @@ export function landingPaths(wf, P, swap) {
     tMilk: { line: milk.line, badges: true, steps: [['rect', 'teal', 'chocolate chips', 'part'], ...food(milk, 'added')] },
     tPrice: { line: price.line, steps: factSteps(price.line.path.slice(0, -1)).map((s, i) => [i ? 'rect' : 'circle', i ? 'blue' : 'red', s.id, i ? s.rel : `${money(f, mrp)} to ${money(f, low)}`, s.label]) },
   };
+}
+
+// ---------- your own product (Brief) ----------
+// After a file loads: what came in, and every listed id the taxonomy does not hold (left out of the recipe).
+export function ownNote(name, flagged) {
+  const left = flagged.length ? ` ${flagged.length} not in the taxonomy: ${flagged.map(nice).join(', ')}. Left out.` : '';
+  return `<span class="own-ok">Loaded ${esc(name)}.</span>${esc(left)}`;
+}
+
+// ---------- before you change it (Keep it true, More) ----------
+// rows: wf.impact(kind, id). The lines on the product on screen, the real bars and their lines, a few codes, the time.
+export function impactHtml({ label, kind, rows, pid, ms, total }) {
+  const mine = rows.find(r => r.id === pid), bars = rows.filter(r => r.catalogue);
+  const perBar = FOOD_LINES.filter(c => CLAIMS[c][1].some(u => impactKeys(kind).includes(u))).length;
+  const n = v => v.toLocaleString('en-US');
+  const codes = bars.slice(0, 3).map(r => r.id.replace(/^off:/, ''));
+  return `<p class="imp-line"><b>${mine ? `${n(mine.lines.length)} lines` : 'No line'}</b> on your bar ${mine ? 'read' : 'reads'} it.</p>
+<p class="imp-line"><b>${n(bars.length)} of ${n(total)} real bars</b> reach it: ${n(bars.length * perBar)} lines.</p>
+${codes.length ? `<p class="imp-codes mono">${codes.map(esc).join(', ')}${bars.length > 3 ? ` and ${n(bars.length - 3)} more` : ''}</p>` : ''}
+<p class="imp-time mono">Relate ${Math.round(ms)} ms, one walk</p>
+<div class="why-only"><p class="sub">A line here reads a fact that ${esc(label)} can move. Only lines whose words change get rewritten.</p>
+<pre class="sf-code">${esc(IMPACT[kind] + IMPACT_WALK)}</pre></div>`;
 }
