@@ -98,7 +98,7 @@ All of it is derived from the graph in your browser, and the Ship step downloads
 - an answer for AI assistants, as plain text to show on the visible page (in `copy.txt`)
 - `sitemap.xml` and `robots.txt`
 - the launch email subject
-- a brand kit from your taste profile: palette, type, voice rules and a wordmark
+- a brand kit from your taste profile: a house palette with a reason, type, voice rules and a wordmark. Every colour comes with its role, its use and its contrast ratio, as design tokens (`tokens.json`), CSS variables (`brand.css`) and a table (`brand.md`)
 - a product image: the drawn wrapper as a 1200 by 1200 PNG
 - keywords derived from the graph
 
@@ -110,12 +110,12 @@ Not generated: brand names, logos beyond a wordmark, search volumes, backlinks o
 
 **Mode: single file.** `whyform.rl` is committed (built by `python -m whyform build`), so judges can open it and query it. The same graph is exported to `docs/data/graph.json` and loaded into `@relate/relate-wasm` 1.5.0 in the browser, where every edit and every drag runs as Cypher. Why single file: one portable artefact a judge can inspect, the same data in CLI, MCP and browser.
 
-**What the graph models (10,301 nodes, 18,747 relationships):**
+**What the graph models (10,374 nodes, 18,834 relationships):**
 
 | Layer | Nodes and relationships |
 |---|---|
 | Ingredient taxonomy (Open Food Facts) | 5,895 `Ingredient`, 6,348 `IS_A`, `CARRIES` to `Allergen`. Each one has `src` and `line`: the source and the line of the file that states it |
-| FDA recall records (openFDA) | 1,574 `Recall` in `whyform.rl` (11,654 nodes in all): recall number, event id, class, report date and whether a printed ingredient list exists. No free text from FDA is stored. The browser export keeps the 221 with a printed list, to stay under 2.6 MB; `Recall -CITED_IN-> Source`, `Recall -LISTS-> Ingredient` (printed tokens that match a name exactly), `Recall -UNDECLARED-> Allergen` |
+| FDA recall records (openFDA) | 1,574 `Recall` in `whyform.rl` (11,727 nodes in all): recall number, event id, class, report date and whether a printed ingredient list exists. No free text from FDA is stored. The browser export keeps the 221 with a printed list, to stay under 2.6 MB; `Recall -CITED_IN-> Source`, `Recall -LISTS-> Ingredient` (printed tokens that match a name exactly), `Recall -UNDECLARED-> Allergen` |
 | Sources | `Source` (url, pinned ref, licence, sha256), `Run -IMPORTED {nodes, rels}-> Source`, `Run -DECIDED-> Approval -OF-> Source`, `Fact -FROM_SOURCE-> Source` (the food facts and the `sources` fact) |
 | The brand's recipe | `Product -CONTAINS-> Part -CONTAINS-> Ingredient`, a rival `Product` via `COMPETES_WITH` |
 | Facts | `Fact -DERIVES_FROM-> Fact` (list price, sale, code, savings, ships free, delivered, instalments) and food facts derived from the recipe |
@@ -124,8 +124,11 @@ Not generated: brand names, logos beyond a wordmark, search volumes, backlinks o
 | Client taste | `Client -LEANS {value}-> TasteDim -POLE-> TastePole -NAMES-> Technique` |
 | Real sections | 179 captured pages, `Site -HAS-> Section -IS-> Pattern`, `Section -STYLED_WITH-> Technique`, `Pattern -FITS-> PageSlot` |
 | Our design model | `Model <-OF_MODEL- Embedding {x, y, loc} -EMBEDS-> Section`, `Loading -FOR-> Technique`, with a point index on `Embedding.loc` |
+| Design data (visual-taxonomy, prior work) | 7 house `Palette` -FOR_GENRE-> `Genre` (the genre's palette rule), `TastePole -SUGGESTS {why}-> Palette`, 37 `Component` with `Pattern -USES_COMPONENT-> Component`, 25 `Tell` (names only), and the role and pattern cards on `Role` and `Pattern`. Each one cites `src`, `file` and `line` |
 
-Role, pattern and technique ids are canonical ids from the Iris visual taxonomy (see Prior work).
+Role and technique ids are canonical ids from the Iris visual taxonomy (see Prior work). Of the 43 pattern ids, 28 are canonical and 15 are not: they are provisional section types (`prov-*` in the taxonomy) stored without the prefix. Five of the page templates use them: `feature-grid`, `testimonial-wall`, `stats-band`, `steps-band` and `cta-band`. Each `Pattern` node says which it is (`canonical`, and `candidate` with the `prov-` id).
+
+**Every colour has a reason.** The taste picks one of 7 house palettes from visual-taxonomy: the strongest lean toward a pole that suggests a palette wins (`data/packs/palettes.json`; a taste with no lean gets Kokum and Cream). `docs/js/palette.js` derives eight colour roles from it, pushing text to 7:1 and small text to 4.5:1, and picks a label colour for the accent that reaches 4.5:1. A test runs the whole taste grid (5 values on each of 6 dimensions, 15,625 settings): body text and button labels reach 4.5:1 and large text and icons 3:1 in every one. The Why button on the studio page lists each colour with its role, ratio and rule. Before this, the label on filled badges and brand tiles measured 3.07:1 to 4.65:1 (25 colour and finish settings, 8 Dec 2026).
 
 **Every decision is a traversal.**
 
@@ -207,12 +210,13 @@ More tables (by change kind, every size, timings, the miss causes, C3 for every 
 | `docs/data/graph.json` | The same graph for the browser |
 | `data/catalogue/bars.json` | 1,000 Open Food Facts cereal and energy bars (real recipes, ODbL), used by the catalogue eval and the studio's catalogue button |
 | `data/demo/` | Two demo products (fictional brand "Daybreak"; real ingredient ids) |
-| `data/packs/` | Readers and their worries, taste dimensions, page slots |
+| `data/packs/` | Readers and their worries, taste dimensions, page slots, and which palette each taste pole suggests (`palettes.json`) |
 | `data/sections/slice.json` | Structure only for 1,876 sections on 179 public pages: page type, region, pattern id and technique ids per section. No copy, headlines or images |
 | `data/sections/latent.json` | The trained design models |
 | `data/sources/off-ingredients/ingredients.txt` | The Open Food Facts ingredient taxonomy at a pinned commit (ODbL) |
 | `data/sources/openfda-food-enforcement/records.json` | 1,574 openFDA food enforcement records with "undeclared" in the reason, report dates 2023-01-04 to 2026-11-25, verbatim (public domain). Only the recall number, event id, class, report date, the allergen words that FDA's reason names and the printed tokens that match a taxonomy name exactly enter the graph. No free text from a record (reason, product description, firm, address, codes) is stored in the graph or shown. The recall eval reads the reason from this file |
-| `data/sources.lock.json` | Each source's url, pinned ref, licence, parser, fetch time, bytes and sha256 |
+| `data/sources/vt/design.json` | A curated slice of visual-taxonomy at `d5b077c` (prior work, Apache-2.0 per NOTICE): 7 house palettes, 2 genre palette rules, 12 role cards, 53 pattern cards, 37 components, 25 tell names and 11 provisional section types, each with its file and line. Third-party text, brand names, screenshot paths, site colour sets, critiques of named sites, checker fields, images, the fonts catalogue and the palettes credited to another creator are left out. Refetch with `WHYFORM_VT=<a local clone> python scripts/fetch_sources.py vt` |
+| `data/sources.lock.json` | Each source's url, pinned ref, licence, parser, fetch time, bytes and sha256 (for visual-taxonomy, also each file read) |
 | `tests/fixtures/ingredients-min.txt` | A small cut of the Open Food Facts taxonomy for tests |
 
 Rebuild from source, offline: `python -m whyform build && python -m whyform.export`. The build checks every snapshot against its sha256 in the lock file and makes no network call. Two builds give the same `docs/data/graph.json`, byte for byte. To refetch the snapshots (needs network): `python scripts/fetch_sources.py`.
@@ -224,12 +228,12 @@ Rebuild from source, offline: `python -m whyform build && python -m whyform.expo
 - Recipe edits always recompute the three food facts (allergens, vegan, vegetarian), all of which depend on the recipe; price edits recompute only the facts downstream of the one changed.
 - A drag position not yet visited takes 61.58 ms at p50 and 70.61 ms at p95 in Relate WebAssembly (Node 22, n = 200 positions: 2 products, 4 readers, a 5 by 5 grid across the map; `node scripts/bench_design.mjs`, `results/design-browser.json`, 2026-12-07). Positions already visited are cached and run no query.
 - The pinned Open Food Facts file comments out the barley malt extract parent of barley malt syrup, so the walk draws no gluten from it. 17 of the 1,000 bars list it. Whyform never writes Gluten-free without a certificate, so no free-from line is affected; the allergy answer omits gluten from that ingredient. This is the upstream file's state, not a statement about any bar's label.
-- The browser graph loads more slowly since the sources were added. Measured 2026-12-08 in Node 22, median of 5 loads: the food slice (no design sections) loads in 659 ms against 408 ms before (+62%), and the full export in 2,403 ms against 2,210 ms (+9%). `docs/data/graph.json` is 2,282,720 bytes.
+- The browser graph loads more slowly since the sources were added. Measured 2026-12-08 in Node 22, median of 5 loads: the food slice (no design sections) loads in 659 ms against 408 ms before (+62%), and the full export in 2,403 ms against 2,210 ms (+9%). The design data added 38,556 bytes after that measurement: `docs/data/graph.json` is 2,321,276 bytes.
 - Reviews are never written by Whyform. Review templates show empty, labelled slots until real reviews exist, and social proof is hidden under 20 reviews.
 
 ## Prior work, tools and AI use
 
-- **Prior work (disclosed):** the Iris visual taxonomy in `ak9381/visual-taxonomy` at commit `d5b077c` (before the contest), whose canonical pattern, role and technique ids are reused here, and the anatomy captures of public pages it produced. Everything in this repository was built during the contest.
+- **Prior work (disclosed):** the Iris visual taxonomy in `ak9381/visual-taxonomy` at commit `d5b077c` (before the contest), whose canonical pattern, role and technique ids are reused here, the anatomy captures of public pages it produced, the design data slice in `data/sources/vt/design.json`, and its palette code: `docs/js/palette.js` is ported from its `site/palette.js`. The author licenses both under Apache-2.0 (NOTICE). Everything else in this repository was built during the contest.
 - **Third-party:** Relate (`relate-db` 1.5.0 and `@relate/relate-wasm` 1.5.0, Apache-2.0, Neo4j). Open Food Facts ingredient taxonomy (ODbL 1.0, see NOTICE). openFDA food enforcement records (public domain, see NOTICE). Google Fonts (Instrument Serif, Public Sans, IBM Plex Mono).
 - **AI tools:** the code, tests and copy were written with Claude Code (Anthropic) under the author's direction and review. No AI model runs inside Whyform: no API key is needed and nothing is sent anywhere.
 

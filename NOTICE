@@ -33,9 +33,11 @@ for human approval, never a legal label or an allergy safety check.
 Prior work by the same author: visual-taxonomy
 ----------------------------------------------
 Whyform reuses data from the author's own earlier project, visual-taxonomy (github.com/ak9381/visual-taxonomy,
-commit d5b077c, written before this contest): the structure of captured web page sections and the page-job roles.
-Its draft licence says "all rights reserved". As its copyright holder, Akash Kota Raju licenses the data reused here,
-as of commit d5b077c, under the Apache License, Version 2.0, as part of Whyform. No other part of that project is
-licensed by this notice.
+commit d5b077c, written before this contest): the structure of captured web page sections and the page-job roles,
+the design data in data/sources/vt/design.json (house palettes, genre palette rules, role and pattern cards, components,
+tell names and provisional section types), and the palette code ported from its site/palette.js into docs/js/palette.js.
+Its draft licence says "all rights reserved". As its copyright holder, Akash Kota Raju licenses the data and the
+palette code reused here, as of commit d5b077c, under the Apache License, Version 2.0, as part of Whyform. No other
+part of that project is licensed by this notice.
 
 Relate (relate-db) is Apache-2.0 software by Neo4j, Inc., used as a dependency, not redistributed.
