@@ -191,7 +191,7 @@ def _citations(c):
     records = {}
     for k, e in lock.items():
         if e['parser'] == 'openfda_enforcement':
-            records[k] = {x['recall_number'] for x in json.loads(sources.path(e).read_text(encoding='utf-8'))}
+            records[k] = {x['recall_number'] for x in sources.read_derived(e)}
     for r in engine.q(c, 'MATCH (x:Recall) OPTIONAL MATCH (x)-[ci:CITED_IN]->(s:Source) '
                          'RETURN x.id AS id, collect([s.id, ci.record]) AS cites ORDER BY id'):
         checked += 1
@@ -266,7 +266,7 @@ def _store(run_id, rows, sess):
                 srcs.append(f'store: Source {r["id"]} is not in the lock')
                 continue
             srcs += [f'store: Source {r["id"]} {k} is not the locked value' for k in sorted(e)
-                     if k not in ('file', 'files') and r['p'].get(k) != e[k]]
+                     if k not in ('file', 'files', 'derived') and r['p'].get(k) != e[k]]
         cited = {r['s'] for r in engine.q(c, 'MATCH (i:Ingredient) RETURN DISTINCT i.src AS s')}
         cited |= {r['s'] for t in ('IS_A', 'CARRIES') for r in engine.q(c, f'MATCH ()-[x:{t}]->() RETURN DISTINCT x.src AS s')}
         cited |= {r['s'] for r in engine.q(c, 'MATCH (:Recall)-[:CITED_IN]->(s:Source) RETURN DISTINCT s.id AS s')}

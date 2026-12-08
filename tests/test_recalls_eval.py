@@ -9,6 +9,9 @@ ORDER = ['1_imported', '2_named', '3_with_list', '5_list_bearing', '6_mapped', '
 # Plain phrases in our own text that also occur, whole, in some FDA record. Not a record's wording, so allowed.
 COMMON = {'peanuts and sesame', 'product name', 'undeclared allergens', 'undeclared milk', 'and tree nuts', 'on the label',
           'not on the label', 'contains nuts'}
+VERBATIM = os.path.join(ROOT, 'data', 'sources', 'openfda-food-enforcement', 'records.json')  # gitignored
+NEEDS_VERBATIM = unittest.skipUnless(os.path.exists(VERBATIM), 'the verbatim openFDA records are not committed; '
+                                     'python scripts/fetch_sources.py --fda fetches them')
 SUFFIX = re.compile(r'[\s,.]+(inc|llc|ltd|corp|corporation|co|company|nv|l\.l\.c)\.?$', re.I)
 
 
@@ -78,7 +81,8 @@ class RecallReplay(unittest.TestCase):
     def published(self):
         """Every public text file this task touches: the README, the replay's outputs and everything under docs/."""
         texts = {'README.md': read('README.md'), 'results/RECALLS.md': read('results', 'RECALLS.md'),
-                 'results/recalls.json': read('results', 'recalls.json')}
+                 'results/recalls.json': read('results', 'recalls.json'),
+                 'derived.json': read('data', 'sources', 'openfda-food-enforcement', 'derived.json')}
         for d, _, files in os.walk(os.path.join(ROOT, 'docs')):
             for name in files:
                 if name.endswith(('.html', '.js', '.json', '.css', '.txt', '.md')) and 'vendor' not in d:
@@ -86,6 +90,7 @@ class RecallReplay(unittest.TestCase):
                     texts[rel] = read(rel)
         return {k: ' '.join(v.lower().split()) for k, v in texts.items()}
 
+    @NEEDS_VERBATIM
     def test_no_firm_name_is_published(self):
         records = json.loads(read('data', 'sources', 'openfda-food-enforcement', 'records.json'))
         firms = set()
@@ -102,6 +107,7 @@ class RecallReplay(unittest.TestCase):
                           and (path, f) not in allowed)
             self.assertEqual(hits, [], path)
 
+    @NEEDS_VERBATIM
     def test_no_fda_free_text_is_published(self):
         """No piece of any reason_for_recall or product_description of 12 or more characters appears in public text.
 

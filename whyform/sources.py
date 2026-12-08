@@ -3,6 +3,10 @@
 Snapshots live in data/sources/<dir>/ and are listed in data/sources.lock.json with their sha256. The build reads
 only these files: it verifies every hash, runs each source's parser and makes no network call. fetch() is the only
 code that touches the network, and only scripts/fetch_sources.py (or the builder's fetch tools) calls it.
+
+openFDA is the one exception to "committed verbatim": its records hold free text (reasons, product descriptions, firm
+names, addresses). The lock pins the verbatim file's sha256, but that file is gitignored. What is committed is a derived
+file (lock entry "derived") with only the fields the build and the recall replay read, made by derive() below.
 """
 import datetime, hashlib, json, os, pathlib, re, time, urllib.request
 from . import engine, off, vt
@@ -25,7 +29,7 @@ SOURCES = {  # fixed facts per source; fetch() adds fetched_at, bytes and sha256
     'fda': {
         'name': 'openFDA food enforcement reports',
         'url': FDA_URL, 'pinned': f'search={FDA_SEARCH}', 'licence': 'Public domain (openFDA, CC0 1.0)',
-        'parser': 'openfda_enforcement', 'file': 'openfda-food-enforcement/records.json'},
+        'parser': 'openfda_enforcement', 'file': 'openfda-food-enforcement/records.json'},  # gitignored, see derive()
     'vt': {
         'name': 'visual-taxonomy design data (prior work, same author)', 'url': 'https://github.com/ak9381/visual-taxonomy',
         'pinned': vt.COMMIT, 'licence': 'Apache-2.0 (granted by its author in NOTICE)', 'parser': 'vt_design',
@@ -33,9 +37,13 @@ SOURCES = {  # fixed facts per source; fetch() adds fetched_at, bytes and sha256
 }
 OFF_TXT = DIR / SOURCES['off']['file']
 
+FDA_DERIVED = 'openfda-food-enforcement/derived.json'
+
 # Recall properties that may enter the graph. No free text from FDA ever does: not the reason, the product description,
-# the firm or the address. The verbatim records stay only in the snapshot file, which the recall eval reads directly.
+# the firm or the address. The verbatim records are never committed; derive() keeps only what the build and replay read.
 RECALL_PROPS = ('id', 'event_id', 'classification', 'report_date', 'has_list')
+DERIVED_KEYS = ('recall_number', 'event_id', 'classification', 'report_date', 'has_list', 'tokens', 'undeclared',
+                'nut_words', 'sulphite')
 
 
 # ---------- fetch (network; never called by the build or the tests) ----------
@@ -84,6 +92,8 @@ def fetch(source_id):
     path = DIR / SOURCES[source_id]['file']
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_bytes(data)
+    if source_id == 'fda':
+        extra = {'derived': write_derived(data)}
     entry = {'id': source_id, **SOURCES[source_id],
              'fetched_at': datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'),
              'bytes': len(data), 'sha256': hashlib.sha256(data).hexdigest(), **extra}
@@ -94,6 +104,57 @@ def fetch(source_id):
     return entry
 
 
+def refetch_fda():
+    """Re-download the pinned openFDA query into its gitignored path, check it against the locked sha256, then re-derive
+    and check the derived file too. The lock is not changed. Raises ValueError on a mismatch (openFDA edits old records,
+    so a later download can differ; the file is kept for a look either way)."""
+    e = next(x for x in read_lock() if x['id'] == 'fda')
+    data = _fetch_fda()
+    raw = DIR / e['file']
+    raw.parent.mkdir(parents=True, exist_ok=True)
+    raw.write_bytes(data)
+    got = hashlib.sha256(data).hexdigest()
+    if got != e['sha256']:
+        raise ValueError(f'openFDA now gives sha256 {got}, the lock pins {e["sha256"]}; the derived file is not rewritten')
+    d = write_derived(data)
+    if d != e['derived']:
+        raise ValueError(f'the re-derived file has sha256 {d["sha256"]}, the lock says {e["derived"]["sha256"]}')
+    return e
+
+
+# ---------- the derived FDA file ----------
+
+def derive(records, names, ingredients):
+    """Per record, only what the build and the recall replay read: ids, class, date, whether a list is printed, its
+    tokens, and which fixed allergen, nut and sulphite words the reason names. No FDA free text: a token that maps to a
+    taxonomy ingredient (exact name, as recall_rows maps it) is kept as printed; any other token becomes the list of
+    WORDS it holds (whole words, after the clarification (a) phrases are removed), which is all the replay reads of it."""
+    out = []
+    for r in records:
+        text, reason = printed_list(r.get('product_description')), r['reason_for_recall']
+        toks = [t if names.get(off.norm('en', t)) in ingredients else words_in(t)
+                for t in (tokens(text) if text is not None else [])]
+        out.append({'recall_number': r['recall_number'], 'event_id': r['event_id'], 'classification': r['classification'],
+                    'report_date': r['report_date'], 'has_list': text is not None, 'tokens': toks,
+                    'undeclared': [list(x) for x in undeclared(reason)], 'nut_words': nut_words(reason),
+                    'sulphite': bool(SULPHITE.search(reason))})
+    return out
+
+
+def write_derived(data):
+    """Write the derived file from the verbatim bytes, against the locked taxonomy. Returns its lock fields."""
+    tax = next(e for e in read_lock() if e['parser'] == 'off_taxonomy')
+    nodes, names = off.parse_cited(path(tax))
+    rows = derive(json.loads(data), names, nodes)
+    out = ('[\n' + ',\n'.join(json.dumps(r, ensure_ascii=False) for r in rows) + '\n]\n').encode('utf-8')
+    (DIR / FDA_DERIVED).write_bytes(out)
+    return {'file': FDA_DERIVED, 'bytes': len(out), 'sha256': hashlib.sha256(out).hexdigest()}
+
+
+def read_derived(entry):
+    return json.loads(path(entry).read_text(encoding='utf-8'))
+
+
 # ---------- lock (offline) ----------
 
 def read_lock():
@@ -101,20 +162,21 @@ def read_lock():
 
 
 def path(entry):
-    return DIR / entry['file']
+    """The committed file the build reads: the derived file when the entry has one, else the snapshot."""
+    return DIR / entry.get('derived', entry)['file']
 
 
 def verify():
-    """Every lock entry, after checking its file's size and sha256. Raises ValueError on any mismatch."""
+    """Every lock entry, after checking its committed file's size and sha256. Raises ValueError on any mismatch."""
     lock = read_lock()
     for e in lock:
-        p = path(e)
+        p, f = path(e), e.get('derived', e)
         if not p.exists():
             raise ValueError(f'source {e["id"]}: {p.relative_to(ROOT)} is missing')
         data = p.read_bytes()
         got = hashlib.sha256(data).hexdigest()
-        if got != e['sha256'] or len(data) != e['bytes']:
-            raise ValueError(f'source {e["id"]}: {p.relative_to(ROOT)} has sha256 {got}, the lock says {e["sha256"]}')
+        if got != f['sha256'] or len(data) != f['bytes']:
+            raise ValueError(f'source {e["id"]}: {p.relative_to(ROOT)} has sha256 {got}, the lock says {f["sha256"]}')
     return lock
 
 
@@ -131,15 +193,39 @@ MILK = ('milk', 'whey', 'casein', 'caseinate', 'butter', 'cream', 'cheese', 'dai
 UNDECLARED = {'en:milk': MILK, 'en:gluten': ('wheat',), 'en:eggs': ('egg', 'eggs')}  # PREREG-recalls section 4
 NOT_ALLERGEN = ('peanut butter', 'nut butter', 'almond butter', 'cashew butter', 'cocoa butter', 'shea butter',
                 'coconut milk', 'almond milk', 'soy milk', 'oat milk', 'rice milk')  # clarification (a)
+SULPHITE = re.compile(r'sulfit|sulphit', re.I)  # PREREG-recalls section 4: any form
+# Tree nuts (PREREG-recalls section 4): the specific nut words looked for in the reason, chosen before the replay first ran.
+NUTS = ('almond', 'almonds', 'cashew', 'cashews', 'pecan', 'pecans', 'walnut', 'walnuts', 'hazelnut', 'hazelnuts',
+        'pistachio', 'pistachios', 'macadamia', 'macadamias', 'brazil nut', 'brazil nuts', 'pine nut', 'pine nuts',
+        'coconut', 'coconuts')
+WORDS = MILK + ('wheat', 'egg', 'eggs') + NUTS  # every word the replay looks for in a printed token
 LIST_START = re.compile(r'\bingredients\b:?', re.I)  # clarification (f)
 LIST_END = re.compile(r'contains:|allergens:|net wt|upc', re.I)
 
 
-def undeclared(reason):
-    """[(allergen id, the word that named it)] for FDA's reason text, whole words, ignoring case."""
-    text = reason.lower()
+def strip(text):
+    """Lowercased text with the clarification (a) phrases removed."""
+    text = text.lower()
     for phrase in NOT_ALLERGEN:
         text = re.sub(rf'\b{phrase}\b', ' ', text)
+    return text
+
+
+def words_in(text):
+    """The WORDS in text, whole words after strip(), in WORDS order."""
+    t = strip(text)
+    return [w for w in WORDS if re.search(rf'\b{w}\b', t)]
+
+
+def nut_words(reason):
+    """The NUTS words in the reason, whole words after strip(), in NUTS order."""
+    t = strip(reason)
+    return [w for w in NUTS if re.search(rf'\b{w}\b', t)]
+
+
+def undeclared(reason):
+    """[(allergen id, the word that named it)] for FDA's reason text, whole words, ignoring case."""
+    text = strip(reason)
     out = []
     for a, words in UNDECLARED.items():
         hit = next((w for w in words if re.search(rf'\b{w}\b', text)), None)
@@ -204,26 +290,25 @@ def tokens(text):
 
 
 def recall_rows(records, names, ingredients):
-    """The graph rows for openFDA records: recalls, LISTS and UNDECLARED. Pure: no store, no network.
+    """The graph rows for derived openFDA records (derive()): recalls, LISTS and UNDECLARED. Pure: no store, no network.
 
     names maps a name id to an ingredient id (off.parse_cited); a token maps when norm('en', token) is a key whose
     ingredient exists. Exact match only."""
     recalls, lists, undecl = [], [], []
     for r in records:
-        text = printed_list(r.get('product_description'))
         recalls.append({'id': r['recall_number'], 'event_id': r['event_id'], 'classification': r['classification'],
-                        'report_date': r['report_date'], 'has_list': text is not None})
-        for pos, tok in enumerate(tokens(text) if text is not None else [], 1):
-            i = names.get(off.norm('en', tok))
+                        'report_date': r['report_date'], 'has_list': r['has_list']})
+        for pos, tok in enumerate(r['tokens'], 1):
+            i = isinstance(tok, str) and names.get(off.norm('en', tok))  # derive() keeps only mapping tokens as text
             if i in ingredients:
                 lists.append({'r': r['recall_number'], 'i': i, 'token': tok, 'pos': pos})
-        undecl += [{'r': r['recall_number'], 'a': a, 'text': w} for a, w in undeclared(r['reason_for_recall'])]
+        undecl += [{'r': r['recall_number'], 'a': a, 'text': w} for a, w in r['undeclared']]
     return recalls, lists, undecl
 
 
 def openfda_enforcement(c, entry, lock):
     """Recall nodes, LISTS and UNDECLARED edges, and CITED_IN to the source. Returns (nodes, rels) written."""
-    records = json.loads(path(entry).read_text(encoding='utf-8'))
+    records = read_derived(entry)
     tax = next(e for e in lock if e['parser'] == 'off_taxonomy')
     nodes, names = off.parse_cited(path(tax))
     recalls, lists, undecl = recall_rows(records, names, nodes)

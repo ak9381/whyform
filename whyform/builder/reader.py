@@ -7,7 +7,8 @@ does not import whyform.off or whyform.sources.
   IS_A edge: the block holds a `< xx:Name` line whose id is the parent's id.
   CARRIES edge: the block holds an `allergens:xx:` line that lists the allergen id.
   Diet property: the block holds a `vegan:xx:` or `vegetarian:xx:` line with the same value.
-  Recall field: the snapshot record with that recall number holds the same value in that field.
+  Recall field: the snapshot record with that recall number holds the same value in that field (for openFDA, the
+  committed derived record, which keeps every field a Recall node has).
 
 Clarification 3 adds completeness: for every Ingredient with src "off", each allergen on an `allergens:xx:` line of its
 cited block needs a CARRIES edge, and each `<` parent line an IS_A edge. A node's cited block starts at its name line
@@ -32,9 +33,9 @@ def load(root):
     root = Path(root)
     out = {}
     for e in json.loads((root / 'data' / 'sources.lock.json').read_text(encoding='utf-8'))['sources']:
-        p = root / 'data' / 'sources' / e['file']
-        raw = p.read_bytes()
-        s = {'parser': e['parser'], 'file': e['file'], 'sha_ok': hashlib.sha256(raw).hexdigest() == e['sha256']}
+        f = e.get('derived', e)  # openFDA: the committed derived file; its verbatim records are not committed
+        raw = (root / 'data' / 'sources' / f['file']).read_bytes()
+        s = {'parser': e['parser'], 'file': f['file'], 'sha_ok': hashlib.sha256(raw).hexdigest() == f['sha256']}
         if e['parser'] == 'off_taxonomy':
             s['lines'] = raw.decode('utf-8', errors='replace').split('\n')
         elif e['parser'] == 'openfda_enforcement':

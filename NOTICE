@@ -13,7 +13,13 @@ The file itself is committed, unchanged, as data/sources/off-ingredients/ingredi
 
 Recall records: openFDA food enforcement reports (https://open.fda.gov), from https://api.fda.gov/food/enforcement.json
 with the search report_date:[20230101 TO 20261125] AND reason_for_recall:"undeclared", fetched 7 Dec 2026 (UTC)
-by scripts/fetch_sources.py and committed verbatim as data/sources/openfda-food-enforcement/records.json.
+by scripts/fetch_sources.py. The verbatim records hold free text (reasons, product descriptions, firm names and
+addresses), so they are not committed; data/sources.lock.json pins their sha256. What is committed is
+data/sources/openfda-food-enforcement/derived.json: per record the recall number, event id, classification, report
+date, whether an ingredient list is printed, the printed tokens that equal a taxonomy name, and which fixed allergen,
+nut and sulphite words the reason and the other tokens hold. python scripts/fetch_sources.py --fda re-fetches the
+records into a gitignored path, checks the pinned sha256 and re-derives the file. openFDA edits old records, so a
+later download can differ; the script then stops and leaves the derived file as it is.
 openFDA data is in the public domain (CC0 1.0, https://open.fda.gov/license/). openFDA states:
 "Do not rely on openFDA to make decisions regarding medical care. While we make every effort to ensure that data
 is accurate, you should assume all results are unvalidated."

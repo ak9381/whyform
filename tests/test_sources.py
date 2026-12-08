@@ -4,7 +4,8 @@ from whyform import engine, off, sources
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 GRAPH = os.path.join(ROOT, 'docs', 'data', 'graph.json')
-RECORDS = sources.DIR / sources.SOURCES['fda']['file']
+RECORDS = sources.DIR / sources.SOURCES['fda']['file']  # verbatim, gitignored: only after scripts/fetch_sources.py --fda
+DERIVED = sources.DIR / sources.FDA_DERIVED
 NO_NET = ('import socket\n'
           'def _no(*a, **k): raise OSError("network blocked by the test")\n'
           'socket.socket.connect = socket.socket.connect_ex = socket.create_connection = socket.getaddrinfo = _no\n')
@@ -134,7 +135,7 @@ class Citations(unittest.TestCase):
     def test_every_recall_cites_its_record_and_keeps_only_allowed_fields(self):
         recalls = [p for l, p in self.nodes if l == ['Recall']]
         cited = {a: p['record'] for t, a, b, p in self.rels if t == 'CITED_IN'}
-        listed = [r for r in json.loads(RECORDS.read_text(encoding='utf-8')) if sources.printed_list(r.get('product_description')) is not None]
+        listed = [r for r in json.loads(DERIVED.read_text(encoding='utf-8')) if r['has_list']]
         self.assertEqual(sorted(p['id'] for p in recalls), sorted(r['recall_number'] for r in listed))  # size guard: export only these
         self.assertLess(os.path.getsize(GRAPH), 2_600_000)
         for p in recalls:
@@ -162,6 +163,32 @@ class Citations(unittest.TestCase):
         self.assertEqual(set(rtypes[last:]), {'DERIVES_FROM', 'FROM_SOURCE', 'USES', 'IN_PACK'})
 
 
+class DerivedRecalls(unittest.TestCase):
+    def test_derived_file_holds_no_free_text_fields(self):
+        """Only the derived keys; a token kept as text maps to a taxonomy ingredient; any other is a list of WORDS."""
+        rows = json.loads(DERIVED.read_text(encoding='utf-8'))
+        nodes, names = off.parse_cited(sources.OFF_TXT)
+        self.assertEqual(len(rows), 1574)
+        for r in rows:
+            self.assertEqual(list(r), list(sources.DERIVED_KEYS))
+            self.assertEqual(r['has_list'] or not r['tokens'], True)
+            for t in r['tokens']:
+                if isinstance(t, str):
+                    self.assertIn(names.get(off.norm('en', t)), nodes, t)
+                else:
+                    self.assertTrue(set(t) <= set(sources.WORDS), t)
+            self.assertTrue({w for _, w in r['undeclared']} | set(r['nut_words']) <= set(sources.WORDS))
+
+    @unittest.skipUnless(RECORDS.exists(), 'the verbatim openFDA records are not committed')
+    def test_derived_file_is_derive_of_the_locked_verbatim_file(self):
+        e = next(x for x in sources.read_lock() if x['id'] == 'fda')
+        data = RECORDS.read_bytes()
+        self.assertEqual(hashlib.sha256(data).hexdigest(), e['sha256'])
+        nodes, names = off.parse_cited(sources.OFF_TXT)
+        self.assertEqual(sources.derive(json.loads(data), names, nodes), json.loads(DERIVED.read_text(encoding='utf-8')))
+
+
+@unittest.skipUnless(RECORDS.exists(), 'the verbatim openFDA records are not committed')
 class NoFreeText(unittest.TestCase):
     """No free text from FDA reaches either store or any MCP tool output: only allowed keys, and no string value that
     equals a reason, product description, firm, address or code text from the snapshot."""
@@ -249,7 +276,9 @@ class RecallRules(unittest.TestCase):
         nodes, names = off.parse_cited(os.path.join(ROOT, 'tests', 'fixtures', 'ingredients-min.txt'))
         rec = [{'recall_number': 'F-1', 'event_id': '1', 'classification': 'Class II', 'report_date': '20240101',
                 'reason_for_recall': 'Undeclared milk', 'recalling_firm': 'X', 'product_description': 'Ingredients: Ghee, gheee'}]
-        recalls, lists, undecl = sources.recall_rows(rec, names, nodes)
+        derived = sources.derive(rec, names, nodes)
+        self.assertEqual(derived[0]['tokens'], ['ghee', []])  # the unmapped token keeps no text
+        recalls, lists, undecl = sources.recall_rows(derived, names, nodes)
         self.assertEqual(lists, [{'r': 'F-1', 'i': 'en:ghee', 'token': 'ghee', 'pos': 1}])
         self.assertEqual(undecl, [{'r': 'F-1', 'a': 'en:milk', 'text': 'milk'}])
         self.assertEqual(set(recalls[0]), set(sources.RECALL_PROPS))

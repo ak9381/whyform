@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Rerun every test and every measurement. Offline: every source is committed in data/sources/ (see data/sources.lock.json).
+# Rerun every test and every measurement. Offline: every source the build reads is committed in data/sources/ (see
+# data/sources.lock.json; openFDA as a derived file, its verbatim records are not committed).
 # The committed results/ are restored at the end (timings vary by machine); KEEP_RESULTS=1 keeps the new ones.
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -46,7 +47,7 @@ step "6/9 Catalogue eval (1,000 real bars, 200 changes)"
 step "7/9 Drag retrieval in Relate WASM (2 products, 4 readers, 5 x 5 grid)"
 node scripts/bench_design.mjs | tail -n 1
 
-step "8/9 FDA recall replay (eval/PREREG-recalls.md, offline from the committed snapshot)"
+step "8/9 FDA recall replay (eval/PREREG-recalls.md, offline from the committed derived file)"
 "$PY" eval/run_recalls.py
 
 step "9/9 Builder harness (eval/PREREG-builder.md): citations re-read, seeded faults, replay, plan, reuse, cost"

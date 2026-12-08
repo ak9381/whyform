@@ -22,7 +22,12 @@
       "file": "openfda-food-enforcement/records.json",
       "fetched_at": "2026-12-07T20:14:20Z",
       "bytes": 1841361,
-      "sha256": "5c160546f6b639bee7e506e808fcb1078d8167a083bc10775dbe9be98c3020d9"
+      "sha256": "5c160546f6b639bee7e506e808fcb1078d8167a083bc10775dbe9be98c3020d9",
+      "derived": {
+        "file": "openfda-food-enforcement/derived.json",
+        "bytes": 361629,
+        "sha256": "3c518ae1286a809dc8d24c6881b9fcdd34c9dee72b817091157a3d67a5a2b083"
+      }
     },
     {
       "id": "vt",

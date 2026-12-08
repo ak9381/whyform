@@ -4,8 +4,9 @@ does the taxonomy walk derive the allergen FDA says was undeclared, and does a o
   python eval/run_recalls.py     writes results/recalls.json, results/RECALLS.md and docs/data/recall.json
 
 Offline and deterministic. Recall nodes, their LISTS edges (mapped tokens) and the taxonomy come from a copy of
-whyform.rl. Recall nodes hold no FDA free text, so reason_for_recall and product_description are read from the
-committed snapshot by recall number, after its sha256 is checked against data/sources.lock.json.
+whyform.rl. Recall nodes hold no FDA free text, so what the rules read of reason_for_recall and product_description
+comes from the committed derived file (whyform.sources.derive), by recall number, after its sha256 is checked against
+data/sources.lock.json. The lock also pins the verbatim snapshot it was derived from.
 """
 import hashlib, json, os, re, sys
 from collections import defaultdict
@@ -17,11 +18,6 @@ from whyform import catalogue, engine, off, sources  # noqa: E402
 from run_catalogue import Model, TAX_Q, nearest  # noqa: E402  the repo's own one hop and walk (PREREG section 5)
 
 DATE = '2026-12-08'  # the date the replay was run; fixed so the output is byte-stable
-SULPHITE = re.compile(r'sulfit|sulphit', re.I)  # section 4: any form
-# Tree nuts (section 4): the specific nut words looked for in the reason. Chosen before the replay was first run.
-NUTS = ('almond', 'almonds', 'cashew', 'cashews', 'pecan', 'pecans', 'walnut', 'walnuts', 'hazelnut', 'hazelnuts',
-        'pistachio', 'pistachios', 'macadamia', 'macadamias', 'brazil nut', 'brazil nuts', 'pine nut', 'pine nuts',
-        'coconut', 'coconuts')
 ALLERGENS = {  # key: (taxonomy value, guard words for row 4, words for the miss sub-row)
     'milk': ('en:milk', ('milk',), sources.MILK),
     'wheat': ('en:gluten', ('wheat',), ('wheat',)),
@@ -30,16 +26,11 @@ ALLERGENS = {  # key: (taxonomy value, guard words for row 4, words for the miss
 MISS = {'unmapped': 'a milk source token did not map', 'none': 'no token mapped to a milk source'}
 
 
-def strip(text):
-    """Lowercased text with the clarification (a) phrases removed."""
-    text = text.lower()
-    for phrase in sources.NOT_ALLERGEN:
-        text = re.sub(rf'\b{phrase}\b', ' ', text)
-    return text
-
-
-def has_word(text, words):
-    t = strip(text)
+def has_word(tok, words):
+    """A printed token has one of words. An unmapped token is stored as the list of sources.WORDS it holds."""
+    if not isinstance(tok, str):
+        return any(w in tok for w in words)
+    t = sources.strip(tok)
     return any(re.search(rf'\b{w}\b', t) for w in words)
 
 
@@ -81,8 +72,8 @@ def load():
     lock = {e['id']: e for e in sources.read_lock()}
     snap, tax_e = lock['fda'], lock['off']
     data = sources.path(snap).read_bytes()
-    assert hashlib.sha256(data).hexdigest() == snap['sha256'], 'the recall snapshot does not match the lock'
-    raw = {r['recall_number']: r for r in json.loads(data)}
+    assert hashlib.sha256(data).hexdigest() == snap['derived']['sha256'], 'the derived recall file does not match the lock'
+    raw = {r['recall_number']: r for r in sources.read_derived(snap)}
     c = catalogue.open_store()
     recalls = engine.q(c, 'MATCH (r:Recall) RETURN r.id AS id, r.event_id AS event, r.classification AS cls, '
                           'r.report_date AS date, r.has_list AS has_list ORDER BY id')
@@ -101,20 +92,20 @@ def replay():
     recs = []
     for r in recalls:
         src = raw[r['id']]
-        text = sources.printed_list(src.get('product_description'))
-        toks = sources.tokens(text) if text is not None else []
+        toks = src['tokens']
         mapped = lists[r['id']]
-        assert [toks[e['pos'] - 1] for e in mapped] == [e['t'] for e in mapped], r['id']  # the store and the snapshot agree
+        assert [toks[e['pos'] - 1] for e in mapped] == [e['t'] for e in mapped], r['id']  # the store and the derived file agree
+        assert sum(isinstance(t, str) for t in toks) == len(mapped), r['id']  # every token kept as text maps
         ids = list(dict.fromkeys(e['i'] for e in mapped))
         own = {x.strip() for i in ids if m.tax[i]['al'] for x in m.tax[i]['al'].split(',')}
         walk = {x.strip() for i in ids if nearest(m, i, memo).get('al') for x in nearest(m, i, memo)['al'].split(',')}
         mpos = {e['pos'] for e in mapped}
-        recs.append({**r, 'reason': src['reason_for_recall'], 'tokens': toks, 'mapped': mapped, 'ids': ids, 'own': own,
+        recs.append({**r, 'nut_words': src['nut_words'], 'tokens': toks, 'mapped': mapped, 'ids': ids, 'own': own,
                      'walk': walk, 'unmapped': [t for p, t in enumerate(toks, 1) if p not in mpos],
-                     'sulphite': bool(SULPHITE.search(src['reason_for_recall'])),
-                     'named': {a for a, _ in sources.undeclared(src['reason_for_recall'])}})
+                     'sulphite': src['sulphite'], 'named': {a for a, _ in src['undeclared']}})
     out = {'snapshot': {'file': 'data/sources/' + snap['file'], 'sha256': snap['sha256'], 'fetched_at': snap['fetched_at'],
-                        'records': len(raw)},
+                        'records': len(raw), 'derived_file': 'data/sources/' + snap['derived']['file'],
+                        'derived_sha256': snap['derived']['sha256']},
            'taxonomy': {'file': 'data/sources/' + tax_e['file'], 'sha256': tax_e['sha256']}, 'date': DATE,
            'funnels': {}, 'records': {}}
     for key, (val, guard, words) in ALLERGENS.items():
@@ -176,8 +167,7 @@ def nuts(m, recs, names):
     for r in recs:
         if r['sulphite']:
             continue
-        t = strip(r['reason'])
-        ws = [w for w in NUTS if re.search(rf'\b{w}\b', t)]
+        ws = r['nut_words']
         if ws:
             named.append((r, {w: names.get(off.norm('en', w)) for w in ws}))
     rows['2_named'] = [r for r, _ in named]
@@ -216,7 +206,7 @@ def example(milk):
     return out
 
 
-# Brief step 4. Read after the replay, by the implementer: each derived milk record's reason and printed list in the
+# Read after the replay, by the author: each derived milk record's reason and printed list in the
 # snapshot. The verdict is one of HAND_CATEGORIES; no FDA text is reproduced. No record is removed after the hand read.
 HAND_CATEGORIES = ('ok: milk source printed', 'doubt: milk source printed, reason names another allergen',
                    'doubt: printed token is not a milk source')
@@ -279,7 +269,13 @@ def report(o):
          'Those numbers are exploratory. Everything below is the preregistered rerun with the repo\'s own functions on the '
          'data the builder imports.', '',
          '## Data', '',
-         f"- Snapshot: `{snap['file']}`, {snap['records']:,} records, fetched {snap['fetched_at']}, sha256 `{snap['sha256']}`.",
+         f"- Snapshot: the openFDA query pinned in `data/sources.lock.json`, {snap['records']:,} records, fetched "
+         f"{snap['fetched_at']}, sha256 `{snap['sha256']}`. It holds FDA free text, so it is not committed.",
+         f"- Committed instead: `{snap['derived_file']}`, sha256 `{snap['derived_sha256']}`. Per record it holds only the recall "
+         'number, event, class, report date, whether a list is printed, the printed tokens that equal a taxonomy name, and '
+         'which fixed allergen, nut and sulphite words the reason and the other tokens hold. '
+         '`python scripts/fetch_sources.py --fda` re-fetches the snapshot into a gitignored path, checks its sha256 and '
+         're-derives. openFDA edits old records, so a later download can differ; the script then stops.',
          f"- Taxonomy: `{o['taxonomy']['file']}`, sha256 `{o['taxonomy']['sha256']}` (the preregistered file).",
          '- Recall nodes, LISTS edges (printed tokens that map) and the taxonomy are read from a copy of `whyform.rl`.',
          '- One hop and the walk are `miss_rate`\'s `own` and `walk` sets in `eval/run_catalogue.py`, called on its `Model`.', '',
@@ -296,7 +292,7 @@ def report(o):
          '## Where the walk derives milk', '',
          'No text from FDA records is reproduced here: no reason, product, firm or code text. Look up any recall by its '
          'number in openFDA food enforcement. "Matched tokens" are printed tokens that equal a taxonomy name exactly. '
-         '"Hand read": the implementer read each record\'s reason and printed list in the snapshot after the replay and gave '
+         '"Hand read": the author read each record\'s reason and printed list in the snapshot after the replay and gave '
          f"one verdict from a fixed list ({'; '.join(HAND_CATEGORIES)}). Doubts: {doubts} of {len(derived)}.", '',
          '| Recall | Event | Class | Report date | Matched tokens | Walk path | One hop | Hand read |',
          '|---|---|---|---|---|---|---|---|']
@@ -337,10 +333,11 @@ def report(o):
               f"{'yes' if r['guard'] else 'no'} | "
               f"{'derives it' if r['walk'] else 'no'} | {'derives it' if r['one_hop'] else 'no'} |" for r in o['records'][key]]
     L += ['', '## Deviations', '',
-          '- SPEC section 4 puts the reason on the Recall node. Recall nodes hold no FDA free text (Task 29), so the replay '
-          'reads `reason_for_recall` and `product_description` from the committed snapshot by recall number, after checking '
-          'its sha256 against the lock. Mapped tokens are read from the LISTS edges, and the replay asserts they equal the '
-          'snapshot\'s tokens at the same positions.',
+          '- Recall nodes hold no FDA free text, so the replay reads what its rules need of `reason_for_recall` and '
+          '`product_description` from the derived file by recall number, after checking its sha256 against the lock. The '
+          'derived file is made from the snapshot by the same preregistered functions (list cut, tokens, words); every count '
+          'equals the run on the snapshot itself. Mapped tokens are read from the LISTS edges, and the replay asserts they '
+          'equal the derived tokens at the same positions.',
           '- The preregistration (sections 6, 9 and 10) asks for FDA\'s reason text quoted per record. It is not reproduced: the '
           'standing privacy rule keeps all FDA free text out of public files. Each row gives the recall number instead.',
           '- Tree nut words are not listed in the preregistration. The replay uses almond, cashew, pecan, walnut, hazelnut, '
@@ -351,7 +348,7 @@ def report(o):
           'the guard uses their own words.',
           '- The example rule names a Class I record. No Class I record has a walk path of 2 or more hops, so the rule ran '
           'over every class.' if ex and ex['rule'] != 'Class I' else '- None for the example rule.',
-          '- The hand read was done by the implementer, after the replay. It removes no record.', '',
+          '- The hand read was done by the author, after the replay. It removes no record.', '',
           '## Limits', '',
           '- Only about 1 in 10 records carries a printed list, and a list may be partial or a corrected label.',
           '- openFDA says its results should be treated as unvalidated. No USDA data.',

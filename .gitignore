@@ -9,3 +9,5 @@ node_modules/
 data/off/
 .wrangler/
 .superpowers/
+# openFDA verbatim records: free text, never committed (re-fetch: python scripts/fetch_sources.py --fda)
+data/sources/openfda-food-enforcement/records.json

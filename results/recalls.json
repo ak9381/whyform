@@ -3182,6 +3182,8 @@
   ]
  },
  "snapshot": {
+  "derived_file": "data/sources/openfda-food-enforcement/derived.json",
+  "derived_sha256": "3c518ae1286a809dc8d24c6881b9fcdd34c9dee72b817091157a3d67a5a2b083",
   "fetched_at": "2026-12-07T20:14:20Z",
   "file": "data/sources/openfda-food-enforcement/records.json",
   "records": 1574,

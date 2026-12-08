@@ -10,7 +10,8 @@ Pilot numbers were seen before the preregistration was written. On 7 Dec 2026 a 
 
 ## Data
 
-- Snapshot: `data/sources/openfda-food-enforcement/records.json`, 1,574 records, fetched 2026-12-07T20:14:20Z, sha256 `5c160546f6b639bee7e506e808fcb1078d8167a083bc10775dbe9be98c3020d9`.
+- Snapshot: the openFDA query pinned in `data/sources.lock.json`, 1,574 records, fetched 2026-12-07T20:14:20Z, sha256 `5c160546f6b639bee7e506e808fcb1078d8167a083bc10775dbe9be98c3020d9`. It holds FDA free text, so it is not committed.
+- Committed instead: `data/sources/openfda-food-enforcement/derived.json`, sha256 `3c518ae1286a809dc8d24c6881b9fcdd34c9dee72b817091157a3d67a5a2b083`. Per record it holds only the recall number, event, class, report date, whether a list is printed, the printed tokens that equal a taxonomy name, and which fixed allergen, nut and sulphite words the reason and the other tokens hold. `python scripts/fetch_sources.py --fda` re-fetches the snapshot into a gitignored path, checks its sha256 and re-derives. openFDA edits old records, so a later download can differ; the script then stops.
 - Taxonomy: `data/sources/off-ingredients/ingredients.txt`, sha256 `89402aa615dc7647b370f64d9199941302a74e557fa2ed11af7e5f93cd64313b` (the preregistered file).
 - Recall nodes, LISTS edges (printed tokens that map) and the taxonomy are read from a copy of `whyform.rl`.
 - One hop and the walk are `miss_rate`'s `own` and `walk` sets in `eval/run_catalogue.py`, called on its `Model`.
@@ -43,7 +44,7 @@ The walk derives milk in at least 40% of row 5 records and one hop in under 10%.
 
 ## Where the walk derives milk
 
-No text from FDA records is reproduced here: no reason, product, firm or code text. Look up any recall by its number in openFDA food enforcement. "Matched tokens" are printed tokens that equal a taxonomy name exactly. "Hand read": the implementer read each record's reason and printed list in the snapshot after the replay and gave one verdict from a fixed list (ok: milk source printed; doubt: milk source printed, reason names another allergen; doubt: printed token is not a milk source). Doubts: 0 of 20.
+No text from FDA records is reproduced here: no reason, product, firm or code text. Look up any recall by its number in openFDA food enforcement. "Matched tokens" are printed tokens that equal a taxonomy name exactly. "Hand read": the author read each record's reason and printed list in the snapshot after the replay and gave one verdict from a fixed list (ok: milk source printed; doubt: milk source printed, reason names another allergen; doubt: printed token is not a milk source). Doubts: 0 of 20.
 
 | Recall | Event | Class | Report date | Matched tokens | Walk path | One hop | Hand read |
 |---|---|---|---|---|---|---|---|
@@ -253,12 +254,12 @@ None of these changes the pass rule. Wheat is scored as en:gluten and egg as en:
 
 ## Deviations
 
-- SPEC section 4 puts the reason on the Recall node. Recall nodes hold no FDA free text (Task 29), so the replay reads `reason_for_recall` and `product_description` from the committed snapshot by recall number, after checking its sha256 against the lock. Mapped tokens are read from the LISTS edges, and the replay asserts they equal the snapshot's tokens at the same positions.
+- Recall nodes hold no FDA free text, so the replay reads what its rules need of `reason_for_recall` and `product_description` from the derived file by recall number, after checking its sha256 against the lock. The derived file is made from the snapshot by the same preregistered functions (list cut, tokens, words); every count equals the run on the snapshot itself. Mapped tokens are read from the LISTS edges, and the replay asserts they equal the derived tokens at the same positions.
 - The preregistration (sections 6, 9 and 10) asks for FDA's reason text quoted per record. It is not reproduced: the standing privacy rule keeps all FDA free text out of public files. Each row gives the recall number instead.
 - Tree nut words are not listed in the preregistration. The replay uses almond, cashew, pecan, walnut, hazelnut, pistachio, macadamia, brazil nut, pine nut and coconut, singular and plural, fixed before the first run. The clarification (a) phrases are removed before nut matching too, as written, so a nut butter phrase from that list names no nut. The row 4 guard applies to the nut words.
 - Clarification (d) ("milk" as a whole word inside a longer token) is applied to the row 4 guard. For wheat and egg the guard uses their own words.
 - The example rule names a Class I record. No Class I record has a walk path of 2 or more hops, so the rule ran over every class.
-- The hand read was done by the implementer, after the replay. It removes no record.
+- The hand read was done by the author, after the replay. It removes no record.
 
 ## Limits
 
