@@ -50,3 +50,12 @@ test('studio and landing templates: ids go through a label helper, raw ids only 
   assert.ok(!read('docs/index.html').toString().replace(/<[^>]*>/g, ' ').includes('en:'));
   assert.ok(!read('docs/studio.html').toString().replace(/<[^>]*>/g, ' ').includes('en:'));
 });
+
+test('reader cards: each short worry label names the worry the live page answers first, in both markets', async () => {
+  const { READER_SHORT } = await import('../../docs/js/labels.js');
+  const wf = await Whyform.load({ graphJson: read('docs/data/graph.json').toString(), wasmBytes: read('docs/vendor/relate/relate_bg.wasm') });
+  assert.deepEqual(Object.keys(READER_SHORT).sort(), wf.viewers().map(v => v.id).sort());
+  for (const pid of [US, 'daybreak-bar']) {
+    for (const v of wf.viewers()) assert.equal(READER_SHORT[v.id].worry, wf.pagePlan(pid, v.id)[0].concern, `${pid} ${v.id}`);
+  }
+});

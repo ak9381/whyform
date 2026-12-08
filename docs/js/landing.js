@@ -3,6 +3,9 @@
 import { Whyform } from './engine.js';
 import { lineName, nice } from './labels.js';
 import { esc, badgeList, vpathHtml, landingPaths } from './views.js';
+import { icon } from './icons.js';
+
+document.querySelectorAll('[data-icon]').forEach(s => { s.outerHTML = icon(s.dataset.icon); });
 
 const $ = s => document.querySelector(s);
 const NS = 'http://www.w3.org/2000/svg';
@@ -143,6 +146,14 @@ function setupGraph() {
     Object.entries({ x: b.x - 8, y: b.y - 3, width: b.width + 16, height: b.height + 6 }).forEach(([k, v]) => r.setAttribute(k, v));
   };
   fitPlate(); document.fonts?.ready.then(fitPlate); addEventListener('resize', fitPlate);
+  // On a phone the graph is a square around the bar and the red path to the allergen, so it can be read.
+  const hot = [...nodes.values()].filter(n => n.kind === 'hub' || (n.step ?? step(n.id)) > 0);
+  const xs = hot.map(n => n.x ?? 0), ys = hot.map(n => n.y ?? 0), pad = 120;
+  const side = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)) + 2 * pad;
+  const cx = (Math.max(...xs) + Math.min(...xs)) / 2, cy = (Math.max(...ys) + Math.min(...ys)) / 2;
+  const phone = matchMedia('(max-width: 600px)');
+  const fitBox = () => svg.setAttribute('viewBox', phone.matches ? `${cx - side / 2} ${cy - side / 2} ${side} ${side}` : '-640 -390 1280 780');
+  fitBox(); phone.addEventListener('change', fitBox);
 
   // ---------- the leaves: rendered claims, as Iris hangs images ----------
   const head = t => String(t ?? '').split(/\r\n|[\n\r\u2028\u2029]/)[0]; // an ad line's headlines, without its description or any later line
@@ -167,6 +178,12 @@ function setupGraph() {
     $('#cgOut').textContent = s === 'before' ? 'Pea protein carries no allergen.'
       : hops >= chain.length - 1 ? `One hop finds nothing. The graph finds ${found} ${chain.length - 1} hops up.`
         : hops ? `Milk not reached in ${hops} hop${hops === 1 ? '' : 's'}. The page keeps “No dairy ingredients”.` : 'One hop finds nothing.';
+
+    // the two hop chips: the slider lights one or both, after the swap
+    const n = chain.length - 1;
+    $('#hop1').classList.toggle('on', s === 'after' && hops >= 1);
+    $('#hop2').classList.toggle('on', s === 'after' && hops >= n);
+    $('#hop2').textContent = `${n} hops: ${found}`;
   };
   const set = s => {
     cg.dataset.state = s;

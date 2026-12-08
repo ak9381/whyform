@@ -18,7 +18,7 @@
     <button class="pill small" type="button" data-market="us" aria-pressed="true" aria-label="United States">US</button>
     <button class="pill small" type="button" data-market="in" aria-pressed="false">India</button>
   </div>
-  <label class="reader">Reading <select id="readerSelect"></select></label>
+  <label class="reader" title="Change the reader"><span id="readerIcon" aria-hidden="true"></span><span class="sr-only">Reading</span> <select id="readerSelect"></select></label>
   <span class="spacer"></span>
   <div class="reset">
     <button class="pill small ghost" id="resetBtn" type="button" aria-expanded="false" aria-controls="resetAsk">Start over</button>
@@ -42,125 +42,159 @@
 </div>
 
 <section id="stepBrief" class="step" hidden aria-labelledby="briefTitle">
-  <div class="step-head"><h1 id="briefTitle" tabindex="-1">What are we building?</h1></div>
+  <div class="step-head"><h1 id="briefTitle" tabindex="-1">Name your bar.</h1><button class="pill small ghost why-btn" type="button" aria-pressed="false">Why</button></div>
   <div class="brief">
-    <figure class="note">
-      <blockquote id="briefNote">"We are a food marketing agency and we want to build our domain graph."</blockquote>
-      <figcaption>Demo brief</figcaption>
-    </figure>
-    <label class="brief-name">Product name <input id="briefName" autocomplete="off" spellcheck="false" aria-describedby="briefNameErr"></label>
+    <div class="brief-bar" id="briefBar" aria-hidden="true"></div>
+    <label class="brief-name"><span class="sr-only">Product name</span><input id="briefName" autocomplete="off" spellcheck="false" aria-describedby="briefNameErr"></label>
     <p class="brief-err" id="briefNameErr" aria-live="polite"></p>
     <div class="brief-markets" role="group" aria-label="Market">
-      <button type="button" class="brief-mk" data-brief-market="us"><b>United States</b><span>Dollars, pay in 4, 30-day returns</span></button>
-      <button type="button" class="brief-mk" data-brief-market="in"><b>India</b><span>Rupees, MRP and EMI, 7-day returns</span></button>
+      <button type="button" class="brief-mk" data-brief-market="us" title="United States"><b><span class="glyph" aria-hidden="true">$</span> US</b><span class="why-only">Dollars, pay in 4, 30-day returns</span></button>
+      <button type="button" class="brief-mk" data-brief-market="in" title="India"><b><span class="glyph" aria-hidden="true">₹</span> India</b><span class="why-only">Rupees, MRP and EMI, 7-day returns</span></button>
     </div>
-    <p class="step-sub" id="briefClaude" hidden>Claude planned the graph from this note.</p>
-    <p class="step-sub">The demo bar is fictional. Its ingredients are real.</p>
+    <p class="chip-label">Fictional bar, real ingredients</p>
+    <div class="why-only why-box">
+      <figure class="note">
+        <blockquote id="briefNote">"We are a food marketing agency and we want to build our domain graph."</blockquote>
+        <figcaption>Demo brief</figcaption>
+      </figure>
+      <p class="step-sub" id="briefClaude" hidden>Claude planned the graph from this note.</p>
+      <p class="step-sub">The demo bar is fictional. Its ingredients are real.</p>
+      <p class="why-schema mono" data-schema aria-hidden="true"></p><p class="why-foot">No AI model runs in this page.</p>
+    </div>
   </div>
-  <p class="step-actions"><button class="pill red" type="button" id="briefNext">See the plan</button></p>
+  <p class="step-actions"><button class="pill red" type="button" id="briefNext">Next</button></p>
 </section>
 
 <section id="stepGraph" class="step wide" hidden aria-labelledby="graphTitle">
-  <div class="step-head">
-    <h1 id="graphTitle" tabindex="-1">What this graph was built from</h1>
+  <div class="step-head"><h1 id="graphTitle" tabindex="-1">Your graph</h1><button class="pill small ghost why-btn" type="button" aria-pressed="false">Why</button></div>
+  <ul class="src-tiles" id="srcTiles"></ul>
+  <p class="chip-label" id="graphChip">No AI model ran</p>
+  <div class="why-only why-box" id="graphWhy">
+    <h2 class="why-h" id="graphHead">What this graph was built from</h2>
     <p class="step-sub" id="graphLabel"></p>
     <p class="step-sub" id="graphHow" hidden>You approve. The builder loads.</p>
-  </div>
-  <div class="gate" id="graphBody"></div>
-  <p class="step-actions"><button class="pill ghost" type="button" id="graphBack">Back</button> <button class="pill red" type="button" id="graphNext">Next: your taste</button></p>
-  <div class="view-graph" aria-label="The graph">
-    <div class="graph-tools">
-      <div class="seg" role="group" aria-label="Layout">
-        <button class="pill small" type="button" data-mode="eye" aria-pressed="true">Eye view</button>
-        <button class="pill small" type="button" data-mode="tree" aria-pressed="false">Tree view</button>
-      </div>
-      <label class="mini">Hops <input type="range" id="hops" min="1" max="7" value="4"> <b id="hopsVal">4</b></label>
-      <label class="mini">Spacing <input type="range" id="spacing" min="50" max="200" value="100"> <b id="spacingVal">100%</b></label>
-      <button class="pill small" type="button" id="fitBtn">Fit to view</button>
-      <button class="pill small ghost" type="button" id="restoreBtn">Restore layout</button>
-    </div>
-    <div class="graph-host dots" id="graphHost"></div>
+    <ul class="tile-why" id="tileWhy"></ul>
+    <div class="gate" id="graphBody"></div>
     <div class="legend" id="legend"></div>
-    <div class="node-info" id="nodeInfo" aria-live="polite">Click any dot to see its source.</div>
+    <p class="step-sub">Click any dot to see its source.</p>
+    <p class="why-schema mono" data-schema aria-hidden="true"></p><p class="why-foot">No AI model runs in this page.</p>
   </div>
+  <div class="view-graph" aria-label="The graph">
+    <div class="graph-host dots" id="graphHost"></div>
+    <details class="gear" id="graphGear">
+      <summary aria-label="Graph tools" title="Graph tools"><span class="ic-wrap" data-icon="gear"></span></summary>
+      <div class="graph-tools">
+        <div class="seg" role="group" aria-label="Layout">
+          <button class="pill small" type="button" data-mode="eye" aria-pressed="true">Eye view</button>
+          <button class="pill small" type="button" data-mode="tree" aria-pressed="false">Tree view</button>
+        </div>
+        <label class="mini">Hops <input type="range" id="hops" min="1" max="7" value="4"> <b id="hopsVal">4</b></label>
+        <label class="mini">Spacing <input type="range" id="spacing" min="50" max="200" value="100"> <b id="spacingVal">100%</b></label>
+        <button class="pill small" type="button" id="fitBtn">Fit to view</button>
+        <button class="pill small ghost" type="button" id="restoreBtn">Restore layout</button>
+      </div>
+    </details>
+    <div class="node-info" id="nodeInfo" aria-live="polite"></div>
+  </div>
+  <p class="step-actions sticky-next"><button class="pill red" type="button" id="graphNext">Next</button></p>
 </section>
 
 <section id="stepTaste" class="step" hidden aria-labelledby="tasteTitle">
   <div class="step-head">
-    <h1 id="tasteTitle" tabindex="-1">Pick the one that feels like your brand.</h1>
+    <h1 id="tasteTitle" tabindex="-1">Which feels like you?</h1><button class="pill small ghost why-btn" type="button" aria-pressed="false">Why</button>
     <ol class="progress" id="tasteProgress"></ol>
   </div>
   <div class="pair" id="pairOptions" role="group"></div>
-  <button class="pill ghost small skip" id="tasteSkip" type="button">Skip the pairs</button>
+  <div class="why-only why-box">
+    <p class="step-sub">Two answers place you on the design map. Four set your style. You can change all of it later under Style.</p>
+    <p class="step-sub">Pick with a tap, or the left and right arrow keys.</p>
+    <p class="why-schema mono" data-schema aria-hidden="true"></p><p class="why-foot">No AI model runs in this page.</p>
+  </div>
+  <button class="pill ghost small skip" id="tasteSkip" type="button">Skip</button>
 </section>
 
 <section id="stepProfile" class="step" hidden aria-labelledby="profileTitle">
-  <div class="step-head head-pop">
-    <h1 id="profileTitle" tabindex="-1"></h1>
-    <details class="pop"><summary aria-label="How this works">?</summary><p>Two answers place you on the design map. Four set your style. You can change all of it later under Style.</p></details>
+  <div class="step-head"><h1 id="profileTitle" tabindex="-1">Your taste</h1><button class="pill small ghost why-btn" type="button" aria-pressed="false">Why</button></div>
+  <ul class="taste-chips" id="tasteChips"></ul>
+  <div class="profile-page" id="profilePage" aria-hidden="true"></div>
+  <div class="why-only why-box">
+    <p class="step-sub">Two answers place you on the design map. Four set your style. You can change all of it later under Style.</p>
+    <div class="profile">
+      <div class="profile-map dots" id="profileMap" aria-label="Where your taste lands on the design map"></div>
+      <ul class="profile-dims" id="profileDims"></ul>
+    </div>
+    <p class="why-schema mono" data-schema aria-hidden="true"></p><p class="why-foot">No AI model runs in this page.</p>
   </div>
-  <div class="profile">
-    <div class="profile-map dots" id="profileMap" aria-label="Where your taste lands on the design map"></div>
-    <ul class="profile-dims" id="profileDims"></ul>
-  </div>
-  <p class="step-actions"><button class="pill ghost" type="button" id="profileRedo">Take the pairs again</button> <button class="pill red" type="button" id="profileNext">Next: your reader</button></p>
+  <p class="step-actions"><button class="pill ghost" type="button" id="profileRedo">Again</button> <button class="pill red" type="button" id="profileNext">Next</button></p>
 </section>
 
 <section id="stepReader" class="step" hidden aria-labelledby="readerTitle">
-  <div class="step-head">
-    <h1 id="readerTitle" tabindex="-1">Who is reading this page?</h1>
-    <p class="step-sub">The page answers their biggest worry first.</p>
-  </div>
+  <div class="step-head"><h1 id="readerTitle" tabindex="-1">Who's reading?</h1><button class="pill small ghost why-btn" type="button" aria-pressed="false">Why</button></div>
   <div class="readers" id="readerOptions" role="group" aria-label="Readers"></div>
-  <p class="step-actions"><button class="pill red" type="button" id="readerNext">Design the page</button>
-    <details class="pop"><summary aria-label="How this works">?</summary><p>Each reader has worries with weights. The heaviest worry the product can answer goes first. A change to the product can change the order.</p></details></p>
+  <ol class="outline" id="readerOutline" aria-hidden="true"></ol>
+  <div class="why-only why-box">
+    <ul class="reader-full" id="readerFull"></ul>
+    <p class="step-sub">The page answers their biggest worry first.</p>
+    <p class="step-sub">Each reader has worries with weights. The heaviest worry the product can answer goes first. A change to the product can change the order.</p>
+    <p class="why-schema mono" data-schema aria-hidden="true"></p><p class="why-foot">No AI model runs in this page.</p>
+  </div>
+  <p class="step-actions sticky-next"><button class="pill red" type="button" id="readerNext">Next</button></p>
 </section>
 
 <main id="studio" class="studio2" hidden>
   <h1 id="studioTitle" class="sr-only" tabindex="-1">Design</h1>
   <section class="left" aria-label="Controls">
     <div id="viewMap">
-      <p class="map-hint">Drag the ring. The page rebuilds from real sections.</p>
-      <div class="map-host dots" id="mapHost"></div>
-      <div class="map-legend" aria-hidden="true">
-        <span class="f-hero">Hero</span><span class="f-offer">Offer</span><span class="f-answer">Answers</span>
-        <span class="f-proof">Proof</span><span class="f-other">Other</span>
-      </div>
+      <div class="map-host dots" id="mapHost"><span class="ghost-dot" id="mapGhost" aria-hidden="true"></span></div>
+      <p class="map-drag" id="mapDrag" hidden>Drag the ring</p>
       <div class="map-foot">
-        <p class="model-card">Structure only, no affiliation.</p>
-        <details class="pop"><summary aria-label="How this works">?</summary><p id="modelCard"></p></details>
+        <p class="model-card">Structure only. No affiliation.</p>
         <p class="latency mono" id="latency" aria-live="polite"></p>
       </div>
-      <details class="fine">
-        <summary>Style</summary>
+      <div class="why-only why-box">
+        <p class="map-hint">Drag the ring. The page rebuilds from real sections.</p>
+        <div class="map-legend" aria-hidden="true">
+          <span class="f-hero">Hero</span><span class="f-offer">Offer</span><span class="f-answer">Answers</span>
+          <span class="f-proof">Proof</span><span class="f-other">Other</span>
+        </div>
+        <p class="model-card" id="modelCard"></p>
+        <h3>Style</h3>
         <div class="taste-sliders" id="tasteSliders"></div>
-      </details>
-      <p class="step-actions"><button class="pill red" type="button" id="designNext">Next: keep it true</button></p>
+        <p class="why-schema mono" data-schema aria-hidden="true"></p><p class="why-foot">No AI model runs in this page.</p>
+      </div>
+      <p class="step-actions"><button class="pill red" type="button" id="designNext">Next</button></p>
     </div>
 
     <div id="viewFacts" hidden>
-      <p class="story" id="story">Your supplier switches pea protein to whey.</p>
+      <p class="swap-chips" id="swapChips"><span class="chip teal" id="swapFrom">pea protein</span><span class="swap-arrow" aria-hidden="true">→</span><span class="chip red" id="swapTo">whey</span></p>
+      <div class="tt-sum" id="ttSum" aria-live="polite" hidden></div>
+      <p class="story why-only" id="story">Your supplier switches pea protein to whey.</p>
       <p class="switch"><button class="pill red" type="button" id="tryFirst" data-try='{"swap":"en:pea-protein","with":"en:whey-protein-isolate"}'>Make the switch</button></p>
       <section class="why" id="why" tabindex="-1" aria-live="polite" hidden></section>
-      <details class="fine">
-        <summary>More changes</summary>
-        <div class="try">
-          <button class="pill small" type="button" data-try='{"add":"en:milk-solids","part":"chocolate chips"}'>Milk solids in the chips</button>
-          <button class="pill small" type="button" data-try='{"fact":"mrp","value":"low"}'>Lower the price</button>
-        </div>
-        <h3>Edit the recipe</h3>
-        <p class="sub">What's in it</p>
-        <ul class="recipe" id="recipe"></ul>
-        <form class="add" id="addForm">
-          <label for="addInput" class="sr-only">Add an ingredient</label>
-          <input id="addInput" list="ingList" placeholder="Add an ingredient, such as honey" autocomplete="off">
-          <select id="addPart" aria-label="Where to add it"></select>
-          <button class="pill small dark" type="submit">Add</button>
-        </form>
-        <datalist id="ingList"></datalist>
-        <div class="nums" id="nums"></div>
-        <p class="rival" id="rivalNote"></p>
-      </details>
+      <p class="step-actions tt-actions"><button class="pill small ghost" type="button" id="moreBtn" aria-expanded="false" aria-controls="moreSheet">More</button> <button class="pill red" type="button" id="trueNext">Next</button></p>
+      <p class="why-only why-schema mono" data-schema aria-hidden="true"></p><p class="why-only why-foot">No AI model runs in this page.</p>
+    </div>
+
+    <div class="sheet" id="moreSheet" role="dialog" aria-labelledby="moreTitle" hidden>
+      <div class="sheet-head"><h2 id="moreTitle" tabindex="-1">More</h2><button class="pill small ghost" type="button" id="moreClose">Close</button></div>
+      <p class="cat-note sheet-label">Real data, by code or recall number. Drafts for a person.</p>
+      <h3>More changes</h3>
+      <div class="try">
+        <button class="pill small" type="button" data-try='{"add":"en:milk-solids","part":"chocolate chips"}'>Milk solids in the chips</button>
+        <button class="pill small" type="button" data-try='{"fact":"mrp","value":"low"}'>Lower the price</button>
+      </div>
+      <h3>Edit the recipe</h3>
+      <p class="sub">What's in it</p>
+      <ul class="recipe" id="recipe"></ul>
+      <form class="add" id="addForm">
+        <label for="addInput" class="sr-only">Add an ingredient</label>
+        <input id="addInput" list="ingList" placeholder="Add an ingredient, such as honey" autocomplete="off">
+        <select id="addPart" aria-label="Where to add it"></select>
+        <button class="pill small dark" type="submit">Add</button>
+      </form>
+      <datalist id="ingList"></datalist>
+      <div class="nums" id="nums"></div>
+      <p class="rival" id="rivalNote"></p>
       <h3>On real data</h3>
       <div class="real">
         <button class="pill small" type="button" id="recallBtn">Replay an FDA recall</button>
@@ -174,36 +208,42 @@
       <div class="bar-out" id="barOut" aria-live="polite"></div>
       <input type="search" id="barSearch" placeholder="Search a bar by code or ingredient" aria-label="Search a bar by code or ingredient" autocomplete="off">
       <ul class="bar-list" id="barList"></ul>
-      <p class="cat-note">Real data, by code or recall number. Drafts for a person.</p>
-      <p class="step-actions"><button class="pill red" type="button" id="trueNext">Next: grow</button></p>
     </div>
 
     <div id="viewShip" hidden>
-      <h2 class="left-h">One graph. Every place you say it.</h2>
-      <ul class="grow-cards" id="growCards"></ul>
-      <details class="fine">
-        <summary>More files</summary>
+      <div class="grow-head"><h2 class="left-h">Ready.</h2><button class="pill small ghost why-btn" type="button" aria-pressed="false">Why</button></div>
+      <p class="why-only why-note">One graph. Every place you say it.</p>
+      <ul class="gallery" id="growCards"></ul>
+      <details class="more-files" id="moreFiles">
+        <summary id="moreFilesSum" aria-label="More files"></summary>
         <div class="ship" id="ship"></div>
       </details>
-      <p class="step-actions"><button class="pill red" type="button" id="kitBtn">Download the kit</button></p>
-      <p class="ship-note" id="kitNote" aria-live="polite">Drafts for a person to approve. No traffic or ranking is promised.</p>
+      <div class="why-only why-box">
+        <p class="why-note">Drafts for a person to approve. No traffic or ranking is promised. Search volumes not measured.</p>
+        <p class="why-schema mono" data-schema aria-hidden="true"></p><p class="why-foot">No AI model runs in this page.</p>
+      </div>
+      <p class="step-actions grow-actions"><span class="ship-note">Drafts for a person</span> <button class="pill red" type="button" id="kitBtn">Download all</button></p>
+      <p class="ship-note" id="kitNote" aria-live="polite"></p>
     </div>
   </section>
 
-  <section class="right2" aria-label="The page Whyform built">
+  <section class="right2" id="preview" aria-label="The page Whyform built">
     <div class="preview-bar">
       <div class="seg surf" role="group" aria-label="Preview">
-        <button class="pill small" type="button" data-surf="page" aria-pressed="true">Page</button>
-        <button class="pill small" type="button" data-surf="ads" aria-pressed="false">Ads</button>
-        <button class="pill small" type="button" data-surf="google" aria-pressed="false">Google result</button>
-        <button class="pill small" type="button" data-surf="ai" aria-pressed="false">AI answer</button>
-        <button class="pill small" type="button" data-surf="email" aria-pressed="false">Email</button>
+        <button class="pill small surf-tab" type="button" data-surf="page" aria-pressed="true" title="Page"><span class="ic-wrap" data-icon="page"></span><span class="surf-w">Page</span></button>
+        <button class="pill small surf-tab" type="button" data-surf="ads" aria-pressed="false" title="Ads"><span class="ic-wrap" data-icon="megaphone"></span><span class="surf-w">Ads</span></button>
+        <button class="pill small surf-tab" type="button" data-surf="google" aria-pressed="false" title="Google result"><span class="ic-wrap" data-icon="magnifier"></span><span class="surf-w">Google result</span></button>
+        <button class="pill small surf-tab" type="button" data-surf="ai" aria-pressed="false" title="AI answer"><span class="ic-wrap" data-icon="bubble"></span><span class="surf-w">AI answer</span></button>
+        <button class="pill small surf-tab" type="button" data-surf="email" aria-pressed="false" title="Email"><span class="ic-wrap" data-icon="envelope"></span><span class="surf-w">Email</span></button>
       </div>
-      <button class="pill small ghost" type="button" id="srcBtn" aria-pressed="false">Why</button>
+      <span class="grow-only"><button class="pill small" type="button" id="surfDl">Download</button> <button class="pill small ghost" type="button" id="previewClose">Close</button></span>
+      <button class="pill small ghost why-btn" type="button" id="srcBtn" aria-pressed="false">Why</button>
     </div>
-    <p class="preview-label">Sample numbers, fictional brand</p>
-    <div id="viewPage" class="view-page"></div>
-    <div id="surfaces" class="surfaces" data-show="page"></div>
+    <div class="frame">
+      <p class="preview-label">Sample numbers, fictional brand</p>
+      <div id="viewPage" class="view-page"></div>
+      <div id="surfaces" class="surfaces" data-show="page"></div>
+    </div>
   </section>
 </main>
 

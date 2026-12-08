@@ -37,7 +37,10 @@ test('I1: with no builder run, the Graph step shows the 3 committed sources and 
   assert.equal(FALLBACK, 'Builder: a fixed pipeline. No AI model ran.');
   assert.equal(PICK_LABEL, 'Have a builder run? Open its plan.json to approve it.');
   // the page: the fallback title and chip by default, the picker as the secondary action, no "Approve it" anywhere
-  assert.match(html, /<h1 id="graphTitle" tabindex="-1">What this graph was built from<\/h1>/);
+  assert.match(html, /<h2 class="why-h" id="graphHead">What this graph was built from<\/h2>/); // behind Why; the h1 is "Your graph"
+  assert.match(html, /<h1 id="graphTitle" tabindex="-1">Your graph<\/h1>/);
+  // the short chip says Claude only for a real, complete Claude run
+  assert.match(studio, /run && run\.proposed_by === 'claude' && !run\.fixture && !run\.scripted \? 'Planned by Claude' : 'No AI model ran'/);
   assert.doesNotMatch(html + studio, /Approve it|Nothing loads until you approve/);
   assert.match(studio, /if \(run\) paintRun\(run\); else if \(gate\.plan\) paintGate\(\); else paintBuilt\(\);/);
   assert.match(studio, /\$\('#graphLabel'\)\.textContent = FALLBACK;/);
@@ -81,7 +84,7 @@ test('M2: focus goes to the step heading on every step change, and to the why af
   }
   assert.match(html, /<section class="why" id="why" tabindex="-1"/);
   assert.match(studio, /if \(seen && seen !== key\) sec\.querySelector\('h1'\)\.focus\(\);/);
-  assert.match(studio, /if \(\$\('#tryFirst'\)\.parentElement\.hidden\) why\.focus\(\);/);
+  assert.match(studio, /state\.undoKey = key; \$\('#tryFirst'\)\.textContent = 'Undo';/); // focus stays on the pressed button, now Undo
   assert.match(studio, /if \(ev\.key === 'Escape'\) \{ renderFacts\(\); swapButton\(old, part\)\?\.focus\(\); \}/);
 });
 
@@ -115,7 +118,7 @@ test('M13 and M6: Grow shows the hosted MCP first; a failed fetch names the file
   assert.match(studio, /mcpServers: \{ whyform: \{ url: 'https:\/\/whyform-mcp\.told-you-so\.workers\.dev\/mcp' \} \}/);
   assert.ok(studio.indexOf("whyform-mcp.told-you-so.workers.dev/mcp") < studio.indexOf("args: ['-m', 'whyform.mcp']"));
   assert.match(studio, /Could not fetch \$\{file\}\. Check your connection\./);
-  assert.match(studio, /if \(d\) \{ \$\('#kitNote'\)\.textContent = KIT_NOTE; dl\(d\.dataset\.dl\); \}/);
+  assert.match(studio, /if \(d\) \{ \$\('#kitNote'\)\.textContent = ''; dl\(d\.dataset\.dl\); \}/);
 });
 
 test('M9: a saved mid-pairs Taste step reopens the pairs, not a profile', () => {

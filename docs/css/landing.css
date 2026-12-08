@@ -128,3 +128,29 @@ main > section, main > p { max-width: 1240px; margin: 0 auto; padding: 0 32px; }
 @media (max-width: 900px) { .beats { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 600px) { .cg .n:not(.hot):not(.hub) text { display: none; } } /* a phone shows the red path's labels only */
 @media (max-width: 600px) { .beats { grid-template-columns: 1fr; padding: 0 16px; } .cg text { font-size: 44px; } .cg-leaves { grid-template-columns: 1fr; } .stats { grid-template-columns: 1fr; gap: 28px; } }
+
+/* ---------- visual first (VISUAL-UX.md section 3): fewer words, the graph carries the story ---------- */
+.lede { margin-bottom: 24px; }
+.claim-graph { position: relative; }
+.cg-chip { position: absolute; top: 0; left: 32px; z-index: 2; margin: 0; font-size: 12px; color: var(--wf-ink-soft); background: #fff; border: 1px solid var(--wf-line); border-radius: 999px; padding: 4px 12px; }
+.cg-chip::before { content: ''; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--wf-teal); margin-right: 8px; vertical-align: 1px; }
+.hop-chip { font-size: 12px; border: 1px solid var(--wf-line); border-radius: 999px; padding: 4px 12px; color: var(--wf-ink-soft); background: #fff; transition: background .3s, color .3s, border-color .3s; }
+.hop-chip.on { color: #fff; background: var(--wf-ink); border-color: var(--wf-ink); }
+#hop2.on { background: var(--wf-red); border-color: var(--wf-red); }
+.beats .ic { width: 28px; height: 28px; color: var(--wf-red); }
+.beats a { justify-items: start; }
+/* the beat sentences stay for screen readers only; the icon and title carry the beat */
+.beats span, .vp .rel { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) { .hop-chip { transition: none; } }
+@media (max-width: 900px) { .cg-chip { left: 16px; } }
+@media (max-width: 600px) {
+  .beats { grid-template-columns: 1fr 1fr; gap: 12px; }
+  .cg-chip { position: static; display: table; margin: 0 0 8px; }
+}
+@media (max-width: 600px) {
+  .cg-svg { aspect-ratio: 1; max-height: 320px; margin: 0 auto; }
+  .cg-leaves { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 10px; padding-bottom: 6px; }
+  .cg-leaves .leaf { flex: 0 0 78%; scroll-snap-align: start; }
+}
+@media (max-width: 600px) { .cg text { font-size: 20px; } .cg text.serif { font-size: 26px; } }
+@media (pointer: coarse) { #cgPause { min-height: 44px; } }

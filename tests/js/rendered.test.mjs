@@ -7,7 +7,7 @@ import fs from 'node:fs';
 import { Whyform } from '../../docs/js/engine.js';
 import { CLAIMS } from '../../docs/js/claims.js';
 import { NEUTRAL, PATTERNS, decode, renderPage, cleanPage, renderSurfaces } from '../../docs/js/page.js';
-import { recipeNotes, recipeRows, rivalNote, audienceHtml, whyParts, pathHtml, barHtml, causeHtml, vpathHtml, landingPaths, sectionRoles, topWorry, askFirst } from '../../docs/js/views.js';
+import { recipeNotes, recipeRows, rivalNote, audienceHtml, whyParts, pathHtml, barHtml, causeHtml, vpathHtml, landingPaths, sectionRoles, topWorry, askFirst, ttSumHtml } from '../../docs/js/views.js';
 import { readerName } from '../../docs/js/labels.js';
 import { loadCatalogue, touched, apply, cause, allergenPath, barSets, oneHopMiss } from '../../docs/js/catalogue.js';
 
@@ -64,7 +64,7 @@ for (const pid of Object.keys(CHIPS)) {
       const res = wf.edit(pid, change);
       const ctx = { planBefore, deep: wf.conflicts(pid, 'allergy-parent'), oneHopAfter: wf.conflicts(pid, 'allergy-parent', 0) };
       const p = whyParts(res, change, ctx, wf.pagePlan(pid, 'allergy-parent'));
-      clean(p.sum + p.body + p.more, `why ${JSON.stringify(chip)}`);
+      clean(p.sum + p.body + p.more + ttSumHtml(res, change, ctx), `why ${JSON.stringify(chip)}`);
       for (const line of res.lines) clean(pathHtml(wf, line, change), `path ${line.claim} after ${JSON.stringify(chip)}`);
       renderAll(wf, pid, `after ${JSON.stringify(chip)}`, new Set(res.lines.map(l => l.claim)), old);
     }

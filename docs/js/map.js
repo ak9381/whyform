@@ -62,6 +62,8 @@ export class DesignMap {
       t(16, 692, `\u2190 ${axes.x.low.map(nice).join(', ')}`, 'start'); t(984, 692, `${axes.x.high.map(nice).join(', ')} \u2192`, 'end');
       t(984, 22, `\u2191 ${axes.y.high.map(nice).join(', ')}`, 'end'); t(984, 672, `\u2193 ${axes.y.low.map(nice).join(', ')}`, 'end');
       el('path', { d: 'M500 30 V670 M30 350 H970', class: 'dm-cross' }, this.gAxes);
+      // the corner labels are off the map's face; their words stay in its title (hover) and behind Why
+      el('title', {}, this.gAxes).textContent = [...this.gAxes.querySelectorAll('.dm-axis')].map(n => n.textContent).join('; ');
     }
   }
 

@@ -21,12 +21,12 @@
 <main>
   <section class="hero">
     <h1>Vibe marketing,<br><span class="red">with receipts.</span></h1>
-    <p class="lede">Build a brand's page, ads and search text by feel. Change one fact and every claim rewrites itself, and shows why.</p>
-    <p class="demo-line">Demo: a fictional food brand on real Open Food Facts data.</p>
+    <p class="lede">Build a food brand's page and ads by feel. Change one fact and every claim rewrites itself.</p>
     <a class="pill red" href="studio.html?demo=whey">Try the ingredient change</a>
   </section>
 
   <section class="claim-graph" aria-label="Claim graph of the bar, live in Relate: pea protein becomes whey, and every claim that depends on it rewrites itself">
+    <p class="cg-chip">Fictional brand, real ingredient data</p>
     <div class="cg" id="cg" data-state="before">
       <svg class="cg-svg" id="cgSvg" viewBox="-640 -390 1280 780" aria-hidden="true"></svg>
       <div class="cg-leaves" id="cgLeaves"></div>
@@ -34,15 +34,16 @@
     <div class="cg-ctl">
       <button class="pill small ghost" type="button" id="cgPause" aria-pressed="false" aria-label="Pause or play the animation">Pause</button>
       <label class="cg-hops">Hops <input type="range" id="cgHops" min="0" max="2" value="2" aria-describedby="cgOut"> <b id="cgHopsN">2</b></label>
-      <p class="cg-out" id="cgOut" aria-live="polite">Loading the graph</p>
+      <span class="hop-chip mono" id="hop1" aria-hidden="true">1 hop: nothing</span><span class="hop-chip mono" id="hop2" aria-hidden="true">2 hops: milk</span>
+      <p class="cg-out sr-only" id="cgOut" aria-live="polite">Loading the graph</p>
     </div>
   </section>
 
   <ol class="beats" aria-label="The story in four beats">
-    <li><a href="studio.html"><b>1 Start with a note</b><span>"We are a food marketing agency."</span></a></li>
-    <li><a href="studio.html"><b>2 Approve the plan</b><span>The builder loads only the sources you approve. Every fact keeps its source.</span></a></li>
-    <li><a href="studio.html"><b>3 Drag to design</b><span>The page and ads rebuild from real sections.</span></a></li>
-    <li><a href="studio.html?demo=whey"><b>4 Change one ingredient</b><span>Every claim that depended on it rewrites itself.</span></a></li>
+    <li><a href="studio.html"><i data-icon="note"></i><b>Start with a note</b><span>"We are a food marketing agency."</span></a></li>
+    <li><a href="studio.html"><i data-icon="tick"></i><b>Approve the plan</b><span>The builder loads only the sources you approve. Every fact keeps its source.</span></a></li>
+    <li><a href="studio.html"><i data-icon="ring"></i><b>Drag to design</b><span>The page and ads rebuild from real sections.</span></a></li>
+    <li><a href="studio.html?demo=whey"><i data-icon="swap"></i><b>Change one ingredient</b><span>Every claim that depended on it rewrites itself.</span></a></li>
   </ol>
 
   <section class="stats" aria-label="Measured">
