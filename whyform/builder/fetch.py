@@ -1,7 +1,7 @@
 """GET only, https only, on an allow-list of hosts, 2 MB cap, 10 s timeout, a generic user agent, no redirect off the
 list. Each fetch is logged to fetches/NNN.json and replays in a dry run. Fetched text is untrusted data: it reaches the
 model only inside a marked data block."""
-import hashlib, re, ssl, urllib.error, urllib.parse, urllib.request
+import hashlib, json, re, ssl, urllib.error, urllib.parse, urllib.request
 from . import client, runs
 
 HOSTS = ('api.fda.gov', 'world.openfoodfacts.org', 'wiki.openfoodfacts.org', 'schema.org')
@@ -11,6 +11,30 @@ CAP_BYTES = 2 * 1024 * 1024
 TIMEOUT_S = 10
 USER_AGENT = 'whyform-builder/1.0'
 EXCERPT = 2000
+FDA_KEEP = ('recall_number', 'event_id', 'classification', 'report_date', 'status')  # no FDA free text, ever
+
+
+def _excerpt(url, data):
+    """The first EXCERPT characters kept with a fetch and shown to the model. For api.fda.gov the record keeps its
+    field names, but every value outside FDA_KEEP becomes "<text>": firms, addresses and reasons never leave here."""
+    text = data.decode('utf-8', 'replace')
+    if urllib.parse.urlsplit(url).hostname != 'api.fda.gov':
+        return text[:EXCERPT]
+    try:
+        doc = json.loads(text)
+    except ValueError:
+        return ''
+
+    def scrub(x, key=None):
+        if isinstance(x, dict):
+            return {k: scrub(v, k) for k, v in x.items()}
+        if isinstance(x, list):
+            return [scrub(v, key) for v in x]
+        return x if key in FDA_KEEP or key is None or not isinstance(x, str) else '<text>'
+    out = {'meta': doc.get('meta'), 'results': [scrub(r) for r in (doc.get('results') or [])[:1]]} if isinstance(doc, dict) else {}
+    return json.dumps(out, sort_keys=True)[:EXCERPT]
+
+
 TAG = re.compile(r'<\s*/?\s*fetched[\s_-]*data', re.I)  # any spacing or case of the block's own tags
 
 
@@ -89,7 +113,7 @@ def get(run, url, extra_hosts=()):
     else:
         status, data, truncated = _live(url, extra_hosts)
     rec = {'url': url, 'at': runs.now(), 'status': status, 'note': note, 'bytes': len(data), 'truncated': truncated,
-           'sha256': hashlib.sha256(data).hexdigest(), 'text': data.decode('utf-8', 'replace')[:EXCERPT]}
+           'sha256': hashlib.sha256(data).hexdigest(), 'text': _excerpt(url, data)}
     runs.write_json(runs.next_file(runs.folder(run) / 'fetches'), rec)
     return rec
 
