@@ -201,6 +201,20 @@ export function barHtml(wf, bar, sets) {
       .map(([k, v]) => `<li><b title="${esc(k)}">${esc(lineName(k))}</b> ${esc(v)}</li>`).join('')}</ol></details>`;
 }
 
+// ---------- a real FDA recall by number (docs/data/recall.json, written by eval/run_recalls.py) ----------
+// Only the recall number, class, date and taxonomy tokens and ids: never firm, brand, product or FDA's reason text.
+export const RECALL_LABEL = 'A real FDA recall record, shown by recall number. Built to catch.';
+export function recallHtml(r) {
+  const date = `${r.report_date.slice(0, 4)}-${r.report_date.slice(4, 6)}-${r.report_date.slice(6, 8)}`;
+  const hop = r.one_hop_found.length ? `${r.one_hop_found.map(nice).join(', ')}, not milk` : 'nothing';
+  return `<h4>FDA enforcement record <span class="mono">${esc(r.recall_number)}</span></h4>`
+    + `<p>${esc(r.classification)} · reported ${esc(date)}</p>`
+    + `<p>Printed ingredients we matched: ${esc(r.mapped_tokens.join(', '))}</p>`
+    + `<p>One hop: ${esc(hop)}</p>`
+    + `<p>The walk: <span class="mono" title="${esc(r.path.join(' -> '))} -> en:milk">${esc([...r.path.map(nice), 'carries milk'].join(' -> '))}</span></p>`
+    + `<p class="cat-note">${RECALL_LABEL}</p>`;
+}
+
 // ---------- landing: the vertical paths under the pill tabs ----------
 export const badgeList = s => (s || '').split(/\s*[.·]\s*/).filter(b => b && !/seriously/i.test(b));
 

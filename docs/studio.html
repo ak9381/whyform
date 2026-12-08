@@ -161,12 +161,14 @@
       </details>
       <h3>On real data</h3>
       <div class="real">
+        <button class="pill small" type="button" id="recallBtn">Replay an FDA recall</button>
         <button class="pill small" type="button" id="catBtn">Same switch on 1,000 real bars</button>
         <button class="pill small" type="button" id="barMiss">Find a bar one hop misses</button>
       </div>
       <p class="cat-count" id="catCount" aria-live="polite"></p>
       <ol class="cat-path" id="catPath" aria-label="Cause of every rewritten line"></ol>
       <div class="cat-ripple dots" id="catRipple"></div>
+      <div class="bar-out" id="recallOut" aria-live="polite"></div>
       <div class="bar-out" id="barOut" aria-live="polite"></div>
       <input type="search" id="barSearch" placeholder="Search a bar by code or ingredient" aria-label="Search a bar by code or ingredient" autocomplete="off">
       <ul class="bar-list" id="barList"></ul>

@@ -10,7 +10,7 @@ import { STEPS, NEXT, BECAUSE, clearStale, applied } from './journey.js';
 import { planItems, checkDecision, approvalsJsonl, proposedChip, mappingWords, runChip, decisionLine, runEvidence, SAVED_NOTE, openedLabel, sourceChip } from './sources.js';
 import { nice, plainError, readerName } from './labels.js';
 import { esc, recipeNotes, recipeRows, rivalNote, whyParts, pathHtml, highlights, causeHtml, barHtml, nodeCard, surfaceOf, askFirst, undoOf,
-  sectionRoles, topWorry, keepSlots } from './views.js';
+  sectionRoles, topWorry, keepSlots, recallHtml } from './views.js';
 
 const PRODUCT = { us: 'daybreak-bar-us', in: 'daybreak-bar' };
 const STYLE_DIMS = ['voice', 'colour', 'copy', 'texture'];         // set by sliders; density and signal come from the map
@@ -692,6 +692,12 @@ $('#barMiss').addEventListener('click', async () => {
   if (!await barData() || my !== runId) return;
   const hit = oneHopMiss(wf, cat.data.products);
   if (hit) showBar(...hit); else $('#barOut').textContent = 'No bar here has that gap.';
+});
+
+// ---------- replay an FDA recall: one record by number, from the preregistered replay ----------
+$('#recallBtn').addEventListener('click', async () => {
+  try { $('#recallOut').innerHTML = recallHtml(await (await fetch('data/recall.json')).json()); }
+  catch (err) { $('#recallOut').textContent = `The recall did not load: ${err.message}. Reload to try again.`; }
 });
 
 // ---------- events ----------
