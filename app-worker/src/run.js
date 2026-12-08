@@ -6,7 +6,7 @@
 // spends nothing: the client's model fetches through recordFetch and sends its plan to submitPlan, which runs
 // plan-core's checks. Logs carry the method, run id, step, state and cost only.
 import { CAPS, MAX_BODY, NO_RUN, no, sha256 } from './app.js';
-import { MAPPING_SCHEMA, NEEDS_SCHEMA, asData, assemblePlan, checkMappings, checkNeeds, countedSources, fetchRecord, urlsplit }
+import { MAPPING_SCHEMA, NEEDS_SCHEMA, asData, assemblePlan, checkMappings, checkNeeds, countedSources, fetchRecord }
   from './plan-core.js';
 import { PRICES, PlanFailed, plan as hostedPlan } from './planner.js';
 import INPUTS from './food-inputs.json' with { type: 'json' };
@@ -14,6 +14,7 @@ import INPUTS from './food-inputs.json' with { type: 'json' };
 export const STATES = ['new', 'planning', 'planned', 'approved', 'imported', 'complete', 'failed'];
 export const MCP_BY = 'client model via MCP';
 const DECISIONS = ['approve', 'reject', 'use', 'ask'];
+export const NO_USE = 'Naming a new source is not open yet. Reject with a reason instead.'; // PROD-PLAN 3: no owner-named hosts on Friday
 const OPEN = ['new', 'planning', 'planned']; // an MCP run still takes fetches and plans
 const pad = n => String(n).padStart(3, '0');
 const round6 = x => Math.round(x * 1e6) / 1e6;
@@ -34,9 +35,7 @@ function decisionProblem(decision, note) {
   if (!DECISIONS.includes(decision)) return 'Each decision is approve, reject, use or ask.';
   if (decision === 'reject' && !note) return 'A reject needs a reason.';
   if (decision === 'ask' && !note) return 'An ask needs a question.';
-  if (decision === 'use') {
-    try { if (urlsplit(note).scheme !== 'https') return 'A use line needs an https URL.'; } catch { return 'A use line needs an https URL.'; }
-  }
+  if (decision === 'use') return NO_USE; // the CLI still takes use lines; the hosted planner does not fetch owner hosts
   return null;
 }
 
@@ -126,6 +125,7 @@ export class RunCore {
     try {
       out = await hostedPlan({ runId: run.id, brief: await this.store.get('brief.json'), inputs: INPUTS, approvals, revise,
         previousPlan: previous, fetchOffset: meta.fetches, env: this.env, accounts: this.ledgered(run.id), fetch: this.http,
+        onCall: rec => this.saveCall(rec),
         get: async (url, hosts) => {
           const rec = await this.record(url, hosts, { fetch: this.http });
           await this.note('fetch', `Fetched a source: ${rec.status}.`);
@@ -136,12 +136,10 @@ export class RunCore {
     }
     const now = await this.store.get('run.json'), m = await this.store.get('meta');
     if (!now) return; // deleted while planning
-    const { calls = [], fetches = [] } = out ?? err, puts = {}, files = calls.map((c, i) => `calls/${pad(m.calls + i + 1)}.json`);
-    calls.forEach((c, i) => { puts[files[i]] = c; });
+    const { fetches = [] } = out ?? err, puts = {};
+    const files = Array.from({ length: m.calls - meta.calls }, (_, i) => `calls/${pad(meta.calls + i + 1)}.json`); // this pass's calls
     fetches.forEach((f, i) => { puts[`fetches/${pad(m.fetches + i + 1)}.json`] = f; });
-    now.model_calls += calls.length;
-    now.models = [...new Set([...now.models, ...calls.map(c => c.response.model ?? c.request.model)])].sort();
-    m.calls += calls.length, m.fetches += fetches.length, m.pass = false;
+    m.fetches += fetches.length, m.pass = false;
     if (out) {
       if (previous) {
         puts[`plan.v${++m.versions}.json`] = previous;
@@ -153,6 +151,14 @@ export class RunCore {
     await this.store.put({ ...puts, 'run.json': now, meta: m });
     if (!out) return this.end(run.id, 'failed', err instanceof PlanFailed || err.invalid ? `Planning failed: ${err.message}` : 'Planning failed. Start a new run.');
     await this.log('alarm', run.id, revise ? 'plan.revise' : 'plan', 'planned');
+  }
+
+  // One call record, written as soon as its call is settled (with its ledger line), and counted in run.json.
+  async saveCall(rec) {
+    const run = await this.store.get('run.json'), meta = await this.store.get('meta');
+    if (!run) return; // wiped while planning
+    run.model_calls++, run.models = [...new Set([...run.models, rec.response.model ?? rec.request.model])].sort();
+    await this.store.put({ [`calls/${pad(++meta.calls)}.json`]: rec, 'run.json': run, meta });
   }
 
   // The run stops (failed) or stops spending (approved): the hosted slot goes back to the Accounts object.
@@ -314,7 +320,7 @@ export class RunCore {
     let p;
     try {
       p = assemblePlan({ run: run.id, domain: run.domain, needs, needsModel: null, mappings: new Map(mappings.map(m => [m.source_id, m])),
-        mappingModel: null, fetched, records, approved: [], ctx: INPUTS });
+        mappingModel: null, fetched, records, approved: [], ctx: INPUTS, by: 'client' });
     } catch (e) {
       return bad(e.invalid?.errors ?? ['the plan could not be assembled']);
     }

@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { AccountsCore, CAPS, app, sha256 } from '../../app-worker/src/app.js';
 import { RunCore, MCP_BY, spent } from '../../app-worker/src/run.js';
-import { runFile } from '../../app-worker/src/plan-core.js';
+import { runFile, validatePlan } from '../../app-worker/src/plan-core.js';
 import { textOf } from '../../app-worker/src/planner.js';
 import { newCode } from '../../app-worker/scripts/invite.mjs';
 
@@ -17,6 +17,7 @@ const pad = i => String(i).padStart(3, '0');
 const CALLS = [1, 2].map(i => json(`calls/${pad(i)}.json`));
 const FETCHES = Array.from({ length: 10 }, (_, i) => json(`fetches/${pad(i + 1)}.json`));
 const BRIEF = json('brief.json');
+const INPUTS = JSON.parse(readFileSync(new URL('../../app-worker/src/food-inputs.json', import.meta.url), 'utf8'));
 const ENV = { ANTHROPIC_API_KEY: 'fake-key-for-tests' };
 const PASS = '1x0000000000000000000000000000000AA', TOKEN = 'XXXX.DUMMY.TOKEN.XXXX'; // Cloudflare test keys
 
@@ -120,7 +121,7 @@ test('approvals: checked as gate.py, appended all or none with by owner, via stu
   await bad([decide(sid, 'source', 'maybe')], /approve, reject, use or ask/);
   await bad([decide(sid, 'source', 'reject', '  ')], /reject needs a reason/);
   await bad([decide(sid, 'source', 'ask')], /ask needs a question/);
-  await bad([decide(sid, 'source', 'use', 'http://example.com/x')], /https URL/);
+  for (const url of ['http://example.com/x', 'https://example.com/data']) await bad([decide(sid, 'source', 'use', url)], /^Naming a new source is not open yet\. Reject with a reason instead\.$/);
   await bad([decide(sid, 'source', 'ask', 'x'.repeat(201))], /under 200/);
   await bad([decide(sid, 'source', 'approve', 7)], /note is text/);
   await bad(Array(4).fill(decide(sid, 'source', 'ask', 'Why?')), /At most 3 questions/);
@@ -200,6 +201,20 @@ test('delete mid-pass: the pass finds the object wiped and writes nothing back',
   assert.equal(run.store.alarm, null);
 });
 
+test('each call record is written when its call settles: a pass that dies after call 1 keeps it', async () => {
+  let run, seen = null;
+  ({ run } = await hosted('r5', { http: claude(CALLS, async n => {
+    if (n === 3) { seen = run.store.m.get('calls/001.json'); throw new Error('network down'); } // call 2's token count
+  }).http }));
+  await run.alarm();
+  assert.equal(seen?.step, 'plan.needs'); // already stored while the pass was still running
+  const s = run.store.m;
+  assert.deepEqual(s.get('calls/001.json').response, CALLS[0].response);
+  assert.equal(s.get('calls/002.json'), undefined);
+  assert.deepEqual([s.get('run.json').status, s.get('run.json').model_calls, s.get('run.json').models], ['failed', 1, ['claude-opus-5-5']]);
+  assert.deepEqual(s.get('ledger.jsonl').map(l => l.status), ['reserved', 'settled']);
+});
+
 // ---- MCP ----
 
 const needsOut = JSON.parse(textOf(CALLS[0].response)), mapOut = JSON.parse(textOf(CALLS[1].response));
@@ -254,7 +269,11 @@ test('mcp: recordFetch and submitPlan run plan-core checks; a valid plan matches
   const p = run.store.m.get('plan.json'), want = json('plan.json');
   // fetches came in another order, so record numbers differ; the rest is food-001's plan
   const strip = x => ({ ...x, needs: x.needs.map(n => ({ ...n, sources: n.sources.map(s => ({ ...s, fetch: { ...s.fetch, record: null } })) })) });
-  assert.deepEqual(strip(p), strip({ ...want, run: id, models: { needs: null, mapping: null }, planned_by: MCP_BY }));
+  const asClient = JSON.parse(JSON.stringify(want).replaceAll('"proposed_by":"claude"', '"proposed_by":"client"'));
+  assert.deepEqual(strip(p), strip({ ...asClient, run: id, models: { needs: null, mapping: null }, planned_by: MCP_BY }));
+  assert.equal(JSON.stringify(p).includes('"claude"'), false); // the client's model may not be Claude
+  assert.deepEqual(validatePlan(p, INPUTS), []);
+  assert.deepEqual(validatePlan({ ...p, proposed_by: 'someone' }, INPUTS), ['proposed_by must be claude, builder or client']);
   assert.equal((await run.submitPlan(token, PLAN)).status, 429);
   const v = (await run.get()).run;
   assert.deepEqual([v.cost_usd, v.left.submits, run.store.m.get('ledger.jsonl').length], [0, 0, 0]);

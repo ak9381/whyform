@@ -274,6 +274,15 @@ class Studio(Loop):
                          'proposed by Claude; approvals by a test script, not the owner')
         self.assertEqual(gate.label({'model_calls': 2}, {'proposed_by': 'claude'}, dry=False), 'proposed by Claude')
 
+    def test_a_plan_from_the_users_own_ai_client_says_so_and_validates(self):
+        from whyform.builder import schemas
+        self.assertEqual(gate.label({'model_calls': 0}, {'proposed_by': 'client'}, dry=False), 'Planned by your own AI client')
+        p = json.loads((ROOT / 'tests' / 'fixtures' / 'food-001' / 'plan.json').read_text())
+        mcp = json.loads(json.dumps(p).replace('"proposed_by": "claude"', '"proposed_by": "client"'))
+        self.assertEqual(schemas.validate_plan(mcp), [])
+        mcp['proposed_by'] = 'someone'
+        self.assertIn('proposed_by must be claude, builder or client', schemas.validate_plan(mcp))
+
 
 class Errors(Base):
     def test_errors_print_without_terminal_escapes(self):

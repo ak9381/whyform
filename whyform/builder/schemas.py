@@ -108,20 +108,23 @@ def check_mappings(out, counted_ids):
     return errs
 
 
+BY = ('claude', 'builder', 'client')  # client: the user's own AI client planned it, through the hosted MCP agent
+
+
 def validate_plan(p):
     """Every error in a plan.json, from Claude or the template. An empty list means valid."""
     errs = check_needs(p)
-    if p.get('proposed_by') not in ('claude', 'builder'):
-        errs.append('proposed_by must be claude or builder')
+    if p.get('proposed_by') not in BY:
+        errs.append('proposed_by must be claude, builder or client')
     for n in p.get('needs', []):
-        if n.get('proposed_by') not in ('claude', 'builder'):
+        if n.get('proposed_by') not in BY:
             errs.append(f'need {n.get("id")}: proposed_by missing')
         for s in n.get('sources', []):
             sid, f = s.get('source_id'), s.get('fetch')
             ok = f is None or f.get('status') == 200
             if s.get('counted') is not ok:
                 errs.append(f'source {sid}: counted must be {ok} (a source counts only if its URL returned 200)')
-            if s.get('proposed_by') not in ('claude', 'builder') or not isinstance(s.get('reused'), bool):
+            if s.get('proposed_by') not in BY or not isinstance(s.get('reused'), bool):
                 errs.append(f'source {sid}: proposed_by or reused missing')
             m = s.get('mapping')
             if m is None:
@@ -130,7 +133,7 @@ def validate_plan(p):
                 continue
             if not s.get('counted'):
                 errs.append(f'source {sid}: a source that did not return 200 cannot have a mapping')
-            if m.get('proposed_by') not in ('claude', 'builder'):
+            if m.get('proposed_by') not in BY:
                 errs.append(f'source {sid}: mapping proposed_by missing')
             errs += check_mapping(m, f'source {sid}')
     return errs

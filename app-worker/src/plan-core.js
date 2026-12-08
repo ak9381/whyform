@@ -286,8 +286,8 @@ export function checkMappings(out, countedIds, ctx) {
 
 // schemas.validate_plan: every error in a plan.json. An empty list means valid.
 export function validatePlan(p, ctx) {
-  const errs = checkNeeds(p), by = x => x === 'claude' || x === 'builder';
-  if (!by(p.proposed_by)) errs.push('proposed_by must be claude or builder');
+  const errs = checkNeeds(p), by = x => ['claude', 'builder', 'client'].includes(x); // client: the user's own AI client (MCP)
+  if (!by(p.proposed_by)) errs.push('proposed_by must be claude, builder or client');
   for (const n of p.needs ?? []) {
     if (!by(n.proposed_by)) errs.push(`need ${pyStr(n.id)}: proposed_by missing`);
     for (const s of n.sources ?? []) {
@@ -332,19 +332,19 @@ export const countedSources = (needs, fetched) => needs.needs.flatMap(n => n.sou
   .filter(s => fetched.get(s.url).status === 200).map(s => ({ ...s, need: n.id, what: n.what })));
 
 // plan.json from the two passes. fetched: url -> fetch record; records: url -> "fetches/NNN.json";
-// mappings: source_id -> mapping. Throws the errors of validatePlan.
-export function assemblePlan({ run, domain, needs, needsModel, mappings, mappingModel, fetched, records, approved = [], ctx }) {
+// mappings: source_id -> mapping. by: 'claude' (hosted planner) or 'client' (MCP). Throws the errors of validatePlan.
+export function assemblePlan({ run, domain, needs, needsModel, mappings, mappingModel, fetched, records, approved = [], ctx, by = 'claude' }) {
   const source = s => {
     const rec = fetched.get(s.url), ok = rec.status === 200, m = mappings.get(s.source_id);
     return { source_id: s.source_id, url: s.url, licence: s.licence, why_this: s.why_this,
-      reused: approved.some(a => a.url === s.url), proposed_by: 'claude',
+      reused: approved.some(a => a.url === s.url), proposed_by: by,
       fetch: { status: rec.status, record: records.get(s.url) ?? null, sha256: rec.sha256 },
       counted: ok,
       mapping: ok && m ? { tool: m.tool, fields: m.fields, feeds_facts: m.feeds_facts, used_by_claims: m.used_by_claims,
-        note: m.note, proposed_by: 'claude' } : null };
+        note: m.note, proposed_by: by } : null };
   };
-  const p = { run, domain, proposed_by: 'claude', models: { needs: needsModel, mapping: mappingModel },
-    needs: needs.needs.map(n => ({ id: n.id, what: n.what, why: n.why, note: n.note, proposed_by: 'claude',
+  const p = { run, domain, proposed_by: by, models: { needs: needsModel, mapping: mappingModel },
+    needs: needs.needs.map(n => ({ id: n.id, what: n.what, why: n.why, note: n.note, proposed_by: by,
       sources: n.sources.map(source) })),
     answers: needs.answers };
   const errs = validatePlan(p, ctx);

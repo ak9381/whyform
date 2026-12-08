@@ -129,7 +129,9 @@ async function call(ctx, step, model, system, user, schema) {
   const served = resp.model ?? model, usage = resp.usage ?? {};
   const settled = await ctx.accounts.settle(ctx.runId, settledCost(usage, model, served, worst), { step, model, served, usage });
   if (!settled?.ok) throw new PlanFailed(settled?.message ?? 'The call could not be settled.');
-  ctx.calls.push({ step, at: ctx.now(), counted_input_tokens: n, request: b, response: resp });
+  const rec = { step, at: ctx.now(), counted_input_tokens: n, request: b, response: resp };
+  ctx.calls.push(rec);
+  await ctx.onCall?.(rec);
   return resp;
 }
 
@@ -156,10 +158,11 @@ async function ask(ctx, step, model, system, user, schema, check) {
 // (a revise pass sends the owner's feedback); previousPlan: the plan being revised; fetchOffset: how many fetch
 // records the run already holds. Returns { plan, calls, fetches }: the run files a Run object writes. On failure the
 // thrown error carries .calls and .fetches too (they were billed and fetched) and .invalid when the output was kept.
-// Injected: accounts (reserve/settle RPC), fetch (HTTP), get (one URL to a fetch record; a replay passes recorded ones).
+// Injected: accounts (reserve/settle RPC), fetch (HTTP), get (one URL to a fetch record; a replay passes recorded ones),
+// onCall (gets each call record as soon as the call is settled, so a pass that dies later keeps it).
 export async function plan({ runId, brief, inputs, approvedSources = [], approvals = [], revise = false, previousPlan = null,
-  fetchOffset = 0, env, accounts, fetch: http = globalThis.fetch, get = null, now = nowStamp }) {
-  const ctx = { runId, env, accounts, http, now, calls: [] }, fetches = [];
+  fetchOffset = 0, env, accounts, fetch: http = globalThis.fetch, get = null, onCall = null, now = nowStamp }) {
+  const ctx = { runId, env, accounts, http, now, onCall, calls: [] }, fetches = [];
   try {
     const feedback = revise ? feedbackOf(approvals) : [];
     const extraHosts = ownerHosts(feedback);

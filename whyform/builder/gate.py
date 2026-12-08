@@ -23,6 +23,8 @@ def label(run, p, dry=None):
     dry = client.is_dry() if dry is None else dry
     if p.get('proposed_by') == 'builder':
         base = 'hand-written template (no model call)'
+    elif p.get('proposed_by') == 'client':
+        base = 'Planned by your own AI client'
     elif run.get('fixture'):
         base = 'hand-written fixture (not a real Claude run)'
     elif dry or not run.get('model_calls'):
