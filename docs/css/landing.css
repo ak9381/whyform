@@ -44,19 +44,22 @@ main > section, main > p { max-width: 1240px; margin: 0 auto; padding: 0 32px; }
 .leaf p { margin: 0; }
 .lf-id { position: absolute; top: -10px; left: 12px; background: #fff; border: 1px solid var(--wf-blue); border-radius: 2px; padding: 0 6px; font-size: 10.5px; line-height: 18px; color: var(--wf-ink); }
 .leaf .old, .leaf .new { display: block; }
-.leaf .new { display: none; }
+.leaf .new { visibility: hidden; } /* reserved in both states, so a card keeps its size through the change */
+.cg .hub-plate { fill: #fff; opacity: .94; }
 .lf-ad { font-weight: 600; }
 .lf-serp { color: #1a0dab; font-size: 14px; }
 .lf-url { color: #1e6b35; font-size: 12px; }
 .lf-meta { font-size: 11px; color: var(--wf-ink-soft); }
 .pc-badges { list-style: none; display: flex; flex-wrap: wrap; gap: 5px; margin: 0; padding: 0; }
 .pc-badges li { border: 1.5px solid var(--wf-teal); color: var(--wf-teal); border-radius: 999px; padding: 2px 9px; font-weight: 600; font-size: 12px; }
-.cg[data-state="after"][data-reached="true"] .leaf { animation: cg-flip .5s both; animation-delay: calc(var(--i, 0) * 120ms + 1.6s); border-color: var(--wf-red); }
-.cg[data-state="after"][data-reached="true"] .leaf .old { color: var(--wf-red); text-decoration: line-through; font-weight: 400; font-size: .9em; }
-.cg[data-state="after"][data-reached="true"] .leaf .new { display: block; background: var(--wf-hot); }
+.cg[data-state="after"][data-reached="true"] .leaf { border-color: var(--wf-red); }
+/* the words fade in; the card itself stays opaque, so no edge shows through it mid-change */
+.cg[data-state="after"][data-reached="true"] .leaf > * { animation: cg-flip .5s both; animation-delay: calc(var(--i, 0) * 120ms + 1.6s); }
+.cg[data-state="after"][data-reached="true"] .leaf .old { color: var(--wf-red); text-decoration: line-through; }
+.cg[data-state="after"][data-reached="true"] .leaf .new { visibility: visible; background: var(--wf-hot); }
 .cg[data-state="after"][data-reached="true"] .pc-badges li.gone { border-style: dashed; color: var(--wf-red); border-color: var(--wf-red); text-decoration: line-through; }
 .leaf:nth-child(2) { --i: 1; } .leaf:nth-child(3) { --i: 2; } .leaf:nth-child(4) { --i: 3; }
-@keyframes cg-flip { 0% { transform: translate(-50%, -50%) rotateX(0); } 50% { transform: translate(-50%, -50%) rotateX(90deg); } 100% { transform: translate(-50%, -50%) rotateX(0); } }
+@keyframes cg-flip { 0% { opacity: .4; } 100% { opacity: 1; } } /* a fade, never a flip: the card keeps its size and place */
 
 .cg-ctl { display: flex; align-items: center; justify-content: center; gap: 18px; flex-wrap: wrap; margin-top: 8px; }
 .cg-hops { display: inline-flex; align-items: center; gap: 10px; font-size: 14px; color: var(--wf-ink-soft); }
@@ -114,7 +117,6 @@ main > section, main > p { max-width: 1240px; margin: 0 auto; padding: 0 32px; }
   .cg-leafedges { display: none; }
   .cg-leaves { position: static; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
   .leaf { position: relative; left: auto !important; top: auto !important; width: auto; transform: none; }
-  @keyframes cg-flip { 0% { transform: rotateX(0); } 50% { transform: rotateX(90deg); } 100% { transform: rotateX(0); } }
   .claim-graph { overflow: hidden; }
   .cg text { font-size: 30px; }
   .cg text.serif { font-size: 40px; }

@@ -122,11 +122,11 @@ function setupGraph() {
   html += '</g><g class="cg-nodes">';
   for (const n of nodes.values()) {
     const st = n.step ?? step(n.id);
-    const anchor = n.x < -4 ? 'end' : n.x > 4 ? 'start' : 'middle';
-    const dx = anchor === 'end' ? -12 : anchor === 'start' ? 12 : 0, dy = anchor === 'middle' ? (n.y < 0 ? -14 : 22) : 4;
+    const anchor = n.x < -4 ? 'end' : 'start'; // a node on the vertical path is labelled to its right, never on the path itself
+    const dx = anchor === 'end' ? -12 : 12, dy = 4;
     const cls = `n ${n.kind} p-${n.phase}${st ? ' hot' : ''}${n.id === SWAP.swap || n.id === SWAP.with ? ' swap' : ''}`;
     if (n.kind === 'hub') {
-      html += `<g class="${cls}"><circle r="34"/><text class="serif" y="-48" text-anchor="middle">${esc(wf.productName(P))}</text></g>`;
+      html += `<g class="${cls}"><circle r="34"/><rect class="hub-plate" rx="6"/><text class="serif" x="-46" y="9" text-anchor="end">${esc(wf.productName(P))}</text></g>`;
     } else if (n.kind === 'part') {
       const w = n.name.length * 7.2 + 16;
       html += `<g class="${cls}" transform="translate(${n.x},${n.y})"><rect x="${-w / 2}" y="-11" width="${w}" height="22" rx="2"/><text y="4" text-anchor="middle">${esc(n.name)}</text></g>`;
@@ -136,6 +136,13 @@ function setupGraph() {
     }
   }
   svg.innerHTML = html + '</g>';
+  // The product name sits left of the hub, off the red path that runs straight up, on a white plate so the
+  // ingredient edges that pass behind it never cut through the letters. Refit once the serif face has loaded.
+  const fitPlate = () => {
+    const t = svg.querySelector('.n.hub text'), b = t.getBBox(), r = svg.querySelector('.hub-plate');
+    Object.entries({ x: b.x - 8, y: b.y - 3, width: b.width + 16, height: b.height + 6 }).forEach(([k, v]) => r.setAttribute(k, v));
+  };
+  fitPlate(); document.fonts?.ready.then(fitPlate); addEventListener('resize', fitPlate);
 
   // ---------- the leaves: rendered claims, as Iris hangs images ----------
   const head = t => String(t ?? '').split(/\r\n|[\n\r\u2028\u2029]/)[0]; // an ad line's headlines, without its description or any later line
