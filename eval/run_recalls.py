@@ -22,10 +22,6 @@ SULPHITE = re.compile(r'sulfit|sulphit', re.I)  # section 4: any form
 NUTS = ('almond', 'almonds', 'cashew', 'cashews', 'pecan', 'pecans', 'walnut', 'walnuts', 'hazelnut', 'hazelnuts',
         'pistachio', 'pistachios', 'macadamia', 'macadamias', 'brazil nut', 'brazil nuts', 'pine nut', 'pine nuts',
         'coconut', 'coconuts')
-# Firm, brand and address text inside FDA's reason text, replaced by [name] in published quotes. Read by hand from
-# every quoted reason; tests/test_recalls_eval.py checks no recalling_firm value is left in published text.
-NAMES = ('Savannah Bee Company', 'Aldi', 'Savory 6 Cut Crinkle Cut Wedge')
-UPC = re.compile(r'\(UPC[^)]*\)')  # product codes in reason text, replaced by [code]
 ALLERGENS = {  # key: (taxonomy value, guard words for row 4, words for the miss sub-row)
     'milk': ('en:milk', ('milk',), sources.MILK),
     'wheat': ('en:gluten', ('wheat',), ('wheat',)),
@@ -45,13 +41,6 @@ def strip(text):
 def has_word(text, words):
     t = strip(text)
     return any(re.search(rf'\b{w}\b', t) for w in words)
-
-
-def redact(reason):
-    reason = UPC.sub('[code]', reason)
-    for n in NAMES:
-        reason = re.sub(rf'(?<!\w){re.escape(n)}(?!\w)', '[name]', reason, flags=re.I)
-    return reason
 
 
 def nice(i):
@@ -167,7 +156,7 @@ def funnel(m, recs, val, guard, words):
     table = []
     for r in rows['3_with_list']:
         row = {'recall_number': r['id'], 'event_id': r['event'], 'classification': r['cls'], 'report_date': r['date'],
-               'reason': redact(r['reason']), 'guard': r['id'] in g, 'mapped_tokens': [e['t'] for e in r['mapped']],
+               'guard': r['id'] in g, 'mapped_tokens': [e['t'] for e in r['mapped']],
                'one_hop': val in r['own'], 'one_hop_found': sorted(r['own']), 'walk': val in r['walk']}
         if row['walk']:
             best = min(((walk_path(m, e['i'], nearest(m, e['i'], {})['al']), e['pos'], e['t'])
@@ -208,7 +197,7 @@ def nuts(m, recs, names):
     count = {k: {'records': len(v), 'events': len({r['event'] for r in v})} for k, v in rows.items()}
     count['4_guard'].update(walk=sum(walk(r, ws) for r, ws in guard), one_hop=sum(hop(r, ws) for r, ws in guard))
     table = [{'recall_number': r['id'], 'event_id': r['event'], 'classification': r['cls'], 'report_date': r['date'],
-              'reason': redact(r['reason']), 'guard': r['id'] in g, 'nut_nodes': ws,
+              'guard': r['id'] in g, 'nut_nodes': ws,
               'mapped_tokens': [e['t'] for e in r['mapped']], 'one_hop': hop(r, ws), 'walk': walk(r, ws)} for r, ws in lb]
     return count, table
 
@@ -227,21 +216,14 @@ def example(milk):
     return out
 
 
-# Brief step 4. Read after the replay, by the implementer: each derived milk record's reason text and printed list.
-# No record is removed after the hand read; the count of doubts is published.
-HAND_READ = {n: ('ok', why) for n, why in {
-    'F-0421-2025': 'butter is printed; FDA names milk', 'F-0422-2025': 'butter is printed; FDA names milk',
-    'F-0604-2025': 'butter is printed; FDA names milk', 'F-0674-2025': 'whey is printed; FDA names milk',
-    'F-0710-2025': 'butter and sour cream are printed; FDA names milk', 'F-0749-2025': 'butter is printed; FDA names milk',
-    'F-0750-2025': 'butter is printed; FDA names milk', 'F-0751-2025': 'butter is printed; FDA names milk',
-    'F-0926-2023': 'cream cheese is printed; FDA names milk', 'F-1251-2024': 'cream cheese is printed; FDA names milk',
-    'F-1824-2024': 'butter is printed; FDA names milk in sub ingredients',
-    'F-1825-2024': 'butter is printed; FDA names milk in sub ingredients',
-    'F-1826-2024': 'butter is printed; FDA names milk in sub ingredients',
-    'H-0491-2025': 'butter is printed; FDA names milk from sub-ingredients',
-    'H-0498-2026': 'butter is printed; FDA names butter and cream', 'H-0505-2026': 'butter is printed; FDA names milk',
-    'H-0506-2026': 'butter is printed; FDA names milk', 'H-0507-2026': 'butter is printed; FDA names milk',
-    'H-0508-2026': 'butter is printed; FDA names milk', 'H-0509-2026': 'butter is printed; FDA names milk'}.items()}
+# Brief step 4. Read after the replay, by the implementer: each derived milk record's reason and printed list in the
+# snapshot. The verdict is one of HAND_CATEGORIES; no FDA text is reproduced. No record is removed after the hand read.
+HAND_CATEGORIES = ('ok: milk source printed', 'doubt: milk source printed, reason names another allergen',
+                   'doubt: printed token is not a milk source')
+HAND_READ = dict.fromkeys(('F-0421-2025', 'F-0422-2025', 'F-0604-2025', 'F-0674-2025', 'F-0710-2025', 'F-0749-2025',
+                           'F-0750-2025', 'F-0751-2025', 'F-0926-2023', 'F-1251-2024', 'F-1824-2024', 'F-1825-2024',
+                           'F-1826-2024', 'H-0491-2025', 'H-0498-2026', 'H-0505-2026', 'H-0506-2026', 'H-0507-2026',
+                           'H-0508-2026', 'H-0509-2026'), HAND_CATEGORIES[0])
 ROWS = [('1_imported', '1. Records imported with "undeclared" in the reason'),
         ('2_named', '2. Not sulphite, naming {a}'), ('3_with_list', '3. With a printed list'),
         ('4_guard', '4. Guard: the printed list has the word {g} (left out below)'),
@@ -260,8 +242,13 @@ def nice_path(path, val):
     return ' -> '.join(path) + f' -> carries {val}'
 
 
-def q(text):
-    return '"' + ' '.join(text.split()).replace('|', '/') + '"'
+def day_of(r):
+    d = r['report_date']
+    return f'{d[:4]}-{d[4:6]}-{d[6:]}'
+
+
+def toks(r):
+    return ' · '.join(dict.fromkeys(r['mapped_tokens'])) or 'none'
 
 
 def funnel_md(f, a, g):
@@ -278,7 +265,7 @@ def report(o):
     day = snap['fetched_at'][:10]
     milk = o['records']['milk']
     derived = [r for r in milk if r['walk'] and not r['guard']]
-    doubts = sum(HAND_READ[r['recall_number']][0] == 'doubt' for r in derived)
+    doubts = sum(HAND_READ[r['recall_number']].startswith('doubt') for r in derived)
     L = ['# The FDA recall replay', '',
          f"On {p['n']} FDA recall records that name undeclared milk and print an ingredient list ({p['events']} recall "
          f"events, openFDA snapshot of {day}), the walk derives the allergen FDA says was undeclared in {p['walk']} records "
@@ -307,24 +294,27 @@ def report(o):
          '- Predictions (section 7): the walk in 15 to 30 records, one hop in under 5. '
          f"Observed {p['walk']} and {p['one_hop']}.", '',
          '## Where the walk derives milk', '',
-         'FDA\'s reason text is quoted by recall number. Firm, brand and product names inside it are replaced by [name] '
-         'and product codes by [code]. "Hand read" is a read of the reason and the printed list: ok or doubt, with one reason. '
-         f"Doubts: {doubts} of {len(derived)}.", '',
-         '| Recall | Event | Class | FDA\'s reason | Token | Walk path | One hop | Hand read |', '|---|---|---|---|---|---|---|---|']
+         'No text from FDA records is reproduced here: no reason, product, firm or code text. Look up any recall by its '
+         'number in openFDA food enforcement. "Matched tokens" are printed tokens that equal a taxonomy name exactly. '
+         '"Hand read": the implementer read each record\'s reason and printed list in the snapshot after the replay and gave '
+         f"one verdict from a fixed list ({'; '.join(HAND_CATEGORIES)}). Doubts: {doubts} of {len(derived)}.", '',
+         '| Recall | Event | Class | Report date | Matched tokens | Walk path | One hop | Hand read |',
+         '|---|---|---|---|---|---|---|---|']
     for r in derived:
-        h = HAND_READ[r['recall_number']]
-        L.append(f"| {r['recall_number']} | {r['event_id']} | {r['classification']} | {q(r['reason'])} | {r['token']} | "
-                 f"{nice_path(r['path'], 'en:milk')} | {', '.join(r['one_hop_found']) or 'nothing'} | {h[0]}: {h[1]} |")
+        L.append(f"| {r['recall_number']} | {r['event_id']} | {r['classification']} | {day_of(r)} | {toks(r)} | "
+                 f"{nice_path(r['path'], 'en:milk')} | {', '.join(r['one_hop_found']) or 'nothing'} | "
+                 f"{HAND_READ[r['recall_number']]} |")
     miss = [r for r in milk if not r['walk'] and not r['guard']]
     L += ['', f'## Miss list ({len(miss)} records)', '',
           'Every row 5 record where the walk does not derive milk. Records with no mapped token are misses, not exclusions.', '',
-          '| Recall | Event | Class | FDA\'s reason | Miss |', '|---|---|---|---|---|']
-    L += [f"| {r['recall_number']} | {r['event_id']} | {r['classification']} | {q(r['reason'])} | {r['miss']} |" for r in miss]
+          '| Recall | Event | Class | Report date | Matched tokens | One hop | Miss |', '|---|---|---|---|---|---|---|']
+    L += [f"| {r['recall_number']} | {r['event_id']} | {r['classification']} | {day_of(r)} | {toks(r)} | "
+          f"{', '.join(r['one_hop_found']) or 'nothing'} | {r['miss']} |" for r in miss]
     L += ['', '## The guard row (row 4), apart', '',
           'These printed lists already have the word milk, so the label shown may be a corrected one. They are left out of '
           'the pass rule and the headline.', '',
-          '| Recall | Event | Class | FDA\'s reason | Walk | One hop |', '|---|---|---|---|---|---|']
-    L += [f"| {r['recall_number']} | {r['event_id']} | {r['classification']} | {q(r['reason'])} | "
+          '| Recall | Event | Class | Report date | Matched tokens | Walk | One hop |', '|---|---|---|---|---|---|---|']
+    L += [f"| {r['recall_number']} | {r['event_id']} | {r['classification']} | {day_of(r)} | {toks(r)} | "
           f"{'derives milk' if r['walk'] else 'no'} | {'derives milk' if r['one_hop'] else 'no'} |" for r in milk if r['guard']]
     if ex:
         L += ['', '## The example record', '',
@@ -341,19 +331,21 @@ def report(o):
     for key, a, g, val in (('wheat', 'wheat', '"wheat"', 'en:gluten'), ('egg', 'egg', '"egg" or "eggs"', 'en:eggs'),
                            ('tree_nuts', 'a specific tree nut', 'of a named nut', None)):
         L += ['', f'### {key.replace("_", " ").capitalize()}', '', *funnel_md(o['funnels'][key], a, g), '',
-              '| Recall | Class | FDA\'s reason | Guard | Walk | One hop |', '|---|---|---|---|---|---|']
-        L += [f"| {r['recall_number']} | {r['classification']} | {q(r['reason'])} | {'yes' if r['guard'] else 'no'} | "
+              '| Recall | Event | Class | Report date | Matched tokens | Guard | Walk | One hop |',
+              '|---|---|---|---|---|---|---|---|']
+        L += [f"| {r['recall_number']} | {r['event_id']} | {r['classification']} | {day_of(r)} | {toks(r)} | "
+              f"{'yes' if r['guard'] else 'no'} | "
               f"{'derives it' if r['walk'] else 'no'} | {'derives it' if r['one_hop'] else 'no'} |" for r in o['records'][key]]
     L += ['', '## Deviations', '',
           '- SPEC section 4 puts the reason on the Recall node. Recall nodes hold no FDA free text (Task 29), so the replay '
           'reads `reason_for_recall` and `product_description` from the committed snapshot by recall number, after checking '
           'its sha256 against the lock. Mapped tokens are read from the LISTS edges, and the replay asserts they equal the '
           'snapshot\'s tokens at the same positions.',
-          '- Published quotes of FDA\'s reason replace three firm, brand or product names with [name] and product codes with '
-          '[code]. Matching ran on the full text.',
+          '- The preregistration (section 9) asks for FDA\'s reason text quoted per record. It is not reproduced: the '
+          'standing privacy rule keeps all FDA free text out of public files. Each row gives the recall number instead.',
           '- Tree nut words are not listed in the preregistration. The replay uses almond, cashew, pecan, walnut, hazelnut, '
           'pistachio, macadamia, brazil nut, pine nut and coconut, singular and plural, fixed before the first run. The '
-          'clarification (a) phrases are removed before nut matching too, as written, so "almond butter" names no nut. The '
+          'clarification (a) phrases are removed before nut matching too, as written, so a nut butter phrase from that list names no nut. The '
           'row 4 guard applies to the nut words.',
           '- Clarification (d) ("milk" as a whole word inside a longer token) is applied to the row 4 guard. For wheat and egg '
           'the guard uses their own words.',
@@ -365,7 +357,7 @@ def report(o):
           '- openFDA says its results should be treated as unvalidated. No USDA data.',
           '- A walk reaches milk only when a milk source was written in the list. No graph sees an ingredient that was never '
           'written down.',
-          '- Matching is by whole word. A reason that says "pimento cheese" names milk under section 4. A list cut by the '
+          '- Matching is by whole word. A reason that names cheese only as part of another food still names milk under section 4. A list cut by the '
           'first "ingredients" word can carry a second heading into a token, and square brackets are not split.',
           '- The walk reads "flour" as a plain node. It derives no gluten from it, which is why the wheat walk count is low.',
           '- Built to catch: a derived allergen is a draft for a person to check, not a safety check.']

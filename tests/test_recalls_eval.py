@@ -6,6 +6,9 @@ sys.path.insert(0, os.path.join(ROOT, 'eval'))
 import run_recalls  # noqa: E402
 
 ORDER = ['1_imported', '2_named', '3_with_list', '5_list_bearing', '6_mapped', '7_walk']
+# Plain phrases in our own text that also occur, whole, in some FDA record. Not a record's wording, so allowed.
+COMMON = {'peanuts and sesame', 'product name', 'undeclared allergens', 'undeclared milk', 'and tree nuts', 'on the label',
+          'not on the label', 'contains nuts'}
 SUFFIX = re.compile(r'[\s,.]+(inc|llc|ltd|corp|corporation|co|company|nv|l\.l\.c)\.?$', re.I)
 
 
@@ -72,6 +75,17 @@ class RecallReplay(unittest.TestCase):
         self.assertEqual(panel, {k: ex[k] for k in panel})
         self.assertEqual(set(panel), {'recall_number', 'classification', 'report_date', 'mapped_tokens', 'one_hop_found', 'path'})
 
+    def published(self):
+        """Every public text file this task touches: the README, the replay's outputs and everything under docs/."""
+        texts = {'README.md': read('README.md'), 'results/RECALLS.md': read('results', 'RECALLS.md'),
+                 'results/recalls.json': read('results', 'recalls.json')}
+        for d, _, files in os.walk(os.path.join(ROOT, 'docs')):
+            for name in files:
+                if name.endswith(('.html', '.js', '.json', '.css', '.txt', '.md')) and 'vendor' not in d:
+                    rel = os.path.relpath(os.path.join(d, name), ROOT)
+                    texts[rel] = read(rel)
+        return {k: ' '.join(v.lower().split()) for k, v in texts.items()}
+
     def test_no_firm_name_is_published(self):
         records = json.loads(read('data', 'sources', 'openfda-food-enforcement', 'records.json'))
         firms = set()
@@ -80,16 +94,34 @@ class RecallReplay(unittest.TestCase):
             core = SUFFIX.sub('', f).lower()
             firms |= {f.lower()} | ({core} if ' ' in core else set())  # a one-word core ('target') is a common word
         firms = {f for f in firms if len(f) >= 6}
-        texts = {'README.md': read('README.md'), 'results/RECALLS.md': read('results', 'RECALLS.md'),
-                 'results/recalls.json': read('results', 'recalls.json')}
-        for d, _, files in os.walk(os.path.join(ROOT, 'docs')):
-            for name in files:
-                # catalogue.json holds Open Food Facts product names (by code), not recall text; one brand there is also an FDA firm
-                if name.endswith(('.html', '.js', '.json', '.css', '.txt', '.md')) and 'vendor' not in d and name != 'catalogue.json':
-                    texts[os.path.relpath(os.path.join(d, name), ROOT)] = read(os.path.relpath(os.path.join(d, name), ROOT))
-        for path, text in texts.items():
-            low = ' '.join(text.lower().split())
-            hits = sorted(f for f in firms if f in low and re.search(rf'(?<!\w){re.escape(f)}(?!\w)', low))
+        # The one known overlap: an Open Food Facts product name in catalogue.json (shown by code, not from any recall
+        # record) carries a brand that is also an FDA recalling firm. Only that exact name in that file is allowed.
+        allowed = {('docs/data/catalogue.json', "bobo's")}
+        for path, low in self.published().items():
+            hits = sorted(f for f in firms if f in low and re.search(rf'(?<!\w){re.escape(f)}(?!\w)', low)
+                          and (path, f) not in allowed)
+            self.assertEqual(hits, [], path)
+
+    def test_no_fda_free_text_is_published(self):
+        """No piece of any reason_for_recall or product_description of 12 or more characters appears in public text.
+
+        A sliding 12-character window matches plain English everywhere ("the product "), so each FDA text is cut at
+        punctuation into pieces, case and spacing ignored. A piece is allowed only when it is not FDA's own wording:
+        an exact taxonomy name or text of the Open Food Facts taxonomy or bars, or one of COMMON, our own plain phrases."""
+        from whyform import off, sources
+        _, names = off.parse_cited(sources.OFF_TXT)
+        flat = lambda t: ' '.join(t.lower().split())
+        off_text = flat(sources.OFF_TXT.read_text(encoding='utf-8')) + ' ' + flat(read('data', 'catalogue', 'bars.json'))
+        records = json.loads(read('data', 'sources', 'openfda-food-enforcement', 'records.json'))
+        pieces = set()
+        for r in records:
+            for k in ('reason_for_recall', 'product_description'):
+                for f in re.split(r'[.,;:()\[\]"*]', flat(r.get(k) or '')):
+                    f = f.strip()
+                    if len(f) >= 12 and f not in COMMON and off.norm('en', f) not in names and f not in off_text:
+                        pieces.add(f)
+        for path, low in self.published().items():
+            hits = sorted(f for f in pieces if f in low and re.search(rf'(?<!\w){re.escape(f)}(?!\w)', low))
             self.assertEqual(hits, [], path)
 
     def test_no_prevent_word(self):

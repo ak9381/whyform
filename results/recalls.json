@@ -1,0 +1,3194 @@
+{
+ "date": "2026-12-08",
+ "example": {
+  "classification": "Class II",
+  "event_id": "92122",
+  "hops": 2,
+  "mapped_tokens": [
+   "cream cheese",
+   "salt",
+   "paprika"
+  ],
+  "one_hop": false,
+  "one_hop_found": [],
+  "path": [
+   "en:cream-cheese",
+   "en:cheese",
+   "en:dairy"
+  ],
+  "recall_number": "F-0926-2023",
+  "report_date": "20230531",
+  "rule": "no Class I candidate: every class",
+  "token": "cream cheese",
+  "walk": true
+ },
+ "funnels": {
+  "egg": {
+   "1_imported": {
+    "events": 708,
+    "records": 1574
+   },
+   "2_named": {
+    "events": 76,
+    "records": 144
+   },
+   "3_with_list": {
+    "events": 9,
+    "records": 15
+   },
+   "4_guard": {
+    "events": 5,
+    "one_hop": 3,
+    "records": 7,
+    "walk": 4
+   },
+   "5_list_bearing": {
+    "events": 6,
+    "records": 8
+   },
+   "6_mapped": {
+    "events": 6,
+    "records": 8
+   },
+   "7_walk": {
+    "events": 0,
+    "records": 0
+   },
+   "8_one_hop": {
+    "events": 0,
+    "records": 0
+   },
+   "9a_source_unmapped": {
+    "events": 0,
+    "records": 0
+   },
+   "9b_no_source_mapped": {
+    "events": 6,
+    "records": 8
+   }
+  },
+  "milk": {
+   "1_imported": {
+    "events": 708,
+    "records": 1574
+   },
+   "2_named": {
+    "events": 182,
+    "records": 432
+   },
+   "3_with_list": {
+    "events": 31,
+    "records": 48
+   },
+   "4_guard": {
+    "events": 7,
+    "one_hop": 1,
+    "records": 8,
+    "walk": 3
+   },
+   "5_list_bearing": {
+    "events": 26,
+    "records": 40
+   },
+   "6_mapped": {
+    "events": 23,
+    "records": 35
+   },
+   "7_walk": {
+    "events": 12,
+    "records": 20
+   },
+   "8_one_hop": {
+    "events": 0,
+    "records": 0
+   },
+   "9a_source_unmapped": {
+    "events": 2,
+    "records": 2
+   },
+   "9b_no_source_mapped": {
+    "events": 13,
+    "records": 18
+   }
+  },
+  "tree_nuts": {
+   "1_imported": {
+    "events": 708,
+    "records": 1574
+   },
+   "2_named": {
+    "events": 109,
+    "records": 207
+   },
+   "3_with_list": {
+    "events": 18,
+    "records": 21
+   },
+   "4_guard": {
+    "events": 2,
+    "one_hop": 2,
+    "records": 3,
+    "walk": 2
+   },
+   "5_list_bearing": {
+    "events": 16,
+    "records": 18
+   },
+   "6_mapped": {
+    "events": 15,
+    "records": 17
+   },
+   "7_walk": {
+    "events": 0,
+    "records": 0
+   },
+   "8_one_hop": {
+    "events": 0,
+    "records": 0
+   },
+   "no_nut_node": {
+    "events": 0,
+    "records": 0
+   }
+  },
+  "wheat": {
+   "1_imported": {
+    "events": 708,
+    "records": 1574
+   },
+   "2_named": {
+    "events": 124,
+    "records": 313
+   },
+   "3_with_list": {
+    "events": 28,
+    "records": 44
+   },
+   "4_guard": {
+    "events": 4,
+    "one_hop": 0,
+    "records": 8,
+    "walk": 2
+   },
+   "5_list_bearing": {
+    "events": 24,
+    "records": 36
+   },
+   "6_mapped": {
+    "events": 20,
+    "records": 32
+   },
+   "7_walk": {
+    "events": 0,
+    "records": 0
+   },
+   "8_one_hop": {
+    "events": 0,
+    "records": 0
+   },
+   "9a_source_unmapped": {
+    "events": 0,
+    "records": 0
+   },
+   "9b_no_source_mapped": {
+    "events": 24,
+    "records": 36
+   }
+  }
+ },
+ "pass_rule": {
+  "events": 26,
+  "n": 40,
+  "one_hop": 0,
+  "one_hop_events": 0,
+  "one_hop_share": 0.0,
+  "result": "pass",
+  "rule": "walk derives milk in at least 40% of row 5 records and one hop in under 10%; fewer than 20 records in row 5 is inconclusive",
+  "walk": 20,
+  "walk_events": 12,
+  "walk_share": 0.5
+ },
+ "records": {
+  "egg": [
+   {
+    "classification": "Class I",
+    "event_id": "96670",
+    "guard": false,
+    "mapped_tokens": [
+     "cod",
+     "salmon",
+     "shrimp",
+     "scallops",
+     "onions",
+     "olive oil",
+     "white wine",
+     "parsley",
+     "sodium caseinate",
+     "spices",
+     "garlic",
+     "salt",
+     "paprika",
+     "enzyme"
+    ],
+    "miss": "no token mapped to a milk source",
+    "one_hop": false,
+    "one_hop_found": [],
+    "recall_number": "F-0747-2025",
+    "report_date": "20250507",
+    "walk": false
+   },
+   {
+    "classification": "Class II",
+    "event_id": "92196",
+    "guard": true,
+    "mapped_tokens": [
+     "yogurt",
+     "honey",
+     "pure vanilla extract",
+     "natural flavor",
+     "wheat"
+    ],
+    "one_hop": false,
+    "one_hop_found": [
+     "en:gluten"
+    ],
+    "recall_number": "F-0889-2023",
+    "report_date": "20230524",
+    "walk": false
+   },
+   {
+    "classification": "Class I",
+    "event_id": "92122",
+    "guard": false,
+    "mapped_tokens": [
+     "cabbage",
+     "vinegar",
+     "celery seed"
+    ],
+    "miss": "no token mapped to a milk source",
+    "one_hop": false,
+    "one_hop_found": [],
+    "recall_number": "F-0928-2023",
+    "report_date": "20230531",
+    "walk": false
+   },
+   {
+    "classification": "Class I",
+    "event_id": "92122",
+    "guard": true,
+    "mapped_tokens": [
+     "mayonnaise",
+     "salt"
+    ],
+    "one_hop": false,
+    "one_hop_found": [],
+    "recall_number": "F-0929-2023",
+    "report_date": "20230531",
+    "walk": false
+   },
+   {
+    "classification": "Class I",
+    "event_id": "92381",
+    "guard": false,
+    "mapped_tokens": [
+     "fish protein",
+     "pollock",
+     "water",
+     "potato starch",
+     "modified food starch",
+     "salt",
+     "natural and artificial flavors",
+     "hydrolyzed soy protein"
+    ],
+    "miss": "no token mapped to a milk source",
+    "one_hop": false,
+    "one_hop_found": [],
+    "recall_number": "F-0990-2023",
+    "report_date": "20230628",
+    "walk": false
+   },
+   {
+    "classification": "Class I",
+    "event_id": "92381",
+    "guard": true,
+    "hops": 2,
+    "mapped_tokens": [
+     "fish protein",
+     "water",
+     "potato starch",
+     "modified food starch",
+     "liquid egg white",
+     "salt",
+     "natural and artificial flavors",
+     "hydrolyzed soy protein",
+     "crab extract"
+    ],
+    "one_hop": false,
+    "one_hop_found": [],
+    "path": [
+     "en:liquid-egg-white",
+     "en:egg-white",
+     "en:egg"
+    ],
+    "recall_number": "F-0991-2023",
+    "report_date": "20230628",
+    "token": "liquid egg white",
+    "walk": true
+   },
+   {
+    "classification": "Class I",
+    "event_id": "92381",
+    "guard": false,
+    "mapped_tokens": [
+     "fish protein",
+     "pollock",
+     "water",
+     "potato starch",
+     "modified food starch",
+     "salt",
+     "natural and artificial flavors",
+     "hydrolyzed soy protein",
+     "crab extract"
+    ],
+    "miss": "no token mapped to a milk source",
+    "one_hop": false,
+    "one_hop_found": [],
+    "recall_number": "F-0992-2023",
+    "report_date": "20230628",
+    "walk": false
+   },
+   {
+    "classification": "Class I",
+    "event_id": "94151",
+    "guard": false,
+    "mapped_tokens": [
+     "milk products",
+     "spices"
+    ],
+    "miss": "no token mapped to a milk source",
+    "one_hop": false,
+    "one_hop_found": [
+     "en:milk"
+    ],
+    "recall_number": "F-1136-2024",
+    "report_date": "20240417",
+    "walk": false
+   },
+   {
+    "classification": "Class I",
+    "event_id": "94151",
+    "guard": false,
+    "mapped_tokens": [
+     "vanilla",
+     "spices"
+    ],
+    "miss": "no token mapped to a milk source",
+    "one_hop": false,
+    "one_hop_found": [],
+    "recall_number": "F-1143-2024",
+    "report_date": "20240417",
+    "walk": false
+   },
+   {
+    "classification": "Class I",
+    "event_id": "94406",
+    "guard": false,
+    "mapped_tokens": [
+     "whole wheat flour",
+     "sesame",
+     "caraway",
+     "soybean",
+     "sunflower",
+     "salt",
+     "water"
+    ],
+    "miss": "no token mapped to a milk source",
+    "one_hop": false,
+    "one_hop_found": [
+     "en:sesame-seeds",
+     "en:soybeans"
+    ],
+    "recall_number": "F-1204-2024",
+    "report_date": "20240501",
+    "walk": false
+   },
+   {
+    "classification": "Class I",
+    "event_id": "94311",
+    "guard": true,
+    "hops": 0,
+    "mapped_tokens": [
+     "avocado",
+     "wheat",
+     "soybeans",
+     "alcohol",
+     "soy",
+     "tree nuts",
+     "eggs"
+    ],
+    "one_hop": true,
+    "one_hop_found": [
+     "en:eggs",
+     "en:gluten",
+     "en:nuts",
+     "en:soybeans"
+    ],
+    "path": [
+     "en:egg"
+    ],
+    "recall_number": "F-1252-2024",
+    "report_date": "20240529",
+    "token": "eggs",
+    "walk": true
+   },
+   {
+    "classification": "Class I",
+    "event_id": "94311",
+    "guard": true,
+    "hops": 0,
+    "mapped_tokens": [
+     "nori",
+     "avocado",
+     "salmon",
+     "mayonnaise",
+     "sugar",
+     "salt",
+     "garlic",
+     "vinegar",
+     "orange juice",
+     "alcohol",
+     "high fructose corn syrup",
+     "water",
+     "soy sauce",
+     "water",
+     "wheat",
+     "soybean",
+     "salt",
+     "alcohol",
+     "vinegar",
+     "sugar",
+     "salt",
+     "seaweed",
+     "sesame oil",
+     "horseradish",
+     "soy",
+     "peanuts",
+     "tree nuts",
+     "eggs"
+    ],
+    "one_hop": true,
+    "one_hop_found": [
+     "en:eggs",
+     "en:gluten",
+     "en:mustard",
+     "en:nuts",
+     "en:peanuts",
+     "en:sesame-seeds",
+     "en:soybeans"
+    ],
+    "path": [
+     "en:egg"
+    ],
+    "recall_number": "F-1254-2024",
+    "report_date": "20240529",
+    "token": "eggs",
+    "walk": true
+   },
+   {
+    "classification": "Class I",
+    "event_id": "94311",
+    "guard": true,
+    "hops": 0,
+    "mapped_tokens": [
+     "nori",
+     "avocado",
+     "tuna",
+     "mayonnaise",
+     "sugar",
+     "salt",
+     "garlic",
+     "vinegar",
+     "orange juice",
+     "alcohol",
+     "high fructose corn syrup",
+     "water",
+     "water",
+     "wheat",
+     "soybean",
+     "salt",
+     "alcohol",
+     "soy protein",
+     "vinegar",
+     "sugar",
+     "salt",
+     "seaweed",
+     "sesame oil",
+     "horseradish",
+     "soy",
+     "peanuts",
+     "tree nuts",
+     "eggs"
+    ],
+    "one_hop": true,
+    "one_hop_found": [
+     "en:eggs",
+     "en:gluten",
+     "en:mustard",
+     "en:nuts",
+     "en:peanuts",
+     "en:sesame-seeds",
+     "en:soybeans"
+    ],
+    "path": [
+     "en:egg"
+    ],
+    "recall_number": "F-1255-2024",
+    "report_date": "20240529",
+    "token": "eggs",
+    "walk": true
+   },
+   {
+    "classification": "Class I",
+    "event_id": "97752",
+    "guard": false,
+    "mapped_tokens": [
+     "water",
+     "corn starch",
+     "salt"
+    ],
+    "miss": "no token mapped to a milk source",
+    "one_hop": false,
+    "one_hop_found": [],
+    "recall_number": "H-0184-2026",
+    "report_date": "20251029",
+    "walk": false
+   },
+   {
+    "classification": "Class II",
+    "event_id": "98271",
+    "guard": true,
+    "mapped_tokens": [
+     "water",
+     "rice flour",
+     "potato starch",
+     "rice starch",
+     "tapioca starch",
+     "cane sugar",
+     "modified rice starch",
+     "potato flour",
+     "pea fiber",
+     "yeast",
+     "salt",
+     "extra virgin olive oil",
+     "garlic powder",
+     "spices",
+     "brown rice flour"
+    ],
+    "one_hop": false,
+    "one_hop_found": [],
+    "recall_number": "H-0440-2026",
+    "report_date": "20260211",
+    "walk": false
+   }
+  ],
+  "milk": [
+   {
+    "classification": "Class II",
+    "event_id": "95417",
+    "guard": true,
+    "mapped_tokens": [
+     "peanuts",
+     "soy"
+    ],
+    "one_hop": false,
+    "one_hop_found": [
+     "en:peanuts"
+    ],
+    "recall_number": "F-0067-2025",
+    "report_date": "20241023",
+    "walk": false
+   },
+   {
+    "classification": "Class I",
+    "event_id": "91289",
+    "guard": false,
+    "mapped_tokens": [
+     "pumpkin",
+     "sunflower",
+     "flax",
+     "mung bean protein",
+     "alkalized cocoa powder",
+     "guar gum",
+     "pink himalayan sea salt",
+     "natural flavor"
+    ],
+    "miss": "no token mapped to a milk source",
+    "one_hop": false,
+    "one_hop_found": [],
+    "recall_number": "F-0216-2023",
+    "report_date": "20230111",
+    "walk": false
+   },
+   {
+    "classification": "Class II",
+    "event_id": "96111",
+    "guard": false,
+    "hops": 1,
+    "mapped_tokens": [
+     "brown sugar",
+     "honey",
+     "almonds",
+     "butter",
+     "olive oil",
+     "cashews",
+     "coconut flakes",
+     "chia seeds",
+     "vanilla extract",
+     "kosher salt"
+    ],
+    "one_hop": false,
+    "one_hop_found": [],
+    "path": [
+     "en:butter",
+     "en:dairy"
+    ],
+    "recall_number": "F-0421-2025",
+    "report_date": "20250129",
+    "token": "butter",
+    "walk": true
+   },
+   {
+    "classification": "Class II",
+    "event_id": "96039",
+    "guard": false,
+    "hops": 1,
+    "mapped_tokens": [
+     "peas",
+     "corn",
+     "butter",
+     "sugar",
+     "salt",
+     "corn starch"
+    ],
+    "one_hop": false,
+    "one_hop_found": [],
+    "path": [
+     "en:butter",
+     "en:dairy"
+    ],
+    "recall_number": "F-0422-2025",
+    "report_date": "20250129",
+    "token": "butter",
+    "walk": true
+   },
+   {
+    "classification": "Class I",
+    "event_id": "93169",
+    "guard": false,
+    "mapped_tokens": [
+     "natural flavor"
+    ],
+    "miss": "no token mapped to a milk source",
+    "one_hop": false,
+    "one_hop_found": [],
+    "recall_number": "F-0438-2024",
+    "report_date": "20231122",
+    "walk": false
+   },
+   {
+    "classification": "Class I",
+    "event_id": "95890",
+    "guard": false,
+    "mapped_tokens": [
+     "sugar",
+     "onions",
+     "salt",
+     "eggs"
+    ],
+    "miss": "no token mapped to a milk source",
+    "one_hop": false,
+    "one_hop_found": [
+     "en:eggs"
+    ],
+    "recall_number": "F-0466-2025",
+    "report_date": "20250212",
+    "walk": false
+   },
+   {
+    "classification": "Class I",
+    "event_id": "95890",
+    "guard": false,
+    "mapped_tokens": [
+     "sugar",
+     "onions",
+     "salt",
+     "eggs"
+    ],
+    "miss": "no token mapped to a milk source",
+    "one_hop": false,
+    "one_hop_found": [
+     "en:eggs"
+    ],
+    "recall_number": "F-0467-2025",
+    "report_date": "20250212",
+    "walk": false
+   },
+   {
+    "classification": "Class I",
+    "event_id": "96148",
+    "guard": false,
+    "mapped_tokens": [
+     "rice",
+     "enzyme"
+    ],
+    "miss": "no token mapped to a milk source",
+    "one_hop": false,
+    "one_hop_found": [],
+    "recall_number": "F-0534-2025",
+    "report_date": "20250212",
+    "walk": false
+   },
+   {
+    "classification": "Class II",
+    "event_id": "96284",
+    "guard": false,
+    "hops": 1,
+    "mapped_tokens": [
+     "wheat flour",
+     "water",
+     "sugar",
+     "coconut",
+     "butter",
+     "shortening",
+     "eggs",
+     "yeast",
+     "salt"
+    ],
+    "one_hop": false,
+    "one_hop_found": [
+     "en:eggs"
+    ],
+    "path": [
+     "en:butter",
+     "en:dairy"
+    ],
+    "recall_number": "F-0604-2025",
+    "report_date": "20250312",
+    "token": "butter",
+    "walk": true
+   },
+   {
+    "classification": "Class II",
+    "event_id": "96575",
+    "guard": false,
+    "hops": 1,
+    "mapped_tokens": [
+     "whey",
+     "water"
+    ],
+    "one_hop": false,
+    "one_hop_found": [],
+    "path": [
+     "en:whey",
+     "en:dairy"
+    ],
+    "recall_number": "F-0674-2025",
+    "report_date": "20250409",
+    "token": "whey",
+    "walk": true
+   },
+   {
+    "classification": "Class II",
+    "event_id": "96614",
+    "guard": false,
+    "hops": 1,
+    "mapped_tokens": [
+     "rice",
+     "wheat flour",
+     "soy",
+     "eggs",
+     "sugar",
+     "butter",
+     "baking powder",
+     "salt",
+     "water",
+     "sour cream",
+     "sesame seeds"
+    ],
+    "one_hop": false,
+    "one_hop_found": [
+     "en:eggs"
+    ],
+    "path": [
+     "en:butter",
+     "en:dairy"
+    ],
+    "recall_number": "F-0710-2025",
+    "report_date": "20250423",
+    "token": "butter",
+    "walk": true
+   },
+   {
+    "classification": "Class II",
+    "event_id": "96432",
+    "guard": false,
+    "hops": 1,
+    "mapped_tokens": [
+     "sugar",
+     "cashews",
+     "coconut",
+     "corn syrup",
+     "brown sugar",
+     "butter",
+     "salt"
+    ],
+    "one_hop": false,
+    "one_hop_found": [],
+    "path": [
+     "en:butter",
+     "en:dairy"
+    ],
+    "recall_number": "F-0749-2025",
+    "report_date": "20250507",
+    "token": "butter",
+    "walk": true
+   },
+   {
+    "classification": "Class II",
+    "event_id": "96432",
+    "guard": false,
+    "hops": 1,
+    "mapped_tokens": [
+     "sugar",
+     "corn syrup",
+     "peanuts",
+     "butter",
+     "pure vanilla extract"
+    ],
+    "one_hop": false,
+    "one_hop_found": [
+     "en:peanuts"
+    ],
+    "path": [
+     "en:butter",
+     "en:dairy"
+    ],
+    "recall_number": "F-0750-2025",
+    "report_date": "20250507",
+    "token": "butter",
+    "walk": true
+   },
+   {
+    "classification": "Class II",
+    "event_id": "96432",
+    "guard": false,
+    "hops": 1,
+    "mapped_tokens": [
+     "sugar",
+     "pecans",
+     "corn syrup",
+     "butter",
+     "salt",
+     "vanilla"
+    ],
+    "one_hop": false,
+    "one_hop_found": [],
+    "path": [
+     "en:butter",
+     "en:dairy"
+    ],
+    "recall_number": "F-0751-2025",
+    "report_date": "20250507",
+    "token": "butter",
+    "walk": true
+   },
+   {
+    "classification": "Class II",
+    "event_id": "96846",
+    "guard": false,
+    "mapped_tokens": [
+     "sago",
+     "sugar",
+     "salt",
+     "green chilli",
+     "treenuts",
+     "wheat",
+     "sesame",
+     "mustard"
+    ],
+    "miss": "no token mapped to a milk source",
+    "one_hop": false,
+    "one_hop_found": [
+     "en:gluten",
+     "en:mustard",
+     "en:nuts",
+     "en:sesame-seeds"
+    ],
+    "recall_number": "F-0808-2025",
+    "report_date": "20250521",
+    "walk": false
+   },
+   {
+    "classification": "Class II",
+    "event_id": "96846",
+    "guard": false,
+    "mapped_tokens": [
+     "rice flakes",
+     "groundnuts",
+     "sugar",
+     "salt",
+     "green chilli",
+     "asafoetida",
+     "treenuts",
+     "wheat",
+     "sesame",
+     "mustard"
+    ],
+    "miss": "no token mapped to a milk source",
+    "one_hop": false,
+    "one_hop_found": [
+     "en:gluten",
+     "en:mustard",
+     "en:nuts",
+     "en:peanuts",
+     "en:sesame-seeds"
+    ],
+    "recall_number": "F-0809-2025",
+    "report_date": "20250521",
+    "walk": false
+   },
+   {
+    "classification": "Class II",
+    "event_id": "92123",
+    "guard": false,
+    "mapped_tokens": [
+     "iceberg lettuce",
+     "sugar",
+     "soy sauce",
+     "water",
+     "wheat",
+     "soybean",
+     "pineapple juice concentrate",
+     "soybean oil",
+     "distilled vinegar",
+     "molasses",
+     "salt",
+     "spice",
+     "cane sugar",
+     "flour",
+     "non-gmo soybean oil",
+     "barley flour",
+     "water",
+     "salt"
+    ],
+    "miss": "no token mapped to a milk source",
+    "one_hop": false,
+    "one_hop_found": [
+     "en:gluten",
+     "en:soybeans"
+    ],
+    "recall_number": "F-0842-2023",
+    "report_date": "20230503",
+    "walk": false
+   },
+   {
+    "classification": "Class II",
+    "event_id": "92122",
+    "guard": false,
+    "hops": 2,
+    "mapped_tokens": [
+     "cream cheese",
+     "salt",
+     "paprika"
+    ],
+    "one_hop": false,
+    "one_hop_found": [],
+    "path": [
+     "en:cream-cheese",
+     "en:cheese",
+     "en:dairy"
+    ],
+    "recall_number": "F-0926-2023",
+    "report_date": "20230531",
+    "token": "cream cheese",
+    "walk": true
+   },
+   {
+    "classification": "Class I",
+    "event_id": "94151",
+    "guard": true,
+    "hops": 0,
+    "mapped_tokens": [
+     "milk products",
+     "spices"
+    ],
+    "one_hop": true,
+    "one_hop_found": [
+     "en:milk"
+    ],
+    "path": [
+     "en:dairy"
+    ],
+    "recall_number": "F-1136-2024",
+    "report_date": "20240417",
+    "token": "milk products",
+    "walk": true
+   },
+   {
+    "classification": "Class I",
+    "event_id": "94151",
+    "guard": false,
+    "mapped_tokens": [
+     "vanilla",
+     "spices"
+    ],
+    "miss": "no token mapped to a milk source",
+    "one_hop": false,
+    "one_hop_found": [],
+    "recall_number": "F-1143-2024",
+    "report_date": "20240417",
+    "walk": false
+   },
+   {
+    "classification": "Class II",
+    "event_id": "94311",
+    "guard": false,
+    "hops": 2,
+    "mapped_tokens": [
+     "cream cheese",
+     "avocado",
+     "cucumber",
+     "wheat",
+     "soybeans",
+     "alcohol",
+     "soy",
+     "peanuts",
+     "tree nuts",
+     "eggs"
+    ],
+    "one_hop": false,
+    "one_hop_found": [
+     "en:eggs",
+     "en:gluten",
+     "en:nuts",
+     "en:peanuts",
+     "en:soybeans"
+    ],
+    "path": [
+     "en:cream-cheese",
+     "en:cheese",
+     "en:dairy"
+    ],
+    "recall_number": "F-1251-2024",
+    "report_date": "20240529",
+    "token": "cream cheese",
+    "walk": true
+   },
+   {
+    "classification": "Class II",
+    "event_id": "92661",
+    "guard": false,
+    "mapped_tokens": [
+     "wheat flour",
+     "enzyme",
+     "water",
+     "potatoes",
+     "egg",
+     "onions",
+     "canola oil",
+     "dextrose",
+     "corn starch",
+     "salt",
+     "sugar",
+     "garlic",
+     "onion powder",
+     "soy lecithin",
+     "spices",
+     "soy",
+     "wheat"
+    ],
+    "miss": "no token mapped to a milk source",
+    "one_hop": false,
+    "one_hop_found": [
+     "en:eggs",
+     "en:gluten",
+     "en:soybeans"
+    ],
+    "recall_number": "F-1292-2023",
+    "report_date": "20230802",
+    "walk": false
+   },
+   {
+    "classification": "Class II",
+    "event_id": "95251",
+    "guard": false,
+    "hops": 1,
+    "mapped_tokens": [
+     "flour",
+     "eggs",
+     "butter",
+     "vegetable oil",
+     "sugar",
+     "salt",
+     "sugar"
+    ],
+    "one_hop": false,
+    "one_hop_found": [
+     "en:eggs"
+    ],
+    "path": [
+     "en:butter",
+     "en:dairy"
+    ],
+    "recall_number": "F-1824-2024",
+    "report_date": "20241002",
+    "token": "butter",
+    "walk": true
+   },
+   {
+    "classification": "Class II",
+    "event_id": "95251",
+    "guard": false,
+    "hops": 1,
+    "mapped_tokens": [
+     "flour",
+     "eggs",
+     "butter",
+     "vegetable oil",
+     "sugar",
+     "salt",
+     "onion",
+     "salt",
+     "pepper"
+    ],
+    "one_hop": false,
+    "one_hop_found": [
+     "en:eggs"
+    ],
+    "path": [
+     "en:butter",
+     "en:dairy"
+    ],
+    "recall_number": "F-1825-2024",
+    "report_date": "20241002",
+    "token": "butter",
+    "walk": true
+   },
+   {
+    "classification": "Class II",
+    "event_id": "95251",
+    "guard": false,
+    "hops": 1,
+    "mapped_tokens": [
+     "flour",
+     "eggs",
+     "butter",
+     "vegetable oil",
+     "sugar",
+     "salt",
+     "carrot",
+     "sauerkraut",
+     "onion",
+     "salt",
+     "pepper"
+    ],
+    "one_hop": false,
+    "one_hop_found": [
+     "en:eggs"
+    ],
+    "path": [
+     "en:butter",
+     "en:dairy"
+    ],
+    "recall_number": "F-1826-2024",
+    "report_date": "20241002",
+    "token": "butter",
+    "walk": true
+   },
+   {
+    "classification": "Class II",
+    "event_id": "95251",
+    "guard": false,
+    "mapped_tokens": [
+     "flour",
+     "eggs",
+     "water",
+     "oil",
+     "soybean",
+     "salt"
+    ],
+    "miss": "a milk source token did not map",
+    "one_hop": false,
+    "one_hop_found": [
+     "en:eggs",
+     "en:soybeans"
+    ],
+    "recall_number": "F-1830-2024",
+    "report_date": "20241002",
+    "walk": false
+   },
+   {
+    "classification": "Class I",
+    "event_id": "97594",
+    "guard": true,
+    "mapped_tokens": [
+     "wheat flour",
+     "chickpea protein",
+     "wheat protein",
+     "spinach",
+     "kale",
+     "pumpkin",
+     "sweet potato",
+     "sunflower seed",
+     "cranberry",
+     "chlorella",
+     "maitake mushroom",
+     "natural flavor",
+     "nutritional yeast",
+     "tapioca flour",
+     "pea protein",
+     "garlic"
+    ],
+    "one_hop": false,
+    "one_hop_found": [
+     "en:gluten"
+    ],
+    "recall_number": "H-0027-2026",
+    "report_date": "20251001",
+    "walk": false
+   },
+   {
+    "classification": "Class I",
+    "event_id": "97648",
+    "guard": false,
+    "mapped_tokens": [],
+    "miss": "no token mapped to a milk source",
+    "one_hop": false,
+    "one_hop_found": [],
+    "recall_number": "H-0029-2026",
+    "report_date": "20251015",
+    "walk": false
+   },
+   {
+    "classification": "Class I",
+    "event_id": "97648",
+    "guard": false,
+    "mapped_tokens": [],
+    "miss": "no token mapped to a milk source",
+    "one_hop": false,
+    "one_hop_found": [],
+    "recall_number": "H-0030-2026",
+    "report_date": "20251015",
+    "walk": false
+   },
+   {
+    "classification": "Class II",
+    "event_id": "97101",
+    "guard": false,
+    "mapped_tokens": [
+     "sugar",
+     "chocolate liquor",
+     "corn starch",
+     "soy lecithin",
+     "natural flavor"
+    ],
+    "miss": "no token mapped to a milk source",
+    "one_hop": false,
+    "one_hop_found": [
+     "en:soybeans"
+    ],
+    "recall_number": "H-0278-2025",
+    "report_date": "20250716",
+    "walk": false
+   },
+   {
+    "classification": "Class II",
+    "event_id": "97937",
+    "guard": true,
+    "hops": 1,
+    "mapped_tokens": [
+     "malted barley flour",
+     "butter",
+     "milk",
+     "salt",
+     "granulated sugar",
+     "eggs",
+     "whole eggs",
+     "raspberry filling",
+     "raspberries",
+     "corn syrup",
+     "sugar",
+     "water",
+     "guar gum",
+     "natural flavor",
+     "vanilla"
+    ],
+    "one_hop": false,
+    "one_hop_found": [
+     "en:eggs"
+    ],
+    "path": [
+     "en:butter",
+     "en:dairy"
+    ],
+    "recall_number": "H-0364-2026",
+    "report_date": "20251224",
+    "token": "butter",
+    "walk": true
+   },
+   {
+    "classification": "Class II",
+    "event_id": "98271",
+    "guard": true,
+    "mapped_tokens": [
+     "water",
+     "rice flour",
+     "potato starch",
+     "rice starch",
+     "tapioca starch",
+     "cane sugar",
+     "modified rice starch",
+     "potato flour",
+     "pea fiber",
+     "yeast",
+     "salt",
+     "extra virgin olive oil",
+     "garlic powder",
+     "spices",
+     "brown rice flour"
+    ],
+    "one_hop": false,
+    "one_hop_found": [],
+    "recall_number": "H-0440-2026",
+    "report_date": "20260211",
+    "walk": false
+   },
+   {
+    "classification": "Class II",
+    "event_id": "98336",
+    "guard": false,
+    "mapped_tokens": [],
+    "miss": "no token mapped to a milk source",
+    "one_hop": false,
+    "one_hop_found": [],
+    "recall_number": "H-0461-2026",
+    "report_date": "20260211",
+    "walk": false
+   },
+   {
+    "classification": "Class II",
+    "event_id": "98336",
+    "guard": false,
+    "mapped_tokens": [],
+    "miss": "no token mapped to a milk source",
+    "one_hop": false,
+    "one_hop_found": [],
+    "recall_number": "H-0462-2026",
+    "report_date": "20260211",
+    "walk": false
+   },
+   {
+    "classification": "Class II",
+    "event_id": "97347",
+    "guard": true,
+    "hops": 1,
+    "mapped_tokens": [
+     "malted barley flour",
+     "sugar",
+     "salt",
+     "yeast",
+     "sugar",
+     "chocolate",
+     "cocoa butter",
+     "milkfat",
+     "soy lecithin",
+     "vanillin",
+     "artificial flavor",
+     "milk"
+    ],
+    "one_hop": false,
+    "one_hop_found": [
+     "en:soybeans"
+    ],
+    "path": [
+     "en:milkfat",
+     "en:dairy"
+    ],
+    "recall_number": "H-0488-2025",
+    "report_date": "20250820",
+    "token": "milkfat",
+    "walk": true
+   },
+   {
+    "classification": "Class II",
+    "event_id": "97347",
+    "guard": false,
+    "hops": 1,
+    "mapped_tokens": [
+     "butter",
+     "water",
+     "sugar",
+     "yeast",
+     "salt",
+     "chocolate chips",
+     "sugar",
+     "chocolate",
+     "butter"
+    ],
+    "one_hop": false,
+    "one_hop_found": [],
+    "path": [
+     "en:butter",
+     "en:dairy"
+    ],
+    "recall_number": "H-0491-2025",
+    "report_date": "20250820",
+    "token": "butter",
+    "walk": true
+   },
+   {
+    "classification": "Class II",
+    "event_id": "98356",
+    "guard": false,
+    "hops": 1,
+    "mapped_tokens": [
+     "cocoa butter",
+     "soy lecithin",
+     "butter",
+     "cream",
+     "natural flavor"
+    ],
+    "one_hop": false,
+    "one_hop_found": [
+     "en:soybeans"
+    ],
+    "path": [
+     "en:butter",
+     "en:dairy"
+    ],
+    "recall_number": "H-0498-2026",
+    "report_date": "20260218",
+    "token": "butter",
+    "walk": true
+   },
+   {
+    "classification": "Class II",
+    "event_id": "98279",
+    "guard": false,
+    "hops": 1,
+    "mapped_tokens": [
+     "gram flour",
+     "butter",
+     "sugar",
+     "almonds",
+     "cardamom"
+    ],
+    "one_hop": false,
+    "one_hop_found": [],
+    "path": [
+     "en:butter",
+     "en:dairy"
+    ],
+    "recall_number": "H-0505-2026",
+    "report_date": "20260218",
+    "token": "butter",
+    "walk": true
+   },
+   {
+    "classification": "Class II",
+    "event_id": "98279",
+    "guard": false,
+    "hops": 1,
+    "mapped_tokens": [
+     "wheat flour",
+     "butter",
+     "sugar",
+     "almonds",
+     "vegetable shortening"
+    ],
+    "one_hop": false,
+    "one_hop_found": [],
+    "path": [
+     "en:butter",
+     "en:dairy"
+    ],
+    "recall_number": "H-0506-2026",
+    "report_date": "20260218",
+    "token": "butter",
+    "walk": true
+   },
+   {
+    "classification": "Class II",
+    "event_id": "98279",
+    "guard": false,
+    "hops": 1,
+    "mapped_tokens": [
+     "gram flour",
+     "butter",
+     "pistachio",
+     "almonds"
+    ],
+    "one_hop": false,
+    "one_hop_found": [],
+    "path": [
+     "en:butter",
+     "en:dairy"
+    ],
+    "recall_number": "H-0507-2026",
+    "report_date": "20260218",
+    "token": "butter",
+    "walk": true
+   },
+   {
+    "classification": "Class II",
+    "event_id": "98279",
+    "guard": false,
+    "hops": 1,
+    "mapped_tokens": [
+     "wheat flour",
+     "butter",
+     "almonds",
+     "vegetable shortening"
+    ],
+    "one_hop": false,
+    "one_hop_found": [],
+    "path": [
+     "en:butter",
+     "en:dairy"
+    ],
+    "recall_number": "H-0508-2026",
+    "report_date": "20260218",
+    "token": "butter",
+    "walk": true
+   },
+   {
+    "classification": "Class II",
+    "event_id": "98279",
+    "guard": false,
+    "hops": 1,
+    "mapped_tokens": [
+     "wheat flour",
+     "butter",
+     "almonds",
+     "sugar",
+     "flax seeds",
+     "ginger powder"
+    ],
+    "one_hop": false,
+    "one_hop_found": [],
+    "path": [
+     "en:butter",
+     "en:dairy"
+    ],
+    "recall_number": "H-0509-2026",
+    "report_date": "20260218",
+    "token": "butter",
+    "walk": true
+   },
+   {
+    "classification": "Class I",
+    "event_id": "98427",
+    "guard": false,
+    "mapped_tokens": [
+     "date paste",
+     "organic cane sugar",
+     "cocoa butter",
+     "peanuts",
+     "oat flour",
+     "vanilla extract",
+     "alcohol",
+     "flax",
+     "cinnamon",
+     "sea salt",
+     "baking powder",
+     "tree nuts",
+     "almond",
+     "coconut",
+     "sesame"
+    ],
+    "miss": "no token mapped to a milk source",
+    "one_hop": false,
+    "one_hop_found": [
+     "en:nuts",
+     "en:peanuts",
+     "en:sesame-seeds"
+    ],
+    "recall_number": "H-0542-2026",
+    "report_date": "20260311",
+    "walk": false
+   },
+   {
+    "classification": "Class I",
+    "event_id": "98427",
+    "guard": false,
+    "mapped_tokens": [
+     "date paste",
+     "organic cane sugar",
+     "cocoa butter",
+     "almonds",
+     "oat flour",
+     "cocoa powder",
+     "orange zest",
+     "vanilla extract",
+     "alcohol",
+     "flax",
+     "cinnamon",
+     "sea salt",
+     "baking powder",
+     "almond",
+     "coconut"
+    ],
+    "miss": "no token mapped to a milk source",
+    "one_hop": false,
+    "one_hop_found": [],
+    "recall_number": "H-0543-2026",
+    "report_date": "20260311",
+    "walk": false
+   },
+   {
+    "classification": "Class II",
+    "event_id": "98669",
+    "guard": false,
+    "mapped_tokens": [
+     "coconut water"
+    ],
+    "miss": "a milk source token did not map",
+    "one_hop": false,
+    "one_hop_found": [],
+    "recall_number": "H-0646-2026",
+    "report_date": "20260408",
+    "walk": false
+   },
+   {
+    "classification": "Class II",
+    "event_id": "98761",
+    "guard": true,
+    "mapped_tokens": [
+     "milk substitute"
+    ],
+    "one_hop": false,
+    "one_hop_found": [],
+    "recall_number": "H-0673-2026",
+    "report_date": "20260429",
+    "walk": false
+   },
+   {
+    "classification": "Class II",
+    "event_id": "98761",
+    "guard": true,
+    "mapped_tokens": [
+     "milk substitute"
+    ],
+    "one_hop": false,
+    "one_hop_found": [],
+    "recall_number": "H-0674-2026",
+    "report_date": "20260429",
+    "walk": false
+   },
+   {
+    "classification": "Class I",
+    "event_id": "99368",
+    "guard": false,
+    "mapped_tokens": [],
+    "miss": "no token mapped to a milk source",
+    "one_hop": false,
+    "one_hop_found": [],
+    "recall_number": "H-1329-2026",
+    "report_date": "20260909",
+    "walk": false
+   }
+  ],
+  "tree_nuts": [
+   {
+    "classification": "Class II",
+    "event_id": "95417",
+    "guard": false,
+    "mapped_tokens": [
+     "peanuts",
+     "soy"
+    ],
+    "nut_nodes": {
+     "almonds": "en:almond",
+     "cashews": "en:cashew-nuts"
+    },
+    "one_hop": false,
+    "recall_number": "F-0067-2025",
+    "report_date": "20241023",
+    "walk": false
+   },
+   {
+    "classification": "Class II",
+    "event_id": "91421",
+    "guard": true,
+    "mapped_tokens": [
+     "organic cane sugar",
+     "organic brown rice",
+     "organic honey",
+     "natural flavors",
+     "sea salt",
+     "brazil nuts",
+     "coconut",
+     "cashews",
+     "hazelnuts",
+     "pecans",
+     "walnuts",
+     "soy"
+    ],
+    "nut_nodes": {
+     "almonds": "en:almond"
+    },
+    "one_hop": false,
+    "recall_number": "F-0315-2023",
+    "report_date": "20230201",
+    "walk": false
+   },
+   {
+    "classification": "Class I",
+    "event_id": "91753",
+    "guard": false,
+    "mapped_tokens": [
+     "milk",
+     "sugar",
+     "milk",
+     "cocoa butter",
+     "sunflower lecithin",
+     "lactose",
+     "vanilla",
+     "pecans",
+     "sugar",
+     "canola oil",
+     "honey",
+     "cherries",
+     "sugar",
+     "sunflower oil",
+     "roasted almonds",
+     "cranberries",
+     "sugar",
+     "sunflower oil",
+     "powdered sugar"
+    ],
+    "nut_nodes": {
+     "hazelnuts": "en:hazelnut"
+    },
+    "one_hop": false,
+    "recall_number": "F-0417-2023",
+    "report_date": "20230315",
+    "walk": false
+   },
+   {
+    "classification": "Class II",
+    "event_id": "91605",
+    "guard": false,
+    "mapped_tokens": [
+     "eggs",
+     "cream cheese",
+     "sugar",
+     "butter",
+     "sugar",
+     "cocoa powder",
+     "vanilla extract",
+     "vanilla extract",
+     "corn starch"
+    ],
+    "nut_nodes": {
+     "hazelnut": "en:hazelnut"
+    },
+    "one_hop": false,
+    "recall_number": "F-0595-2023",
+    "report_date": "20230322",
+    "walk": false
+   },
+   {
+    "classification": "Class I",
+    "event_id": "96317",
+    "guard": false,
+    "mapped_tokens": [
+     "sugar",
+     "cocoa butter",
+     "milk",
+     "chocolate",
+     "soy lecithin",
+     "vanilla",
+     "powdered sugar",
+     "sugar",
+     "corn starch",
+     "maltodextrin",
+     "sugar"
+    ],
+    "nut_nodes": {
+     "almonds": "en:almond"
+    },
+    "one_hop": false,
+    "recall_number": "F-0636-2025",
+    "report_date": "20250319",
+    "walk": false
+   },
+   {
+    "classification": "Class I",
+    "event_id": "91896",
+    "guard": false,
+    "mapped_tokens": [
+     "tomatoes",
+     "tomatoes",
+     "tomato juice",
+     "cream",
+     "onions",
+     "olive oil",
+     "basil",
+     "garlic",
+     "salt",
+     "black pepper"
+    ],
+    "nut_nodes": {
+     "pine nuts": "en:pine-nuts"
+    },
+    "one_hop": false,
+    "recall_number": "F-0771-2023",
+    "report_date": "20230510",
+    "walk": false
+   },
+   {
+    "classification": "Class I",
+    "event_id": "96864",
+    "guard": false,
+    "mapped_tokens": [
+     "whole grain rolled oats",
+     "maple syrup",
+     "coconut",
+     "brown sugar",
+     "molasses",
+     "cinnamon",
+     "salt",
+     "natural flavor",
+     "tree nuts",
+     "soy",
+     "wheat",
+     "sesame"
+    ],
+    "nut_nodes": {
+     "almond": "en:almond",
+     "cashew": "en:cashew-nuts"
+    },
+    "one_hop": false,
+    "recall_number": "F-0810-2025",
+    "report_date": "20250528",
+    "walk": false
+   },
+   {
+    "classification": "Class III",
+    "event_id": "92128",
+    "guard": true,
+    "mapped_tokens": [
+     "wheat flour",
+     "malted barley flour",
+     "water",
+     "liquid sugar",
+     "yeast",
+     "hazelnuts",
+     "molasses",
+     "wheat gluten",
+     "sea salt",
+     "walnuts",
+     "vinegar"
+    ],
+    "nut_nodes": {
+     "almonds": "en:almond",
+     "cashews": "en:cashew-nuts",
+     "hazelnuts": "en:hazelnut",
+     "walnuts": "en:walnut"
+    },
+    "one_hop": true,
+    "recall_number": "F-0813-2023",
+    "report_date": "20230510",
+    "walk": true
+   },
+   {
+    "classification": "Class III",
+    "event_id": "92128",
+    "guard": true,
+    "mapped_tokens": [
+     "wheat flour",
+     "malted barley flour",
+     "water",
+     "walnuts",
+     "whole grain oats",
+     "sunflower seeds",
+     "whole grain triticale",
+     "whole grain brown rice",
+     "amaranth",
+     "whole grain buckwheat flour",
+     "whole wheat flour",
+     "wheat gluten",
+     "liquid sugar",
+     "soybean oil",
+     "sea salt",
+     "molasses",
+     "hazelnuts",
+     "corn starch",
+     "vinegar"
+    ],
+    "nut_nodes": {
+     "almonds": "en:almond",
+     "cashews": "en:cashew-nuts",
+     "hazelnuts": "en:hazelnut",
+     "walnuts": "en:walnut"
+    },
+    "one_hop": true,
+    "recall_number": "F-0814-2023",
+    "report_date": "20230510",
+    "walk": true
+   },
+   {
+    "classification": "Class I",
+    "event_id": "92125",
+    "guard": false,
+    "mapped_tokens": [
+     "hazelnuts"
+    ],
+    "nut_nodes": {
+     "almonds": "en:almond",
+     "cashews": "en:cashew-nuts"
+    },
+    "one_hop": false,
+    "recall_number": "F-0892-2023",
+    "report_date": "20230524",
+    "walk": false
+   },
+   {
+    "classification": "Class I",
+    "event_id": "92125",
+    "guard": false,
+    "mapped_tokens": [
+     "hazelnuts"
+    ],
+    "nut_nodes": {
+     "almonds": "en:almond",
+     "cashews": "en:cashew-nuts"
+    },
+    "one_hop": false,
+    "recall_number": "F-0893-2023",
+    "report_date": "20230524",
+    "walk": false
+   },
+   {
+    "classification": "Class I",
+    "event_id": "92392",
+    "guard": false,
+    "mapped_tokens": [
+     "cream",
+     "milk",
+     "dark brown sugar",
+     "cane sugar",
+     "wheat flour",
+     "wheat flour",
+     "malted barley flour",
+     "water",
+     "cocoa processed with alkali",
+     "canola oil",
+     "coconut oil",
+     "invert sugar",
+     "eggs",
+     "molasses",
+     "tapioca flour",
+     "vanilla extract",
+     "sea salt",
+     "salt",
+     "sunflower lecithin",
+     "soy lecithin",
+     "baking powder",
+     "corn starch"
+    ],
+    "nut_nodes": {
+     "walnuts": "en:walnut"
+    },
+    "one_hop": false,
+    "recall_number": "F-0985-2023",
+    "report_date": "20230621",
+    "walk": false
+   },
+   {
+    "classification": "Class II",
+    "event_id": "94751",
+    "guard": false,
+    "mapped_tokens": [],
+    "nut_nodes": {
+     "pecans": "en:pecan-nut"
+    },
+    "one_hop": false,
+    "recall_number": "F-1377-2024",
+    "report_date": "20240626",
+    "walk": false
+   },
+   {
+    "classification": "Class II",
+    "event_id": "95187",
+    "guard": false,
+    "mapped_tokens": [
+     "pecans",
+     "cashews"
+    ],
+    "nut_nodes": {
+     "almonds": "en:almond"
+    },
+    "one_hop": false,
+    "recall_number": "F-1819-2024",
+    "report_date": "20240925",
+    "walk": false
+   },
+   {
+    "classification": "Class II",
+    "event_id": "95381",
+    "guard": false,
+    "mapped_tokens": [
+     "greek yogurt",
+     "cream",
+     "nonfat milk",
+     "eggs",
+     "raspberries",
+     "brown rice flour",
+     "unsalted butter",
+     "cream",
+     "milk",
+     "natural flavoring",
+     "sorghum flour",
+     "potato starch",
+     "lemon juice",
+     "tapioca flour",
+     "lemon zest",
+     "baking powder",
+     "corn starch",
+     "sea salt",
+     "powdered sugar",
+     "cane sugar",
+     "corn starch",
+     "water",
+     "raspberry jam",
+     "cane sugar",
+     "raspberries",
+     "water",
+     "food starch"
+    ],
+    "nut_nodes": {
+     "walnut": "en:walnut",
+     "walnuts": "en:walnut"
+    },
+    "one_hop": false,
+    "recall_number": "F-1836-2024",
+    "report_date": "20241009",
+    "walk": false
+   },
+   {
+    "classification": "Class I",
+    "event_id": "97594",
+    "guard": false,
+    "mapped_tokens": [
+     "wheat flour",
+     "chickpea protein",
+     "wheat protein",
+     "spinach",
+     "kale",
+     "pumpkin",
+     "sweet potato",
+     "sunflower seed",
+     "cranberry",
+     "chlorella",
+     "maitake mushroom",
+     "cultured milk",
+     "salt",
+     "whey",
+     "natural flavor",
+     "butter",
+     "cream",
+     "salt",
+     "nonfat dry milk",
+     "salt",
+     "tapioca flour",
+     "nutritional yeast",
+     "porcini mushrooms",
+     "black pepper",
+     "paprika"
+    ],
+    "nut_nodes": {
+     "cashews": "en:cashew-nuts"
+    },
+    "one_hop": false,
+    "recall_number": "H-0028-2026",
+    "report_date": "20251001",
+    "walk": false
+   },
+   {
+    "classification": "Class II",
+    "event_id": "97635",
+    "guard": false,
+    "mapped_tokens": [
+     "almonds",
+     "walnuts",
+     "brazil nuts"
+    ],
+    "nut_nodes": {
+     "hazelnuts": "en:hazelnut"
+    },
+    "one_hop": false,
+    "recall_number": "H-0145-2026",
+    "report_date": "20251105",
+    "walk": false
+   },
+   {
+    "classification": "Class II",
+    "event_id": "97635",
+    "guard": false,
+    "mapped_tokens": [
+     "almonds",
+     "walnuts",
+     "brazil nuts"
+    ],
+    "nut_nodes": {
+     "hazelnuts": "en:hazelnut"
+    },
+    "one_hop": false,
+    "recall_number": "H-0146-2026",
+    "report_date": "20251105",
+    "walk": false
+   },
+   {
+    "classification": "Class I",
+    "event_id": "98195",
+    "guard": false,
+    "mapped_tokens": [
+     "sugar",
+     "cocoa butter",
+     "cocoa beans",
+     "almonds",
+     "sunflower lecithin"
+    ],
+    "nut_nodes": {
+     "hazelnut": "en:hazelnut"
+    },
+    "one_hop": false,
+    "recall_number": "H-0399-2026",
+    "report_date": "20260121",
+    "walk": false
+   },
+   {
+    "classification": "Class II",
+    "event_id": "98173",
+    "guard": false,
+    "mapped_tokens": [
+     "coconut milk",
+     "water",
+     "coconut cream",
+     "modified tapioca starch",
+     "strawberries",
+     "cane sugar",
+     "water",
+     "starch",
+     "natural flavor",
+     "lemon juice concentrate"
+    ],
+    "nut_nodes": {
+     "almonds": "en:almond"
+    },
+    "one_hop": false,
+    "recall_number": "H-0421-2026",
+    "report_date": "20260204",
+    "walk": false
+   },
+   {
+    "classification": "Class I",
+    "event_id": "98734",
+    "guard": false,
+    "mapped_tokens": [
+     "cream",
+     "egg"
+    ],
+    "nut_nodes": {
+     "hazelnut": "en:hazelnut"
+    },
+    "one_hop": false,
+    "recall_number": "H-0682-2026",
+    "report_date": "20260429",
+    "walk": false
+   }
+  ],
+  "wheat": [
+   {
+    "classification": "Class II",
+    "event_id": "95311",
+    "guard": true,
+    "mapped_tokens": [
+     "gram flour",
+     "refined palmolein oil",
+     "pepper",
+     "asafoetida",
+     "corn flour",
+     "tree nuts",
+     "soy",
+     "milk"
+    ],
+    "one_hop": false,
+    "one_hop_found": [
+     "en:nuts"
+    ],
+    "recall_number": "F-0001-2025",
+    "report_date": "20241009",
+    "walk": false
+   },
+   {
+    "classification": "Class II",
+    "event_id": "95311",
+    "guard": true,
+    "mapped_tokens": [
+     "gram flour",
+     "refined palmolein oil",
+     "peanuts",
+     "salt",
+     "asafoetida",
+     "tree nuts",
+     "soy",
+     "milk"
+    ],
+    "one_hop": false,
+    "one_hop_found": [
+     "en:nuts",
+     "en:peanuts"
+    ],
+    "recall_number": "F-0002-2025",
+    "report_date": "20241009",
+    "walk": false
+   },
+   {
+    "classification": "Class II",
+    "event_id": "95311",
+    "guard": true,
+    "mapped_tokens": [
+     "rice flour",
+     "refined palmolein oil",
+     "salt",
+     "salt",
+     "tree nuts",
+     "soy",
+     "milk"
+    ],
+    "one_hop": false,
+    "one_hop_found": [
+     "en:nuts"
+    ],
+    "recall_number": "F-0003-2025",
+    "report_date": "20241009",
+    "walk": false
+   },
+   {
+    "classification": "Class II",
+    "event_id": "95651",
+    "guard": false,
+    "mapped_tokens": [
+     "potatoes",
+     "vegetable oil",
+     "soybean",
+     "food starch-modified",
+     "paprika oleoresin",
+     "corn starch",
+     "dextrose",
+     "garlic powder",
+     "leavening",
+     "onion powder",
+     "rice flour",
+     "salt",
+     "spices"
+    ],
+    "miss": "no token mapped to a milk source",
+    "one_hop": false,
+    "one_hop_found": [
+     "en:soybeans"
+    ],
+    "recall_number": "F-0132-2025",
+    "report_date": "20241120",
+    "walk": false
+   },
+   {
+    "classification": "Class II",
+    "event_id": "91575",
+    "guard": false,
+    "mapped_tokens": [
+     "butter",
+     "egg",
+     "flour",
+     "water",
+     "milk",
+     "sugar",
+     "salt"
+    ],
+    "miss": "no token mapped to a milk source",
+    "one_hop": false,
+    "one_hop_found": [
+     "en:eggs"
+    ],
+    "recall_number": "F-0334-2023",
+    "report_date": "20230208",
+    "walk": false
+   },
+   {
+    "classification": "Class II",
+    "event_id": "91575",
+    "guard": false,
+    "mapped_tokens": [
+     "cream cheese",
+     "cheese",
+     "butter",
+     "milk",
+     "sugar",
+     "salt",
+     "water",
+     "yeast",
+     "flour"
+    ],
+    "miss": "no token mapped to a milk source",
+    "one_hop": false,
+    "one_hop_found": [],
+    "recall_number": "F-0335-2023",
+    "report_date": "20230208",
+    "walk": false
+   },
+   {
+    "classification": "Class II",
+    "event_id": "91575",
+    "guard": false,
+    "mapped_tokens": [
+     "butter",
+     "flour",
+     "sugar",
+     "salt",
+     "yeast",
+     "egg",
+     "milk"
+    ],
+    "miss": "no token mapped to a milk source",
+    "one_hop": false,
+    "one_hop_found": [
+     "en:eggs"
+    ],
+    "recall_number": "F-0336-2023",
+    "report_date": "20230208",
+    "walk": false
+   },
+   {
+    "classification": "Class I",
+    "event_id": "91437",
+    "guard": false,
+    "mapped_tokens": [],
+    "miss": "no token mapped to a milk source",
+    "one_hop": false,
+    "one_hop_found": [],
+    "recall_number": "F-0338-2023",
+    "report_date": "20230208",
+    "walk": false
+   },
+   {
+    "classification": "Class I",
+    "event_id": "93169",
+    "guard": false,
+    "mapped_tokens": [
+     "natural flavor"
+    ],
+    "miss": "no token mapped to a milk source",
+    "one_hop": false,
+    "one_hop_found": [],
+    "recall_number": "F-0438-2024",
+    "report_date": "20231122",
+    "walk": false
+   },
+   {
+    "classification": "Class II",
+    "event_id": "96502",
+    "guard": false,
+    "mapped_tokens": [
+     "flour",
+     "vegetable oil",
+     "sugar",
+     "milk",
+     "sour cream",
+     "butter",
+     "cinnamon",
+     "vanilla"
+    ],
+    "miss": "no token mapped to a milk source",
+    "one_hop": false,
+    "one_hop_found": [],
+    "recall_number": "F-0687-2025",
+    "report_date": "20250409",
+    "walk": false
+   },
+   {
+    "classification": "Class I",
+    "event_id": "96657",
+    "guard": false,
+    "mapped_tokens": [
+     "rice flour"
+    ],
+    "miss": "no token mapped to a milk source",
+    "one_hop": false,
+    "one_hop_found": [],
+    "recall_number": "F-0729-2025",
+    "report_date": "20250430",
+    "walk": false
+   },
+   {
+    "classification": "Class I",
+    "event_id": "92014",
+    "guard": false,
+    "mapped_tokens": [
+     "vegetable oil",
+     "palm",
+     "soybean",
+     "sunflower",
+     "salt",
+     "dextrose"
+    ],
+    "miss": "no token mapped to a milk source",
+    "one_hop": false,
+    "one_hop_found": [
+     "en:soybeans"
+    ],
+    "recall_number": "F-0749-2023",
+    "report_date": "20230503",
+    "walk": false
+   },
+   {
+    "classification": "Class II",
+    "event_id": "96717",
+    "guard": false,
+    "mapped_tokens": [
+     "soybean",
+     "flour",
+     "salt",
+     "water"
+    ],
+    "miss": "no token mapped to a milk source",
+    "one_hop": false,
+    "one_hop_found": [
+     "en:soybeans"
+    ],
+    "recall_number": "F-0802-2025",
+    "report_date": "20250521",
+    "walk": false
+   },
+   {
+    "classification": "Class I",
+    "event_id": "92122",
+    "guard": false,
+    "mapped_tokens": [
+     "mayonnaise",
+     "salt"
+    ],
+    "miss": "no token mapped to a milk source",
+    "one_hop": false,
+    "one_hop_found": [],
+    "recall_number": "F-0929-2023",
+    "report_date": "20230531",
+    "walk": false
+   },
+   {
+    "classification": "Class I",
+    "event_id": "96886",
+    "guard": false,
+    "mapped_tokens": [
+     "corn flour",
+     "sugar",
+     "vegetable oil",
+     "eggs",
+     "milk",
+     "milk"
+    ],
+    "miss": "no token mapped to a milk source",
+    "one_hop": false,
+    "one_hop_found": [
+     "en:eggs"
+    ],
+    "recall_number": "F-0938-2025",
+    "report_date": "20250625",
+    "walk": false
+   },
+   {
+    "classification": "Class I",
+    "event_id": "92381",
+    "guard": false,
+    "mapped_tokens": [
+     "fish protein",
+     "pollock",
+     "water",
+     "potato starch",
+     "modified food starch",
+     "salt",
+     "natural and artificial flavors",
+     "hydrolyzed soy protein"
+    ],
+    "miss": "no token mapped to a milk source",
+    "one_hop": false,
+    "one_hop_found": [],
+    "recall_number": "F-0990-2023",
+    "report_date": "20230628",
+    "walk": false
+   },
+   {
+    "classification": "Class I",
+    "event_id": "92381",
+    "guard": false,
+    "mapped_tokens": [
+     "fish protein",
+     "water",
+     "potato starch",
+     "modified food starch",
+     "liquid egg white",
+     "salt",
+     "natural and artificial flavors",
+     "hydrolyzed soy protein",
+     "crab extract"
+    ],
+    "miss": "no token mapped to a milk source",
+    "one_hop": false,
+    "one_hop_found": [],
+    "recall_number": "F-0991-2023",
+    "report_date": "20230628",
+    "walk": false
+   },
+   {
+    "classification": "Class I",
+    "event_id": "92381",
+    "guard": false,
+    "mapped_tokens": [
+     "fish protein",
+     "pollock",
+     "water",
+     "potato starch",
+     "modified food starch",
+     "salt",
+     "natural and artificial flavors",
+     "hydrolyzed soy protein",
+     "crab extract"
+    ],
+    "miss": "no token mapped to a milk source",
+    "one_hop": false,
+    "one_hop_found": [],
+    "recall_number": "F-0992-2023",
+    "report_date": "20230628",
+    "walk": false
+   },
+   {
+    "classification": "Class II",
+    "event_id": "94031",
+    "guard": true,
+    "hops": 1,
+    "mapped_tokens": [
+     "granulated sugar",
+     "wheat flour",
+     "refined coconut oil",
+     "soy milk",
+     "vegetable oil",
+     "soy lecithin",
+     "water",
+     "potato starch",
+     "tapioca flour",
+     "corn starch",
+     "kosher salt",
+     "cinnamon"
+    ],
+    "one_hop": false,
+    "one_hop_found": [
+     "en:soybeans"
+    ],
+    "path": [
+     "en:wheat-flour",
+     "en:wheat"
+    ],
+    "recall_number": "F-1083-2024",
+    "report_date": "20240327",
+    "token": "wheat flour",
+    "walk": true
+   },
+   {
+    "classification": "Class II",
+    "event_id": "94031",
+    "guard": true,
+    "hops": 1,
+    "mapped_tokens": [
+     "granulated sugar",
+     "wheat flour",
+     "refined coconut oil",
+     "soy milk",
+     "vegetable oil",
+     "soy lecithin",
+     "water",
+     "potato starch",
+     "tapioca flour",
+     "corn starch",
+     "kosher salt",
+     "cinnamon"
+    ],
+    "one_hop": false,
+    "one_hop_found": [
+     "en:soybeans"
+    ],
+    "path": [
+     "en:wheat-flour",
+     "en:wheat"
+    ],
+    "recall_number": "F-1084-2024",
+    "report_date": "20240327",
+    "token": "wheat flour",
+    "walk": true
+   },
+   {
+    "classification": "Class I",
+    "event_id": "94311",
+    "guard": true,
+    "mapped_tokens": [
+     "nori",
+     "avocado",
+     "cucumber",
+     "shrimp",
+     "soy protein",
+     "vinegar",
+     "sugar",
+     "salt",
+     "seaweed",
+     "sesame oil",
+     "horseradish",
+     "soy",
+     "peanuts",
+     "tree nuts",
+     "eggs",
+     "corn starch",
+     "corn flour",
+     "soy protein",
+     "modified starch",
+     "baking powder"
+    ],
+    "one_hop": false,
+    "one_hop_found": [
+     "en:eggs",
+     "en:mustard",
+     "en:nuts",
+     "en:peanuts",
+     "en:sesame-seeds",
+     "en:soybeans"
+    ],
+    "recall_number": "F-1253-2024",
+    "report_date": "20240529",
+    "walk": false
+   },
+   {
+    "classification": "Class II",
+    "event_id": "94669",
+    "guard": false,
+    "mapped_tokens": [],
+    "miss": "no token mapped to a milk source",
+    "one_hop": false,
+    "one_hop_found": [],
+    "recall_number": "F-1263-2024",
+    "report_date": "20240529",
+    "walk": false
+   },
+   {
+    "classification": "Class I",
+    "event_id": "92638",
+    "guard": false,
+    "mapped_tokens": [
+     "brown rice flour",
+     "potato starch",
+     "rice flour",
+     "water"
+    ],
+    "miss": "no token mapped to a milk source",
+    "one_hop": false,
+    "one_hop_found": [],
+    "recall_number": "F-1382-2023",
+    "report_date": "20230816",
+    "walk": false
+   },
+   {
+    "classification": "Class I",
+    "event_id": "92734",
+    "guard": false,
+    "mapped_tokens": [
+     "salt",
+     "soybean"
+    ],
+    "miss": "no token mapped to a milk source",
+    "one_hop": false,
+    "one_hop_found": [
+     "en:soybeans"
+    ],
+    "recall_number": "F-1454-2023",
+    "report_date": "20230823",
+    "walk": false
+   },
+   {
+    "classification": "Class II",
+    "event_id": "95251",
+    "guard": false,
+    "mapped_tokens": [
+     "flour",
+     "low fat milk",
+     "eggs",
+     "margarine",
+     "sugar",
+     "salt",
+     "cherries"
+    ],
+    "miss": "no token mapped to a milk source",
+    "one_hop": false,
+    "one_hop_found": [
+     "en:eggs"
+    ],
+    "recall_number": "F-1822-2024",
+    "report_date": "20241002",
+    "walk": false
+   },
+   {
+    "classification": "Class II",
+    "event_id": "95251",
+    "guard": false,
+    "mapped_tokens": [
+     "flour",
+     "low fat milk",
+     "eggs",
+     "margarine",
+     "sugar",
+     "salt"
+    ],
+    "miss": "no token mapped to a milk source",
+    "one_hop": false,
+    "one_hop_found": [
+     "en:eggs"
+    ],
+    "recall_number": "F-1823-2024",
+    "report_date": "20241002",
+    "walk": false
+   },
+   {
+    "classification": "Class II",
+    "event_id": "95251",
+    "guard": false,
+    "mapped_tokens": [
+     "flour",
+     "eggs",
+     "butter",
+     "vegetable oil",
+     "sugar",
+     "salt",
+     "sugar"
+    ],
+    "miss": "no token mapped to a milk source",
+    "one_hop": false,
+    "one_hop_found": [
+     "en:eggs"
+    ],
+    "recall_number": "F-1824-2024",
+    "report_date": "20241002",
+    "walk": false
+   },
+   {
+    "classification": "Class II",
+    "event_id": "95251",
+    "guard": false,
+    "mapped_tokens": [
+     "flour",
+     "eggs",
+     "butter",
+     "vegetable oil",
+     "sugar",
+     "salt",
+     "onion",
+     "salt",
+     "pepper"
+    ],
+    "miss": "no token mapped to a milk source",
+    "one_hop": false,
+    "one_hop_found": [
+     "en:eggs"
+    ],
+    "recall_number": "F-1825-2024",
+    "report_date": "20241002",
+    "walk": false
+   },
+   {
+    "classification": "Class II",
+    "event_id": "95251",
+    "guard": false,
+    "mapped_tokens": [
+     "flour",
+     "eggs",
+     "butter",
+     "vegetable oil",
+     "sugar",
+     "salt",
+     "carrot",
+     "sauerkraut",
+     "onion",
+     "salt",
+     "pepper"
+    ],
+    "miss": "no token mapped to a milk source",
+    "one_hop": false,
+    "one_hop_found": [
+     "en:eggs"
+    ],
+    "recall_number": "F-1826-2024",
+    "report_date": "20241002",
+    "walk": false
+   },
+   {
+    "classification": "Class II",
+    "event_id": "95251",
+    "guard": false,
+    "mapped_tokens": [
+     "flour",
+     "eggs",
+     "water",
+     "oil",
+     "soybean",
+     "salt",
+     "sugar"
+    ],
+    "miss": "no token mapped to a milk source",
+    "one_hop": false,
+    "one_hop_found": [
+     "en:eggs",
+     "en:soybeans"
+    ],
+    "recall_number": "F-1827-2024",
+    "report_date": "20241002",
+    "walk": false
+   },
+   {
+    "classification": "Class II",
+    "event_id": "95251",
+    "guard": false,
+    "mapped_tokens": [
+     "flour",
+     "eggs",
+     "water",
+     "oil",
+     "soybean",
+     "salt",
+     "fried onion"
+    ],
+    "miss": "no token mapped to a milk source",
+    "one_hop": false,
+    "one_hop_found": [
+     "en:eggs",
+     "en:soybeans"
+    ],
+    "recall_number": "F-1828-2024",
+    "report_date": "20241002",
+    "walk": false
+   },
+   {
+    "classification": "Class II",
+    "event_id": "95251",
+    "guard": false,
+    "mapped_tokens": [
+     "flour",
+     "eggs",
+     "water",
+     "oil",
+     "soybean",
+     "salt",
+     "mushroom",
+     "fried onion"
+    ],
+    "miss": "no token mapped to a milk source",
+    "one_hop": false,
+    "one_hop_found": [
+     "en:eggs",
+     "en:soybeans"
+    ],
+    "recall_number": "F-1829-2024",
+    "report_date": "20241002",
+    "walk": false
+   },
+   {
+    "classification": "Class II",
+    "event_id": "95251",
+    "guard": false,
+    "mapped_tokens": [
+     "flour",
+     "eggs",
+     "water",
+     "oil",
+     "soybean",
+     "salt"
+    ],
+    "miss": "no token mapped to a milk source",
+    "one_hop": false,
+    "one_hop_found": [
+     "en:eggs",
+     "en:soybeans"
+    ],
+    "recall_number": "F-1830-2024",
+    "report_date": "20241002",
+    "walk": false
+   },
+   {
+    "classification": "Class II",
+    "event_id": "95381",
+    "guard": false,
+    "mapped_tokens": [
+     "greek yogurt",
+     "cream",
+     "nonfat milk",
+     "eggs",
+     "raspberries",
+     "brown rice flour",
+     "unsalted butter",
+     "cream",
+     "milk",
+     "natural flavoring",
+     "sorghum flour",
+     "potato starch",
+     "lemon juice",
+     "tapioca flour",
+     "lemon zest",
+     "baking powder",
+     "corn starch",
+     "sea salt",
+     "powdered sugar",
+     "cane sugar",
+     "corn starch",
+     "water",
+     "raspberry jam",
+     "cane sugar",
+     "raspberries",
+     "water",
+     "food starch"
+    ],
+    "miss": "no token mapped to a milk source",
+    "one_hop": false,
+    "one_hop_found": [
+     "en:eggs"
+    ],
+    "recall_number": "F-1836-2024",
+    "report_date": "20241009",
+    "walk": false
+   },
+   {
+    "classification": "Class III",
+    "event_id": "97645",
+    "guard": false,
+    "mapped_tokens": [
+     "soybean",
+     "water"
+    ],
+    "miss": "no token mapped to a milk source",
+    "one_hop": false,
+    "one_hop_found": [
+     "en:soybeans"
+    ],
+    "recall_number": "H-0111-2026",
+    "report_date": "20251015",
+    "walk": false
+   },
+   {
+    "classification": "Class II",
+    "event_id": "97927",
+    "guard": false,
+    "mapped_tokens": [
+     "skim milk",
+     "sugar",
+     "cocoa processed with alkali",
+     "sugar",
+     "chocolate",
+     "soy lecithin",
+     "vanilla extract",
+     "coconut oil",
+     "soybean oil"
+    ],
+    "miss": "no token mapped to a milk source",
+    "one_hop": false,
+    "one_hop_found": [
+     "en:soybeans"
+    ],
+    "recall_number": "H-0227-2026",
+    "report_date": "20251210",
+    "walk": false
+   },
+   {
+    "classification": "Class II",
+    "event_id": "98151",
+    "guard": false,
+    "mapped_tokens": [],
+    "miss": "no token mapped to a milk source",
+    "one_hop": false,
+    "one_hop_found": [],
+    "recall_number": "H-0417-2026",
+    "report_date": "20260204",
+    "walk": false
+   },
+   {
+    "classification": "Class II",
+    "event_id": "97347",
+    "guard": false,
+    "mapped_tokens": [
+     "butter",
+     "water",
+     "sugar",
+     "yeast",
+     "salt",
+     "chocolate chips",
+     "sugar",
+     "chocolate",
+     "butter"
+    ],
+    "miss": "no token mapped to a milk source",
+    "one_hop": false,
+    "one_hop_found": [],
+    "recall_number": "H-0491-2025",
+    "report_date": "20250820",
+    "walk": false
+   },
+   {
+    "classification": "Class I",
+    "event_id": "98499",
+    "guard": false,
+    "mapped_tokens": [],
+    "miss": "no token mapped to a milk source",
+    "one_hop": false,
+    "one_hop_found": [],
+    "recall_number": "H-0575-2026",
+    "report_date": "20260325",
+    "walk": false
+   },
+   {
+    "classification": "Class I",
+    "event_id": "97418",
+    "guard": false,
+    "mapped_tokens": [
+     "milk chocolate",
+     "sugar",
+     "whole milk powder",
+     "cocoa mass",
+     "cocoa butter",
+     "flavour",
+     "sugar",
+     "sunflower oil",
+     "whole milk powder",
+     "cocoa butter",
+     "skimmed milk powder",
+     "cocoa mass",
+     "glucose syrup",
+     "spices",
+     "lactose",
+     "flavours",
+     "sesame"
+    ],
+    "miss": "no token mapped to a milk source",
+    "one_hop": false,
+    "one_hop_found": [
+     "en:milk",
+     "en:sesame-seeds"
+    ],
+    "recall_number": "H-0582-2025",
+    "report_date": "20250924",
+    "walk": false
+   },
+   {
+    "classification": "Class II",
+    "event_id": "98522",
+    "guard": true,
+    "mapped_tokens": [
+     "water",
+     "starch",
+     "salt",
+     "water",
+     "salt",
+     "soybean oil"
+    ],
+    "one_hop": false,
+    "one_hop_found": [
+     "en:soybeans"
+    ],
+    "recall_number": "H-0613-2026",
+    "report_date": "20260318",
+    "walk": false
+   },
+   {
+    "classification": "Class II",
+    "event_id": "98522",
+    "guard": true,
+    "mapped_tokens": [
+     "water",
+     "starch",
+     "salt",
+     "water",
+     "salt"
+    ],
+    "one_hop": false,
+    "one_hop_found": [],
+    "recall_number": "H-0614-2026",
+    "report_date": "20260318",
+    "walk": false
+   },
+   {
+    "classification": "Class II",
+    "event_id": "98500",
+    "guard": false,
+    "mapped_tokens": [
+     "mustard",
+     "distilled vinegar",
+     "water",
+     "mustard seed",
+     "salt",
+     "spices",
+     "natural flavor",
+     "garlic",
+     "honey",
+     "water",
+     "distilled vinegar",
+     "sugar",
+     "tomato concentrate",
+     "garlic",
+     "spices",
+     "salt",
+     "onion",
+     "natural flavor"
+    ],
+    "miss": "no token mapped to a milk source",
+    "one_hop": false,
+    "one_hop_found": [
+     "en:mustard"
+    ],
+    "recall_number": "H-0615-2026",
+    "report_date": "20260401",
+    "walk": false
+   },
+   {
+    "classification": "Class I",
+    "event_id": "99636",
+    "guard": false,
+    "mapped_tokens": [
+     "broccoli",
+     "cauliflower",
+     "tapioca flour",
+     "coconut oil",
+     "salt"
+    ],
+    "miss": "no token mapped to a milk source",
+    "one_hop": false,
+    "one_hop_found": [],
+    "recall_number": "H-1330-2026",
+    "report_date": "20260916",
+    "walk": false
+   }
+  ]
+ },
+ "snapshot": {
+  "fetched_at": "2026-12-07T20:14:20Z",
+  "file": "data/sources/openfda-food-enforcement/records.json",
+  "records": 1574,
+  "sha256": "5c160546f6b639bee7e506e808fcb1078d8167a083bc10775dbe9be98c3020d9"
+ },
+ "taxonomy": {
+  "file": "data/sources/off-ingredients/ingredients.txt",
+  "sha256": "89402aa615dc7647b370f64d9199941302a74e557fa2ed11af7e5f93cd64313b"
+ }
+}

@@ -206,7 +206,7 @@ More tables (by change kind, every size, timings, the miss causes, C3 for every 
 
 ### 3. FDA recall replay (n = 40 records, 26 recall events, run 2026-12-08)
 
-`eval/PREREG-recalls.md` states the funnel and the pass rule, and was committed before the replay code. The data are 1,574 openFDA food enforcement records (snapshot of 2026-12-07). Rerun: `python eval/run_recalls.py` (offline, about a second). Raw numbers: `results/recalls.json`; every record by recall number, FDA's reason text, the paths and the miss list: `results/RECALLS.md`.
+`eval/PREREG-recalls.md` states the funnel and the pass rule, and was committed before the replay code. The data are 1,574 openFDA food enforcement records (snapshot of 2026-12-07). Rerun: `python eval/run_recalls.py` (offline, about a second). Raw numbers: `results/recalls.json`; every record by recall number, its matched tokens, the paths and the miss list: `results/RECALLS.md`. No FDA text is reproduced; look up any record by its number.
 
 - 1,574 records (708 events) say "undeclared". 432 records (182 events) name milk, sulphite recalls left out.
 - 48 records (31 events) print an ingredient list. 8 of them already print the word milk, so the label may be a corrected one. They are reported apart.
@@ -214,7 +214,7 @@ More tables (by change kind, every size, timings, the miss causes, C3 for every 
 - The walk derives the allergen FDA says was undeclared in 20 records (12 events). One hop derives it in 0 records (0 events).
 - 20 misses: in 18 no printed token mapped to a milk source, in 2 a milk source token did not map.
 
-Pass rule: **pass** (the walk in at least 40% of records and one hop in under 10%). The pilot of 7 Dec, seen before the preregistration, is disclosed in `results/RECALLS.md`. 17 of the 20 walk paths go through butter, which the taxonomy files under dairy. A walk can only reach milk when a milk source was printed; no graph sees an ingredient that was never written down. Built to catch, as a draft for a person to check. The example by the fixed rule is recall F-0926-2023 (Class II; no Class I record had a path of two or more hops). FDA's reason: "Undeclared milk". The printed list has cream cheese:
+Pass rule: **pass** (the walk in at least 40% of records and one hop in under 10%). The pilot of 7 Dec, seen before the preregistration, is disclosed in `results/RECALLS.md`. 17 of the 20 walk paths go through butter, which the taxonomy files under dairy. A walk can only reach milk when a milk source was printed; no graph sees an ingredient that was never written down. Built to catch, as a draft for a person to check. The example by the fixed rule is recall F-0926-2023 (Class II; no Class I record had a path of two or more hops). FDA names undeclared milk, and the printed list has cream cheese:
 
 ```
 en:cream-cheese -> en:cheese -> en:dairy -> carries en:milk
