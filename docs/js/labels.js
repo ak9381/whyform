@@ -52,3 +52,11 @@ export const READER_NAMES = {
   student: 'A student',
 };
 export const readerName = v => READER_NAMES[v.id] ?? v.name;
+// The reader cards' short form: icon, short name, and a one-word label for the worry the page answers first.
+// worry is that concern's id; tests/js/labels.test.mjs checks it against the live page plan, so the two cannot drift.
+export const READER_SHORT = {
+  'allergy-parent': { name: 'Parent', icon: 'pram', worry: 'allergy', word: 'Milk?', worryIcon: 'shield' },
+  'gym-regular': { name: 'Gym regular', icon: 'dumbbell', worry: 'diet', word: 'Diet?', worryIcon: 'leaf' },
+  'gift-buyer': { name: 'Gift buyer', icon: 'gift', worry: 'allergy', word: 'Nuts?', worryIcon: 'shield' },
+  student: { name: 'Student', icon: 'backpack', worry: 'price', word: 'Price?', worryIcon: 'coin' },
+};
