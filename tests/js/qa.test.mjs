@@ -12,7 +12,7 @@ const load = () => Whyform.load({ graphJson: read('tests/golden/graph.json').toS
 const US = 'daybreak-bar-us', IN = 'daybreak-bar';
 
 function everyTemplate(wf, pid) {
-  const plan = wf.pagePlan(pid, 'student'), lines = wf.lines(pid), facts = wf.facts(pid), k = decode(NEUTRAL);
+  const plan = wf.pagePlan(pid, 'student'), lines = wf.lines(pid), facts = wf.facts(pid), k = decode(NEUTRAL, wf.palettes());
   const recipe = wf.recipe(pid).map(r => r.kind === 'part' ? r : { ...r, note: '' });
   return PATTERNS.map(p => renderPage({ name: wf.productName(pid), plan, lines, facts, recipe, k,
     design: { hero: { pattern: p }, ...Object.fromEntries(plan.map(s => [s.concern, { pattern: p }])) } })).join('')

@@ -2,6 +2,7 @@
 // and the decoded taste. Pure functions, no network, so they re-derive the moment a fact changes.
 
 import { dietValues, render } from './claims.js';
+import { swatches, toCss, toTokens } from './palette.js';
 
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const meta = (attr, key, val) => `<meta ${attr}="${key}" content="${esc(val)}">`;
@@ -55,16 +56,30 @@ export function brandKit(k, name) {
   <text x="12" y="44" fill="${k.brand}" font-family="${esc(k.display.replace(/"/g, "'"))}" font-size="${size}" font-weight="${k.displayWeight}">${esc(name)}</text>
 </svg>
 `;
-  return {
-    name,
-    palette: { ink: k.ink, paper: k.paper, brand: k.brand, soft: k.soft },
-    type: { display: family(k.display), displayWeight: k.displayWeight, body: 'Public Sans' },
-    voice: [
+  const { palette: p, why, roles } = k.palette, colours = swatches(roles);
+  const voice = [
       v.voice < 0.5 ? 'Headlines in a calm serif. Let them breathe.' : 'Headlines in a heavy sans. Say it straight.',
       k.warm ? 'Write like a friend. Short and warm.' : 'State the facts. Exact numbers, few adjectives.',
       v.signal >= 0.5 ? 'Put the badges up front, filled and bold.' : 'Keep the badges quiet. Let the facts carry the page.',
-    ],
+  ];
+  const type = { display: family(k.display), displayWeight: k.displayWeight, body: 'Public Sans' };
+  const role = r => r.replace('_', ' ');
+  const md = `# Brand kit: ${name}\n\nPalette: ${p.name}, a house palette from visual-taxonomy (${p.file}, line ${p.line}). ${p.mood}\n`
+    + `Picked by your taste: ${why}\nRule for ${p.genre_name.toLowerCase()}: ${p.rule}\n\n`
+    + `| Role | Hex | Contrast | Use |\n|---|---|---|---|\n`
+    + colours.map(x => `| ${role(x.role)} | ${x.hex} | ${x.ratio}:1 against ${role(x.on)}${x.min ? ` (needs ${x.min}:1)` : ', no text on it'} | ${x.use} |`).join('\n')
+    + `\n\nContrast is WCAG 2.2. Every text pair passes by construction: body text and button labels 4.5:1 or more, large text 3:1.\n`
+    + (p.india_notes?.length ? `\nIndia notes:\n${p.india_notes.map(x => `- ${x}`).join('\n')}\n` : '')
+    + `\nType: ${type.display} for display, ${type.body} for body.\n\nVoice:\n${voice.map(x => `- ${x}`).join('\n')}\n`;
+  return {
+    name,
+    palette: { id: p.id, name: p.name, picked_by: why, rule: p.rule, colours },
+    type,
+    voice,
     wordmarkSvg,
+    tokens: toTokens(name, roles),
+    css: toCss(name, roles),
+    md,
   };
 }
 

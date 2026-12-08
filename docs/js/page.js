@@ -1,5 +1,6 @@
 import { money, adItems, adParts, chars, HEADLINE, DESCRIPTION, NOT_ENOUGH } from './claims.js';
 import { nice } from './labels.js';
+import { derive, pick, swatches } from './palette.js';
 
 // Decode a taste profile (six values, 0..1) into the look and voice of the generated page, then build the page
 // from the section patterns the graph retrieved for that taste, in the order the reader's worries ask for.
@@ -10,10 +11,11 @@ export const NEUTRAL = Object.fromEntries(DIMS.map(d => [d, 0.5]));
 const mix = (a, b, t) => a + (b - a) * t;
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
-export function decode(t) {
+// palettes: Whyform.palettes(). The colours come from the house palette the taste picks, with derived roles that
+// pass contrast by construction (palette.js); the rest of the look comes from the taste values directly.
+export function decode(t, palettes) {
   const v = { ...NEUTRAL, ...t };
-  const hue = 18;
-  const sat = Math.round(mix(28, 88, v.colour));
+  const choice = pick(v, palettes), roles = derive(choice.palette);
   return {
     v,
     display: v.voice < 0.5 ? "'Instrument Serif', Georgia, serif" : "'Public Sans', system-ui, sans-serif",
@@ -21,10 +23,8 @@ export function decode(t) {
     displaySize: Math.round(mix(66, 46, v.density) * mix(0.9, 1.12, v.signal)),
     gap: Math.round(mix(40, 14, v.density)),
     pad: Math.round(mix(48, 20, v.density)),
-    ink: `hsl(${hue} 30% 12%)`,
-    paper: v.texture < 0.5 ? `hsl(${hue} 30% 99%)` : `hsl(${hue + 18} 38% 95%)`,
-    brand: `hsl(${hue} ${sat}% ${Math.round(mix(46, 52, v.colour))}%)`,
-    soft: `hsl(${hue} ${Math.round(sat * 0.6)}% 93%)`,
+    ink: roles.text, paper: roles.bg, brand: roles.accent, soft: roles.surface, onBrand: roles.on_accent, muted: roles.muted,
+    palette: { ...choice, roles },
     grain: v.texture >= 0.5,
     radius: Math.round(mix(2, 22, v.texture)),
     badgeSize: Math.round(mix(12, 17, v.signal)),
@@ -36,7 +36,7 @@ export function decode(t) {
 
 export function pageCss(k) {
   return `--pg-display:${k.display};--pg-dw:${k.displayWeight};--pg-ds:${k.displaySize}px;--pg-gap:${k.gap}px;
---pg-pad:${k.pad}px;--pg-ink:${k.ink};--pg-paper:${k.paper};--pg-brand:${k.brand};--pg-soft:${k.soft};
+--pg-pad:${k.pad}px;--pg-ink:${k.ink};--pg-paper:${k.paper};--pg-brand:${k.brand};--pg-soft:${k.soft};--pg-on-brand:${k.onBrand};--pg-muted:${k.muted};
 --pg-radius:${k.radius}px;--pg-bs:${k.badgeSize}px;--pg-bw:${k.badgeWeight}`;
 }
 
@@ -49,8 +49,8 @@ export function barSvg(k, name, cls = '') {
   <path d="M14 34 L34 22 L286 22 L306 34 L306 70 L14 70 Z" fill="#fff" opacity=".09"/>
   <path d="M14 34 L34 22 L34 128 L14 116 Z M306 34 L286 22 L286 128 L306 116 Z" fill="${k.ink}" opacity=".28"/>
   ${[42, 52, 62, 72, 82, 92, 102, 112].map(y => `<path d="M14 ${y} l-7 4 l7 4 M306 ${y} l7 4 l-7 4" fill="none" stroke="${k.ink}" opacity=".3"/>`).join('')}
-  <text x="160" y="76" text-anchor="middle" fill="${k.paper}" font-family="${k.display.replace(/"/g, "'")}" font-size="${size}" font-weight="${k.displayWeight}">${words}</text>
-  <text x="160" y="102" text-anchor="middle" fill="${k.paper}" opacity=".78" font-family="'Public Sans',sans-serif" font-size="11" letter-spacing="3">DAYBREAK</text>
+  <text x="160" y="76" text-anchor="middle" fill="${k.onBrand}" font-family="${k.display.replace(/"/g, "'")}" font-size="${size}" font-weight="${k.displayWeight}">${words}</text>
+  <text x="160" y="102" text-anchor="middle" fill="${k.onBrand}" font-family="'Public Sans',sans-serif" font-size="11" letter-spacing="3">DAYBREAK</text>
 </svg>`;
 }
 
@@ -146,9 +146,18 @@ function glyph(i) {
   return `<svg viewBox="0 0 80 80">${shapes[i % 3]}</svg>`;
 }
 
+// The colours and why: the palette the taste picked, its genre rule, and each role with its ratio and use.
+function paletteWhy(k) {
+  const { palette: p, why, roles } = k.palette, role = r => r.replace('_', ' ');
+  return `<details class="pg-why pg-pal"><summary>Colours: ${esc(p.name)}. ${esc(why)}</summary>
+  <p>Rule for ${esc(p.genre_name.toLowerCase())}: ${esc(p.rule)}</p><ul>${swatches(roles).map(x => `<li><span class="pg-sw" style="background:${x.hex}" aria-hidden="true"></span>
+  <b>${role(x.role)}</b> ${x.hex}, ${x.ratio}:1 against ${role(x.on)}${x.min ? ` (needs ${x.min}:1)` : ', no text on it'}. ${esc(x.use)}</li>`).join('')}</ul></details>`;
+}
+
 // ---------- the page ----------
 // design: {slot: {pattern, sections, example_sites, driver_technique}}; plan: engine.pagePlan(pid, viewer)
-export function renderPage({ name, plan, lines, facts, recipe, design, k, changed = new Set(), old = {}, interactive = true, showWhy = true }) {
+// cards: Whyform.patternCards(), so a provisional pattern id is labelled a candidate, never shown as canonical
+export function renderPage({ name, plan, lines, facts, recipe, design, k, changed = new Set(), old = {}, interactive = true, showWhy = true, cards = {} }) {
   const mark = key => {
     const v = lines[key];
     if (changed.has(key)) return `<span class="pg-new" data-claim="${key}">${old[key] ? `<del>${esc(old[key])}</del> ` : ''}${esc(v ?? 'Line removed')}</span>`;
@@ -156,7 +165,10 @@ export function renderPage({ name, plan, lines, facts, recipe, design, k, change
   };
   const flatRecipe = recipe.flatMap(r => r.kind === 'part' ? [{ name: r.name, note: r.children.map(x => x.name).join(', '), part: true }] : [{ name: r.name, note: r.note || '' }]);
   const site = s => s[0].toUpperCase() + s.slice(1);
-  const chip = d => showWhy && d ? `<p class="pg-why"><span title="${esc(d.pattern)}">${esc(nice(d.pattern))}</span> ${d.nearest
+  const label = id => { const c = cards[id];
+    return c?.canonical === false ? `<span title="${esc(c.candidate)}: not yet a canonical taxonomy id">${esc(nice(id))} (candidate id)</span>`
+      : `<span title="${esc(c?.problem ? `${id}: ${c.problem} ${c.solution}` : id)}">${esc(nice(id))}</span>`; };
+  const chip = d => showWhy && d ? `<p class="pg-why">${label(d.pattern)} ${d.nearest
     ? `from the 3 nearest real sections on the map: ${esc([...new Set(d.example_sites)].map(site).join(', '))}`
     : `retrieved from ${d.sections} real sections${d.example_sites?.length ? `, e.g. ${esc(d.example_sites.slice(0, 3).map(site).join(', '))}` : ''}`}</p>` : '';
   const warn = sec => sec.warning?.length ? `<div class="pg-warn"><b>Contains ${esc(sec.warning.map(w => nice(w.allergen)).join(' and '))}. Not for a ${esc(nice(sec.warning[0].allergen).replace(/s$/, ''))} allergy.</b>
@@ -172,7 +184,7 @@ export function renderPage({ name, plan, lines, facts, recipe, design, k, change
     const foot = sec.concern === 'allergy' && lines['trust.sources'] ? `<p class="pg-src">${mark('trust.sources')}</p>` : ''; // where the allergy facts come from
     return `<section class="pg-sec p-${d.pattern}" data-concern="${sec.concern}">${chip(d)}${warn(sec)}${tpl({ ...base, sec })}${foot}</section>`;
   }).join('');
-  return `<article class="pg${k.grain ? ' pg-grain' : ''}${k.v.density >= 0.6 ? ' pg-dense' : ''}" style="${pageCss(k)}">${hero}${body}</article>`;
+  return `<article class="pg${k.grain ? ' pg-grain' : ''}${k.v.density >= 0.6 ? ' pg-dense' : ''}" style="${pageCss(k)}">${showWhy ? paletteWhy(k) : ''}${hero}${body}</article>`;
 }
 
 // The page as shipped: current wording only. No struck-out old lines, highlights or source captions, whatever is passed in.

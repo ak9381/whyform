@@ -37,7 +37,7 @@ test('rendered page: no "en:" in visible text, before or after the whey change',
   const old = wf.lines(US);
   const res = wf.edit(US, { swap: 'en:pea-protein', with: 'en:whey-protein-isolate' });
   const plan = wf.pagePlan(US, 'allergy-parent');
-  const args = { name: wf.productName(US), plan, lines: wf.lines(US), facts: wf.facts(US), k: decode(NEUTRAL),
+  const args = { name: wf.productName(US), plan, lines: wf.lines(US), facts: wf.facts(US), k: decode(NEUTRAL, wf.palettes()),
     recipe: wf.recipe(US).map(r => r.kind === 'part' ? r : { ...r, note: '' }), changed: new Set(res.lines.map(l => l.claim)), old,
     design: { hero: { pattern: 'split-hero', sections: 3, example_sites: ['a.example'] }, ...Object.fromEntries(plan.map(s => [s.concern, { pattern: 'faq-accordion', sections: 3, example_sites: ['a.example'] }])) } };
   for (const html of [renderPage(args), cleanPage(args)]) assert.ok(!/\ben:/.test(visible(html)), visible(html).match(/.{30}\ben:.{30}/)?.[0]);

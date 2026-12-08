@@ -38,7 +38,7 @@ function renderAll(wf, pid, where, changed = new Set(), old = {}) {
       const d = { pattern, sections: 3, example_sites: ['ideo', 'clickup'] };
       const design = { hero: d, ...Object.fromEntries(plan.map(s => [s.concern, d])) };
       for (const copy of [0.1, 0.9]) {
-        const args = { name, plan, lines, facts, recipe, design, k: decode({ ...NEUTRAL, copy }), changed, old };
+        const args = { name, plan, lines, facts, recipe, design, k: decode({ ...NEUTRAL, copy }, wf.palettes()), changed, old };
         clean(renderPage(args), `${where} page ${v.id} ${pattern}`);
         clean(cleanPage(args), `${where} clean page ${v.id} ${pattern}`);
       }

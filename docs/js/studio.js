@@ -266,7 +266,7 @@ function startTaste() {
       const a = { ...answers, [p.dim]: pole.end ? 0.85 : 0.15 };
       const [x, y] = posFor(a, info);
       const design = wf.designAt(pid(), state.viewer, x, y, plan);
-      const k = decode({ ...NEUTRAL, ...a, ...styleAt(x, y, info), ...Object.fromEntries(STYLE_DIMS.map(d => [d, a[d] ?? 0.5])) });
+      const k = decode({ ...NEUTRAL, ...a, ...styleAt(x, y, info), ...Object.fromEntries(STYLE_DIMS.map(d => [d, a[d] ?? 0.5])) }, wf.palettes());
       return `<div class="opt" role="button" tabindex="0" data-end="${pole.end}" aria-label="${esc(pole.label)}">
         <div class="thumb" aria-hidden="true">${renderPage({ name: wf.productName(pid()), plan, lines, facts, recipe, design, k, interactive: false, showWhy: false })}</div>
         <div class="cap"><b>${esc(pole.label)}</b><span title="${esc(pole.technique)}">${esc(nice(pole.technique))}</span></div></div>`;
@@ -406,10 +406,10 @@ function draw(x, y) {
   const [design, cached] = designFor(x, y);
   state.design = design;
   const t1 = performance.now();
-  const k = decode(styleAt(x, y, state.info));
+  const k = decode(styleAt(x, y, state.info), wf.palettes());
   const lines = wf.lines(pid());
   $('#viewPage').innerHTML = renderPage({ name: wf.productName(pid()), plan: state.plan, lines, facts: wf.facts(pid()), recipe: recipeNotes(wf, pid()),
-    design: state.design, k, changed: state.changed, old: state.old, showWhy: state.showWhy });
+    design: state.design, k, changed: state.changed, old: state.old, showWhy: state.showWhy, cards: wf.patternCards() });
   $('#surfaces').innerHTML = renderSurfaces({ lines, changed: state.changed, old: state.old });
   map.strings(state.design);
   const t2 = performance.now();
@@ -721,12 +721,12 @@ function shipUrl() {
 }
 function shipKit() {
   const p = state.pos?.[state.market] || posFor({}, state.info);
-  return brandKit(decode(styleAt(p[0], p[1], state.info)), wf.productName(pid()));
+  return brandKit(decode(styleAt(p[0], p[1], state.info), wf.palettes()), wf.productName(pid()));
 }
 function cleanPage() {
   const p = state.pos?.[state.market] || posFor({}, state.info);
   return cleanHtml({ name: wf.productName(pid()), plan: state.plan, lines: wf.lines(pid()), facts: wf.facts(pid()), recipe: recipeNotes(wf, pid()),
-    design: state.design, k: decode(styleAt(p[0], p[1], state.info)) });
+    design: state.design, k: decode(styleAt(p[0], p[1], state.info), wf.palettes()) });
 }
 async function pageHtml() {
   const css = await fetch('css/whyform.css').then(r => { if (!r.ok) throw new Error(`css/whyform.css: HTTP ${r.status}`); return r.text(); });
@@ -745,9 +745,9 @@ function renderShip() {
   const copy = `${adTxt}Google title: ${l['seo.title']}\nGoogle description: ${l['seo.description']}\nAnswer engines: ${l['aeo.answer']}\nEmail subject: ${l['email.subject']}\n`;
   const mcp = JSON.stringify({ mcpServers: { whyform: { command: 'python', args: ['-m', 'whyform.mcp'], cwd: '/path/to/whyform' } } }, null, 2);
   const kit = shipKit(), url = shipUrl();
-  const { wordmarkSvg, ...brand } = kit;
+  const { wordmarkSvg, tokens, css: brandCss, md: brandMd, ...brand } = kit;
   const kw = keywordsTxt(keywords(wf, pid()));
-  const swatches = Object.entries(kit.palette).map(([n, c]) => `<span class="ship-sw" style="background:${c}" title="${n} ${c}"></span>`).join('');
+  const swatches = kit.palette.colours.map(c => `<span class="ship-sw" style="background:${c.hex}" title="${c.role} ${c.hex}, ${c.ratio}:1 against ${c.on}"></span>`).join('');
   const row = (file, what, preview = '') => `<li class="ship-row"><div><b>${file}</b><p>${what}</p>${preview}</div>
     <button class="pill small" type="button" data-dl="${file}" aria-label="Download ${file}">Download</button></li>`;
   const files = {
@@ -758,6 +758,9 @@ function renderShip() {
     'robots.txt': ['text/plain', () => robotsTxt(url)],
     'llms.txt': ['text/plain', () => llmsTxt(l, f, name)],
     'brand.json': ['application/json', () => JSON.stringify(brand, null, 2)],
+    'tokens.json': ['application/json', () => tokens],
+    'brand.css': ['text/css', () => brandCss],
+    'brand.md': ['text/markdown', () => brandMd],
     'wordmark.svg': ['image/svg+xml', () => wordmarkSvg],
     'product.png': ['image/png', () => fetch('img/product.png').then(r => { if (!r.ok) throw new Error(`img/product.png: HTTP ${r.status}`); return r.arrayBuffer(); })],
     'keywords.txt': ['text/plain', () => kw],
@@ -770,7 +773,10 @@ function renderShip() {
     ${row('copy.txt', 'Ads, search and email copy, and the AI answer as plain text for the visible page.', `<pre class="sf-code">${esc(copy)}</pre>`)}
     ${row('sitemap.xml', 'One entry for the page address, dated today.')}
     ${row('robots.txt', 'Lets every crawler in and points to the sitemap.')}
-    ${row('brand.json', `Palette, type and voice from your taste. Display face: ${esc(kit.type.display)}.`, `<div class="ship-sws">${swatches}</div>`)}
+    ${row('brand.json', `Palette, type and voice from your taste. Colours: ${esc(kit.palette.name)}. Display face: ${esc(kit.type.display)}.`, `<div class="ship-sws">${swatches}</div>`)}
+    ${row('tokens.json', 'The colours as W3C design tokens, each with its role, use and contrast. Figma token plugins such as Tokens Studio read this format.')}
+    ${row('brand.css', 'The colours as CSS variables.')}
+    ${row('brand.md', 'Each colour with its role, use and contrast ratio, and why your taste picked this palette.', `<pre class="sf-code">${esc(kit.md)}</pre>`)}
     ${row('wordmark.svg', 'The product name in your display face and brand colour.', `<div class="ship-wm">${wordmarkSvg}</div>`)}
     ${row('product.png', 'The drawn wrapper as a 1200 by 1200 image. The product schema points to it.')}
     ${row('keywords.txt', 'Search phrases taken from the facts and the reader worries. Search volumes not measured.', `<pre class="sf-code">${esc(kw)}</pre>`)}

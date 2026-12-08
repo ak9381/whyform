@@ -286,6 +286,24 @@ export class Whyform {
     return [...dims.values()];
   }
 
+  // House palettes (visual-taxonomy, cited by file and line), each with its genre rule and the taste poles that
+  // suggest it. palette.js picks one for a taste and derives its colour roles.
+  palettes() {
+    if (this._palettes) return this._palettes; // static data: read once
+    const sug = this.query('MATCH (d:TasteDim)-[e:POLE]->(t:TastePole)-[s:SUGGESTS]->(p:Palette) '
+      + 'RETURN p.id AS p, d.id AS dim, e.end AS end, t.id AS pole, s.why AS why, s.rank AS rank ORDER BY rank');
+    return this._palettes = this.query('MATCH (p:Palette)-[:FOR_GENRE]->(g:Genre) RETURN properties(p) AS p, g.id AS genre, g.name AS genre_name, '
+      + 'g.palette_rule AS rule ORDER BY p.line')
+      .map(r => ({ ...r.p, genre: r.genre, genre_name: r.genre_name, rule: r.rule,
+        suggests: sug.filter(s => s.p === r.p.id).map(({ p, ...s }) => s) }));
+  }
+
+  // Pattern cards: canonical or a provisional candidate, and the problem each canonical pattern solves (visual-taxonomy).
+  patternCards() {
+    return this._cards ??= Object.fromEntries(this.query('MATCH (p:Pattern) RETURN p.id AS id, p.canonical AS canonical, '
+      + 'p.candidate AS candidate, p.problem AS problem, p.solution AS solution').map(r => [r.id, r]));
+  }
+
   // ---------- edit ----------
 
   edit(pid, change) {

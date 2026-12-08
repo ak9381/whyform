@@ -32,10 +32,24 @@ test('ship: llms.txt has the three sections', async () => {
   assert.ok(txt.startsWith(`# ${wf.productName(US)}\n\n> ${wf.lines(US)['aeo.answer']}`));
 });
 
-test('ship: brand kit palette equals decode() for a fixed taste', () => {
-  const k = decode({ voice: 0.2, colour: 0.8, texture: 0.7, signal: 0.6, copy: 0.3, density: 0.4 });
+test('ship: brand kit palette equals decode() for a fixed taste, with tokens, CSS and brand.md', async () => {
+  const wf = await load();
+  const k = decode({ voice: 0.2, colour: 0.8, texture: 0.7, signal: 0.6, copy: 0.3, density: 0.4 }, wf.palettes());
   const kit = brandKit(k, 'Daybreak Choco Almond Bar');
-  assert.deepEqual(kit.palette, { ink: k.ink, paper: k.paper, brand: k.brand, soft: k.soft });
+  assert.equal(kit.palette.id, 'chilli-leaf'); // colour 0.8 is the strongest lean: vivid
+  assert.deepEqual(Object.fromEntries(kit.palette.colours.map(c => [c.role, c.hex])),
+    { bg: k.paper, surface: k.soft, text: k.ink, muted: k.muted, border: k.palette.roles.border, support: k.palette.roles.support,
+      accent: k.brand, on_accent: k.onBrand });
+  const tokens = JSON.parse(kit.tokens)['daybreak-choco-almond-bar'].color;
+  assert.deepEqual(Object.keys(tokens), kit.palette.colours.map(c => c.role));
+  for (const c of kit.palette.colours) {
+    assert.equal(tokens[c.role].$value, c.hex);
+    assert.ok(tokens[c.role].$description.includes(`${c.ratio}:1`));
+    assert.ok(kit.md.includes(`| ${c.role.replace('_', ' ')} | ${c.hex} | ${c.ratio}:1`), c.role);
+    assert.ok(kit.css.includes(`--brand-${c.role.replace('_', '-')}:${c.hex};`), c.role);
+  }
+  assert.ok(kit.md.includes('Rule for d2c food, snacks and beverages: A warm light ground'));
+  assert.ok(!/[\u2013\u2014]/.test(kit.md.replace(kit.palette.rule, '')), 'no em or en dashes in our own text');
   assert.equal(kit.type.display, 'Instrument Serif');
   assert.equal(kit.voice.length, 3);
   assert.ok(kit.wordmarkSvg.includes(`fill="${k.brand}"`));

@@ -19,7 +19,7 @@ test('tagline: the hero shows the claim, and it follows the whey change', async 
   assert.ok(!read('docs/js/page.js').toString().includes('Nothing else to hide'));
   const wf = await load();
   const page = () => renderPage({ name: wf.productName(US), plan: [], lines: wf.lines(US), facts: wf.facts(US), recipe: [],
-    design: { hero: { pattern: 'split-hero' } }, k: decode({ ...NEUTRAL, copy: 0.9 }) });
+    design: { hero: { pattern: 'split-hero' } }, k: decode({ ...NEUTRAL, copy: 0.9 }, wf.palettes()) });
   assert.match(page(), /Nothing in it comes from an animal\./);
   const res = wf.edit(US, WHEY);
   assert.ok(res.lines.some(l => l.claim === 'hero.tagline'));
@@ -54,7 +54,7 @@ test('try chips: "Lower the price" counts as applied while the price it set stil
 test('try chips: a repeat press restores that change\'s page highlights (whey, milk solids, whey)', async () => {
   const wf = await load();
   const page = ({ changed, old }) => renderPage({ name: wf.productName(US), plan: [], lines: wf.lines(US), facts: wf.facts(US), recipe: [],
-    design: { hero: { pattern: 'split-hero' } }, k: decode({ ...NEUTRAL, copy: 0.9 }), changed, old });
+    design: { hero: { pattern: 'split-hero' } }, k: decode({ ...NEUTRAL, copy: 0.9 }, wf.palettes()), changed, old });
   const story = { old: wf.lines(US), res: wf.edit(US, WHEY) };
   const milk = { old: wf.lines(US), res: wf.edit(US, MILK) };
   assert.doesNotMatch(page(highlights(milk)), /pg-new/, 'milk solids rewrote nothing, so nothing is marked');
