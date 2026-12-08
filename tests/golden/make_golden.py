@@ -51,6 +51,7 @@ SCENARIOS = {
     'us-rename': (US, [{'edit': {'fact': 'name', 'value': v}} for v in (' Acme <b>"Oat"</b> & Co ', '', '   ', 'x' * 61, 'two\nlines', 42,
                                                                      None, 'Ünïcode bar', "Bar $& $' $` $$ it", '🍫' * 40, '🍫' * 61,
                                                                      'a\u2028b', 'a\u202eb', '\ufeffa', 'a\u0085', 'a\x9fb', ' \t\u00a0Nbsp bar\u00a0 \n',
+                                                                     '\u200b', '\u00a0', '\u200b\u200d\u2060', '\u00ad', 'a\u200bb',
                                                                      'Dollar $1 bar')]),  # the name is a fact; bad ones change nothing
     'refused-values': (US, [{'edit': {'fact': k, 'value': v}} for k, v in (
         ('mrp', 0), ('mrp', -10), ('mrp', 'abc'), ('mrp', None), ('mrp', True), ('sale_pct', 100), ('code_pct', -1),

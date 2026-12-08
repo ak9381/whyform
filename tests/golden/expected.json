@@ -13795,6 +13795,36 @@
     {
      "edit": {
       "fact": "name",
+      "value": "​"
+     }
+    },
+    {
+     "edit": {
+      "fact": "name",
+      "value": " "
+     }
+    },
+    {
+     "edit": {
+      "fact": "name",
+      "value": "​‍⁠"
+     }
+    },
+    {
+     "edit": {
+      "fact": "name",
+      "value": "­"
+     }
+    },
+    {
+     "edit": {
+      "fact": "name",
+      "value": "a​b"
+     }
+    },
+    {
+     "edit": {
+      "fact": "name",
       "value": "Dollar $1 bar"
      }
     }
@@ -14047,6 +14077,18 @@
      ]
     },
     {
+     "error": "The product name must be 1 to 60 characters on one line. Nothing was changed."
+    },
+    {
+     "error": "The product name must be 1 to 60 characters on one line. Nothing was changed."
+    },
+    {
+     "error": "The product name must be 1 to 60 characters on one line. Nothing was changed."
+    },
+    {
+     "error": "The product name must be 1 to 60 characters on one line. Nothing was changed."
+    },
+    {
      "reachable_facts": [],
      "changed_facts": [
       "name"
@@ -14055,7 +14097,7 @@
       {
        "claim": "seo.title",
        "before": " Nbsp bar  | Vegan · No dairy ingredients · Gluten-free",
-       "after": "Dollar $1 bar | Vegan · No dairy ingredients · Gluten-free",
+       "after": "a​b | Vegan · No dairy ingredients · Gluten-free",
        "was_approved": false,
        "path": [
         "name",
@@ -14065,7 +14107,7 @@
       {
        "claim": "aeo.answer",
        "before": "Is  Nbsp bar  vegan? Yes. It contains nuts.",
-       "after": "Is Dollar $1 bar vegan? Yes. It contains nuts.",
+       "after": "Is a​b vegan? Yes. It contains nuts.",
        "was_approved": false,
        "path": [
         "name",
@@ -14075,6 +14117,48 @@
       {
        "claim": "email.subject",
        "before": "20% off  Nbsp bar  (vegan)",
+       "after": "20% off a​b (vegan)",
+       "was_approved": false,
+       "path": [
+        "name",
+        "email.subject"
+       ]
+      }
+     ],
+     "untouched_approved": [
+      "faq.returns",
+      "hero.badges"
+     ]
+    },
+    {
+     "reachable_facts": [],
+     "changed_facts": [
+      "name"
+     ],
+     "lines": [
+      {
+       "claim": "seo.title",
+       "before": "a​b | Vegan · No dairy ingredients · Gluten-free",
+       "after": "Dollar $1 bar | Vegan · No dairy ingredients · Gluten-free",
+       "was_approved": false,
+       "path": [
+        "name",
+        "seo.title"
+       ]
+      },
+      {
+       "claim": "aeo.answer",
+       "before": "Is a​b vegan? Yes. It contains nuts.",
+       "after": "Is Dollar $1 bar vegan? Yes. It contains nuts.",
+       "was_approved": false,
+       "path": [
+        "name",
+        "aeo.answer"
+       ]
+      },
+      {
+       "claim": "email.subject",
+       "before": "20% off a​b (vegan)",
        "after": "20% off Dollar $1 bar (vegan)",
        "was_approved": false,
        "path": [
@@ -14090,6 +14174,61 @@
     }
    ],
    "ads": [
+    {
+     "headlines": [
+      "Vegan. No dairy ingredients",
+      "Gluten-free",
+      "20% off today"
+     ],
+     "descriptions": [
+      "Vegan. No dairy ingredients. Gluten-free. Snack without the guesswork.",
+      "20% off today. 30-day easy returns."
+     ]
+    },
+    {
+     "headlines": [
+      "Vegan. No dairy ingredients",
+      "Gluten-free",
+      "20% off today"
+     ],
+     "descriptions": [
+      "Vegan. No dairy ingredients. Gluten-free. Snack without the guesswork.",
+      "20% off today. 30-day easy returns."
+     ]
+    },
+    {
+     "headlines": [
+      "Vegan. No dairy ingredients",
+      "Gluten-free",
+      "20% off today"
+     ],
+     "descriptions": [
+      "Vegan. No dairy ingredients. Gluten-free. Snack without the guesswork.",
+      "20% off today. 30-day easy returns."
+     ]
+    },
+    {
+     "headlines": [
+      "Vegan. No dairy ingredients",
+      "Gluten-free",
+      "20% off today"
+     ],
+     "descriptions": [
+      "Vegan. No dairy ingredients. Gluten-free. Snack without the guesswork.",
+      "20% off today. 30-day easy returns."
+     ]
+    },
+    {
+     "headlines": [
+      "Vegan. No dairy ingredients",
+      "Gluten-free",
+      "20% off today"
+     ],
+     "descriptions": [
+      "Vegan. No dairy ingredients. Gluten-free. Snack without the guesswork.",
+      "20% off today. 30-day easy returns."
+     ]
+    },
     {
      "headlines": [
       "Vegan. No dairy ingredients",

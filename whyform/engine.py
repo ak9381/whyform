@@ -16,6 +16,7 @@ import json
 import math
 import re
 import os
+import unicodedata
 import relate
 from . import pricing
 from .claims import CLAIMS, fill, render
@@ -27,6 +28,14 @@ EDITABLE = pricing.BASE + EXTRA + ['name']
 NAME_MAX = 60  # code points
 # Control, line or paragraph separators, BOM and bidi overrides: never in a name (JS: NAME_BAD in engine.js, same class).
 NAME_BAD = re.compile('[\x00-\x1f\x7f-\x9f\u2028\u2029\ufeff\u202a-\u202e\u2066-\u2069]')
+# Unicode White_Space (the JS \p{White_Space} set). A name needs one character outside it that is not a format (Cf) one.
+WHITE_SPACE = set('\t\n\x0b\x0c\r \x85\xa0\u1680\u2000\u2001\u2002\u2003\u2004\u2005\u2006\u2007\u2008\u2009\u200a\u2028\u2029\u202f\u205f\u3000')
+
+
+def visible(v):
+    return any(ch not in WHITE_SPACE and unicodedata.category(ch) != 'Cf' for ch in v)
+
+
 # What each editable fact may hold: (test, plain words). Checked before any write, so a bad value changes nothing.
 VALID = {
     'mrp': (lambda v: v > 0, 'a price above 0'),
@@ -49,7 +58,7 @@ def check_fact(key, v):
         raise ValueError(f"{key!r} is derived or unknown; edit one of {EDITABLE}")
     if key == 'name':  # plain text on one line; every surface escapes it where it lands
         v = v.strip(' \t\n\r\f\v') if isinstance(v, str) else ''  # ASCII whitespace only, as the browser
-        if not 0 < len(v) <= NAME_MAX or NAME_BAD.search(v):
+        if not 0 < len(v) <= NAME_MAX or NAME_BAD.search(v) or not visible(v):
             raise ValueError(f'The product name must be 1 to {NAME_MAX} characters on one line. Nothing was changed.')
         return v
     if key == 'in_stock':

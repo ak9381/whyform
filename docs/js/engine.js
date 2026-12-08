@@ -10,6 +10,8 @@ const EDITABLE = [...BASE, ...EXTRA, 'name'];
 export const NAME_MAX = 60; // code points
 // Control, line or paragraph separators, BOM and bidi overrides: never in a name (Python: engine.NAME_BAD, same class).
 const NAME_BAD = /[\x00-\x1f\x7f-\x9f\u2028\u2029\ufeff\u202a-\u202e\u2066-\u2069]/u;
+// A visible character: not Unicode whitespace (White_Space) and not a format character (Cf). Python: engine.visible.
+const VISIBLE = /[^\p{White_Space}\p{Cf}]/u;
 // What each editable fact may hold: [test, plain words]. Checked before any write (Python: engine.VALID).
 const VALID = {
   mrp: [v => v > 0, 'a price above 0'],
@@ -27,7 +29,7 @@ export function checkFact(key, v) {
   if (!EDITABLE.includes(key)) throw new Error(`${repr(key)} is derived or unknown; edit one of [${EDITABLE.map(repr).join(', ')}]`);
   if (key === 'name') { // plain text on one line; every surface escapes it where it lands
     const n = typeof v === 'string' ? v.replace(/^[ \t\n\r\f\v]+|[ \t\n\r\f\v]+$/g, '') : ''; // ASCII whitespace only, as Python
-    if (!(n && [...n].length <= NAME_MAX) || NAME_BAD.test(n)) throw new Error(`The product name must be 1 to ${NAME_MAX} characters on one line. Nothing was changed.`);
+    if (!(n && [...n].length <= NAME_MAX) || NAME_BAD.test(n) || !VISIBLE.test(n)) throw new Error(`The product name must be 1 to ${NAME_MAX} characters on one line. Nothing was changed.`);
     return n;
   }
   if (key === 'in_stock') {
