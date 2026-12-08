@@ -176,12 +176,33 @@ class Docs(unittest.TestCase):
         self.has(README, re.escape(f"`docs/data/graph.json` is {n(os.path.getsize(os.path.join(ROOT, 'docs', 'data', 'graph.json')))} bytes"),
                  'export size')
 
-    def test_readme_leads_with_the_real_data_result_and_two_result_tables(self):
+    def test_readme_order_and_two_result_tables(self):
         doc = self.docs[README]
-        self.assertLess(doc.index('Bar 00102469 declares milk'), doc.index('## Why this matters'))
-        self.assertLess(doc.index('## Review in 60 seconds'), doc.index('## Second feature: design the page by dragging'))
+        self.assertTrue(doc.splitlines()[4].startswith('**The problem, in 10 seconds.**'))
+        heads = ['## Review in 60 seconds', '## How the domain graph was built', '## Why this is more than a lookup',
+                 '## Results', '## Try it on your own product', '## Limits', '## Prior work, tools and AI use']
+        self.assertEqual([doc.index(h) for h in heads], sorted(doc.index(h) for h in heads))
+        self.assertLess(doc.index('Bar 00102469 declares milk'), doc.index('## Results'))
+        self.assertNotIn('Second feature', doc)
         results = doc[doc.index('## Results'):doc.index('## Where the data lives')]
         self.assertEqual(sum(1 for line in results.splitlines() if re.match(r'\|[-|]+\|$', line)), 2)
+
+    def test_schema_counts_table(self):
+        import collections
+        g = json.loads(read('docs', 'data', 'graph.json'))
+        labels = collections.Counter(l for ls, _ in g['nodes'] for l in ls)
+        types = collections.Counter(r[0] for r in g['rels'])
+        doc = self.docs[README]
+        table = doc[doc.index('| Node label | Count |'):doc.index('**What the graph models:**')]
+        got_l, got_t = {}, {}
+        for line in table.splitlines()[2:]:
+            cells = [c.strip().strip('`') for c in line.strip().strip('|').split('|')]
+            if cells[0]:
+                got_l[cells[0]] = int(cells[1].replace(',', ''))
+            if len(cells) > 2 and cells[2]:
+                got_t[cells[2]] = int(cells[3].replace(',', ''))
+        self.assertEqual(got_l, dict(labels))
+        self.assertEqual(got_t, dict(types))
 
     def test_taxonomy_depth(self):
         d = res('taxonomy-depth.json')
@@ -256,6 +277,74 @@ class Builder(unittest.TestCase):
                          'check as first built.')
         self.assertTrue(o['h4']['passed'])
         self.assertIn(f"Spent on model calls so far: {o['c1']['total_usd']:.2f} dollars.", doc)
+
+    def test_no_owner_wording_before_the_real_run(self):
+        real = self.o['runs']['real_run']
+        owner = real['kind'] == 'real' and real['status'] == 'complete'
+        doc = read(README)
+        self.assertIn('<!-- FOOD-001 START', doc)
+        self.assertIn('<!-- FOOD-001 END -->', doc)
+        if not owner:  # the marked paragraph is switched only once food-001 is committed
+            for name in (README, 'DEVPOST.md'):
+                text = read(name)
+                self.assertNotIn('Planned by Claude. Approved by the owner.', text.replace('"Built by the Whyform builder. '
+                                 'Planned by Claude. Approved by the owner.', ''), name)
+                self.assertIn('not committed yet', text, name)
+
+
+STORY = ('README.md', 'DEVPOST.md', 'VIDEO.md')
+BANNED = r'\bprevent(s|ed)?\b|keeps learning|\branks\b|autonomous|single biggest|conversion|revenue|more traffic|guarantee'
+
+
+class Story(unittest.TestCase):
+    """README, DEVPOST and the video script tell one story with the same numbers and the same honesty rules."""
+
+    def test_banned_words_and_dashes(self):
+        for name in STORY:
+            text = read(name)
+            self.assertNotRegex(text, '[\u2013\u2014]', name)
+            self.assertNotRegex(text.lower(), BANNED, name)
+            for line in text.splitlines():  # Neo4j only on the hackathon entry line and the third-party line
+                if 'Neo4j' in line:
+                    self.assertTrue('Relate by Neo4j Hackathon entry' in line or 'Apache-2.0, Neo4j)' in line, line)
+            # "safe" only inside "safety check"
+            self.assertEqual(re.findall(r'\bsafe\w*', text.lower()), ['safety'] * len(re.findall(r'\bsafe\w*', text.lower())), name)
+            if name != 'VIDEO.md':
+                self.assertIn('not affiliated with neo4j', text.lower(), name)
+
+    def test_every_number_comes_from_the_readme_or_results(self):
+        """Each number in DEVPOST.md and VIDEO.md appears in README.md or a results file."""
+        pool = read(README) + ''.join(read('results', f) for f in os.listdir(os.path.join(ROOT, 'results')))
+        own = {'110', '1440', '900', '260', '1.5', '2', '1', '4', '3', '5'}  # video length, screen size, word cap, seconds, list and step numbers
+        for name in ('DEVPOST.md', 'VIDEO.md'):
+            text = re.sub(r'\b\d:\d\d\b|Spoken words: .*', '', read(name))  # time codes; the word count is checked below
+            text = re.sub(r'https?://\S+|github\.com/\S+|`[^`]*`', '', text)
+            missing = sorted({num.rstrip('.,') for num in re.findall(r'(?<![\w.])\d[\d,.]*\d%?|(?<![\w.])\d%?', text)}
+                             - own - {'2024', '2026', '9'})
+            self.assertEqual([x for x in missing if x not in pool], [], name)
+
+    def test_video_numbers_and_length(self):
+        v, rec, d = read('VIDEO.md'), res('recalls.json')['pass_rule'], res('design-browser.json')
+        self.assertIn(f"Walk {rec['walk']} of {rec['n']} records, one hop {rec['one_hop']}.", v)
+        words = {20: 'twenty', 40: 'forty', 0: 'none'}
+        self.assertIn(f"On {words[rec['n']]} FDA recall records that print their ingredients, the walk derives the "
+                      f"undeclared milk in {words[rec['walk']]}. One hop, in {words[rec['one_hop']]}.", v)
+        self.assertIn(f"{d['p50_ms']} ms at p50, Relate WebAssembly, n = {d['n']} positions.", v)
+        self.assertIn('pea protein to whey', v)
+        rows = [l.split('|')[3] for l in v.splitlines() if re.match(r'\| [01]:\d\d to', l)]
+        count = {}
+        for ver in ('A', 'B'):
+            total = 0
+            for sp in rows:
+                if 'Version A' in sp:
+                    sp = sp.split('Version B:')[0] if ver == 'A' else sp.split('Version B:')[1]
+                total += sum(len(q.split()) for q in re.findall(r'"([^"]+)"', sp))
+            count[ver] = total
+        self.assertIn(f"Spoken words: {count['A']} with version A, {count['B']} with version B", v)
+        self.assertLess(max(count.values()), 260)
+        self.assertTrue(v.rstrip().count('whyform.pages.dev') >= 2)
+        last = rows[-1]
+        self.assertIn('Vibe marketing, with receipts.', last)
 
 
 if __name__ == '__main__':
