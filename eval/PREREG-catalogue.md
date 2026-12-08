@@ -129,3 +129,5 @@ Note (added 8 Dec 2026, Task 30): a 20th line, trust.sources, was added on 8 Dec
 sets. It is a template line in `data/packs/food.claims.json`, not a code render in `CLAIMS`, and its fact (`sources`)
 is not a food fact, so the eight catalogue lines are unchanged. The `ad.price` change of the same day is not a catalogue
 line either. This eval was not rerun for it.
+
+Correction (added 8 Dec 2026, Task 30): the note above says this eval was not rerun. It was rerun by `bash repro.sh` after the Task 30 changes, and every count (lines, misses, miss causes, depth) is unchanged; only timings and dates differ.
