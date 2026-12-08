@@ -4,6 +4,34 @@
 export const DECISIONS = ['approve', 'reject', 'use', 'ask'];
 export const FALLBACK = 'Builder: a fixed pipeline. No AI model ran.';
 export const SAVED_NOTE = 'Approvals are saved to a file you commit. Nothing is uploaded.';
+export const BUILT_TITLE = 'What this graph was built from';
+export const PICK_LABEL = 'Have a builder run? Open its plan.json to approve it.';
+export const NOT_PLAN = 'This is not a plan the builder wrote.';
+export const PLAN_MAX = 200; // needs; a bigger file is not a plan a person reads item by item
+
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+export const link = url => /^https:\/\//.test(url || '') ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(url)}</a>` : esc(url);
+
+// The shape planItems and mappingWords read. Anything else is refused before it is drawn.
+export function isPlan(j) {
+  return Boolean(j) && Array.isArray(j.needs) && j.needs.length > 0 && j.needs.length <= PLAN_MAX
+    && j.needs.every(n => n && Array.isArray(n.sources) && n.sources.every(s => s && typeof s.source_id === 'string'
+      && (!s.mapping || (Array.isArray(s.mapping.fields) && Array.isArray(s.mapping.feeds_facts) && Array.isArray(s.mapping.used_by_claims)))));
+}
+
+// With no builder run in the graph: the committed build's sources, each approved by the lock file, not by a person.
+const BUILT_Q = 'MATCH (r:Run {id: "build"})-[i:IMPORTED]->(s:Source) OPTIONAL MATCH (r)-[:DECIDED]->(a:Approval)-[:OF]->(s) '
+  + 'RETURN s.id AS id, s.name AS name, s.licence AS licence, s.url AS url, s.pinned AS pinned, a.by AS by, a.at AS at, '
+  + 'i.nodes AS nodes, i.rels AS rels ORDER BY id';
+export const builtFrom = wf => wf.query(BUILT_Q);
+export function builtFromHtml(rows) {
+  return rows.map(s => `<div class="gate-src">
+    <p><b>${esc(s.name)}</b> · ${esc(s.licence)} · ${link(s.url)}</p>
+    <p class="mono gate-pin">Pinned: ${esc(s.pinned)}</p>
+    <ul><li>${s.by === 'lock file' ? `Pinned in the committed lock file, ${esc(String(s.at || '').slice(0, 10))}. Not a decision made in a builder run.` : 'No decision recorded.'}</li></ul>
+    <p class="mono">Imported ${Number(s.nodes).toLocaleString('en-US')} nodes and ${Number(s.rels).toLocaleString('en-US')} relationships.</p>
+  </div>`).join('');
+}
 
 // Every source and every mapping in a plan, as items the owner decides on (Python: whyform/builder/gate.py items).
 export function planItems(plan) {

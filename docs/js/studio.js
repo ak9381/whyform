@@ -7,7 +7,8 @@ import { loadCatalogue, touched, facts, lines, apply, cause, allergenPath, barSe
 import { drawRipple } from './ripple.js';
 import { metaTags, sitemapXml, robotsTxt, llmsTxt, brandKit, keywords, keywordsTxt, jsonld as shipJsonld } from './shippack.js';
 import { STEPS, NEXT, BECAUSE, clearStale, applied } from './journey.js';
-import { planItems, checkDecision, approvalsJsonl, proposedChip, mappingWords, runChip, decisionLine, runEvidence, SAVED_NOTE, openedLabel, sourceChip } from './sources.js';
+import { planItems, checkDecision, approvalsJsonl, proposedChip, mappingWords, runChip, decisionLine, runEvidence, SAVED_NOTE, openedLabel, sourceChip,
+  FALLBACK, BUILT_TITLE, PICK_LABEL, NOT_PLAN, isPlan, link, builtFrom, builtFromHtml } from './sources.js';
 import { nice, plainError, readerName } from './labels.js';
 import { esc, recipeNotes, recipeRows, rivalNote, whyParts, pathHtml, highlights, causeHtml, barHtml, nodeCard, surfaceOf, askFirst, undoOf,
   sectionRoles, topWorry, keepSlots, recallHtml } from './views.js';
@@ -61,11 +62,11 @@ async function boot() {
   }
   const step = { audience: 'reader', studio: 'design', ship: 'grow' }[saved('step')] || saved('step') || 'brief'; // older saved names
   reached = Math.max(0, STEPS.indexOf(step === 'profile' ? 'taste' : step), saved('reached') ?? 0);
-  if (step === 'profile') startProfile(); else go(step);
+  if (step === 'profile') startProfile(); else if (step === 'taste') startTaste(); else go(step); // 'taste' is saved mid-pairs
 }
 
 // ---------- the journey rail: the only navigation ----------
-let stepAt = 0, reached = 0;
+let stepAt = 0, reached = 0, seen = '';
 function setStep(name) {
   const at = stepAt = STEPS.indexOf(name);
   if (at > reached) { reached = at; save('reached', reached); }
@@ -74,12 +75,18 @@ function setStep(name) {
     li.className = i < at ? 'done' : i === at ? 'now' : i === at + 1 && NEXT[name] ? 'next' : '';
     b.disabled = i > reached; // a step opens once it is reached
     if (i === at) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
-    b.title = [i === at + 1 ? NEXT[name] : '', BECAUSE[b.dataset.step] || ''].filter(Boolean).join('. '); // the graph path each step walks
+    b.title = i === at + 1 ? NEXT[name] || '' : ''; // words only: the graph path is the aria-hidden legend under the rail
   });
   const ol = $('.journey ol'), now = ol.children[at]; // on a phone the rail scrolls: keep the current step in view
   if (now) ol.scrollLeft += now.getBoundingClientRect().left - ol.getBoundingClientRect().left - 12;
+  $('#stepPath').textContent = BECAUSE[name] || '';
   document.documentElement.style.setProperty('--rail', `${$('.journey').offsetHeight}px`); // the sticky panel starts below the rail
   save('step', name);
+  // a new step or screen: focus its heading, so a keyboard or screen-reader user hears where they are (not on first load)
+  const sec = document.querySelector('.step:not([hidden]), #studio:not([hidden])'), key = `${sec.id}|${name}`;
+  if (sec.id === 'studio') $('#studioTitle').textContent = $(`.journey button[data-step="${name}"]`).textContent;
+  if (seen && seen !== key) sec.querySelector('h1').focus();
+  seen = key;
 }
 function go(step) {
   if (step === 'brief') startBrief();
@@ -122,7 +129,7 @@ function startBrief() {
     const v = nameIn.value;
     let err = '';
     if (!v.trim()) err = 'Give the product a name.';
-    else try { checkFact('name', v); } catch { err = `Use letters, numbers and spaces, up to ${NAME_MAX} characters.`; }
+    else try { checkFact('name', v); } catch { err = `Up to ${NAME_MAX} characters on one line.`; }
     $('#briefNameErr').textContent = err;
     $('#briefNext').disabled = Boolean(err);
     return !err;
@@ -139,8 +146,7 @@ const gate = { plan: null, brief: null, run: null, decisions: new Map(), editing
 // run.json counts only when it is the opened plan's own run
 const gateRun = () => (gate.run && gate.plan && gate.run.id === gate.plan.run ? gate.run : null);
 const undecided = () => planItems(gate.plan).filter(x => x.source.counted && !gate.decisions.has(x.item));
-const link = url => /^https:\/\//.test(url || '') ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(url)}</a>` : esc(url);
-const OPEN = `<p class="gate-open"><label>Open your run's plan.json, with its run.json and brief.json
+const OPEN = `<p class="gate-open"><label>${esc(PICK_LABEL)} Add its run.json and brief.json too.
   <input type="file" id="planFile" accept=".json,application/json" multiple></label></p>`;
 
 function startGraph() {
@@ -148,12 +154,13 @@ function startGraph() {
   $('#graphBack').onclick = startBrief;
   $('#graphNext').onclick = startTaste;
   const run = lastRun();
-  if (run) paintRun(run); else paintGate();
+  if (run) paintRun(run); else if (gate.plan) paintGate(); else paintBuilt();
   drawGraph();
 }
 
 // The saved run, read-only, from the Run, Need, Source and Approval nodes in the graph.
 function paintRun(run) {
+  $('#graphHow').hidden = false;
   $('#graphTitle').textContent = run.scripted || run.fixture ? 'Here is the plan, from a test run.' : 'Here is the plan the owner approved.';
   $('#graphLabel').textContent = runChip(run);
   $('#graphBody').innerHTML = `<blockquote class="gate-note">${esc(run.note)}</blockquote>` + run.needs.map(n => `
@@ -167,15 +174,21 @@ function paintRun(run) {
 
 const ASK = { reject: 'Why reject it?', use: 'The https URL of the source to use instead', ask: 'Your question for the planner' };
 
+// No builder run in the graph: what the committed build loaded, each source pinned by the lock file. The graph below is
+// already loaded, so nothing here asks for an approval; opening a plan is the secondary action.
+function paintBuilt() {
+  $('#graphTitle').textContent = BUILT_TITLE;
+  $('#graphLabel').textContent = FALLBACK;
+  $('#graphHow').hidden = true;
+  $('#graphBody').innerHTML = `${builtFromHtml(builtFrom(wf))}${OPEN}<p class="gate-err" id="gateErr" aria-live="polite"></p>`;
+  $('#planFile').onchange = openPlan;
+}
+
 // The gate: a plan.json the owner opens from disk, decided item by item, saved as approvals.jsonl.
 function paintGate() {
-  $('#graphTitle').textContent = 'Here is the plan. Approve it.';
-  $('#graphLabel').textContent = gate.plan ? openedLabel(gateRun(), gate.plan) : ''; // no claim about who proposed until a plan is open
-  if (!gate.plan) {
-    $('#graphBody').innerHTML = `${OPEN}<p class="gate-line">Nothing loads until you approve.</p><p class="gate-err" id="gateErr" aria-live="polite"></p>`;
-    $('#planFile').onchange = openPlan;
-    return;
-  }
+  $('#graphTitle').textContent = 'Decide on the plan you opened.';
+  $('#graphLabel').textContent = openedLabel(gateRun(), gate.plan);
+  $('#graphHow').hidden = false;
   const p = gate.plan, rows = planItems(p);
   const row = x => {
     const ed = gate.editing?.item === x.item ? gate.editing.decision : null;
@@ -195,7 +208,7 @@ function paintGate() {
         ${s.mapping ? `<details class="gate-fields"${gate.editing?.item === `${s.source_id}.mapping` || gate.decisions.has(`${s.source_id}.mapping`) ? ' open' : ''}><summary>Fields</summary>
           <p class="gate-map">${esc(mappingWords(s.mapping))}</p>${row(rows.find(x => x.item === `${s.source_id}.mapping`))}</details>` : ''}
       </div>`).join('')}</section>`).join('')
-    + `<p class="gate-line">Nothing loads until you approve.</p>
+    + `<p class="gate-line">Nothing from this plan loads until you approve.</p>
       <p class="step-actions"><button class="pill red" type="button" id="gateApprove">${esc(approveText(undecided().length))}</button>
         <button class="pill ghost" type="button" id="gateDownload"${gate.decisions.size ? '' : ' disabled'}>Download approvals</button></p>
       <p class="gate-saved">Items you rejected, pointed or asked about stay as you set them.</p>
@@ -251,13 +264,13 @@ async function openPlan(ev) {
   try {
     for (const f of ev.target.files) {
       const j = JSON.parse(await f.text());
-      if (Array.isArray(j.needs)) { planItems(j); gate.plan = j; gate.decisions.clear(); gate.editing = null; }
+      if ('needs' in j) { if (!isPlan(j)) throw new Error(NOT_PLAN); gate.plan = j; gate.decisions.clear(); gate.editing = null; }
       else if ('model_calls' in j && typeof j.id === 'string') gate.run = j;
       else if (typeof j.note === 'string') gate.brief = j;
     }
     if (!gate.plan) throw new Error('No plan.json among the files you opened.');
     paintGate();
-  } catch (err) { $('#gateErr').textContent = `This is not a plan the builder wrote. ${err.message}`; }
+  } catch (err) { $('#gateErr').textContent = err.message === NOT_PLAN || err.message.startsWith('No plan') ? err.message : NOT_PLAN; } // no raw parser text
 }
 
 // The graph canvas (the old Graph tab): click any dot to read its source.
@@ -582,6 +595,7 @@ function renderWhy(res, change, ctx, key) {
   const { sum, body, more, pick } = whyParts(res, change, ctx, state.plan);
   whyShell(sum, body, more);
   showStory(key !== `${state.market}|${$('#tryFirst').dataset.try}`);
+  if ($('#tryFirst').parentElement.hidden) why.focus(); // the pressed button is gone: focus its result
   if (!pick) return;
   why.querySelectorAll('.why-list button').forEach(b => b.addEventListener('click', () => {
     why.querySelectorAll('.why-list button').forEach(x => x.classList.toggle('dark', x === b));
@@ -737,9 +751,10 @@ function swapInline(li, part) {
   inp.focus();
   const go1 = () => { const id = toId(inp.value); if (id) doEdit({ swap: old, with: id, ...(part ? { part } : {}) }); };
   inp.addEventListener('input', () => fillList(inp.value));
-  inp.addEventListener('keydown', ev => { if (ev.key === 'Escape') renderFacts(); if (ev.key === 'Enter') { ev.preventDefault(); go1(); } });
+  inp.addEventListener('keydown', ev => { if (ev.key === 'Escape') { renderFacts(); swapButton(old, part)?.focus(); } if (ev.key === 'Enter') { ev.preventDefault(); go1(); } });
   inp.addEventListener('change', go1);
 }
+const swapButton = (id, part) => [...document.querySelectorAll('#viewFacts li[data-id]')].find(li => li.dataset.id === id && (li.dataset.part || undefined) === part)?.querySelector('[data-act="swap"]');
 const toId = v => { v = v.trim().toLowerCase(); return v ? (v.startsWith('en:') ? v : 'en:' + v.replace(/\s+/g, '-')) : null; };
 const fillList = text => { $('#ingList').innerHTML = wf.searchIngredients(text || '', 12).map(x => `<option value="${esc(x.id.startsWith('en:') ? nice(x.id) : x.id)}">${esc(x.name)}</option>`).join(''); };
 $('#addInput').addEventListener('input', ev => fillList(ev.target.value));
@@ -790,7 +805,7 @@ function shipUrl() {
 }
 function shipKit() {
   const p = state.pos?.[state.market] || posFor({}, state.info);
-  return brandKit(decode(styleAt(p[0], p[1], state.info), wf.palettes()), wf.productName(pid()));
+  return brandKit(decode(styleAt(p[0], p[1], state.info), wf.palettes()), wf.productName(pid()), state.market);
 }
 function cleanPage() {
   const p = state.pos?.[state.market] || posFor({}, state.info);
@@ -815,7 +830,8 @@ function renderShip() {
   const google = `Google title: ${l['seo.title']}\nGoogle description: ${l['seo.description']}\n`;
   const answer = `Answer engines: ${l['aeo.answer']}\n`, email = `Email subject: ${l['email.subject']}\n`;
   const copy = adTxt + google + answer + email;
-  const mcp = JSON.stringify({ mcpServers: { whyform: { command: 'python', args: ['-m', 'whyform.mcp'], cwd: '/path/to/whyform' } } }, null, 2);
+  const mcp = JSON.stringify({ mcpServers: { whyform: { url: 'https://whyform-mcp.told-you-so.workers.dev/mcp' } } }, null, 2);
+  const mcpLocal = JSON.stringify({ mcpServers: { whyform: { command: 'python', args: ['-m', 'whyform.mcp'], cwd: '/path/to/whyform' } } }, null, 2);
   const kit = shipKit(), url = shipUrl();
   const { wordmarkSvg, tokens, css: brandCss, md: brandMd, ...brand } = kit;
   const kw = keywordsTxt(keywords(wf, pid()));
@@ -860,23 +876,27 @@ function renderShip() {
     ${row('wordmark.svg', 'The product name in your display face and brand colour.', `<div class="ship-wm">${wordmarkSvg}</div>`)}
     ${row('product.png', 'The drawn wrapper as a 1200 by 1200 image. The product schema points to it.')}
     </ul>
-    <div class="ship-item"><b>Hand it to an agent</b><p>Run Whyform as an MCP server so a coding agent can grow the page through the same graph.</p><pre class="sf-code">${esc(mcp)}</pre></div>`;
+    <div class="ship-item"><b>Hand it to an agent</b><p>Run Whyform as an MCP server so a coding agent can grow the page through the same graph.</p><pre class="sf-code">${esc(mcp)}</pre><p>Hosted, no install: what-if only, nothing is kept. Or run it from a clone:</p><pre class="sf-code">${esc(mcpLocal)}</pre></div>`;
   $('#shipUrl').onchange = () => { renderShip(); $('#shipUrl').focus(); }; // the rerender replaces the input
 }
+const KIT_NOTE = 'Drafts for a person to approve. No traffic or ranking is promised.';
 async function dl(file) {
   const [type, make] = files[file];
-  try { download(file, type, await make()); } catch { $('#kitNote').textContent = 'Your browser blocked the download. Allow downloads for this site and try again.'; }
+  let body;
+  try { body = await make(); } catch { $('#kitNote').textContent = `Could not fetch ${file}. Check your connection.`; return; }
+  try { download(file, type, body); } catch { $('#kitNote').textContent = 'Your browser blocked the download. Allow downloads for this site and try again.'; }
 }
 $('#viewShip').addEventListener('click', ev => {
   const d = ev.target.closest('[data-dl]'), w = ev.target.closest('[data-why]');
-  if (d) dl(d.dataset.dl);
+  if (d) { $('#kitNote').textContent = KIT_NOTE; dl(d.dataset.dl); } // a new click clears an old failure
   if (w) { // that surface in the preview; the header's Why stays the one Why control
     setSurf(w.dataset.why);
     $('.right2').scrollIntoView({ block: 'start' });
   }
 });
 $('#kitBtn').addEventListener('click', async () => { // one file at a time: the browser may ask once to allow several downloads
-  for (const file of ['page.html', 'copy.txt', 'schema.json', 'llms.txt', 'sitemap.xml', 'robots.txt', 'keywords.txt', 'brand.json', 'tokens.json', 'brand.css', 'brand.md']) {
+  $('#kitNote').textContent = KIT_NOTE;
+  for (const file of ['page.html', 'copy.txt', 'schema.json', 'llms.txt', 'sitemap.xml', 'robots.txt', 'keywords.txt', 'brand.json', 'tokens.json', 'brand.css', 'brand.md', 'wordmark.svg', 'product.png']) {
     await dl(file); await new Promise(r => setTimeout(r, 250));
   }
 });

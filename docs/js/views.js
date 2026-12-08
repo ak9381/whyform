@@ -203,7 +203,7 @@ export function barHtml(wf, bar, sets) {
 
 // ---------- a real FDA recall by number (docs/data/recall.json, written by eval/run_recalls.py) ----------
 // Only the recall number, class, date and taxonomy tokens and ids: never firm, brand, product or FDA's reason text.
-export const RECALL_LABEL = 'A real FDA recall record, shown by recall number. Built to catch.';
+export const RECALL_LABEL = 'A real FDA recall record, shown by recall number, to show the walk. Not a label check.';
 export function recallHtml(r) {
   const date = `${r.report_date.slice(0, 4)}-${r.report_date.slice(4, 6)}-${r.report_date.slice(6, 8)}`;
   const hop = r.one_hop_found.length ? `${r.one_hop_found.map(nice).join(', ')}, not milk` : 'nothing';

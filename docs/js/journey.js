@@ -2,7 +2,7 @@
 export const STEPS = ['brief', 'graph', 'taste', 'reader', 'design', 'true', 'grow'];
 
 export const NEXT = {
-  brief: 'Next: see the plan and approve it',
+  brief: 'Next: see what the graph is built from',
   graph: 'Next: say how your brand should feel',
   taste: 'Next: pick who reads the page',
   reader: 'Next: design the page on the map',

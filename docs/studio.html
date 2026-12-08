@@ -33,6 +33,7 @@
   <ol>
     <li><button type="button" data-step="brief">Brief</button></li><li><button type="button" data-step="graph">Graph</button></li><li><button type="button" data-step="taste">Taste</button></li><li><button type="button" data-step="reader">Reader</button></li><li><button type="button" data-step="design">Design</button></li><li><button type="button" data-step="true">Keep it true</button></li><li><button type="button" data-step="grow">Grow</button></li>
   </ol>
+  <p class="step-path mono" id="stepPath" aria-hidden="true"></p>
 </nav>
 
 <div id="boot" class="boot" role="status">
@@ -41,7 +42,7 @@
 </div>
 
 <section id="stepBrief" class="step" hidden aria-labelledby="briefTitle">
-  <div class="step-head"><h1 id="briefTitle">What are we building?</h1></div>
+  <div class="step-head"><h1 id="briefTitle" tabindex="-1">What are we building?</h1></div>
   <div class="brief">
     <figure class="note">
       <blockquote id="briefNote">"We are a food marketing agency and we want to build our domain graph."</blockquote>
@@ -61,9 +62,9 @@
 
 <section id="stepGraph" class="step wide" hidden aria-labelledby="graphTitle">
   <div class="step-head">
-    <h1 id="graphTitle">Here is the plan. Approve it.</h1>
+    <h1 id="graphTitle" tabindex="-1">What this graph was built from</h1>
     <p class="step-sub" id="graphLabel"></p>
-    <p class="step-sub">You approve. The builder loads.</p>
+    <p class="step-sub" id="graphHow" hidden>You approve. The builder loads.</p>
   </div>
   <div class="gate" id="graphBody"></div>
   <p class="step-actions"><button class="pill ghost" type="button" id="graphBack">Back</button> <button class="pill red" type="button" id="graphNext">Next: your taste</button></p>
@@ -86,7 +87,7 @@
 
 <section id="stepTaste" class="step" hidden aria-labelledby="tasteTitle">
   <div class="step-head">
-    <h1 id="tasteTitle">Pick the one that feels like your brand.</h1>
+    <h1 id="tasteTitle" tabindex="-1">Pick the one that feels like your brand.</h1>
     <ol class="progress" id="tasteProgress"></ol>
   </div>
   <div class="pair" id="pairOptions" role="group"></div>
@@ -95,7 +96,7 @@
 
 <section id="stepProfile" class="step" hidden aria-labelledby="profileTitle">
   <div class="step-head head-pop">
-    <h1 id="profileTitle"></h1>
+    <h1 id="profileTitle" tabindex="-1"></h1>
     <details class="pop"><summary aria-label="How this works">?</summary><p>Two answers place you on the design map. Four set your style. You can change all of it later under Style.</p></details>
   </div>
   <div class="profile">
@@ -107,7 +108,7 @@
 
 <section id="stepReader" class="step" hidden aria-labelledby="readerTitle">
   <div class="step-head">
-    <h1 id="readerTitle">Who is reading this page?</h1>
+    <h1 id="readerTitle" tabindex="-1">Who is reading this page?</h1>
     <p class="step-sub">The page answers their biggest worry first.</p>
   </div>
   <div class="readers" id="readerOptions" role="group" aria-label="Readers"></div>
@@ -116,6 +117,7 @@
 </section>
 
 <main id="studio" class="studio2" hidden>
+  <h1 id="studioTitle" class="sr-only" tabindex="-1">Design</h1>
   <section class="left" aria-label="Controls">
     <div id="viewMap">
       <p class="map-hint">Drag the ring. The page rebuilds from real sections.</p>
@@ -139,7 +141,7 @@
     <div id="viewFacts" hidden>
       <p class="story" id="story">Your supplier switches pea protein to whey.</p>
       <p class="switch"><button class="pill red" type="button" id="tryFirst" data-try='{"swap":"en:pea-protein","with":"en:whey-protein-isolate"}'>Make the switch</button></p>
-      <section class="why" id="why" aria-live="polite" hidden></section>
+      <section class="why" id="why" tabindex="-1" aria-live="polite" hidden></section>
       <details class="fine">
         <summary>More changes</summary>
         <div class="try">

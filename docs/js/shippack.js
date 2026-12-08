@@ -48,7 +48,7 @@ export function llmsTxt(lines, facts, name) {
 
 const family = css => css.split(',')[0].replace(/['"]/g, '').trim();
 
-export function brandKit(k, name) {
+export function brandKit(k, name, market = 'in') {
   const v = k.v || {};
   const size = 40, width = Math.ceil(name.length * size * 0.56) + 24;
   const wordmarkSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} 60" width="${width}" height="60" role="img" aria-label="${esc(name)}">
@@ -69,7 +69,7 @@ export function brandKit(k, name) {
     + `| Role | Hex | Contrast | Use |\n|---|---|---|---|\n`
     + colours.map(x => `| ${role(x.role)} | ${x.hex} | ${x.ratio}:1 against ${role(x.on)}${x.min ? ` (needs ${x.min}:1)` : ', no text on it'} | ${x.use} |`).join('\n')
     + `\n\nContrast is WCAG 2.2. Every text pair passes by construction: body text and button labels 4.5:1 or more, large text 3:1.\n`
-    + (p.india_notes?.length ? `\nIndia notes:\n${p.india_notes.map(x => `- ${x}`).join('\n')}\n` : '')
+    + (market === 'in' && p.india_notes?.length ? `\nIndia notes:\n${p.india_notes.map(x => `- ${x}`).join('\n')}\n` : '')
     + `\nType: ${type.display} for display, ${type.body} for body.\n\nVoice:\n${voice.map(x => `- ${x}`).join('\n')}\n`;
   return {
     name,
