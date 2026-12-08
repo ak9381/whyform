@@ -249,7 +249,7 @@ def _store(run_id, rows, sess):
     import. Returns (summary, failures)."""
     from .. import __main__ as cli
     lock = {e['id']: e for e in sources.read_lock()}
-    ok_ids = {tools.lock_id(s['source_id']) for _, s in rows}
+    ok_ids = {tools.lock_id(s['source_id'], s['url']) for _, s in rows}
     tmp = tempfile.mkdtemp(prefix='whyform-store-')
     try:
         shutil.copy(cli.STORE, os.path.join(tmp, 'w.rl'))  # Relate rewrites a store file on open

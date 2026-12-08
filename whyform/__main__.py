@@ -101,6 +101,7 @@ def read_runs(folder=None, include_scripted=False):
             spent = [json.loads(x) for x in fh if x.strip()]
         settled = {x['id'] for x in spent if x['status'] == 'settled'}
         cost = sum(x['usd'] for x in spent if x['run'] == name and (x['status'] == 'settled' or x['id'] not in settled))
+        urls = {s['source_id']: s['url'] for n in plan['needs'] for s in n['sources']}
         rows.append({
             'run': {'id': name, 'domain': run['domain'], 'note': brief['note'], 'started_at': run['started_at'],
                     'planned_at': planned[0] if planned else run['started_at'], 'status': run['status'],
@@ -108,11 +109,11 @@ def read_runs(folder=None, include_scripted=False):
                     'model_calls': run['model_calls'], 'models': run['models'], 'cost_usd': round(cost, 6),
                     'proposed_by': plan['proposed_by'], 'planned_model': (plan.get('models') or {}).get('needs') or ''},
             'needs': [{'id': f'{name}/{n["id"]}', 'what': n['what'], 'why': n['why'], 'pos': i,
-                       'sources': [{'source': lock_id(s['source_id']), 'url': s['url'], 'licence': s['licence'],
+                       'sources': [{'source': lock_id(s['source_id'], s['url']), 'url': s['url'], 'licence': s['licence'],
                                     'proposed_by': s['proposed_by'], 'reused': s['reused'], 'pos': j}
                                    for j, s in enumerate(n['sources'])]}
                       for i, n in enumerate(plan['needs'])],
-            'approvals': [{'id': f'{name}/{k}', 'seq': k, 'source': lock_id(a['item'].removesuffix('.mapping')),
+            'approvals': [{'id': f'{name}/{k}', 'seq': k, 'source': lock_id(a['item'].removesuffix('.mapping'), urls.get(a['item'].removesuffix('.mapping'))),
                            **{f: a[f] for f in ('item', 'kind', 'decision', 'by', 'via', 'at', 'note')}}
                           for k, a in enumerate(approvals, 1)],
             'imported': [{'source': x['lock'] or lock_id(sid), 'nodes': sum(x['nodes'].values()),

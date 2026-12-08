@@ -93,6 +93,14 @@ class Import(Loop):
         lock = json.loads((LOOP / 'sources.lock.json').read_text())['sources']
         self.assertEqual([(e['plan_source'], e['id']) for e in lock], [('off', 'off'), ('openfda-food-enforcement', 'fda')])
 
+    def test_lock_id_follows_the_locked_url_not_the_planners_id(self):
+        from whyform import sources
+        from whyform.builder import tools
+        off = next(e for e in sources.read_lock() if e['id'] == 'off')
+        self.assertEqual(tools.lock_id('off-ingredients-taxonomy', off['url']), 'off')
+        self.assertEqual(tools.lock_id('off-ingredients-taxonomy', 'https://example.org/other.txt'), 'off-ingredients-taxonomy')
+        self.assertEqual(tools.lock_id('openfda-food-enforcement'), 'fda')
+
     def test_a_refused_call_is_logged_and_returned_to_the_model(self):
         name = self.loop_run()
         turns = iter([

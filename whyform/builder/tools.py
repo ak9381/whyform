@@ -21,7 +21,13 @@ class Refused(ValueError):
     pass
 
 
-def lock_id(source_id):
+def lock_id(source_id, url=None):
+    """The lock entry a plan source names. Its URL decides when it equals a locked URL: a planner may name the same
+    snapshot with any id."""
+    if url:
+        e = next((e for e in sources.read_lock() if e['url'] == url), None)
+        if e:
+            return e['id']
     return PLAN_TO_LOCK.get(source_id, source_id)
 
 
@@ -56,7 +62,7 @@ def gate(run_id, tool, source_id):
     if said.get(f'{source_id}.mapping') != 'approve':
         raise Refused(f'{tool}: the owner has not approved the mapping for {source_id}')
     if tool in LOCK_OF:
-        if lock_id(source_id) != LOCK_OF[tool]:
+        if lock_id(source_id, s['url']) != LOCK_OF[tool]:
             raise Refused(f'{tool}: source {source_id} is not the {LOCK_OF[tool]} snapshot')
         entry = next(e for e in sources.read_lock() if e['id'] == LOCK_OF[tool])
         if s['url'] != entry['url']:
