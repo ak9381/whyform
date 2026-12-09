@@ -62,6 +62,9 @@ export function pathLines(slot, pick, driver) {
   return out;
 }
 
+// The path, drawn as steps: "Picked by" then each hop; the taste line rides on its title (fewer words on screen, same words).
+const pathHtml = ([by, fit] = []) => by ? `<p class="sc-path"${fit ? ` title="${esc(fit)}"` : ''}><span class="sc-by">Picked by</span> ${by.replace(/^Picked by: /, '').split(' → ').map(s => `<span class="sc-hop">${esc(s)}</span>`).join(' <i>→</i> ')}</p>` : '';
+
 // One polite line for a screen reader: how many sections changed layout, and the first of them.
 export function liveLine(moved, design) {
   if (!moved.length) return '';
@@ -196,7 +199,7 @@ export class SmartCanvas {
       row.innerHTML = `<div class="sc-gut"><span class="sc-n">${String(i + 1).padStart(2, '0')}</span>
         <span class="sc-gauge" role="img" aria-label="${g.cells} of 3 nearest sections are new">${[0, 1, 2].map(c => `<i${c < g.cells ? ' class="on"' : ''}></i>`).join('')}</span></div>
         <div class="sc-body"><p class="sc-head">${esc(slotName(slot))} <span class="sc-pat" title="${esc(d.pattern)}">${esc(patternName(d.pattern))}</span></p>
-        ${(paths[slot] || []).map(l => `<p class="sc-path">${esc(l)}</p>`).join('')}</div>`;
+        ${pathHtml(paths[slot])}</div>`;
       const card = art.cloneNode(false);
       if (prev?.[slot] && prev[slot].pattern !== d.pattern) card.classList.add('sc-fade');
       card.append(sec);
@@ -208,8 +211,8 @@ export class SmartCanvas {
 
     this.map.strings(design);
     const tech = techDial(cell.decoded);
-    this.map.dials([{ heading: 'Where you are', dials: [axisDial(space, 'space'), axisDial(voice, 'voice')] },
-      ...(tech && !narrow() ? [{ heading: 'What the model reads here', dials: [tech] }] : [])]);
+    this.map.dials([{ dials: [axisDial(space, 'space'), axisDial(voice, 'voice')] }, // the dials name their own axes
+      ...(tech && !narrow() ? [{ heading: 'Model reads', dials: [tech] }] : [])]);
 
     const ms = performance.now() - t0;
     this.el.state.textContent = !this.moved ? (still() ? TEXT.readyStill : TEXT.ready)

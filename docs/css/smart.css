@@ -70,3 +70,19 @@
 @media (prefers-reduced-motion: reduce) {
   .sc-host.fresh .dm-halo, .sc-fade { animation: none; }
 }
+
+/* Redesign, 9 Dec: the path reads as steps, the changed section is marked in the ring's colour, dials read at a glance. */
+.sc-path { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; color: var(--sc-dim); font-size: 12px; }
+.sc-path i { font-style: normal; color: var(--sc-dim); }
+.sc-by { color: var(--sc-hot); margin-right: 2px; }
+.sc-hop { color: var(--sc-ink); border: 1px solid var(--sc-line); border-radius: 999px; padding: 1px 8px; white-space: nowrap; }
+.sc-hop:last-child { border-color: var(--sc-hot); }
+.sc-head { font: 400 20px/1.1 var(--serif); }
+.sc-pat { font: 12px/1.6 var(--mono); }
+.sc-hot .sc-pat { color: var(--sc-ink); background: none; border-color: var(--sc-hot); }
+.sc-hot .sc-body > .pg { outline-color: var(--sc-hot); }
+.sc-status { font-size: 13px; }
+.dm-dark .dm-dial { font-size: calc(13.5px * var(--dm-k, 1.5)); }
+.dm-dark .dm-dial-h { font-size: calc(11px * var(--dm-k, 1.5)); }
+.dm-dark .dm-edge { font-size: calc(12px * var(--dm-k, 1.5)); fill: var(--sc-ink); }
+@media (max-width: 600px) { .dm-dark .dm-dial { font-size: calc(12.5px * var(--dm-k, 1.5)); } }

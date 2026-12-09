@@ -94,3 +94,15 @@ details.hood-note { margin-top: 4px; }
   .hood-log button { padding: 11px 8px; }
   .hood-hint { display: none; }
 }
+/* the console's notes fold into one line; the guards are one click away */
+details.hood-note { margin-top: 12px; }
+details.hood-note p { margin: 6px 0 0; }
+.hood-note summary:focus-visible { outline: 2px solid var(--wf-blue); outline-offset: 2px; border-radius: 4px; }
+/* the log and the runtimes fold shut: their heading and count stay in view */
+.hood-fold > summary { cursor: pointer; list-style: none; }
+.hood-fold > summary::-webkit-details-marker { display: none; }
+.hood-fold > summary h3::after { content: '+'; content: '+' / ''; margin-left: auto; font-size: 18px; color: var(--wf-ink-soft); }
+.hood-fold[open] > summary h3::after { content: '\2212'; content: '\2212' / ''; }
+.hood-fold > summary h3 { margin: 0; }
+.hood-fold[open] > summary h3 { margin-bottom: 8px; }
+.hood-fold > summary:focus-visible { outline: 2px solid var(--wf-blue); outline-offset: 2px; border-radius: 4px; }

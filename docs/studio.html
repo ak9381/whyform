@@ -86,7 +86,7 @@
 <section id="stepGraph" class="step wide" hidden aria-labelledby="graphTitle">
   <div class="step-head"><h1 id="graphTitle" tabindex="-1">Your domain graph</h1><p class="l2">Your website and ads are built from it.</p><button class="pill small ghost why-btn" type="button" aria-pressed="false">Why</button></div>
   <ul class="src-tiles" id="srcTiles"></ul>
-  <div class="graph-chips"><p class="chip-label" id="graphChip">No AI model ran</p> <p class="chip-label" id="graphTrace"></p> <p class="chip-label">Food pack today</p></div>
+  <div class="graph-chips"><p class="chip-label" id="graphChip">No AI model ran</p> <p class="chip-label" id="graphTrace"></p></div>
   <div class="why-only why-box" id="graphWhy">
     <h2 class="why-h" id="graphHead">What this graph was built from</h2>
     <p class="step-sub" id="graphLabel"></p>
@@ -170,7 +170,7 @@
       <div class="model-view" id="modelView" hidden>
         <ol class="mv-flow" id="mvFlow" aria-label="What the model does"></ol>
         <p class="mv-say" id="mvSay"></p>
-        <p class="mv-say">Structure only: no copy, no images. Not tested with people.</p>
+        <p class="mv-say mv-limit">Layout only. Not tested with people.</p>
         <p class="mv-receipt mono" id="mvReceipt" role="status"></p>
         <p class="step-actions"><button class="pill red" type="button" id="mvStart">Start dragging</button></p>
       </div>
@@ -189,7 +189,7 @@
     </div>
 
     <div id="viewFacts" hidden>
-      <p class="step-h">Change one ingredient.<span class="l2">Watch the claims follow.</span></p>
+      <p class="step-h">Change one ingredient.<span class="l2">The claims follow.</span></p>
       <p class="swap-chips" id="swapChips"><span class="chip teal" id="swapFrom">pea protein</span><span class="swap-arrow" aria-hidden="true">→</span><span class="chip red" id="swapTo">whey</span></p>
       <div class="chain chain-empty" id="chainEmpty" aria-hidden="true"><span class="ch-end teal" id="chainFrom">pea</span><ol><li><i></i></li><li><i></i></li><li><i></i></li><li><i></i></li></ol><span class="ch-end">?</span></div>
       <div class="tt-sum" id="ttSum" aria-live="polite" hidden></div>

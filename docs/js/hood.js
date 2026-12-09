@@ -248,7 +248,7 @@ export function hoodCore({ wf, pid, viewer = 'allergy-parent', ingredient = 'en:
     const ms = performance.now() - t0, of = sawBars();
     const a = rows.find(r => r.id === pid)?.lines.length ?? 0, b = rows.filter(r => r.catalogue).length;
     core.impactResult = { a, b, of, ms, statement: IMPACT.Allergen + IMPACT_WALK,
-      text: `${cap(bare(allergen))} now reaches ${plural(a, 'line')} on this bar: every line that reads its fact, whether or not its words changed. The same walk finds ${bare(allergen)} in ${num(b)} of ${num(of)} real bars. ${fmtMs(ms)} ms.` };
+      text: `${cap(bare(allergen))} now reaches ${plural(a, 'line')} that read its fact on this bar. The same walk finds ${bare(allergen)} in ${num(b)} of ${num(of)} real bars. ${fmtMs(ms)} ms.` };
     onChange('impact');
     return core.impactResult;
   };
@@ -354,9 +354,7 @@ const TEMPLATE = `
   <p class="hood-out" data-h="out" role="status"></p>
   <div class="hood-table" data-h="table" tabindex="0" role="region" aria-label="Query result" hidden></div>
   <p class="hood-say hood-plain" data-h="plain" hidden></p>
-  <p class="hood-note">Typed queries run in this tab on the console's own copy. Nothing typed here is sent anywhere.</p>
-  <p class="hood-note">Guards: read-only, 2,048 characters, 8 hops, 200 rows, 2 s. Every relationship one way (all -> or all <-). Every pattern joined, or matched by id.</p>
-  <details class="hood-note"><summary>How queries run</summary>Presets run on this page's engine, as the engine runs them. Typed queries get the hosted MCP server's limits and run on a second copy in a worker, kept in step by replaying this page's writes; one that passes 2 s is ended.</details>
+  <details class="hood-note"><summary>Runs in this tab. Nothing is sent.</summary><p>Typed queries run in this tab on the console's own copy. Nothing typed here is sent anywhere.</p><p>Guards: read-only, 2,048 characters, 8 hops, 200 rows, 2 s. Every relationship one way (all -> or all <-). Every pattern joined, or matched by id.</p><p>Presets run on this page's engine, as the engine runs them. Typed queries get the hosted MCP server's limits and run on a second copy in a worker, kept in step by replaying this page's writes; one that passes 2 s is ended.</p></details>
 </section>
 <section class="hood-block" aria-labelledby="hoodImpH">
   <h3 id="hoodImpH">Impact</h3>
@@ -369,15 +367,15 @@ const TEMPLATE = `
   <h3 id="hoodSrcH">Sources</h3>
   <div data-h="sources"></div>
 </section>
-<section class="hood-block" aria-labelledby="hoodLogH">
-  <h3 id="hoodLogH">Log <span class="hood-count" data-h="count"></span></h3>
+<details class="hood-block hood-fold">
+  <summary><h3 id="hoodLogH">Log <span class="hood-count" data-h="count"></span></h3></summary>
   <ol class="hood-log" data-h="log"></ol>
-</section>
-<section class="hood-block" aria-labelledby="hoodSysH">
-  <h3 id="hoodSysH">One schema, four runtimes.</h3>
+</details>
+<details class="hood-block hood-fold">
+  <summary><h3 id="hoodSysH">One schema, four runtimes.</h3></summary>
   <ul class="hood-sys" data-h="sys"></ul>
-  <p class="hood-say">One schema, same Cypher, four runtimes. <span data-h="reason"></span></p>
-</section>`;
+  <p class="hood-say">Same Cypher in each. <span data-h="reason"></span></p>
+</details>`;
 
 export function mountHood(host, opts) {
   const doc = host.ownerDocument, win = doc.defaultView;

@@ -98,8 +98,8 @@ test('workflow: the result lines use the copy deck', async () => {
   assert.equal(gym.sum, `${res.lines.length} lines rewritten. The compare answer moved to the top.`);
   const t = text(p.body + p.more);
   assert.match(t, /One hop finds nothing\. The graph finds milk 2 hops up\./);
-  assert.match(t, /Kept: the returns answer[^.]*\. Approved and still true\./);
-  assert.match(t, /Approved, now untrue: [^.]+\. Rewritten\./);
+  assert.match(t, /Kept, still true: the returns answer[^.]*\./);
+  assert.match(t, /Approved, now untrue: [^.]+\./);
   assert.doesNotMatch(p.body, /id="whyList"[^>]*hidden/); // the list is open behind Why
   const sum = text(ttSumHtml(res, WHEY, ctx));
   assert.match(sum, /^ ?11 lines rewritten whey milk 2 hops 1 kept 11 lines rewritten\. One hop finds nothing\. The graph finds milk 2 hops up: /);

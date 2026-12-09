@@ -784,7 +784,7 @@ function showModel(on) {
   $('#modelView').hidden = !on; $('#mapHost').hidden = on; $('#designActions').hidden = on;
   $('#studio').classList.toggle('model-on', on);
   setSurf(state.surf);
-  $('#designHead').innerHTML = on ? 'A small linear model, PCA, our autoencoder.<span class="l2">It places real sections on a map.</span>' : 'Drag the ring.<span class="l2">The layout follows.</span>';
+  $('#designHead').innerHTML = on ? 'The design model.<span class="l2">Real sections, mapped.</span>' : 'Drag the ring.<span class="l2">The layout follows.</span>';
 }
 async function openModel(focus) {
   modelShown = true;
@@ -802,7 +802,7 @@ async function openModel(focus) {
   const mv = modelView(model.models[market]);
   $('#mvFlow').innerHTML = mv.boxes.map(([big, words, under]) => `<li><b>${esc(big)}</b> ${esc(words)}${under ? `<span>${esc(under)}</span>` : ''}</li>`).join('');
   const all = wf.query('MATCH (s:Section) RETURN count(s) AS n')[0].n, mine = Object.keys(model.models[market].coords).length;
-  $('#mvSay').textContent = `${mv.say} This market's model is fit to ${mine.toLocaleString('en-US')} of the ${all.toLocaleString('en-US')} sections in the graph.`;
+  $('#mvSay').textContent = `${mv.say} Fit to ${mine.toLocaleString('en-US')} of ${all.toLocaleString('en-US')} sections.`;
   $('#mvReceipt').textContent = [model.note, model.receipt.replace(`whyform-latent-${model.market}`, `whyform-latent-${market}`)].filter(Boolean).join(' '); // one file holds both markets' models
   if (first) hood?.note(model.log);
 }
@@ -986,6 +986,7 @@ function renderWhy(res, change, ctx, key) {
   whyShell(sum, body || ' ', more, Boolean(pick));
   $('#ttSum').innerHTML = ttSumHtml(res, change, ctx);
   showStory(false);
+  $('#swapChips').hidden = $('#tryFirst').parentElement.hidden || JSON.stringify(change) !== $('#tryFirst').dataset.try; // the switch stays named over its result
   state.undoKey = key; $('#tryFirst').textContent = 'Undo'; // the same button takes the change back
   $('#tryFirst').classList.remove('pulse');
   $('#ttSum').querySelectorAll('.tt-n').forEach(b => countUp(b, +b.dataset.n, 700));
