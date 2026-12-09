@@ -4,7 +4,7 @@
 // fragment, is moved to memory, and is wiped from the address bar at once.
 import { planLabel } from './sources.js';
 import { putGraph } from './handoff.js';
-import { TAG, kindOf, ownerApprovals, ownerStamp, receipt, replayText } from './receipt.js';
+import { TAG, kindOf, ownerApprovals, ownerStamp, receipt, replayLoad, replayText } from './receipt.js';
 
 export const APP_ORIGIN = 'https://whyform-app.told-you-so.workers.dev';
 // The one place the Turnstile site key lives. This is Cloudflare's always-pass TEST key: the owner creates the widget
@@ -525,7 +525,7 @@ function mark(item, v, now) {
   tag.insertAdjacentHTML('beforeend', `<span class="stamp ${cls}" aria-hidden="true">${word}</span>`);
   // a set-aside prints its reason; in the replay an owner's recorded decision prints who and when
   tag.querySelector('.verdict').innerHTML = `${v.note ? `<p class="said">${v.decision === 'reject' ? `Set aside: ${esc(v.note)}` : `"${esc(v.note)}"`}</p>` : '<span class="what"></span>'}
-    ${v.sent ? `<span class="what">${MOCK && v.by === 'owner' && v.at ? esc(ownerStamp(v)) : 'Sent'}</span>` : '<button class="pill small ghost" type="button" data-d="change">Change</button>'}`;
+    ${v.sent ? `<span class="what">${!MOCK ? 'Sent' : v.by === 'owner' && v.at ? esc(ownerStamp(v)) : 'Kept in this tab'}</span>` : '<button class="pill small ghost" type="button" data-d="change">Change</button>'}`;
   tag.setAttribute('aria-label', `${item}: ${word}`);
   tag.dataset.v = v.decision;
   if (now && !still()) { tag.classList.remove('thud'); void tag.offsetWidth; tag.classList.add('thud'); }
@@ -619,7 +619,16 @@ async function showLoad() {
   $('#graphBox').classList.add('done');
   $('#next').hidden = false;
   show('plan', 'load-wait', `${ok} sources approved.`);
+  if (MOCK) return replayPanel();
   await loadGraph();
+}
+// The replay stops here: it says what a live run would load from these decisions. No load, no check, no receipt.
+function replayPanel() {
+  const r = replayLoad(M.data, id => st.verdicts.get(id)?.decision);
+  headline($('#planTitle'), r.h1, r.l2);
+  $('#planNow').textContent = r.line;
+  $('#nextLine').innerHTML = `<ul class="loaded">${r.rows.map(x => `<li${x.loads ? '' : ' class="soft"'}><b>${esc(nice(x.id))}</b> <span class="small">${esc(x.text)}</span></li>`).join('')}</ul>`;
+  $('#live').textContent = r.line;
 }
 const latest = (run, item) => (run.approvals ?? []).filter(l => l.item === item && l.kind === 'source').at(-1)?.decision;
 
@@ -668,8 +677,7 @@ async function openStudio() {
   b.disabled = true, err.textContent = '';
   let text = null;
   try {
-    const r = MOCK ? await fetch(new URL('../data/graph.json', import.meta.url))
-      : await fetch(`${APP_ORIGIN}/api/runs/${st.id}/graph`, { headers: { Authorization: `Bearer ${st.key || st.code}` } });
+    const r = await fetch(`${APP_ORIGIN}/api/runs/${st.id}/graph`, { headers: { Authorization: `Bearer ${st.key || st.code}` } });
     if (r.ok) text = await r.text();
     else err.textContent = (await r.json().catch(() => ({}))).error ?? 'The graph did not load. Try again.';
   } catch {
@@ -737,7 +745,7 @@ document.querySelectorAll('[data-copy]').forEach(b => b.addEventListener('click'
 // Nothing is played back as if it were happening: the plan is there at once, with its receipt. The viewer's own verdicts
 // are kept in this tab only. No revise pass: that needs a live run.
 const SAMPLE_ID = '0a5a0a5a-0000-4000-8000-000000000001';
-const M = { data: null, approvals: [], state: 'planned', sha: 'sample-plan-1', approvedAt: 0 };
+const M = { data: null, approvals: [], state: 'planned', sha: 'sample-plan-1' };
 async function mock(method, path, body) {
   await sleep(200);
   if (!M.data) {
@@ -745,18 +753,16 @@ async function mock(method, path, body) {
     catch { return { status: 0, body: { error: 'The replay could not load.' } }; }
     M.approvals = ownerApprovals(M.data).map(l => ({ ...l, plan_sha: M.sha })); // the owner's recorded decisions, when the run has them
   }
-  if (path.endsWith('/graph')) return { status: 405, body: { error: 'The sample graph opens from the button.' } };
   if (path.endsWith('/approvals')) {
     if (body.plan_sha !== M.sha) return { status: 409, body: { error: CHANGED } };
     M.approvals.push(...body.decisions.map(d => ({ ...d, by: 'viewer', plan_sha: M.sha })));
-    if (body.next === 'approve') M.state = 'approved', M.approvedAt = Date.now();
+    if (body.next === 'approve') M.state = 'approved';
     return { status: 200, body: { ok: true, state: M.state, added: body.decisions.length } };
   }
-  // the sample load: docs/data/sample-run.json "load", the receipt the hosted import gave for this plan (tests/js/hosted_load)
-  const loaded = M.state === 'approved' && Date.now() - M.approvedAt > 1500 ? M.data.load : null;
-  return { status: 200, body: { id: SAMPLE_ID, planner: 'hosted', state: loaded ? 'complete' : M.state, events: [],
+  // the state stops at approved and nothing more comes back: a replay has no later step (showLoad, replayPanel)
+  return { status: 200, body: { id: SAMPLE_ID, planner: 'hosted', state: M.state, events: [],
     started_at: M.data.recorded_at, cost_usd: M.data.ledger.total, held_usd: 0, brief: M.data.brief, plan: M.data.plan, plan_sha: M.sha,
-    approvals: M.approvals, ...(loaded ? { loaded: loaded.loaded, check: loaded.check, credit: loaded.credit } : {}), left: { revises: 0, asks: 0 } } };
+    approvals: M.approvals, left: { revises: 0, asks: 0 } } };
 }
 // "Decide yourself": the owner's recorded decisions leave the page and the viewer judges the same plan
 $('#sample').addEventListener('click', e => {

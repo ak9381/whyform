@@ -301,6 +301,5 @@ main { min-height: 62vh; }
 .kind.imports { border-color: var(--wf-teal); color: var(--wf-teal); }
 .kind.not_found { border-style: dotted; }
 .ledger .tag .kind-row { display: none; }
-/* the builder's refusals stay grey (.tag.off); a person's set-aside is a red stamp with its reason */
-.stamp.aside { color: var(--wf-red); }
-.tag[data-v="reject"] .said { color: var(--wf-red); font-style: normal; font-family: var(--sans); font-size: 14px; }
+/* a person's set-aside: the grey stamp and pip (Approved is red), with its reason in plain words */
+.tag[data-v="reject"] .said { font-style: normal; font-family: var(--sans); font-size: 14px; }

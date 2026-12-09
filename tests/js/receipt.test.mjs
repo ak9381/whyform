@@ -6,7 +6,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { TAG, day, kindOf, ownerApprovals, ownerStamp, receipt, replayText, sameAsPipeline } from '../../docs/js/receipt.js';
+import { TAG, day, kindOf, ownerApprovals, ownerStamp, receipt, replayLoad, replayText, sameAsPipeline } from '../../docs/js/receipt.js';
 
 const root = new URL('../../', import.meta.url);
 const read = p => readFileSync(new URL(p, root), 'utf8');
@@ -59,7 +59,7 @@ test('cost and time are those of the ledger', { skip: !existsSync(LEDGER) && 'no
   assert.equal(flat.at(-1), `this run ${usd(run)} · all attempts ${usd(all)}`);
   assert.equal(D.attempts_usd, Number(all.toFixed(6)));
   assert.equal(D.ledger.total, Number(run.toFixed(6)));
-  assert.equal(replayText(D).meter, `${usd(run)} spent`);
+  assert.equal(usd(D.ledger.total), '$0.15'); // the page's meter reads ledger.total
   assert.equal(D.recorded_at, ledger.find(x => x.id === mine[0].id).at);
 });
 
@@ -87,8 +87,8 @@ test('"the same three sources" is printed only when the graph proves it', () => 
 test('replay text: Replay and the date, never "just now", "Live run", or the owner without owner approvals', () => {
   const t = replayText(D);
   assert.equal(day(D.recorded_at), '8 Dec 2026');
-  assert.deepEqual([t.banner, t.by, t.h1, t.l2, t.meter, t.revise, t.decide], ['Replay of a real plan, recorded 8 Dec 2026. No model is called now.',
-    'Planned by Claude on 8 Dec 2026', 'Claude planned this.', 'Two calls. Ten sources proposed.', '$0.15 spent', 'Revise works on a live run.', '']);
+  assert.deepEqual([t.banner, t.by, t.h1, t.l2, t.revise, t.decide], ['Replay of a real plan, recorded 8 Dec 2026. No model is called now.',
+    'Planned by Claude on 8 Dec 2026', 'Claude planned this.', 'Two calls. Ten sources proposed.', 'Revise works on a live run.', '']);
   const all = [...Object.values(t), ...lines, ...Object.values(TAG)].join('\n');
   assert.match(all, /Replay/);
   assert.doesNotMatch(all, /just now|Live run|[Oo]wner/); // "Live run" is the live chip; "a live run" in the revise line is not it
@@ -103,11 +103,11 @@ test('replay text: Replay and the date, never "just now", "Live run", or the own
 test('owner approvals: the banner line, the stamps and "Decide yourself"', () => {
   const line = (item, decision, at, extra = {}) => ({ item, kind: 'source', decision, by: 'owner', at, note: '', ...extra });
   const own = { ...D, approvals: [line('off-ingredients-taxonomy', 'reject', '2026-12-10T08:00:00Z'), line('off-ingredients-taxonomy', 'approve', '2026-12-10T09:05:00Z'),
-    line('off-ingredients-taxonomy.mapping', 'approve', '2026-12-10T09:05:00Z', { kind: 'mapping' }), line('schema-offer', 'reject', '2026-12-10T09:06:00Z', { note: 'not needed' })] };
+    line('off-ingredients-taxonomy.mapping', 'approve', '2026-12-10T09:05:00Z', { kind: 'mapping' }), line('schema-offer', 'reject', '2026-12-09T09:06:00Z', { note: 'not needed' })] };
   const t = replayText(own);
   assert.equal(t.banner, "Replay of a real plan, recorded 8 Dec 2026. No model is called now. Decisions shown are the owner's, 10 Dec 2026.");
   assert.deepEqual([t.h1, t.l2, t.decide, t.by], ['Check each source.', 'Nothing loads without you.', 'Decide yourself', 'Planned by Claude on 8 Dec 2026']);
-  assert.deepEqual(ownerApprovals(own).map(ownerStamp), ['Approved by the owner, 10 Dec 2026, 09:05 UTC', 'Set aside by the owner, 10 Dec 2026, 09:06 UTC']); // a later line wins
+  assert.deepEqual(ownerApprovals(own).map(ownerStamp), ['Approved by the owner, 10 Dec 2026, 09:05 UTC', 'Set aside by the owner, 9 Dec 2026, 09:06 UTC']); // a later line wins; the banner carries the latest day
   assert.doesNotMatch(Object.values(t).join('\n'), /just now|Live run/);
 });
 
@@ -122,4 +122,29 @@ test('the page: no fake revision, "just now" only on a live run, nothing but num
   assert.deepEqual(Object.keys(D.calls[0]), ['n', 'step', 'model', 'input_tokens', 'output_tokens', 'usd', 'seconds', 'at']);
   assert.deepEqual(Object.keys(D.fetches[0]), ['host', 'status', 'bytes']);
   assert.deepEqual(Object.keys(D.sources[0]), ['source_id', 'kind', 'graph_source']);
+});
+
+test('after "Load approved" the replay never claims a load or a check: it says what a live run would load', () => {
+  const manifest = json('app-worker/slices/manifest.json'), ids = ['off-ingredients-taxonomy', 'openfda-food-enforcement', 'off-data-exports'];
+  const run = ok => replayLoad(D, id => (ok.includes(id) ? 'approve' : 'reject'));
+  const all = run(ids);
+  assert.deepEqual([all.h1, all.l2, all.line], ['Your decisions.', 'Nothing loads in a replay.', 'Replay. Nothing loads now. In a live run these load into Relate.']);
+  // each sha256 is the committed slice's
+  assert.deepEqual(all.rows.map(r => [r.id, r.text]), ids.map((id, i) => [id, `Would load the committed slice, sha256 ${manifest.slices[['off', 'fda', 'products'][i]].sha256.slice(0, 12)}.`]));
+  // the viewer's own decisions decide: a set-aside does not load, and without the taxonomy nothing does
+  assert.deepEqual(run(ids.slice(0, 1)).rows.map(r => r.loads), [true, false, false]);
+  assert.equal(run(ids.slice(0, 1)).rows[1].text, 'Not approved. Does not load.');
+  const none = run(ids.slice(1));
+  assert.deepEqual(none.rows.map(r => r.loads), [false, false, false]);
+  assert.equal(none.line, 'Replay. Nothing loads now. In a live run nothing would load from these decisions.');
+  assert.match(none.rows[1].text, /^Does not load: it points at the ingredient taxonomy/);
+  for (const r of [all, none, run([])]) assert.doesNotMatch(JSON.stringify(r), /Loaded|Hosted check|\d of 4|Pass|every fact/i);
+  // the page: the mock never returns a load receipt, a check or "complete", and the replay leaves before loadGraph runs
+  const js = read('docs/js/app.js'), mock = js.slice(js.indexOf('async function mock('), js.indexOf('// "Decide yourself"'));
+  assert.ok(mock.length > 500);
+  assert.doesNotMatch(mock, /loaded|check|credit|complete|M\.data\.load/);
+  assert.match(js, /if \(MOCK\) return replayPanel\(\);\n  await loadGraph\(\);/);
+  assert.equal(js.match(/loadGraph\(\)/g).length, 2); // that call and its definition
+  assert.doesNotMatch(js, /MOCK \? await fetch\(new URL\('\.\.\/data\/graph\.json'/); // no "Open in the studio" from a replay
+  assert.match(js, /!MOCK \? 'Sent' :/); // the viewer's verdicts are kept in the tab, not sent
 });

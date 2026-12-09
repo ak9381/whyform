@@ -46,12 +46,25 @@ export const ownerStamp = l => `${l.decision === 'approve' ? 'Approved' : 'Set a
 export function replayText(d) {
   const own = ownerApprovals(d), when = day(d.recorded_at);
   return {
-    banner: `Replay of a real plan, recorded ${when}. No model is called now.${own.length ? ` Decisions shown are the owner's, ${day(own.at(-1).at)}.` : ''}`,
+    banner: `Replay of a real plan, recorded ${when}. No model is called now.${own.length ? ` Decisions shown are the owner's, ${day(own.map(l => l.at).sort().at(-1))}.` : ''}`,
     by: `Planned by Claude on ${when}`,
     h1: own.length ? 'Check each source.' : 'Claude planned this.',
     l2: own.length ? 'Nothing loads without you.' : `${word(d.calls.length)} ${plural(d.calls.length, 'call')}. ${word(d.sources.length)} ${plural(d.sources.length, 'source')} proposed.`,
-    meter: `${usd(d.calls.reduce((a, c) => a + c.usd, 0))} spent`,
     revise: 'Revise works on a live run.',
     decide: own.length ? 'Decide yourself' : '',
   };
+}
+
+// After "Load approved" in the replay: what a live run would load from the viewer's own decisions. Nothing loads here and
+// nothing is checked. said(source_id) is 'approve' or not. Each sha256 is the committed slice's (app-worker/slices/manifest.json).
+// As in the hosted import, nothing loads without the ingredient taxonomy: the other sources point at its ingredients.
+export function replayLoad(d, said) {
+  const src = Object.entries(d.load.loaded.sources), base = src.some(([id, x]) => x.slice === 'off' && said(id) === 'approve');
+  const rows = src.map(([id, x]) => {
+    const loads = base && said(id) === 'approve';
+    return { id, loads, text: loads ? `Would load the committed slice, sha256 ${x.sha256.slice(0, 12)}.`
+      : said(id) === 'approve' ? 'Does not load: it points at the ingredient taxonomy, which is not approved.' : 'Not approved. Does not load.' };
+  });
+  return { h1: 'Your decisions.', l2: 'Nothing loads in a replay.', rows,
+    line: `Replay. Nothing loads now. In a live run ${rows.some(r => r.loads) ? 'these load into Relate.' : 'nothing would load from these decisions.'}` };
 }

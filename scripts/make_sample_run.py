@@ -73,7 +73,7 @@ def build(run_dir, ledger_path):
            # the food sources the fixed pipeline pins; the design data (vt) is prior work, not food
            'pipeline_sources': sorted(e['id'] for e in lock if e['parser'] != 'vt_design')}
     ap, meta = os.path.join(run_dir, 'approvals.jsonl'), os.path.join(run_dir, 'run.json')
-    if os.path.exists(ap) and os.path.exists(meta) and read(meta).get('scripted') is False:
+    if os.path.exists(ap) and os.path.exists(meta) and read(meta).get('scripted') is False and not read(meta).get('fixture'):
         out['approvals'] = [{k: l.get(k, '') for k in ('item', 'kind', 'decision', 'by', 'at', 'note')} for l in jsonl(ap)]
     return out
 
