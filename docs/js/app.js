@@ -4,6 +4,7 @@
 // fragment, is moved to memory, and is wiped from the address bar at once.
 import { planLabel } from './sources.js';
 import { putGraph } from './handoff.js';
+import { TAG, kindOf, ownerApprovals, ownerStamp, receipt, replayText } from './receipt.js';
 
 export const APP_ORIGIN = 'https://whyform-app.told-you-so.workers.dev';
 // The one place the Turnstile site key lives. This is Cloudflare's always-pass TEST key: the owner creates the widget
@@ -25,7 +26,7 @@ const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const narrow = () => matchMedia('(max-width: 980px)').matches;
-const MOCK = new URLSearchParams(location.search).get('mock') === '1'; // dev only: docs/data/sample-run.json, labelled on screen
+const MOCK = new URLSearchParams(location.search).get('mock') === '1'; // the replay: docs/data/sample-run.json, labelled on screen; no model, no API
 const UPPER = { fda: 'FDA', off: 'OFF', api: 'API', us: 'US', usda: 'USDA', openfda: 'openFDA', gfco: 'GFCO' };
 const nice = id => String(id).split(/[-_.]+/).map(w => UPPER[w] ?? w).join(' ').replace(/^[a-z]/, c => c.toUpperCase());
 const host = url => { try { return new URL(url).host.replace(/^www\./, ''); } catch { return ''; } };
@@ -37,7 +38,8 @@ const st = { code: null, key: null, mcp: false, id: null, run: null, sha: null, 
 
 // ---------- the fragment: #run=<id> and, for an MCP run, &a=<secret> ----------
 {
-  const h = new URLSearchParams(location.hash.slice(1)), id = h.get('run'), a = h.get('a') ?? h.get('key');
+  const h = new URLSearchParams(MOCK ? '' : location.hash.slice(1)), // the replay takes no run link
+    id = h.get('run'), a = h.get('a') ?? h.get('key');
   if (id && UUID.test(id)) st.id = id;
   if (st.id && a && HEX64.test(a)) st.key = a, st.mcp = true;
   if (h.has('a') || h.has('key')) history.replaceState(null, '', `${location.pathname}${location.search}#run=${st.id ?? ''}`);
@@ -154,7 +156,7 @@ function meter(cost, heldUsd) {
   $('#meter').hidden = false;
   $('#meter').classList.toggle('hot', cost > CAP_USD * 0.8);
   $('#held').textContent = heldUsd > 0 ? `+$${heldUsd.toFixed(2)} held for this call` : '';
-  $('#odoText').textContent = `${text} spent${heldUsd > 0 ? `, $${heldUsd.toFixed(2)} held` : ''}, cap $${CAP_USD.toFixed(2)}.`;
+  $('#odoText').textContent = MOCK ? `${text} spent.` : `${text} spent${heldUsd > 0 ? `, $${heldUsd.toFixed(2)} held` : ''}, cap $${CAP_USD.toFixed(2)}.`;
   if (odo.dataset.len !== String(text.length)) {
     odo.dataset.len = String(text.length);
     odo.innerHTML = [...text].map(c => /\d/.test(c)
@@ -346,8 +348,14 @@ async function drawPlan(run) {
   if (!gAll || !hung.size) resetGraph(); // keep the tags the owner watched arrive; otherwise start clean
   const p = run.plan, list = $('#items'), n = p.needs.length;
   list.innerHTML = '';
-  headline($('#planTitle'), 'Check each source.', 'Nothing loads without you.');
-  $('#planBy').textContent = run.planner === 'mcp' ? planLabel({}, p) : st.watched && first ? 'Planned by Claude just now' : 'Planned by Claude';
+  const rp = MOCK ? replayText(M.data) : null;
+  headline($('#planTitle'), rp?.h1 ?? 'Check each source.', rp?.l2 ?? 'Nothing loads without you.');
+  $('#planBy').textContent = rp ? rp.by : run.planner === 'mcp' ? planLabel({}, p) : st.watched && first ? 'Planned by Claude just now' : 'Planned by Claude';
+  if (rp) {
+    $('#sample').innerHTML = `${esc(rp.banner)}${rp.decide ? ` <button class="pill small ghost" type="button" id="decideBtn">${esc(rp.decide)}</button>` : ''}`;
+    $('#sample').hidden = false, $('#revise .soft').textContent = rp.revise;
+    $('#receipt').innerHTML = receipt(M.data).map(l => `<li>${esc(l)}</li>`).join(''), $('#receipt').hidden = false;
+  }
   st.watched = false; // "just now" only for the first plan this tab watched being made
   $('#planNow').textContent = '', $('#planNow').classList.remove('warn');
   gNote.textContent = '';
@@ -435,20 +443,22 @@ const srcOf = id => st.run.plan.needs.flatMap(n => n.sources).find(s => s.source
 // the lines already posted for this plan (a reloaded page shows them as stamped)
 function sentVerdicts(run) {
   const out = new Map();
-  for (const l of run.approvals ?? []) if (l.plan_sha === run.plan_sha && l.kind === 'source') out.set(l.item, { decision: l.decision, note: l.note, sent: true });
+  for (const l of run.approvals ?? []) if (l.plan_sha === run.plan_sha && l.kind === 'source') out.set(l.item, { decision: l.decision, note: l.note, sent: true, by: l.by, at: l.at });
   return out;
 }
 const STAMP = { approve: ['Approved', ''], reject: ['Set aside', 'aside'], ask: ['Asked', 'asked'] };
+const kindTag = s => `<span class="kind ${kindOf(s)}">${TAG[kindOf(s)]}</span>`;
 const buttons = id => `<button class="pill small dark" type="button" data-d="approve" aria-label="Approve ${esc(id)}">Approve <kbd>A</kbd></button>
-  <button class="pill small" type="button" data-d="reject" aria-label="Reject ${esc(id)}">Reject <kbd>R</kbd></button>
-  <button class="pill small ghost" type="button" data-d="ask" aria-label="Ask about ${esc(id)}">Ask</button>`;
+  <button class="pill small" type="button" data-d="reject" aria-label="Set aside ${esc(id)}">Set aside <kbd>S</kbd></button>
+  ${asksLeft() > 0 ? `<button class="pill small ghost" type="button" data-d="ask" aria-label="Ask about ${esc(id)}">Ask</button>` : ''}`;
 function tagHtml(s) {
-  if (!s.counted) return `<p class="tag off" data-item="${esc(s.source_id)}"><span class="mono">${esc(s.source_id)}</span> <span class="mono">${esc(host(s.url))}, ${s.fetch ? esc(s.fetch.status) : 'not fetched'}, not used</span></p>`;
+  if (!s.counted) return `<p class="tag off" data-item="${esc(s.source_id)}">${kindTag(s)} <span class="mono">${esc(s.source_id)}</span> <span class="mono">${esc(host(s.url))}, ${s.fetch ? esc(s.fetch.status) : 'not fetched'}, not used</span></p>`;
   const loads = s.mapping ? `Loads ${s.mapping.feeds_facts.join(', ') || 'no fact'} with ${s.mapping.tool}. Approve covers the source and its fields.` : 'Nothing from it is imported.';
   return `<div class="tag" tabindex="0" data-item="${esc(s.source_id)}" aria-label="${esc(s.source_id)}">
     <p class="id">${esc(s.source_id)}</p>
     <p class="nm">${esc(nice(s.source_id))}</p>
     <p class="host">${esc(host(s.url))}</p>
+    <p class="kind-row">${kindTag(s)}</p>
     <details><summary>Why this</summary><p>${esc(s.why_this)}</p><p>${esc(loads)}</p>
       <p class="soft small">Licence: ${esc(s.licence)}. ${/^https:\/\//.test(s.url) ? `<a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">Open the source</a>` : ''}</p></details>
     <div class="verdict">${buttons(s.source_id)}</div></div>`;
@@ -467,7 +477,7 @@ items.addEventListener('keydown', e => {
   if (e.key === 'Escape' && e.target.matches('.note-form input')) { restore(t); t.focus(); return; }
   if (e.target !== t || e.metaKey || e.ctrlKey || e.altKey || items.classList.contains('ledger')) return;
   if (e.key === 'a' || e.key === 'A') e.preventDefault(), decide(t, 'approve');
-  if (e.key === 'r' || e.key === 'R') e.preventDefault(), decide(t, 'reject');
+  if (/^[rs]$/i.test(e.key)) e.preventDefault(), decide(t, 'reject');
 });
 items.addEventListener('submit', e => {
   e.preventDefault(); // never a native submit: it would reload the page and lose the code or the approval secret
@@ -495,7 +505,7 @@ function decide(tag, d) {
   const ask = d === 'reject' ? 'Why not?' : 'Your question';
   tag.querySelector('.verdict').innerHTML = `<form class="note-form" data-d="${d}"><label class="sr-only" for="n-${esc(item)}">${ask}</label>
     <input id="n-${esc(item)}" maxlength="200" placeholder="${ask}" autocomplete="off" required>
-    <button class="pill small dark" type="submit">${d === 'reject' ? 'Reject' : 'Ask'}</button></form>`;
+    <button class="pill small dark" type="submit">${d === 'reject' ? 'Set aside' : 'Ask'}</button></form>`;
   tag.querySelector('input').focus();
 }
 const restore = tag => { tag.querySelector('.verdict').innerHTML = buttons(tag.dataset.item); };
@@ -513,8 +523,9 @@ function mark(item, v, now) {
   const [word, cls] = STAMP[v.decision];
   tag.querySelector('.stamp')?.remove();
   tag.insertAdjacentHTML('beforeend', `<span class="stamp ${cls}" aria-hidden="true">${word}</span>`);
-  tag.querySelector('.verdict').innerHTML = `${v.note ? `<p class="said">"${esc(v.note)}"</p>` : '<span class="what"></span>'}
-    ${v.sent ? '<span class="what">Sent</span>' : '<button class="pill small ghost" type="button" data-d="change">Change</button>'}`;
+  // a set-aside prints its reason; in the replay an owner's recorded decision prints who and when
+  tag.querySelector('.verdict').innerHTML = `${v.note ? `<p class="said">${v.decision === 'reject' ? `Set aside: ${esc(v.note)}` : `"${esc(v.note)}"`}</p>` : '<span class="what"></span>'}
+    ${v.sent ? `<span class="what">${MOCK && v.by === 'owner' && v.at ? esc(ownerStamp(v)) : 'Sent'}</span>` : '<button class="pill small ghost" type="button" data-d="change">Change</button>'}`;
   tag.setAttribute('aria-label', `${item}: ${word}`);
   tag.dataset.v = v.decision;
   if (now && !still()) { tag.classList.remove('thud'); void tag.offsetWidth; tag.classList.add('thud'); }
@@ -547,7 +558,7 @@ function foot() {
   $('#loadBtn').disabled = approved === 0;
   $('#loadBtn').classList.toggle('red', done && approved > 0);
   const notes = [...st.verdicts.values()].some(v => v.decision !== 'approve');
-  $('#revise').hidden = !notes || ((st.mcp ? st.run.left?.submits : st.run.left?.revises) ?? 0) < 1; // MCP: the client resubmits
+  $('#revise').hidden = !notes || (!MOCK && ((st.mcp ? st.run.left?.submits : st.run.left?.revises) ?? 0) < 1); // MCP: the client resubmits; the replay says revise is live only
   if (done && !was && approved > 0 && !still()) pulse();
 }
 // the last verdict: every approved edge pulses once, from the centre outward
@@ -722,57 +733,51 @@ document.querySelectorAll('[data-copy]').forEach(b => b.addEventListener('click'
   setTimeout(() => { b.textContent = 'Copy'; }, 2400);
 }));
 
-// ---------- sample run (?mock=1): docs/data/sample-run.json, the food-001 brief and plan with its real ledger numbers ----------
-const STALE = new URLSearchParams(location.search).get('stale') === '1';
-const M = { t0: 0, data: null, approvals: [], state: 'new', sha: 'sample-plan-1', revised: false };
-const fetchText = (h, status) => (status === 200 ? `Read ${h}.` : `${h} did not answer (${status}). Not used.`); // as run.js fetchEvent
+// ---------- the replay (?mock=1): docs/data/sample-run.json, the real food-001 plan with its calls, fetches and cost ----------
+// Nothing is played back as if it were happening: the plan is there at once, with its receipt. The viewer's own verdicts
+// are kept in this tab only. No revise pass: that needs a live run.
+const SAMPLE_ID = '0a5a0a5a-0000-4000-8000-000000000001';
+const M = { data: null, approvals: [], state: 'planned', sha: 'sample-plan-1', approvedAt: 0 };
 async function mock(method, path, body) {
   await sleep(200);
   if (!M.data) {
     try { M.data = await (await fetch(new URL('../data/sample-run.json', import.meta.url))).json(); }
-    catch { return { status: 0, body: { error: 'The sample run could not load.' } }; }
+    catch { return { status: 0, body: { error: 'The replay could not load.' } }; }
+    M.approvals = ownerApprovals(M.data).map(l => ({ ...l, plan_sha: M.sha })); // the owner's recorded decisions, when the run has them
   }
-  const mcp = Boolean(st.key), plan = mcp ? relabel(M.data.plan) : M.data.plan, L = M.data.ledger, MD = M.data.models;
-  if (method === 'POST' && path === '/api/runs') { M.t0 = Date.now(), M.brief = body.brief; return { status: 201, body: { id: '0a5a0a5a-0000-4000-8000-000000000001' } }; }
   if (path.endsWith('/graph')) return { status: 405, body: { error: 'The sample graph opens from the button.' } };
   if (path.endsWith('/approvals')) {
-    if (STALE && M.sha === 'sample-plan-1') M.sha = 'sample-plan-2'; // &stale=1: the plan changes under the first post
     if (body.plan_sha !== M.sha) return { status: 409, body: { error: CHANGED } };
-    M.approvals.push(...body.decisions.map(d => ({ ...d, by: 'owner', plan_sha: M.sha })));
+    M.approvals.push(...body.decisions.map(d => ({ ...d, by: 'viewer', plan_sha: M.sha })));
     if (body.next === 'approve') M.state = 'approved', M.approvedAt = Date.now();
-    if (body.next === 'revise') M.t0 = Date.now(), M.revised = true, M.sha = 'sample-plan-2';
-    return { status: 200, body: { ok: true, state: M.state === 'approved' ? 'approved' : body.next === 'revise' ? 'planning' : 'planned', added: body.decisions.length } };
+    return { status: 200, body: { ok: true, state: M.state, added: body.decisions.length } };
   }
-  const t = (Date.now() - (M.t0 || Date.now())) / 1000, fetches = plan.needs.flatMap(n => n.sources).filter(s => s.fetch);
-  const end = 13 + fetches.length * 0.9;
-  // [seconds, step, text, extra, spent, held]
-  const evs = [[0, 'new', 'Run created.', {}, 0, 0], [0.5, 'plan', M.revised ? 'Revising the plan with your notes.' : 'Planning started.', {}, 0, 0],
-    [1.5, 'plan.needs', `Asking ${MD.needs} (plan.needs).`, { model: MD.needs }, 0, L.needs_held], [6, null, null, {}, L.needs, 0],
-    ...fetches.map((s, i) => [6.5 + i * 0.9, 'fetch', fetchText(host(s.url), s.fetch.status), { host: host(s.url), status: s.fetch.status }, L.needs, 0]),
-    [7 + fetches.length * 0.9, 'plan.mapping', `Asking ${MD.mapping} (plan.mapping).`, { model: MD.mapping }, L.needs, L.mapping_held],
-    [12 + fetches.length * 0.9, null, null, {}, L.total, 0]];
-  const done = mcp || t > end, seen = evs.filter(e => e[0] <= t), at0 = M.t0 || Date.now();
-  const events = mcp ? [{ step: 'planned', text: 'The plan is ready.' }]
-    : [...seen.filter(e => e[1]).map(([s, step, text, extra]) => ({ at: new Date(at0 + s * 1000).toISOString(), step, text, ...extra })),
-      ...(done ? [{ at: new Date(at0 + end * 1000).toISOString(), step: 'planned', text: 'The plan is ready.' }] : [])];
-  const last = seen.at(-1) ?? [0, 0, 0, 0, 0, 0];
   // the sample load: docs/data/sample-run.json "load", the receipt the hosted import gave for this plan (tests/js/hosted_load)
   const loaded = M.state === 'approved' && Date.now() - M.approvedAt > 1500 ? M.data.load : null;
-  const state = loaded ? 'complete' : M.state === 'approved' ? 'approved' : done ? 'planned' : t < 0.5 ? 'new' : 'planning';
-  return { status: 200, body: { id: '0a5a0a5a-0000-4000-8000-000000000001', planner: mcp ? 'mcp' : 'hosted', state, events,
-    started_at: new Date(at0).toISOString(), cost_usd: mcp ? 0 : last[4] + last[5], held_usd: mcp ? 0 : last[5],
-    brief: M.brief ?? M.data.brief, plan: done ? plan : null, plan_sha: done ? M.sha : null, approvals: M.approvals,
-    ...(loaded ? { loaded: loaded.loaded, check: loaded.check, credit: loaded.credit } : {}),
-    left: mcp ? { asks: 3, fetches: 18, submits: 3 } : { revises: M.revised ? 0 : 1, asks: 3 } } };
+  return { status: 200, body: { id: SAMPLE_ID, planner: 'hosted', state: loaded ? 'complete' : M.state, events: [],
+    started_at: M.data.recorded_at, cost_usd: M.data.ledger.total, held_usd: 0, brief: M.data.brief, plan: M.data.plan, plan_sha: M.sha,
+    approvals: M.approvals, ...(loaded ? { loaded: loaded.loaded, check: loaded.check, credit: loaded.credit } : {}), left: { revises: 0, asks: 0 } } };
 }
-const relabel = p => JSON.parse(JSON.stringify(p).replaceAll('"proposed_by":"claude"', '"proposed_by":"client"'));
+// "Decide yourself": the owner's recorded decisions leave the page and the viewer judges the same plan
+$('#sample').addEventListener('click', e => {
+  if (e.target.id !== 'decideBtn') return;
+  M.data.approvals = [], M.approvals = [], st.sha = null;
+  poll();
+});
 
 // ---------- start ----------
-if (MOCK) $('#sample').hidden = false;
 if (st.mcp) document.querySelectorAll('#rail [data-s=gate], #rail [data-s=brief]').forEach(li => li.remove()); // the client wrote the brief
 if (st.mcp) $('#revise .soft').textContent = 'Set something aside? Your AI client can send a new plan.', $('#reviseBtn').textContent = 'Ask your AI client to revise';
 resetGraph();
-if (st.mcp) startPolling();
+if (MOCK) { // straight to the recorded plan: no code, no brief, no bot check, no call
+  document.querySelectorAll('#rail [data-s=gate], #rail [data-s=brief]').forEach(li => li.remove());
+  $('.meter-cap').textContent = 'spent';
+  $('#trace').hidden = true, $('#reviseBtn').hidden = true;
+  st.id = SAMPLE_ID;
+  show('plan', 'plan');
+  headline($('#planTitle'), 'Opening the replay.');
+  poll();
+} else if (st.mcp) startPolling();
 else {
   renderHuman($('#humanGate'));
   show('gate', 'gate');

@@ -12,7 +12,7 @@
 <link rel="stylesheet" href="css/app.css">
 </head>
 <body>
-<p class="sample" id="sample" hidden>Sample run. Nothing here is live.</p>
+<p class="sample" id="sample" hidden></p>
 <header class="bar">
   <a class="logo" href="./"><img src="img/mark.svg" alt="" width="28" height="28">Whyform</a>
   <ol class="rail" id="rail" aria-label="Steps">
@@ -72,6 +72,7 @@
         <ol class="steps"><li class="done">Sources approved</li><li>Load into Relate</li><li>Check every fact has a source</li><li>Open in the studio</li></ol>
         <p class="soft" id="nextLine"></p>
       </div>
+      <ol class="receipt mono" id="receipt" aria-label="Receipt of the recorded run" hidden></ol>
       <details class="trace live" id="trace" open><summary id="traceSum">Live steps</summary>
         <button class="earlier mono" type="button" id="earlier" hidden></button>
         <ol id="traceList"></ol>

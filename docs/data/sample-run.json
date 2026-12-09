@@ -511,5 +511,137 @@
    "full_check": "python -m whyform.builder check <run>, on your machine, for a run made with the CLI"
   },
   "credit": "Ingredient data: Open Food Facts (https://world.openfoodfacts.org), ODbL 1.0 (https://opendatacommons.org/licenses/odbl/1-0/). Recall data: openFDA, public domain."
- }
+ },
+ "recorded_at": "2026-12-08T20:42:46Z",
+ "calls": [
+  {
+   "n": 1,
+   "step": "plan.needs",
+   "model": "claude-opus-5-5",
+   "input_tokens": 3429,
+   "output_tokens": 4028,
+   "usd": 0.094276,
+   "seconds": 40,
+   "at": "2026-12-08T20:42:46Z"
+  },
+  {
+   "n": 2,
+   "step": "plan.mapping",
+   "model": "claude-sonnet-5-5",
+   "input_tokens": 11758,
+   "output_tokens": 2728,
+   "usd": 0.050796,
+   "seconds": 17,
+   "at": "2026-12-08T20:43:34Z"
+  }
+ ],
+ "fetches": [
+  {
+   "host": "raw.githubusercontent.com",
+   "status": 200,
+   "bytes": 2097152
+  },
+  {
+   "host": "www.fda.gov",
+   "status": 404,
+   "bytes": 0
+  },
+  {
+   "host": "www.fda.gov",
+   "status": 404,
+   "bytes": 0
+  },
+  {
+   "host": "api.fda.gov",
+   "status": 200,
+   "bytes": 1698
+  },
+  {
+   "host": "open.fda.gov",
+   "status": 200,
+   "bytes": 129308
+  },
+  {
+   "host": "world.openfoodfacts.org",
+   "status": 200,
+   "bytes": 76326
+  },
+  {
+   "host": "wiki.openfoodfacts.org",
+   "status": 200,
+   "bytes": 4377
+  },
+  {
+   "host": "schema.org",
+   "status": 200,
+   "bytes": 51167
+  },
+  {
+   "host": "schema.org",
+   "status": 200,
+   "bytes": 33598
+  },
+  {
+   "host": "schema.org",
+   "status": 200,
+   "bytes": 86284
+  }
+ ],
+ "attempts_usd": 0.402506,
+ "sources": [
+  {
+   "source_id": "off-ingredients-taxonomy",
+   "kind": "imports",
+   "graph_source": "off"
+  },
+  {
+   "source_id": "fda-food-allergies",
+   "kind": "not_found",
+   "graph_source": null
+  },
+  {
+   "source_id": "fda-gluten-free-labeling",
+   "kind": "not_found",
+   "graph_source": null
+  },
+  {
+   "source_id": "openfda-food-enforcement",
+   "kind": "imports",
+   "graph_source": "fda"
+  },
+  {
+   "source_id": "openfda-food-enforcement-docs",
+   "kind": "reference",
+   "graph_source": null
+  },
+  {
+   "source_id": "off-data-exports",
+   "kind": "imports",
+   "graph_source": null
+  },
+  {
+   "source_id": "off-api-docs",
+   "kind": "reference",
+   "graph_source": null
+  },
+  {
+   "source_id": "schema-offer",
+   "kind": "reference",
+   "graph_source": null
+  },
+  {
+   "source_id": "schema-restricted-diet",
+   "kind": "reference",
+   "graph_source": null
+  },
+  {
+   "source_id": "schema-aggregate-rating",
+   "kind": "reference",
+   "graph_source": null
+  }
+ ],
+ "pipeline_sources": [
+  "fda",
+  "off"
+ ]
 }
