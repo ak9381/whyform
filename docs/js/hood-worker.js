@@ -3,12 +3,14 @@
 import { Whyform } from './engine.js';
 
 // One message in, at most one out. {w}: a write the page's engine really ran, replayed so this copy stays in step.
-// {q}: a guarded read; the worker says {start: id} as it begins, then answers {id, rows, ms} or {id, error} with Relate's own message.
+// {sync}: answered {id, synced} once every message before it is done, so the page posts a query only to an idle copy.
+// {q}: a guarded read; answers {id, rows, ms} or {id, error} with Relate's own message.
 export function answer(wf, msg) {
   if (msg.w) {
     try { wf.query(msg.w, msg.params); } catch (e) { return { drift: e.message }; }
     return null;
   }
+  if (msg.sync) return { id: msg.id, synced: true };
   const t0 = performance.now();
   try {
     const rows = wf.query(msg.q, msg.params);
@@ -21,11 +23,7 @@ if (typeof WorkerGlobalScope !== 'undefined' && self instanceof WorkerGlobalScop
   self.onmessage = ev => early.push(ev.data); // kept in order until the graph is in
   try {
     const wf = await Whyform.load();
-    const take = msg => {
-      if (msg.q) self.postMessage({ start: msg.id }); // the page's 2 s clock starts here, not while writes are still replaying
-      const out = answer(wf, msg);
-      if (out) self.postMessage(out);
-    };
+    const take = msg => { const out = answer(wf, msg); if (out) self.postMessage(out); };
     self.postMessage({ ready: true });
     self.onmessage = ev => take(ev.data);
     early.forEach(take);

@@ -178,5 +178,33 @@
  {
   "q": "MATCH (n:Ingredient {id: 'café 🍫'}) RETURN n.id AS id",
   "ok": "MATCH (n:Ingredient {id: 'café 🍫'}) RETURN n.id AS id\nLIMIT 201"
+ },
+ {
+  "q": "UNWIND range (1, 5) AS i RETURN i",
+  "error": "range() is not allowed here"
+ },
+ {
+  "q": "MATCH (n:Ingredient) RETURN reduce (a = 0, x IN [1] | a + x) AS s",
+  "error": "reduce() is not allowed here"
+ },
+ {
+  "q": "MATCH (a:Allergen), (b:Allergen) RETURN count(*) AS n",
+  "error": "two patterns are not joined (a cartesian product): connect them, or match one by id"
+ },
+ {
+  "q": "MATCH (n:Ingredient) RETURN n.id AS id LIMIT 5",
+  "ok": "MATCH (n:Ingredient) RETURN n.id AS id LIMIT 5"
+ },
+ {
+  "q": "MATCH (n:Ingredient) RETURN n.id AS id LIMIT 5 ; ",
+  "ok": "MATCH (n:Ingredient) RETURN n.id AS id LIMIT 5 ; "
+ },
+ {
+  "q": "MATCH (a:Ingredient {id: $i})-[:IS_A*0.. 99]->(b) RETURN b.id AS id",
+  "error": "a variable-length path needs an upper bound of 8 or less, like *1..8"
+ },
+ {
+  "q": "MATCH (n:Ingredient) WITH n MATCH (m:Allergen) RETURN count(*) AS n",
+  "error": "two patterns are not joined (a cartesian product): connect them, or match one by id"
  }
 ]

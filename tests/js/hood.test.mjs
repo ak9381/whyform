@@ -217,15 +217,25 @@ test('constants match the files they are copied from; no long dashes in the new 
   assert.ok(read('app-worker/src/app.js').toString().includes("url.pathname === '/api/health'"));
   assert.ok(CLI.startsWith('python -m whyform cypher "')); // tests/test_cyguard.py runs this command for real
   assert.ok(read('whyform/__main__.py').toString().includes(CLI));
-  for (const f of ['docs/js/hood.js', 'docs/js/cyguard.js', 'docs/css/hood.css']) assert.ok(!/[–—]/.test(read(f).toString()), f);
+  for (const f of ['docs/js/hood.js', 'docs/js/hood-worker.js', 'docs/js/cyguard.js', 'docs/css/hood.css', 'whyform/cyguard.py', 'whyform/__main__.py', 'tests/fixtures/cyguard-cases.json', 'tests/scratch/hood.html']) assert.ok(!/[–—]/.test(read(f).toString()), f);
 });
 
 // A stand-in for the Web Worker: the worker module's own answer() on a second engine, with the same message order.
-function fakeWorkers({ silent = false } = {}) {
+// silent: never answers a query. crash: errors when a query arrives. stuck: never says ready.
+function fakeWorkers({ silent = false, crash = false, stuck = false } = {}) {
   const made = [];
   const make = () => {
-    const w = { dead: false, onmessage: null, queue: load().then(wf => { w.onmessage({ data: { ready: true } }); return wf; }),
-      postMessage(m) { w.queue = w.queue.then(wf => { if (w.dead) return wf; if (m.q) w.onmessage({ data: { start: m.id } }); const out = silent && m.q ? null : answer(wf, structuredClone(m)); if (out) w.onmessage({ data: out }); return wf; }); },
+    const w = { dead: false, onmessage: null, onerror: null,
+      queue: load().then(wf => { if (!w.dead && !stuck) w.onmessage({ data: { ready: true } }); return wf; }),
+      postMessage(m) {
+        w.queue = w.queue.then(wf => {
+          if (w.dead || stuck) return wf;
+          if (crash && m.q) { w.onerror({ message: 'out of memory' }); return wf; }
+          const out = silent && m.q ? null : answer(wf, structuredClone(m));
+          if (out) w.onmessage({ data: out });
+          return wf;
+        });
+      },
       terminate() { w.dead = true; } };
     made.push(w);
     return w;
@@ -265,5 +275,38 @@ test('a typed query past the budget ends the worker with the worker\'s message, 
   assert.equal(slow.made[0].dead, true);
   const again = await core.ask('MATCH (:Product {id: $p})-[:CONTAINS]->(i:Ingredient {id: $i}) RETURN i.id AS id', { p: US, i: SWAP.with });
   assert.deepEqual([again.n, fast.made.length], [1, 1]); // rebuilt, with the earlier swap replayed
+  core.destroy();
+});
+
+test('the worker path never sticks: a second Run is refused, and error, silence or a stuck load end the copy and the next query works', async () => {
+  const wf = await load(), Q = 'MATCH (v:Viewer) RETURN v.id AS id';
+  const kinds = [{ crash: true }, { silent: true }, { stuck: true }, {}], all = [];
+  const core = hood(wf, { budgetMs: 60, loadMs: 20000, makeWorker: () => { const f = fakeWorkers(kinds[Math.min(all.length, 3)]); all.push(f); return f.make(); } });
+  // two Runs while the copy loads: the second is refused at once, the first still gets its own answer (here: the crash)
+  const first = core.ask(Q).catch(e => e.message);
+  assert.equal(core.busy(), true);
+  assert.equal(await core.ask('RETURN 2 AS two').catch(e => e.message), 'One query at a time: the last one is still running.');
+  assert.equal(await first, 'The second copy stopped: out of memory. The next query loads a new one.'); // an error before any answer
+  assert.deepEqual([core.busy(), all[0].made[0].dead, core.loadsSecond(Q)], [false, true, true]);
+  // silent: ended at the budget, counted from the post
+  assert.equal(await core.ask(Q).catch(e => e.message), 'the query took over 2 s; add a LIMIT or a narrower MATCH');
+  assert.deepEqual([core.busy(), all[1].made[0].dead], [false, true]);
+  // a load that never answers has its own limit
+  const quick = hood(await load(), { loadMs: 50, makeWorker: fakeWorkers({ stuck: true }).make });
+  assert.equal(await quick.ask(Q).catch(e => e.message), 'The second copy was not ready in 0 s. The next query loads a new one.');
+  assert.equal(quick.busy(), false);
+  all.push(fakeWorkers({ stuck: true })); // skip the stuck kind for the main core
+  const ok = await core.ask(Q);
+  assert.deepEqual([ok.n, ok.second, core.busy()], [4, true, false]); // then a normal query succeeds on a new copy
+  core.destroy(); quick.destroy();
+});
+
+test('writes the host ran before mounting reach the second copy when passed as ran', async () => {
+  const wf = await load(), ran = [];
+  wf.onQuery = q => ran.push(q);
+  wf.edit(US, SWAP); // before the hood exists
+  const core = hood(wf, { ran, makeWorker: fakeWorkers().make });
+  const r = await core.ask('MATCH (:Product {id: $p})-[:CONTAINS]->(i:Ingredient {id: $i}) RETURN i.id AS id', { p: US, i: SWAP.with });
+  assert.equal(r.n, 1);
   core.destroy();
 });

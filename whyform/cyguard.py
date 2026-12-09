@@ -4,12 +4,22 @@ import re
 
 MAX_ROWS, CYPHER_MS, MAX_QUERY, MAX_HOPS = 200, 2000, 2048, 8
 A, AI = re.ASCII, re.ASCII | re.IGNORECASE  # JS \w, \b and \d are ASCII
+# ...but JS \s is every Unicode space (and Relate reads a no-break space as a space), so \s is spelled out.
+_WS = r'\t\n\x0b\x0c\r \u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff'
+
+
+def _js(p):
+    p = p.replace(r'[\s\S]', '\0')
+    p = p.replace(r'[^\s;]', f'[^{_WS};]').replace(r'[\s;]', f'[{_WS};]').replace(r'\s', f'[{_WS}]')
+    return p.replace('\0', r'[\s\S]')
+
+
 WRITES = re.compile(r'\b(CREATE|INSERT|MERGE|SET|DELETE|REMOVE|DROP|LOAD|CALL|FOREACH)\b', AI)
 _TEXT = r"'(?:\\.|[^'\\])*'|\"(?:\\.|[^\"\\])*\"|`[^`]*`|//[^\n]*|/\*[\s\S]*?\*/"  # strings, names, comments
 TEXT = re.compile(_TEXT)
-_KW = r'OPTIONAL\s+MATCH|MATCH|WITH|UNWIND|WHERE|RETURN|ORDER|SKIP|LIMIT'
+_KW = _js(r'OPTIONAL\s+MATCH|MATCH|WITH|UNWIND|WHERE|RETURN|ORDER|SKIP|LIMIT')
 CLAUSE = re.compile(rf'\b({_KW})\b([\s\S]*?)(?=\b(?:{_KW})\b|$)', AI)
-LIMITS = re.compile(rf'({_TEXT})|\bLIMIT\b(\s*)([^\s;]*)', AI)
+LIMITS = re.compile(f'({_TEXT})' + _js(r'|\bLIMIT\b(\s*)([^\s;]*)'), AI)
 
 
 def read_only(query):
@@ -25,15 +35,15 @@ def guard(query):
         raise ValueError(f'the query is over {MAX_QUERY} characters')
     read_only(query)
     code = TEXT.sub(' ', query)
-    no = re.search(r'\b(range|reduce)\s*\(', code, AI)
+    no = re.search(_js(r'\b(range|reduce)\s*\('), code, AI)
     if no:
         raise ValueError(f'{no.group(1)}() is not allowed here')
-    if len(re.findall(r'\b(?:UNWIND|IN)\b', code, AI)) > 1:
+    if len(re.findall(_js(r'\b(?:UNWIND|IN)\b'), code, AI)) > 1:
         raise ValueError('at most one UNWIND or IN per query')
     ways, longs = set(), 0
-    for m in re.finditer(r'(<?)-(?:\s*\[([^\]]*)\]\s*)?-(>?)', code):
+    for m in re.finditer(_js(r'(<?)-(?:\s*\[([^\]]*)\]\s*)?-(>?)'), code):
         ways.add(m.group(1) + m.group(3))
-        star = re.search(r'\*\s*(\d+)?\s*(\.\.)?\s*(\d+)?', m.group(2) or '', A)
+        star = re.search(_js(r'\*\s*(\d+)?\s*(\.\.)?\s*(\d+)?'), m.group(2) or '', A)
         if not star:
             continue
         top = star.group(3) if star.group(2) else star.group(1)
@@ -46,9 +56,9 @@ def guard(query):
         raise ValueError('keep every relationship one way: all -> or all <-')
     if _scans(code) > 1:
         raise ValueError('two patterns are not joined (a cartesian product): connect them, or match one by id')
-    if re.search(r'\bUNION\b', code, AI):
+    if re.search(_js(r'\bUNION\b'), code, AI):
         raise ValueError('UNION is not allowed here')
-    if re.search(r'\bLIMIT\s+\d+\s*[-+*/%^]', code, AI):
+    if re.search(_js(r'\bLIMIT\s+\d+\s*[-+*/%^]'), code, AI):
         raise ValueError('LIMIT needs a plain number')
 
     def clamp(m):  # every LIMIT is clamped to one over the row cap
@@ -58,10 +68,10 @@ def guard(query):
             raise ValueError('LIMIT needs a plain number')
         return f'LIMIT{m.group(2)}{min(int(m.group(3)), MAX_ROWS + 1)}'
     query = LIMITS.sub(clamp, query)
-    last = [m.start() for m in re.finditer(r'\bRETURN\b', code, AI)]
-    if last and re.search(r'\bLIMIT\b', code[last[-1]:], AI):
+    last = [m.start() for m in re.finditer(_js(r'\bRETURN\b'), code, AI)]
+    if last and re.search(_js(r'\bLIMIT\b'), code[last[-1]:], AI):
         return query
-    return f"{re.sub(r'[\s;]+$', '', query)}\nLIMIT {MAX_ROWS + 1}"  # one over, so the cap can say so
+    return f"{re.sub(_js(r'[\s;]+$'), '', query)}\nLIMIT {MAX_ROWS + 1}"  # one over, so the cap can say so
 
 
 def settle(rows, ms):
@@ -90,20 +100,20 @@ def _scans(code):
     bound, n = set(), 0
     for m in CLAUSE.finditer(code):
         k, body = m.group(1).upper(), m.group(2)
-        if k == 'WITH' and not re.match(r'\s*\*', body):
+        if k == 'WITH' and not re.match(_js(r'\s*\*'), body):
             bound = set()
             for item in _top_split(body):
-                name = re.search(r'\bAS\s+(\w+)\s*$', item, AI) or re.match(r'\s*(\w+)\s*$', item, A)
+                name = re.search(_js(r'\bAS\s+(\w+)\s*$'), item, AI) or re.match(_js(r'\s*(\w+)\s*$'), item, A)
                 if name:
                     bound.add(name.group(1))
         elif k == 'UNWIND':
-            bound.update(re.findall(r'\bAS\s+(\w+)', body, AI))
+            bound.update(re.findall(_js(r'\bAS\s+(\w+)'), body, AI))
         elif k.endswith('MATCH'):
             for p in _top_split(body):
-                start = re.match(r'\s*(?:\w+\s*=\s*)?\(\s*(\w+)?\s*(:[^{)]*)?(\{[^}]*\})?', p, A)
+                start = re.match(_js(r'\s*(?:\w+\s*=\s*)?\(\s*(\w+)?\s*(:[^{)]*)?(\{[^}]*\})?'), p, A)
                 if not start:
                     continue
-                if not (start.group(1) and start.group(1) in bound and not start.group(2)) and not re.search(r'\bid\s*:', start.group(3) or '', A):
+                if not (start.group(1) and start.group(1) in bound and not start.group(2)) and not re.search(_js(r'\bid\s*:'), start.group(3) or '', A):
                     n += 1
-                bound.update(re.findall(r'\(\s*(\w+)', p, A))
+                bound.update(re.findall(_js(r'\(\s*(\w+)'), p, A))
     return n

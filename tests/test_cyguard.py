@@ -58,6 +58,16 @@ class CypherCommand(unittest.TestCase):
         big = cli('cypher', 'MATCH (n:Ingredient) RETURN n.id AS id')
         self.assertEqual(big.stderr.strip(), '201 rows; at most 200. Add a LIMIT.')
         self.assertEqual(sha(), before)
+        # a store named by WHYFORM_RL is copied too: cypher never opens it
+        import shutil, tempfile
+        with tempfile.TemporaryDirectory() as d:
+            mine = os.path.join(d, 'mine.rl')
+            shutil.copy(store, mine)
+            was = hashlib.sha256(pathlib.Path(mine).read_bytes()).hexdigest()
+            env = dict(os.environ, WHYFORM_RL=mine)
+            for q in ('MATCH (n) RETURN count(n) AS nodes', 'MATCH (n) DETACH DELETE n'):
+                subprocess.run([sys.executable, '-m', 'whyform', 'cypher', q], cwd=ROOT, env=env, capture_output=True, text=True)
+            self.assertEqual(hashlib.sha256(pathlib.Path(mine).read_bytes()).hexdigest(), was)
         self.assertIn('python -m whyform cypher', cli('--help').stdout)
 
 

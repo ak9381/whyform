@@ -2,6 +2,8 @@
 // Everything shown comes from the engine's query hook (wf.onQuery) or from a statement run here. Nothing is staged.
 //   const hood = mountHood(host, { wf, pid, live, onReset, bars });
 // hoodCore is the same thing without a page (state and actions only); tests drive it.
+// Mount before the page's first write: typed queries run on a second copy that replays the writes the hood saw.
+// A host that must write first passes them as `ran` (the {text, params} its own wf.onQuery collected).
 import { WALK, CROSS_LAYER, NEAREST, IMPACT, IMPACT_WALK, impactKeys, approvalWords } from './engine.js';
 import { loadCatalogue } from './catalogue.js';
 import { guard, readOnly, settle, MAX_HOPS, MAX_ROWS, CYPHER_MS } from './cyguard.js';
@@ -39,15 +41,17 @@ export const nowLine = e => `${plural(e.queries, 'query')} · ${fmtMs(e.ms)} ms 
 export const statusLine = e => `last query: ${e.action} · ${fmtMs(e.last)} ms`; // the last statement's own time
 
 export function hoodCore({ wf, pid, viewer = 'allergy-parent', ingredient = 'en:whey-protein-isolate', allergen = 'en:milk',
-  live = false, onReset, bars, store, fetch: fetchFn, makeWorker, budgetMs = CYPHER_MS, onChange = () => {} }) {
+  live = false, onReset, bars, store, fetch: fetchFn, makeWorker, budgetMs = CYPHER_MS, loadMs = 120000, ran = [], onChange = () => {} }) {
   const net = (...a) => (fetchFn ?? globalThis.fetch)(...a);
   const core = { count: 0, log: [], loaded: null, now: null, store: null, impactResult: null, cross: null, live };
   let open = false; // true while one synchronous act is still reporting
 
   // ---------- the hook: every statement the engine really sent ----------
   let second = null, ready = null, waiting = null, askId = 0; // the console's second copy (below)
-  const writes = []; // every write the page's engine ran since the hood opened, for the console's second copy
   const isWrite = text => { try { readOnly(text); return false; } catch { return true; } };
+  // Every write the page's engine ran, in order, for the console's second copy: those since the hood opened (from the
+  // hook) and, before them, `ran`: what the host says it ran before mounting ({text, params} from its own onQuery).
+  const writes = ran.filter(q => !q.error && isWrite(q.text)).map(q => ({ w: q.text, params: q.params }));
   function record(q, counted = true) {
     if (counted) core.count += 1;
     const action = q.action ?? 'query', at = performance.now();
@@ -119,49 +123,59 @@ export function hoodCore({ wf, pid, viewer = 'allergy-parent', ingredient = 'en:
   // The copy loads on the first typed query, replays this page's writes, and is ended (and later rebuilt) when a
   // query passes the time budget. Presets stay on the page's own engine, where the log sees them.
   const make = makeWorker ?? (typeof Worker === 'undefined' ? null : () => new Worker(new URL('./hood-worker.js', import.meta.url), { type: 'module' }));
-  const endSecond = () => { second?.terminate(); second = null; ready = null; };
+  // Ending the worker is the only way to stop it. Whatever went wrong, nothing stays pending and the next typed query builds a new copy.
+  const endSecond = () => { second?.terminate(); second = null; ready = null; waiting = null; core.drift = null; };
   function secondCopy() {
     if (ready) return ready;
     const w = second = make();
+    const broke = err => { if (second !== w) return; const p = waiting; endSecond(); p?.no(err); };
     ready = new Promise((ok, no) => {
       w.onmessage = ev => {
         const m = ev.data;
         if (m.ready) ok(w);
-        else if (m.failed) no(new Error(`The second copy did not load: ${m.failed}`));
-        else if (m.start !== undefined) waiting?.id === m.start && waiting.clock();
+        else if (m.failed) { no(new Error(`The second copy did not load: ${m.failed}`)); broke(new Error('The second copy stopped.')); }
         else if (m.drift) core.drift = m.drift; // a replayed write failed there: said beside the next answer
-        else if (waiting?.id === m.id) { const p = waiting; waiting = null; clearTimeout(p.timer); m.error ? p.no(new Error(m.error)) : p.ok(m); }
+        else if (waiting?.id === m.id) { const p = waiting; waiting = null; m.error ? p.no(new Error(m.error)) : p.ok(m); }
       };
-      w.onerror = ev => { no(new Error(`The second copy did not load: ${ev.message || 'worker error'}`)); waiting?.no(new Error('The second copy stopped.')); };
-    }).catch(err => { if (second === w) endSecond(); throw err; });
+      w.onerror = ev => { const err = new Error(`The second copy stopped: ${ev?.message || 'worker error'}. The next query loads a new one.`); no(err); broke(err); };
+    });
+    ready.catch(() => {}); // the asker hears it through within()
     for (const m of writes) w.postMessage(m);
     return ready;
   }
+  // One message to the worker and its one answer.
+  const call = (w, msg) => new Promise((ok, no) => { waiting = { id: msg.id, ok, no }; w.postMessage(msg); });
+  // p, or after ms: the worker is ended and `words` is the error.
+  const within = (p, ms, words) => new Promise((ok, no) => {
+    const t = setTimeout(() => { endSecond(); no(new Error(words)); }, ms);
+    p.then(ok, no).finally(() => clearTimeout(t));
+  });
   const presetTexts = new Set([...own, APPROVAL_JOIN, ...Array.from({ length: MAX_HOPS + 1 }, (_, h) => WALK.replace('{hops}', h))]);
   const isPreset = text => presetTexts.has(text);
   // true when Run will first have to load the second copy (the page says so while it waits)
   core.loadsSecond = text => Boolean(make) && !second && !isPreset(String(text).trim()) && String(text).trim() !== '';
 
-  // What the console's Run calls. Presets: the page's engine, at once. Anything else: guarded, then the second copy.
+  core.isPreset = text => isPreset(String(text).trim());
+  core.busy = () => busy;
+  let busy = false;
+
+  // What the console's Run calls. Presets: the page's engine, at once. Anything else: guarded, then the second copy,
+  // one at a time. The copy gets loadMs to load and loadMs to catch up on replayed writes; the query's own 2 s start when it is posted.
   core.ask = async (text, params = null) => {
     text = String(text).trim();
     if (!text || isPreset(text) || !make) return core.run(text, params);
     const q = guard(text);
-    if (waiting) throw new Error('One query at a time: the last one is still running.');
-    const w = await secondCopy();
-    const m = await new Promise((ok, no) => {
-      const id = ++askId;
-      // The clock starts when the worker says it began this query. It cannot be interrupted, only ended; the next typed query builds a new one.
-      const clock = () => { waiting.timer = setTimeout(() => {
-        waiting = null; endSecond();
-        no(new Error(`the query took over ${CYPHER_MS / 1000} s; add a LIMIT or a narrower MATCH`));
-      }, budgetMs); };
-      waiting = { id, ok, no, clock, timer: null };
-      w.postMessage({ id, q, params });
-    });
-    if (m.rows.length > MAX_ROWS) settle(m.rows, 0);
-    record({ text: q, params, rows: m.rows.length, ms: m.ms, action: 'typed query, second copy' }, false);
-    return { rows: m.rows, shown: m.rows.slice(0, SHOWN_ROWS), n: m.rows.length, ms: m.ms, second: true, drift: core.drift ?? null };
+    if (busy) throw new Error('One query at a time: the last one is still running.');
+    busy = true;
+    try {
+      const late = `The second copy was not ready in ${Math.round(loadMs / 1000)} s. The next query loads a new one.`;
+      const w = await within(secondCopy(), loadMs, late);
+      await within(call(w, { id: ++askId, sync: true }), loadMs, late); // every replayed write has been applied
+      const m = await within(call(w, { id: ++askId, q, params }), budgetMs, `the query took over ${CYPHER_MS / 1000} s; add a LIMIT or a narrower MATCH`);
+      if (m.rows.length > MAX_ROWS) settle(m.rows, 0);
+      record({ text: q, params, rows: m.rows.length, ms: m.ms, action: 'typed query, second copy' }, false);
+      return { rows: m.rows, shown: m.rows.slice(0, SHOWN_ROWS), n: m.rows.length, ms: m.ms, second: true, drift: core.drift ?? null };
+    } finally { busy = false; }
   };
 
   // ---------- impact: the allergen's reach on this bar and on the real bars ----------
@@ -363,17 +377,20 @@ export function mountHood(host, opts) {
   text.addEventListener('input', () => { for (const b of $('presets').children) b.setAttribute('aria-pressed', 'false'); $('hopsRow').hidden = true; preset = null; });
   $('hops').addEventListener('input', () => { if (preset?.id === 'walk') text.value = preset.text($('hops').value); });
   function say(msg, bad = false) { out.textContent = msg; out.classList.toggle('bad', bad); }
+  let turn = 0;
   async function run() {
-    table.hidden = true; $('plain').hidden = true;
     let p = null;
     if (params.value.trim()) {
       try { p = JSON.parse(params.value); } catch { return say('The parameters are not valid JSON.', true); }
     }
     const asked = text.value.trim(), was = preset;
+    if (core.busy() && !core.isPreset(asked)) return; // a typed query is still out (button, Cmd or Ctrl Enter, Enter: all come here)
+    const my = ++turn; // a preset run while a typed query is out takes the output; the late answer is dropped
+    table.hidden = true; $('plain').hidden = true;
     let res;
-    $('run').disabled = true;
     say(core.loadsSecond(asked) ? 'Loading a second copy for your queries' : 'Running...');
-    try { res = await core.ask(asked, p); } catch (err) { return say(err.message, true); } finally { $('run').disabled = false; }
+    try { res = await core.ask(asked, p); } catch (err) { if (my === turn) say(err.message, true); return; }
+    if (my !== turn) return;
     say(`${plural(res.n, 'row')} · ${fmtMs(res.ms)} ms${res.n > SHOWN_ROWS ? ` · first ${SHOWN_ROWS} shown` : ''}${res.second ? ' · on the second copy' : ''}`
       + (res.drift ? ` · the second copy is out of step: ${res.drift}` : ''), Boolean(res.drift));
     if (!res.n) return;
