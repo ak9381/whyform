@@ -1,6 +1,7 @@
 """Train Whyform's design model: a linear autoencoder (PCA, 2 components) over real homepage sections.
 
-Each of the 1,380 sections in data/sections/slice.json is a row of 0/1 over the canonical technique ids it shows.
+Each section is a row of 0/1 over the canonical technique ids it shows. data/sections/slice.json holds 1,876 sections
+on 179 pages; the US model trains on 865 of them from 103 pages and the India model on 978 from 113.
 Encode: latent = (row - mean) . W, decode: row' = mean + latent . W^T. W is found by power iteration with deflation,
 so this needs only the standard library. Writes data/sections/latent.json and prints how much better the 2D model
 reconstructs held-out sections than predicting the average section. Deterministic.

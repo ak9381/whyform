@@ -1,12 +1,11 @@
 # Screenshots
 
-Taken in Chrome with a 1440 x 900 window.
+Taken in headless Chrome with a 1440 x 900 window, from `python3 -m http.server -d docs`. Retaken on 9 Dec 2026.
 
-- `landing.png`: open `/`, wait for the claim graph to play the whey change (about 2.5 seconds after load).
-- `studio-whey.png`: open `/studio?demo=whey`, press **Make the switch** and wait about 2 seconds: the count, the hop chain to milk and **Undo** on the same button, the page struck and rewritten beside it.
+- `landing.png`: open `/`, wait for the graph to load (the **Swap pea for whey** button turns on), then about 2.5 seconds.
+- `under-the-hood.png`: on the same page, press **Swap pea for whey** and wait about 4 seconds; the picture is the Under the hood column only. Its node count includes the 1,001 nodes for the real bars, which the impact walk loads.
+- `studio-whey.png`: open `/studio?demo=whey`, press **Make the switch** and wait about 3 seconds: the count, the hop chain to milk and **Undo** on the same button, the page struck and rewritten beside it.
 
-Retaken on 8 Dec 2026 for the visual-first studio (headless Chrome, `python -m http.server`).
-
-`product.png` is not a screenshot: it is the drawn wrapper from `barSvg` in `docs/js/page.js` (neutral taste, demo name) on a 1200 by 1200 square, rasterised with macOS `qlmanage -t -s 1200`. The Ship step downloads it as the product schema image.
+`product.png` is not a screenshot: it is the drawn wrapper from `barSvg` in `docs/js/page.js` (neutral taste, demo name) on a 1200 by 1200 square, rasterised with macOS `qlmanage -t -s 1200`. The Grow step downloads it as the product schema image.
 
 To retake the screenshots, repeat the same steps at the same window size and save over these files.

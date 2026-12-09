@@ -1,70 +1,40 @@
 # Whyform
 
-**Vibe marketing with receipts: a design partner for people who are not designers.**
+**Build your website and plan your ads from your domain.**
 
-**The problem, in 10 seconds.** AI tools write a page, ads and search text in minutes. Nothing ties those words to the facts behind them. When a fact changes, the words stay wrong, and nobody can say which ones.
+Food pack today: a product page and ads for a food brand.
 
-**What Whyform does.** You pick a taste and drag. Whyform builds the page, the ads, the Google result, an AI answer and the email from one Relate graph of facts. Change a fact and only the lines that depend on it rewrite themselves, each with the path that caused it. Food is the demo: a fictional brand on real Open Food Facts data, or your own product file.
+For a small food brand with no designer and a recipe that changes.
 
 **Live:** https://whyform.pages.dev · **Studio:** https://whyform.pages.dev/studio · **MCP:** `https://whyform-mcp.told-you-so.workers.dev/mcp`
 
-The studio runs in your browser tab. No key, no sign-in, no model in the page. A Relate by Neo4j Hackathon entry, not affiliated with Neo4j.
+Runs in your browser tab. No key, no sign-in, no language model in the page. Every output is a draft for a person, never a label or a safety check. A Relate by Neo4j Hackathon entry, not affiliated with Neo4j.
 
-![The landing: pea protein becomes whey and the path to milk lights up.](docs/img/landing.png)
+**Review in 60 seconds**
 
-## The story, in the studio's order
+1. Open https://whyform.pages.dev and drag the ring on the map. The page layout follows. A drag changes layout, not words.
+2. Press **Swap pea for whey**. The lines that depend on the recipe are rewritten, each with its path to a source line.
+3. In **Under the hood**, run **The walk** at 1 hop (0 rows) and at 8 (milk, 2 hops up), then **Across every layer** (one statement, 8 node types, 8 rows).
 
-1. **Brief.** Name the bar, or load your own product file.
-2. **Graph.** Three sources, each pinned, with a source on every fact. Today's graph comes from an offline build with no model call.
-3. **Taste, Reader, Design.** Six quick taste pairs, pick a reader, then drag the ring on the design map. The page and the ads rebuild from real web page sections, placed by our own small design model.
-4. **Keep it true.** The supplier switches pea protein to whey. One hop finds nothing. The graph finds milk 2 hops up. 11 lines rewrite themselves, the diet answer drops to the bottom, and approved lines that are still true are kept.
-5. **Grow.** The page, ads, Google result, AI answer, email, product schema and a brand kit, each with a **Why**.
+The longer path through the studio: `results/DETAILS.md`.
 
-Every output is a draft for a person, never a label or a safety check.
+![The landing: the product, live, beside Under the hood.](docs/img/landing.png)
 
-## Review in 60 seconds
+## Use case
 
-1. Open https://whyform.pages.dev/studio?demo=whey. The graph loads into Relate (WebAssembly) in your tab and the studio opens on **Keep it true**.
-2. Press **Make the switch** (your supplier switches pea protein to whey). The panel shows 11 lines rewritten, the hop chain from whey to milk with a cross on the hop that finds nothing, "2 hops" and "1 kept"; the page strikes the old lines and marks the new ones. The diet answer drops to the bottom of the page. The same button now reads **Undo**.
-3. Press **Why** (top right of the preview). The panel reads: one hop finds nothing, the graph finds milk 2 hops up, and "Kept: the returns answer. Approved and still true." Pick any rewritten line: its path ends at its source line in the Open Food Facts taxonomy. Each page section shows its page job, its pattern and the real sections behind it.
-4. Press **More**, then under **On real data** press **Replay an FDA recall**: record F-0926-2023, where the printed list has cream cheese and the walk reaches milk. Or press **Find a bar one hop misses** (Open Food Facts bar 00102469). Under **Before you change it**, type milk and press **Walk**: one graph walk names the lines on your bar that read it and the real bars that reach it, with the time.
-5. Press **Graph** on the rail. Three tiles count what each source imported, under the chip "No AI model ran". Press **Why**: it reads "What this graph was built from" and "Builder: a fixed pipeline. No AI model ran.", then the 3 sources, each with its pinned ref, "Pinned in the committed lock file" and what it imported. Click any dot on the canvas to see its source line.
+AI tools write a page, ads and search text in minutes. Nothing ties those words to the facts behind them. When a recipe changes, the words stay wrong, and nobody can say which ones.
 
-On your machine (Python 3.12 venv, Node 22): `python3 -m http.server -d docs 8000`, then open http://localhost:8000/studio.html?demo=whey. `bash repro.sh` reruns every test and every measurement and ends with `REPRO OK`.
+Whyform builds the product page, the ads, the Google result, an AI answer and the email from one Relate graph of facts. You pick a taste and drag a ring across a map of real web page sections, and the layout follows. Change a fact and only the lines that depend on it are rewritten, each with the path that caused it. Lines you approved that are still true are kept. Grow hands you the page as HTML and the ads as CSV.
+
+Food is the pack today: a fictional brand on real Open Food Facts data, a real bar by code from a 1,000-bar slice, or your own product file in the shape of the [sample file](docs/data/sample-product.json), read in your tab and never sent anywhere. The problem is not only food, but food is where we can measure it on public data.
 
 ![The studio after the whey switch.](docs/img/studio-whey.png)
 
-## Why this matters
-
-In FDA recalls for major food allergens from fiscal years 2013 to 2019, labelling errors caused 71.1% of the recalls with a known root cause (914 of 1,286) (J. Food Protection 2023, https://doi.org/10.1016/j.jfp.2023.100069). In U.S. PIRG Education Fund's count of 2024 US food recall announcements, undeclared allergens or ingredients were the top cause: 101 of 296 (34%) ([Food for Thought 2025](https://pirg.org/illinois/edfund/resources/food-for-thought-2025/)). On 905 real Open Food Facts bars, a one-hop lookup misses 1,436 of 2,268 allergens the bars declare (63.3%); walking the taxonomy misses 490 (21.6%) (`results/CATALOGUE.md`).
-
-The problem is not only food. A price falls under the free shipping threshold and "Ships free" stays up. Food is where we can measure it on public data.
-
-## How the domain graph was built
-
-The owner's real run, food-001, is not committed yet, so no sentence here says that Claude planned this graph or that the owner approved it. The committed `whyform.rl` was built offline by `python -m whyform build` from the pinned sources in `data/sources.lock.json`, with no model call. The builder that will make the real run (a planning step, an approval per source, fixed import tools, a check and a cost cap) is built and tested on fixture runs; `runs/README.md` has every file and command, and `results/BUILDER.md` scores it.
-
-## Why this is more than a lookup
-
-A flat script that recomputes every fact and diffs can get the same lines right. From one run it does not give you three things, and Whyform does:
-
-- **The path on every rewritten line.** Each line returns the nodes of the walk that caused it, ending at a source line.
-- **The impact before you edit.** **Before you change it** walks backwards from a node to the lines that read it. After the whey switch, milk reaches 8 lines on the demo bar and 256 of 1,000 real bars, in one walk of 6.01 ms at p50 (n = 20 walks, Relate WebAssembly, Node 22, `results/impact.json`, 2026-12-08).
-- **The cause of a change.** In batches of 5 changes, the graph names the correct cause for 87.7% of rewritten lines (9,770 of 11,138, n = 40 batches, `results/EVALS.md`, section 2). A full flat recompute names none.
-
-What a graph does not win: the flat script ties on correctness in both evaluations, and running it once per change, each change alone, names the cause for 98.8% (11,005 of 11,138), more than the graph. The graph's edge is cost, the path and the impact walk, not correctness. On 200 changes to 1,000 real bars, Whyform recomputes 5.4% of the products a full flat recompute does (10,822 of 200,000, run 2026-12-07).
-
-Why a lookup is not enough: a lookup table keyed by the listed ingredient sees only that row. In food, the fact usually sits higher up: in the Open Food Facts taxonomy, most allergen and not-vegan facts sit only on an ancestor (`results/EVALS.md`, section 1). So the answer is a walk of unknown length up `IS_A`, then one `CARRIES` edge.
-
-Bar 00102469 declares milk. One hop finds gluten, peanuts and sesame but not milk. The graph walk finds milk through buttermilk, a kind of dairy:
-
-```
-en:buttermilk -> en:dairy -> carries en:milk
-```
-
 ## How it uses Relate
 
-**Mode: single file.** `whyform.rl` is committed (built by `python -m whyform build`), so judges can open it and query it. The same graph is exported to `docs/data/graph.json` and loaded into `@relate/relate-wasm` 1.5.0 in the browser, where every edit and every drag runs as Cypher. The browser export has 10,374 nodes, 18,834 relationships; every label and type is counted in `results/DETAILS.md`.
+**Mode: single file.** `whyform.rl` is committed (built by `python -m whyform build`). Why: a judge can copy one file and query it, with no server.
+
+**One schema, four runtimes.** One schema and the same Cypher run in the browser tab (`@relate/relate-wasm` 1.5.0 on `docs/data/graph.json`: 10,374 nodes, 18,834 relationships, where each edit and each drag is a Cypher statement), in the CLI (`relate-db` 1.5.0 on `whyform.rl`), in the MCP servers (hosted and local) and in the hosted beta's run object (built, not deployed yet). The node counts differ, and the reason is one line: the browser copy keeps 221 of 1,574 recalls. Every label and type is counted in `results/DETAILS.md`.
 
 **What the graph models:**
 
@@ -88,9 +58,79 @@ MATCH (x)-[:CARRIES]->(a:Allergen {id: 'en:milk'})
 RETURN a.id AS allergen, length(up) AS hops, [n IN nodes(up) | n.id] AS path
 ```
 
-The drag, the price edit and the rest: `results/DETAILS.md`.
+On 905 real Open Food Facts bars, a one-hop lookup misses 1,436 of 2,268 allergens the bars declare (63.3%); walking the taxonomy misses 490 (21.6%) (`results/CATALOGUE.md`). Bar 00102469 declares milk. One hop finds gluten, peanuts and sesame but not milk; the walk finds it: `en:buttermilk -> en:dairy -> carries en:milk`.
 
-**MCP, for your own coding agent.** `python -m whyform.mcp` is an MCP server (stdio) with eight tools, and a hosted copy needs no install (`results/DETAILS.md`). Setup: `whyform/MCP.md`.
+**The impact walk.** **Before you change it** walks backwards from a node to the lines that read it. After the whey swap, milk reaches 8 lines on the demo bar. The same walk finds milk in 256 of 1,000 real bars, whatever the demo bar holds, in 6.01 ms at p50 (n = 20 walks, Relate WebAssembly, Node 22, `results/impact.json`, 2026-12-08).
+
+**Across every layer.** After the swap, one statement goes from the product through the ingredient, the allergen, the fact and the line to the source and its approval: 8 rows, 8 node types (the browser copy, checked by `tests/js/hooks.test.mjs`). Allergen to fact is computed outside the graph, so that hop is a join on the fact's value.
+
+```cypher
+MATCH (p:Product {id: $pid})-[:CONTAINS*1..4]->(i:Ingredient {id: $ing})
+MATCH up=(i)-[:IS_A*0..8]->(x:Ingredient)-[:CARRIES]->(a:Allergen {id: $allergen})
+MATCH (p)<-[:DERIVES_FROM]-(f:Fact {key: 'allergens'})<-[:USES]-(cl:Claim)
+WHERE f.value CONTAINS '"' + a.id + '"'
+MATCH (f)-[:FROM_SOURCE]->(s:Source)
+OPTIONAL MATCH (s)<-[:OF]-(ap:Approval {decision: 'approve', kind: 'source'})<-[:DECIDED]-(r:Run)
+RETURN [n IN nodes(up) | n.id] AS path, a.id AS allergen, f.id AS fact, cl.id AS claim, s.id AS source,
+       ap.id AS approval, ap.by AS decided_by, ap.at AS decided_at, r.id AS run, r.scripted AS scripted, r.fixture AS fixture,
+       [labels(p)[0], labels(i)[0], labels(a)[0], labels(f)[0], labels(cl)[0], labels(s)[0]] + CASE WHEN ap IS NULL THEN [] ELSE [labels(ap)[0], labels(r)[0]] END AS types
+ORDER BY length(up), claim
+```
+
+**The approval join.** A path step reads "approved by the owner" only for an `Approval` with `by = 'owner'` under a `Run` that is not scripted and has no fixture. True count today: 0 of 3. The store holds 3 approvals, all written by the offline build from the lock file, and each prints as "pinned in the lock file" (the query and its output are under Setup and run). The owner's real run, food-001, is not committed yet, so no sentence here says that Claude planned this graph or that the owner approved it. The committed store was built offline from the pinned sources in `data/sources.lock.json`, with no model call. The builder for the real run (a planning step, an approval per source, fixed import tools, a check and a cost cap) is built and tested on fixture runs: `runs/README.md`, `results/BUILDER.md`.
+
+**The console and its guards.** Under the hood shows each statement the page runs, with its time and rows, and has a Cypher console on the tab's copy. Read-only: writes and `CALL` are refused (`read-only: CREATE is not allowed`), a query is at most 2,048 characters, a variable-length path at most 8 hops, a result at most 200 rows and 2 s. The hosted MCP server's `cypher` tool and `python -m whyform cypher` apply the same guards. Typed text never leaves the tab.
+
+![Under the hood after the swap.](docs/img/under-the-hood.png)
+
+**The flat tie, stated.** A flat script that recomputes every fact and diffs gets the same lines right. From one run it does not give you three things: the path on each rewritten line, the impact before you edit, and the cause of a change. In batches of 5 changes, the graph names the correct cause for 87.7% of rewritten lines (9,770 of 11,138, n = 40 batches, `results/EVALS.md`, section 2); a full flat recompute names none. What a graph does not win: the flat script ties on correctness in both evaluations, and running it once per change, each change alone, names the cause for 98.8% (11,005 of 11,138), more than the graph. The graph's edge is cost, the path and the impact walk, not correctness. On 200 changes to 1,000 real bars, Whyform recomputes 5.4% of the products a full flat recompute does (10,822 of 200,000, run 2026-12-07).
+
+**MCP, for your own coding agent.** `python -m whyform.mcp` is an MCP server (stdio) with eight tools; the hosted copy needs no install. Setup: `whyform/MCP.md`, `results/DETAILS.md`.
+
+## Setup and run
+
+Python 3.12 and Node 22. No key, no network.
+
+```bash
+python3 -m venv .venv && . .venv/bin/activate
+pip install -r requirements.txt            # relate-db==1.5.0, nothing else
+python -m whyform cypher "MATCH (r:Run)-[:DECIDED]->(ap:Approval)-[:OF]->(s:Source) RETURN s.id AS source, ap.kind AS kind, ap.decision AS decision, ap.by AS decided_by, r.id AS run, r.scripted AS scripted, r.fixture AS fixture ORDER BY source"
+python3 -m http.server -d docs 8000        # then open http://localhost:8000
+bash repro.sh                              # every test and measurement, ends with REPRO OK
+```
+
+The query line is the approval join, run on a temporary copy of `whyform.rl` (`relate-db` 1.5.0 ships no `relate` command). Its real output:
+
+```text
+source  kind    decision  decided_by  run    scripted  fixture
+------  ------  --------  ----------  -----  --------  -------
+fda     source  approve   lock file   build  true      null
+off     source  approve   lock file   build  true      null
+vt      source  approve   lock file   build  true      null
+3 rows, 101 ms
+```
+
+Tests alone: `python -m unittest` and `npm test`. More commands: `results/DETAILS.md`.
+
+**Where a key goes.** The site, the studio, the CLI, the tests, `repro.sh` and the MCP servers need no key. Only the builder's planning step calls a model: Anthropic, `claude-opus-5-5` for the needs and `claude-sonnet-5-5` for the mappings. To run it, `pip install -r requirements-builder.txt`, copy `.env.example` to `.env` and put your key after `ANTHROPIC_API_KEY=`. `python -m whyform.builder rehearse` practises on a recording with no key (`runs/README.md`).
+
+**Hosted beta.** Status: built and tested; goes live when the owner deploys it. Food only. Claude is called only in a second Worker, `whyform-app`, with our key held as a Worker secret; a person approves each source on the page, and no tool approves. Until deploy, `app.html?mock=1` replays a plan recorded on 8 Dec 2026 with no model call. Caps, the judge route and using your own Claude over MCP: `results/DETAILS.md`.
+
+## Where the data lives
+
+| Path | What |
+|---|---|
+| `whyform.rl` | The Relate store, single file, committed |
+| `docs/data/graph.json` | The browser export of that store (221 of the 1,574 recalls) |
+| `data/sources.lock.json` | Each source's url, pinned ref, licence and sha256 |
+| `data/sources/` | Pinned snapshots: Open Food Facts taxonomy, a derived openFDA file with no free text, the design slice |
+| `data/catalogue/bars.json` | 1,000 real Open Food Facts bars (ODbL) |
+| `data/demo/`, `data/packs/` | Demo products (fictional brand) and the food pack |
+| `data/sections/`, `docs/data/latent.json` | Section structure for 1,876 sections on 179 public pages, and the design model's weights |
+| `results/` | Each measurement as JSON, and a real bar's page and ads in `real-bar/` |
+| `runs/` | Builder runs and briefs |
+
+Rebuild offline: `python -m whyform build && python -m whyform.export`. Each file in full: `results/DETAILS.md`.
 
 ## Results (preregistered)
 
@@ -123,53 +163,40 @@ The flat script ties on correctness. The graph recomputes about a quarter as muc
 
 **4. Builder harness** (fixture runs, run 2026-12-08). Citation precision as preregistered fails by 68 of 19,118 facts (a parent named by a synonym); the check as first built caught 1 of 12; a revised check caught 12 of 12 seeded faults in a blind retest. 0.00 dollars spent on model calls. `results/BUILDER.md`.
 
-## Try it on your own product
+## Demand signals (not users)
 
-No outside brand has used Whyform yet. Three ways to try your own:
+Public signals, each read on 9 Dec 2026. Nobody we found asked for Whyform.
 
-1. **Your product file, in the studio.** On the Brief, press the upload icon beside the name and pick a JSON file in the shape of the [sample file](docs/data/sample-product.json) (name, market, recipe of Open Food Facts taxonomy ids, prices). It is read in your tab and never leaves it. Ids not in the taxonomy are named and left out. Every line starts as a draft, and our sample labels and brand stay off it.
-2. **Change the demo.** Under **More** in Keep it true, add, remove or swap any ingredient by name, or lower the price.
-3. **From a terminal**: `python -m whyform show daybreak-bar-us`, `edit` and `plan` on a scratch copy of the store (`results/DETAILS.md`).
+- Of 100 products, 15 had online allergen information that did not match the pack ([Food Safety News, 1 May 2024](https://www.foodsafetynews.com/2024/05/researchers-assess-allergen-information-on-food-bought-online), on a Food Control study funded by Campden BRI).
+- A food maker reports suppliers changing formulations, allergens included, sometimes without notice ([IFSQN practitioner forum, Jun 2018](https://www.ifsqn.com/forum/index.php/topic/32446-handling-labeling-updates/)).
+- FDA: undeclared allergens are the leading cause of the most serious food recalls ([FDA, 22 Dec 2020](https://www.fda.gov/food/hfp-constituent-updates/fda-warns-whole-foods-market-after-repeated-food-recalls-undeclared-allergens)). Context, not a case Whyform solves.
 
-Tests: `python -m unittest` (offline) and `npm test` (the browser engine matches Python exactly). Where every file and source lives: `results/DETAILS.md`.
+Recall counts: in FDA recalls for major food allergens from fiscal years 2013 to 2019, labelling errors caused 71.1% of the recalls with a known root cause (914 of 1,286) (J. Food Protection 2023, https://doi.org/10.1016/j.jfp.2023.100069). In U.S. PIRG Education Fund's count of 2024 US food recall announcements, undeclared allergens or ingredients were the top cause: 101 of 296 (34%) ([Food for Thought 2025](https://pirg.org/illinois/edfund/resources/food-for-thought-2025/)). For 2025, undeclared allergens were 38.8% of 320 recalls (US PIRG data via [Statista](https://www.statista.com/chart/36281/fda-and-usda-food-recalls-in-the-united-states/), 2 Jun 2026).
 
-## Hosted beta
+Whyform does not check your pack. It keeps your page and ads in step with the recipe you give it.
 
-Status: built and tested; goes live when the owner deploys it.
-
-New, food only. Claude is called only in a second Worker, `whyform-app`; its `/mcp` runs no model. A person approves each source on the page. Approved sources load into Relate on the server and open in the studio.
-
-**For judges.** Open https://whyform.pages.dev/app.html with the invite code in the Devpost judge notes. Claude Opus 5.5 plans the needs and Claude Sonnet 5.5 the mappings (fallbacks Opus 4.8 and Sonnet 5), with our key, a secret in the Worker. A plan costs us about $0.15. Caps: $2.50 a run; 3 runs a day, 10 in all and $5 per code; $5 and 40 runs a day, $20 in all.
-
-**Real and not yet.** The plan, fetches, approvals and cost are real receipts. Import loads the committed, parsed snapshot of each approved source, checked by sha256. The hosted check (4 of 4) is lighter than the full check: counts match the Python export, taxonomy facts cite their line, recalls cite their record, cited sources were approved. The full check (rebuild, pack binding, byte compare) runs only in the CLI. Not yet: sign-in, teammates, new sources, a second domain, a receipts download.
-
-### Use your own Claude (MCP agent)
-
-No invite code needed: connect your AI client to `/mcp` on `whyform-app`. Your model plans under the same fetch rules and plan checks. Our server runs no model and spends nothing. No tool approves: the agent hands you a link.
-
-Claude Code: `claude mcp add --transport http whyform-agent https://whyform-app.told-you-so.workers.dev/mcp`
-
-Claude Desktop (needs Node), in `claude_desktop_config.json`:
-
-```json
-{"mcpServers": {"whyform-agent": {"command": "npx", "args": ["-y", "mcp-remote", "https://whyform-app.told-you-so.workers.dev/mcp"]}}}
-```
+On design we found complaints about look-alike AI pages, not requests ([Hacker News](https://news.ycombinator.com/item?id=45622944), [Product Hunt reviews](https://www.producthunt.com/products/heyboss-ai-boss-mode)). The canvas is our answer.
 
 ## Limits
 
 - Output is a draft for a person to approve. It is not a legal label and not an allergy safety check. Open Food Facts says its data "must not be used for medical purposes"; the brand's own recipe and supplier specifications stay the source of truth.
-- No outside user yet. The builder harness is run on one domain, food, and only on fixture runs until the owner's run `food-001` is committed.
+- Nobody outside the team has used Whyform yet. The builder harness is run on one domain, food, and only on fixture runs until the owner's run `food-001` is committed.
+- The recorded plan proposed 10 sources: 3 import data, 5 reference only, 2 not found. The design slice is prior work, pinned, not something a run fetched.
 - The held-out evaluation uses synthetic products. The catalogue evaluation uses real products with synthetic supplier links. Seeded faults are easier than real ones. The recall lists are partial: a walk sees only what was printed.
 - A flat recompute ties with the graph on correctness, and a flat recompute run once per change names causes more often. In Python the graph is slower at p95.
-- Design retrieval and the taste profile have not been tested with people. The demo brand's reviews are sample numbers, labelled as such.
+- The design model is a small linear model, PCA, our autoencoder. On the US map its reconstruction error is 41% lower than predicting the average section, on 173 held-out sections; its two axes explain 23% and 16% of the variation. Design retrieval and the taste profile have not been tested with people. The demo brand's reviews are sample numbers, labelled as such.
+- A drag frame on a map cell not yet visited takes 33.87 ms at p50 and 103.26 ms at p95 (n = 200 frames, Node 22, no browser, `results/canvas.json`, 2026-12-09), so the first sweep over new ground steps. A visited cell runs no query.
+- The pinned taxonomy gives `en:soya` no allergen: of the 1,000 bars, 41 list it and the walk reaches no soybeans on 20 of those 41. The studio says so on the label and in both downloads.
 - **Before you change it** lists the lines that read a fact the node can move. Only the lines whose words change are rewritten by an edit.
-- Whyform is not a full site builder: it has no hosting, no visual editor and no export to other tools. More limits and timings: `results/DETAILS.md`.
+- Whyform hands you files: a product page as HTML, ads as CSV and text, schema, a brand kit. It does not host, and it has no visual editor. More limits and timings: `results/DETAILS.md`.
 
 ## Prior work, tools and AI use
 
-- **Prior work (disclosed):** the Iris visual taxonomy in `ak9381/visual-taxonomy` at commit `d5b077c` (before the contest, same author): its canonical ids, page captures, the design data slice in `data/sources/vt/design.json` and its palette code (`docs/js/palette.js`), licensed by the author under Apache-2.0 (NOTICE). Everything else was built during the contest.
+- **Before the contest (prior work, disclosed):** the Iris visual taxonomy in `ak9381/visual-taxonomy` at commit `d5b077c`, same author: its canonical ids, page captures, the design data slice in `data/sources/vt/design.json` and its palette code (`docs/js/palette.js`), licensed by the author under Apache-2.0 (NOTICE).
+- **During the contest:** everything else.
 - **Third-party:** Relate (`relate-db` 1.5.0 and `@relate/relate-wasm` 1.5.0, Apache-2.0, Neo4j). Open Food Facts ingredient taxonomy (ODbL 1.0, see NOTICE). openFDA food enforcement records (public domain, see NOTICE). Google Fonts (Instrument Serif, Public Sans, IBM Plex Mono).
-- **AI use:** code, tests and copy were written with Claude Code under the author's direction and review. The builder's planning step calls Claude at build time, and the hosted beta calls it in its Worker; the real run is not committed yet, so no model has planned the committed graph. No model runs in the site, the studio CLI (`python -m whyform`) or any MCP server.
+- **Inspiration:** the canvas was inspired by MIT Media Lab's Realtime LLM vector steering demo. Whyform's canvas retrieves real page sections from the graph; it changes no model.
+- **AI use:** code, tests and copy were written with Claude Code (Opus and Fable models) under the author's direction and review. The Claude API is called by the builder's planning step at build time and by the hosted beta in its Worker; the real run is not committed yet, so no model has planned the committed graph. Runway: narration voice and music bed for the video. No model runs in the site, the CLI (`python -m whyform`) or any MCP server.
 
 ## Licence
 

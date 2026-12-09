@@ -1,6 +1,30 @@
 # Whyform in detail
 
-The parts of the README that are reference: the graph's counts, its queries, the design model, every file Whyform makes, the hosted MCP endpoint, the terminal and where the data lives.
+The parts of the README that are reference: the longer path through the studio, the graph's counts, its queries, the design model, every file Whyform makes, the hosted MCP endpoint, the terminal and where the data lives.
+
+## The story, in the studio's order
+
+1. **Brief.** Name the bar, or load your own product file.
+2. **Graph.** Three sources, each pinned, with a source on every fact. Today's graph comes from an offline build with no model call.
+3. **Taste, Reader, Design.** Six quick taste pairs, pick a reader, then drag the ring on the design map. The page and the ads rebuild from real web page sections, placed by our own small design model.
+4. **Keep it true.** The supplier switches pea protein to whey. One hop finds nothing. The graph finds milk 2 hops up. 11 lines rewrite themselves, the diet answer drops to the bottom, and approved lines that are still true are kept.
+5. **Grow.** The page, ads, Google result, AI answer, email, product schema and a brand kit, each with a **Why**.
+
+## The longer path through the studio
+
+1. Open https://whyform.pages.dev/studio?demo=whey. The graph loads into Relate (WebAssembly) in your tab and the studio opens on **Keep it true**.
+2. Press **Make the switch** (your supplier switches pea protein to whey). The panel shows 11 lines rewritten, the hop chain from whey to milk with a cross on the hop that finds nothing, "2 hops" and "1 kept"; the page strikes the old lines and marks the new ones. The diet answer drops to the bottom of the page. The same button now reads **Undo**.
+3. Press **Why** (top right of the preview). The panel reads: one hop finds nothing, the graph finds milk 2 hops up, and "Kept: the returns answer. Approved and still true." Pick any rewritten line: its path ends at its source line in the Open Food Facts taxonomy. Each page section shows its page job, its pattern and the real sections behind it.
+4. Press **More**, then under **On real data** press **Replay an FDA recall**: record F-0926-2023, where the printed list has cream cheese and the walk reaches milk. Or press **Find a bar one hop misses** (Open Food Facts bar 00102469). Under **Before you change it**, type milk and press **Walk**: one graph walk names the lines on your bar that read it and the real bars that reach it, with the time.
+5. Press **Graph** on the rail. Three tiles count what each source imported, under the chip "No AI model ran". Press **Why**: it reads "What this graph was built from" and "Builder: a fixed pipeline. No AI model ran.", then the 3 sources, each with its pinned ref, "Pinned in the committed lock file" and what it imported. Click any dot on the canvas to see its source line.
+
+## Try it on your own product
+
+Nobody outside the team has used Whyform yet. Three ways to try your own:
+
+1. **Your product file, in the studio.** On the Brief, press the upload icon beside the name and pick a JSON file in the shape of the [sample file](docs/data/sample-product.json) (name, market, recipe of Open Food Facts taxonomy ids, prices). It is read in your tab and never leaves it. Ids not in the taxonomy are named and left out. Every line starts as a draft, and our sample labels and brand stay off it.
+2. **Change the demo.** Under **More** in Keep it true, add, remove or swap any ingredient by name, or lower the price.
+3. **From a terminal**: `python -m whyform show daybreak-bar-us`, `edit` and `plan` on a scratch copy of the store (`results/DETAILS.md`).
 
 ## The graph, counted
 
@@ -62,7 +86,7 @@ MATCH (s:Fact {id: 'daybreak-bar-us:mrp'})<-[:DERIVES_FROM*1..10]-(d:Fact) RETUR
 
 ## Design by dragging
 
-Move the ring across a map of real web page sections and the page rebuilds itself from the sections Relate retrieves. Each product retrieves only from its own market's design model. The same graph builds the product page, its ads, its Google snippet, its schema, its AI-answer text and its launch email.
+Move the ring across a map of real web page sections and the page rebuilds itself from the sections Relate retrieves. Each product retrieves only from its own market's design model. One graph builds the product page, its ads, its Google snippet, its schema, its AI-answer text and its launch email.
 
 **Taste.** Six pairs of "which do you prefer", or skip. Research on taste backs asking rather than assuming one house style: people agree about faces and landscapes far more than about designed things such as architecture and art ([Cognition 2018](https://doi.org/10.1016/j.cognition.2018.06.009)), and rank orders of liking shift within two weeks ([Front. Hum. Neurosci. 2017](https://doi.org/10.3389/fnhum.2017.00289)), so **Again** is one press. Six picks are far fewer than those studies used, so the profile is a nudge on a default, not a measurement of a person.
 
@@ -70,7 +94,7 @@ Move the ring across a map of real web page sections and the page rebuilds itsel
 
 **Every colour has a reason.** The taste picks one of 7 house palettes from visual-taxonomy: the strongest lean toward a pole that suggests a palette wins (`data/packs/palettes.json`; a taste with no lean gets Kokum and Cream). `docs/js/palette.js` derives eight colour roles from it, pushing text to 7:1 and small text to 4.5:1, and picks a label colour for the accent that reaches 4.5:1. A test runs the whole taste grid (5 values on each of 6 dimensions, 15,625 settings): body text and button labels reach 4.5:1 and large text and icons 3:1 in every one. The Why button on the studio page lists each colour with its role, ratio and rule. No colour is claimed to cause a feeling. Before this, the label on filled badges and brand tiles measured 3.07:1 to 4.65:1 (25 colour and finish settings, 8 Dec 2026).
 
-**Our design model.** `scripts/train_latent.py` trains a small linear autoencoder (PCA with two components, found by power iteration in plain Python) per market, on which canonical techniques each real section shows. It places every section on the two-dimensional design map; the browser and the CLI retrieve from it through Relate.
+**Our design model.** `scripts/train_latent.py` trains a small linear model, PCA, our autoencoder (two components, found by power iteration in plain Python), one per market, on which canonical techniques each real section shows. It places every section on the two-dimensional design map; the browser and the CLI retrieve from it through Relate.
 
 | Model | Trained on | Held-out reconstruction error vs predicting the average section |
 |---|---|---|
@@ -79,7 +103,7 @@ Move the ring across a map of real web page sections and the page rebuilds itsel
 
 It is small on purpose: it trains in seconds, runs in a browser tab, and each axis is described by canonical technique ids. It has not been tested with people: we have no preference study showing that its layouts beat a simpler choice.
 
-Words and layout hang off the same graph. Readers worry about things, worries are answered by lines, and lines sit in page sections. When the whey change makes the allergy worry heavier, the page reorders itself.
+Words and layout hang off one graph. Readers worry about things, worries are answered by lines, and lines sit in page sections. When the whey change makes the allergy worry heavier, the page reorders itself.
 
 **The reader and design layers in the graph.**
 
@@ -136,6 +160,28 @@ The studio's whey switch is on the US bar: `change_recipe {"product":"daybreak-b
 
 Check it yourself: `node worker/smoke.mjs https://whyform-mcp.told-you-so.workers.dev/mcp` makes 20 calls over two sessions. The code is in `worker/` (a front Worker and one Durable Object per session, on the unchanged `docs/js/engine.js`). The local server keeps edits and has all eight tools.
 
+## Hosted beta
+
+Status: built and tested; goes live when the owner deploys it.
+
+New, food only. Claude is called only in a second Worker, `whyform-app`; its `/mcp` runs no model. A person approves each source on the page. Approved sources load into Relate on the server and open in the studio.
+
+**For judges.** Open https://whyform.pages.dev/app.html with the invite code in the Devpost judge notes. Claude Opus 5.5 plans the needs and Claude Sonnet 5.5 the mappings (fallbacks Opus 4.8 and Sonnet 5), with our key, a secret in the Worker. A plan costs us about $0.15. Caps: $2.50 a run; 3 runs a day, 10 in all and $5 per code; $5 and 40 runs a day, $20 in all.
+
+**Real and not yet.** The plan, fetches, approvals and cost are real receipts. Import loads the committed, parsed snapshot of each approved source, checked by sha256. The hosted check (4 of 4) is lighter than the full check: counts match the Python export, taxonomy facts cite their line, recalls cite their record, cited sources were approved. The full check (rebuild, pack binding, byte compare) runs only in the CLI. Not yet: sign-in, teammates, new sources, a second domain, a receipts download.
+
+### Use your own Claude (MCP agent)
+
+No invite code needed: connect your AI client to `/mcp` on `whyform-app`. Your model plans under the same fetch rules and plan checks. Our server runs no model and spends nothing. No tool approves: the agent hands you a link.
+
+Claude Code: `claude mcp add --transport http whyform-agent https://whyform-app.told-you-so.workers.dev/mcp`
+
+Claude Desktop (needs Node), in `claude_desktop_config.json`:
+
+```json
+{"mcpServers": {"whyform-agent": {"command": "npx", "args": ["-y", "mcp-remote", "https://whyform-app.told-you-so.workers.dev/mcp"]}}}
+```
+
 ## From a terminal
 
 On a scratch copy of the store:
@@ -157,7 +203,7 @@ python -m whyform design daybreak-bar-us student '{"density":0.9,"signal":0.8}'
 | Path | What |
 |---|---|
 | `whyform.rl` | The Relate store (single file), committed |
-| `docs/data/graph.json` | The same graph for the browser |
+| `docs/data/graph.json` | The browser export of that store: it keeps the 221 recalls with a printed list, of 1,574 |
 | `data/catalogue/bars.json` | 1,000 Open Food Facts cereal and energy bars (real recipes, ODbL), used by the catalogue eval and the studio's catalogue button |
 | `data/demo/` | Two demo products (fictional brand "Daybreak"; real ingredient ids) |
 | `data/packs/` | Readers and their worries, taste dimensions, page slots, and which palette each taste pole suggests (`palettes.json`) |

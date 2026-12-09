@@ -128,8 +128,10 @@ class Docs(unittest.TestCase):
         self.assertIn('RETURN a.id AS allergen, length(up) AS hops', doc)
         self.assertNotIn('eight find milk', doc)
         self.assertEqual((imp['node_id'], imp['n_products']), ('en:milk', 1000))
-        self.has(README, re.escape(f"milk reaches {imp['demo_lines']} lines on the demo bar and {imp['bars_reached']} of {n(imp['n_products'])} real bars, "
-                                   f"in one walk of {imp['p50_ms']} ms at p50 (n = {imp['n_walks']} walks") + r'[^\n]*' + re.escape(f"`results/impact.json`, {imp['date']}"), 'impact walk')
+        # the bars reach milk whatever the demo bar holds: the count never sits in the sentence about the swap
+        self.has(README, re.escape(f"After the whey swap, milk reaches {imp['demo_lines']} lines on the demo bar. The same walk finds milk in "
+                                   f"{imp['bars_reached']} of {n(imp['n_products'])} real bars, whatever the demo bar holds, "
+                                   f"in {imp['p50_ms']} ms at p50 (n = {imp['n_walks']} walks") + r'[^\n]*' + re.escape(f"`results/impact.json`, {imp['date']}"), 'impact walk')
         self.has(README, re.escape(f"names the correct cause for {c3['share']['graph'] * 100:.1f}% of rewritten lines "
                                    f"({n(c3['scored']['graph'])} of {n(c3['changed_lines'])}, n = {c3['batches']} batches"), 'cause naming lead')
         self.has(README, re.escape(f"names the cause for {c3['share']['flat_per_change'] * 100:.1f}% ({n(c3['scored']['flat_per_change'])} of {n(c3['changed_lines'])})"), 'flat per-change cause')
@@ -211,13 +213,16 @@ class Docs(unittest.TestCase):
 
     def test_readme_order_and_two_result_tables(self):
         doc = self.docs[README]
-        self.assertTrue(doc.splitlines()[4].startswith('**The problem, in 10 seconds.**'))
-        heads = ['## Review in 60 seconds', '## How the domain graph was built', '## Why this is more than a lookup',
-                 '## Results', '## Try it on your own product', '## Limits', '## Prior work, tools and AI use']
+        self.assertEqual(doc.splitlines()[2:7:2], ['**Build your website and plan your ads from your domain.**',
+                                                 'Food pack today: a product page and ads for a food brand.',
+                                                 'For a small food brand with no designer and a recipe that changes.'])
+        # the hackathon's README template, in its order, then results, demand signals, limits, prior work and AI use
+        heads = ['**Review in 60 seconds**', '\n## Use case\n', '\n## How it uses Relate\n', '\n## Setup and run\n', '\n## Where the data lives\n',
+                 '\n## Results', '\n## Demand signals (not users)\n', '\n## Limits\n', '\n## Prior work, tools and AI use\n']
         self.assertEqual([doc.index(h) for h in heads], sorted(doc.index(h) for h in heads))
         self.assertLess(doc.index('Bar 00102469 declares milk'), doc.index('## Results'))
         self.assertNotIn('Second feature', doc)
-        results = doc[doc.index('## Results'):doc.index('## Try it on your own product')]
+        results = doc[doc.index('## Results'):doc.index('## Demand signals')]
         self.assertEqual(sum(1 for line in results.splitlines() if re.match(r'\|[-|]+\|$', line)), 2)
 
     def test_schema_counts_table(self):
@@ -266,7 +271,7 @@ class Placement(unittest.TestCase):
 
     def test_short_readme_links_the_rest(self):
         doc = read(README)
-        self.assertLess(len(doc.encode("utf-8")), 18000)
+        self.assertLess(len(doc.encode("utf-8")), 20000)  # raised from 18,000 for the official template (controller ruling, Task 73)
         for f in ('results/EVALS.md', 'results/DETAILS.md', 'docs/data/sample-product.json'):
             self.assertIn(f, doc)
             self.assertTrue(os.path.exists(os.path.join(ROOT, f)), f)
@@ -442,6 +447,85 @@ class JudgeFirstLanding(unittest.TestCase):
         self.assertNotIn('steering', t[:t.index('<footer')])  # the credit names the MIT demo; nothing of Whyform is called that
 
 
+class Template(unittest.TestCase):
+    """Task 73: the README answers the hackathon's template, and its new sentences are held to the files they quote."""
+
+    def setUp(self):
+        self.doc = read(README)
+        self.sentences = re.split(r'(?<=[.!?])\s+|\n', self.doc)
+
+    def test_never_says(self):
+        doc, low = self.doc, self.doc.lower()
+        self.assertEqual(low.count('autoencoder'), low.count('a small linear model, pca, our autoencoder'))
+        for bad in ('the same graph', 'every line', 'hugging face', 'relate --mode'):
+            self.assertNotIn(bad, low, bad)
+        for s in self.sentences:
+            self.assertFalse('256' in s and re.search(r'swap|switch', s, re.I), s)  # the bars reach milk whatever the demo bar holds
+            self.assertFalse('41%' in s and 'average section' not in s, s)
+            self.assertFalse('built the graph' in s.lower() and 'food' not in s.lower(), s)
+        # the credit names the MIT demo; nothing of Whyform is called that
+        self.assertEqual([l for l in doc.splitlines() if 'steering' in l.lower()],
+                         [l for l in doc.splitlines() if "MIT Media Lab's Realtime LLM vector steering demo" in l])
+        self.assertEqual(low.count('steering'), 1)
+
+    def test_path_copy_and_status(self):
+        for s in ('Press **Swap pea for whey**', 'run **The walk** at 1 hop (0 rows) and at 8 (milk, 2 hops up), then **Across every layer**',
+                  'A drag changes layout, not words.', 'Status: built and tested; goes live when the owner deploys it.',
+                  'Whyform does not check your pack. It keeps your page and ads in step with the recipe you give it.',
+                  'Nobody outside the team has used Whyform yet.', '3 import data, 5 reference only, 2 not found',
+                  'Whyform hands you files: a product page as HTML, ads as CSV and text, schema, a brand kit. It does not host, and it has no visual editor.',
+                  'Claude Code (Opus and Fable models)', 'Runway: narration voice and music bed',
+                  'No model runs in the site, the CLI (`python -m whyform`) or any MCP server.', '`.env.example`', 'ANTHROPIC_API_KEY', 'REPRO OK'):
+            self.assertIn(s, self.doc, s)
+        self.assertNotIn('no export', self.doc)
+        self.assertIn('>Swap pea for whey</button>', read(LANDING))
+        hood = read('docs', 'js', 'hood.js')
+        for name in ("name: 'The walk'", "name: 'Across every layer'"):
+            self.assertIn(name, hood)
+
+    def test_numbers_come_from_files(self):
+        from whyform import cyguard, engine
+        from whyform.builder import plan
+        doc = self.doc
+        self.assertIn(read('docs', 'js', 'engine.js').split('export const CROSS_LAYER = `')[1].split('`;')[0].strip(), doc)  # printed in full
+        for m in (plan.PLAN_MODEL, plan.MAPPING_MODEL):
+            self.assertIn(f'`{m}`', doc)
+        self.assertEqual((cyguard.MAX_QUERY, cyguard.MAX_HOPS, cyguard.MAX_ROWS, cyguard.CYPHER_MS), (2048, 8, 200, 2000))
+        self.assertIn('at most 2,048 characters, a variable-length path at most 8 hops, a result at most 200 rows and 2 s', doc)
+        g, store = json.loads(read('docs', 'data', 'graph.json')), json.loads(read('docs', 'data', 'store.json'))
+        kept = sum(l == ['Recall'] for l, _ in g['nodes'])
+        self.assertEqual(store['nodes'] - len(g['nodes']), store['recalls'] - kept)  # the one reason the node counts differ
+        self.assertIn(f"the browser copy keeps {kept} of {n(store['recalls'])} recalls", doc)
+        run = json.loads(read('docs', 'data', 'sample-run.json'))
+        kinds = [s['kind'] for s in run['sources']]
+        self.assertEqual((len(kinds), kinds.count('imports'), kinds.count('reference'), kinds.count('not_found'), run['recorded_at'][:10]),
+                         (10, 3, 5, 2, '2026-12-08'))
+        m = json.loads(read('data', 'sections', 'latent.json'))['models']['us']
+        h, ev = m['heldout'], m['explained_variance']
+        self.assertIn(f"{h['error_reduction']:.0%} lower than predicting the average section, on {h['sections']} held-out sections; "
+                      f"its two axes explain {ev[0]:.0%} and {ev[1]:.0%} of the variation", doc)
+        c = res('canvas.json')
+        u = c['uncached_frame']
+        self.assertIn(f"{u['p50_ms']} ms at p50 and {u['p95_ms']} ms at p95 (n = {u['n']} frames, Node 22, no browser, `results/canvas.json`, {c['date']})", doc)
+        self.assertRegex(doc, r'of the 1,000 bars, (\d+) list it and the walk reaches no soybeans on (\d+) of those \1')
+        self.assertIn(re.search(r'on (\d+ of the \d+) bars that list it', read(DETAILS)).group(1).replace(' the ', ' those '),
+                      doc)  # the same counts DETAILS publishes, which realbar.test.mjs holds to selection.json
+
+    def test_the_approval_join_output_is_the_store(self):
+        import shutil, tempfile
+        from whyform import cyguard, engine
+        doc = self.doc
+        query = re.search(r'python -m whyform cypher "([^"]+)"', doc).group(1)
+        with tempfile.TemporaryDirectory() as d:  # Relate rewrites a store file on open: query a copy
+            shutil.copy(os.path.join(ROOT, 'whyform.rl'), os.path.join(d, 'w.rl'))
+            rows = [dict(r) for r in engine.q(engine.connect(os.path.join(d, 'w.rl')), cyguard.guard(query))]
+        self.assertEqual(len(rows), 3)
+        for r in rows:  # each printed row is a row of the committed store
+            self.assertRegex(doc, rf"{r['source']} +{r['kind']} +{r['decision']} +{r['decided_by']} +{r['run']} +{str(r['scripted']).lower()} +null")
+        owner = sum(r['decided_by'] == 'owner' and r['scripted'] is False and not r['fixture'] for r in rows)
+        self.assertIn(f'True count today: {owner} of {len(rows)}.', doc)
+
+
 if __name__ == '__main__':
     unittest.main()
 
@@ -459,25 +543,25 @@ class Sweep5(unittest.TestCase):
         engine.edit(c, us, {'swap': 'en:pea-protein', 'with': 'en:whey-protein-isolate'})
         after = order()
         self.assertEqual((before[0], before[1], after[0], after[-1]), ('allergy', 'diet', 'allergy', 'diet'))
-        t = read(README)
-        self.assertNotIn('moves to the top', t)
-        self.assertEqual(t.lower().count('the diet answer drops to the bottom'), 2)  # story step 4, 60-second step 2
+        t = read(DETAILS)  # the studio's story and its longer path moved out of the README in Task 73
+        self.assertNotIn('moves to the top', t + read(README))
+        self.assertEqual(t.lower().count('the diet answer drops to the bottom'), 2)  # story step 4, longer path step 2
 
     def test_graph_step_words_match_the_page(self):
         js = read('docs', 'js', 'sources.js')
         title = re.search(r"BUILT_TITLE = '([^']+)'", js).group(1)
         chip = re.search(r"FALLBACK = '([^']+)'", js).group(1)
         self.assertEqual(read('data', 'sources.lock.json').count('"id"'), 3)
-        step5 = next(l for l in read(README).splitlines() if l.startswith('5. Press **Graph**'))
+        step5 = next(l for l in read(DETAILS).splitlines() if l.startswith('5. Press **Graph**'))
         for s in (f'"{title}"', f'"{chip}"', 'the 3 sources', '"Pinned in the committed lock file"'):
             self.assertIn(s, step5)
         self.assertIn('Pinned in the committed lock file', js)
 
     def test_step_3_names_a_real_control(self):
-        doc = read(README)
-        step3 = next(l for l in doc[doc.index('## Review in 60 seconds'):].splitlines() if l.startswith('3. '))
+        doc = read(DETAILS)
+        step3 = next(l for l in doc[doc.index('## The longer path through the studio'):].splitlines() if l.startswith('3. '))
         self.assertIn('**Why**', step3)  # the list of rewritten lines is open behind Why
         self.assertIn('<div class="why-list" id="whyList" role="group" aria-label="Lines that changed">', read('docs', 'js', 'views.js'))
-        step4 = next(l for l in doc[doc.index('## Review in 60 seconds'):].splitlines() if l.startswith('4. '))
+        step4 = next(l for l in doc[doc.index('## The longer path through the studio'):].splitlines() if l.startswith('4. '))
         self.assertIn('**More**', step4)
         self.assertIn('>More</button>', read('docs', 'studio.html'))
