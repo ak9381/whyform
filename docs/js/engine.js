@@ -117,16 +117,18 @@ export class Whyform {
     this.db = db;
   }
 
-  static async load({ graphUrl, wasmUrl, graphJson, wasmBytes, onQuery } = {}) {
+  static async load({ graphUrl, wasmUrl, graphJson, wasmBytes, onQuery, onStep } = {}) {
     await init({ module_or_path: wasmBytes ?? wasmUrl ?? new URL('../vendor/relate/relate_bg.wasm', import.meta.url) });
     let graph = graphJson ?? await (await fetch(graphUrl ?? new URL('../data/graph.json', import.meta.url))).json();
     if (typeof graph === 'string') graph = JSON.parse(graph);
     const wf = new Whyform(new RelateDb());
     wf.onQuery = onQuery; // set here to see the load's own statements too
+    // onStep: awaited after every statement of the load, with the object the hook saw, so a page can draw between them
     // Consecutive runs of one label (or one rel type + end labels) go in one UNWIND, keeping creation order.
     for (const [labels, rows] of runs(graph.nodes, ([l]) => l.join(':'), ([, p]) => p)) {
       for (let i = 0; i < rows.length; i += BATCH) {
         wf.query(`UNWIND $r AS r CREATE (n:${labels}) SET n = r`, { r: rows.slice(i, i + BATCH) });
+        if (onStep) await onStep(wf.last);
       }
     }
     for (const [k, rows] of runs(graph.rels, ([t, a, b]) => [t, a.split('|')[0], b.split('|')[0]].join(' '),
@@ -135,11 +137,14 @@ export class Whyform {
       for (let i = 0; i < rows.length; i += BATCH) {
         wf.query(`UNWIND $e AS e MATCH (a:${la} {id: e.a}), (b:${lb} {id: e.b}) CREATE (a)-[r:${type}]->(b) SET r = e.p`,
           { e: rows.slice(i, i + BATCH) });
+        if (onStep) await onStep(wf.last);
       }
     }
     // the point index the drag query seeks on (points are rebuilt from x, y; JSON has no point type)
     wf.query('MATCH (e:Embedding) SET e.loc = point({x: e.x, y: e.y})');
+    if (onStep) await onStep(wf.last);
     wf.query('CREATE POINT INDEX embedding_loc IF NOT EXISTS FOR (e:Embedding) ON (e.loc)');
+    if (onStep) await onStep(wf.last);
     return wf;
   }
 
@@ -148,9 +153,10 @@ export class Whyform {
   query(cypher, params = null) {
     const t0 = performance.now();
     const res = JSON.parse(this.db.execute(cypher, params ? JSON.stringify(params) : null));
+    // stats: Relate's own envelope stats (nodes_created, relationships_created, ...), null on an error
+    const seen = this.last = { text: cypher, params, rows: res.error ? 0 : res.rows.length, ms: performance.now() - t0, action: this._action ?? null, stats: res.error ? null : res.stats };
+    if (res.error) seen.error = res.error;
     if (this.onQuery) {
-      const seen = { text: cypher, params, rows: res.error ? 0 : res.rows.length, ms: performance.now() - t0, action: this._action ?? null };
-      if (res.error) seen.error = res.error;
       try { this.onQuery(seen); } catch (e) { console.error(e); } // a broken listener must not stop an edit half way
     }
     if (res.error) throw new Error(res.error);
