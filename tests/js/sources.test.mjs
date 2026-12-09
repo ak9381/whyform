@@ -82,10 +82,10 @@ test('gate chip: an opened Claude plan with its run.json says so; any other open
   const claude = { proposed_by: 'claude' };
   assert.equal(gateChip({ model_calls: 2 }, claude), 'Planned by Claude in a recorded run');
   for (const [run, plan] of [[null, claude], [{ model_calls: 0 }, claude], [{ model_calls: 2, fixture: 'x' }, claude], [{ model_calls: 2, scripted: true }, claude],
-    [{ model_calls: 2 }, { proposed_by: 'builder' }], [{ model_calls: 2 }, { proposed_by: 'client' }]]) assert.equal(gateChip(run, plan), 'No AI model ran', JSON.stringify([run, plan]));
+    [{ model_calls: 2 }, { proposed_by: 'builder' }], [{ model_calls: 2 }, { proposed_by: 'client' }]]) assert.equal(gateChip(run, plan), 'Built by our import script', JSON.stringify([run, plan]));
   // with no plan opened the pinned expression alone decides; the gate chip is painted only for an opened plan and no run
-  assert.match(studioJs, /\(run && run\.proposed_by === 'claude' && !run\.fixture && !run\.scripted \? 'Planned by Claude' : 'No AI model ran'\);[^\n]*\n  if \(!run && gate\.plan\) \$\('#graphChip'\)\.textContent = gateChip\(gateRun\(\), gate\.plan\);/);
-  assert.match(String(read('docs/studio.html')), /<p class="chip-label" id="graphChip">No AI model ran<\/p>/);
+  assert.match(studioJs, /\(run && run\.proposed_by === 'claude' && !run\.fixture && !run\.scripted \? 'Planned by Claude' : 'Built by our import script'\);[^\n]*\n  if \(!run && gate\.plan\) \$\('#graphChip'\)\.textContent = gateChip\(gateRun\(\), gate\.plan\);/);
+  assert.match(String(read('docs/studio.html')), /<p class="chip-label" id="graphChip">Built by our import script<\/p>/);
 });
 
 test('gate save: the button never approves; it names what is undecided and, after a save, that a second press downloads again', () => {

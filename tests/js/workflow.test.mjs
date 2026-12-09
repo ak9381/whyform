@@ -147,7 +147,7 @@ test('fix round 1: a one-row zigzag has no empty art; the rival reads mid-senten
 test('visual first: every honesty label keeps its short form on the first layer, and no claim of a run or approval', () => {
   const html = read('docs/studio.html').toString(), landing = read('docs/index.html').toString();
   const visible = h => h.replace(/<(script|style)[\s\S]*?<\/\1>/g, ' ');
-  for (const label of ['Fictional bar, real ingredients', 'No AI model ran', 'Structure only. No affiliation.', 'Sample numbers, fictional brand',
+  for (const label of ['Fictional bar, real ingredients', 'Built by our import script', 'Structure only. No affiliation.', 'Sample numbers, fictional brand',
     '<span class="ship-note">Drafts for a person</span>', 'Real data, by code or recall number. Drafts for a person.']) assert.ok(html.includes(label), label);
   assert.ok(landing.includes('Fictional brand, real ingredient data'));
   // the More sheet opens with its label, before any real data in it

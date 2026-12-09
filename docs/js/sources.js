@@ -4,7 +4,7 @@
 import { kindOf } from './receipt.js';
 
 export const DECISIONS = ['approve', 'reject', 'use', 'ask'];
-export const FALLBACK = 'Builder: a fixed pipeline. No AI model ran.';
+export const FALLBACK = 'Built by our import script from source data.';
 export const SAVED_NOTE = 'Approvals are saved to a file you commit. Nothing is uploaded.';
 export const BUILT_TITLE = 'What this graph was built from';
 export const PICK_LABEL = 'Have a builder run? Open its plan.json to approve it.';
@@ -94,7 +94,7 @@ export function openedLabel(run, plan) {
 
 // The short Graph chip while a plan is open. It names Claude only when the plan's own run.json shows a real Claude plan;
 // any other opened plan keeps the page's pinned chip.
-export const gateChip = (run, plan) => (run && planLabel(run, plan) === 'proposed by Claude' ? 'Planned by Claude in a recorded run' : 'No AI model ran');
+export const gateChip = (run, plan) => (run && planLabel(run, plan) === 'proposed by Claude' ? 'Planned by Claude in a recorded run' : 'Built by our import script');
 
 // A source whose recorded fetch did not return 2xx, or returned 0 bytes, has nothing to approve (gate.py unfetched).
 const EMPTY_SHA = 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855';
