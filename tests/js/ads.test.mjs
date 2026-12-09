@@ -45,3 +45,10 @@ test('ads: the surface shows each part with its count, or says there are too few
   assert.match(html, /Snack without the guesswork\. <span class="sf-n">70\/90<\/span>/);
   assert.match(renderSurfaces({ lines: { 'ad.price': 'Ships free\nShips free.' } }), new RegExp(NOT_ENOUGH));
 });
+
+test('ads: a rewritten ad strikes each old headline and description on its own line', async () => {
+  const wf = await load();
+  const lines = wf.lines('daybreak-bar-us');
+  const html = renderSurfaces({ lines, changed: new Set(['ad.diet']), old: { 'ad.diet': 'One | Two\nThree.' } });
+  assert.deepEqual([...html.matchAll(/<del class="sf-was">([^<]*)<\/del>/g)].map(m => m[1]), ['One', 'Two', 'Three.']);
+});

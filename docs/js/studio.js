@@ -1105,8 +1105,7 @@ function renderShip() {
     <span class="g-label">${icon(ic)}${label}${hit.has(surf) ? '<span class="sr-only"> (lines changed)</span>' : ''}</span>
     <span class="g-thumb" aria-hidden="true">${surf === 'page' ? page : `<span class="surfaces" data-show="${surf}">${surfs}</span>`}</span></button></li>`).join('')
     // the way on: plan a graph for a person's own product (the sample run until the site goes live)
-    + `<li class="g-own" style="--i:${CARDS.length}"><a class="g-card g-next" href="${LIVE ? 'app.html' : 'app.html?mock=1'}"><span class="g-label">${icon('page')}Your own product</span>
-      <span class="g-sub">Plan a graph from a note.</span>${LIVE ? '' : '<span class="g-wait">Goes live on deploy</span>'}</a></li>`;
+    + `<li class="g-own" style="--i:${CARDS.length}"><a class="g-card g-next" href="${LIVE ? 'app.html' : 'app.html?mock=1'}"><span class="g-label">${icon('page')}${LIVE ? 'Your product' : 'Sample run'}</span><span class="g-own-ic" aria-hidden="true">${icon('note')}</span></a></li>`; // 15 words on this step
   $('#ship').innerHTML = `
     <label class="ship-url">Page address <input id="shipUrl" type="url" value="${esc(url)}" spellcheck="false"></label>
     <ul class="ship-list">

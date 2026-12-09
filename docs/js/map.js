@@ -112,18 +112,27 @@ export class DesignMap {
         if (i === 0) labels.push({ slot, pick, tx, ty });
       }
     }
-    // One label per slot, on the side of the map with room, pushed apart so none overlaps another.
+    // One label per slot, in a column beside the ring cluster on the side with room. Each label takes the first height
+    // where it clears the ring, every lit dot and the labels before it, and a thin leader runs back to its section.
     const k = parseFloat(this.svg.style.getPropertyValue('--dm-k')) || 1.5, gap = 17 * k;
-    const left = cx > 560, placed = [];
-    labels.sort((a, b) => a.ty - b.ty).forEach(l => placed.push(Math.max(l.ty, (placed.at(-1) ?? -Infinity) + gap)));
-    const lift = Math.max(0, (placed.at(-1) ?? 0) - 660); // the stack stays above the bottom edge word
-    for (const [j, l] of labels.entries()) {
-      const y = placed[j] - lift;
-      const lx = left ? cx - 40 : cx + 40;
-      el('path', { d: `M${l.tx},${l.ty} L${lx},${y - 4 * k}`, class: 'dm-lead' }, this.gStrings);
-      const lab = el('text', { x: lx + (left ? -4 : 4), y, 'text-anchor': left ? 'end' : 'start', class: 'dm-label', style: `fill:${SLOT_COLOUR[l.slot] || 'var(--wf-ink)'}` }, this.gStrings);
+    const xs = [cx, ...labels.map(l => l.tx)], out = 36 + 12 * k;
+    const left = Math.min(...xs) - out > 1000 - (Math.max(...xs) + out); // the side with more room
+    const lx = left ? Math.min(...xs) - out : Math.max(...xs) + out;
+    const boxes = [{ x: cx - 30, y: cy - 30, w: 60, h: 60 }, ...[...this.gDots.querySelectorAll('.dm-dot.on')].map(d => ({ x: +d.getAttribute('cx') - 7, y: +d.getAttribute('cy') - 7, w: 14, h: 14 })),
+      ...[...this.svg.querySelectorAll('.dm-edge')].map(t => { const b = t.getBBox(); return { x: b.x, y: b.y, w: b.width, h: b.height }; })];
+    const hits = r => boxes.some(o => r.x < o.x + o.w && o.x < r.x + r.width && r.y < o.y + o.h && o.y < r.y + r.height); // r: an SVG bbox
+    let y = Math.max(30, Math.min(Math.min(...labels.map(l => l.ty)) - gap, 668 - labels.length * gap)); // the column stays on the map
+    for (const l of labels.sort((a, b) => a.ty - b.ty)) {
+      const lab = el('text', { x: lx, y, 'text-anchor': left ? 'end' : 'start', class: 'dm-label', style: `fill:${SLOT_COLOUR[l.slot] || 'var(--wf-ink)'}` }, this.gStrings);
       lab.textContent = `${slotName(l.slot)}: ${patternName(l.pick.pattern)}`;
       el('title', {}, lab).textContent = `${l.slot}: ${l.pick.pattern}`;
+      let r = lab.getBBox();
+      if (r.x + r.width > 992) { lab.setAttribute('x', lx - (r.x + r.width - 992)); r = lab.getBBox(); } // never past the map's edge
+      if (r.x < 8) { lab.setAttribute('x', +lab.getAttribute('x') + 8 - r.x); r = lab.getBBox(); }
+      for (let i = 0; i < 40 && hits(r); i++) { y += gap / 2; lab.setAttribute('y', y); r = lab.getBBox(); }
+      boxes.push({ x: r.x - 3, y: r.y - 2, w: r.width + 6, h: r.height + 4 });
+      this.gStrings.insertBefore(el('path', { d: `M${l.tx},${l.ty} L${left ? r.x + r.width + 4 : r.x - 4},${y - 4 * k}`, class: 'dm-lead' }), lab);
+      y += gap;
     }
   }
 

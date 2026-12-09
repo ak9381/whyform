@@ -224,7 +224,7 @@ export function renderSurfaces({ lines, changed = new Set(), old = {}, uses = nu
   const adClaim = key => {
     const { headlines, descriptions } = adItems(lines[key]), was = old[key];
     const body = headlines.map(h => part(h, HEADLINE, 'sf-ad')).join('') + descriptions.map(d => part(d, DESCRIPTION, 'sf-ad2')).join('');
-    return changed.has(key) ? `<div class="pg-new" data-claim="${key}">${was ? String(was).split('\n').map(t => `<del class="sf-was">${esc(t)}</del>`).join('') : ''}${body}</div>`
+    return changed.has(key) ? `<div class="pg-new" data-claim="${key}">${was ? String(was).split('\n').flatMap((l, i) => (i ? [l] : l.split(' | '))).map(t => `<del class="sf-was">${esc(t)}</del>`).join('') : ''}${body}</div>`
       : `<div data-claim="${key}">${body}</div>`;
   };
   const adHtml = adParts(lines) ? adClaim('ad.diet') + adClaim('ad.price') : `<em class="sf-none">${NOT_ENOUGH}</em>`;

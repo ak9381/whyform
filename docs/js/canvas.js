@@ -105,7 +105,7 @@ export class GraphCanvas {
   }
 
   setMode(mode) { this.mode = mode; this.layout(); this.draw(); this.fit(); }
-  setSpacing(s) { this.spacing = s; this.layout(); this.draw(); }
+  setSpacing(s) { this.spacing = s; this.layout(); this.placedAt = 0; this.draw(); }
 
   layout() {
     const groups = new Map();
@@ -160,14 +160,17 @@ export class GraphCanvas {
       const a = this.byKey.get(e.from), b = this.byKey.get(e.to);
       if (!a || !b) continue;
       const layer = b.layer === 'claims' ? a.layer : b.layer;
-      const p = el('path', { d: this.curve(a, b), class: `gc-e gc-${layer}`, 'data-type': e.type }, this.gEdges);
+      const p = el('path', { d: this.curve(a, b), class: `gc-e gc-${layer}${a.layer === 'claims' || b.layer === 'claims' ? ' gc-out' : ''}`, 'data-type': e.type }, this.gEdges);
       this.edgeEls.set(`${e.from}>${e.to}`, p);
     }
     this.nodeEls = new Map();
+    this.placedAt = 0;
     const many = this.nodes.length > 140;
     for (const n of this.nodes) {
-      const near = n.layer === 'food' && (n.dist === 1 || n.label === 'Ingredient') && n.dist <= 2; // the bar's own recipe keeps its labels on screen
-      const g = el('g', { class: `gc-n gc-${n.layer} gc-${n.label.toLowerCase()}${near ? ' gc-near' : ''}`, transform: `translate(${n.x},${n.y})`, tabindex: 0,
+      // the bar's own recipe keeps its labels on screen; its diet facts stand in one column under the bar
+      const col = n.layer === 'food' && n.label === 'Fact' && n.dist === 1;
+      const near = col || (n.layer === 'food' && ['Ingredient', 'Part'].includes(n.label) && n.dist <= 2);
+      const g = el('g', { class: `gc-n gc-${n.layer} gc-${n.label.toLowerCase()}${near ? ' gc-near' : ''}${col ? ' gc-fcol' : ''}`, transform: `translate(${n.x},${n.y})`, tabindex: 0,
         role: 'button', 'aria-label': `${n.label} ${shortLabel(n)}` }, this.gNodes);
       g.dataset.key = n.key;
       el('title', {}, g).textContent = n.id;
@@ -232,7 +235,48 @@ export class GraphCanvas {
 
   #apply() {
     this.root.setAttribute('transform', `translate(${this.view.x},${this.view.y}) scale(${this.view.k})`);
-    this.svg.style.setProperty('--gc-inv', Math.min(3, 1 / Math.min(1, this.view.k)).toFixed(3)); // labels that stay on keep their screen size
+    const inv = Math.min(3, 1 / Math.min(1, this.view.k));
+    this.svg.style.setProperty('--gc-inv', inv.toFixed(3)); // labels that stay on keep their screen size
+    if (this.placedAt !== inv) { this.placedAt = inv; this.placeLabels(inv); } // a pan keeps the scale: nothing to redo
+  }
+
+  // The always-on labels, placed so none overlaps another. The diet facts stack in one column under the bar; each recipe
+  // label tries eight spots round its dot and takes the first clear one. A label with no clear spot waits for hover or focus.
+  placeLabels(inv) {
+    if (!this.nodeEls?.size || !this.svg.isConnected || !this.host.getBoundingClientRect().width) return;
+    const boxes = [];
+    const rectOf = (n, t) => { const b = t.getBBox(); return { x: n.x + b.x * inv - 3 * inv, y: n.y + b.y * inv - 2 * inv, w: b.width * inv + 6 * inv, h: b.height * inv + 4 * inv }; };
+    const hits = r => boxes.some(o => r.x < o.x + o.w && o.x < r.x + r.w && r.y < o.y + o.h && o.y < r.y + r.h);
+    const hub = this.hub, hubT = this.nodeEls.get(hub.key)?.querySelector('.gc-t');
+    boxes.push({ x: hub.x - 34, y: hub.y - 34, w: 68, h: 68 });
+    if (hubT) { const b = hubT.getBBox(), s = inv * .8; boxes.push({ x: hub.x + b.x * s, y: hub.y + b.y * s, w: b.width * s, h: b.height * s }); }
+    // the column: under the bar's name, one box under another
+    const col = this.nodes.filter(n => this.nodeEls.get(n.key)?.classList.contains('gc-fcol') && !this.pinned.has(n.key));
+    let y = (boxes.at(-1) ? boxes.at(-1).y + boxes.at(-1).h : hub.y + 60) + 22 * inv;
+    for (const n of col) {
+      n.x = hub.x; n.y = y; y += 30 * inv;
+      this.nodeEls.get(n.key).setAttribute('transform', `translate(${n.x},${n.y})`);
+      for (const e of this.edges) if (e.from === n.key || e.to === n.key) this.edgeEls.get(`${e.from}>${e.to}`)?.setAttribute('d', this.curve(this.byKey.get(e.from), this.byKey.get(e.to)));
+    }
+    for (const n of this.nodes) {
+      const g = this.nodeEls.get(n.key);
+      if (g?.classList.contains('gc-near') && n.label !== 'Ingredient') boxes.push(rectOf(n, g.querySelector('.gc-box') || g.querySelector('.gc-t')));
+      else if (g?.classList.contains('gc-near')) boxes.push({ x: n.x - 6, y: n.y - 6, w: 12, h: 12 });
+    }
+    const spots = [[9, 4, 'start'], [-9, 4, 'end'], [9, -6, 'start'], [-9, -6, 'end'], [9, 14, 'start'], [-9, 14, 'end'], [0, -10, 'middle'], [0, 18, 'middle']];
+    for (const n of this.nodes.filter(m => m.label === 'Ingredient' && this.nodeEls.get(m.key)?.classList.contains('gc-near')).sort((a, b) => a.y - b.y)) {
+      const g = this.nodeEls.get(n.key), t = g.querySelector('.gc-t');
+      if (!t) continue;
+      const order = n.x < 0 ? [1, 3, 5, 0, 2, 4, 6, 7].map(i => spots[i]) : spots;
+      let ok = null;
+      for (const [x, yy, anchor] of order) {
+        t.setAttribute('x', x); t.setAttribute('y', yy); t.setAttribute('text-anchor', anchor);
+        const r = rectOf(n, t);
+        if (!hits(r)) { ok = r; break; }
+      }
+      g.classList.toggle('gc-lh', !ok);
+      if (ok) boxes.push(ok); else { t.setAttribute('x', order[0][0]); t.setAttribute('y', order[0][1]); t.setAttribute('text-anchor', order[0][2]); }
+    }
   }
 
   #wire() {

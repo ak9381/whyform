@@ -383,6 +383,24 @@ class Story(unittest.TestCase):
             self.assertIn('not affiliated with neo4j', text.lower(), name)
 
 
+class LiveGate(unittest.TestCase):
+    """The hosted planner is not claimed live before deploy. index.html and studio.html carry one data-live value, flipped
+    together at deploy; while it is "false" every door says so and every gated link opens the sample run."""
+
+    def test_pages_agree_and_wait_until_deploy(self):
+        landing, studio, js = read('docs', 'index.html'), read('docs', 'studio.html'), read('docs', 'js', 'studio.js')
+        live = [re.search(r'<html lang="en" data-live="(true|false)">', t).group(1) for t in (landing, studio)]
+        self.assertEqual(live[0], live[1], 'index.html and studio.html must carry the same data-live value')
+        self.assertIn("LIVE ? 'app.html' : 'app.html?mock=1'", js)  # the Grow card follows the same switch
+        gated = re.findall(r'<a [^>]*data-live-href="([^"]+)"[^>]*>', landing)
+        self.assertGreaterEqual(len(gated), 2)
+        if live[0] == 'false':
+            self.assertEqual(landing.count('<span class="wait-only">Goes live on deploy</span>'), 2)
+            self.assertEqual(landing.count('<a class="door-sample wait-only" href="app.html?mock=1">See a sample run</a>'), 2)
+            for tag in re.findall(r'<a [^>]*data-live-href="[^"]+"[^>]*>', landing):
+                self.assertIn('href="app.html?mock=1"', tag)
+
+
 if __name__ == '__main__':
     unittest.main()
 

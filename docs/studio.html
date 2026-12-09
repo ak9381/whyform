@@ -13,7 +13,7 @@
 </head>
 <body>
 <header class="bar">
-  <a class="logo" href="./"><img src="img/mark.svg" alt="" width="28" height="28">Whyform</a>
+  <a class="logo" href="./" aria-label="Whyform"><img src="img/mark.svg" alt="" width="28" height="28"><span class="logo-w">Whyform</span></a>
   <div class="seg" role="group" aria-label="Market">
     <button class="pill small" type="button" data-market="us" aria-pressed="true" aria-label="United States">US</button>
     <button class="pill small" type="button" data-market="in" aria-pressed="false">India</button>
@@ -229,7 +229,7 @@
     </div>
 
     <div id="viewShip" hidden>
-      <div class="grow-head"><h2 class="left-h">Ready.<span class="l2">Every claim follows.</span></h2><button class="pill small ghost why-btn" type="button" aria-pressed="false">Why</button></div>
+      <div class="grow-head"><h2 class="left-h">Ready.</h2><button class="pill small ghost why-btn" type="button" aria-pressed="false">Why</button></div>
       <p class="why-only why-note">One graph. Every place you say it.</p>
       <ul class="gallery" id="growCards"></ul>
       <details class="more-files" id="moreFiles">
@@ -240,7 +240,7 @@
         <p class="why-note">Drafts for a person to approve. No traffic or ranking is promised. Search volumes not measured.</p>
         <p class="why-schema mono" data-schema aria-hidden="true"></p><p class="why-foot">No AI model runs in this page.</p>
       </div>
-      <p class="step-actions grow-actions"><span class="ship-note">Drafts for a person</span> <button class="pill red" type="button" id="kitBtn">Download all</button></p>
+      <p class="step-actions grow-actions"><span class="ship-note">Drafts for a person</span> <button class="pill red" type="button" id="kitBtn" aria-label="Download all files">Download</button></p>
       <p class="ship-note" id="kitNote" aria-live="polite"></p>
     </div>
   </section>
