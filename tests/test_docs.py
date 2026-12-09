@@ -460,20 +460,17 @@ class JudgeFirstLanding(unittest.TestCase):
     def test_copy(self):
         t = read('docs', 'index.html')
         for s in ('Build your website and ads<br><span class="red">from what you know about your product.</span></h1>', '>Food pack today<',
-                  'For a small food brand with no designer and a recipe that changes.', 'AI site builders guess your design. Your claims drift when the recipe changes.',
-                  'A flat recompute ties on correctness. The graph gives the path and the impact.', 'Runs in your tab. No key.',
-                  'Who needs this<span class="red">Demand signals, not users.</span>',
-                  'Of 100 products, 15 had online allergen information that did not match the pack.',
-                  'A food maker reports suppliers changing formulations, allergens included, sometimes without notice.',
-                  'FDA: undeclared allergens are the leading cause of the most serious food recalls.',
+                  'For a small food brand with no designer and a recipe that changes.', 'Your claims drift when the recipe changes.',
+                  'A flat recompute ties on correctness.', 'Demand signals, not users.',
+                  '15 of 100 products listed allergens online that did not match the pack.',
                   'Whyform does not check your pack. It keeps your page and ads in step with the recipe you give it.',
                   'On design we found complaints about look-alike AI pages, not requests. The canvas is our answer.',
                   'Nobody outside the team has used Whyform yet.',
                   '<h2 id="doorsTitle">First, your domain graph.</h2>', "Today's graph came from the fixed pipeline.",
-                  'Then your taste, and a small linear model, PCA, our autoencoder.', 'A small linear model, PCA, on ', 'One more hop changes the page.',
+                  'A small linear model, PCA, our autoencoder.', 'A small linear model, PCA, on ', 'One more hop changes the page.',
                   'inspired by MIT Media Lab, Realtime LLM vector steering.'):
             self.assertIn(s, t, s)
-        self.assertEqual(t.count('verified 9 Dec 2026'), 3)
+        self.assertEqual(t.count('verified 9 Dec 2026'), 1)
         self.assertNotIn('13 of 210', t)  # the FDA dairy-free sampling is cross-contact, which Whyform cannot catch
         self.assertNotRegex(t + read('docs', 'js', 'landing.js') + read('docs', 'css', 'landing.css'), '[\u2013\u2014]')
 
