@@ -5,7 +5,7 @@ import { NEUTRAL, decode, renderPage, renderSurfaces, barSvg, cleanPage as clean
 import { icon } from './icons.js';
 import { GraphCanvas, LAYERS } from './canvas.js';
 import { DesignMap } from './map.js';
-import { loadCatalogue, touched, facts, lines, apply, cause, allergenPath, barSets, oneHopMiss, realProduct, realLabel, NOT_IN_SLICE, soyaGap, SOYA_NOTE } from './catalogue.js';
+import { loadCatalogue, touched, facts, lines, apply, cause, allergenPath, barSets, oneHopMiss, realProduct, NOT_IN_SLICE, recipeIds, productNote } from './catalogue.js';
 import { drawRipple } from './ripple.js';
 import { metaTags, sitemapXml, robotsTxt, llmsTxt, brandKit, keywords, keywordsTxt, jsonld as shipJsonld, adsCsv, pageDoc, OFF_CREDIT } from './shippack.js';
 import { STEPS, NEXT, BECAUSE, clearStale, applied } from './journey.js';
@@ -135,8 +135,7 @@ function setStep(name) {
   if (now) ol.scrollLeft += now.getBoundingClientRect().left - ol.getBoundingClientRect().left - 12;
   $('#stepPath').textContent = BECAUSE[name] || '';
   document.querySelectorAll('[data-schema]').forEach(p => { p.textContent = BECAUSE[name] || ''; }); // the graph path, inside each Why only
-  ownLabels(); // before the rail is measured: a real bar's label sits in it
-  document.documentElement.style.setProperty('--rail', `${$('.journey').offsetHeight}px`); // the sticky panel starts below the rail
+  ownLabels(); // the labels, and the rail measured with its label
   save('step', name);
   // a new step or screen: focus its heading, so a keyboard or screen-reader user hears where they are (not on first load)
   const sec = document.querySelector('.step:not([hidden]), #studio:not([hidden])'), key = `${sec.id}|${name}`;
@@ -163,16 +162,19 @@ function show(id) { for (const s of ['stepBrief', 'stepGraph', 'stepTaste', 'ste
 // ---------- your own product: a file in the shape of data/demo/*.json, read in this tab only ----------
 // Labels follow the product on screen: our sample labels for the demo bar, plain ones for a person's own file.
 function ownLabels() {
-  const mine = pid() === OWN, real = realNote();
+  const mine = pid() === OWN, real = isReal(), note = noteNow();
   $('#briefChip').textContent = real ? 'Real bar, sample prices' : mine ? 'Your product, your file' : 'Fictional bar, real ingredients';
-  $('#previewLabel').textContent = real ? 'Real ingredient list, sample prices' : mine ? 'Your numbers, your file' : 'Sample numbers, fictional brand';
-  $('#realLabel').hidden = !real; $('#realLabel').textContent = real ? `${real} ${OFF_CREDIT}` : ''; // on every step while the real bar is on screen
+  $('#previewLabel').textContent = real ? `${note.includes('Edited here') ? 'Edited recipe' : 'Real ingredient list'}, sample prices` : mine ? 'Your numbers, your file' : 'Sample numbers, fictional brand';
+  $('#realLabel').hidden = !note; $('#realLabel').textContent = note ? `${note} ${OFF_CREDIT}` : ''; // on every step, for a real bar and for any recipe with the soya gap
+  document.documentElement.style.setProperty('--rail', `${$('.journey').offsetHeight}px`); // the sticky panel starts below the rail, label included
   for (const el of [$('#tryFirst').parentElement, $('#story')]) el.hidden = mine; // the demo switch is pea protein to whey: More has the changes for your recipe
 }
 let own = null; // the person's product as last loaded whole, put back if a later one fails to build
 let realCode = null; // the Open Food Facts code when the product on the own path is a real bar from the slice, else null
-let realSoya = false; // the real bar lists en:soya and the walk reached no soybeans: the label says so. shortcut: set at load, not after a recipe edit
-const realNote = () => (realCode && pid() === OWN ? realLabel(realCode) + (realSoya ? ` ${SOYA_NOTE}` : '') : ''); // the label every screen and export of a real bar carries
+const isReal = () => Boolean(realCode) && pid() === OWN;
+// The label every screen and export carries, read from the graph as it is now: a real bar's line ("as published", or "edited here"
+// once its recipe differs), and the soya caveat for any product whose recipe lists soya with no soybeans in the walk.
+const noteNow = () => productNote({ code: isReal() ? realCode : null, published: isReal() ? own.product.recipe : [], ids: recipeIds(wf.recipe(pid())), allergens: wf.facts(pid()).allergens });
 let catJson; // docs/data/catalogue.json, fetched once, on the first press that needs it
 const catData = () => (catJson ??= fetch('data/catalogue.json').then(r => r.json()).catch(err => { catJson = null; throw err; }));
 async function loadOwn(file) {
@@ -198,7 +200,7 @@ function useOwn(text, code) {
   try { [product, flagged] = wf.readProduct(text); } catch (err) { msg.textContent = err.message; return; } // nothing changed
   try { wf.replaceOwn(product, DEMO_PRODUCT[product.market], own); } catch (err) { msg.textContent = `${plainError(err.message)} Nothing was loaded.`; return; } // a second file replaces the first
   own = { product, ref: DEMO_PRODUCT[product.market] };
-  realCode = code; realSoya = Boolean(code) && soyaGap(product.recipe, wf.facts(OWN).allergens);
+  realCode = code;
   Object.assign(PRODUCT, DEMO_PRODUCT, { [product.market]: OWN });
   state.market = product.market; save('market', state.market); syncPills();
   Object.assign(state, { stories: {}, lastEdit: null, changed: new Set(), old: {}, moved: false });
@@ -216,7 +218,7 @@ function syncPills() { document.querySelectorAll('[data-market]').forEach(b => b
 
 // The name is a fact in the graph: an edit through the engine, so every line and download that uses it is rewritten.
 function rename(value) {
-  if (realNote()) return; // a real bar keeps its code as its name, and its code never lands on a demo bar or in the saved name
+  if (isReal()) return; // a real bar keeps its code as its name, and its code never lands on a demo bar or in the saved name
   const name = checkFact('name', value);
   for (const p of Object.values(PRODUCT)) if (wf.productName(p) !== name && !(realCode && p === OWN)) wf.edit(p, { fact: 'name', value: name }); // nor is a real bar renamed from the other market
   save('name', name);
@@ -239,7 +241,7 @@ function startBrief() {
   document.querySelectorAll('[data-brief-market]').forEach(b => { b.onclick = () => { state.market = b.dataset.briefMarket; save('market', state.market); syncPills(); if (own) startBrief(); else paint(); }; }); // an own or real product is one market's: the other market's name, chip and label are redrawn
   const nameIn = $('#briefName');
   nameIn.value = wf.productName(pid());
-  nameIn.readOnly = Boolean(realNote()); // a real bar is named by its code, never by a brand
+  nameIn.readOnly = isReal(); // a real bar is named by its code, never by a brand
   const check = () => { // blank: the button waits; a name the engine refuses: say what fits
     const v = nameIn.value;
     let err = '';
@@ -786,6 +788,7 @@ function buildSliders() {
 
 // ---------- step 6: keep it true ----------
 function renderFacts() {
+  ownLabels(); // after every edit and undo: a real bar's label says when its recipe was edited, and the soya caveat is read again
   const recipe = wf.recipe(pid());
   $('#recipe').innerHTML = recipeRows(wf, pid(), state.lastEdit?.change?.with || state.lastEdit?.change?.add);
   $('#addPart').innerHTML = '<option value="">to the bar</option>' +
@@ -1109,7 +1112,7 @@ const SHIP_URL = 'https://example.com/daybreak-bar';
 const jsonld = () => shipJsonld(wf.facts(pid()), wf.productName(pid()), state.market, pid());
 // The address in the field, or the default for the product on screen: a real bar gets its own, never the demo brand's.
 function shipUrl() {
-  const base = realNote() ? `https://example.com/bar-${realCode}` : pid() === OWN ? 'https://example.com/your-product' : SHIP_URL;
+  const base = isReal() ? `https://example.com/bar-${realCode}` : pid() === OWN ? 'https://example.com/your-product' : SHIP_URL;
   const v = $('#shipUrl')?.value.trim();
   if (/^https:\/\/example\.com\/(daybreak-bar|your-product|bar-\d+)$/.test(v)) return base; // a default, not a typed address
   try { return /^https?:$/.test(new URL(v).protocol) ? v : base; } catch { return base; }
@@ -1126,7 +1129,7 @@ function cleanPage() {
 async function pageHtml() {
   const css = await fetch('css/whyform.css').then(r => { if (!r.ok) throw new Error(`css/whyform.css: HTTP ${r.status}`); return r.text(); });
   return pageDoc({ tags: metaTags(wf.lines(pid()), wf.facts(pid()), state.market, wf.productName(pid()), shipUrl()), schema: jsonld(), css, body: cleanPage(),
-    note: realNote() && `${realNote()} ${OFF_CREDIT}` });
+    note: noteNow() && `${noteNow()} ${OFF_CREDIT}` });
 }
 let files = {};
 const CARDS = [['Page', 'page', 'page.html', 'page'], ['Ads', 'ads', 'ads.txt', 'megaphone'], ['Google', 'google', 'google.txt', 'magnifier'],
@@ -1150,7 +1153,7 @@ function renderShip() {
   files = {
     'page.html': ['text/html', pageHtml],
     'ads.txt': ['text/plain', () => adTxt],
-    'ads.csv': ['text/csv', () => adsCsv(l, usesOf(), realNote())],
+    'ads.csv': ['text/csv', () => adsCsv(l, usesOf(), noteNow())],
     'google.txt': ['text/plain', () => google],
     'ai-answer.txt': ['text/plain', () => answer],
     'email.txt': ['text/plain', () => email],

@@ -135,7 +135,7 @@ export function oneHopMiss(wf, products) {
 // One bar from the slice as a product file for the own-product path (engine.readProduct): its published ingredient ids,
 // named by its code and never by its catalogue name or brand, with our sample prices. null when the code is not in the slice.
 export const REAL_BAR = '0001600431010'; // picked by scripts/pick_real_bar.mjs (results/real-bar/selection.json)
-export const realLabel = code => `Real Open Food Facts bar ${code}. Ingredient list as published. Sample prices. Not the maker's page.`;
+export const realLabel = (code, edited = false) => `Real Open Food Facts bar ${code}. ${edited ? 'Edited here from the published list' : 'Ingredient list as published'}. Sample prices. Not the maker's page.`;
 export const NOT_IN_SLICE = 'That code is not in the 1,000-bar slice.';
 const SAMPLE_PRICES = { mrp: 30, sale_pct: 10, code_pct: 0, ship_threshold: 35, ship_fee: 6, emi_months: 4, return_days: 30 }; // docs/data/sample-product.json
 export function realProduct(data, code) {
@@ -145,6 +145,15 @@ export function realProduct(data, code) {
 }
 
 // The Open Food Facts taxonomy gives en:soya no allergen (its children carry soybeans), so the walk up finds none from it.
-// True when a recipe lists en:soya and the walk reached no soybeans; the real-bar label then says so (SOYA_NOTE).
+// True when a recipe lists en:soya and the walk reached no soybeans; the product's label then says so (SOYA_NOTE).
 export const soyaGap = (recipe, allergens) => recipe.includes('en:soya') && !allergens.includes('en:soybeans');
 export const SOYA_NOTE = 'Soya is listed in the ingredients. The Open Food Facts taxonomy does not tag it as an allergen, so the allergen line leaves it out. Check your pack.';
+
+// The ingredient ids in a recipe as wf.recipe returns it, parts opened.
+export const recipeIds = recipe => recipe.flatMap(x => (x.kind === 'part' ? x.children.map(c => c.id) : [x.id]));
+// The label for the product on screen, from its recipe and walk as they are now (so after every edit and undo):
+// a real bar's line, which says so once its recipe differs from the published list, and the soya caveat for any product.
+export function productNote({ code = null, published = [], ids, allergens }) {
+  const edited = [...new Set(ids)].sort().join() !== [...new Set(published)].sort().join();
+  return [...(code ? [realLabel(code, edited)] : []), ...(soyaGap(ids, allergens) ? [SOYA_NOTE] : [])].join(' ');
+}

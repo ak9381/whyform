@@ -8,7 +8,7 @@ import { Whyform, OWN } from '../../docs/js/engine.js';
 import { NEUTRAL, decode, cleanPage, renderSurfaces } from '../../docs/js/page.js';
 import { recipeNotes, keepSlots, undoOf } from '../../docs/js/views.js';
 import { metaTags, jsonld, adsCsv, pageDoc, OFF_CREDIT } from '../../docs/js/shippack.js';
-import { REAL_BAR, NOT_IN_SLICE, SOYA_NOTE, realLabel, realProduct, soyaGap } from '../../docs/js/catalogue.js';
+import { REAL_BAR, NOT_IN_SLICE, SOYA_NOTE, realLabel, realProduct, soyaGap, recipeIds, productNote } from '../../docs/js/catalogue.js';
 import { STEPS } from '../../docs/js/journey.js';
 
 const root = new URL('../../', import.meta.url);
@@ -147,7 +147,7 @@ test('the studio wires it: the two Grow downloads, the Brief chip and real bar, 
   assert.equal(NOT_IN_SLICE, 'That code is not in the 1,000-bar slice.');
   assert.equal(data.n, 1000);
   assert.match(js, /DEMO = \['whey', 'ghee', 'design'\]\.includes\(DEMO_AT\)/);
-  assert.match(js, /'ads\.csv': \['text\/csv', \(\) => adsCsv\(l, usesOf\(\), realNote\(\)\)\]/);
+  assert.match(js, /'ads\.csv': \['text\/csv', \(\) => adsCsv\(l, usesOf\(\), noteNow\(\)\)\]/);
   assert.match(js, /for \(const file of \['page\.html', 'ads\.csv',/);
   // no catalogue name is ever put on the page: the real bar is read through realProduct, which names it by code
   const p = realProduct(data, REAL_BAR);
@@ -170,9 +170,46 @@ test('fix round 1: the pick is the script\'s; a bar that lists soya with no soyb
   assert.equal(soyaGap(['en:oat'], []), false);
   assert.doesNotMatch(SOYA_NOTE, /[\u2013\u2014]/);
   const js = read('docs/js/studio.js').toString();
-  assert.match(js, /realLabel\(realCode\) \+ \(realSoya \? ` \$\{SOYA_NOTE\}` : ''\)/); // realNote feeds the rail label, page.html and ads.csv
-  assert.match(js, /realSoya = Boolean\(code\) && soyaGap\(product\.recipe, wf\.facts\(OWN\)\.allergens\)/);
   // I1: with a real bar on screen, rename does nothing: no demo bar takes its code and nothing is saved (walked in Chrome; pinned here)
-  assert.match(js, /function rename\(value\) \{\n  if \(realNote\(\)\) return;/);
+  assert.match(js, /function rename\(value\) \{\n  if \(isReal\(\)\) return;/);
   assert.match(js, /syncPills\(\); if \(own\) startBrief\(\); else paint\(\);/); // switching market on Brief redraws the name and label for that market's product
+});
+
+test('fix round 2: the label is read from the graph as it is now: "edited here" after a recipe edit on a real bar, and the soya caveat for any product', async () => {
+  const wf = await load();
+  const now = (pid, code = null, published = []) => productNote({ code, published, ids: recipeIds(wf.recipe(pid)), allergens: wf.facts(pid).allergens });
+  // a real bar: as published, edited, undone
+  const [product] = wf.readProduct(JSON.stringify(realProduct(data, REAL_BAR)));
+  wf.replaceOwn(product, 'daybreak-bar-us');
+  assert.equal(now(OWN, REAL_BAR, product.recipe), realLabel(REAL_BAR));
+  wf.edit(OWN, { add: 'en:egg' });
+  assert.equal(now(OWN, REAL_BAR, product.recipe), `Real Open Food Facts bar ${REAL_BAR}. Edited here from the published list. Sample prices. Not the maker's page.`);
+  wf.edit(OWN, { remove: 'en:egg' });
+  assert.equal(now(OWN, REAL_BAR, product.recipe), realLabel(REAL_BAR), 'an undo reads as published again');
+  // the caveat is recomputed after every edit: soya added, then an ingredient the taxonomy does tag
+  wf.edit(OWN, { remove: 'en:soya-lecithin' });
+  assert.ok(!now(OWN, REAL_BAR, product.recipe).includes(SOYA_NOTE));
+  wf.edit(OWN, { add: 'en:soya' });
+  assert.ok(now(OWN, REAL_BAR, product.recipe).endsWith(`Edited here from the published list. Sample prices. Not the maker's page. ${SOYA_NOTE}`));
+  assert.ok(!/soy/.test(wf.lines(OWN)['faq.allergens']), 'the allergen line leaves soy out, which is why the caveat is there');
+  wf.edit(OWN, { add: 'en:soya-lecithin' });
+  assert.ok(!now(OWN, REAL_BAR, product.recipe).includes(SOYA_NOTE), 'soybeans are in the walk again');
+  // a person's own file that lists en:soya, inside a part: the caveat alone, no real-bar line
+  const file = JSON.parse(read('docs/data/sample-product.json'));
+  file.recipe = ['en:oat-flakes', 'en:honey', { part: 'coating', contains: ['en:sugar', 'en:soya'] }];
+  delete file.rival;
+  const [mine] = wf.readProduct(JSON.stringify(file));
+  wf.replaceOwn(mine, 'daybreak-bar-us');
+  assert.equal(now(OWN), SOYA_NOTE);
+  // a demo bar: no label until an edit brings the gap in
+  assert.equal(now('daybreak-bar-us'), '');
+  wf.edit('daybreak-bar-us', { add: 'en:soya' });
+  assert.equal(now('daybreak-bar-us'), soyaGap(recipeIds(wf.recipe('daybreak-bar-us')), wf.facts('daybreak-bar-us').allergens) ? SOYA_NOTE : '');
+  // the studio reads this one function for the rail label, page.html and ads.csv, and again after every edit and undo (no DOM harness: source pins)
+  const js = read('docs/js/studio.js').toString();
+  assert.match(js, /const noteNow = \(\) => productNote\(\{ code: isReal\(\) \? realCode : null, published: isReal\(\) \? own\.product\.recipe : \[\], ids: recipeIds\(wf\.recipe\(pid\(\)\)\), allergens: wf\.facts\(pid\(\)\)\.allergens \}\);/);
+  assert.match(js, /function renderFacts\(\) \{\n  ownLabels\(\);/);
+  assert.match(js, /note: noteNow\(\) && `\$\{noteNow\(\)\} \$\{OFF_CREDIT\}`/);
+  assert.match(js, /adsCsv\(l, usesOf\(\), noteNow\(\)\)/);
+  assert.match(js, /\$\('#realLabel'\)\.hidden = !note;/);
 });
