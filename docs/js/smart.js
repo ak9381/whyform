@@ -68,6 +68,20 @@ export function liveLine(moved, design) {
   return `${moved.length} section${moved.length === 1 ? '' : 's'} changed layout. ${slotName(moved[0])} is now ${patternName(design[moved[0]].pattern)}.`;
 }
 
+// Run fn and count the Relate statements it really sent: { out, queries, relateMs }. Any hook already set (the hood's) still sees each one.
+export function counted(wf, fn) {
+  const outer = wf.onQuery, seen = { queries: 0, relateMs: 0 };
+  wf.onQuery = q => { seen.queries += 1; seen.relateMs += q.ms; outer?.(q); };
+  try { seen.out = fn(); } finally { wf.onQuery = outer; }
+  return seen;
+}
+
+// The status line after a frame. "no query" only when no statement ran.
+export function statusLine({ queries, relateMs, ms }) {
+  return queries ? `drag · ${queries} ${queries === 1 ? 'query' : 'queries'} · Relate ${relateMs.toFixed(0)} ms · frame ${ms.toFixed(0)} ms`
+    : `drag · cell kept, no query · frame ${ms.toFixed(1)} ms`;
+}
+
 // ---------- the canvas ----------
 
 const CELL = 0.03; // one Relate answer per map cell, as the studio
@@ -76,7 +90,8 @@ const narrow = () => matchMedia('(max-width: 600px)').matches;
 
 export class SmartCanvas {
   // wf: a loaded Whyform. mini: the landing's compact form (no foot line). taste: the six taste values, when known.
-  // onDesign({ design, k, pos, moved, ms, relateMs, cached }) after every frame; onModel adds a Model button.
+  // onDesign({ design, k, pos, moved, ms, queries, relateMs, cached }) after every frame: queries and relateMs count every
+  // statement the frame sent to Relate, cached is true only when it sent none. onModel adds a Model button.
   constructor(host, { wf, pid, viewer, market, mini = false, onDesign, onModel, taste, pos } = {}) {
     Object.assign(this, { host, wf, pid, viewer, market, onDesign, taste, pos });
     host.classList.add('sc');
@@ -129,10 +144,9 @@ export class SmartCanvas {
   // One cell of the map: the design Relate retrieves there and what the model decodes there. Asked once, then kept.
   #cell(x, y) {
     const key = `${Math.round(x / CELL)}|${Math.round(y / CELL)}`, hit = this.cells.get(key);
-    if (hit) return { ...hit, cached: true };
-    const t0 = performance.now(), cx = Math.round(x / CELL) * CELL, cy = Math.round(y / CELL) * CELL;
+    if (hit) return hit;
+    const cx = Math.round(x / CELL) * CELL, cy = Math.round(y / CELL) * CELL;
     const made = this.wf.act('drag', () => ({ design: this.wf.designAt(this.pid, this.viewer, cx, cy, this.plan), decoded: this.wf.decodeAt(cx, cy, this.market) }));
-    made.relateMs = performance.now() - t0;
     if (this.cells.size > 4000) this.cells.clear();
     this.cells.set(key, made);
     return made;
@@ -145,34 +159,39 @@ export class SmartCanvas {
 
   #frame(x, y) {
     const t0 = performance.now();
-    let cell;
-    try { cell = this.#cell(x, y); } catch (e) {
+    const slots = ['hero', ...this.plan.map(s => s.concern)];
+    let ran;
+    try { // everything that asks Relate, before any state changes
+      ran = counted(this.wf, () => {
+        const cell = this.#cell(x, y), { design, kept } = keepSlots(cell.design, this.design, slots); // a slot with nothing near the ring keeps its section
+        const base = this.base ?? design, moved = slots.filter(s => design[s] && base[s] && design[s].pattern !== base[s].pattern);
+        return { cell, design, kept, base, moved, paths: Object.fromEntries(moved.map(s => [s, pathLines(s, design[s], this.#driver(design[s].pattern))])) };
+      });
+    } catch (e) {
       console.error(e);
       this.el.state.textContent = TEXT.error;
       if (this.pos) this.map.place(this.pos[0], this.pos[1], { emit: false });
       return;
     }
-    const slots = ['hero', ...this.plan.map(s => s.concern)];
-    const { design, kept } = keepSlots(cell.design, this.design, slots); // a slot with nothing near the ring keeps its section
-    const prev = this.design, base = this.base ?? design;
+    const { cell, design, kept, base, moved, paths } = ran.out, prev = this.design;
     this.design = design;
     this.pos = [x, y];
     const [x0, x1, y0, y1] = this.ext, space = (x - x0) / (x1 - x0), voice = (y - y0) / (y1 - y0);
     const k = decode({ ...NEUTRAL, ...this.taste, density: 1 - space, signal: voice }, this.palettes);
-    const moved = slots.filter(s => design[s] && base[s] && design[s].pattern !== base[s].pattern);
 
     const tpl = document.createElement('template');
     tpl.innerHTML = renderPage({ ...this.args, design, k, changed: this.changed, old: this.old, interactive: false, showWhy: false });
     const art = tpl.content.firstElementChild, out = document.createDocumentFragment();
     [...art.children].forEach((sec, i) => {
       const slot = sec.dataset.concern ?? 'hero', d = design[slot], g = gauge(d, base[slot]);
+      if (!d) return; // nothing near the ring for this slot and no earlier layout to keep
       const row = document.createElement('section');
       row.className = `sc-sec${g.hot ? ' sc-hot' : ''}`;
       row.dataset.slot = slot;
       row.innerHTML = `<div class="sc-gut"><span class="sc-n">${String(i + 1).padStart(2, '0')}</span>
         <span class="sc-gauge" role="img" aria-label="${g.cells} of 3 nearest sections are new">${[0, 1, 2].map(c => `<i${c < g.cells ? ' class="on"' : ''}></i>`).join('')}</span></div>
         <div class="sc-body"><p class="sc-head">${esc(slotName(slot))} <span class="sc-pat" title="${esc(d.pattern)}">${esc(patternName(d.pattern))}</span></p>
-        ${g.hot ? pathLines(slot, d, this.#driver(d.pattern)).map(l => `<p class="sc-path">${esc(l)}</p>`).join('') : ''}</div>`;
+        ${(paths[slot] || []).map(l => `<p class="sc-path">${esc(l)}</p>`).join('')}</div>`;
       const card = art.cloneNode(false);
       if (prev?.[slot] && prev[slot].pattern !== d.pattern) card.classList.add('sc-fade');
       card.append(sec);
@@ -180,6 +199,7 @@ export class SmartCanvas {
       out.append(row);
     });
     this.el.page.replaceChildren(out);
+    this.el.page.tabIndex = matchMedia('(max-width: 900px)').matches ? -1 : 0; // a tab stop only where the pane scrolls itself
 
     this.map.strings(design);
     const tech = techDial(cell.decoded);
@@ -189,10 +209,9 @@ export class SmartCanvas {
     const ms = performance.now() - t0;
     this.el.state.textContent = !this.moved ? (still() ? TEXT.readyStill : TEXT.ready)
       : kept.length ? TEXT.nothing
-      : cell.cached ? `drag · cell kept, no query · frame ${ms.toFixed(1)} ms`
-      : `drag · Relate ${cell.relateMs.toFixed(0)} ms · frame ${ms.toFixed(0)} ms`;
+      : statusLine({ ...ran, ms });
     this.#say(liveLine(moved, design));
-    this.onDesign?.({ design, k, pos: this.pos, moved, ms, relateMs: cell.cached ? 0 : cell.relateMs, cached: !!cell.cached });
+    this.onDesign?.({ design, k, pos: this.pos, moved, ms, queries: ran.queries, relateMs: ran.relateMs, cached: ran.queries === 0 });
   }
 
   // At most one polite line every 800 ms.

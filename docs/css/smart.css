@@ -50,7 +50,7 @@
 .sc-body { display: grid; gap: 4px; min-width: 0; }
 /* the page is shown small, so two or three sections are in view while the ring moves */
 .sc-body > .pg { margin-top: 6px; zoom: var(--sc-zoom, .6); }
-.sc-hot .sc-body > .pg { outline: 2px solid #8f877e; outline-offset: 2px; }
+.sc-hot .sc-body > .pg { outline: 2px solid var(--sc-dim); outline-offset: 2px; }
 .sc-fade { animation: sc-fade .14s ease-out 1; }
 @keyframes sc-fade { from { opacity: .25; } }
 .sc-foot { grid-column: 1 / -1; color: var(--sc-dim); padding-top: 12px; }
