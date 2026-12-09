@@ -642,3 +642,130 @@ body:not(.why-on) #why:not(:has(> :not(.why-only))) { display: none; } /* only W
 .imp-out p { margin: 6px 0; font-size: 14px; }
 .imp-codes, .imp-time { font-size: 12px; color: var(--wf-ink-soft); }
 .imp-out pre { white-space: pre-wrap; word-break: break-word; }
+
+/* ---------- task 61: one headline pattern, the map as the hero, no page jumps, the graph itself ---------- */
+/* every step: the serif headline, then a red second line, as on the landing and the app */
+.step h1 { margin: 0; }
+.step-head .l2, .step-h .l2, .left-h .l2 { display: block; font: 400 clamp(30px, 4.2vw, 60px)/1 var(--serif); color: var(--wf-red); margin: 2px 0 0; letter-spacing: -.01em; }
+.step-h { font: 400 clamp(30px, 3.4vw, 48px)/1 var(--serif); letter-spacing: -.01em; margin: 6px 0 16px; }
+.step-h .l2 { font-size: inherit; }
+.left-h .l2 { font-size: .8em; }
+
+/* header: one market control per screen, the reader as icon and word, Start over as an icon on a phone */
+body[data-step="brief"] .bar .seg { visibility: hidden; }
+.reader { width: auto; height: 36px; padding: 0 14px 0 10px; gap: 6px; grid-auto-flow: column; font-size: 13px; color: var(--wf-ink); }
+.reader .ic { width: 20px; height: 20px; }
+#resetBtn .ic-wrap .ic { width: 16px; height: 16px; }
+#resetBtn .ic-wrap { display: none; }
+@media (max-width: 600px) {
+  .bar { flex-wrap: nowrap; gap: 8px; padding: 10px 12px; }
+  .bar .logo { font-size: 0; gap: 0; }
+  .bar .logo img { width: 26px; height: 26px; }
+  .bar .seg .pill { padding: 7px 10px; }
+  .reader { padding: 0 10px; }
+  #resetBtn { width: 36px; height: 36px; padding: 0; justify-content: center; }
+  #resetBtn .ic-wrap { display: inline-flex; }
+  #resetBtn .reset-w { display: none; }
+}
+
+/* step 2: the three sources as one legend line; the graph fills its frame, the recipe labelled */
+.src-tiles { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 22px; max-width: none; margin-top: 14px; }
+.tile { border: 0; border-radius: 0; padding: 0; background: none; display: inline-flex; align-items: baseline; gap: 7px; animation: wf-fade .4s both; animation-delay: calc(var(--i) * 200ms); }
+.tile-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--c); align-self: center; }
+.tile-n { font: 500 15px var(--mono); }
+.tile > span:not(.sr-only) { font-size: 14px; color: var(--wf-ink-soft); }
+#stepGraph { padding-top: 34px; }
+#stepGraph .step-head { margin-bottom: 6px; }
+#stepGraph .chip-label { margin-top: 10px; }
+#stepGraph .view-graph { margin-top: 14px; }
+#stepGraph .graph-host { height: clamp(420px, calc(100vh - 330px), 760px); }
+#graphHost .gc-near .gc-t:not(.gc-serif) { opacity: 1; }
+#graphHost .gc-near:not(:hover):not(:focus):not(.on) .gc-box { x: var(--bx); width: var(--bw); }
+#graphHost .gc-pulse circle { animation-iteration-count: 3; }
+
+/* step 3: answered dots in red, like the rail; the result page fits above Next */
+.progress li.done { background: var(--wf-red); }
+.profile-page { height: clamp(240px, calc(100vh - 470px), 480px); }
+#stepProfile .taste-chips { margin-bottom: 16px; }
+#stepProfile .step-actions { margin-top: 18px; }
+#stepTaste .step-head .l2 { font-size: clamp(26px, 3vw, 40px); }
+
+/* step 4: the outline names each section and every row slides to its new place */
+.outline { width: 220px; gap: 7px; }
+.outline li { height: 18px; border-radius: 5px; display: flex; align-items: center; padding: 0 8px; transition: transform .4s cubic-bezier(.2, .8, .2, 1); }
+.outline li span { font: 10px/1 var(--mono); color: var(--wf-ink-soft); }
+.outline .o-hero { height: 30px; background: #efebe6; }
+.outline .o-first { animation: none; background: var(--wf-red); }
+.outline .o-first span { color: #fff; }
+@media (prefers-reduced-motion: reduce) { .outline li { transition: none; } }
+
+/* steps 5 to 7: the preview is its own scroller on a wide screen, so the header and rail stay */
+@media (min-width: 981px) {
+  .right2 { position: sticky; top: var(--rail, 0px); max-height: calc(100vh - var(--rail, 0px)); overflow: auto; }
+  .studio2 { align-items: start; }
+}
+
+/* step 5: the map is the hero; its labels read at about 12 px; a drag says what it changed */
+.studio2[data-view="design"] { grid-template-columns: minmax(420px, 46%) minmax(0, 1fr); }
+.studio2[data-view="design"] .map-host { aspect-ratio: 10 / 7; max-height: calc(100vh - var(--rail, 0px) - 250px); margin: 0 auto; }
+.dm-label { font-size: calc(12px * var(--dm-k, 1.5)); stroke-width: calc(4px * var(--dm-k, 1.5)); }
+.dm-edge { font: calc(11px * var(--dm-k, 1.5)) var(--mono); fill: var(--wf-ink-soft); opacity: .8; }
+.map-change { list-style: none; margin: 8px 0 0; padding: 0; font-size: 12px; color: var(--wf-ink-soft); min-height: 1.6em; }
+.map-change li { margin: 0 0 2px; }
+.map-change b { font-weight: 500; color: var(--wf-red); margin-right: 6px; }
+.pg-moved { animation: pg-moved 1.4s ease-out 1; }
+@keyframes pg-moved { from { box-shadow: inset 0 0 0 3px var(--wf-red); } to { box-shadow: inset 0 0 0 3px transparent; } }
+@media (prefers-reduced-motion: reduce) { .pg-moved { animation: none; outline: 2px solid var(--wf-red); outline-offset: -2px; } }
+
+/* step 6: the empty chain before the switch; the switch fills the same picture. Middle hops are named. */
+.chain-empty { margin: -8px 0 24px; }
+.chain-empty li i { border: 2px dotted var(--wf-grey); background: #fff; }
+.chain-empty li:first-child i { border: 2px solid var(--wf-teal); background: var(--wf-teal); }
+.chain-empty li + li::before { background: none; border-top: 2px dotted var(--wf-line); height: 0; }
+.chain-empty .ch-end.teal { color: var(--wf-teal); }
+.chain li i { position: relative; }
+.chain li i[data-n]::after { content: attr(data-n); position: absolute; top: 18px; left: 50%; transform: translateX(-50%); white-space: nowrap; font: 11px var(--mono); color: var(--wf-ink-soft); }
+.chain { margin-bottom: 22px; }
+
+/* step 7: the old ad lines struck one per line, the counts as small mono, and a way on */
+.sf-ad + .sf-was, .sf-was { display: block; }
+.pg-new .sf-was { color: var(--wf-red); font-size: 13px; margin: 0 0 2px; }
+.pg-new .sf-was:last-of-type { margin-bottom: 8px; }
+.sf .sf-n { float: right; font: 11px var(--mono); color: var(--wf-ink-soft); margin-left: 10px; }
+.g-own .g-next { text-decoration: none; color: inherit; border-style: dashed; align-content: start; grid-template-rows: auto auto 1fr; }
+.g-sub { padding: 14px 14px 0; font: 400 24px/1.15 var(--serif); }
+.g-wait { align-self: end; justify-self: start; margin: 12px 14px 14px; font-size: 12px; color: var(--wf-ink-soft); border: 1px solid var(--wf-line); border-radius: 999px; padding: 5px 12px; }
+.g-wait::before { content: ''; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--wf-ochre); margin-right: 8px; }
+.gallery { grid-template-columns: 1.3fr 1fr 1fr 1fr; }
+.gallery .g-page { grid-row: span 2; }
+
+@media (max-width: 980px) {
+  .studio2[data-view="design"] { grid-template-columns: 1fr; }
+  .studio2[data-view="design"] .left { padding-top: 4px; }
+  .studio2[data-view="design"] .map-host { height: 38vh; max-height: none; aspect-ratio: auto; }
+  .studio2[data-view="design"] #viewMap .step-h { font-size: 24px; margin: 2px 0 8px; }
+  .studio2[data-view="design"] #viewMap .step-h .l2 { display: inline; margin-left: 6px; }
+  .studio2[data-view="design"] .map-foot, .studio2[data-view="design"] .map-change { display: none; }
+  .gallery { grid-template-columns: 1fr 1fr; }
+}
+#graphHost .gc-near .gc-t, #graphHost .gc-near .gc-box { transform: scale(var(--gc-inv, 1)); }
+#graphHost .gc-near .gc-t { font-size: 11px; }
+#graphHost .gc-n.gc-hub .gc-t { transform: scale(calc(var(--gc-inv, 1) * .8)); }
+#graphHost .gc-e { opacity: .22; }
+#graphHost .gc-e.gc-food { opacity: .55; }
+#graphHost .gc-dim .gc-e { opacity: .08; }
+#graphHost .gc-e.on { opacity: 1; }
+.taste-chips li::first-letter { text-transform: uppercase; }
+.dm-lead { stroke: var(--wf-ink-soft); stroke-width: .6; opacity: .45; fill: none; }
+#viewMap .step-h .l2, #viewFacts .step-h .l2 { display: inline; margin-left: .25em; }
+#viewMap .step-h, #viewFacts .step-h { font-size: clamp(28px, 2.7vw, 40px); margin: 2px 0 12px; }
+.chain-empty li:last-child i { border: 2px dotted var(--wf-grey); background: #fff; }
+@media (min-width: 981px) { .left { min-height: calc(100vh - var(--rail, 0px)); } }
+.gallery .g-own { grid-column: span 2; }
+.g-own .g-thumb { display: none; }
+@media (max-width: 980px) {
+  .studio2[data-view="design"] #viewMap { position: relative; }
+  .studio2[data-view="design"] #viewMap > .step-actions { position: absolute; top: 0; right: 0; margin: 0; }
+  .studio2[data-view="design"] #viewMap > .step-actions .pill { min-height: 36px; padding: 8px 16px; }
+  .studio2[data-view="design"] #viewMap .step-h { padding-right: 84px; }
+}

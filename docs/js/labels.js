@@ -60,3 +60,12 @@ export const READER_SHORT = {
   'gift-buyer': { name: 'Gift buyer', icon: 'gift', worry: 'allergy', word: 'Nuts?', worryIcon: 'shield' },
   student: { name: 'Student', icon: 'backpack', worry: 'price', word: 'Price?', worryIcon: 'coin' },
 };
+// The design map's labels: a section pattern in plain words. The pattern id stays in the label's title.
+export const PATTERN_NAMES = {
+  'split-hero': 'split headline', 'statement-hero': 'big headline', 'campaign-hero': 'campaign band', 'faq-accordion': 'questions',
+  'feature-grid': 'feature grid', 'bento-grid': 'tile grid', 'zigzag-features': 'alternating rows', 'compare-slider': 'side by side',
+  'review-summary': 'review score', 'horizontal-rail': 'swipe row', 'testimonial-wall': 'quote wall', 'stats-band': 'numbers row',
+  'steps-band': 'steps row', 'trust-badges': 'trust badges', 'pricing-table': 'price table', 'cta-band': 'buy band',
+};
+export const patternName = id => PATTERN_NAMES[id] ?? nice(id);
+export const slotName = slot => ({ proof: 'Reviews' })[slot] ?? slot[0].toUpperCase() + slot.slice(1);

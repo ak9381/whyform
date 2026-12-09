@@ -97,6 +97,8 @@ export class GraphCanvas {
       n.layer = layerOf(n, food);
       if (n.layer === 'food' && viaRival.has(n.key) && !food.has(n.key)) n.layer = 'rival';
     }
+    const box = this.host.getBoundingClientRect(); // the eye view stretches to a wide frame, so the graph fills it
+    this.aspect = box.height ? Math.min(1.9, Math.max(1, box.width / box.height)) : 1;
     this.layout();
     this.draw();
     this.fit();
@@ -127,7 +129,7 @@ export class GraphCanvas {
         if (this.mode === 'eye') {
           const r = (layer === 'claims' ? 430 : 92 + 92 * (+d)) * this.spacing;
           const rad = (n.a - 90) * Math.PI / 180;
-          n.x = Math.cos(rad) * r; n.y = Math.sin(rad) * r;
+          n.x = Math.cos(rad) * r * (this.aspect || 1); n.y = Math.sin(rad) * r;
         } else {
           const lanes = Object.keys(SECTOR);
           const lane = lanes.indexOf(layer);
@@ -164,7 +166,8 @@ export class GraphCanvas {
     this.nodeEls = new Map();
     const many = this.nodes.length > 140;
     for (const n of this.nodes) {
-      const g = el('g', { class: `gc-n gc-${n.layer} gc-${n.label.toLowerCase()}`, transform: `translate(${n.x},${n.y})`, tabindex: 0,
+      const near = n.layer === 'food' && (n.dist === 1 || n.label === 'Ingredient') && n.dist <= 2; // the bar's own recipe keeps its labels on screen
+      const g = el('g', { class: `gc-n gc-${n.layer} gc-${n.label.toLowerCase()}${near ? ' gc-near' : ''}`, transform: `translate(${n.x},${n.y})`, tabindex: 0,
         role: 'button', 'aria-label': `${n.label} ${shortLabel(n)}` }, this.gNodes);
       g.dataset.key = n.key;
       el('title', {}, g).textContent = n.id;
@@ -174,7 +177,7 @@ export class GraphCanvas {
         const t = el('text', { y: 54, 'text-anchor': 'middle', class: 'gc-t gc-serif' }, g); t.textContent = n.name || n.id;
       } else if (n.label === 'Fact' || n.label === 'Part' || n.label === 'Concern') {
         const w = Math.min(220, 14 + label.length * (n.label === 'Concern' ? 6.3 : 6.8));
-        el('rect', { x: -w / 2, y: -11, width: w, height: 22, rx: n.label === 'Concern' ? 11 : 2, class: 'gc-box' }, g);
+        el('rect', { x: -w / 2, y: -11, width: w, height: 22, rx: n.label === 'Concern' ? 11 : 2, class: 'gc-box', style: `--bx:${-w / 2}px;--bw:${w}px` }, g);
         const t = el('text', { y: 4, 'text-anchor': 'middle', class: `gc-t ${n.label === 'Concern' ? '' : 'gc-mono'}` }, g); t.textContent = label;
       } else if (n.label === 'Claim') {
         el('circle', { r: 6, class: 'gc-dot' }, g);
@@ -182,7 +185,8 @@ export class GraphCanvas {
       } else {
         el('circle', { r: n.label === 'Product' ? 16 : 5.5, class: 'gc-dot' }, g);
         if (!many || n.dist <= 2 || n.label === 'Product') {
-          const t = el('text', { x: 9, y: 4, class: 'gc-t gc-mono' }, g); t.textContent = label;
+          const left = n.x < 0; // a label on the left half reads away from the centre, so neighbours do not overlap
+          const t = el('text', { x: left ? -9 : 9, y: 4, 'text-anchor': left ? 'end' : 'start', class: 'gc-t gc-mono' }, g); t.textContent = label;
         }
       }
       this.nodeEls.set(n.key, g);
@@ -226,7 +230,10 @@ export class GraphCanvas {
     for (const p of this.edgeEls.values()) { p.classList.remove('on', 'run'); p.style.strokeDasharray = ''; p.style.strokeDashoffset = ''; }
   }
 
-  #apply() { this.root.setAttribute('transform', `translate(${this.view.x},${this.view.y}) scale(${this.view.k})`); }
+  #apply() {
+    this.root.setAttribute('transform', `translate(${this.view.x},${this.view.y}) scale(${this.view.k})`);
+    this.svg.style.setProperty('--gc-inv', Math.min(3, 1 / Math.min(1, this.view.k)).toFixed(3)); // labels that stay on keep their screen size
+  }
 
   #wire() {
     let drag = null;

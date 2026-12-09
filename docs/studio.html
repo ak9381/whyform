@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-live="false">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -18,10 +18,10 @@
     <button class="pill small" type="button" data-market="us" aria-pressed="true" aria-label="United States">US</button>
     <button class="pill small" type="button" data-market="in" aria-pressed="false">India</button>
   </div>
-  <label class="reader" title="Change the reader"><span id="readerIcon" aria-hidden="true"></span><span class="sr-only">Reading</span> <select id="readerSelect"></select></label>
+  <label class="reader" title="Change the reader"><span id="readerIcon" aria-hidden="true"></span><span class="reader-w" id="readerWord" aria-hidden="true"></span><span class="sr-only">Reading</span> <select id="readerSelect"></select></label>
   <span class="spacer"></span>
   <div class="reset">
-    <button class="pill small ghost" id="resetBtn" type="button" aria-expanded="false" aria-controls="resetAsk">Start over</button>
+    <button class="pill small ghost" id="resetBtn" type="button" aria-expanded="false" aria-controls="resetAsk" aria-label="Start over"><span class="ic-wrap" data-icon="restart" aria-hidden="true"></span><span class="reset-w">Start over</span></button>
     <div class="reset-ask" id="resetAsk" role="dialog" aria-label="Start over?" hidden>
       <p>Start over? Your taste and changes are cleared.</p>
       <button class="pill small red" type="button" id="resetYes">Start over</button> <button class="pill small ghost" type="button" id="resetNo">Keep going</button>
@@ -42,7 +42,7 @@
 </div>
 
 <section id="stepBrief" class="step" hidden aria-labelledby="briefTitle">
-  <div class="step-head"><h1 id="briefTitle" tabindex="-1">Name your bar.</h1><button class="pill small ghost why-btn" type="button" aria-pressed="false">Why</button></div>
+  <div class="step-head"><h1 id="briefTitle" tabindex="-1">Name your bar.</h1><p class="l2">We draw it.</p><button class="pill small ghost why-btn" type="button" aria-pressed="false">Why</button></div>
   <div class="brief">
     <div class="brief-bar" id="briefBar" aria-hidden="true"></div>
     <div class="brief-row">
@@ -72,7 +72,7 @@
 </section>
 
 <section id="stepGraph" class="step wide" hidden aria-labelledby="graphTitle">
-  <div class="step-head"><h1 id="graphTitle" tabindex="-1">Your graph</h1><button class="pill small ghost why-btn" type="button" aria-pressed="false">Why</button></div>
+  <div class="step-head"><h1 id="graphTitle" tabindex="-1">Your graph</h1><p class="l2">Every fact keeps its source.</p><button class="pill small ghost why-btn" type="button" aria-pressed="false">Why</button></div>
   <ul class="src-tiles" id="srcTiles"></ul>
   <p class="chip-label" id="graphChip">No AI model ran</p>
   <div class="why-only why-box" id="graphWhy">
@@ -107,7 +107,7 @@
 
 <section id="stepTaste" class="step" hidden aria-labelledby="tasteTitle">
   <div class="step-head">
-    <h1 id="tasteTitle" tabindex="-1">Which feels like you?</h1><button class="pill small ghost why-btn" type="button" aria-pressed="false">Why</button>
+    <h1 id="tasteTitle" tabindex="-1">Which feels like you?</h1><p class="l2">Tap one.</p><button class="pill small ghost why-btn" type="button" aria-pressed="false">Why</button>
     <ol class="progress" id="tasteProgress"></ol>
   </div>
   <div class="pair" id="pairOptions" role="group"></div>
@@ -120,7 +120,7 @@
 </section>
 
 <section id="stepProfile" class="step" hidden aria-labelledby="profileTitle">
-  <div class="step-head"><h1 id="profileTitle" tabindex="-1">Your taste</h1><button class="pill small ghost why-btn" type="button" aria-pressed="false">Why</button></div>
+  <div class="step-head"><h1 id="profileTitle" tabindex="-1">Your taste</h1><p class="l2">Change it any time.</p><button class="pill small ghost why-btn" type="button" aria-pressed="false">Why</button></div>
   <ul class="taste-chips" id="tasteChips"></ul>
   <div class="profile-page" id="profilePage" aria-hidden="true"></div>
   <div class="why-only why-box">
@@ -135,7 +135,7 @@
 </section>
 
 <section id="stepReader" class="step" hidden aria-labelledby="readerTitle">
-  <div class="step-head"><h1 id="readerTitle" tabindex="-1">Who's reading?</h1><button class="pill small ghost why-btn" type="button" aria-pressed="false">Why</button></div>
+  <div class="step-head"><h1 id="readerTitle" tabindex="-1">Who's reading?</h1><p class="l2">Their worry goes first.</p><button class="pill small ghost why-btn" type="button" aria-pressed="false">Why</button></div>
   <div class="readers" id="readerOptions" role="group" aria-label="Readers"></div>
   <ol class="outline" id="readerOutline" aria-hidden="true"></ol>
   <div class="why-only why-box">
@@ -151,8 +151,10 @@
   <h1 id="studioTitle" class="sr-only" tabindex="-1">Design</h1>
   <section class="left" aria-label="Controls">
     <div id="viewMap">
+      <p class="step-h">Drag the ring.<span class="l2">The page follows.</span></p>
       <div class="map-host dots" id="mapHost"><span class="ghost-dot" id="mapGhost" aria-hidden="true"></span></div>
       <p class="map-drag" id="mapDrag" hidden>Drag the ring</p>
+      <ul class="map-change mono" id="mapChange" aria-live="polite"></ul>
       <div class="map-foot">
         <p class="model-card">Structure only. No affiliation.</p>
         <p class="latency mono" id="latency" aria-live="polite"></p>
@@ -172,7 +174,9 @@
     </div>
 
     <div id="viewFacts" hidden>
+      <p class="step-h">Change one ingredient.<span class="l2">Watch every claim follow.</span></p>
       <p class="swap-chips" id="swapChips"><span class="chip teal" id="swapFrom">pea protein</span><span class="swap-arrow" aria-hidden="true">→</span><span class="chip red" id="swapTo">whey</span></p>
+      <div class="chain chain-empty" id="chainEmpty" aria-hidden="true"><span class="ch-end teal" id="chainFrom">pea</span><ol><li><i></i></li><li><i></i></li><li><i></i></li><li><i></i></li></ol><span class="ch-end">?</span></div>
       <div class="tt-sum" id="ttSum" aria-live="polite" hidden></div>
       <p class="story why-only" id="story">Your supplier switches pea protein to whey.</p>
       <p class="switch"><button class="pill red" type="button" id="tryFirst" data-try='{"swap":"en:pea-protein","with":"en:whey-protein-isolate"}'>Make the switch</button></p>
@@ -225,7 +229,7 @@
     </div>
 
     <div id="viewShip" hidden>
-      <div class="grow-head"><h2 class="left-h">Ready.</h2><button class="pill small ghost why-btn" type="button" aria-pressed="false">Why</button></div>
+      <div class="grow-head"><h2 class="left-h">Ready.<span class="l2">Every claim follows.</span></h2><button class="pill small ghost why-btn" type="button" aria-pressed="false">Why</button></div>
       <p class="why-only why-note">One graph. Every place you say it.</p>
       <ul class="gallery" id="growCards"></ul>
       <details class="more-files" id="moreFiles">

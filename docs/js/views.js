@@ -179,7 +179,7 @@ export function ttSumHtml(res, change, ctx) {
     const ids = [...fresh.path, fresh.allergen], up = fresh.path.length - 1;
     const missed = !ctx.oneHopAfter.some(c => c.allergen === fresh.allergen);
     chain = `<div class="chain" aria-hidden="true"><span class="ch-end">${esc(nice(ids[0]).split(' ')[0])}</span><ol>${ids.map((id, i) =>
-      `<li class="${i === 1 && missed ? 'x' : ''}" title="${esc(nice(id))}" style="--i:${i}"><i></i></li>`).join('')}</ol><span class="ch-end red">${esc(nice(fresh.allergen))}</span></div>
+      `<li class="${i === 1 && missed ? 'x' : ''}" title="${esc(nice(id))}" style="--i:${i}"><i${i && i < ids.length - 1 ? ` data-n="${esc(nice(id))}"` : ''}></i></li>`).join('')}</ol><span class="ch-end red">${esc(nice(fresh.allergen))}</span></div>
       <p class="ch-hops" aria-hidden="true">${up} hop${up === 1 ? '' : 's'}</p>`;
     said.push(`${missed ? 'One hop finds nothing. ' : ''}The graph finds ${nice(fresh.allergen)} ${up} hop${up === 1 ? '' : 's'} up: ${ids.map(nice).join(', ')}.`);
   }

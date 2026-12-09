@@ -1,7 +1,7 @@
 // The design map: every real section the market's model was trained on, placed at its latent point.
 // Drag the ring: the cursor is a point in model space; strings run to the real sections behind each pick.
 
-import { nice } from './labels.js';
+import { nice, patternName, slotName } from './labels.js';
 
 const NS = 'http://www.w3.org/2000/svg';
 const el = (tag, attrs = {}, parent) => {
@@ -22,9 +22,10 @@ export const SLOT_COLOUR = {
 };
 
 export class DesignMap {
-  constructor(host, { onMove, label } = {}) {
+  constructor(host, { onMove, onEnd, label, edges } = {}) {
     this.host = host;
     this.onMove = onMove;
+    this.onEnd = onEnd;
     this.svg = el('svg', { class: 'dm', viewBox: '0 0 1000 700', role: 'application', tabindex: 0,
       'aria-label': label || 'Design map. Drag, or use the arrow keys, to move through the model.' }, host);
     this.gDots = el('g', { class: 'dm-dots' }, this.svg);
@@ -34,6 +35,14 @@ export class DesignMap {
     el('circle', { r: 26, class: 'dm-halo' }, this.cursor);
     el('circle', { r: 9, class: 'dm-core' }, this.cursor);
     this.tip = el('text', { class: 'dm-tip', x: 0, y: 0 }, this.svg);
+    if (edges) { // four faint words on the map's edges: what moving that way does to the page
+      const g = el('g', { class: 'dm-edges', 'aria-hidden': 'true' }, this.svg);
+      for (const [x, y, t, a] of [[14, 356, edges.left, 'start'], [986, 356, edges.right, 'end'], [500, 30, edges.top, 'middle'], [500, 688, edges.bottom, 'middle']]) {
+        el('text', { x, y, 'text-anchor': a, class: 'dm-edge' }, g).textContent = t;
+      }
+    }
+    // labels keep about 12 px on screen whatever the frame's width
+    new ResizeObserver(() => { const { width: w, height: h } = this.svg.getBoundingClientRect(); if (w && h) this.svg.style.setProperty('--dm-k', Math.max(1000 / w, 700 / h).toFixed(3)); if (this.lastDesign) this.strings(this.lastDesign); }).observe(this.svg);
     this.#wire();
   }
 
@@ -86,10 +95,12 @@ export class DesignMap {
 
   // strings from the cursor to the real sections behind each slot's pick
   strings(design) {
+    this.lastDesign = design;
     this.gStrings.replaceChildren();
     for (const d of this.dotById.values()) d.classList.remove('on');
     if (!this.pos) return;
     const [cx, cy] = this.toScreen(...this.pos);
+    const labels = [];
     for (const [slot, pick] of Object.entries(design)) {
       for (const [i, n] of (pick.nearest || []).entries()) {
         const dot = this.dotById.get(n.id);
@@ -98,11 +109,21 @@ export class DesignMap {
         const tx = +dot.getAttribute('cx'), ty = +dot.getAttribute('cy');
         const mx = (cx + tx) / 2, my = (cy + ty) / 2 - 30;
         el('path', { d: `M${cx},${cy} Q${mx},${my} ${tx},${ty}`, class: 'dm-string', style: `stroke:${SLOT_COLOUR[slot] || 'var(--wf-ink)'}` }, this.gStrings);
-        if (i === 0) {
-          const lab = el('text', { x: tx + 7, y: ty - 6, class: 'dm-label', style: `fill:${SLOT_COLOUR[slot] || 'var(--wf-ink)'}` }, this.gStrings);
-          lab.textContent = `${slot}: ${nice(pick.pattern)}`;
-        }
+        if (i === 0) labels.push({ slot, pick, tx, ty });
       }
+    }
+    // One label per slot, on the side of the map with room, pushed apart so none overlaps another.
+    const k = parseFloat(this.svg.style.getPropertyValue('--dm-k')) || 1.5, gap = 17 * k;
+    const left = cx > 560, placed = [];
+    labels.sort((a, b) => a.ty - b.ty).forEach(l => placed.push(Math.max(l.ty, (placed.at(-1) ?? -Infinity) + gap)));
+    const lift = Math.max(0, (placed.at(-1) ?? 0) - 660); // the stack stays above the bottom edge word
+    for (const [j, l] of labels.entries()) {
+      const y = placed[j] - lift;
+      const lx = left ? cx - 40 : cx + 40;
+      el('path', { d: `M${l.tx},${l.ty} L${lx},${y - 4 * k}`, class: 'dm-lead' }, this.gStrings);
+      const lab = el('text', { x: lx + (left ? -4 : 4), y, 'text-anchor': left ? 'end' : 'start', class: 'dm-label', style: `fill:${SLOT_COLOUR[l.slot] || 'var(--wf-ink)'}` }, this.gStrings);
+      lab.textContent = `${slotName(l.slot)}: ${patternName(l.pick.pattern)}`;
+      el('title', {}, lab).textContent = `${l.slot}: ${l.pick.pattern}`;
     }
   }
 
@@ -122,11 +143,11 @@ export class DesignMap {
         this.tip.setAttribute('x', +dot.getAttribute('cx') + 8); this.tip.setAttribute('y', +dot.getAttribute('cy') - 8);
       } else this.tip.textContent = '';
     });
-    this.svg.addEventListener('pointerup', () => { this.dragging = false; });
+    this.svg.addEventListener('pointerup', () => { if (this.dragging) { this.dragging = false; this.onEnd?.(); } });
     this.svg.addEventListener('keydown', ev => {
       const { x0, x1, y0, y1 } = this.ext;
       const step = { ArrowLeft: [-(x1 - x0) / 40, 0], ArrowRight: [(x1 - x0) / 40, 0], ArrowUp: [0, (y1 - y0) / 40], ArrowDown: [0, -(y1 - y0) / 40] }[ev.key];
-      if (step && this.pos) { ev.preventDefault(); this.place(this.pos[0] + step[0], this.pos[1] + step[1]); }
+      if (step && this.pos) { ev.preventDefault(); this.place(this.pos[0] + step[0], this.pos[1] + step[1]); this.onEnd?.(); }
     });
   }
 }

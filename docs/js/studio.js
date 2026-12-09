@@ -11,11 +11,12 @@ import { metaTags, sitemapXml, robotsTxt, llmsTxt, brandKit, keywords, keywordsT
 import { STEPS, NEXT, BECAUSE, clearStale, applied } from './journey.js';
 import { hostedChip, planItems, checkDecision, approvalsJsonl, proposedChip, mappingWords, runChip, decisionLine, runEvidence, SAVED_NOTE, openedLabel, sourceChip,
   FALLBACK, BUILT_TITLE, PICK_LABEL, NOT_PLAN, isPlan, link, builtFrom, builtFromHtml, designParts } from './sources.js';
-import { nice, plainError, readerName, READER_SHORT } from './labels.js';
+import { nice, plainError, readerName, READER_SHORT, patternName, slotName } from './labels.js';
 import { esc, recipeNotes, recipeRows, rivalNote, whyParts, pathHtml, highlights, causeHtml, barHtml, nodeCard, surfaceOf, askFirst, undoOf,
   sectionRoles, topWorry, keepSlots, recallHtml, ttSumHtml, ownNote, impactHtml, impactDefault } from './views.js';
 
 const DEMO_PRODUCT = { us: 'daybreak-bar-us', in: 'daybreak-bar' };
+const LIVE = document.documentElement.dataset.live === 'true'; // flipped at deploy, with the landing's doors
 const PRODUCT = { ...DEMO_PRODUCT }; // a market's product becomes OWN once a person loads their own file
 const STYLE_DIMS = ['voice', 'colour', 'copy', 'texture'];         // set by sliders; density and signal come from the map
 const $ = s => document.querySelector(s);
@@ -249,17 +250,18 @@ function startGraph() {
   drawGraph();
 }
 
-// The three sources as tiles: icon, the node count the import recorded (read live), a tick. The count runs up once.
+// The three sources as one legend line over the graph: a dot in the layer's colour, the node count the import recorded
+// (read live) and a word. The count runs up once.
 const TILE = { off: ['leaf', 'Ingredients', 'teal'], fda: ['shield', 'Recalls', 'plum'], vt: ['grid', 'Design parts', 'ochre'] };
 function paintTiles() {
   const rows = builtFrom(wf).sort((a, b) => Object.keys(TILE).indexOf(a.id) - Object.keys(TILE).indexOf(b.id));
   $('#srcTiles').innerHTML = rows.map((r, i) => {
-    const [ic, word, colour] = TILE[r.id] || ['files', r.name, 'grey'];
+    const [, word, colour] = TILE[r.id] || ['files', r.name, 'grey'];
     const parts = r.id === 'vt' ? designParts(wf) : null; // the 71: genres, palettes, components and tells, counted in the graph
     const what = parts && parts.reduce((a, [, n]) => a + n, 0) === Number(r.nodes) ? ` They are ${parts.map(([w, n]) => `${n} ${w}`).join(', ').replace(/, ([^,]*)$/, ' and $1')}.` : '';
     const line = `Imported ${Number(r.nodes).toLocaleString('en-US')} nodes and ${Number(r.rels).toLocaleString('en-US')} relationships from ${r.name}.${what}`;
-    return `<li class="tile ${colour}" style="--i:${i}" title="${esc(line)}">${icon(ic)}<b class="tile-n" data-n="${Number(r.nodes)}">${Number(r.nodes).toLocaleString('en-US')}</b>
-      <span>${esc(word)} ${icon('tick', 'tick')}</span><span class="sr-only">${esc(line)}</span></li>`;
+    return `<li class="tile ${colour}" style="--i:${i}" title="${esc(line)}"><i class="tile-dot" aria-hidden="true"></i><b class="tile-n" data-n="${Number(r.nodes)}">${Number(r.nodes).toLocaleString('en-US')}</b>
+      <span>${esc(word.toLowerCase())}</span><span class="sr-only">${esc(line)}</span></li>`;
   }).join('');
   $('#srcTiles').querySelectorAll('.tile-n').forEach(b => countUp(b, +b.dataset.n));
   $('#tileWhy').innerHTML = [...$('#srcTiles').querySelectorAll('.tile')].map(t => `<li>${esc(t.title)}</li>`).join(''); // each number's source, behind Why
@@ -435,7 +437,7 @@ function startTaste() {
     const p = pairs[i];
     $('#pairOptions').setAttribute('aria-label', `Pair ${i + 1} of ${pairs.length}: ${p.question}`);
     $('#pairOptions').innerHTML = p.poles.map(pole => {
-      const a = { ...answers, [p.dim]: pole.end ? 0.85 : 0.15 };
+      const a = { ...answers, [p.dim]: pole.end ? 1 : 0 }; // the thumbnails sit at the two ends of the axis, so they differ at a glance
       const [x, y] = posFor(a, info);
       const design = wf.designAt(pid(), state.viewer, x, y, plan);
       const k = decode({ ...NEUTRAL, ...a, ...styleAt(x, y, info), ...Object.fromEntries(STYLE_DIMS.map(d => [d, a[d] ?? 0.5])) }, wf.palettes());
@@ -492,7 +494,7 @@ function startProfile() {
       <span class="pd-bar" role="img" aria-label="${esc(`${pr.poles[0].label} ${Math.round((1 - v) * 100)}%, ${pr.poles[1].label} ${Math.round(v * 100)}%`)}"><i style="left:${Math.round(v * 100)}%"></i></span>
       <span>${esc(pr.poles[1].label)}</span></span></li>`;
   }).join('');
-  if (!profileMap) profileMap = new DesignMap($('#profileMap'), { onMove: (x, y) => {
+  if (!profileMap) profileMap = new DesignMap($('#profileMap'), { edges: EDGES, onMove: (x, y) => {
     state.pos = { ...(state.pos || {}), [state.market]: [x, y] }; save('pos', state.pos);
     profileMap.strings(wf.designAt(pid(), state.viewer, x, y));
   } });
@@ -524,13 +526,24 @@ function startReader() {
 
 // The tiny page outline under the reader cards: one bar per section in this reader's order, the first answer in red.
 // After a tap the red bar starts where that answer sat for the reader before, and slides to the top.
+const WORRY_WORD = { allergy: 'allergy', diet: 'diet', price: 'price', delivery: 'delivery', proof: 'reviews', compare: 'compare' };
 function outline(prev) {
   const plan = wf.pagePlan(pid(), state.viewer).map(s => s.concern);
-  const from = prev ? wf.pagePlan(pid(), prev).map(s => s.concern).indexOf(plan[0]) : 0;
-  $('#readerOutline').innerHTML = '<li class="o-hero"></li>' + plan.map((c, i) => `<li class="${i ? '' : 'o-first'}"${i ? '' : ` style="--from:${Math.max(0, from)}"`}></li>`).join('');
+  const host = $('#readerOutline');
+  const was = new Map([...host.querySelectorAll('li[data-c]')].map(li => [li.dataset.c, li.getBoundingClientRect().top]));
+  const top = READER_SHORT[state.viewer], first = top?.worry === plan[0] ? top.word.replace('?', '').toLowerCase() : WORRY_WORD[plan[0]] || plan[0];
+  host.innerHTML = '<li class="o-hero"><span>hero</span></li>' + plan.map((c, i) => `<li data-c="${esc(c)}" class="${i ? '' : 'o-first'}"><span>${esc(i ? WORRY_WORD[c] || c : first)}</span></li>`).join('');
+  if (!prev || REDUCED.matches) return;
+  for (const li of host.querySelectorAll('li[data-c]')) { // each row starts where it sat for the last reader, then slides
+    const dy = (was.get(li.dataset.c) ?? li.getBoundingClientRect().top) - li.getBoundingClientRect().top;
+    if (!dy) continue;
+    li.style.transition = 'none'; li.style.transform = `translateY(${dy}px)`;
+    requestAnimationFrame(() => requestAnimationFrame(() => { li.style.transition = ''; li.style.transform = ''; }));
+  }
 }
 function readerIcon() {
   $('#readerIcon').innerHTML = icon(READER_SHORT[state.viewer]?.icon || 'page');
+  $('#readerWord').textContent = READER_SHORT[state.viewer]?.name || 'Reader';
   $('#readerSelect').title = readerName(viewers.find(v => v.id === state.viewer) || { id: state.viewer });
 }
 
@@ -549,7 +562,8 @@ function openStudio(to = view) {
     : [{ swap: 'en:coconut-oil', with: 'en:ghee' }, 'coconut oil', 'ghee'];
   $('#tryFirst').dataset.try = JSON.stringify(tryEdit);
   $('#story').textContent = `Your supplier switches ${from} to ${into}.`;
-  $('#swapFrom').textContent = from; $('#swapTo').textContent = into;
+  $('#swapFrom').textContent = from; $('#swapTo').textContent = into; $('#chainFrom').textContent = from.split(' ')[0];
+  if (!state.undoKey) showStory(true);
   $('#studio').dataset.view = view;
   $('#studio').classList.remove('open');
   if (!state.undoKey) $('#tryFirst').textContent = 'Make the switch';
@@ -565,7 +579,7 @@ $('#trueNext').onclick = () => openStudio('grow');
 function setupMap() {
   const info = mapInfo();
   state.info = info;
-  if (!map) map = new DesignMap($('#mapHost'), { onMove: (x, y) => { state.moved = true; $('#mapHost').classList.remove('fresh'); schedule(x, y); } });
+  if (!map) map = new DesignMap($('#mapHost'), { edges: EDGES, onMove: (x, y) => { state.moved = true; $('#mapHost').classList.remove('fresh'); schedule(x, y); }, onEnd: settle });
   map.setData(info.points, info.axes);
   $('#mapHost').classList.toggle('fresh', !state.moved); // the ring pulses until it is first moved
   // first visit: a ghost dot leaves the ring and comes back, once. With reduced motion, three words say it instead.
@@ -586,9 +600,33 @@ function setupMap() {
   const p = state.pos?.[state.market] || posFor({}, info);
   map.place(p[0], p[1], { emit: false });
   schedule(p[0], p[1]);
+  settled = null; $('#mapChange').replaceChildren();
+  requestAnimationFrame(() => requestAnimationFrame(() => { if (!settled) settleNow(); })); // the page as opened is the baseline
 }
 
 let frame = 0, pending = null, ghosted = false;
+// The map's edges in the taste words: x runs packed (left) to airy (right), y quiet (bottom) to bold (top).
+const EDGES = { left: 'packed', right: 'airy', top: 'bold', bottom: 'quiet' };
+// After a drag: every section whose pattern changed flashes once in the preview, and one line under the map names it.
+let settled = null;
+const settle = () => requestAnimationFrame(settleNow); // after the drag's last scheduled draw
+function settleNow() {
+  const now = Object.fromEntries(Object.entries(state.design).map(([k, d]) => [k, d.pattern]));
+  const moved = settled ? Object.keys(now).filter(k => settled[k] && settled[k] !== now[k]) : [];
+  $('#mapChange').innerHTML = moved.slice(0, 2).map(k => `<li><b>${esc(slotName(k))}</b> ${esc(patternName(settled[k]))} <span aria-hidden="true">→</span><span class="sr-only">to</span> ${esc(patternName(now[k]))}</li>`).join('')
+    || (settled ? '<li>Same sections here. Drag further.</li>' : '');
+  settled = now;
+  const els = moved.map(k => $(`#viewPage ${k === 'hero' ? '.pg-hero' : `[data-concern="${k}"]`}`)).filter(Boolean);
+  els.forEach(e => e.classList.add('pg-moved'));
+  if (els[0]) showInPreview(els[0]);
+}
+// The preview scrolls itself on a wide screen (it is its own scroller there), so the header and rail never move.
+function showInPreview(el) {
+  const r = $('#preview');
+  if (innerWidth <= 980 || r.scrollHeight <= r.clientHeight) return;
+  const top = el.getBoundingClientRect().top - r.getBoundingClientRect().top + r.scrollTop;
+  r.scrollTo({ top: Math.max(0, top - r.clientHeight / 3), behavior: REDUCED.matches ? 'auto' : 'smooth' });
+}
 function schedule(x, y) {
   pending = [x, y];
   if (frame) return;
@@ -739,8 +777,11 @@ function undo(key) {
 
 // Before a change: the two chips and "Make the switch". After: the count, the chain and "Undo" on the same button.
 const showStory = on => {
-  $('#swapChips').hidden = !on; $('#ttSum').hidden = on;
+  $('#swapChips').hidden = !on; $('#chainEmpty').hidden = !on; $('#ttSum').hidden = on;
   if (on) { state.undoKey = null; $('#tryFirst').textContent = 'Make the switch'; }
+  // one red button at a time: the switch before it is made, Next after
+  $('#tryFirst').classList.toggle('red', on); $('#tryFirst').classList.toggle('ghost', !on);
+  $('#trueNext').classList.toggle('red', !on); $('#trueNext').classList.toggle('ghost', on);
 };
 // Every why panel: a one-line result, then the body behind Why. A message with no body (an error) stays on screen.
 function whyShell(sum, body, more = '') {
@@ -756,6 +797,7 @@ function renderWhy(res, change, ctx, key) {
   $('#ttSum').innerHTML = ttSumHtml(res, change, ctx);
   showStory(false);
   state.undoKey = key; $('#tryFirst').textContent = 'Undo'; // the same button takes the change back
+  $('#tryFirst').classList.remove('pulse');
   $('#ttSum').querySelectorAll('.tt-n').forEach(b => countUp(b, +b.dataset.n, 700));
   $('#ttSum').classList.toggle('play', !REDUCED.matches);
   if (!$('#moreSheet').hidden) closeSheet(); // a change from the sheet: show its result on the panel
@@ -767,10 +809,10 @@ function renderWhy(res, change, ctx, key) {
   }));
   drawPath(pick, change);
 }
-// On a wide screen the preview scrolls itself to the first rewritten line.
+// On a wide screen the preview scrolls itself to the first rewritten line; the page around it stays put.
 function firstChange() {
   const el = document.querySelector(`#${state.surf === 'page' ? 'viewPage' : 'surfaces'} .pg-new`);
-  if (el && innerWidth > 980) el.scrollIntoView({ block: 'center', behavior: REDUCED.matches ? 'auto' : 'smooth' });
+  if (el) showInPreview(el);
 }
 
 function drawPath(line, change) {
@@ -1061,7 +1103,10 @@ function renderShip() {
   const surfs = renderSurfaces({ lines: l, changed: state.changed, old: state.old });
   $('#growCards').innerHTML = CARDS.map(([label, surf, , ic], i) => `<li class="g-${surf}" style="--i:${i}"><button type="button" class="g-card${hit.has(surf) ? ' has-dot' : ''}" data-why="${surf}">
     <span class="g-label">${icon(ic)}${label}${hit.has(surf) ? '<span class="sr-only"> (lines changed)</span>' : ''}</span>
-    <span class="g-thumb" aria-hidden="true">${surf === 'page' ? page : `<span class="surfaces" data-show="${surf}">${surfs}</span>`}</span></button></li>`).join('');
+    <span class="g-thumb" aria-hidden="true">${surf === 'page' ? page : `<span class="surfaces" data-show="${surf}">${surfs}</span>`}</span></button></li>`).join('')
+    // the way on: plan a graph for a person's own product (the sample run until the site goes live)
+    + `<li class="g-own" style="--i:${CARDS.length}"><a class="g-card g-next" href="${LIVE ? 'app.html' : 'app.html?mock=1'}"><span class="g-label">${icon('page')}Your own product</span>
+      <span class="g-sub">Plan a graph from a note.</span>${LIVE ? '' : '<span class="g-wait">Goes live on deploy</span>'}</a></li>`;
   $('#ship').innerHTML = `
     <label class="ship-url">Page address <input id="shipUrl" type="url" value="${esc(url)}" spellcheck="false"></label>
     <ul class="ship-list">
