@@ -174,7 +174,7 @@ main > section, main > p { max-width: 1240px; margin: 0 auto; padding: 0 32px; }
 .doors h2 .red { display: block; }
 .door-row { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; max-width: 980px; margin: 0 auto; }
 .door { --c: var(--wf-teal); position: relative; border: 1px solid var(--wf-line); border-left: 4px solid var(--c); border-radius: 14px; padding: 22px 24px 20px; background: #fff; }
-.door.blue { --c: var(--wf-blue); }
+.door-blue { --c: var(--wf-blue); }
 .door h3 { font: 400 34px/1.05 var(--serif); margin: 0 0 6px; padding-right: 150px; }
 .door > p { margin: 0; color: var(--wf-ink-soft); }
 .door-go { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin-top: 18px !important; }
