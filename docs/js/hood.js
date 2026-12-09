@@ -248,7 +248,7 @@ export function hoodCore({ wf, pid, viewer = 'allergy-parent', ingredient = 'en:
     const ms = performance.now() - t0, of = sawBars();
     const a = rows.find(r => r.id === pid)?.lines.length ?? 0, b = rows.filter(r => r.catalogue).length;
     core.impactResult = { a, b, of, ms, statement: IMPACT.Allergen + IMPACT_WALK,
-      text: `${cap(bare(allergen))} now reaches ${plural(a, 'line')} on this bar: every line that reads its fact, whether or not its words changed. The same walk finds ${bare(allergen)} in ${num(b)} of ${num(of)} real bars. ${fmtMs(ms)} ms.` };
+      text: `${cap(bare(allergen))} now reaches ${plural(a, 'line')} that read its fact on this bar. The same walk finds ${bare(allergen)} in ${num(b)} of ${num(of)} real bars. ${fmtMs(ms)} ms.` };
     onChange('impact');
     return core.impactResult;
   };
@@ -367,15 +367,15 @@ const TEMPLATE = `
   <h3 id="hoodSrcH">Sources</h3>
   <div data-h="sources"></div>
 </section>
-<section class="hood-block" aria-labelledby="hoodLogH">
-  <h3 id="hoodLogH">Log <span class="hood-count" data-h="count"></span></h3>
+<details class="hood-block hood-fold">
+  <summary><h3 id="hoodLogH">Log <span class="hood-count" data-h="count"></span></h3></summary>
   <ol class="hood-log" data-h="log"></ol>
-</section>
-<section class="hood-block" aria-labelledby="hoodSysH">
-  <h3 id="hoodSysH">One schema, four runtimes.</h3>
+</details>
+<details class="hood-block hood-fold">
+  <summary><h3 id="hoodSysH">One schema, four runtimes.</h3></summary>
   <ul class="hood-sys" data-h="sys"></ul>
-  <p class="hood-say">One schema, same Cypher, four runtimes. <span data-h="reason"></span></p>
-</section>`;
+  <p class="hood-say">Same Cypher in each. <span data-h="reason"></span></p>
+</details>`;
 
 export function mountHood(host, opts) {
   const doc = host.ownerDocument, win = doc.defaultView;

@@ -941,5 +941,15 @@ body[data-step="design"] .hood-run:hover { background: #fff; }
 .mv-flow li { min-height: 112px; }
 .mv-limit { color: var(--sc-dim); }
 @media (max-width: 600px) { .mv-flow b { font-size: 30px; } .mv-flow li { min-height: 76px; } }
-/* a phone: the two middle hop names would touch, so the second sits above its dot */
-@media (max-width: 600px) { .chain li:nth-child(3) i[data-n]::after { top: -20px; } .chain li.x::after { font-size: 11px; } }
+/* in a narrow column the two middle hop names would touch, so the second drops a line */
+.chain li:nth-child(3) i[data-n]::after { top: 34px; }
+.chain + .ch-hops { margin-top: 46px; }
+@media (max-width: 600px) { .chain li.x::after { font-size: 11px; } }
+/* Round 2: the switch stays named over its result, struck through, small */
+#viewFacts:has(#ttSum:not([hidden])) .swap-chips { margin: 0 0 6px; justify-content: flex-start; gap: 8px; }
+#viewFacts:has(#ttSum:not([hidden])) .swap-chips .chip { padding: 2px 12px; font-size: 16px; }
+#viewFacts:has(#ttSum:not([hidden])) #swapFrom { text-decoration: line-through; text-decoration-thickness: 1.5px; }
+/* a taste thumbnail is cropped to its top; the sections under the crop are not drawn */
+.pair .thumb .pg > :nth-child(n+4) { display: none; }
+/* the rail's step numbers in the serif, so the rail reads as a story, not a form */
+.journey li button::before { font: 400 14px var(--serif); vertical-align: 0; }

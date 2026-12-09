@@ -211,8 +211,8 @@ export class SmartCanvas {
 
     this.map.strings(design);
     const tech = techDial(cell.decoded);
-    this.map.dials([{ heading: 'Where you are', dials: [axisDial(space, 'space'), axisDial(voice, 'voice')] },
-      ...(tech && !narrow() ? [{ heading: 'What the model reads here', dials: [tech] }] : [])]);
+    this.map.dials([{ dials: [axisDial(space, 'space'), axisDial(voice, 'voice')] }, // the dials name their own axes
+      ...(tech && !narrow() ? [{ heading: 'Model reads', dials: [tech] }] : [])]);
 
     const ms = performance.now() - t0;
     this.el.state.textContent = !this.moved ? (still() ? TEXT.readyStill : TEXT.ready)

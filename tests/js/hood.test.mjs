@@ -179,7 +179,7 @@ test('impact and the cross-layer line equal results/impact.json after the swap',
   const im = core.impactResult;
   assert.deepEqual([im.a, im.b, im.of], [imp.demo_lines, imp.bars_reached, imp.n_products]);
   assert.deepEqual([im.a, im.b], [8, 256]);
-  assert.match(im.text, /^Milk now reaches 8 lines on this bar: every line that reads its fact, whether or not its words changed\. The same walk finds milk in 256 of 1,000 real bars\. [\d.]+ ms\.$/);
+  assert.match(im.text, /^Milk now reaches 8 lines that read its fact on this bar\. The same walk finds milk in 256 of 1,000 real bars\. [\d.]+ ms\.$/);
   assert.match(cross.text, /^One statement, 8 node types, \d+ rows?, [\d.]+ ms\. Allergen to fact is computed outside the graph\.$/);
   assert.equal(cross.row_count > 0, true);
 });

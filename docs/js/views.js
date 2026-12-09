@@ -162,8 +162,8 @@ export function whyParts(res, change, ctx, plan) {
     body: `${flip}
     <div class="why-path" id="whyPath"></div>
     <div class="why-list" id="whyList" role="group" aria-label="Lines that changed">${res.lines.map(l => `<button class="pill small${l === pick ? ' dark' : ''}" type="button" data-claim="${l.claim}" title="${l.claim}">${esc(lineName(l.claim))}</button>`).join('')}
-      ${untrue.length ? `<p class="why-note">Approved, now untrue: ${esc(untrue.join(', '))}. Rewritten.</p>` : ''}</div>
-    ${kept.length ? `<p class="why-note">Kept: the ${esc(kept.map(low).join(' and the '))}. Approved and still true.</p>` : ''}`,
+      ${untrue.length ? `<p class="why-note">Approved, now untrue: ${esc(untrue.join(', '))}.</p>` : ''}</div>
+    ${kept.length ? `<p class="why-note">Kept, still true: the ${esc(kept.map(low).join(' and the '))}.</p>` : ''}`,
     more: '', // the list is open behind Why; the switch button itself turns into Undo
   };
 }

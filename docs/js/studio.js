@@ -986,6 +986,7 @@ function renderWhy(res, change, ctx, key) {
   whyShell(sum, body || ' ', more, Boolean(pick));
   $('#ttSum').innerHTML = ttSumHtml(res, change, ctx);
   showStory(false);
+  $('#swapChips').hidden = $('#tryFirst').parentElement.hidden || JSON.stringify(change) !== $('#tryFirst').dataset.try; // the switch stays named over its result
   state.undoKey = key; $('#tryFirst').textContent = 'Undo'; // the same button takes the change back
   $('#tryFirst').classList.remove('pulse');
   $('#ttSum').querySelectorAll('.tt-n').forEach(b => countUp(b, +b.dataset.n, 700));
