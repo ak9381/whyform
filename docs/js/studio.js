@@ -7,7 +7,7 @@ import { GraphCanvas, LAYERS } from './canvas.js';
 import { DesignMap } from './map.js';
 import { SmartCanvas } from './smart.js';
 import { mountHood } from './hood.js';
-import { loadModel, modelView, MODEL_PHRASE } from './model.js';
+import { loadModel, modelView, modelPhrase } from './model.js';
 import { tasteGraph, tasteChips, tasteSvg, tasteRows, noPicks } from './taste.js';
 import { readOnly } from './cyguard.js';
 import { loadCatalogue, touched, facts, lines, apply, cause, allergenPath, barSets, oneHopMiss, realProduct, NOT_IN_SLICE, recipeIds, productNote } from './catalogue.js';
@@ -765,7 +765,7 @@ async function openModel(focus) {
   const first = !model, market = state.market;
   try { model = await (modelLoad ??= loadModel({ market }).then(m => Object.assign(m, { market }))); } catch {
     modelLoad = null;
-    $('#mvFlow').replaceChildren(); $('#mvSay').textContent = MODEL_PHRASE;
+    $('#mvFlow').replaceChildren(); $('#mvSay').textContent = modelPhrase();
     $('#mvReceipt').textContent = 'The model file did not load. The dial reads the graph instead.';
     return;
   }

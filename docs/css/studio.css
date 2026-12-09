@@ -261,7 +261,7 @@
 .ship-sw { width: 22px; height: 22px; border-radius: 50%; border: 1px solid var(--wf-line); }
 .ship-wm { margin-top: 8px; }
 .ship-wm svg { max-width: 100%; height: 40px; width: auto; }
-@media (max-width: 820px) { .brief, .profile { grid-template-columns: 1fr; } .an-row { grid-template-columns: 1fr; } }
+@media (max-width: 820px) { .brief { grid-template-columns: 1fr; } .an-row { grid-template-columns: 1fr; } }
 
 /* ---------- journey signposts ---------- */
 .journey li.done button::before { content: '\2713 '; content: '\2713 ' / ''; color: var(--wf-ochre); font-size: 13px; }
@@ -879,20 +879,21 @@ body[data-step="design"] .hood-run:hover { background: #fff; }
 #graphTrace:empty { display: none; }
 
 /* the taste graph: a fixed drawing beside the mini map; six rows then the map on a phone */
-.taste-graph { display: grid; grid-template-columns: minmax(0, 720px) minmax(0, 400px); gap: 28px; justify-content: center; align-items: center; }
+.taste-graph { display: grid; grid-template-columns: minmax(0, 720px) clamp(200px, calc(100% - 748px), 400px); gap: 28px; justify-content: center; align-items: center; }
 .taste-none { text-align: center; color: var(--wf-ink-soft); margin: -6px 0 14px; }
 .tg { display: block; width: 100%; height: auto; overflow: visible; }
 .tg-you { fill: var(--wf-ink); }
-.tg-you-w, .tg-pole { font: 400 20px/1 var(--serif); fill: var(--wf-ink); }
+.tg-you-w, .tg-pole { font: 400 19px/1 var(--serif); fill: var(--wf-ink); }
 .tg-name { font: 400 14px/1 var(--sans, 'Public Sans', sans-serif); fill: var(--wf-ink-soft); color: var(--wf-ink-soft); }
 .tg-tech-w { font: 400 15px/1 var(--mono); fill: var(--wf-ink); }
-.tg-lean, .tg-names { fill: none; stroke: var(--wf-ink); stroke-linecap: round; }
+.tg-lean, .tg-names { fill: none; stroke: var(--wf-ink); stroke-width: 2; stroke-linecap: round; }
+.tg-col { font: 500 13px/1 var(--sans); fill: var(--wf-ink-soft); }
 .tg-names { stroke-width: 1; stroke: #b9b0a6; }
 .tg-dim { fill: #fff; stroke: var(--wf-ink); stroke-width: 1.5; }
 .tg-tech { fill: var(--wf-ochre); }
 .tg-hit { fill: transparent; }
 .tg-l { outline: none; transition: opacity .14s; }
-.tg-l.none .tg-lean { stroke-dasharray: 3 5; stroke: #b9b0a6; }
+.tg-l.none .tg-lean { stroke-dasharray: 3 5; stroke: #b9b0a6; stroke-width: 1; }
 .tg-l.none .tg-names { display: none; }
 .tg-l.none .tg-pole { fill: var(--wf-ink-soft); }
 /* hover or focus lights one leaning */
@@ -901,14 +902,20 @@ body[data-step="design"] .hood-run:hover { background: #fff; }
 .tg-l:hover .tg-dim, .tg-l:focus-visible .tg-dim { stroke: var(--wf-red); fill: var(--wf-red); }
 .tg-l:focus-visible .tg-hit { stroke: var(--wf-blue); stroke-width: 2; rx: 6px; }
 .tg-rows { display: none; list-style: none; margin: 0; padding: 0; }
-.tg-rows li { display: grid; grid-template-columns: 64px 28px 1fr; gap: 2px 10px; align-items: center; padding: 9px 0; border-bottom: 1px solid var(--wf-line); text-align: left; }
-.tg-rows i { background: var(--wf-ink); border-radius: 2px; }
+.tg-rows li { display: grid; grid-template-columns: 118px 1fr; gap: 2px 10px; align-items: center; padding: 9px 0; border-bottom: 1px solid var(--wf-line); text-align: left; }
 .tg-rows b { font: 400 19px/1.15 var(--serif); }
-.tg-rows .tg-name { font-size: 13px; } .tg-rows .tg-tech-w { font-size: 13px; grid-column: 3; color: var(--wf-ink-soft); }
-.tg-rows li.none i { background: #b9b0a6; } .tg-rows li.none b { color: var(--wf-ink-soft); }
+.tg-rows .tg-name { font-size: 13px; } .tg-rows .tg-tech-w { font-size: 13px; grid-column: 2; color: var(--wf-ink-soft); }
+.tg-rows li.none b { color: var(--wf-ink-soft); }
 @media (max-width: 980px) {
   .taste-graph { grid-template-columns: minmax(0, 720px); }
   .taste-graph .profile-map { max-width: 460px; width: 100%; justify-self: center; }
 }
 @media (max-width: 600px) { .tg { display: none; } .tg-rows { display: block; } }
 @media (prefers-reduced-motion: reduce) { .tg-l { transition: none; } }
+
+/* fix round 1: the mini map is a locator here, so it drops its own label column; the Graph head is smaller so the product and Next fit */
+.profile-map .dm-label, .profile-map .dm-lead { display: none; }
+#stepGraph { padding-bottom: 24px; }
+#stepGraph .step-head h1 { font-size: clamp(34px, 3.4vw, 50px); }
+#stepGraph .step-head .l2 { font-size: clamp(26px, 2.6vw, 38px); }
+#stepGraph .graph-host { height: clamp(320px, calc(100vh - 446px), 760px); }

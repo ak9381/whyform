@@ -60,13 +60,13 @@ export async function loadModel({ market = 'us', hfUrl = HF_URL, fetchFn = fetch
 }
 
 // The model view's words (spec 10), in the numbers of one market's entry of latent.json. No engine text is printed.
-export const MODEL_PHRASE = 'A small linear model: PCA with 2 components, our autoencoder.';
+export const modelPhrase = (n = 2) => `A small linear model: PCA with ${n} components, our autoencoder.`;
 export function modelView(m) {
   const n = v => Number(v).toLocaleString('en-US'), pages = /from (\d+)/.exec(m.trained_on)?.[1]; // no count read, no count printed
   return {
     boxes: [[n(Object.keys(m.coords).length), 'real sections', pages ? `from ${n(pages)} pages` : ''],
       [n(m.techniques.length), 'techniques, yes or no', ''], [n(m.components.length), 'numbers', ''], ['', 'the map', '']],
-    say: `${MODEL_PHRASE.replace(' 2 ', ` ${m.components.length} `)} On ${n(m.heldout.sections)} held-out sections its reconstruction error is `
+    say: `${modelPhrase(m.components.length)} On ${n(m.heldout.sections)} held-out sections its reconstruction error is `
       + `${Math.round(m.heldout.error_reduction * 100)}% lower than predicting the average section.`,
   };
 }

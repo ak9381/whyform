@@ -304,4 +304,4 @@ ${codes.length ? `<p class="imp-codes mono">${codes.map(esc).join(', ')}${bars.l
 // How many of a product's lines use a fact that names a source. The Graph step and the landing print this count, never "every".
 export const TRACE = 'MATCH (c:Claim {product: $p}) OPTIONAL MATCH (c)-[:USES]->(:Fact)-[:FROM_SOURCE]->(s:Source) '
   + 'WITH c, count(s) AS n RETURN count(c) AS lines, sum(CASE WHEN n > 0 THEN 1 ELSE 0 END) AS sourced';
-export const traceLine = (sourced, lines, bar = 'lines') => `${sourced} of ${lines} ${bar} trace to a source`;
+export const traceLine = (sourced, lines, of = 'your copy') => `${sourced} of ${lines} lines of ${of} trace to a source`;

@@ -28,8 +28,8 @@ test('the model is named only in its full phrase, never in a heading, and never 
   const shown = html + tasteSvg(leanings) + tasteRows(leanings) + JSON.stringify([modelView(models.us), modelView(models.in)]);
   assert.doesNotMatch(shown, /\b(neural|network|deep)\b/i);
   assert.doesNotMatch(html, /autoencoder|steering/i); // the page's own text and headings; the phrase is written by the script
-  const code = ['studio.js', 'model.js', 'taste.js', 'smart.js'].map(f => read(`docs/js/${f}`)).join('\n');
-  const rest = code.replaceAll(/a small linear model, PCA, our autoencoder|a small linear model: PCA with 2 components, our autoencoder/gi, '');
+  const code = ['studio.js', 'model.js', 'taste.js', 'smart.js', 'landing.js', 'hood.js', 'views.js'].map(f => read(`docs/js/${f}`)).join('\n');
+  const rest = code.replaceAll(/a small linear model, PCA, our autoencoder|a small linear model: PCA with \$\{n\} components, our autoencoder/gi, '');
   assert.doesNotMatch(rest, /autoencoder/i);
 });
 
@@ -41,7 +41,7 @@ test('taste graph: one statement under its own action; the chips are the leaning
   assert.deepEqual(seen.map(q => [q.text, q.action]), [[TASTE_GRAPH, 'taste graph']]);
   assert.deepEqual(l.map(x => [x.dim, x.pole]), [['density', 'airy'], ['signal', 'bold'], ['voice', 'plain'], ['colour', 'muted'], ['copy', null], ['texture', null]]);
   assert.deepEqual(tasteChips(l), ['bold', 'airy', 'plain-spoken']);
-  assert.ok(l.every(x => x.stroke >= 1 && x.stroke <= 4) && l[2].stroke > l[0].stroke); // stroke 1 to 4 by lean
+  assert.deepEqual(l.filter(x => !x.none).map(x => x.word), ['airy', 'bold', 'plain-spoken', 'muted']); // each row carries its chip word
   // every leaning's pole names the technique the graph says it names
   for (const x of l.filter(x => !x.none)) {
     assert.deepEqual(x.techniques, wf.query('MATCH (:TastePole {id: $id})-[:NAMES]->(t:Technique) RETURN t.id AS t', { id: x.pole }).map(r => r.t));
@@ -49,8 +49,11 @@ test('taste graph: one statement under its own action; the chips are the leaning
   const svg = tasteSvg(l), rows = tasteRows(l);
   assert.equal((svg.match(/class="tg-l[ "]/g) || []).length, 6);
   assert.equal((rows.match(/<li/g) || []).length, 6);
-  for (const s of ['Room to breathe', 'Say them big', 'single focus', 'scale contrast', 'No lean']) { assert.ok(svg.includes(s), s); assert.ok(rows.includes(s), s); }
+  for (const s of ['Room to breathe', 'Say them big', 'single focus', 'scale contrast', 'No lean', 'badges: bold', 'space: airy']) { assert.ok(svg.includes(s), s); assert.ok(rows.includes(s), s); }
   assert.match(svg, /^<svg class="tg" viewBox="0 0 720 300"/);
+  assert.match(svg, />Your pick<\/text><text class="tg-col" x="\d+" y="12">Technique it names</);
+  assert.doesNotMatch(svg + rows, /stroke-width|leans \d/); // the graph holds no strength, so no weight is drawn or said
+  assert.equal(traceLine(12, 20), '12 of 20 lines of your copy trace to a source');
 
   wf.saveTaste(US, { density: 0.5, signal: 0.5, voice: 0.5, colour: 0.5, copy: 0.5, texture: 0.5 }); // Skip
   const none = tasteGraph(wf, US);
@@ -72,6 +75,6 @@ test('the studio words: domain first, and a true count where "every fact" stood'
   const tr = wf.query(TRACE, { p: US })[0];
   assert.deepEqual([tr.sourced, tr.lines], [sourced.length, lines.length]);
   assert.ok(sourced.length < lines.length); // not every line: the sentence must stay a count
-  assert.ok(read('docs/index.html').includes(`<span id="traceCount">${traceLine(sourced.length, lines.length, 'lines on the demo bar')}</span>`));
+  assert.ok(read('docs/index.html').includes(`<em class="beat-n" id="traceCount">${traceLine(sourced.length, lines.length, "the demo bar's copy")}</em>`));
   assert.match(read('docs/js/studio.js'), /\$\('#graphTrace'\)\.textContent = traceLine\(tr\.sourced, tr\.lines\);/);
 });

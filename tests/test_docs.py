@@ -362,8 +362,8 @@ class Builder(unittest.TestCase):
                           and p.get('proposed_by') == 'claude')
         if not claude_run:  # the landing's agent wording waits for a real, owner-approved Claude run
             self.assertNotIn(f'<span>{agent}', landing)
-            self.assertIn('<span>The builder loads only the sources you approve. <span id="traceCount">12 of 20 lines on the demo bar '
-                          'trace to a source</span>.</span>', landing)  # the count is held to the graph in tests/js/t71.test.mjs
+            self.assertIn('<span>The builder loads only the sources you approve.</span><em class="beat-n" id="traceCount">12 of 20 lines of '
+                          'the demo bar\'s copy trace to a source</em>', landing)  # the count is held to the graph in tests/js/t71.test.mjs
         for page in (landing, read('docs', 'studio.html'), read('docs', 'js', 'studio.js'), read(DETAILS)):
             self.assertNotIn('fact keeps its source', page)  # 4 of a bar's 29 facts name a source: never "every"
             self.assertNotIn('a source on every fact', page)

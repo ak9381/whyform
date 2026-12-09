@@ -33,7 +33,7 @@ const wf = await Whyform.load({ graphUrl: 'data/graph.json', wasmUrl: 'vendor/re
 });
 
 // step 2 of the story prints the count this graph gives, not "every"
-if (wf) { const tr = wf.query(TRACE, { p: P })[0]; $('#traceCount').textContent = traceLine(tr.sourced, tr.lines, 'lines on the demo bar'); }
+if (wf) try { const tr = wf.act('load', () => wf.query(TRACE, { p: P }))[0]; $('#traceCount').textContent = traceLine(tr.sourced, tr.lines, "the demo bar's copy"); } catch (e) { console.error(e); } // the static count stays
 
 // ---------- the hero: canvas, swap, hood ----------
 let lowerDone = false, story = null; // story: the swap as it stands, or null

@@ -378,3 +378,6 @@ main > section.hero { max-width: none; padding: 0; display: grid; grid-template-
 }
 #canvas:not(.sc) ~ .lp-swap .lp-last { display: none; } /* no query yet */
 .hero-hood .hood-head { background: #f5f2ed; }
+
+/* the one beat sentence that is a count stays in view */
+.beats .beat-n { font: 400 13px/1.4 var(--mono); color: var(--wf-ink-soft); }
