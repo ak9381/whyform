@@ -113,12 +113,16 @@ export function urlProblem(url) {
   if (String(url).includes('\\') || /%(2e|2f|5c)/i.test(u.path) || u.path.split('/').some(s => s === '.' || s === '..')) {
     return `${r} contains a backslash, an encoded dot or slash, or a dot segment`;
   }
+  // a host or path the WHATWG parser would rewrite (the same rule as fetch.py)
+  if (!/^[a-z0-9.-]+$/.test(u.host) || u.host.includes('xn--') || /(^|\.)(\d+|0x[0-9a-f]*)\.?$/.test(u.host)) {
+    return `${r} has a host that is not plain letters, digits, dots and hyphens`;
+  }
+  if (!/^[A-Za-z0-9._~%/!$&'()*+,;=:@-]*$/.test(u.path)) return `${r} has a character in its path that must be percent-encoded`;
   return null;
 }
 
 // The URL as fetch will read it (WHATWG), or null when that reading differs from urlsplit's on host or path: the
 // allow-list is decided on the same parse the HTTP client uses, and exactly this href is fetched.
-// shortcut: stricter than fetch.py for a path WHATWG re-encodes (non-ASCII, quotes): off the list here, a failed fetch there.
 function sent(url) {
   if (urlProblem(url)) return null;
   let w;

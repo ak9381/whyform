@@ -131,8 +131,15 @@ class Fetch(Base):
                 self.assertFalse(fetch.allowed(u), u)
                 self.assertEqual(fetch.url_problem(u), f'{u!r} contains a backslash, an encoded dot or slash, or a dot segment')
                 self.assertEqual(fetch.get('r3', u)['status'], 'blocked', u)
+            # a host or path a browser's parser would rewrite: the same lists and words as tests/js/planner_parity.test.mjs
+            for urls, why in ((['https://api.fda%2egov/x', 'https://API.FDA.GOV\u3002evil.com/', 'https://caf\u00e9.fda.gov/', 'https://xn--a.fda.gov/', 'https://0x7f.1/', 'https://1.2.3/x'], 'has a host that is not plain letters, digits, dots and hyphens'),
+                              (['https://schema.org/caf\u00e9', 'https://schema.org/a"b', 'https://schema.org/a<b>', 'https://schema.org/a{b}', 'https://schema.org/a`b', 'https://schema.org/a^b', 'https://schema.org/a|b', 'https://github.com/openfoodfacts/[x]'], 'has a character in its path that must be percent-encoded')):
+                for u in urls:
+                    self.assertEqual(fetch.url_problem(u), f'{u!r} {why}')
+                    self.assertFalse(fetch.allowed(u, extra_hosts=['0x7f.1', '1.2.3']), u)
+                    self.assertEqual(fetch.get('r3', u)['status'], 'blocked', u)
         fixture = ROOT / 'tests' / 'fixtures' / 'food-001' / 'fetches'
-        for u in ['https://schema.org/a..b/.c', 'https://api.fda.gov/food/enforcement.json?search=a%2Fb',
+        for u in ['https://schema.org/a..b/.c', "https://schema.org/a~b_(c)'d;e=f,g+h!$&*:@", 'https://schema.org/a%20b', 'https://api.fda.gov/food/enforcement.json?search=a%2Fb',
                   *(json.loads(p.read_text())['url'] for p in sorted(fixture.glob('*.json')))]:
             self.assertIsNone(fetch.url_problem(u), u)
             self.assertTrue(fetch.allowed(u), u)

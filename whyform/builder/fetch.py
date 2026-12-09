@@ -41,6 +41,9 @@ def _excerpt(url, data):
     return json.dumps(out, sort_keys=True)[:EXCERPT]
 
 
+PLAIN_HOST = re.compile(r'[a-z0-9.-]+\Z')
+NUMERIC_END = re.compile(r'(^|\.)(\d+|0x[0-9a-f]*)\.?\Z')  # a browser reads a numeric last label as an IPv4 address
+PLAIN_PATH = re.compile(r"[A-Za-z0-9._~%/!$&'()*+,;=:@-]*\Z")  # what no URL parser rewrites
 BAD_PATH = re.compile(r'%(2e|2f|5c)', re.I)  # an encoded dot, slash or backslash in the path
 TAG = re.compile(r'<\s*/?\s*fetched[\s_-]*data', re.I)  # any spacing or case of the block's own tags
 
@@ -65,6 +68,11 @@ def url_problem(url):
     # two URL parsers read these differently (urllib and a browser's), so the allow-list would not bind what is sent
     if '\\' in str(url) or BAD_PATH.search(u.path) or any(seg in ('.', '..') for seg in u.path.split('/')):
         return f'{url!r} contains a backslash, an encoded dot or slash, or a dot segment'
+    # the same rule as the Worker (plan-core.js urlProblem): what a browser's parser would rewrite is refused here too
+    if not PLAIN_HOST.match(u.hostname) or 'xn--' in u.hostname or NUMERIC_END.search(u.hostname):
+        return f'{url!r} has a host that is not plain letters, digits, dots and hyphens'
+    if not PLAIN_PATH.match(u.path):
+        return f'{url!r} has a character in its path that must be percent-encoded'
     return None
 
 

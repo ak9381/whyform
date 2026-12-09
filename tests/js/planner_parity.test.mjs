@@ -161,14 +161,24 @@ test('C1: a URL two parsers read differently is blocked and never fetched', asyn
   }
   assert.equal(urlProblem('https://example.com\\.fda.gov/x'), "'https://example.com\\\\.fda.gov/x' contains a backslash, an encoded dot or slash, or a dot segment");
   // not refused by the words above, but the two parsers still disagree on host or path: off the list
-  for (const u of ['https://api.fda%2egov/x', 'https://schema.org/caf\u00e9', 'https://API.FDA.GOV\u3002evil.com/', 'https://schema.org\\@evil.com/']) assert.equal(allowed(u), false, u);
+  assert.equal(allowed('https://schema.org\\@evil.com/'), false);
+  // a host or path the WHATWG parser would rewrite: the same words as fetch.py, and no fetch (tests/test_builder_core.py has the same lists)
+  for (const [list, why] of [[['https://api.fda%2egov/x', 'https://API.FDA.GOV\u3002evil.com/', 'https://caf\u00e9.fda.gov/', 'https://xn--a.fda.gov/', 'https://0x7f.1/', 'https://1.2.3/x'], 'has a host that is not plain letters, digits, dots and hyphens'],
+    [['https://schema.org/caf\u00e9', 'https://schema.org/a"b', 'https://schema.org/a<b>', 'https://schema.org/a{b}', 'https://schema.org/a`b', 'https://schema.org/a^b', 'https://schema.org/a|b', 'https://github.com/openfoodfacts/[x]'], 'has a character in its path that must be percent-encoded']]) {
+    for (const u of list) {
+      assert.equal(urlProblem(u), `${pyRepr(u)} ${why}`, u);
+      assert.equal(allowed(u, ['0x7f.1', '1.2.3']), false, u);
+      assert.equal((await fetchRecord(u, [], { fetch: http })).status, 'blocked', u);
+    }
+  }
+  assert.equal(calls, 0);
   // a redirect to such a URL is refused too
   const hop = async url => (calls++, url === 'https://schema.org/a'
     ? new Response(null, { status: 302, headers: { location: 'https://github.com/openfoodfacts/%2e%2e/someone/x' } }) : new Response('leak'));
   const moved = await fetchRecord('https://schema.org/a', [], { fetch: hop });
   assert.deepEqual([moved.status, moved.bytes, calls], ['error: URLError', 0, 1]);
   // dots in a name, an encoded character in the query and every recorded food-001 URL still pass
-  for (const u of ['https://schema.org/a..b/.c', 'https://api.fda.gov/food/enforcement.json?search=a%2Fb', ...FETCHES.map(f => f.url)]) {
+  for (const u of ['https://schema.org/a..b/.c', "https://schema.org/a~b_(c)'d;e=f,g+h!$&*:@", 'https://schema.org/a%20b', 'https://api.fda.gov/food/enforcement.json?search=a%2Fb', ...FETCHES.map(f => f.url)]) {
     assert.equal(urlProblem(u), null, u);
     assert.equal(allowed(u), true, u);
   }
