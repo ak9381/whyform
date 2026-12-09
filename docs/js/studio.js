@@ -309,6 +309,7 @@ function paintBuilt() {
   $('#graphLabel').textContent = FALLBACK;
   $('#graphHow').hidden = true;
   $('#tileWhyHead').hidden = true;
+  $('#graphBody').before($('#tileWhyHead'), $('#tileWhy'));
   $('#graphBody').innerHTML = `${builtFromHtml(builtFrom(wf))}${OPEN}<p class="gate-err" id="gateErr" aria-live="polite"></p>`;
   $('#planFile').onchange = openPlan;
 }
@@ -321,6 +322,7 @@ function paintGate() {
   $('#graphChip').textContent = gateChip(gateRun(), gate.plan);
   $('#graphHow').hidden = false;
   $('#tileWhyHead').hidden = false; // the bullets under it describe the loaded graph, not this plan
+  $('#graphBody').after($('#tileWhyHead'), $('#tileWhy')); // so they sit below the plan
   const p = gate.plan, rows = planItems(p), left = undecided().length;
   const row = x => {
     const ed = gate.editing?.item === x.item ? gate.editing.decision : null, now = gate.decisions.get(x.item)?.decision;
@@ -377,6 +379,7 @@ function stateText(item) {
 
 function record(item, decision, note) {
   const x = planItems(gate.plan).find(i => i.item === item);
+  if (decision === 'approve' && x.kind === 'source' && notFetched(x.source)) throw new Error(NOT_FETCHED); // not only the disabled button
   gate.decisions.set(item, { item, kind: x.kind, decision, note: checkDecision(decision, note), at: new Date().toISOString().replace(/\.\d+Z$/, 'Z') });
   gate.saved = false; persist();
 }
@@ -391,7 +394,7 @@ function save1(item, decision, note) {
   catch (err) { ($('.gate-ask .gate-err') || $('#gateErr')).textContent = err.message; } // next to the field
 }
 
-const PY = '~/Developer/taxonomyUIUX/.venv/bin/python -m whyform.builder';
+const PY = 'python -m whyform.builder';
 const SAVED_HINT = () => `Saved approvals.jsonl. Next, once, in your terminal: ${PY} approve ${gate.plan.run} --from ~/Downloads/approvals.jsonl, then ${PY} import ${gate.plan.run}.`;
 function saveApprovals() {
   download('approvals.jsonl', 'application/jsonl', approvalsJsonl([...gate.decisions.values()]));

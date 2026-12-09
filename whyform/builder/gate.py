@@ -13,7 +13,7 @@ EMPTY = hashlib.sha256(b'').hexdigest()
 def unfetched(p):
     """Source ids whose recorded fetch did not return 2xx, or returned 0 bytes. They can be rejected or asked about, not approved."""
     def bad(f):
-        return not (isinstance(f['status'], int) and 200 <= f['status'] < 300) or f.get('sha256') == EMPTY
+        return not (isinstance(f.get('status'), int) and 200 <= f['status'] < 300) or f.get('sha256') == EMPTY
     return {s['source_id'] for n in p['needs'] for s in n['sources'] if s.get('fetch') and bad(s['fetch'])}
 
 

@@ -96,7 +96,7 @@ export const gateChip = (run, plan) => (run && planLabel(run, plan) === 'propose
 
 // A source whose recorded fetch did not return 2xx, or returned 0 bytes, has nothing to approve (gate.py unfetched).
 const EMPTY_SHA = 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855';
-export const notFetched = s => Boolean(s.fetch) && (!(s.fetch.status >= 200 && s.fetch.status < 300) || s.fetch.sha256 === EMPTY_SHA);
+export const notFetched = s => Boolean(s.fetch) && (!(Number.isInteger(s.fetch.status) && s.fetch.status >= 200 && s.fetch.status < 300) || s.fetch.sha256 === EMPTY_SHA);
 
 // The save button never approves: it writes only what was decided, and after a save a second press is a choice.
 export const saveText = (n, saved) => (saved ? 'Saved. Download again' : n ? `Save. ${n} item${n === 1 ? '' : 's'} still undecided` : 'Save approvals');

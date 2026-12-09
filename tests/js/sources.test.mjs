@@ -134,7 +134,14 @@ test('gate labels: "Set aside" records "reject", a Fields row has no other sourc
   assert.match(studioJs, /aria-pressed="\$\{now === d\}"/);
   const none = food.needs.flatMap(n => n.sources).find(s => s.mapping?.tool === 'none').mapping;
   assert.equal(mappingWords({ ...none, fields: [] }), 'Tool none. Feeds no fact. Used by no line yet.');
-  for (const s of food.needs.flatMap(n => n.sources)) assert.doesNotMatch(mappingWords(s.mapping), /\. \.|[–—]/);
-  assert.match(studioJs, /~\/Developer\/taxonomyUIUX\/\.venv\/bin\/python -m whyform\.builder/);
+  for (const s of food.needs.flatMap(n => n.sources)) assert.doesNotMatch(mappingWords(s.mapping), /\. \.|[\u2013\u2014]/);
+  assert.match(studioJs, /const PY = 'python -m whyform\.builder';/);
+  assert.equal(notFetched({ fetch: { status: '200', sha256: 'x' } }), true); // int only, as gate.py
+  assert.match(studioJs, /\$\('#graphBody'\)\.after\(\$\('#tileWhyHead'\), \$\('#tileWhy'\)\);/); // today's bullets sit below an opened plan
   assert.match(studioJs, /--from ~\/Downloads\/approvals\.jsonl/);
+});
+
+test('public pages: no file under docs/ names a private folder', () => {
+  const walk = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => (e.isDirectory() ? walk(new URL(`${e.name}/`, d)) : [new URL(e.name, d)]));
+  for (const f of walk(new URL('docs/', root))) assert.doesNotMatch(fs.readFileSync(f, 'latin1'), /taxonomyUIUX|\/Users\//, f.pathname);
 });
