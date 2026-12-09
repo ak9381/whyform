@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-live="false">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -13,8 +13,9 @@
 </head>
 <body>
 <header class="bar">
-  <a class="logo" href="./"><img src="img/mark.svg" alt="" width="28" height="28">Whyform</a>
+  <a class="logo" href="./" aria-label="Whyform"><img src="img/mark.svg" alt="" width="28" height="28"><span class="logo-w">Whyform</span></a>
   <span class="spacer"></span>
+  <a class="pill small ghost" href="app.html?mock=1" data-live-href="app.html">Plan your own</a>
   <a class="pill dark small" href="studio.html">Open the studio</a>
 </header>
 
@@ -26,22 +27,41 @@
   </section>
 
   <section class="claim-graph" aria-label="Claim graph of the bar, live in Relate: pea protein becomes whey, and every claim that depends on it rewrites itself">
-    <p class="cg-chip">Fictional brand, real ingredient data</p>
     <div class="cg" id="cg" data-state="before">
       <svg class="cg-svg" id="cgSvg" viewBox="-640 -390 1280 780" aria-hidden="true"></svg>
       <div class="cg-leaves" id="cgLeaves"></div>
     </div>
     <div class="cg-ctl">
-      <button class="pill small ghost" type="button" id="cgPause" aria-pressed="false" aria-label="Pause or play the animation">Pause</button>
+      <button class="pill small ghost" type="button" id="cgPause">Play again</button>
       <label class="cg-hops">Hops <input type="range" id="cgHops" min="0" max="2" value="2" aria-describedby="cgOut"> <b id="cgHopsN">2</b></label>
       <span class="hop-chip mono" id="hop1" aria-hidden="true">1 hop: nothing</span><span class="hop-chip mono" id="hop2" aria-hidden="true">2 hops: milk</span>
       <p class="cg-out sr-only" id="cgOut" aria-live="polite">Loading the graph</p>
+    </div>
+    <p class="cg-chip">Fictional brand, real ingredient data</p>
+  </section>
+
+  <section class="doors" id="doors" aria-labelledby="doorsTitle">
+    <h2 id="doorsTitle">Your facts next.<span class="red">Claude plans. You approve.</span></h2>
+    <div class="door-row">
+      <article class="door teal">
+        <p class="door-state"><span class="wait-only">Goes live on deploy</span><span class="live-only">Live</span></p>
+        <h3>Plan a graph</h3>
+        <p>Bring a note. Approve each source.</p>
+        <p class="door-go"><a class="pill red" href="app.html">Open the planner</a> <a class="door-sample wait-only" href="app.html?mock=1">See a sample run</a></p>
+      </article>
+      <article class="door blue">
+        <p class="door-state"><span class="wait-only">Goes live on deploy</span><span class="live-only">Live</span></p>
+        <h3>Use your own Claude</h3>
+        <p>One line in Claude Code.</p>
+        <p class="door-go"><a class="pill ghost" href="app.html#connect">Get the line</a> <a class="door-sample wait-only" href="app.html?mock=1">See a sample run</a></p>
+        <p class="door-line mono" aria-hidden="true">claude mcp add --transport http whyform-agent .../mcp</p>
+      </article>
     </div>
   </section>
 
   <ol class="beats" aria-label="The story in four beats">
     <li><a href="studio.html"><i data-icon="note"></i><b>Start with a note</b><span>"We are a food marketing agency."</span></a></li>
-    <li><a href="studio.html"><i data-icon="tick"></i><b>Approve the plan</b><span>The builder loads only the sources you approve. Every fact keeps its source.</span></a></li>
+    <li><a href="app.html?mock=1" data-live-href="app.html"><i data-icon="tick"></i><b>Approve the plan</b><span>The builder loads only the sources you approve. Every fact keeps its source.</span></a></li>
     <li><a href="studio.html"><i data-icon="ring"></i><b>Drag to design</b><span>The page and ads rebuild from real sections.</span></a></li>
     <li><a href="studio.html?demo=whey"><i data-icon="swap"></i><b>Change one ingredient</b><span>Every claim that depended on it rewrites itself.</span></a></li>
   </ol>
@@ -64,7 +84,9 @@
 </main>
 
 <footer class="foot">
-  <p><a href="https://github.com/ak9381/whyform#results-preregistered">Results</a> · <a href="https://github.com/ak9381/whyform">Code</a> · Ingredient data: Open Food Facts, ODbL · Recall data: openFDA · Sample numbers, fictional brand · <span title="visual-taxonomy at d5b077c">Built on the Iris visual taxonomy</span> · A Relate by Neo4j Hackathon entry, not affiliated with Neo4j.</p>
+  <p><a href="https://github.com/ak9381/whyform#results-preregistered">Results</a> · <a href="https://github.com/ak9381/whyform">Code</a> · <span title="visual-taxonomy at d5b077c">Built on the Iris visual taxonomy</span></p>
+  <p>Ingredient data: Open Food Facts, ODbL · Recall data: openFDA · Sample numbers, fictional brand</p>
+  <p>A Relate by Neo4j Hackathon entry, not affiliated with Neo4j.</p>
 </footer>
 <script type="module" src="js/landing.js"></script>
 </body>

@@ -1,11 +1,13 @@
 // The landing: one radial claim graph of the bar, read live from Relate in this tab. Pea protein becomes whey (a real
-// edit through the engine, undone after the first run), the path to milk lights red and the leaf claims flip.
+// edit through the engine, undone once it is read), the path to milk lights red and the leaf claims flip.
 import { Whyform } from './engine.js';
 import { lineName, nice } from './labels.js';
 import { esc, badgeList, vpathHtml, landingPaths } from './views.js';
 import { icon } from './icons.js';
 
 document.querySelectorAll('[data-icon]').forEach(s => { s.outerHTML = icon(s.dataset.icon); });
+// The site goes live at deploy: <html data-live="true">. Until then the doors offer the sample run.
+if (document.documentElement.dataset.live === 'true') document.querySelectorAll('[data-live-href]').forEach(a => { a.href = a.dataset.liveHref; });
 
 const $ = s => document.querySelector(s);
 const NS = 'http://www.w3.org/2000/svg';
@@ -51,7 +53,7 @@ const LEAVES = [ // [claim, corner]
 
 function setupGraph() {
   const before = { ings: ingredients(), lines: wf.lines(P), al: carries() };
-  const res = wf.edit(P, SWAP); // real edit; undone once the first run has played
+  const res = wf.edit(P, SWAP); // real edit; undone once both states are read
   const after = { ings: ingredients(), lines: wf.lines(P), al: carries() };
   const undo = () => wf.edit(P, { swap: SWAP.with, with: SWAP.swap });
   const chain = res.lines.find(l => l.claim === 'hero.badges').path.slice(1, -1); // whey-protein-isolate ... milk-proteins
@@ -170,8 +172,9 @@ function setupGraph() {
   $('#cgLeaves').innerHTML = LEAVES.map(([c, l]) => leaf(c, l)).join('');
 
   // ---------- states ----------
+  undo(); // every read is done: the graph goes back, and the drawing holds both states
   const cg = $('#cg');
-  let hops = 2, playing = !reduced, timer = 0, undone = false;
+  let hops = chain.length - 1, timer = 0;
   const found = nice(wf.query('MATCH (:Ingredient {id: $i})-[:CARRIES]->(a:Allergen) RETURN a.id AS a', { i: chain.at(-1) })[0]?.a ?? 'milk');
   const out = () => {
     const s = cg.dataset.state;
@@ -191,27 +194,18 @@ function setupGraph() {
     for (const el of svg.querySelectorAll('[data-step]')) el.classList.toggle('cut', +el.dataset.step > hops + 1);
     out();
   };
-  const loop = () => {
-    clearTimeout(timer);
-    if (!playing) return;
-    set('before');
-    timer = setTimeout(() => {
-      set('after');
-      timer = setTimeout(() => { if (!undone) { undo(); undone = true; } loop(); }, 5200);
-    }, 1600);
-  };
-  const stop = () => { playing = false; clearTimeout(timer); $('#cgPause').setAttribute('aria-pressed', 'true'); $('#cgPause').textContent = 'Play'; $('#cgOut').setAttribute('aria-live', 'polite'); };
-  $('#cgPause').addEventListener('click', () => {
-    if (playing) { stop(); return; }
-    playing = true; $('#cgPause').setAttribute('aria-pressed', 'false'); $('#cgPause').textContent = 'Pause'; $('#cgOut').setAttribute('aria-live', 'off'); loop();
-  });
-  $('#cgHops').max = chain.length - 1;
+  // Plays once, when the graph is seen, then rests on the answer. "Play again" runs it once more.
+  const play = () => { clearTimeout(timer); set('before'); timer = setTimeout(() => set('after'), 900); };
+  $('#cgPause').addEventListener('click', play);
+  $('#cgHops').max = chain.length - 1; $('#cgHops').value = hops; $('#cgHopsN').textContent = hops;
   $('#cgHops').addEventListener('input', ev => {
     hops = +ev.target.value; $('#cgHopsN').textContent = hops;
-    stop(); set('after');
+    clearTimeout(timer); set('after');
   });
-  if (reduced) { undo(); undone = true; $('#cgPause').hidden = true; set('after'); }
-  else { $('#cgOut').setAttribute('aria-live', 'off'); loop(); }
+  if (reduced || !('IntersectionObserver' in window)) { $('#cgPause').hidden = reduced; set('after'); return; }
+  set('before');
+  const seen = new IntersectionObserver(([e]) => { if (e.isIntersecting) { seen.disconnect(); play(); } }, { threshold: 0.45 });
+  seen.observe(cg);
 }
 
 if (wf) {

@@ -154,3 +154,74 @@ main > section, main > p { max-width: 1240px; margin: 0 auto; padding: 0 32px; }
 }
 @media (max-width: 600px) { .cg text { font-size: 20px; } .cg text.serif { font-size: 26px; } }
 @media (pointer: coarse) { #cgPause { min-height: 44px; } }
+
+/* ---------- the first screen holds the headline and the graph; the graph plays once when seen ---------- */
+.bar { padding: 14px 40px; gap: 10px; }
+.hero { padding-top: 12px !important; }
+.hero h1 { font-size: clamp(40px, 6.2vw, 84px); margin-bottom: 10px; }
+.lede { margin-bottom: 14px; max-width: none; font-size: 18px; }
+.claim-graph { margin-top: 8px !important; }
+.cg { width: min(100%, calc((100svh - 150px) * 1280 / 780)); margin: 0 auto; }
+#cgPause[hidden] { display: none; }
+
+/* one honesty label everywhere: a white pill with a dot (teal: fact about the data; ochre: waiting on something) */
+.cg-chip { position: static; display: table; margin: 12px auto 0; }
+.cg-ctl { margin-top: 4px; }
+
+/* your facts next: two doors, honest until deploy */
+.doors { padding-top: 88px !important; }
+.doors h2 { font: 400 clamp(40px, 5.4vw, 72px)/.98 var(--serif); letter-spacing: -.015em; margin: 0 0 28px; text-align: center; }
+.doors h2 .red { display: block; }
+.door-row { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; max-width: 980px; margin: 0 auto; }
+.door { --c: var(--wf-teal); position: relative; border: 1px solid var(--wf-line); border-left: 4px solid var(--c); border-radius: 14px; padding: 22px 24px 20px; background: #fff; }
+.door.blue { --c: var(--wf-blue); }
+.door h3 { font: 400 34px/1.05 var(--serif); margin: 0 0 6px; padding-right: 150px; }
+.door > p { margin: 0; color: var(--wf-ink-soft); }
+.door-go { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin-top: 18px !important; }
+.door-sample { font-size: 14px; color: var(--wf-ink); text-underline-offset: 3px; }
+.door-line { margin-top: 14px !important; font-size: 12px; color: var(--wf-ink-soft); overflow-wrap: anywhere; }
+.door-state { position: absolute; top: 18px; right: 18px; }
+.door-state span, .cg-chip { font: 500 12px/1 var(--sans); color: var(--wf-ink-soft); background: #fff; border: 1px solid var(--wf-line); border-radius: 999px; padding: 6px 12px; }
+.door-state span::before { content: ''; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--wf-ochre); margin-right: 8px; vertical-align: 0; }
+.door-state .live-only::before { background: var(--wf-teal); }
+html[data-live="false"] .live-only, html[data-live="true"] .wait-only { display: none !important; }
+
+/* the four beats and the three numbers share one rule above each column */
+.beats { margin-top: 80px; }
+.stats { text-align: left; }
+.stats div { text-align: left; border-top: 2px solid var(--wf-line); padding-top: 14px; }
+.stats p:not(.n) { max-width: 30ch; }
+.label { text-align: left; max-width: 1240px; }
+
+/* one path, drawn across the band */
+.paths { padding-top: 72px !important; }
+.vpath { grid-auto-flow: column; align-items: start; justify-content: center; min-height: 0; width: 100%; }
+.vp { padding: 0 44px 0 0; gap: 8px; font-size: 15px; justify-items: center; }
+.vp::after { bottom: auto; top: 9px; right: 6px; height: 1.5px; width: 32px; }
+.vp.rect::after { top: 8px; }
+.vp .mono { white-space: nowrap; }
+.vp.vp-end { padding-right: 0; }
+.vp.vp-end .pc { max-width: 30ch; text-align: left; }
+
+.foot p { margin: 0 0 4px; font: 12px/1.6 var(--mono); }
+
+@media (max-width: 900px) {
+  .bar { padding: 12px 16px; }
+  .door-row { grid-template-columns: 1fr; }
+  .vpath { grid-auto-flow: row; }
+  .vp { padding: 0 0 34px; }
+  .vp::after { top: auto; bottom: 4px; right: auto; width: 1.5px; height: 26px; }
+}
+@media (max-width: 600px) {
+  .hero h1 { font-size: 44px; }
+  .lede { font-size: 17px; }
+  .cg { width: 100%; }
+  .door { padding: 18px 16px 16px; }
+  .door h3 { font-size: 28px; padding-right: 0; margin-top: 30px; }
+  .door-state { top: 14px; left: 16px; right: auto; }
+  .bar .logo { font-size: 24px; }
+  .bar .pill.small { padding: 7px 10px; }
+  .stats { grid-template-columns: 1fr; }
+}
+.bar .pill { white-space: nowrap; }
+@media (max-width: 420px) { .bar .logo-w { display: none; } }
