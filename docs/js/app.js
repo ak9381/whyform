@@ -8,19 +8,26 @@ export const APP_ORIGIN = 'https://whyform-app.told-you-so.workers.dev';
 // shortcut: Cloudflare's published always-pass test site key; swap in the real site key before launch
 export const TURNSTILE_SITE_KEY = '1x00000000000000000000AA';
 const CAP_USD = 2.5, POLL_MS = 2000, FLY_MS = 600, GAP_MS = 250;
-const HUES = ['--wf-teal', '--wf-ochre', '--wf-plum', '--wf-blue', '--wf-red', '--wf-ink']; // grey means set aside
+const HUES = ['--wf-teal', '--wf-ochre', '--wf-plum', '--wf-blue', '--wf-ink-soft']; // red is for actions, grey for set aside
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/, HEX64 = /^[0-9a-f]{64}$/, HEX32 = /^[0-9a-f]{32}$/;
 const BAD_CODE = 'That code does not work. Check it and retry.';
 const CHANGED = 'The plan changed. Review it again.';
+// what each step is doing, in the owner's words; the raw event text stays in the API
+const SAY = { new: 'Run started.', plan: 'Reading your brief.', 'plan.needs': 'Choosing what your page must prove.',
+  'plan.mapping': 'Matching each source to the facts it gives.', planned: 'The plan is ready.' };
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-const MOCK = new URLSearchParams(location.search).get('mock') === '1'; // dev only: a sample run from tests/fixtures, labelled on screen
+const narrow = () => matchMedia('(max-width: 980px)').matches;
+const MOCK = new URLSearchParams(location.search).get('mock') === '1'; // dev only: docs/data/sample-run.json, labelled on screen
 const UPPER = { fda: 'FDA', off: 'OFF', api: 'API', us: 'US', usda: 'USDA', openfda: 'openFDA', gfco: 'GFCO' };
 const nice = id => String(id).split(/[-_.]+/).map(w => UPPER[w] ?? w).join(' ').replace(/^[a-z]/, c => c.toUpperCase());
-const host = url => { try { return new URL(url).host; } catch { return ''; } };
+const host = url => { try { return new URL(url).host.replace(/^www\./, ''); } catch { return ''; } };
+export const modelName = id => String(id ?? '').replace(/^claude-([a-z]+)-(\d+)-(\d+)$/, (_, m, a, b) => `${m[0].toUpperCase()}${m.slice(1)} ${a}.${b}`);
+const say = ev => (ev.step === 'plan' && /Revising/.test(ev.text) ? 'Reading your notes.' : SAY[ev.step] ?? ev.text);
+const headline = (el, a, b = '') => { el.innerHTML = `${esc(a)}${b ? `<span class="l2">${esc(b)}</span>` : ''}`; };
 
 const st = { code: null, key: null, mcp: false, id: null, run: null, sha: null, verdicts: new Map(), events: 0, watched: false, timer: null };
 
@@ -31,7 +38,6 @@ const st = { code: null, key: null, mcp: false, id: null, run: null, sha: null, 
   if (st.id && a && HEX64.test(a)) st.key = a, st.mcp = true;
   if (h.has('a') || h.has('key')) history.replaceState(null, '', `${location.pathname}${location.search}#run=${st.id ?? ''}`);
 }
-
 addEventListener('hashchange', () => { if (/[#&](a|key)=/.test(location.hash)) location.reload(); }); // an approval link opened in this tab
 
 // ---------- API ----------
@@ -59,10 +65,11 @@ function turnstileReady() {
   });
   return human.ready;
 }
+const humanSet = t => { human.token = t; if (st.run?.plan && st.sha) foot(); };
 async function renderHuman(el) {
   if (!(await turnstileReady()) || !window.turnstile || human.ids[el.id] !== undefined) return;
   human.ids[el.id] = window.turnstile.render(el, { sitekey: TURNSTILE_SITE_KEY, size: 'flexible', theme: 'light',
-    callback: t => { human.token = t; }, 'expired-callback': () => { human.token = null; }, 'error-callback': () => { human.token = null; } });
+    callback: t => humanSet(t), 'expired-callback': () => humanSet(null), 'error-callback': () => humanSet(null) });
 }
 function resetHuman() {
   human.token = null;
@@ -70,26 +77,26 @@ function resetHuman() {
 }
 const token = () => human.token ?? (MOCK ? 'sample' : null);
 
-// ---------- stages ----------
+// ---------- stages and the step rail ----------
 const STAGES = { gate: '#sGate', brief: '#sBrief', plan: '#sPlan' };
-
-function show(stage, rail = stage, say = '') {
+// rail: the current step; 'load-wait' marks Check done and Load as next, never current while nothing loads
+function show(stage, rail = stage, said = '') {
   for (const [k, sel] of Object.entries(STAGES)) $(sel).hidden = k !== stage;
-  const lis = [...document.querySelectorAll('#rail li')], at = lis.findIndex(li => li.dataset.s === rail);
+  const wait = rail === 'load-wait', lis = [...document.querySelectorAll('#rail li')], at = lis.findIndex(li => li.dataset.s === (wait ? 'load' : rail));
   lis.forEach((li, i) => {
-    li.className = i < at ? 'done' : i === at ? 'now' : '';
-    if (i === at) li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current');
+    li.className = i < at ? 'done' : i === at ? (wait ? 'wait' : 'now') : '';
+    if (i === at && !wait) li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current');
   });
-  const h = $(`${STAGES[stage]} h1`);
-  if (say) $('#live').textContent = say;
-  h?.focus({ preventScroll: true });
+  if (said) $('#live').textContent = said;
+  $(`${STAGES[stage]} h1`)?.focus({ preventScroll: true });
 }
 
 // ---------- gate ----------
-$('#ticks').innerHTML = '<i></i>'.repeat(32);
+$('#ticks').innerHTML = [0, 1, 2, 3].map(g => `<span>${Array.from({ length: 8 }, (_, i) => `<i style="--i:${g * 8 + i}"></i>`).join('')}</span>`).join('');
 const cleanCode = v => v.toLowerCase().replace(/[\s-]/g, '');
 $('#code').addEventListener('input', e => {
   const v = cleanCode(e.target.value), ticks = $('#ticks');
+  e.target.value = (v.match(/.{1,8}/g) ?? []).join(' '); // four groups of eight, easier to check by eye
   ticks.querySelectorAll('i').forEach((t, i) => t.classList.toggle('on', i < v.length));
   ticks.classList.toggle('ok', HEX32.test(v));
   ticks.classList.toggle('bad', v.length > 0 && /[^0-9a-f]/.test(v));
@@ -137,12 +144,13 @@ $('#briefForm').addEventListener('submit', async e => {
   err.textContent = r.body.error ?? 'The run did not start. Try again.';
 });
 
-// ---------- the cost meter: odometer digits ----------
-function meter(usd) {
-  const m = $('#meter'), text = `$${usd.toFixed(2)}`, odo = $('#odo');
-  m.hidden = false;
-  m.classList.toggle('hot', usd > CAP_USD * 0.8);
-  $('#odoText').textContent = `${text} so far, at most, of $${CAP_USD.toFixed(2)}`;
+// ---------- the cost meter: spent rolls up as an odometer; a call's worst case shows apart, as held ----------
+function meter(cost, heldUsd) {
+  const spent = Math.max(0, cost - heldUsd), text = `$${spent.toFixed(2)}`, odo = $('#odo');
+  $('#meter').hidden = false;
+  $('#meter').classList.toggle('hot', cost > CAP_USD * 0.8);
+  $('#held').textContent = heldUsd > 0 ? `+$${heldUsd.toFixed(2)} held for this call` : '';
+  $('#odoText').textContent = `${text} spent${heldUsd > 0 ? `, $${heldUsd.toFixed(2)} held` : ''}, cap $${CAP_USD.toFixed(2)}.`;
   if (odo.dataset.len !== String(text.length)) {
     odo.dataset.len = String(text.length);
     odo.innerHTML = [...text].map(c => /\d/.test(c)
@@ -155,30 +163,30 @@ function meter(usd) {
 // ---------- polling ----------
 function startPolling() {
   show('plan', 'plan', st.mcp ? 'Opening the plan from your AI client.' : 'Claude is planning.');
-  $('#planTitle').textContent = st.mcp ? 'Loading the plan.' : 'Claude is planning.';
-  if (st.mcp) renderHuman($('#humanApprove'));
+  if (st.mcp) headline($('#planTitle'), 'Opening the plan.');
+  else headline($('#planTitle'), 'Claude is planning.', 'Watch your graph fill in.');
+  if (st.mcp) $('#humanBox').hidden = false, renderHuman($('#humanApprove'));
   clearTimeout(st.timer);
   poll();
 }
 async function poll() {
   const r = await api('GET', `/api/runs/${st.id}`);
-  if (r.status === 401) return st.mcp ? fail('This approval link is not valid. Ask your Claude for a new one.') : backToGate(BAD_CODE);
+  if (r.status === 401) return st.mcp ? fail('This approval link is not valid. Ask your AI client for a new one.') : backToGate(BAD_CODE);
   if (r.status === 404) return fail('Run not found. It may have been deleted.');
+  if (r.status === 403) return fail(r.body.error ?? 'This run cannot be read here.');
   if (r.status !== 200) { $('#planNow').textContent = r.body.error ?? 'Could not read the run. Retrying.'; st.timer = setTimeout(poll, POLL_MS * 2); return; }
   await paint(r.body);
   if (['new', 'planning'].includes(r.body.state)) st.timer = setTimeout(poll, POLL_MS);
 }
 function fail(msg) {
   show('plan', 'plan', msg);
-  $('#planTitle').textContent = 'This run stopped.';
+  headline($('#planTitle'), 'This run stopped.');
   $('#planNow').textContent = msg;
-  $('#planNow').classList.remove('going');
-  hub(false);
 }
 
 async function paint(run) {
   st.run = run;
-  if (!st.mcp) meter(run.cost_usd ?? 0);
+  if (!st.mcp) meter(run.cost_usd ?? 0, run.held_usd ?? 0);
   const fresh = run.events.slice(st.events);
   st.events = run.events.length;
   if (run.brief?.sells && gHub?.dataset.t !== run.brief.sells) hubLabel(run.brief.sells);
@@ -187,14 +195,33 @@ async function paint(run) {
   if (run.state === 'approved') return showLoad();
   if (['new', 'planning'].includes(run.state)) {
     if (st.sha) resetPlan(); // a revise pass is running: the old plan leaves the page
-    const now = run.events.at(-1)?.text ?? 'Starting.';
-    $('#planNow').textContent = now.replace(/\.$/, '...'), $('#planNow').classList.add('going');
-    hub(/^Asking /.test(now));
-    for (const ev of fresh) if (ev.step === 'fetch') await fetchDot(ev.text);
+    const last = run.events.at(-1);
+    $('#planNow').textContent = last ? say(last) : 'Starting.';
+    if (fresh.length) ring();
+    if (!hung.size) fit(false); // the product alone fills the frame until the first source arrives
+    if (last?.step === 'plan.needs' && !hung.size) typeNote(run.brief?.note);
+    for (const ev of fresh) if (ev.step === 'fetch') await hang(ev);
     return;
   }
   if (run.state === 'planned' && run.plan && run.plan_sha !== st.sha) await drawPlan(run);
 }
+
+// ---------- the live steps: newest last, the last four while planning, folded to one line once the plan is in ----------
+function trace(fresh, t0) {
+  const list = $('#traceList'), start = Date.parse(t0 ?? '') || null;
+  for (const ev of fresh) {
+    const s = start && ev.at ? Math.max(0, Math.round((Date.parse(ev.at) - start) / 1000)) : null;
+    const li = document.createElement('li');
+    li.dataset.step = ev.step, li.classList.toggle('off', ev.step === 'fetch' && ev.status !== undefined && ev.status !== 200);
+    li.innerHTML = `<span>${esc(say(ev))}</span><span class="t">${ev.model ? `<span class="model">${esc(modelName(ev.model))}</span>` : ''}${s === null ? '' : `<span class="mono">${s}s</span>`}</span>`;
+    list.append(li);
+  }
+  const n = list.children.length, hidden = Math.max(0, n - 4);
+  $('#earlier').hidden = !hidden || !$('#trace').classList.contains('live');
+  $('#earlier').textContent = `+${hidden} earlier`;
+  $('#traceSum').textContent = `Live steps, ${n}`;
+}
+$('#earlier').addEventListener('click', () => { $('#trace').classList.remove('live'); $('#earlier').hidden = true; });
 
 // ---------- the graph ----------
 const CX = 550, CY = 320, NS = 'http://www.w3.org/2000/svg';
@@ -207,90 +234,166 @@ const el = (tag, attrs, parent = svg) => {
 };
 const polar = (deg, rx, ry = rx) => [CX + rx * Math.cos(deg * Math.PI / 180), CY + ry * Math.sin(deg * Math.PI / 180)];
 const curve = ([x1, y1], [x2, y2]) => `M${x1.toFixed(1)},${y1.toFixed(1)} Q${((x1 + x2) / 2 + (CY - (y1 + y2) / 2) * 0.12).toFixed(1)},${((y1 + y2) / 2 + ((x1 + x2) / 2 - CX) * 0.12).toFixed(1)} ${x2.toFixed(1)},${y2.toFixed(1)}`;
-let gEdges, gNodes, gDots, gHub, dotN = 0;
+let gAll, gEdges, gNodes, gHub, gNote;
+const hung = new Map(); // host -> [{g, edge}] fetched before the plan existed
+const layout = new Map(); // source_id -> {edge, node}
+
 function hubLabel(t) {
   gHub?.remove();
-  gHub = el('g', { class: 'g-hub', 'data-t': t });
-  const w = Math.min(320, Math.max(130, t.length * 14 + 52));
+  gHub = el('g', { class: 'g-hub', 'data-t': t }, gAll);
+  const w = Math.min(340, Math.max(140, t.length * 15 + 56));
   el('circle', { class: 'ring', cx: CX, cy: CY, r: 46 }, gHub);
-  el('rect', { x: CX - w / 2, y: CY - 32, width: w, height: 64, rx: 32, fill: '#fff', stroke: 'var(--wf-red)', 'stroke-width': 1.8 }, gHub);
-  el('text', { x: CX, y: CY + 10 }, gHub).textContent = t.length > 22 ? `${t.slice(0, 21)}...` : t;
+  el('rect', { x: CX - w / 2, y: CY - 34, width: w, height: 68, rx: 34, class: 'pillr' }, gHub);
+  el('text', { x: CX, y: CY + 11 }, gHub).textContent = t.length > 22 ? `${t.slice(0, 21)}...` : t;
+  if (svg.getBoundingClientRect().width) sizeText();
 }
 function resetGraph() {
-  svg.innerHTML = '', dotN = 0;
-  svg.setAttribute('viewBox', matchMedia('(max-width: 980px)').matches ? '150 40 800 560' : '0 0 1100 640'); // a phone shows the rings, not the labels
-  gEdges = el('g', {}), gDots = el('g', {}), gNodes = el('g', {});
+  svg.innerHTML = '', hung.clear(), layout.clear();
+  svg.setAttribute('viewBox', narrow() ? '150 40 800 560' : '0 0 1100 640');
+  gAll = el('g', {});
+  gEdges = el('g', {}, gAll), gNodes = el('g', {}, gAll), gNote = el('text', { class: 'g-note', x: CX, y: CY + 74 }, gAll);
   hubLabel(st.run?.brief?.sells || 'your product');
 }
-const hub = on => gHub?.classList.toggle('think', on && !still());
-
-// the live steps, newest last; once the plan is in, they fold into one line that still opens
-function trace(fresh, t0) {
-  const list = $('#traceList'), start = Date.parse(t0 ?? '') || null;
-  for (const ev of fresh) {
-    const s = start && ev.at ? Math.max(0, Math.round((Date.parse(ev.at) - start) / 1000)) : null;
-    list.insertAdjacentHTML('beforeend', `<li class="${esc(ev.step)}"><span>${esc(ev.text)}</span>${s === null ? '' : `<span class="mono">${s}s</span>`}</li>`);
-  }
-  $('#traceSum').textContent = `Live steps, ${list.children.length}`;
+// one pulse of the hub ring per new event, never a loop
+function ring() {
+  if (still() || !gHub) return;
+  gHub.classList.remove('think'); void gHub.getBBox(); gHub.classList.add('think');
+}
+// while Claude chooses the needs and nothing is fetched yet, the brief's own note types out under the product
+async function typeNote(note) {
+  if (!note || gNote.dataset.done) return;
+  gNote.dataset.done = '1';
+  const t = note.length > 80 ? `${note.slice(0, 79)}...` : note;
+  if (still()) { gNote.textContent = `"${t}"`; return; }
+  for (let i = 1; i <= t.length; i++) { gNote.textContent = `"${t.slice(0, i)}`; await sleep(24); }
+  gNote.textContent = `"${t}"`;
 }
 
-// before the plan exists: each fetched source hangs on the ring as a dot with its HTTP status
-async function fetchDot(text) {
-  const code = /(\d{3})/.exec(text)?.[1] ?? '', a = -90 + 22.5 + dotN++ * 31, p = polar(a, 360, 250);
-  el('path', { class: 'g-e', d: curve([CX, CY], p), style: '--c: var(--wf-ink-soft)' }, gDots);
-  const g = el('g', { class: 'g-in' }, gDots);
-  el('circle', { class: 'g-dot', cx: p[0], cy: p[1], r: 6 }, g);
-  el('text', { class: 'g-dot-t', x: p[0], y: p[1] - 12 }, g).textContent = code;
+// the frame always holds the whole drawing, and labels stay 13px (sources) and 17px (needs) on screen
+const vbOf = () => svg.getAttribute('viewBox').split(' ').map(Number);
+function scale(vb = vbOf()) {
+  const r = svg.getBoundingClientRect();
+  return r.width ? Math.min(r.width / vb[2], r.height / vb[3]) : 1;
+}
+function sizeText() {
+  const k = scale();
+  svg.querySelectorAll('.g-src text, .g-hang text').forEach(t => t.setAttribute('font-size', (13 / k).toFixed(1)));
+  svg.querySelectorAll('.g-need text').forEach(t => t.setAttribute('font-size', (17 / k).toFixed(1)));
+  svg.querySelectorAll('.g-hub').forEach(g => { // the pill hugs its label at whatever size the label is
+    const t = g.querySelector('text'), fs = (narrow() ? 20 : 30) / k;
+    t.setAttribute('font-size', fs), t.setAttribute('y', CY + fs * 0.34);
+    const w = t.getBBox().width + fs * 1.6, h = fs * 2.1, r = g.querySelector('.pillr');
+    Object.entries({ x: CX - w / 2, y: CY - h / 2, width: w, height: h, rx: h / 2 }).forEach(([a, v]) => r.setAttribute(a, v));
+  });
+  gNote?.setAttribute('font-size', (19 / k).toFixed(1));
+}
+let tween = 0;
+function fit(animate) {
+  if (!gAll || !svg.getBoundingClientRect().width) return;
+  const from = vbOf();
+  let vb = from;
+  for (let pass = 0; pass < 2; pass++) { // font size depends on the box, the box on the font size: settle twice
+    const b = gAll.getBBox(), w = Math.max(b.width + 96, 640), h = Math.max(b.height + 96, 380);
+    vb = [b.x + b.width / 2 - w / 2, b.y + b.height / 2 - h / 2, w, h];
+    svg.setAttribute('viewBox', vb.join(' '));
+    sizeText();
+  }
+  if (!animate || still()) return;
+  const id = ++tween, t0 = performance.now();
+  const step = now => {
+    if (id !== tween) return;
+    const p = Math.min(1, (now - t0) / 500), e = 1 - (1 - p) ** 3;
+    svg.setAttribute('viewBox', from.map((f, i) => f + (vb[i] - f) * e).join(' '));
+    if (p < 1) requestAnimationFrame(step);
+  };
+  svg.setAttribute('viewBox', from.join(' '));
+  requestAnimationFrame(step);
+}
+addEventListener('resize', () => fit(false));
+
+const at = (g, [x, y]) => { g.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`; };
+function srcNode(parent, cls, label, p, c) {
+  const g = el('g', { class: cls, style: `--c:${c}` }, parent);
+  at(g, p);
+  el('rect', { x: -6, y: -6, width: 12, height: 12, rx: 2 }, g);
+  el('text', { x: 14, y: 4 }, g).textContent = label;
+  side(g, p);
+  return g;
+}
+const side = (g, [x]) => { const t = g.querySelector('text'), r = x >= CX; t.setAttribute('x', r ? 14 : -14); t.setAttribute('text-anchor', r ? 'start' : 'end'); };
+
+// before the plan exists: each fetched host hangs on the outer ring as a tag, on a dotted edge from the product
+async function hang(ev) {
+  const n = [...hung.values()].flat().length, a = -90 + 18 + n * 33, p = polar(a, 390, 272), okay = ev.status === undefined || ev.status === 200;
+  const edge = el('path', { class: `g-e${okay ? '' : ' no'}`, d: curve([CX, CY], p), style: '--c: var(--wf-ink-soft)' }, gEdges);
+  const g = srcNode(gNodes, `g-hang g-in${okay ? '' : ' off'}`, okay ? ev.host : `${ev.host}, ${ev.status}`, p, 'var(--wf-ink-soft)');
+  hung.set(ev.host, [...(hung.get(ev.host) ?? []), { g, edge }]);
+  fit(true);
   if (!still()) await sleep(GAP_MS);
 }
 
-// the plan: needs on an inner ring, their sources on the outer one, labels set outward
-const layout = new Map(); // item -> {edge, node}
-function needColor(i) { return `var(${HUES[i % HUES.length]})`; }
+// the plan: needs on an inner ring, their sources on the outer one. Tags fetched while planning slide into their slots.
+const needColor = i => `var(${HUES[i % HUES.length]})`;
 async function drawPlan(run) {
   const first = st.sha === null;
   st.sha = run.plan_sha;
   st.verdicts = sentVerdicts(run);
-  hub(false);
-  resetGraph(); layout.clear();
+  if (!gAll || !hung.size) resetGraph(); // keep the tags the owner watched arrive; otherwise start clean
   const p = run.plan, list = $('#items'), n = p.needs.length;
   list.innerHTML = '';
-  $('#planTitle').textContent = 'Check each source.';
+  headline($('#planTitle'), 'Check each source.', 'Nothing loads without you.');
   $('#planBy').textContent = run.planner === 'mcp' ? planLabel({}, p) : st.watched && first ? 'Planned by Claude just now' : 'Planned by Claude';
-  $('#planNow').classList.remove('going');
-  $('#planNow').textContent = 'Nothing loads until you approve it.';
-  $('#trace').open = false;
+  st.watched = false; // "just now" only for the first plan this tab watched being made
+  $('#planNow').textContent = '', $('#planNow').classList.remove('warn');
+  gNote.textContent = '';
+  $('#trace').open = false, $('#trace').classList.remove('live'), $('#earlier').hidden = true;
   const steps = $('#traceList').children.length;
   $('#traceSum').textContent = `${st.mcp ? 'Run log' : 'How Claude planned it'}, ${steps} step${steps === 1 ? '' : 's'}`;
   show('plan', 'check', `The plan is ready. ${countable(p).length} sources to check.`);
-  const fly = !still() && innerWidth > 980;
+  const motion = !still(), fly = motion && !narrow();
   for (const [i, need] of p.needs.entries()) {
     const c = needColor(i), a = -90 + (i + 0.5) * 360 / n, np = polar(a, 190, 140);
     const li = document.createElement('li');
-    li.className = 'need', li.style.setProperty('--c', c);
-    li.innerHTML = `<h2><small>${esc(need.id)}</small>${esc(nice(need.id))}</h2><div class="need-srcs">${need.sources.length ? need.sources.map(s => tagHtml(s)).join('') : '<p class="soft small">No source found for this need.</p>'}</div>`;
+    li.className = 'need', li.style.setProperty('--c', c), li.dataset.need = need.id, li.title = need.id;
+    li.innerHTML = `<h2>${esc(nice(need.id))}</h2><div class="need-srcs">${need.sources.length ? need.sources.map(s => tagHtml(s)).join('') : '<p class="soft small">No source found for this need.</p>'}</div>`;
     list.append(li);
     requestAnimationFrame(() => li.classList.add('in'));
     if (fly) await flyTo(li.querySelector('h2'), np, c);
     el('path', { class: 'g-e ok', d: curve([CX, CY], np), style: `--c:${c}; --len:300` }, gEdges);
-    const g = el('g', { class: 'g-need g-in', style: `--c:${c}` }, gNodes);
+    const g = el('g', { class: `g-need g-in${need.sources.length ? '' : ' empty'}`, style: `--c:${c}` }, gNodes);
     el('circle', { cx: np[0], cy: np[1], r: 9 }, g);
-    el('text', { x: np[0], y: np[1] + (np[1] > CY ? 26 : -16) }, g).textContent = nice(need.id).slice(0, 24);
+    const words = (need.sources.length ? nice(need.id) : 'No source found').split(' '), half = Math.ceil(words.length / 2);
+    const lines = words.length > 2 ? [words.slice(0, half).join(' '), words.slice(half).join(' ')] : [words.join(' ')];
+    const below = np[1] > CY, t = el('text', { x: np[0], y: np[1] + (below ? 30 : -16 - (lines.length - 1) * 19) }, g);
+    lines.forEach((l, k) => { el('tspan', { x: np[0], dy: k ? '1.15em' : 0 }, t).textContent = l; });
     const k = need.sources.length, spread = Math.min(30, 300 / Math.max(1, n * k));
     for (const [j, s] of need.sources.entries()) {
-      const sp = polar(a + (j - (k - 1) / 2) * spread, 390, 272), right = sp[0] >= CX;
+      const sp = polar(a + (j - (k - 1) / 2) * spread, 390, 272);
       const edge = el('path', { class: 'g-e', d: curve(np, sp), style: `--c:${c}` }, gEdges);
-      const sg = el('g', { class: `g-src g-in${s.counted ? '' : ' off'}`, style: `--c:${c}` }, gNodes);
-      el('rect', { x: sp[0] - 6, y: sp[1] - 6, width: 12, height: 12, rx: 2 }, sg);
-      const t = el('text', { x: sp[0] + (right ? 12 : -12), y: sp[1] + 4, 'text-anchor': right ? 'start' : 'end' }, sg);
-      t.textContent = s.source_id.length > 26 ? `${s.source_id.slice(0, 25)}...` : s.source_id;
-      layout.set(s.source_id, { edge, node: sg, len: edge.getTotalLength?.() ?? 200 });
-      edge.style.setProperty('--len', layout.get(s.source_id).len.toFixed(0));
-      if (fly) await sleep(GAP_MS / 2);
+      edge.style.setProperty('--len', (edge.getTotalLength?.() ?? 200).toFixed(0));
+      const prior = hung.get(host(s.url))?.shift();
+      let node;
+      if (prior) { // the tag the owner watched arrive slides into its place
+        node = prior.g;
+        node.classList.remove('g-hang', 'g-in', 'off');
+        node.classList.add('g-src', 'slide');
+        node.style.setProperty('--c', c);
+        node.querySelector('text').textContent = s.source_id;
+        side(node, sp);
+        at(node, sp);
+        prior.edge.classList.add('gone');
+        setTimeout(() => prior.edge.remove(), 600);
+      } else node = srcNode(gNodes, 'g-src g-in', s.source_id, sp, c);
+      node.classList.toggle('off', !s.counted);
+      node.dataset.item = s.source_id;
+      layout.set(s.source_id, { edge, node });
+      if (fly) await sleep(60);
     }
   }
+  for (const rest of hung.values()) for (const { g, edge } of rest) { g.classList.add('gone'); edge.classList.add('gone'); setTimeout(() => { g.remove(); edge.remove(); }, 320); }
+  hung.clear();
+  fit(motion);
   for (const [item, v] of st.verdicts) mark(item, v, false);
-  wireTags();
   foot();
 }
 
@@ -313,9 +416,10 @@ async function flyTo(from, [x, y], c) {
 
 function resetPlan() {
   st.sha = null, st.verdicts.clear();
-  $('#items').innerHTML = '', $('#items').hidden = false, $('#next').hidden = true, $('#graphBox').classList.remove('done');
-  $('#trace').open = true, $('#planFoot').hidden = true, $('#planBy').textContent = '';
-  $('#planTitle').textContent = 'Claude is revising.';
+  $('#items').innerHTML = '', $('#items').classList.remove('ledger'), $('#next').hidden = true, $('#graphBox').classList.remove('done');
+  $('#traceList').innerHTML = '', $('#trace').open = true, $('#trace').classList.add('live');
+  $('#planFoot').hidden = true, $('#revise').hidden = true, $('#planBy').textContent = '';
+  headline($('#planTitle'), 'Claude is revising.', 'Watch your graph fill in.');
   resetGraph();
   show('plan', 'plan', 'Claude is revising the plan.');
 }
@@ -330,50 +434,66 @@ function sentVerdicts(run) {
   return out;
 }
 const STAMP = { approve: ['Approved', ''], reject: ['Set aside', 'aside'], ask: ['Asked', 'asked'] };
+const buttons = id => `<button class="pill small dark" type="button" data-d="approve" aria-label="Approve ${esc(id)}">Approve <kbd>A</kbd></button>
+  <button class="pill small" type="button" data-d="reject" aria-label="Reject ${esc(id)}">Reject <kbd>R</kbd></button>
+  ${st.mcp ? '' : `<button class="pill small ghost" type="button" data-d="ask" aria-label="Ask about ${esc(id)}">Ask</button>`}`;
 function tagHtml(s) {
-  const verdict = s.counted ? `<div class="verdict">
-      <button class="pill small dark" type="button" data-d="approve" aria-label="Approve ${esc(s.source_id)}">Approve <kbd>A</kbd></button>
-      <button class="pill small" type="button" data-d="reject" aria-label="Reject ${esc(s.source_id)}">Reject <kbd>R</kbd></button>
-      ${st.mcp ? '' : `<button class="pill small ghost" type="button" data-d="ask" aria-label="Ask about ${esc(s.source_id)}">Ask</button>`}</div>`
-    : `<div class="verdict"><span class="stamp inline aside">Not fetched</span></div>`;
+  if (!s.counted) return `<p class="tag off" data-item="${esc(s.source_id)}"><span class="mono">${esc(s.source_id)}</span> <span class="mono">${esc(host(s.url))}, ${s.fetch ? esc(s.fetch.status) : 'not fetched'}, not used</span></p>`;
   const loads = s.mapping ? `Loads ${s.mapping.feeds_facts.join(', ') || 'no fact'} with ${s.mapping.tool}. Approve covers the source and its fields.` : 'Nothing from it is imported.';
-  return `<div class="tag${s.counted ? '' : ' off'}" tabindex="0" data-item="${esc(s.source_id)}" aria-label="${esc(s.source_id)}">
+  return `<div class="tag" tabindex="0" data-item="${esc(s.source_id)}" aria-label="${esc(s.source_id)}">
     <p class="id">${esc(s.source_id)}</p>
     <p class="nm">${esc(nice(s.source_id))}</p>
-    <p class="host">${esc(host(s.url))}, ${s.fetch ? `HTTP ${esc(s.fetch.status)}` : 'not fetched'}</p>
+    <p class="host">${esc(host(s.url))}</p>
     <details><summary>Why this</summary><p>${esc(s.why_this)}</p><p>${esc(loads)}</p>
       <p class="soft small">Licence: ${esc(s.licence)}. ${/^https:\/\//.test(s.url) ? `<a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">Open the source</a>` : ''}</p></details>
-    ${verdict}</div>`;
+    <div class="verdict">${buttons(s.source_id)}</div></div>`;
 }
-function wireTags() {
-  document.querySelectorAll('.tag:not(.off)').forEach(t => {
-    t.addEventListener('click', e => { const b = e.target.closest('button[data-d]'); if (b) decide(t, b.dataset.d); });
-    t.addEventListener('keydown', e => {
-      if (e.target !== t || e.metaKey || e.ctrlKey || e.altKey) return;
-      if (e.key === 'a' || e.key === 'A') e.preventDefault(), decide(t, 'approve');
-      if (e.key === 'r' || e.key === 'R') e.preventDefault(), decide(t, 'reject');
-    });
-  });
-}
+
+// One set of listeners on the list for every card, whatever is redrawn inside it.
+const items = $('#items');
+const cardOf = e => e.target.closest?.('.tag:not(.off)');
+items.addEventListener('click', e => {
+  const b = e.target.closest('button[data-d]'), t = cardOf(e);
+  if (b && t) decide(t, b.dataset.d);
+});
+items.addEventListener('keydown', e => {
+  const t = cardOf(e);
+  if (!t) return;
+  if (e.key === 'Escape' && e.target.matches('.note-form input')) { restore(t); t.focus(); return; }
+  if (e.target !== t || e.metaKey || e.ctrlKey || e.altKey || items.classList.contains('ledger')) return;
+  if (e.key === 'a' || e.key === 'A') e.preventDefault(), decide(t, 'approve');
+  if (e.key === 'r' || e.key === 'R') e.preventDefault(), decide(t, 'reject');
+});
+items.addEventListener('submit', e => {
+  e.preventDefault(); // never a native submit: it would reload the page and lose the code or the approval secret
+  const t = cardOf(e), input = e.target.querySelector('input'), note = input?.value.trim();
+  if (!t || !note) return input?.focus();
+  verdict(t.dataset.item, { decision: e.target.dataset.d, note });
+});
+// a card and its node are one thing: hover or focus either side lights both
+const light = (t, on) => { if (t) layout.get(t.dataset.item)?.node.classList.toggle('hot', on); };
+items.addEventListener('pointerover', e => light(cardOf(e), true));
+items.addEventListener('pointerout', e => light(cardOf(e), false));
+items.addEventListener('focusin', e => light(cardOf(e), true));
+items.addEventListener('focusout', e => light(cardOf(e), false));
+svg.addEventListener('click', e => {
+  const id = e.target.closest('.g-src')?.dataset.item, t = id && document.querySelector(`.tag[data-item="${CSS.escape(id)}"]`);
+  if (t && !t.classList.contains('off')) { t.focus({ preventScroll: true }); t.scrollIntoView({ block: 'center', behavior: still() ? 'auto' : 'smooth' }); }
+});
+
 function decide(tag, d) {
   const item = tag.dataset.item;
   if (d === 'change') { st.verdicts.delete(item); return unmark(tag); }
   if (d === 'approve') return verdict(item, { decision: 'approve', note: '' });
+  if (d !== 'reject' && d !== 'ask') return;
   if (d === 'ask' && asksLeft() < 1) return void ($('#planErr').textContent = 'No questions left on this run.');
-  const row = tag.querySelector('.verdict'), was = row.innerHTML;
-  row.innerHTML = `<form class="note-form"><label class="sr-only" for="n-${esc(item)}">${d === 'reject' ? 'Why not?' : 'Your question'}</label>
-    <input id="n-${esc(item)}" maxlength="200" placeholder="${d === 'reject' ? 'Why not?' : 'Your question'}" autocomplete="off" required>
+  const ask = d === 'reject' ? 'Why not?' : 'Your question';
+  tag.querySelector('.verdict').innerHTML = `<form class="note-form" data-d="${d}"><label class="sr-only" for="n-${esc(item)}">${ask}</label>
+    <input id="n-${esc(item)}" maxlength="200" placeholder="${ask}" autocomplete="off" required>
     <button class="pill small dark" type="submit">${d === 'reject' ? 'Reject' : 'Ask'}</button></form>`;
-  const f = row.querySelector('form'), input = f.querySelector('input');
-  input.focus();
-  input.addEventListener('keydown', e => { if (e.key === 'Escape') { row.innerHTML = was; tag.focus(); } });
-  f.addEventListener('submit', e => {
-    e.preventDefault();
-    const note = input.value.trim();
-    if (!note) return input.focus();
-    verdict(item, { decision: d, note });
-  });
+  tag.querySelector('input').focus();
 }
+const restore = tag => { tag.querySelector('.verdict').innerHTML = buttons(tag.dataset.item); };
 function verdict(item, v) {
   st.verdicts.set(item, v);
   mark(item, v, true);
@@ -383,27 +503,30 @@ function verdict(item, v) {
   setTimeout(() => { go.focus({ preventScroll: true }); go.scrollIntoView({ block: 'nearest', behavior: still() ? 'auto' : 'smooth' }); }, still() ? 0 : 420);
 }
 function mark(item, v, now) {
-  const tag = document.querySelector(`.tag[data-item="${CSS.escape(item)}"]`), at = layout.get(item);
+  const tag = document.querySelector(`.tag[data-item="${CSS.escape(item)}"]`), g = layout.get(item);
   if (!tag) return;
   const [word, cls] = STAMP[v.decision];
-  tag.querySelector('.stamp:not(.inline)')?.remove();
+  tag.querySelector('.stamp')?.remove();
   tag.insertAdjacentHTML('beforeend', `<span class="stamp ${cls}" aria-hidden="true">${word}</span>`);
   tag.querySelector('.verdict').innerHTML = `${v.note ? `<p class="said">"${esc(v.note)}"</p>` : '<span class="what"></span>'}
     ${v.sent ? '<span class="what">Sent</span>' : '<button class="pill small ghost" type="button" data-d="change">Change</button>'}`;
   tag.setAttribute('aria-label', `${item}: ${word}`);
+  tag.dataset.v = v.decision;
   if (now && !still()) { tag.classList.remove('thud'); void tag.offsetWidth; tag.classList.add('thud'); }
-  if (at) {
-    at.edge.classList.toggle('ok', v.decision === 'approve'), at.edge.classList.toggle('no', v.decision === 'reject');
-    at.node.classList.toggle('no', v.decision === 'reject');
-    at.node.querySelector('rect').style.fill = v.decision === 'approve' ? 'var(--c)' : '';
+  if (g) {
+    g.edge.classList.toggle('ok', v.decision === 'approve'), g.edge.classList.toggle('no', v.decision === 'reject');
+    g.node.classList.toggle('ok', v.decision === 'approve'), g.node.classList.toggle('no', v.decision === 'reject');
   }
 }
 function unmark(tag) {
-  const item = tag.dataset.item, at = layout.get(item);
-  tag.outerHTML = tagHtml(srcOf(item));
-  if (at) at.edge.classList.remove('ok', 'no', 'pulse'), at.node.classList.remove('no'), at.node.querySelector('rect').style.fill = '';
-  wireTags(); foot();
-  document.querySelector(`.tag[data-item="${CSS.escape(item)}"]`)?.focus();
+  const g = layout.get(tag.dataset.item);
+  tag.querySelector('.stamp')?.remove();
+  delete tag.dataset.v;
+  tag.setAttribute('aria-label', tag.dataset.item);
+  restore(tag);
+  if (g) g.edge.classList.remove('ok', 'no', 'pulse'), g.node.classList.remove('ok', 'no');
+  foot();
+  tag.focus();
 }
 const asksLeft = () => (st.run.left?.asks ?? 0) - [...st.verdicts.values()].filter(v => v.decision === 'ask' && !v.sent).length;
 
@@ -412,12 +535,14 @@ function foot() {
   const approved = all.filter(s => st.verdicts.get(s.source_id)?.decision === 'approve' && s.mapping).length;
   const done = judged === all.length && all.length > 0, was = $('#loadBtn').classList.contains('red');
   $('#planFoot').hidden = false;
-  $('#judged').textContent = `${judged} of ${all.length} judged`;
+  $('#pips').innerHTML = all.map(s => `<i class="${{ approve: 'ok', reject: 'aside', ask: 'asked' }[st.verdicts.get(s.source_id)?.decision] ?? ''}"></i>`).join('');
+  $('#judged').textContent = `${judged} of ${all.length}`;
+  const needCheck = st.mcp && !token();
+  $('#hint').textContent = needCheck && approved ? 'Finish the check above.' : '';
   $('#loadBtn').disabled = approved === 0;
   $('#loadBtn').classList.toggle('red', done && approved > 0);
-  $('#humanApprove').hidden = !st.mcp;
   const notes = [...st.verdicts.values()].some(v => v.decision !== 'approve');
-  $('#reviseBtn').hidden = st.mcp || !notes || (st.run.left?.revises ?? 0) < 1;
+  $('#revise').hidden = st.mcp || !notes || (st.run.left?.revises ?? 0) < 1;
   if (done && !was && approved > 0 && !still()) pulse();
 }
 // the last verdict: every approved edge pulses once, from the centre outward
@@ -431,7 +556,7 @@ $('#reviseBtn').addEventListener('click', () => send('revise'));
 async function send(next) {
   const err = $('#planErr');
   err.textContent = '';
-  if (st.mcp && !token()) { err.textContent = 'Finish the human check first.'; return; }
+  if (st.mcp && !token()) { err.textContent = 'Finish the human check first.'; $('#humanBox').scrollIntoView({ block: 'center' }); return; }
   const decisions = [];
   for (const [item, v] of st.verdicts) {
     if (v.sent) continue;
@@ -446,34 +571,37 @@ async function send(next) {
   if (r.status === 200) {
     for (const v of st.verdicts.values()) v.sent = true;
     if (r.body.state === 'approved') return showLoad();
-    st.events = 0; // a revise pass: watch it from the top
-    return startPolling();
+    return startPolling(); // a revise pass: the page watches it like the first
   }
   foot();
   if (r.status === 409 && r.body.error === CHANGED) {
-    err.textContent = CHANGED;
     st.sha = null;
     const g = await api('GET', `/api/runs/${st.id}`);
-    if (g.status === 200) { await paint(g.body); $('#planErr').textContent = CHANGED; }
+    if (g.status === 200) await paint(g.body);
+    $('#planNow').textContent = CHANGED, $('#planNow').classList.add('warn');
     return;
   }
   if (r.status === 401 && !st.mcp) return backToGate(BAD_CODE);
   err.textContent = r.body.error ?? 'Your verdicts were not sent. Try again.';
 }
 
-// ---------- after approval ----------
+// ---------- after approval: the same graph and the record of every verdict stay on screen ----------
 async function showLoad() {
   clearTimeout(st.timer);
   const run = st.run;
   if (!run?.plan) return fail('This run is past approval.');
   if (st.sha !== run.plan_sha) await drawPlan(run); // opened after approval: draw the plan with its stamps
-  const ok = countable(run.plan).filter(s => (st.verdicts.get(s.source_id)?.decision ?? latest(run, s.source_id)) === 'approve').length;
-  $('#planTitle').textContent = st.mcp ? 'Approved. Your AI client can continue.' : 'Approved.';
-  $('#planNow').textContent = `${ok} source${ok === 1 ? '' : 's'} approved. Only these load.`;
-  $('#planFoot').hidden = true, $('#items').hidden = true;
+  const all = countable(run.plan), said = s => st.verdicts.get(s.source_id)?.decision ?? latest(run, s.source_id);
+  const ok = all.filter(s => said(s) === 'approve').length, aside = all.length - ok;
+  for (const s of all) if (!st.verdicts.has(s.source_id) && said(s)) mark(s.source_id, { decision: said(s), note: '', sent: true }, false);
+  headline($('#planTitle'), 'Approved.', aside ? `${ok} in, ${aside} set aside.` : `All ${ok} in.`);
+  $('#planNow').classList.remove('warn');
+  $('#planNow').textContent = st.mcp ? 'Your AI client can continue.' : 'Only approved sources load.';
+  $('#planFoot').hidden = true, $('#revise').hidden = true, $('#humanBox').hidden = true;
+  $('#items').classList.add('ledger');
   $('#graphBox').classList.add('done');
   $('#next').hidden = false;
-  show('plan', 'load', `${ok} sources approved.`);
+  show('plan', 'load-wait', `${ok} sources approved.`);
   $('#nextLine').textContent = await loadGraph();
 }
 const latest = (run, item) => (run.approvals ?? []).filter(l => l.item === item && l.kind === 'source').at(-1)?.decision;
@@ -482,7 +610,7 @@ const latest = (run, item) => (run.approvals ?? []).filter(l => l.item === item 
 // says what is true (approvals saved, loading not open) and claims nothing else.
 async function loadGraph() {
   const r = await api('GET', `/api/runs/${st.id}/graph`);
-  if (r.status === 200) return 'Loading into Relate. Checks run next.';
+  if (r.status === 200) { show('plan', 'load'); return 'Loading into Relate. Checks run next.'; }
   if (r.status === 501) return 'Your approvals are saved. Loading into Relate opens soon.';
   return r.body.error ?? 'Your approvals are saved.';
 }
@@ -504,28 +632,30 @@ tabs.forEach((t, i) => {
     if (d) { const n = tabs[(i + d + tabs.length) % tabs.length]; pick(n); n.focus(); }
   });
 });
+// Copying draws the edge halfway. Task 60: when the server reports this owner's first MCP call, add .done to #shake.
 document.querySelectorAll('[data-copy]').forEach(b => b.addEventListener('click', async () => {
   try {
     await navigator.clipboard.writeText($(`#${b.dataset.copy}`).textContent);
     b.textContent = 'Copied';
     $('#shake').classList.add('on');
-    $('#shakeLine').textContent = 'Copied. Paste it, then ask your Claude to plan a food page.';
+    $('#shakeLine').textContent = 'Copied. Waiting for your first call.';
   } catch {
     b.textContent = 'Select and copy';
   }
   setTimeout(() => { b.textContent = 'Copy'; }, 2400);
 }));
 
-// ---------- sample run (?mock=1): the food-001 plan from tests/fixtures, replayed with its real ledger numbers ----------
+// ---------- sample run (?mock=1): docs/data/sample-run.json, the food-001 brief and plan with its real ledger numbers ----------
 const STALE = new URLSearchParams(location.search).get('stale') === '1';
-const M = { t0: 0, plan: null, approvals: [], state: 'new', sha: 'sample-plan-1', revised: false };
+const M = { t0: 0, data: null, approvals: [], state: 'new', sha: 'sample-plan-1', revised: false };
+const fetchText = (h, status) => (status === 200 ? `Read ${h}.` : `${h} did not answer (${status}). Not used.`); // as run.js fetchEvent
 async function mock(method, path, body) {
   await sleep(200);
-  if (!M.plan) {
-    try { M.plan = await (await fetch(new URL('../../tests/fixtures/food-001/plan.json', import.meta.url))).json(); }
-    catch { return { status: 0, body: { error: 'The sample run needs the server started from the repo root.' } }; }
+  if (!M.data) {
+    try { M.data = await (await fetch(new URL('../data/sample-run.json', import.meta.url))).json(); }
+    catch { return { status: 0, body: { error: 'The sample run could not load.' } }; }
   }
-  const mcp = Boolean(st.key), plan = mcp ? relabel(M.plan) : M.plan;
+  const mcp = Boolean(st.key), plan = mcp ? relabel(M.data.plan) : M.data.plan, L = M.data.ledger, MD = M.data.models;
   if (method === 'POST' && path === '/api/runs') { M.t0 = Date.now(), M.brief = body.brief; return { status: 201, body: { id: '0a5a0a5a-0000-4000-8000-000000000001' } }; }
   if (path.endsWith('/graph')) return { status: 501, body: { error: 'The hosted graph is not ready yet.' } };
   if (path.endsWith('/approvals')) {
@@ -537,18 +667,22 @@ async function mock(method, path, body) {
     return { status: 200, body: { ok: true, state: M.state === 'approved' ? 'approved' : body.next === 'revise' ? 'planning' : 'planned', added: body.decisions.length } };
   }
   const t = (Date.now() - (M.t0 || Date.now())) / 1000, fetches = plan.needs.flatMap(n => n.sources).filter(s => s.fetch);
-  const evs = [[0, 'new', 'Run created.', 0], [0.5, 'plan', M.revised ? 'Revising the plan with your notes.' : 'Planning started.', 0],
-    [1.5, 'plan.needs', 'Asking claude-opus-5-5 (plan.needs).', 0.758576], [6, null, null, 0.094276],
-    ...fetches.map((s, i) => [6.5 + i * 0.9, 'fetch', `Fetched a source: ${s.fetch.status}.`, 0.094276]),
-    [7 + fetches.length * 0.9, 'plan.mapping', 'Asking claude-sonnet-5-5 (plan.mapping).', 0.094276 + 0.37879],
-    [12 + fetches.length * 0.9, null, null, 0.145072]].map(e => [...e, new Date((M.t0 || Date.now()) + e[0] * 1000).toISOString()]);
-  const done = mcp || t > 13 + fetches.length * 0.9, seen = evs.filter(e => e[0] <= t);
-  const events = mcp ? [{ step: 'planned', text: 'The plan is ready.' }] : [...seen.filter(e => e[1]).map(([, step, text, , at]) => ({ step, text, at })),
-    ...(done ? [{ step: 'planned', text: 'The plan is ready.' }] : [])];
+  const end = 13 + fetches.length * 0.9;
+  // [seconds, step, text, extra, spent, held]
+  const evs = [[0, 'new', 'Run created.', {}, 0, 0], [0.5, 'plan', M.revised ? 'Revising the plan with your notes.' : 'Planning started.', {}, 0, 0],
+    [1.5, 'plan.needs', `Asking ${MD.needs} (plan.needs).`, { model: MD.needs }, 0, L.needs_held], [6, null, null, {}, L.needs, 0],
+    ...fetches.map((s, i) => [6.5 + i * 0.9, 'fetch', fetchText(host(s.url), s.fetch.status), { host: host(s.url), status: s.fetch.status }, L.needs, 0]),
+    [7 + fetches.length * 0.9, 'plan.mapping', `Asking ${MD.mapping} (plan.mapping).`, { model: MD.mapping }, L.needs, L.mapping_held],
+    [12 + fetches.length * 0.9, null, null, {}, L.total, 0]];
+  const done = mcp || t > end, seen = evs.filter(e => e[0] <= t), at0 = M.t0 || Date.now();
+  const events = mcp ? [{ step: 'planned', text: 'The plan is ready.' }]
+    : [...seen.filter(e => e[1]).map(([s, step, text, extra]) => ({ at: new Date(at0 + s * 1000).toISOString(), step, text, ...extra })),
+      ...(done ? [{ at: new Date(at0 + end * 1000).toISOString(), step: 'planned', text: 'The plan is ready.' }] : [])];
+  const last = seen.at(-1) ?? [0, 0, 0, 0, 0, 0];
   const state = M.state === 'approved' ? 'approved' : done ? 'planned' : t < 0.5 ? 'new' : 'planning';
   return { status: 200, body: { id: '0a5a0a5a-0000-4000-8000-000000000001', planner: mcp ? 'mcp' : 'hosted', state, events,
-    started_at: new Date(M.t0 || Date.now()).toISOString(), cost_usd: mcp ? 0 : seen.at(-1)?.[3] ?? 0, brief: M.brief ?? { domain: 'food', market: 'US', sells: 'snack bars', note: '' },
-    plan: done ? plan : null, plan_sha: done ? M.sha : null, approvals: M.approvals,
+    started_at: new Date(at0).toISOString(), cost_usd: mcp ? 0 : last[4] + last[5], held_usd: mcp ? 0 : last[5],
+    brief: M.brief ?? M.data.brief, plan: done ? plan : null, plan_sha: done ? M.sha : null, approvals: M.approvals,
     left: mcp ? { asks: 3, fetches: 18, submits: 3 } : { revises: M.revised ? 0 : 1, asks: 3 } } };
 }
 const relabel = p => JSON.parse(JSON.stringify(p).replaceAll('"proposed_by":"claude"', '"proposed_by":"client"'));
@@ -561,5 +695,5 @@ if (st.mcp) startPolling();
 else {
   renderHuman($('#humanGate'));
   show('gate', 'gate');
-  if (st.id) $('#gateTitle').textContent = 'Have a code? Your run is waiting.';
+  if (st.id) headline($('#gateTitle'), 'Have a code?', 'Your run is waiting.');
 }

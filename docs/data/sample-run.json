@@ -1,0 +1,400 @@
+{
+ "_note": "Sample run for app.html?mock=1: the food-001 brief and plan from tests/fixtures/food-001, and its ledger numbers. Not a live run.",
+ "brief": {
+  "domain": "food",
+  "market": "US",
+  "sells": "snack bars",
+  "example_product": "daybreak-bar-us",
+  "note": "We are a food marketing agency and we want to build the domain graph."
+ },
+ "plan": {
+  "run": "food-001",
+  "domain": "food",
+  "proposed_by": "claude",
+  "models": {
+   "needs": "claude-opus-5-5",
+   "mapping": "claude-sonnet-5-5"
+  },
+  "needs": [
+   {
+    "id": "ingredient-diet-allergens",
+    "what": "An ingredient taxonomy that marks each ingredient as vegan or vegetarian and lists the allergens it carries. It also needs the US list of major food allergens.",
+    "why": "Badges, FAQ, ads, SEO, JSON-LD, AEO, email and the rival comparison all state vegan, vegetarian and allergen facts. These must come from the bar's recipe, ingredient by ingredient, and match the nine US major allergens.",
+    "note": "The pinned taxonomy is read by fetch_off_taxonomy and import_off_taxonomy. The FDA page has no import tool yet. Use it as the reference list for the US major allergens, including sesame since 2023.",
+    "proposed_by": "claude",
+    "sources": [
+     {
+      "source_id": "off-ingredients-taxonomy",
+      "url": "https://raw.githubusercontent.com/openfoodfacts/openfoodfacts-server/ebb4273df717e176456c15b48099d948163df6b9/taxonomies/food/ingredients.txt",
+      "licence": "unknown (Open Food Facts states ODbL for its data; the repo code is AGPL-3.0)",
+      "why_this": "This is the exact file at the commit the existing tools pin. It has the vegan:en:, vegetarian:en: and allergens:en: property lines.",
+      "reused": false,
+      "proposed_by": "claude",
+      "fetch": {
+       "status": 200,
+       "record": "fetches/001.json",
+       "sha256": "0f99307a5d3d1951731ecabed8c2604cf99c1004eee922f0569298e295f95b7e"
+      },
+      "counted": true,
+      "mapping": {
+       "tool": "import_off_taxonomy",
+       "fields": [
+        {
+         "from": "name line (en: Name, ...)",
+         "to": "Ingredient node id"
+        },
+        {
+         "from": "vegan:en: property line",
+         "to": "Ingredient.vegan"
+        },
+        {
+         "from": "vegetarian:en: property line",
+         "to": "Ingredient.vegetarian"
+        },
+        {
+         "from": "parent line (< en:Parent)",
+         "to": "(:Ingredient)-[:IS_A]->(:Ingredient)"
+        },
+        {
+         "from": "allergens:en: property line",
+         "to": "(:Ingredient)-[:CARRIES]->(:Allergen)"
+        }
+       ],
+       "feeds_facts": [
+        "vegan",
+        "vegetarian",
+        "allergens"
+       ],
+       "used_by_claims": [
+        "hero.badges",
+        "hero.tagline",
+        "faq.allergens",
+        "faq.vegan",
+        "ad.diet",
+        "seo.title",
+        "seo.description",
+        "jsonld.diet",
+        "aeo.answer",
+        "compare.rival",
+        "email.subject"
+       ],
+       "note": "The tool covers only the ingredient taxonomy, so the US list of major food allergens has no tool and is not imported.",
+       "proposed_by": "claude"
+      }
+     },
+     {
+      "source_id": "fda-food-allergies",
+      "url": "https://www.fda.gov/food/food-labeling-nutrition/food-allergies",
+      "licence": "unknown (US government work, generally public domain)",
+      "why_this": "This is the official FDA statement of the major food allergens that US labels must declare.",
+      "reused": false,
+      "proposed_by": "claude",
+      "fetch": {
+       "status": 404,
+       "record": "fetches/002.json",
+       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "counted": false,
+      "mapping": null
+     }
+    ]
+   },
+   {
+    "id": "gluten-free-rule",
+    "what": "The US rule for a gluten-free claim, and proof that the bar is certified gluten-free.",
+    "why": "Badges, ads, SEO titles and JSON-LD say certified gluten-free. That claim needs the FDA definition (under 20 ppm gluten) and the certificate itself.",
+    "note": "The FDA rule covers the term gluten-free only. The certificate comes from a certifier such as GFCO, which is not on an allowed host. The client brand must supply the certificate, or the word certified should be dropped. No import tool reads this yet.",
+    "proposed_by": "claude",
+    "sources": [
+     {
+      "source_id": "fda-gluten-free-labeling",
+      "url": "https://www.fda.gov/food/food-allergensgluten-free-guidance-documents-regulatory-information/gluten-free-labeling-foods",
+      "licence": "unknown (US government work, generally public domain)",
+      "why_this": "This is the official FDA page for the gluten-free labeling rule in the US market.",
+      "reused": false,
+      "proposed_by": "claude",
+      "fetch": {
+       "status": 404,
+       "record": "fetches/003.json",
+       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "counted": false,
+      "mapping": null
+     }
+    ]
+   },
+   {
+    "id": "fda-allergen-recalls",
+    "what": "FDA food enforcement records, mainly recalls for undeclared allergens in snack bars and their ingredients.",
+    "why": "These records link real recalls to the ingredients and allergens the claims rely on. They help check allergen claims and the rival comparison against known risks.",
+    "note": "These are read by fetch_openfda_recalls and import_openfda_recalls. Firm and address fields are never written.",
+    "proposed_by": "claude",
+    "sources": [
+     {
+      "source_id": "openfda-food-enforcement",
+      "url": "https://api.fda.gov/food/enforcement.json?limit=1",
+      "licence": "unknown (openFDA states its data is public domain / CC0)",
+      "why_this": "This is the endpoint the existing fetch tool reads.",
+      "reused": false,
+      "proposed_by": "claude",
+      "fetch": {
+       "status": 200,
+       "record": "fetches/004.json",
+       "sha256": "a5ab4b90f355fd9ba17542dae7b88eed98d64240ee88faad059f1cdce033bc8c"
+      },
+      "counted": true,
+      "mapping": {
+       "tool": "import_openfda_recalls",
+       "fields": [
+        {
+         "from": "recall_number",
+         "to": "Recall.id"
+        },
+        {
+         "from": "event_id",
+         "to": "Recall.event_id"
+        },
+        {
+         "from": "classification",
+         "to": "Recall.classification"
+        },
+        {
+         "from": "reason_for_recall",
+         "to": "Recall.reason"
+        },
+        {
+         "from": "report_date",
+         "to": "Recall.report_date"
+        },
+        {
+         "from": "printed ingredient list",
+         "to": "(:Recall)-[:LISTS]->(:Ingredient) and Recall.has_list"
+        },
+        {
+         "from": "undeclared allergen named in reason_for_recall",
+         "to": "(:Recall)-[:UNDECLARED]->(:Allergen)"
+        }
+       ],
+       "feeds_facts": [],
+       "used_by_claims": [],
+       "note": "Recall records are stored as evidence only and feed none of the listed facts; firm, address and description fields are never written.",
+       "proposed_by": "claude"
+      }
+     },
+     {
+      "source_id": "openfda-food-enforcement-docs",
+      "url": "https://open.fda.gov/apis/food/enforcement/",
+      "licence": "unknown (openFDA states its data is public domain / CC0)",
+      "why_this": "This is the official field documentation for recall_number, classification and reason_for_recall.",
+      "reused": false,
+      "proposed_by": "claude",
+      "fetch": {
+       "status": 200,
+       "record": "fetches/005.json",
+       "sha256": "8b2f518fd163d44d1b48522eac6c22b6dad1a057821e8457ce311abbb8af0e72"
+      },
+      "counted": true,
+      "mapping": {
+       "tool": "none",
+       "fields": [],
+       "feeds_facts": [],
+       "used_by_claims": [],
+       "note": "no tool for this source",
+       "proposed_by": "claude"
+      }
+     }
+    ]
+   },
+   {
+    "id": "products-and-rivals",
+    "what": "Real snack bar products by barcode, with name, ingredient list, allergens and labels. This covers the demo bar and the rival bars.",
+    "why": "The name, the recipe behind the diet facts, and rival_name, rival_allergens and rival_vegan for the comparison block all need a real product record.",
+    "note": "load_products already reads data/catalogue/bars.json, which is built from Open Food Facts. No source found for rival_price, because Open Food Facts has no reliable US prices. The client must supply rival prices with date and retailer, or the price comparison should be dropped.",
+    "proposed_by": "claude",
+    "sources": [
+     {
+      "source_id": "off-data-exports",
+      "url": "https://world.openfoodfacts.org/data",
+      "licence": "ODbL for the database, DbCL for contents, CC BY-SA for images (as stated by Open Food Facts)",
+      "why_this": "This is the official page for the Open Food Facts product data exports and licence.",
+      "reused": false,
+      "proposed_by": "claude",
+      "fetch": {
+       "status": 200,
+       "record": "fetches/006.json",
+       "sha256": "ebd1bc1c54cea2d474d783214b9d0c26198ee2567835ef0154e4f40cf9b7ba10"
+      },
+      "counted": true,
+      "mapping": {
+       "tool": "load_products",
+       "fields": [
+        {
+         "from": "product code (barcode)",
+         "to": "Product node id"
+        },
+        {
+         "from": "product name",
+         "to": "Product name"
+        },
+        {
+         "from": "ingredient list",
+         "to": "(:Product)-[:CONTAINS]->(:Ingredient)"
+        },
+        {
+         "from": "allergens",
+         "to": "Product allergens diet fact"
+        },
+        {
+         "from": "labels (vegan, vegetarian, gluten-free)",
+         "to": "Product diet facts"
+        }
+       ],
+       "feeds_facts": [
+        "name",
+        "allergens",
+        "vegan",
+        "vegetarian",
+        "certified_gluten_free",
+        "rival_name",
+        "rival_allergens",
+        "rival_vegan"
+       ],
+       "used_by_claims": [
+        "hero.badges",
+        "hero.tagline",
+        "faq.allergens",
+        "faq.vegan",
+        "ad.diet",
+        "seo.title",
+        "seo.description",
+        "jsonld.diet",
+        "aeo.answer",
+        "compare.rival",
+        "email.subject"
+       ],
+       "note": "The tool reads data/catalogue/bars.json rather than this page, and Open Food Facts carries no prices, so rival_price and the pricing facts need another source.",
+       "proposed_by": "claude"
+      }
+     },
+     {
+      "source_id": "off-api-docs",
+      "url": "https://wiki.openfoodfacts.org/API",
+      "licence": "unknown (Open Food Facts states ODbL for its data)",
+      "why_this": "These docs show how to read a single product by barcode for the demo bar and each rival.",
+      "reused": false,
+      "proposed_by": "claude",
+      "fetch": {
+       "status": 200,
+       "record": "fetches/007.json",
+       "sha256": "b673df58d9fc2482a23dce67b8072fdf095da4d1e15947a2b9b8f41b8294d140"
+      },
+      "counted": true,
+      "mapping": {
+       "tool": "none",
+       "fields": [],
+       "feeds_facts": [],
+       "used_by_claims": [],
+       "note": "no tool for this source",
+       "proposed_by": "claude"
+      }
+     }
+    ]
+   },
+   {
+    "id": "commerce-and-reviews",
+    "what": "The client's own commerce data: price, MRP, savings, shipping fee and free-shipping threshold, return days, stock and reviews.",
+    "why": "Price, offer, shipping, returns, JSON-LD offer, ads, email and proof blocks state these numbers.",
+    "note": "No source found. These facts belong to the client brand's store, and no public source holds them. As an agency, get a signed data file from the brand and load it through data/demo/*.json. Reviews must be real and from the store, not demo values. EMI and MRP are India-market terms. For the US, consider dropping pricing.emi and using list price instead of MRP.",
+    "proposed_by": "claude",
+    "sources": []
+   },
+   {
+    "id": "structured-data-vocab",
+    "what": "Schema.org types and properties for the offer, diet, product and rating markup.",
+    "why": "The jsonld.offer and jsonld.diet claims, and any review markup, must use valid schema.org terms such as Offer, availability and RestrictedDiet.",
+    "note": "This is a vocabulary only, not facts. No import tool reads it yet.",
+    "proposed_by": "claude",
+    "sources": [
+     {
+      "source_id": "schema-offer",
+      "url": "https://schema.org/Offer",
+      "licence": "CC BY-SA 3.0 (as stated by schema.org)",
+      "why_this": "It defines price, priceCurrency and availability for jsonld.offer.",
+      "reused": false,
+      "proposed_by": "claude",
+      "fetch": {
+       "status": 200,
+       "record": "fetches/008.json",
+       "sha256": "ab240e1902bd9f4b64d40735c1f037a3bfd091898ea0e8ee82c8ae3815a9b990"
+      },
+      "counted": true,
+      "mapping": {
+       "tool": "none",
+       "fields": [],
+       "feeds_facts": [],
+       "used_by_claims": [],
+       "note": "no tool for this source",
+       "proposed_by": "claude"
+      }
+     },
+     {
+      "source_id": "schema-restricted-diet",
+      "url": "https://schema.org/RestrictedDiet",
+      "licence": "CC BY-SA 3.0 (as stated by schema.org)",
+      "why_this": "It defines VeganDiet, VegetarianDiet and GlutenFreeDiet for jsonld.diet.",
+      "reused": false,
+      "proposed_by": "claude",
+      "fetch": {
+       "status": 200,
+       "record": "fetches/009.json",
+       "sha256": "6d7e61ba2f03e8bc2c7448c341f031d61269cf1fd821bfb5613715e0a7db8125"
+      },
+      "counted": true,
+      "mapping": {
+       "tool": "none",
+       "fields": [],
+       "feeds_facts": [],
+       "used_by_claims": [],
+       "note": "no tool for this source",
+       "proposed_by": "claude"
+      }
+     },
+     {
+      "source_id": "schema-aggregate-rating",
+      "url": "https://schema.org/AggregateRating",
+      "licence": "CC BY-SA 3.0 (as stated by schema.org)",
+      "why_this": "It defines ratingValue and reviewCount for review markup.",
+      "reused": false,
+      "proposed_by": "claude",
+      "fetch": {
+       "status": 200,
+       "record": "fetches/010.json",
+       "sha256": "b110639bdfcf381005f69ce18e849d2b94118dd88dde362fe5ade7e4eec9b498"
+      },
+      "counted": true,
+      "mapping": {
+       "tool": "none",
+       "fields": [],
+       "feeds_facts": [],
+       "used_by_claims": [],
+       "note": "no tool for this source",
+       "proposed_by": "claude"
+      }
+     }
+    ]
+   }
+  ],
+  "answers": []
+ },
+ "ledger": {
+  "needs_held": 0.758576,
+  "needs": 0.094276,
+  "mapping_held": 0.37879,
+  "mapping": 0.050796,
+  "total": 0.145072
+ },
+ "models": {
+  "needs": "claude-opus-5-5",
+  "mapping": "claude-sonnet-5-5"
+ }
+}

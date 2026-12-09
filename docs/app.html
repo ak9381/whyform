@@ -19,17 +19,21 @@
     <li data-s="gate"><span>Code</span></li><li data-s="brief"><span>Brief</span></li><li data-s="plan"><span>Plan</span></li><li data-s="check"><span>Check</span></li><li data-s="load"><span>Load</span></li>
   </ol>
   <span class="spacer"></span>
-  <p class="meter" id="meter" hidden aria-label="Cost so far"><span class="odo" id="odo" aria-hidden="true"></span><span class="sr-only" id="odoText"></span><span class="meter-cap">of <span class="mono" id="capText">$2.50</span></span></p>
+  <div class="meter" id="meter" hidden>
+    <p class="meter-row"><span class="odo" id="odo" aria-hidden="true"></span><span class="meter-cap">spent of <span class="mono">$2.50</span></span></p>
+    <p class="held mono" id="held" aria-hidden="true"></p>
+    <span class="sr-only" id="odoText"></span>
+  </div>
   <a class="pill small ghost" href="#connect">Use your own Claude</a>
 </header>
 <p class="sr-only" id="live" aria-live="polite"></p>
 
 <main>
 <section class="stage" id="sGate" aria-labelledby="gateTitle">
-  <h1 id="gateTitle" tabindex="-1">Have a code?</h1>
+  <h1 id="gateTitle" tabindex="-1">Have a code?<span class="l2">It starts your run.</span></h1>
   <form id="gateForm" class="gate" novalidate>
     <label class="code-field"><span class="sr-only">Invite code, 32 letters and numbers</span>
-      <input id="code" class="mono" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="40" placeholder="32 letters and numbers" aria-describedby="gateErr">
+      <input id="code" class="mono" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="35" placeholder="32 letters and numbers" aria-describedby="gateErr">
     </label>
     <div class="ticks" id="ticks" aria-hidden="true"></div>
     <div class="human" id="humanGate"></div>
@@ -40,14 +44,17 @@
 
 <section class="stage" id="sBrief" hidden aria-labelledby="briefTitle">
   <p class="code-pill mono" id="codePill"></p>
-  <h1 id="briefTitle" tabindex="-1">What are you selling?</h1>
+  <h1 id="briefTitle" tabindex="-1">What are you selling?<span class="l2">Claude finds the sources.</span></h1>
   <form id="briefForm" class="brief" novalidate>
     <label class="f"><span>Product</span><input id="bSells" maxlength="80" placeholder="snack bars" autocomplete="off" required></label>
     <div class="f" role="group" aria-labelledby="mkLabel"><span id="mkLabel">Market</span>
-      <div class="seg"><button type="button" class="pill small" data-mk="US" aria-pressed="true">US</button><button type="button" class="pill small" data-mk="India" aria-pressed="false">India</button></div>
+      <div class="mks">
+        <button type="button" class="brief-mk" data-mk="US" aria-pressed="true"><b><span class="glyph" aria-hidden="true">$</span> US</b></button>
+        <button type="button" class="brief-mk" data-mk="India" aria-pressed="false"><b><span class="glyph" aria-hidden="true">&#8377;</span> India</b></button>
+      </div>
     </div>
-    <label class="f"><span>Your note to Claude</span><textarea id="bNote" maxlength="600" rows="3" placeholder="We make oat bars and want every claim checked." required></textarea></label>
-    <p class="cap-line"><span class="chip">Food only</span> <span>Stops at <span class="mono">$2.50</span>.</span></p>
+    <label class="f"><span>Your note to Claude</span><textarea id="bNote" maxlength="600" rows="2" placeholder="We make oat bars and want every claim checked." required></textarea></label>
+    <p class="cap-line mono">Food only. Stops at $2.50.</p>
     <button class="pill red wide" type="submit" id="briefGo">Plan it</button>
     <p class="err" id="briefErr" aria-live="polite"></p>
   </form>
@@ -61,47 +68,48 @@
   </div>
   <div class="plan-grid">
     <div class="left">
-      <details class="trace" id="trace" open><summary id="traceSum">Live steps</summary><ol id="traceList"></ol></details>
-      <ol class="items" id="items" aria-label="Sources to check"></ol>
       <div class="next" id="next" hidden>
         <ol class="steps"><li class="done">Sources approved</li><li>Load into Relate</li><li>Check every fact has a source</li><li>Open in the studio</li></ol>
         <p class="soft" id="nextLine"></p>
       </div>
+      <details class="trace live" id="trace" open><summary id="traceSum">Live steps</summary>
+        <button class="earlier mono" type="button" id="earlier" hidden></button>
+        <ol id="traceList"></ol>
+      </details>
+      <ol class="items" id="items" aria-label="Sources to check"></ol>
+      <div class="human-box" id="humanBox" hidden><p class="soft small">One human check, then your verdicts are sent.</p><div class="human" id="humanApprove"></div></div>
+      <p class="revise" id="revise" hidden><span class="soft small">Set something aside? Claude can revise once.</span> <button class="pill small ghost" type="button" id="reviseBtn">Ask Claude to revise</button></p>
     </div>
     <div class="graph dots" id="graphBox"><svg id="graph" viewBox="0 0 1100 640" role="img" aria-label="Your graph, filling as Claude plans"></svg></div>
   </div>
   <div class="plan-foot" id="planFoot" hidden>
-    <p class="judged mono" id="judged"></p>
-    <div class="human" id="humanApprove" hidden></div>
-    <button class="pill ghost" type="button" id="reviseBtn" hidden>Ask Claude to revise</button>
+    <p class="judged"><span class="pips" id="pips" aria-hidden="true"></span><span class="mono" id="judged"></span><span class="hint" id="hint"></span></p>
     <button class="pill" type="button" id="loadBtn" disabled>Load approved</button>
     <p class="err" id="planErr" aria-live="polite"></p>
   </div>
 </section>
-
 </main>
 
 <section class="connect" id="connect" aria-labelledby="connectTitle">
-  <h2 id="connectTitle">Use your own Claude.</h2>
-  <p class="soft">Paste one line. Your Claude plans, you approve here.</p>
-  <svg class="shake" id="shake" viewBox="0 0 560 80" aria-hidden="true">
+  <h2 id="connectTitle">Use your own Claude.<span class="l2">You approve here.</span></h2>
+  <p class="soft">Paste one line. Your Claude plans the sources.</p>
+  <svg class="shake" id="shake" viewBox="0 0 560 90" aria-hidden="true">
     <line class="sh-base" x1="80" y1="40" x2="480" y2="40"/>
     <line class="sh-edge" id="shEdge" x1="80" y1="40" x2="480" y2="40"/>
-    <circle class="sh-node you" cx="80" cy="40" r="9"/><circle class="sh-node wf" cx="480" cy="40" r="9"/>
-    <text x="80" y="72" text-anchor="middle">Your Claude</text><text x="480" y="72" text-anchor="middle">Whyform</text>
+    <circle class="sh-wait" cx="280" cy="40" r="5"/>
+    <circle class="sh-node you" cx="80" cy="40" r="14"/><circle class="sh-node wf" cx="480" cy="40" r="14"/>
+    <text x="80" y="80" text-anchor="middle">Your Claude</text><text x="480" y="80" text-anchor="middle">Whyform</text>
   </svg>
   <div class="tabs" role="tablist" aria-label="Your client">
     <button class="pill small" role="tab" id="tabCode" aria-selected="true" aria-controls="panCode">Claude Code</button>
     <button class="pill small" role="tab" id="tabDesk" aria-selected="false" aria-controls="panDesk" tabindex="-1">Claude Desktop</button>
   </div>
   <div class="pan" id="panCode" role="tabpanel" aria-labelledby="tabCode">
-    <pre class="snip"><code id="snipCode"></code></pre>
-    <button class="pill small copy" type="button" data-copy="snipCode">Copy</button>
+    <div class="snip-box"><pre class="snip wrap"><code id="snipCode"></code></pre><button class="pill small copy" type="button" data-copy="snipCode">Copy</button></div>
   </div>
   <div class="pan" id="panDesk" role="tabpanel" aria-labelledby="tabDesk" hidden>
-    <p class="soft small">Settings, Developer, Edit config. Then restart.</p>
-    <pre class="snip"><code id="snipDesk"></code></pre>
-    <button class="pill small copy" type="button" data-copy="snipDesk">Copy</button>
+    <p class="soft small">Settings, Developer, Edit config: <span class="mono">~/Library/Application Support/Claude/claude_desktop_config.json</span></p>
+    <div class="snip-box"><pre class="snip"><code id="snipDesk"></code></pre><button class="pill small copy" type="button" data-copy="snipDesk">Copy</button></div>
   </div>
   <p class="soft small" id="shakeLine">Then ask: plan a page for my granola bar.</p>
 </section>

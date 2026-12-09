@@ -27,6 +27,19 @@ export function spent(lines) {
   return round6(lines.reduce((sum, x) => sum + (x.status === 'settled' || !settled.has(x.id) ? x.usd : 0), 0));
 }
 
+// The part of spent() that is a worst case still held for a call in flight (a reservation with no settled line).
+export function held(lines) {
+  const settled = new Set(lines.filter(x => x.status === 'settled').map(x => x.id));
+  return round6(lines.reduce((sum, x) => sum + (x.status === 'reserved' && !settled.has(x.id) ? x.usd : 0), 0));
+}
+
+// A fetch event names the host it read, so the page can hang it on the graph before the plan lands.
+export function fetchEvent(url, status) {
+  let h = '';
+  try { h = new URL(url).host.replace(/^www\./, ''); } catch { /* not a URL */ }
+  return { text: status === 200 ? `Read ${h}.` : `${h} did not answer (${status}). Not used.`, host: h, status };
+}
+
 // gate.items: every (item, kind) the owner can decide on.
 export const planItems = p => p.needs.flatMap(n => n.sources.flatMap(s =>
   [[s.source_id, 'source'], ...(s.mapping ? [[`${s.source_id}.mapping`, 'mapping']] : [])]));
@@ -64,10 +77,10 @@ export class RunCore {
 
   stamp() { return new Date(this.now()).toISOString().slice(0, 19) + 'Z'; } // runs.now()
 
-  async note(step, text) {
+  async note(step, text, extra = {}) {
     const meta = await this.store.get('meta');
     if (!meta) return; // wiped while a step ran
-    meta.events.push({ at: this.stamp(), step, text });
+    meta.events.push({ at: this.stamp(), step, text, ...extra });
     await this.store.put('meta', meta);
   }
 
@@ -98,10 +111,10 @@ export class RunCore {
   async get() {
     const run = await this.store.get('run.json');
     if (!run) return no(404, NO_RUN);
-    const meta = await this.store.get('meta'), hosted = run.planner === 'hosted';
+    const meta = await this.store.get('meta'), hosted = run.planner === 'hosted', ledger = await this.store.get('ledger.jsonl');
     return { ok: true, run: {
       id: run.id, planner: run.planner, state: run.status, started_at: run.started_at, events: meta.events,
-      cost_usd: spent(await this.store.get('ledger.jsonl')), ...(meta.error ? { error: meta.error } : {}),
+      cost_usd: spent(ledger), held_usd: held(ledger), ...(meta.error ? { error: meta.error } : {}),
       brief: await this.store.get('brief.json'), plan: (await this.store.get('plan.json')) ?? null, plan_sha: meta.plan_sha ?? null,
       approvals: await this.store.get('approvals.jsonl'),
       left: hosted ? { revises: CAPS.revisesPerRun - meta.revises, asks: CAPS.asksPerRun - meta.asks }
@@ -129,7 +142,8 @@ export class RunCore {
         onCall: rec => this.saveCall(rec),
         get: async (url, hosts) => {
           const rec = await this.record(url, hosts, { fetch: this.http });
-          await this.note('fetch', `Fetched a source: ${rec.status}.`);
+          const ev = fetchEvent(url, rec.status);
+          await this.note('fetch', ev.text, { host: ev.host, status: ev.status });
           return rec;
         } });
     } catch (e) {
@@ -194,7 +208,7 @@ export class RunCore {
         open = { id: randomHex(6), usd: round6(usd), ...info };
         await add({ id: open.id, at: this.stamp(), run: runId, step: info.step, model: info.model, status: 'reserved',
           input_tokens: info.input_tokens, max_tokens: info.max_tokens, usd: open.usd });
-        await this.note(info.step, `Asking ${info.model} (${info.step}).`);
+        await this.note(info.step, `Asking ${info.model} (${info.step}).`, { model: info.model });
         return r;
       },
       settle: async (id, usd, info = {}) => {
@@ -292,7 +306,10 @@ export class RunCore {
     if (!this.inflight.has(url) && !(await this.store.get(file))) {
       this.inflight.add(url);
       try { await this.store.put(file, await this.record(url, [], { fetch: this.http })); } finally { this.inflight.delete(url); }
-      if (fresh) await this.note('fetch', `Fetched a source: ${(await this.store.get(file)).status}.`);
+      if (fresh) {
+        const ev = fetchEvent(url, (await this.store.get(file)).status);
+        await this.note('fetch', ev.text, { host: ev.host, status: ev.status });
+      }
     }
     const rec = await this.store.get(file);
     if (!rec) return no(409, 'That URL is still being fetched. Try again in a moment.');

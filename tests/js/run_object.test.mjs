@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { AccountsCore, CAPS, app, sha256 } from '../../app-worker/src/app.js';
-import { RunCore, MCP_BY, spent } from '../../app-worker/src/run.js';
+import { RunCore, MCP_BY, spent, held, fetchEvent } from '../../app-worker/src/run.js';
 import { runFile, validatePlan } from '../../app-worker/src/plan-core.js';
 import { textOf } from '../../app-worker/src/planner.js';
 import { newCode } from '../../app-worker/scripts/invite.mjs';
@@ -97,6 +97,13 @@ test('hosted: the alarm runs one plan pass; receipts are the CLI files, byte for
   // progress: created, started, two calls, ten fetches, ready
   assert.deepEqual(view.events.map(e => e.step), ['new', 'plan', 'plan.needs', ...Array(10).fill('fetch'), 'plan.mapping', 'planned']);
   assert.equal(view.events.at(-1).text, 'The plan is ready: 18 items to review.');
+  // fetch events name the host they read; call events name the model; nothing is held once both calls settled
+  const fetched = view.events.filter(e => e.step === 'fetch');
+  assert.ok(fetched.every(e => e.host && !/^www\./.test(e.host) && typeof e.status === 'number'));
+  assert.deepEqual(fetched.map(e => e.status), FETCHES.map(f => f.status));
+  assert.ok(fetched.some(e => e.text === `Read ${e.host}.`));
+  assert.deepEqual(view.events.filter(e => e.model).map(e => e.model), ['claude-opus-5-5', 'claude-sonnet-5-5']);
+  assert.equal(view.held_usd, 0);
   // logs: method, run, step, state, cost; never the brief or the plan
   assert.deepEqual(logs.map(l => JSON.parse(l)), [{ m: 'alarm', run: 'food-001', step: 'plan', state: 'planned', usd: 0.145072 }]);
   assert.equal(JSON.stringify(ledger).includes(ENV.ANTHROPIC_API_KEY), false);
@@ -399,3 +406,14 @@ test('routes: an MCP run is read with its token or secret; approvals need the se
 test('spent counts an open reservation at its worst case, as ledger.py does', () => {
   assert.equal(spent([{ id: 'a', status: 'reserved', usd: 1 }, { id: 'a', status: 'settled', usd: 0.2 }, { id: 'b', status: 'reserved', usd: 0.5 }]), 0.7);
 });
+
+test('run: held_usd is the worst case of a call still in flight, so a page can show spent and held apart', () => {
+  const lines = [{ id: 'a', status: 'reserved', usd: 0.758576 }, { id: 'a', status: 'settled', usd: 0.094276 }, { id: 'b', status: 'reserved', usd: 0.37879 }];
+  assert.equal(held(lines), 0.37879);
+  assert.equal(spent(lines), 0.473066);
+  assert.equal(round(spent(lines) - held(lines)), 0.094276);
+  assert.equal(held(lines.slice(0, 2)), 0);
+  assert.deepEqual(fetchEvent('https://www.fda.gov/food/x', 404), { text: 'fda.gov did not answer (404). Not used.', host: 'fda.gov', status: 404 });
+  assert.deepEqual(fetchEvent('https://api.fda.gov/food/enforcement.json', 200), { text: 'Read api.fda.gov.', host: 'api.fda.gov', status: 200 });
+});
+const round = x => Math.round(x * 1e6) / 1e6;
