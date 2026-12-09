@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Smart canvas scratch page</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Public+Sans:wght@400..800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../docs/css/whyform.css">
+<link rel="stylesheet" href="../docs/css/smart.css">
+<style>body { margin: 0; background: #14110f; } #c { max-width: 1280px; margin: 0 auto; } #bench { color: #a39a90; font: 12px var(--mono); padding: 8px 16px; white-space: pre-wrap; }</style>
+</head>
+<body>
+<!-- Dev page for docs/js/smart.js alone (Task 66). ?mini=1 for the landing form, ?cold=n fetches the graph and wasm afresh, ?bench=1 runs a scripted drag. -->
+<div id="c"><p class="sc-status" style="color:#a39a90;font:12px monospace;padding:16px">Loading the graph · relate-wasm 1.5.0</p></div>
+<p id="bench"></p>
+<script type="module">
+import { Whyform } from '../docs/js/engine.js';
+import { SmartCanvas } from '../docs/js/smart.js';
+const q = new URLSearchParams(location.search), v = q.has('cold') ? `?v=${q.get('cold')}-${Date.now()}` : '';
+const wf = await Whyform.load({ graphUrl: `../docs/data/graph.json${v}`, wasmUrl: `../docs/vendor/relate/relate_bg.wasm${v}` });
+const frames = [];
+const sc = new SmartCanvas(document.querySelector('#c'), { wf, pid: q.get('pid') || 'daybreak-bar-us', viewer: q.get('viewer') || 'allergy-parent', mini: q.has('mini'),
+  onModel: q.has('mini') ? null : () => {}, onDesign: f => frames.push(f) });
+// navigation start to the first frame painted with the ring ready to take a drag
+requestAnimationFrame(() => requestAnimationFrame(() => { window.readyMs = performance.now(); document.querySelector('#bench').textContent = `ready for a drag ${window.readyMs.toFixed(0)} ms after navigation start`; }));
+Object.assign(window, { sc, wf, frames });
+// A scripted drag with real pointer events: one move per animation frame along a diagonal and back; reports JS frame time and frame to frame time.
+window.bench = async (steps = 120) => {
+  const svg = document.querySelector('.sc-host svg'), r = svg.getBoundingClientRect(), ev = (t, x, y) => svg.dispatchEvent(new PointerEvent(t, { clientX: x, clientY: y, pointerId: 1, bubbles: true }));
+  svg.setPointerCapture = () => {};
+  const pct = (xs, p) => [...xs].sort((a, b) => a - b)[Math.max(0, Math.ceil(p * xs.length) - 1)], at = i => [r.left + r.width * (0.15 + 0.7 * i / steps), r.top + r.height * (0.2 + 0.6 * i / steps)];
+  const run = async () => { frames.length = 0; const gaps = []; let last = 0; ev('pointerdown', ...at(0));
+    for (let i = 1; i <= steps; i++) { ev('pointermove', ...at(i)); const t = await new Promise(requestAnimationFrame); if (last) gaps.push(t - last); last = t; }
+    ev('pointerup', ...at(steps)); await new Promise(requestAnimationFrame);
+    const un = frames.filter(f => !f.cached).map(f => f.ms), ca = frames.filter(f => f.cached).map(f => f.ms), f2 = x => +x.toFixed(1);
+    return { frames: frames.length, uncached: { n: un.length, p50: f2(pct(un, .5) ?? 0), p95: f2(pct(un, .95) ?? 0) }, cached: { n: ca.length, p50: f2(pct(ca, .5) ?? 0), p95: f2(pct(ca, .95) ?? 0) },
+      frame_to_frame: { p50: f2(pct(gaps, .5)), p95: f2(pct(gaps, .95)) } }; };
+  const first = await run(), again = await run(); // the second pass crosses the same cells, now kept
+  const out = { first_pass: first, second_pass_all_cells_kept: again };
+  document.querySelector('#bench').textContent += '\n' + JSON.stringify(out);
+  return out;
+};
+if (q.has('bench')) window.benchResult = await window.bench();
+</script>
+</body>
+</html>
