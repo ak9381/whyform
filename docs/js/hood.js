@@ -354,9 +354,7 @@ const TEMPLATE = `
   <p class="hood-out" data-h="out" role="status"></p>
   <div class="hood-table" data-h="table" tabindex="0" role="region" aria-label="Query result" hidden></div>
   <p class="hood-say hood-plain" data-h="plain" hidden></p>
-  <p class="hood-note">Typed queries run in this tab on the console's own copy. Nothing typed here is sent anywhere.</p>
-  <p class="hood-note">Guards: read-only, 2,048 characters, 8 hops, 200 rows, 2 s. Every relationship one way (all -> or all <-). Every pattern joined, or matched by id.</p>
-  <details class="hood-note"><summary>How queries run</summary>Presets run on this page's engine, as the engine runs them. Typed queries get the hosted MCP server's limits and run on a second copy in a worker, kept in step by replaying this page's writes; one that passes 2 s is ended.</details>
+  <details class="hood-note"><summary>Runs in this tab. Nothing is sent.</summary><p>Typed queries run in this tab on the console's own copy. Nothing typed here is sent anywhere.</p><p>Guards: read-only, 2,048 characters, 8 hops, 200 rows, 2 s. Every relationship one way (all -> or all <-). Every pattern joined, or matched by id.</p><p>Presets run on this page's engine, as the engine runs them. Typed queries get the hosted MCP server's limits and run on a second copy in a worker, kept in step by replaying this page's writes; one that passes 2 s is ended.</p></details>
 </section>
 <section class="hood-block" aria-labelledby="hoodImpH">
   <h3 id="hoodImpH">Impact</h3>

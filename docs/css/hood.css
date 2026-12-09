@@ -94,3 +94,7 @@ details.hood-note { margin-top: 4px; }
   .hood-log button { padding: 11px 8px; }
   .hood-hint { display: none; }
 }
+/* the console's notes fold into one line; the guards are one click away */
+details.hood-note { margin-top: 12px; }
+details.hood-note p { margin: 6px 0 0; }
+.hood-note summary:focus-visible { outline: 2px solid var(--wf-blue); outline-offset: 2px; border-radius: 4px; }

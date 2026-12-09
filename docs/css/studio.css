@@ -928,3 +928,18 @@ body[data-step="design"] .hood-run:hover { background: #fff; }
 #stepGraph .step-head h1 { font-size: clamp(34px, 3.4vw, 50px); }
 #stepGraph .step-head .l2 { font-size: clamp(26px, 2.6vw, 38px); }
 #stepGraph .graph-host { height: clamp(320px, calc(100vh - 446px), 760px); }
+
+/* Redesign, 9 Dec: fewer words, bigger signals. */
+/* Keep it true: the hop one hop stops at is named on the line itself, the walk's dots are bigger. */
+.chain li i { width: 14px; height: 14px; }
+.chain li.x::after { content: '\2715  1 hop: nothing'; content: '\2715  1 hop: nothing' / ''; left: 50%; transform: translateX(-50%); top: -22px; white-space: nowrap; font: 12px var(--mono); color: var(--wf-ink-soft); }
+.ch-hops { font-size: 13px; font-weight: 500; }
+.tt-big span { font: 400 22px/1.1 var(--serif); }
+/* Design, model view: the four boxes span the column and the numbers lead. */
+.model-view { max-width: none; }
+.mv-flow b { font-size: 44px; }
+.mv-flow li { min-height: 112px; }
+.mv-limit { color: var(--sc-dim); }
+@media (max-width: 600px) { .mv-flow b { font-size: 30px; } .mv-flow li { min-height: 76px; } }
+/* a phone: the two middle hop names would touch, so the second sits above its dot */
+@media (max-width: 600px) { .chain li:nth-child(3) i[data-n]::after { top: -20px; } .chain li.x::after { font-size: 11px; } }
