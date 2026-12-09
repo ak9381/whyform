@@ -251,7 +251,7 @@ class Studio(Loop):
         js = ("import { planItems, approvalsJsonl } from './docs/js/sources.js'; import fs from 'node:fs';"
               "const plan = JSON.parse(fs.readFileSync(process.argv[1]));"
               "const ds = planItems(plan).map((x, i) => ({ item: x.item, kind: x.kind, at: '2026-12-09T10:00:00Z',"
-              "  decision: ['approve', 'reject', 'use', 'ask'][i % 4], note: ['', 'too old', 'https://www.fda.gov/food', 'why?'][i % 4] }));"
+              "  decision: ['approve', 'reject', 'use', 'ask', 'reject'][i % 5], note: ['', 'too old', 'https://www.fda.gov/food', 'why?', 'blocked'][i % 5] }));"
               "process.stdout.write(approvalsJsonl(ds));")
         out = subprocess.run(['node', '--input-type=module', '-e', js, str(self.tmp / name / 'plan.json')], cwd=ROOT,
                              capture_output=True, text=True, check=True).stdout
@@ -259,8 +259,31 @@ class Studio(Loop):
         f.write_text(out)
         with redirect_stdout(io.StringIO()):
             lines = gate.approve(name, from_file=f)
-        self.assertEqual([x['decision'] for x in lines], ['approve', 'reject', 'use', 'ask', 'approve'])
+        self.assertEqual([x['decision'] for x in lines], ['approve', 'reject', 'use', 'ask', 'reject'])  # the fifth was not fetched: no approve
         self.assertEqual({(x['via'], x['by']) for x in lines}, {('studio', 'owner')})
+
+    def test_a_source_that_was_not_fetched_cannot_be_approved(self):
+        name = self.loop_run(approvals=False)
+        p = runs.read_json(self.tmp / name / 'plan.json')
+        dead = sorted(gate.unfetched(p))
+        self.assertTrue(dead)
+        f = self.tmp / 'a.jsonl'
+        f.write_text(json.dumps({'item': 'off', 'kind': 'source', 'decision': 'approve', 'note': ''}) + '\n'
+                     + json.dumps({'item': dead[0], 'kind': 'source', 'decision': 'approve', 'note': ''}) + '\n')
+        with self.assertRaisesRegex(ValueError, f'{dead[0]}: Not fetched. Nothing to approve.'):
+            gate.approve(name, from_file=f)
+        self.assertFalse((self.tmp / name / 'approvals.jsonl').exists())  # all or none: the good line is not written either
+        f.write_text(json.dumps({'item': dead[0], 'kind': 'source', 'decision': 'reject', 'note': 'not fetched'}) + '\n')
+        out = io.StringIO()
+        with redirect_stdout(out):
+            self.assertEqual(gate.approve(name, from_file=f)[0]['decision'], 'reject')
+        answers = iter(['approve', 'reject not there'] + [''] * 20)  # typed at the prompt: refused, asked again
+        with mock.patch('builtins.input', lambda prompt='': next(answers) if prompt == f'{dead[0]} > ' else ''), redirect_stdout(out):
+            lines = gate.approve(name)
+        self.assertEqual([(x['item'], x['decision']) for x in lines], [(dead[0], 'reject')])
+        self.assertIn(gate.NOT_FETCHED, out.getvalue())
+        ok = {'fetch': {'status': 200, 'sha256': 'x'}, 'source_id': 'a'}
+        self.assertEqual(gate.unfetched({'needs': [{'sources': [ok, dict(ok, fetch=None), dict(ok, source_id='b', fetch={'status': 200, 'sha256': gate.EMPTY})]}]}), {'b'})
 
     def test_a_file_without_the_studio_marker_is_recorded_as_a_file(self):
         name = self.loop_run(approvals=False)

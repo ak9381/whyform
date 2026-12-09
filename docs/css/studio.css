@@ -337,6 +337,12 @@
 .gate-state { font-size: 14px; min-width: 9ch; font-weight: 600; }
 .gate-line, .gate-saved, .gate-open { text-align: center; color: var(--wf-ink-soft); }
 .gate-err { text-align: center; overflow-wrap: anywhere; }
+.gate-ask .gate-err { width: 100%; text-align: left; color: var(--wf-red); font-size: 13px; font-weight: 600; }
+.gate-dead { font-size: 13px; color: var(--wf-ink-soft); }
+.gate-dec .pill:disabled { opacity: .45; cursor: not-allowed; }
+.gate-confirm { border: 1px solid var(--wf-ink); border-radius: 14px; padding: 12px 16px; margin: 12px 0; text-align: center; }
+.gate-confirm p { margin: 0 0 8px; }
+.tile-why-h { font-size: 13px; font-weight: 600; margin: 8px 0 4px; }
 
 /* ---------- the workflow (PROBLEM-AND-UX.md section 3): one column for steps 1 to 4, little text ---------- */
 .reset { position: relative; }

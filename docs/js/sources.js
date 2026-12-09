@@ -8,6 +8,7 @@ export const BUILT_TITLE = 'What this graph was built from';
 export const PICK_LABEL = 'Have a builder run? Open its plan.json to approve it.';
 export const NOT_PLAN = 'This is not a plan the builder wrote.';
 export const CLIENT_LABEL = 'Planned by your own AI client'; // an MCP plan: gate.py label() says the same
+export const NOT_FETCHED = 'Not fetched. Nothing to approve.'; // gate.py refuses the same approve with the same words
 export const PLAN_MAX = 200; // needs; a bigger file is not a plan a person reads item by item
 
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -89,6 +90,33 @@ export function openedLabel(run, plan) {
   return `Plan file you opened, with its run.json: ${planLabel(run, plan)}.`;
 }
 
+// The short Graph chip while a plan is open. It names Claude only when the plan's own run.json shows a real Claude plan;
+// any other opened plan keeps the page's pinned chip.
+export const gateChip = (run, plan) => (run && planLabel(run, plan) === 'proposed by Claude' ? 'Planned by Claude in a recorded run' : 'No AI model ran');
+
+// A source whose recorded fetch did not return 2xx, or returned 0 bytes, has nothing to approve (gate.py unfetched).
+const EMPTY_SHA = 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855';
+export const notFetched = s => Boolean(s.fetch) && (!(s.fetch.status >= 200 && s.fetch.status < 300) || s.fetch.sha256 === EMPTY_SHA);
+
+// The save button never approves: it writes only what was decided, and after a save a second press is a choice.
+export const saveText = (n, saved) => (saved ? 'Saved. Download again' : n ? `Save. ${n} item${n === 1 ? '' : 's'} still undecided` : 'Save approvals');
+
+// The key the tab keeps a plan's decisions under, so a reload or a second plan does not lose them.
+export async function planSha(text) {
+  if (!globalThis.crypto?.subtle) return text; // shortcut: no SubtleCrypto off https and localhost, so the text is its own key
+  return [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)))].map(b => b.toString(16).padStart(2, '0')).join('');
+}
+
+// Decisions read back from the tab: only this plan's items, by the gate's rules, and never an approve of an unfetched source.
+export function keptDecisions(plan, list) {
+  const items = new Map(planItems(plan).map(x => [x.item, x]));
+  return (Array.isArray(list) ? list : []).filter(d => {
+    const x = d && items.get(d.item);
+    if (!x || x.kind !== d.kind || (d.decision === 'approve' && x.kind === 'source' && notFetched(x.source))) return false;
+    try { checkDecision(d.decision, d.note); return true; } catch { return false; }
+  });
+}
+
 // The chip on each source of an opened plan. "Claude proposed" only when run.json shows a real Claude plan.
 export function sourceChip(run, plan, by) {
   if (!run) return `File says: ${by}`;
@@ -102,7 +130,7 @@ export function sourceChip(run, plan, by) {
 export function mappingWords(m) {
   if (!m) return 'No mapping: nothing from this source is imported.';
   const fields = m.fields.map(f => `${f.from} becomes ${f.to}`).join('; ');
-  return `Tool ${m.tool}. ${fields}. Feeds ${m.feeds_facts.join(', ') || 'no fact'}. Used by ${m.used_by_claims.join(', ') || 'no line yet'}.`;
+  return `Tool ${m.tool}. ${fields ? `${fields}. ` : ''}Feeds ${m.feeds_facts.join(', ') || 'no fact'}. Used by ${m.used_by_claims.join(', ') || 'no line yet'}.`;
 }
 
 const day = at => String(at || '').slice(0, 10);

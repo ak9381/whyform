@@ -9,7 +9,7 @@ import { loadCatalogue, touched, facts, lines, apply, cause, allergenPath, barSe
 import { drawRipple } from './ripple.js';
 import { metaTags, sitemapXml, robotsTxt, llmsTxt, brandKit, keywords, keywordsTxt, jsonld as shipJsonld } from './shippack.js';
 import { STEPS, NEXT, BECAUSE, clearStale, applied } from './journey.js';
-import { hostedChip, planItems, checkDecision, approvalsJsonl, proposedChip, mappingWords, runChip, decisionLine, runEvidence, SAVED_NOTE, openedLabel, sourceChip,
+import { hostedChip, planItems, checkDecision, approvalsJsonl, proposedChip, mappingWords, runChip, decisionLine, runEvidence, SAVED_NOTE, openedLabel, sourceChip, gateChip, notFetched, saveText, planSha, keptDecisions, NOT_FETCHED,
   FALLBACK, BUILT_TITLE, PICK_LABEL, NOT_PLAN, isPlan, link, builtFrom, builtFromHtml, designParts } from './sources.js';
 import { nice, plainError, readerName, READER_SHORT, patternName, slotName } from './labels.js';
 import { esc, recipeNotes, recipeRows, rivalNote, whyParts, pathHtml, highlights, causeHtml, barHtml, nodeCard, surfaceOf, askFirst, undoOf,
@@ -231,10 +231,27 @@ function startBrief() {
 
 // ---------- step 2: the plan, the owner's approval, the saved run, then the graph itself ----------
 // Decisions come only from this person's clicks: nothing is decided in advance and nothing is uploaded.
-const gate = { plan: null, brief: null, run: null, decisions: new Map(), editing: null };
+const gate = { plan: null, sha: null, brief: null, run: null, decisions: new Map(), editing: null, saved: false, pending: null };
+// The open plan and its decisions live in this tab (sessionStorage, decisions keyed by the plan's sha), so a reload keeps them.
+const GATE_KEY = 'whyform.gate';
+function persist() {
+  try {
+    sessionStorage.setItem(GATE_KEY, JSON.stringify({ sha: gate.sha, plan: gate.plan, run: gate.run, brief: gate.brief, saved: gate.saved }));
+    sessionStorage.setItem(`${GATE_KEY}.${gate.sha}`, JSON.stringify([...gate.decisions.values()]));
+  } catch { /* no storage: the decisions still live in the page */ }
+}
+function loadDecisions() {
+  let list = [];
+  try { list = JSON.parse(sessionStorage.getItem(`${GATE_KEY}.${gate.sha}`)); } catch { /* none kept */ }
+  gate.decisions = new Map(keptDecisions(gate.plan, list).map(d => [d.item, d]));
+}
+try {
+  const o = JSON.parse(sessionStorage.getItem(GATE_KEY));
+  if (o && isPlan(o.plan)) { Object.assign(gate, { sha: o.sha, plan: o.plan, run: o.run || null, brief: o.brief || null, saved: Boolean(o.saved) }); loadDecisions(); }
+} catch { /* nothing kept */ }
 // run.json counts only when it is the opened plan's own run
 const gateRun = () => (gate.run && gate.plan && gate.run.id === gate.plan.run ? gate.run : null);
-const undecided = () => planItems(gate.plan).filter(x => x.source.counted && !gate.decisions.has(x.item));
+const undecided = () => planItems(gate.plan).filter(x => !gate.decisions.has(x.item));
 const OPEN = `<p class="gate-open"><label>${esc(PICK_LABEL)} Add its run.json and brief.json too.
   <input type="file" id="planFile" accept=".json,application/json" multiple></label></p>`;
 
@@ -246,6 +263,7 @@ function startGraph() {
   $('#graphWhy').classList.toggle('keep', Boolean(gate.plan) && !run); // an opened plan is the action on screen, not a detail
   // only a real, complete Claude run may say Claude planned it
   $('#graphChip').textContent = (hostedText && hostedChip(run)) || (run && run.proposed_by === 'claude' && !run.fixture && !run.scripted ? 'Planned by Claude' : 'No AI model ran'); // #hosted: who planned it; else as pinned
+  if (!run && gate.plan) $('#graphChip').textContent = gateChip(gateRun(), gate.plan); // an opened Claude plan with its run.json says so
   paintTiles();
   drawGraph();
 }
@@ -282,7 +300,7 @@ function paintRun(run) {
       </div>`).join('')}</section>`).join('');
 }
 
-const ASK = { reject: 'Why reject it?', use: 'The https URL of the source to use instead', ask: 'Your question for the planner' };
+const ASK = { reject: 'Why set it aside?', use: 'The https URL of the source to use instead', ask: 'Your question for the planner' };
 
 // No builder run in the graph: what the committed build loaded, each source pinned by the lock file. The graph below is
 // already loaded, so nothing here asks for an approval; opening a plan is the secondary action.
@@ -290,6 +308,7 @@ function paintBuilt() {
   $('#graphHead').textContent = BUILT_TITLE;
   $('#graphLabel').textContent = FALLBACK;
   $('#graphHow').hidden = true;
+  $('#tileWhyHead').hidden = true;
   $('#graphBody').innerHTML = `${builtFromHtml(builtFrom(wf))}${OPEN}<p class="gate-err" id="gateErr" aria-live="polite"></p>`;
   $('#planFile').onchange = openPlan;
 }
@@ -299,16 +318,21 @@ function paintGate() {
   $('#graphHead').textContent = 'Decide on the plan you opened.';
   $('#graphWhy').classList.add('keep');
   $('#graphLabel').textContent = openedLabel(gateRun(), gate.plan);
+  $('#graphChip').textContent = gateChip(gateRun(), gate.plan);
   $('#graphHow').hidden = false;
-  const p = gate.plan, rows = planItems(p);
+  $('#tileWhyHead').hidden = false; // the bullets under it describe the loaded graph, not this plan
+  const p = gate.plan, rows = planItems(p), left = undecided().length;
   const row = x => {
-    const ed = gate.editing?.item === x.item ? gate.editing.decision : null;
+    const ed = gate.editing?.item === x.item ? gate.editing.decision : null, now = gate.decisions.get(x.item)?.decision;
+    const dead = x.kind === 'source' && notFetched(x.source);
     const form = ed ? `<form class="gate-ask" data-d="${ed}"><label>${esc(ASK[ed])} <input name="note" ${ed === 'use' ? 'type="url" placeholder="https://"' : ''} autocomplete="off" required></label>
-      <button class="pill small dark" type="submit">Save</button> <button class="pill small ghost" type="button" data-cancel>Cancel</button></form>` : '';
+      <button class="pill small dark" type="submit">Save</button> <button class="pill small ghost" type="button" data-cancel>Cancel</button><span class="gate-err" role="alert"></span></form>` : '';
     return `<div class="gate-dec" data-item="${esc(x.item)}">
       <span class="gate-state" aria-live="polite">${esc(stateText(x.item))}</span>
-      ${[['approve', 'Approve'], ['reject', 'Reject'], ['use', 'Point to another source'], ['ask', 'Ask']]
-        .map(([d, t]) => `<button class="pill small${d === 'approve' ? ' dark' : ''}" type="button" data-d="${d}" aria-label="${t}: ${esc(x.item)}"${ed === d ? ' aria-expanded="true"' : ''}>${t}</button>`).join(' ')}${form}</div>`;
+      ${[['approve', 'Approve'], ['reject', 'Set aside'], ['use', 'Point to another source'], ['ask', 'Ask']] // "Set aside" records "reject"
+        .filter(([d]) => d !== 'use' || x.kind === 'source') // a mapping has no other source to point to
+        .map(([d, t]) => `<button class="pill small" type="button" data-d="${d}" aria-label="${t}: ${esc(x.item)}" aria-pressed="${now === d}"${ed === d ? ' aria-expanded="true"' : ''}${d === 'approve' && dead ? ' disabled' : ''}>${t}</button>`).join(' ')}
+      ${dead ? `<span class="gate-dead">${esc(NOT_FETCHED)}</span>` : ''}${form}</div>`;
   };
   $('#graphBody').innerHTML = (gate.brief ? `<blockquote class="gate-note">${esc(gate.brief.note)}</blockquote>` : '')
     + p.needs.map(n => `<section class="gate-need"><h2>${esc(n.what)}</h2><p>${esc(n.why)}</p>${n.sources.map(s => `
@@ -316,15 +340,21 @@ function paintGate() {
         <p><b>${esc(s.source_id)}</b> · ${esc(s.licence)} · ${link(s.url)} <span class="gate-chip">${esc(sourceChip(gateRun(), p, s.proposed_by))}</span></p>
         <p>${esc(s.why_this)}${s.counted ? '' : ` Not counted: the URL gave ${esc(s.fetch?.status)}, not 200.`}</p>
         ${row(rows.find(x => x.item === s.source_id))}
-        ${s.mapping ? `<details class="gate-fields"${gate.editing?.item === `${s.source_id}.mapping` || gate.decisions.has(`${s.source_id}.mapping`) ? ' open' : ''}><summary>Fields</summary>
+        ${s.mapping ? `<details class="gate-fields"${(s.mapping.tool && s.mapping.tool !== 'none') || gate.editing?.item === `${s.source_id}.mapping` || gate.decisions.has(`${s.source_id}.mapping`) ? ' open' : ''}><summary>Fields</summary>
           <p class="gate-map">${esc(mappingWords(s.mapping))}</p>${row(rows.find(x => x.item === `${s.source_id}.mapping`))}</details>` : ''}
       </div>`).join('')}</section>`).join('')
     + `<p class="gate-line">Nothing from this plan loads until you approve.</p>
-      <p class="step-actions"><button class="pill red" type="button" id="gateApprove">${esc(approveText(undecided().length))}</button>
-        <button class="pill ghost" type="button" id="gateDownload"${gate.decisions.size ? '' : ' disabled'}>Download approvals</button></p>
-      <p class="gate-saved">Items you rejected, pointed or asked about stay as you set them.</p>
-      <p class="gate-saved">${esc(SAVED_NOTE)}</p>${OPEN}<p class="gate-err" id="gateErr" aria-live="polite"></p>`;
-  $('#planFile').onchange = openPlan; // open another plan, or add its run.json or brief.json
+      <p class="step-actions"><button class="pill red" type="button" id="gateSave"${gate.decisions.size ? '' : ' disabled'}>${esc(saveText(left, gate.saved))}</button></p>
+      <p class="gate-saved">The file holds only the items you decided. Undecided items are not written.</p>
+      <p class="gate-saved">${esc(SAVED_NOTE)}</p>${gate.pending ? `<div class="gate-confirm" role="group" aria-label="Open another plan">
+        <p>You have decided ${gate.decisions.size} item${gate.decisions.size === 1 ? '' : 's'} on this plan. Open the other plan in its place?</p>
+        <button class="pill small" type="button" id="gateSwap">Open the other plan</button> <button class="pill small dark" type="button" id="gateStay">Stay on this plan</button></div>` : OPEN}
+      <p class="gate-err" id="gateErr" aria-live="polite">${gate.saved ? esc(SAVED_HINT()) : ''}</p>`;
+  if (gate.pending) { // asked in the page, never in a browser dialog
+    $('#gateSwap').onclick = () => { usePlan(gate.pending); persist(); paintGate(); };
+    $('#gateStay').onclick = () => { gate.pending = null; paintGate(); };
+    $('#gateStay').focus();
+  } else $('#planFile').onchange = openPlan; // open another plan, or add its run.json or brief.json
   document.querySelectorAll('.gate-dec > button').forEach(b => { b.onclick = () => decide(b.closest('.gate-dec').dataset.item, b.dataset.d); });
   const f = $('.gate-ask');
   if (f) {
@@ -334,25 +364,21 @@ function paintGate() {
     f.querySelector('[data-cancel]').onclick = cancel;
     f.addEventListener('keydown', ev => { if (ev.key === 'Escape') { ev.preventDefault(); cancel(); } });
   }
-  $('#gateDownload').onclick = saveApprovals;
-  $('#gateApprove').onclick = () => { // the person's click approves every counted item they have not decided
-    for (const x of undecided()) record(x.item, 'approve', '');
-    gate.editing = null; paintGate(); saveApprovals();
-  };
+  $('#gateSave').onclick = saveApprovals; // writes only what was decided; it never approves
 }
 
-const approveText = n => (n ? `Approve the ${n} undecided item${n === 1 ? '' : 's'} and save` : 'Save approvals');
 const focusDecision = (item, d) => document.querySelector(`.gate-dec[data-item="${CSS.escape(item)}"] button[data-d="${d}"]`)?.focus();
 
 function stateText(item) {
   const d = gate.decisions.get(item);
   if (!d) return 'Not decided';
-  return { approve: 'Approved', reject: `Rejected: ${d.note}`, use: `Points to ${d.note}`, ask: `Asked: ${d.note}` }[d.decision];
+  return { approve: 'Approved', reject: `Set aside: ${d.note}`, use: `Points to ${d.note}`, ask: `Asked: ${d.note}` }[d.decision];
 }
 
 function record(item, decision, note) {
   const x = planItems(gate.plan).find(i => i.item === item);
   gate.decisions.set(item, { item, kind: x.kind, decision, note: checkDecision(decision, note), at: new Date().toISOString().replace(/\.\d+Z$/, 'Z') });
+  gate.saved = false; persist();
 }
 
 // Approve records at once; reject, point and ask open an inline field in the row (no browser dialog).
@@ -362,24 +388,38 @@ function decide(item, decision) {
 }
 function save1(item, decision, note) {
   try { record(item, decision, note); gate.editing = null; paintGate(); focusDecision(item, decision); }
-  catch (err) { $('#gateErr').textContent = err.message; }
+  catch (err) { ($('.gate-ask .gate-err') || $('#gateErr')).textContent = err.message; } // next to the field
 }
 
+const PY = '~/Developer/taxonomyUIUX/.venv/bin/python -m whyform.builder';
+const SAVED_HINT = () => `Saved approvals.jsonl. Next, once, in your terminal: ${PY} approve ${gate.plan.run} --from ~/Downloads/approvals.jsonl, then ${PY} import ${gate.plan.run}.`;
 function saveApprovals() {
   download('approvals.jsonl', 'application/jsonl', approvalsJsonl([...gate.decisions.values()]));
-  $('#gateErr').textContent = `Saved approvals.jsonl. Next, in your terminal: python -m whyform.builder approve ${gate.plan.run} --from approvals.jsonl, then python -m whyform.builder import ${gate.plan.run}.`;
+  gate.saved = true; gate.editing = null; persist(); paintGate(); $('#gateSave').focus();
 }
 
-// Files replace only their own kind: a new plan clears the decisions; a run.json or brief.json joins the open plan.
+// A plan takes the place of the open one, with the decisions this tab kept for it (none for a plan not seen before).
+function usePlan(next) {
+  if (next.plan && next.sha !== gate.sha) { Object.assign(gate, { plan: next.plan, sha: next.sha, saved: false }); loadDecisions(); }
+  if (next.run) gate.run = next.run;
+  if (next.brief) gate.brief = next.brief;
+  gate.editing = gate.pending = null;
+}
+
+// Files replace only their own kind: a run.json or brief.json joins the open plan. A different plan asks first when
+// items are decided; the same plan again changes nothing.
 async function openPlan(ev) {
   try {
+    const next = {};
     for (const f of ev.target.files) {
-      const j = JSON.parse(await f.text());
-      if ('needs' in j) { if (!isPlan(j)) throw new Error(NOT_PLAN); gate.plan = j; gate.decisions.clear(); gate.editing = null; }
-      else if ('model_calls' in j && typeof j.id === 'string') gate.run = j;
-      else if (typeof j.note === 'string') gate.brief = j;
+      const text = await f.text(), j = JSON.parse(text);
+      if ('needs' in j) { if (!isPlan(j)) throw new Error(NOT_PLAN); next.plan = j; next.sha = await planSha(text); }
+      else if ('model_calls' in j && typeof j.id === 'string') next.run = j;
+      else if (typeof j.note === 'string') next.brief = j;
     }
-    if (!gate.plan) throw new Error('No plan.json among the files you opened.');
+    if (!next.plan && !gate.plan) throw new Error('No plan.json among the files you opened.');
+    if (next.plan && gate.plan && next.sha !== gate.sha && gate.decisions.size) gate.pending = next;
+    else { usePlan(next); persist(); }
     paintGate();
   } catch (err) { $('#gateErr').textContent = err.message === NOT_PLAN || err.message.startsWith('No plan') ? err.message : NOT_PLAN; } // no raw parser text
 }

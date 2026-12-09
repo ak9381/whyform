@@ -1,11 +1,20 @@
 """approve <run-id>: the owner's decision on each source and each mapping, one appended line each in approvals.jsonl.
 Nothing downstream runs on an item with no approve line. Only the owner's input writes here: the model and fetched
 pages never do."""
-import json, pathlib, re, unicodedata, urllib.parse
+import hashlib, json, pathlib, re, unicodedata, urllib.parse
 from . import client, runs
 
 DECISIONS = ('approve', 'reject', 'use', 'ask')
 HELP = 'approve | reject <reason> | use <https url> | ask <question> | Enter to skip'
+NOT_FETCHED = 'Not fetched. Nothing to approve.'  # the studio says the same (docs/js/sources.js NOT_FETCHED)
+EMPTY = hashlib.sha256(b'').hexdigest()
+
+
+def unfetched(p):
+    """Source ids whose recorded fetch did not return 2xx, or returned 0 bytes. They can be rejected or asked about, not approved."""
+    def bad(f):
+        return not (isinstance(f['status'], int) and 200 <= f['status'] < 300) or f.get('sha256') == EMPTY
+    return {s['source_id'] for n in p['needs'] for s in n['sources'] if s.get('fetch') and bad(s['fetch'])}
 
 
 ANSI = re.compile(r'\x1b(\[[0-?]*[ -/]*[@-~]|\][^\x07\x1b]*(\x07|\x1b\\)?|[@-Z\\-_])')
@@ -78,6 +87,7 @@ def approve(run_id, from_file=None, scripted=False):
     p = runs.read_json(runs.folder(run_id) / 'plan.json')
     who = label(runs.read(run_id), p)
     known = {(i, k) for i, k, _ in items(p, who)}
+    dead = unfetched(p)
     by = 'script' if scripted else 'owner'
     if scripted:
         runs.update(run_id, scripted=True)  # a scripted run is never shown or counted as owner-approved
@@ -90,6 +100,8 @@ def approve(run_id, from_file=None, scripted=False):
             if (x.get('item'), x.get('kind')) not in known or x.get('decision') not in DECISIONS:
                 raise ValueError(f'not an item or decision of this plan: {clean(raw)}')
             parse(f'{x["decision"]} {x.get("note", "")}')
+            if x['decision'] == 'approve' and x['item'] in dead:
+                raise ValueError(f'{x["item"]}: {NOT_FETCHED}')
             via = 'studio' if x.get('via') == 'studio' else 'file'  # what made the file: the studio marks its lines
             lines.append({'item': x['item'], 'kind': x['kind'], 'decision': x['decision'], 'by': by, 'via': via,
                           'at': x.get('at') or runs.now(), 'note': x.get('note', '')})
@@ -103,6 +115,8 @@ def approve(run_id, from_file=None, scripted=False):
         while True:
             try:
                 got = parse(input(f'{item} > '))
+                if got and got[0] == 'approve' and item in dead:
+                    raise ValueError(NOT_FETCHED)
                 break
             except ValueError as e:
                 print(e)

@@ -40,7 +40,14 @@ def rehearse():
             gate.approve('run-min', scripted=True)
         else:
             real = builtins.input
-            builtins.input = lambda prompt='': print(prompt + 'approve') or 'approve'
+            asked = set()  # approve once per item; a refused approve (a source not fetched) is then skipped
+
+            def answer(prompt=''):
+                word = '' if prompt in asked else 'approve'
+                asked.add(prompt)
+                print(prompt + word)
+                return word
+            builtins.input = answer
             try:
                 gate.approve('run-min', scripted=True)
             finally:

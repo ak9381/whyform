@@ -3,7 +3,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { Whyform } from '../../docs/js/engine.js';
-import { CLIENT_LABEL, planItems, checkDecision, approvalsJsonl, proposedChip, runChip, decisionLine, runEvidence, mappingWords, FALLBACK, planLabel, openedLabel, sourceChip } from '../../docs/js/sources.js';
+import { CLIENT_LABEL, planItems, checkDecision, approvalsJsonl, proposedChip, runChip, decisionLine, runEvidence, mappingWords, FALLBACK, planLabel, openedLabel, sourceChip,
+  gateChip, notFetched, saveText, planSha, keptDecisions, NOT_FETCHED } from '../../docs/js/sources.js';
 
 const root = new URL('../../', import.meta.url);
 const read = p => fs.readFileSync(new URL(p, root));
@@ -71,4 +72,69 @@ test('sources: a plan from the owner\'s own AI client says so, the same words as
   assert.equal(proposedChip('client'), CLIENT_LABEL);
   assert.equal(sourceChip({ model_calls: 0 }, { proposed_by: 'client' }, 'client'), CLIENT_LABEL);
   assert.match(String(read('whyform/builder/gate.py')), /base = 'Planned by your own AI client'/);
+});
+
+// Task 63a: the snags of the approval dry run.
+const studioJs = String(read('docs/js/studio.js'));
+const food = JSON.parse(read('tests/fixtures/food-001/plan.json'));
+
+test('gate chip: an opened Claude plan with its run.json says so; any other opened plan, and the judge path, keep the pinned chip', () => {
+  const claude = { proposed_by: 'claude' };
+  assert.equal(gateChip({ model_calls: 2 }, claude), 'Planned by Claude in a recorded run');
+  for (const [run, plan] of [[null, claude], [{ model_calls: 0 }, claude], [{ model_calls: 2, fixture: 'x' }, claude], [{ model_calls: 2, scripted: true }, claude],
+    [{ model_calls: 2 }, { proposed_by: 'builder' }], [{ model_calls: 2 }, { proposed_by: 'client' }]]) assert.equal(gateChip(run, plan), 'No AI model ran', JSON.stringify([run, plan]));
+  // with no plan opened the pinned expression alone decides; the gate chip is painted only for an opened plan and no run
+  assert.match(studioJs, /\(run && run\.proposed_by === 'claude' && !run\.fixture && !run\.scripted \? 'Planned by Claude' : 'No AI model ran'\);[^\n]*\n  if \(!run && gate\.plan\) \$\('#graphChip'\)\.textContent = gateChip\(gateRun\(\), gate\.plan\);/);
+  assert.match(String(read('docs/studio.html')), /<p class="chip-label" id="graphChip">No AI model ran<\/p>/);
+});
+
+test('gate save: the button never approves; it names what is undecided and, after a save, that a second press downloads again', () => {
+  assert.equal(saveText(16, false), 'Save. 16 items still undecided');
+  assert.equal(saveText(1, false), 'Save. 1 item still undecided');
+  assert.equal(saveText(0, false), 'Save approvals');
+  assert.equal(saveText(3, true), 'Saved. Download again');
+  assert.match(studioJs, /\$\('#gateSave'\)\.onclick = saveApprovals;/);
+  assert.doesNotMatch(studioJs, /record\([^)]*'approve'|Approve the \$\{|gateApprove/); // only decide() on a row's own button records an approve
+  assert.doesNotMatch(studioJs.slice(studioJs.indexOf('function paintGate'), studioJs.indexOf('function drawGraph')), /\b(confirm|alert|prompt)\(/);
+});
+
+test('gate: a source that was not fetched cannot be approved, here or in gate.py', () => {
+  const srcs = food.needs.flatMap(n => n.sources);
+  assert.deepEqual(srcs.filter(notFetched).map(s => s.source_id), ['fda-food-allergies', 'fda-gluten-free-labeling']);
+  assert.equal(notFetched({ fetch: null }), false); // a template source has no fetch record
+  assert.equal(notFetched({ fetch: { status: 'blocked', sha256: 'x' } }), true);
+  assert.equal(notFetched({ fetch: { status: 200, sha256: 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855' } }), true); // 0 bytes
+  assert.equal(NOT_FETCHED, 'Not fetched. Nothing to approve.');
+  assert.match(String(read('whyform/builder/gate.py')), /NOT_FETCHED = 'Not fetched\. Nothing to approve\.'/);
+  assert.match(studioJs, /\$\{d === 'approve' && dead \? ' disabled' : ''\}/);
+});
+
+test('gate: decisions kept in the tab come back for the same plan only, by the gate rules', async () => {
+  const text = String(read('tests/fixtures/food-001/plan.json'));
+  assert.match(await planSha(text), /^[0-9a-f]{64}$/);
+  assert.notEqual(await planSha(text), await planSha(text + ' '));
+  const at = '2026-12-09T10:00:00Z';
+  const kept = keptDecisions(food, [
+    { item: 'off-ingredients-taxonomy', kind: 'source', decision: 'approve', note: '', at },
+    { item: 'fda-food-allergies', kind: 'source', decision: 'reject', note: 'URL returns 404', at },
+    { item: 'fda-gluten-free-labeling', kind: 'source', decision: 'approve', note: '', at }, // not fetched
+    { item: 'not-in-this-plan', kind: 'source', decision: 'approve', note: '', at },
+    { item: 'off-data-exports', kind: 'source', decision: 'reject', note: ' ', at }, // no reason
+    { item: 'off-data-exports', kind: 'mapping', decision: 'approve', note: '', at }, null]); // wrong kind
+  assert.deepEqual(kept.map(d => d.item), ['off-ingredients-taxonomy', 'fda-food-allergies']);
+  assert.deepEqual(keptDecisions(food, null), []);
+  assert.match(studioJs, /sessionStorage\.setItem\(`\$\{GATE_KEY\}\.\$\{gate\.sha\}`/);
+  assert.match(studioJs, /if \(next\.plan && gate\.plan && next\.sha !== gate\.sha && gate\.decisions\.size\) gate\.pending = next;/);
+});
+
+test('gate labels: "Set aside" records "reject", a Fields row has no other source to point to, and no stray full stop', () => {
+  assert.match(studioJs, /\['reject', 'Set aside'\]/);
+  assert.doesNotMatch(studioJs, />Reject<|'Reject'|Rejected:/);
+  assert.match(studioJs, /\.filter\(\(\[d\]\) => d !== 'use' \|\| x\.kind === 'source'\)/);
+  assert.match(studioJs, /aria-pressed="\$\{now === d\}"/);
+  const none = food.needs.flatMap(n => n.sources).find(s => s.mapping?.tool === 'none').mapping;
+  assert.equal(mappingWords({ ...none, fields: [] }), 'Tool none. Feeds no fact. Used by no line yet.');
+  for (const s of food.needs.flatMap(n => n.sources)) assert.doesNotMatch(mappingWords(s.mapping), /\. \.|[–—]/);
+  assert.match(studioJs, /~\/Developer\/taxonomyUIUX\/\.venv\/bin\/python -m whyform\.builder/);
+  assert.match(studioJs, /--from ~\/Downloads\/approvals\.jsonl/);
 });
