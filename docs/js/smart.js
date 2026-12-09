@@ -146,7 +146,7 @@ export class SmartCanvas {
     const key = `${Math.round(x / CELL)}|${Math.round(y / CELL)}`, hit = this.cells.get(key);
     if (hit) return hit;
     const cx = Math.round(x / CELL) * CELL, cy = Math.round(y / CELL) * CELL;
-    const made = this.wf.act('drag', () => ({ design: this.wf.designAt(this.pid, this.viewer, cx, cy, this.plan), decoded: this.wf.decodeAt(cx, cy, this.market) }));
+    const made = this.wf.act('drag', () => ({ design: this.wf.designAt(this.pid, this.viewer, cx, cy, this.plan), decoded: this.model?.decode(cx, cy, this.market) ?? this.wf.decodeAt(cx, cy, this.market) })); // this.model: loadModel() of model.js, set by the host when the model view opens
     if (this.cells.size > 4000) this.cells.clear();
     this.cells.set(key, made);
     return made;

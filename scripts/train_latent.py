@@ -5,7 +5,7 @@ Encode: latent = (row - mean) . W, decode: row' = mean + latent . W^T. W is foun
 so this needs only the standard library. Writes data/sections/latent.json and prints how much better the 2D model
 reconstructs held-out sections than predicting the average section. Deterministic.
 """
-import json, os, random
+import json, os, random, shutil
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SLICE = os.path.join(ROOT, 'data', 'sections', 'slice.json')
@@ -108,6 +108,8 @@ def main():
     out = {'models': {m: fit_market(sl, m) for m in MARKETS}}
     with open(OUT, 'w') as fh:
         json.dump(out, fh)
+    for copy in ('docs/data/latent.json', 'hf/latent.json'):  # the page's copy and the model repo's copy stay byte-identical
+        shutil.copyfile(OUT, os.path.join(ROOT, *copy.split('/')))
 
 
 if __name__ == '__main__':

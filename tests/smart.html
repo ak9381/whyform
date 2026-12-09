@@ -26,7 +26,14 @@ if (q.has('reduce')) { // reduced motion without devtools: the same matchMedia b
 const wf = await Whyform.load({ graphUrl: `../docs/data/graph.json${v}`, wasmUrl: `../docs/vendor/relate/relate_bg.wasm${v}` });
 const frames = [];
 const sc = new SmartCanvas(document.querySelector('#c'), { wf, pid: q.get('pid') || 'daybreak-bar-us', viewer: q.get('viewer') || 'allergy-parent', mini: q.has('mini'),
-  onModel: q.has('mini') ? null : () => {}, onDesign: f => frames.push(f) });
+  onModel: q.has('mini') ? null : openModel, onDesign: f => frames.push(f) });
+// Task 72: the Model button loads the weights file (never on page load), hands it to the canvas and prints the receipt. ?hf=url tries that link first.
+async function openModel() {
+  const { loadModel } = await import('../docs/js/model.js');
+  const m = window.model = await loadModel({ market: sc.market, ...(q.has('hf') ? { hfUrl: q.get('hf') } : {}) });
+  sc.model = m; sc.refresh();
+  document.querySelector('#bench').textContent = [m.note, m.receipt, m.log].filter(Boolean).join('\n');
+}
 // navigation start to the first frame painted with the ring ready to take a drag
 requestAnimationFrame(() => requestAnimationFrame(() => { window.readyMs = performance.now(); document.querySelector('#bench').textContent = `ready for a drag ${window.readyMs.toFixed(0)} ms after navigation start`; }));
 Object.assign(window, { sc, wf, frames });
