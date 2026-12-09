@@ -71,7 +71,7 @@ if (typeof document !== 'undefined') {
   const frame = now => { if (draw(now) || !done) requestAnimationFrame(frame); }; // stops once the load is over and its last dots have settled
   const settled = () => { if (done) draw(Infinity); };
 
-  engine.grow(pacer(24)).then(wf => {
+  engine.grow(pacer()).then(wf => {
     done = true;
     draw(still || document.hidden ? Infinity : performance.now());
     const c = wf.act('count', () => wf.query(COUNT)[0]);
