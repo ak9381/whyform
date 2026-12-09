@@ -289,3 +289,17 @@ main { min-height: 62vh; }
   .rail li:not(.now):not(.wait) span { font-size: 0; }
   .rail li:not(.now):not(.wait) span::before { font-size: 11px; }
 }
+
+/* ---------- the replay (?mock=1) ---------- */
+/* its banner is a sentence, so it may wrap; the receipt of the recorded run; what each source does */
+.sample { border-radius: 16px; line-height: 1.5; max-width: calc(100% - 32px); text-align: center; }
+.sample .pill { margin-left: 8px; }
+.receipt { list-style: none; margin: 0; padding: 12px 14px; border: 1px solid var(--wf-line); border-radius: 14px; display: grid; gap: 6px; font-size: 12px; line-height: 1.45; }
+.receipt li { white-space: pre-wrap; overflow-wrap: anywhere; }
+.kind-row { margin: 8px 0 0; }
+.kind { display: inline-block; font: 500 12px/1 var(--sans); padding: 4px 8px; border: 1px solid var(--wf-line); border-radius: 999px; color: var(--wf-ink-soft); background: var(--wf-paper); }
+.kind.imports { border-color: var(--wf-teal); color: var(--wf-teal); }
+.kind.not_found { border-style: dotted; }
+.ledger .tag .kind-row { display: none; }
+/* a person's set-aside: the grey stamp and pip (Approved is red), with its reason in plain words */
+.tag[data-v="reject"] .said { font-style: normal; font-family: var(--sans); font-size: 14px; }
