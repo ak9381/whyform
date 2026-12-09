@@ -40,6 +40,24 @@ export const logLine = e => (e.times > 1 ? `${e.action} ×${e.times} · ${fmtMs(
 export const nowLine = e => `${plural(e.queries, 'query')} · ${fmtMs(e.ms)} ms · ${plural(e.rows, 'row')}`;
 export const statusLine = e => `last query: ${e.action} · ${fmtMs(e.last)} ms`; // the last statement's own time
 
+// Whose answer may fill the console's output. Run, Reset and choosing a preset each take a turn; an answer that comes
+// back late is shown only if it is still its turn and the text is still what was asked.
+//   'show': fill the output. 'keep': a later Run already answered for the text on screen, leave it. 'stale': clear it and say so.
+export function consoleTurns() {
+  let turn = 0, done = null; // done: {turn, text} of the answer now on screen
+  return {
+    take: () => ++turn,
+    settle(my, asked, now) {
+      if (my === turn && asked === now) { done = { turn, text: asked }; return 'show'; }
+      return done && done.turn === turn && done.text === now ? 'keep' : 'stale';
+    },
+  };
+}
+export const STALE = 'The earlier query answered. Run this one again.';
+export const WAIT = 'One query at a time. Wait for the last one, or press Reset.';
+// The load's own statements (engine.js Whyform.load): never replayed, the second copy runs its own load.
+const LOAD_SHAPES = /^(UNWIND \$r AS r CREATE \(n:|UNWIND \$e AS e MATCH \(a:\w+ \{id: e\.a\}\)|MATCH \(e:Embedding\) SET e\.loc = point|CREATE POINT INDEX embedding_loc)/;
+
 export function hoodCore({ wf, pid, viewer = 'allergy-parent', ingredient = 'en:whey-protein-isolate', allergen = 'en:milk',
   live = false, onReset, bars, store, fetch: fetchFn, makeWorker, budgetMs = CYPHER_MS, loadMs = 120000, ran = [], onChange = () => {} }) {
   const net = (...a) => (fetchFn ?? globalThis.fetch)(...a);
@@ -50,8 +68,9 @@ export function hoodCore({ wf, pid, viewer = 'allergy-parent', ingredient = 'en:
   let second = null, ready = null, waiting = null, askId = 0; // the console's second copy (below)
   const isWrite = text => { try { readOnly(text); return false; } catch { return true; } };
   // Every write the page's engine ran, in order, for the console's second copy: those since the hood opened (from the
-  // hook) and, before them, `ran`: what the host says it ran before mounting ({text, params} from its own onQuery).
-  const writes = ran.filter(q => !q.error && isWrite(q.text)).map(q => ({ w: q.text, params: q.params }));
+  // hook) and, before them, `ran`: what the host says it ran before mounting ({text, params} from its own onQuery; the
+  // load's own statements may be in it and are left out).
+  const writes = ran.filter(q => !q.error && isWrite(q.text) && !LOAD_SHAPES.test(q.text)).map(q => ({ w: q.text, params: q.params }));
   function record(q, counted = true) {
     if (counted) core.count += 1;
     const action = q.action ?? 'query', at = performance.now();
@@ -146,10 +165,14 @@ export function hoodCore({ wf, pid, viewer = 'allergy-parent', ingredient = 'en:
   // One message to the worker and its one answer.
   const call = (w, msg) => new Promise((ok, no) => { waiting = { id: msg.id, ok, no }; w.postMessage(msg); });
   // p, or after ms: the worker is ended and `words` is the error.
+  let abort = null;
   const within = (p, ms, words) => new Promise((ok, no) => {
     const t = setTimeout(() => { endSecond(); no(new Error(words)); }, ms);
-    p.then(ok, no).finally(() => clearTimeout(t));
+    abort = no;
+    p.then(ok, no).finally(() => { clearTimeout(t); if (abort === no) abort = null; });
   });
+  // Reset's way out: end the copy and let go of a typed query that is still out.
+  core.cancel = () => { const a = abort; endSecond(); a?.(Object.assign(new Error('Stopped by Reset.'), { cancelled: true })); };
   const presetTexts = new Set([...own, APPROVAL_JOIN, ...Array.from({ length: MAX_HOPS + 1 }, (_, h) => WALK.replace('{hops}', h))]);
   const isPreset = text => presetTexts.has(text);
   // true when Run will first have to load the second copy (the page says so while it waits)
@@ -168,7 +191,7 @@ export function hoodCore({ wf, pid, viewer = 'allergy-parent', ingredient = 'en:
     if (busy) throw new Error('One query at a time: the last one is still running.');
     busy = true;
     try {
-      const late = `The second copy was not ready in ${Math.round(loadMs / 1000)} s. The next query loads a new one.`;
+      const late = `The second copy was not ready in ${loadMs < 1000 ? 'under a second' : `${Math.round(loadMs / 1000)} s`}. The next query loads a new one.`;
       const w = await within(secondCopy(), loadMs, late);
       await within(call(w, { id: ++askId, sync: true }), loadMs, late); // every replayed write has been applied
       const m = await within(call(w, { id: ++askId, q, params }), budgetMs, `the query took over ${CYPHER_MS / 1000} s; add a LIMIT or a narrower MATCH`);
@@ -215,6 +238,7 @@ export function hoodCore({ wf, pid, viewer = 'allergy-parent', ingredient = 'en:
   // Undo the host's swap (if the host gave an onReset), drop the bars this hood added, then check with real statements:
   // the walk at 8 hops against its answer at load, and the counts. The message says only what those two checks found.
   core.reset = () => {
+    if (busy) core.cancel(); // a typed query still out is let go; an idle second copy is kept
     let walkSame;
     wf.act('reset', () => {
       onReset?.();
@@ -367,6 +391,7 @@ export function mountHood(host, opts) {
     $('presets').append(b);
   }
   function choose(p) {
+    turns.take(); // a chip changes the text: an answer still out is no longer for what is on screen
     preset = p;
     for (const b of $('presets').children) b.setAttribute('aria-pressed', String(b.dataset.id === p.id));
     $('hopsRow').hidden = p.id !== 'walk';
@@ -377,20 +402,23 @@ export function mountHood(host, opts) {
   text.addEventListener('input', () => { for (const b of $('presets').children) b.setAttribute('aria-pressed', 'false'); $('hopsRow').hidden = true; preset = null; });
   $('hops').addEventListener('input', () => { if (preset?.id === 'walk') text.value = preset.text($('hops').value); });
   function say(msg, bad = false) { out.textContent = msg; out.classList.toggle('bad', bad); }
-  let turn = 0;
+  const turns = consoleTurns();
   async function run() {
     let p = null;
     if (params.value.trim()) {
       try { p = JSON.parse(params.value); } catch { return say('The parameters are not valid JSON.', true); }
     }
     const asked = text.value.trim(), was = preset;
-    if (core.busy() && !core.isPreset(asked)) return; // a typed query is still out (button, Cmd or Ctrl Enter, Enter: all come here)
-    const my = ++turn; // a preset run while a typed query is out takes the output; the late answer is dropped
+    if (core.busy() && !core.isPreset(asked)) return say(WAIT, true); // a typed query is still out (button, Cmd or Ctrl Enter, Enter: all come here)
+    const my = turns.take();
     table.hidden = true; $('plain').hidden = true;
-    let res;
+    let res, failed = null;
     say(core.loadsSecond(asked) ? 'Loading a second copy for your queries' : 'Running...');
-    try { res = await core.ask(asked, p); } catch (err) { if (my === turn) say(err.message, true); return; }
-    if (my !== turn) return;
+    try { res = await core.ask(asked, p); } catch (err) { failed = err; }
+    const fate = turns.settle(my, asked, text.value.trim());
+    if (fate === 'keep' || failed?.cancelled) return; // a later Run owns the output, or Reset stopped this one and said its own line
+    if (fate === 'stale') { table.hidden = true; $('plain').hidden = true; return say(failed ? `The earlier query did not answer: ${failed.message}` : STALE, Boolean(failed)); }
+    if (failed) return say(failed.message, true);
     say(`${plural(res.n, 'row')} · ${fmtMs(res.ms)} ms${res.n > SHOWN_ROWS ? ` · first ${SHOWN_ROWS} shown` : ''}${res.second ? ' · on the second copy' : ''}`
       + (res.drift ? ` · the second copy is out of step: ${res.drift}` : ''), Boolean(res.drift));
     if (!res.n) return;
@@ -409,7 +437,7 @@ export function mountHood(host, opts) {
     try { r = core.reset(); } catch (err) { return say(err.message, true); }
     table.hidden = true; $('plain').hidden = true;
     $('hops').value = 1;
-    choose(core.presets[0]);
+    choose(core.presets[0]); // takes a turn: nothing that was out can fill the output now
     say(r.text, !r.ok);
   });
 

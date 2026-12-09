@@ -6,7 +6,7 @@ import { Whyform, CROSS_LAYER, NEAREST, IMPACT, IMPACT_WALK, WALK } from '../../
 import { loadCatalogue } from '../../docs/js/catalogue.js';
 import { guard, readOnly, MAX_QUERY } from '../../docs/js/cyguard.js';
 import { answer } from '../../docs/js/hood-worker.js';
-import { approvalLines, APPROVAL_JOIN, hoodCore, logLine, statusLine, RELATE, HOSTED_MCP, APP_HEALTH, COUNT, CLI, LOG_MAX } from '../../docs/js/hood.js';
+import { approvalLines, APPROVAL_JOIN, consoleTurns, STALE, WAIT, hoodCore, logLine, statusLine, RELATE, HOSTED_MCP, APP_HEALTH, COUNT, CLI, LOG_MAX } from '../../docs/js/hood.js';
 
 const root = new URL('../../', import.meta.url);
 const read = p => fs.readFileSync(new URL(p, root));
@@ -293,12 +293,69 @@ test('the worker path never sticks: a second Run is refused, and error, silence 
   assert.deepEqual([core.busy(), all[1].made[0].dead], [false, true]);
   // a load that never answers has its own limit
   const quick = hood(await load(), { loadMs: 50, makeWorker: fakeWorkers({ stuck: true }).make });
-  assert.equal(await quick.ask(Q).catch(e => e.message), 'The second copy was not ready in 0 s. The next query loads a new one.');
+  assert.equal(await quick.ask(Q).catch(e => e.message), 'The second copy was not ready in under a second. The next query loads a new one.');
   assert.equal(quick.busy(), false);
   all.push(fakeWorkers({ stuck: true })); // skip the stuck kind for the main core
   const ok = await core.ask(Q);
   assert.deepEqual([ok.n, ok.second, core.busy()], [4, true, false]); // then a normal query succeeds on a new copy
   core.destroy(); quick.destroy();
+});
+
+test('a typed answer that comes back late never fills the output for another query', async () => {
+  // the page's run() in three lines: take a turn, ask, then settle with the text now on screen
+  const wf = await load(), core = hood(wf, { makeWorker: fakeWorkers().make });
+  const A = 'MATCH (v:Viewer) RETURN v.id AS id', B = 'RETURN 2 AS two', P = APPROVAL_JOIN;
+  assert.equal(STALE, 'The earlier query answered. Run this one again.');
+  assert.equal(WAIT, 'One query at a time. Wait for the last one, or press Reset.');
+
+  // edit, then Run, while A is out: the second Run is not started (the page says WAIT) and A's answer is stale under B
+  let turns = consoleTurns(), my = turns.take(), a = core.ask(A);
+  assert.deepEqual([core.busy(), core.isPreset(B)], [true, false]); // so run() says WAIT and takes no turn
+  assert.equal((await a).n, 4);
+  assert.equal(turns.settle(my, A, B), 'stale');
+
+  // a preset chip chosen, not run, while A is out: the text is the preset's, A's answer is stale
+  turns = consoleTurns(); my = turns.take(); a = core.ask(A);
+  turns.take(); // choose()
+  await a;
+  assert.equal(turns.settle(my, A, P), 'stale');
+
+  // a preset run while A is out answers first and keeps the output
+  turns = consoleTurns(); my = turns.take(); a = core.ask(A);
+  const mine = turns.take(), p = await core.ask(P);
+  assert.equal(turns.settle(mine, P, P), 'show');
+  assert.equal(p.n, 3);
+  await a;
+  assert.equal(turns.settle(my, A, P), 'keep');
+
+  // nothing changed: the answer is shown
+  turns = consoleTurns(); my = turns.take();
+  await core.ask(A);
+  assert.equal(turns.settle(my, A, A), 'show');
+
+  // Reset while A is out: A is let go at once, says nothing of its own, and the console is free again
+  turns = consoleTurns(); my = turns.take(); a = core.ask(A).catch(e => e);
+  const r = core.reset();
+  turns.take(); // the reset handler's choose()
+  const err = await a;
+  assert.deepEqual([err.message, err.cancelled, core.busy()], ['Stopped by Reset.', true, false]);
+  assert.equal(turns.settle(my, A, P), 'stale');
+  assert.equal(r.ok, true);
+  assert.equal((await core.ask(A)).n, 4); // a new copy, and it answers
+  core.destroy();
+});
+
+test('ran: the load\'s own statements are left out, so the second copy is not doubled', async () => {
+  const ran = [];
+  const wf = await Whyform.load({ graphJson: read('docs/data/graph.json').toString(), wasmBytes: read('docs/vendor/relate/relate_bg.wasm'), onQuery: q => ran.push(q) });
+  assert.ok(ran.length > 20); // every CREATE of the load is in the host's list
+  wf.edit(US, SWAP);
+  const core = hood(wf, { ran, makeWorker: fakeWorkers().make });
+  const there = await core.ask('MATCH (n) RETURN count(n) AS nodes');
+  assert.equal(there.rows[0].nodes, core.counts.nodes);
+  const whey = await core.ask('MATCH (:Product {id: $p})-[:CONTAINS]->(i:Ingredient {id: $i}) RETURN i.id AS id', { p: US, i: SWAP.with });
+  assert.equal(whey.n, 1);
+  core.destroy();
 });
 
 test('writes the host ran before mounting reach the second copy when passed as ran', async () => {
