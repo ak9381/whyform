@@ -27,9 +27,17 @@
 <main>
   <section data-screen="build" hidden>
     <h1 tabindex="-1">Claude planned it. Relate grows it.</h1>
+    <div class="sh-build">
+      <div class="sh-plan" id="shPlan"></div>
+      <div class="sh-grow" id="shGrow">
+        <p class="sh-chip sh-live">Live · Relate, in this tab</p>
+        <p class="sh-chip">Graph file from the fixed pipeline</p>
+      </div>
+    </div>
   </section>
   <section data-screen="drag" hidden>
     <h1 tabindex="-1" class="sr-only">Design</h1>
+    <p class="sh-chip">Fictional brand, real ingredient data</p>
   </section>
   <section data-screen="hood" hidden>
     <h1 tabindex="-1">Relate, live.</h1>
@@ -40,5 +48,6 @@
 </main>
 <p class="sr-only" aria-live="polite" id="shSay"></p>
 <script type="module" src="js/show.js"></script>
+<script type="module" src="js/build.js"></script>
 </body>
 </html>

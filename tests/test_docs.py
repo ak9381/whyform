@@ -605,7 +605,7 @@ class Sweep5(unittest.TestCase):
 
 
 class NightShow(unittest.TestCase):
-    NEW = [('docs', 'show.html'), ('docs', 'css', 'show.css'), ('docs', 'js', 'show.js'), ('docs', 'js', 'grow.js')]  # later tasks append their files
+    NEW = [('docs', 'show.html'), ('docs', 'css', 'show.css'), ('docs', 'js', 'show.js'), ('docs', 'js', 'grow.js'), ('docs', 'js', 'build.js')]  # later tasks append their files
 
     def test_shell(self):
         t = read('docs', 'show.html')
@@ -624,6 +624,12 @@ class NightShow(unittest.TestCase):
             for bad in ('Claude is planning', 'Claude plans', 'live Claude', 'Live · Claude', 'approved by the owner'):
                 self.assertNotIn(bad.lower(), t.lower(), (path, bad))
             self.assertEqual(t.lower().count('autoencoder'), t.count('A small linear model, PCA, our autoencoder.'), path)
+
+    def test_honesty_labels(self):
+        html, js = read('docs', 'show.html'), read('docs', 'js', 'build.js')
+        for s in ('Live · Relate, in this tab', 'Graph file from the fixed pipeline', 'Owner approval: not yet', 'Fictional brand, real ingredient data'):
+            self.assertIn(s, html + js, s)
+        self.assertIn("`Replay · Claude's plan, recorded ${day(d.recorded_at)}`", js)
 
     def test_word_budget(self):
         t = read('docs', 'show.html')

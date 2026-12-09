@@ -14,10 +14,41 @@
 @keyframes sh-load { to { left: 70%; } }
 .sh [data-screen] { min-height: calc(100dvh - 48px); padding: 24px 20px; }
 .sh [data-screen] > h1 { margin: 0; font: 400 clamp(28px, 4vw, 44px)/1.1 var(--serif); outline-offset: 6px; }
+.sh-chip { display: inline-flex; align-items: center; gap: 6px; width: fit-content; max-width: 100%; margin: 0; padding: 5px 10px; border: 1px solid var(--sc-line); border-radius: 999px; font: 11px/1.2 var(--mono); color: var(--sc-dim); }
+.sh-chip.sh-replay, .sh-chip.sh-live { color: var(--sc-ink); }
+.sh-chip.sh-replay::before, .sh-chip.sh-live::before { content: ''; flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--sc-dim); }
+.sh-chip.sh-live::before { background: var(--sc-ok); }
+
+/* Build: the plan on the left (380px), the graph on the rest */
+.sh [data-screen="build"]:not([hidden]) { display: flex; flex-direction: column; gap: 16px; }
+.sh-build { flex: 1; min-height: 0; display: grid; grid-template-columns: 380px minmax(0, 1fr); gap: 20px; }
+.sh-plan { min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
+.sh-note { margin: 0; padding-left: 12px; border-left: 2px solid var(--sc-line); font: italic 400 18px/1.3 var(--serif); color: var(--sc-ink); }
+.sh-needs { align-self: stretch; margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+.sh-needs li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border: 1px solid var(--sc-line); border-radius: 10px; font: 500 14px/1.25 var(--sans);
+  animation: sh-in .35s cubic-bezier(.2, .7, .2, 1) both; animation-delay: calc(var(--i) * 150ms); }
+@keyframes sh-in { from { opacity: 0; transform: translateY(6px); } }
+.sh-dots { display: flex; gap: 5px; flex: none; }
+.sh-dot { width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid var(--sc-dim); background: var(--sc-dim); }
+.sh-dot.imports { background: var(--sc-ok); border-color: var(--sc-ok); }
+.sh-dot.not_found { background: transparent; }
+.sh-spend { margin: 0; font: 12px/1.4 var(--mono); color: var(--sc-dim); font-variant-numeric: tabular-nums; }
+.sh-grow { position: relative; min-width: 0; min-height: 240px; display: flex; flex-wrap: wrap; align-content: flex-start; gap: 8px; padding: 12px; border: 1px solid var(--sc-line); border-radius: 14px; }
+
+@media (max-width: 760px) {
+  .sh [data-screen="build"]:not([hidden]) { gap: 10px; padding: 14px 12px; }
+  .sh-build { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: 10px; }
+  .sh-plan { gap: 8px; }
+  .sh-note { font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+  /* one swipeable row of cards, 96px tall */
+  .sh-needs { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+  .sh-needs li { flex: 0 0 148px; height: 96px; scroll-snap-align: start; flex-direction: column; align-items: flex-start; }
+}
 @media (max-width: 520px) {
   .sh-bar { padding: 0 8px 0 12px; gap: 8px; }
   .sh-bar .logo-w { display: none; }
   .sh-bar nav { gap: 0; }
   .sh-bar nav a { padding: 0 7px; font-size: 13px; }
 }
-@media (prefers-reduced-motion: reduce) { .sh-load::before { animation: none; width: 100%; } }
+@media (prefers-reduced-motion: reduce) { .sh-load::before { animation: none; width: 100%; } .sh-needs li { animation: none; } }
+#shSay { top: 0; margin: 0; } /* out of the flow at the page's end it added 17px of scroll */

@@ -2,6 +2,7 @@ import { test } from 'node:test'; import assert from 'node:assert/strict'; impor
 import { Whyform } from '../../docs/js/engine.js';
 import { CLUSTERS, clusterOf, stepOf, Growth, spot } from '../../docs/js/grow.js';
 import { screenOf, keyTarget } from '../../docs/js/show.js';
+import { planView } from '../../docs/js/build.js';
 const root = new URL('../../', import.meta.url), read = p => fs.readFileSync(new URL(p, root));
 const load = (extra = {}) => Whyform.load({ graphJson: read('docs/data/graph.json').toString(), wasmBytes: read('docs/vendor/relate/relate_bg.wasm'), ...extra });
 const sharedSeen = []; let _wf; // one engine for every read-only test (each load is about 190 MB and 2.5 s)
@@ -58,4 +59,22 @@ test('router: hash to screen, and the keys', () => {
   assert.equal(screenOf(''), 'build'); assert.equal(screenOf('#drag'), 'drag'); assert.equal(screenOf('#nope'), 'build');
   assert.equal(keyTarget('3', 'build'), 'hood'); assert.equal(keyTarget(']', 'build'), 'drag');
   assert.equal(keyTarget('[', 'build'), null); assert.equal(keyTarget(']', 'model'), null); assert.equal(keyTarget('x', 'drag'), null);
+});
+test('build: the plan view is read from the recorded run', () => {
+  const d = JSON.parse(read('docs/data/sample-run.json')), v = planView(d);
+  assert.equal(v.chip, "Replay · Claude's plan, recorded 8 Dec 2026");
+  assert.equal(v.needs.length, d.plan.needs.length);
+  const kinds = v.needs.flatMap(n => n.sources.map(s => s.kind));
+  assert.deepEqual([kinds.length, kinds.filter(k => k === 'imports').length, kinds.filter(k => k === 'reference').length, kinds.filter(k => k === 'not_found').length], [10, 3, 5, 2]);
+  // The recorded plan imports a third source (off-data-exports) that maps to no graph Source, so receipt.sameAsPipeline is false:
+  // no line may run from this plan to a cluster.
+  assert.equal(v.links, false);
+  assert.ok(v.needs.flatMap(n => n.sources).every(s => s.cluster === null));
+  const same = structuredClone(d); same.sources.find(s => s.source_id === 'off-data-exports').kind = 'reference'; // a plan whose imports are exactly the pipeline's
+  const w = planView(same); assert.equal(w.links, true);
+  assert.deepEqual(w.needs.flatMap(n => n.sources).filter(s => s.cluster).map(s => [s.id, s.cluster]).sort(), [['off-ingredients-taxonomy', 'ingredients'], ['openfda-food-enforcement', 'recalls']]);
+  assert.match(v.spend, /^Opus 5\.5, Sonnet 5\.5 · 2 calls · \$0\.15$/);
+  assert.equal(v.note, d.brief.note);
+  assert.equal(v.needs[0].name, 'Ingredient diet allergens');
+  assert.deepEqual(v.needs[0].sources[1], { id: 'fda-food-allergies', kind: 'not_found', tag: 'Not found', cluster: null });
 });
