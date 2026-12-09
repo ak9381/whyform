@@ -21,7 +21,7 @@ test('the three copies of latent.json are byte-identical and match SHA256, and t
   const card = read('hf/README.md').toString();
   assert.ok(card.includes(SHA256));
   assert.equal(card.replaceAll('a small linear model, PCA with two components, our autoencoder', '').match(/autoencoder/i), null);
-  assert.doesNotMatch(card, /[–—]|neural|network|deep|model call/i);
+  assert.doesNotMatch(card, /[\u2013\u2014]|neural|network|deep|model call/i);
 });
 
 test('no Hugging Face link ships until the owner sets one', () => assert.equal(HF_URL, ''));
