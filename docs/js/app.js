@@ -65,7 +65,7 @@ function turnstileReady() {
   });
   return human.ready;
 }
-const humanSet = t => { human.token = t; if (st.run?.plan && st.sha) foot(); };
+const humanSet = t => { human.token = t; if (st.run?.plan && st.sha && $('#next').hidden) foot(); }; // not once approved: the foot stays down
 async function renderHuman(el) {
   if (!(await turnstileReady()) || !window.turnstile || human.ids[el.id] !== undefined) return;
   human.ids[el.id] = window.turnstile.render(el, { sitekey: TURNSTILE_SITE_KEY, size: 'flexible', theme: 'light',
@@ -191,8 +191,9 @@ async function paint(run) {
   st.events = run.events.length;
   if (run.brief?.sells && gHub?.dataset.t !== run.brief.sells) hubLabel(run.brief.sells);
   trace(fresh, run.started_at);
-  if (run.state === 'failed') return fail(run.error ?? 'Planning failed. Start a new run.');
-  if (run.state === 'approved') return showLoad();
+  const loading = ['import', 'check'].includes(run.events.at(-1)?.step); // a load that failed keeps the ledger on screen
+  if (run.state === 'failed' && !loading) return fail(run.error ?? 'Planning failed. Start a new run.');
+  if (['approved', 'complete', 'failed'].includes(run.state)) return showLoad();
   if (['new', 'planning'].includes(run.state)) {
     if (st.sha) resetPlan(); // a revise pass is running: the old plan leaves the page
     const last = run.events.at(-1);
@@ -602,17 +603,66 @@ async function showLoad() {
   $('#graphBox').classList.add('done');
   $('#next').hidden = false;
   show('plan', 'load-wait', `${ok} sources approved.`);
-  $('#nextLine').textContent = await loadGraph();
+  await loadGraph();
 }
 const latest = (run, item) => (run.approvals ?? []).filter(l => l.item === item && l.kind === 'source').at(-1)?.decision;
 
-// Task 58 hook: the graph route will load the approved sources into Relate and run the checks. Until it answers, the page
-// says what is true (approvals saved, loading not open) and claims nothing else.
+// The Run object loads the approved sources into Relate on an alarm after approval, then runs the hosted check (4
+// checks). The page polls until the run is complete or stopped, then shows the receipt the API returns.
+const LOADED_FROM = 'Loaded from the committed, parsed snapshot of this source';
+const nf = n => Number(n).toLocaleString('en-US');
+const sumOf = o => Object.values(o ?? {}).reduce((a, b) => a + b, 0);
 async function loadGraph() {
-  const r = await api('GET', `/api/runs/${st.id}/graph`);
-  if (r.status === 200) { show('plan', 'load'); return 'Loading into Relate. Checks run next.'; }
-  if (r.status === 501) return 'Your approvals are saved. Loading into Relate opens soon.';
-  return r.body.error ?? 'Your approvals are saved.';
+  $('#nextLine').textContent = 'Loading into Relate. Checks run next.';
+  let run = st.run;
+  for (let tries = 0; !['complete', 'failed'].includes(run.state); tries++) { // st.run may still be the plan view just approved
+    await sleep(tries ? POLL_MS : 300);
+    const r = await api('GET', `/api/runs/${st.id}`);
+    if (r.status !== 200) { $('#nextLine').textContent = r.body.error ?? 'Could not read the run. Your approvals are saved.'; return; }
+    run = st.run = r.body;
+    trace(run.events.slice(st.events), run.started_at), st.events = run.events.length;
+  }
+  const steps = [...document.querySelectorAll('#next .steps li')], d = run.loaded;
+  if (!d) { $('#nextLine').textContent = run.error ?? 'Nothing was loaded. Your approvals are saved.'; headline($('#planTitle'), 'Not loaded.'); return; }
+  const rows = Object.entries(d.sources), n = rows.length, c = run.check;
+  steps[1].classList.add('done'), steps[2].classList.toggle('done', Boolean(c?.passed));
+  headline($('#planTitle'), run.state === 'complete' ? 'Loaded.' : 'Loaded, then stopped.', run.state === 'complete' ? 'Every fact keeps its source line.' : run.error ?? '');
+  $('#planNow').textContent = `Loaded ${n} approved source${n === 1 ? '' : 's'} into Relate. Every fact keeps its source line.`;
+  $('#nextLine').innerHTML = `<ul class="loaded">${rows.map(([sid, x]) => `<li><b>${esc(nice(sid))}</b> <span class="mono">${nf(sumOf(x.nodes))} nodes, ${nf(sumOf(x.rels))} relationships</span>`
+      + `<span class="soft small">${esc(LOADED_FROM)} (sha256 <span class="mono" title="${esc(x.sha256)}">${esc(x.sha256.slice(0, 12))}</span>).</span></li>`).join('')}</ul>`
+    + (d.refused ?? []).map(x => `<p class="soft small">Not loaded: ${esc(nice(x.source_id))}. ${esc(x.why)}.</p>`).join('')
+    + (rows.some(([, x]) => x.slice === 'fda') ? '' : '<p class="soft small">Recalls not loaded. Keep it true will skip the recall replay.</p>')
+    + `<p class="checked"><b>Hosted check: ${c.score} of 4.</b> Full check: run the CLI on the receipts file.</p>`
+    + `<ul class="checks">${c.checks.map(x => `<li class="${x.ok ? 'ok' : 'no'}">${x.ok ? 'Pass' : 'Fail'}: ${esc(x.text)}</li>`).join('')}</ul>`
+    + (run.state === 'complete' ? '<p><button class="pill red" type="button" id="toStudio">Open in the studio</button></p><p class="err" id="studioErr" aria-live="polite"></p>' : '')
+    + `<p class="soft small credit">${esc(run.credit ?? '')}</p>`;
+  $('#toStudio')?.addEventListener('click', openStudio);
+  show('plan', 'load', run.state === 'complete' ? `Loaded. Hosted check: ${c.score} of 4.` : run.error ?? 'Loaded, then stopped.');
+}
+
+// The studio takes the graph from this tab: GET /graph, kept in sessionStorage (this tab only, gone when it closes),
+// then studio.html#hosted passes it to Whyform.load({ graphJson }). The run key never leaves this page.
+async function openStudio() {
+  const b = $('#toStudio'), err = $('#studioErr');
+  b.disabled = true, err.textContent = '';
+  let text = null;
+  try {
+    const r = MOCK ? await fetch(new URL('../data/graph.json', import.meta.url))
+      : await fetch(`${APP_ORIGIN}/api/runs/${st.id}/graph`, { headers: { Authorization: `Bearer ${st.key || st.code}` } });
+    if (r.ok) text = await r.text();
+    else err.textContent = (await r.json().catch(() => ({}))).error ?? 'The graph did not load. Try again.';
+  } catch {
+    err.textContent = 'Whyform cannot be reached. Check your connection and retry.';
+  }
+  if (text) {
+    try {
+      sessionStorage.setItem('whyform.hostedGraph', text);
+      return void location.assign('studio.html#hosted');
+    } catch {
+      err.textContent = 'This browser could not keep the graph for the studio. Close other Whyform tabs and try again.';
+    }
+  }
+  b.disabled = false;
 }
 
 // ---------- use your own Claude ----------
@@ -674,12 +724,12 @@ async function mock(method, path, body) {
   }
   const mcp = Boolean(st.key), plan = mcp ? relabel(M.data.plan) : M.data.plan, L = M.data.ledger, MD = M.data.models;
   if (method === 'POST' && path === '/api/runs') { M.t0 = Date.now(), M.brief = body.brief; return { status: 201, body: { id: '0a5a0a5a-0000-4000-8000-000000000001' } }; }
-  if (path.endsWith('/graph')) return { status: 501, body: { error: 'The hosted graph is not ready yet.' } };
+  if (path.endsWith('/graph')) return { status: 405, body: { error: 'The sample graph opens from the button.' } };
   if (path.endsWith('/approvals')) {
     if (STALE && M.sha === 'sample-plan-1') M.sha = 'sample-plan-2'; // &stale=1: the plan changes under the first post
     if (body.plan_sha !== M.sha) return { status: 409, body: { error: CHANGED } };
     M.approvals.push(...body.decisions.map(d => ({ ...d, by: 'owner', plan_sha: M.sha })));
-    if (body.next === 'approve') M.state = 'approved';
+    if (body.next === 'approve') M.state = 'approved', M.approvedAt = Date.now();
     if (body.next === 'revise') M.t0 = Date.now(), M.revised = true, M.sha = 'sample-plan-2';
     return { status: 200, body: { ok: true, state: M.state === 'approved' ? 'approved' : body.next === 'revise' ? 'planning' : 'planned', added: body.decisions.length } };
   }
@@ -696,10 +746,13 @@ async function mock(method, path, body) {
     : [...seen.filter(e => e[1]).map(([s, step, text, extra]) => ({ at: new Date(at0 + s * 1000).toISOString(), step, text, ...extra })),
       ...(done ? [{ at: new Date(at0 + end * 1000).toISOString(), step: 'planned', text: 'The plan is ready.' }] : [])];
   const last = seen.at(-1) ?? [0, 0, 0, 0, 0, 0];
-  const state = M.state === 'approved' ? 'approved' : done ? 'planned' : t < 0.5 ? 'new' : 'planning';
+  // the sample load: docs/data/sample-run.json "load", the receipt the hosted import gave for this plan (tests/js/hosted_load)
+  const loaded = M.state === 'approved' && Date.now() - M.approvedAt > 1500 ? M.data.load : null;
+  const state = loaded ? 'complete' : M.state === 'approved' ? 'approved' : done ? 'planned' : t < 0.5 ? 'new' : 'planning';
   return { status: 200, body: { id: '0a5a0a5a-0000-4000-8000-000000000001', planner: mcp ? 'mcp' : 'hosted', state, events,
     started_at: new Date(at0).toISOString(), cost_usd: mcp ? 0 : last[4] + last[5], held_usd: mcp ? 0 : last[5],
     brief: M.brief ?? M.data.brief, plan: done ? plan : null, plan_sha: done ? M.sha : null, approvals: M.approvals,
+    ...(loaded ? { loaded: loaded.loaded, check: loaded.check, credit: loaded.credit } : {}),
     left: mcp ? { asks: 3, fetches: 18, submits: 3 } : { revises: M.revised ? 0 : 1, asks: 3 } } };
 }
 const relabel = p => JSON.parse(JSON.stringify(p).replaceAll('"proposed_by":"claude"', '"proposed_by":"client"'));

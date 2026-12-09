@@ -7,6 +7,18 @@ main = "src/index.js"
 compatibility_date = "2026-10-30"
 workers_dev = true
 
+# The hosted import (src/load.js): relate-wasm as compiled wasm, as in worker/wrangler.toml, and the slices from
+# python -m whyform.slices as text, so the Run object hashes the committed bytes before it loads them.
+[[rules]]
+type = "CompiledWasm"
+globs = ["**/*.wasm"]
+fallthrough = true
+
+[[rules]]
+type = "Text"
+globs = ["**/slices/*.json"]
+fallthrough = false
+
 [[durable_objects.bindings]]
 name = "ACCOUNTS"
 class_name = "Accounts"

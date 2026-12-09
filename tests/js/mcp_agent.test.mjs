@@ -6,7 +6,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { AccountsCore, CAPS, MCP_PAUSED, sha256 as sha256hex } from '../../app-worker/src/app.js';
-import { RunCore, OPENS_SOON } from '../../app-worker/src/run.js';
+import { RunCore } from '../../app-worker/src/run.js';
+import { Whyform } from '../../docs/js/engine.js';
+import { runEvidence } from '../../docs/js/sources.js';
 import { TOOLS, worker } from '../../app-worker/src/mcp.js';
 import { fetchRecord } from '../../app-worker/src/plan-core.js';
 import { textOf } from '../../app-worker/src/planner.js';
@@ -23,6 +25,9 @@ const PASS = '1x0000000000000000000000000000000AA', TURNSTILE = 'XXXX.DUMMY.TOKE
 const SITE = 'https://whyform.pages.dev', BASE = 'https://app.whyform.test';
 const FIRM = 'Acme Recall Foods Ltd', REASON = 'Undeclared peanuts in lot 7';
 
+const SL = new URL('../../app-worker/slices/', import.meta.url), WASM = readFileSync(new URL('../../docs/vendor/relate/relate_bg.wasm', import.meta.url));
+const SLICES = { manifest: JSON.parse(readFileSync(new URL('manifest.json', SL), 'utf8')), wasm: WASM,
+  texts: Object.fromEntries(['base', 'off', 'products', 'fda'].map(n => [n, readFileSync(new URL(`${n}.json`, SL), 'utf8')])) };
 const logs = [];
 console.log = (...a) => logs.push(a.join(' '));
 // Turnstile is the only fetch the Worker makes itself
@@ -54,7 +59,7 @@ function fake() {
   const clock = { t: Date.parse('2026-12-10T09:00:00Z') };
   const accounts = new AccountsCore(new Store(), () => clock.t), runs = new Map();
   const env = { TURNSTILE_SECRET: PASS, ACCOUNTS: { idFromName: n => n, get: () => accounts },
-    RUN: { idFromName: n => n, get: id => runs.get(id) ?? runs.set(id, new RunCore(new Store(), { accounts, fetch: web, record: fetchRecord })).get(id) } };
+    RUN: { idFromName: n => n, get: id => runs.get(id) ?? runs.set(id, new RunCore(new Store(), { accounts, fetch: web, record: fetchRecord, slices: SLICES })).get(id) } };
   return { env, accounts, runs, clock };
 }
 
@@ -98,7 +103,7 @@ const key = ({ id, token }) => ({ run_id: id, run_token: token });
 const items = p => p.needs.flatMap(n => n.sources.flatMap(s =>
   [{ item: s.source_id, kind: 'source' }, ...(s.mapping ? [{ item: `${s.source_id}.mapping`, kind: 'mapping' }] : [])]));
 
-test('fake client: the whole flow, from start_run to an approval by the human and import opening soon', async () => {
+test('fake client: the whole flow, from start_run to an approval by the human, the hosted import and check, and the graph', async () => {
   const { env, runs } = fake(), c = new Client(env, { query: '?c=0123456789abcdef0123456789abcdef' });
   logs.length = 0;
   const init = await c.rpc('initialize', { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'fake', version: '1' } });
@@ -170,13 +175,37 @@ test('fake client: the whole flow, from start_run to an approval by the human an
   const done = await c.tool('run_status', k);
   assert.match(done.text, /^State: approved\. Approved by your human\. Call import_approved\./);
   assert.equal(JSON.parse(done.text.slice(done.text.indexOf('{'))).decisions.length, 18);
-  for (const t of ['import_approved', 'check']) assert.deepEqual(await c.tool(t, k), { text: OPENS_SOON, isError: false });
-  assert.match((await c.tool('open_in_studio', k)).text, /loading opens soon/);
+  assert.ok(runs.get(run.id).store.alarm > 0); // the import is scheduled; import_approved runs it first here
+  const loaded = await c.tool('import_approved', k);
+  assert.equal(loaded.isError, false, loaded.text);
+  assert.match(loaded.text, /^Loaded 3 approved sources into Relate\. Every fact keeps its source line\.\n/);
+  assert.match(loaded.text, /^off-ingredients-taxonomy \(import_off_taxonomy\): 5,910 nodes, 6,430 relationships\. Loaded from the committed, parsed snapshot of this source \(sha256 [0-9a-f]{12}\)\.$/m);
+  assert.match(loaded.text, /^Hosted check: 4 of 4\. Full check: run the CLI on the receipts file\.$/m);
+  assert.match(loaded.text, /ODbL 1\.0/);
+  assert.equal((await c.tool('import_approved', k)).text, loaded.text); // loads once; later calls read the receipt
+  const checked = await c.tool('check', k);
+  assert.equal(checked.text.split('\n')[0], 'Hosted check: 4 of 4. Full check: run the CLI on the receipts file.');
+  assert.equal(checked.text.split('\n').filter(l => l.startsWith('Pass: ')).length, 4);
+  assert.match((await c.tool('open_in_studio', k)).text, /Open in the studio/);
+  // the graph: base, the approved slices and this run's Run, Need and Approval nodes, read by the studio's own queries
+  const g = await api(env, 'GET', `/api/runs/${run.id}/graph`, { key: secret });
+  assert.equal(g.status, 200);
+  const text = await g.text();
+  for (const s of [FIRM, REASON, secret, run.token]) assert.ok(!text.includes(s), s); // no FDA free text, no key
+  const graph = JSON.parse(text);
+  assert.match(graph.credit, /Open Food Facts.*ODbL/);
+  const wf = await Whyform.load({ graphJson: graph, wasmBytes: WASM });
+  const ev = runEvidence(wf).find(x => x.id === run.id);
+  assert.deepEqual([ev.status, ev.proposed_by, ev.scripted, ev.needs.length], ['complete', 'client', false, PLAN.needs.length]);
+  const offSrc = ev.needs.flatMap(n => n.sources).find(s => s.id === 'off');
+  assert.deepEqual([offSrc.nodes, offSrc.rels, offSrc.decisions.at(-1).decision, offSrc.decisions.at(-1).by], [5910, 6430, 'approve', 'owner']);
+  wf.db.free();
 
   const r = runs.get(run.id).store.m;
   assert.equal(r.get('plan.json').planned_by, 'client model via MCP');
   assert.equal(r.get('plan.json').proposed_by, 'client');
-  assert.deepEqual([r.get('run.json').status, r.get('ledger.jsonl').length, r.get('run.json').model_calls], ['approved', 0, 0]);
+  assert.deepEqual([r.get('run.json').status, r.get('ledger.jsonl').length, r.get('run.json').model_calls], ['complete', 0, 0]);
+  assert.deepEqual(Object.keys(r.get('graph-delta.json').sources), ['off-ingredients-taxonomy', 'openfda-food-enforcement', 'off-data-exports']);
   assert.ok(r.get('approvals.jsonl').every(l => l.by === 'owner'));
   // logs: method, run id, tool name; never a key, the brief, a URL argument or a plan
   const out = logs.join('\n');

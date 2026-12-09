@@ -74,9 +74,14 @@ $('#moreBtn').addEventListener('click', () => ($('#moreSheet').hidden ? openShee
 $('#moreClose').addEventListener('click', () => closeSheet());
 $('#moreSheet').addEventListener('keydown', ev => { if (ev.key === 'Escape' && !ev.target.closest('.recipe')) { ev.preventDefault(); closeSheet(); } });
 
+// app.html's "Open in the studio": a hosted run's graph, handed over in this tab's sessionStorage, opened at #hosted
+const hostedGraph = () => { try { return location.hash === '#hosted' ? sessionStorage.getItem('whyform.hostedGraph') : null; } catch { return null; } };
+
 async function boot() {
   try {
-    wf = await Whyform.load({ graphUrl: 'data/graph.json', wasmUrl: 'vendor/relate/relate_bg.wasm' });
+    const given = hostedGraph();
+    wf = await Whyform.load(given ? { graphJson: given, wasmUrl: 'vendor/relate/relate_bg.wasm' }
+      : { graphUrl: 'data/graph.json', wasmUrl: 'vendor/relate/relate_bg.wasm' });
   } catch (err) {
     const download = /fetch|network|HTTP|JSON|graph/i.test(err.message);
     $('#boot').innerHTML = download

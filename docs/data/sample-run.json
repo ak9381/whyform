@@ -1,5 +1,5 @@
 {
- "_note": "Sample run for app.html?mock=1: the food-001 brief and plan from tests/fixtures/food-001, and its ledger numbers. Not a live run.",
+ "_note": "Sample run for app.html?mock=1: the food-001 brief and plan from tests/fixtures/food-001, and its ledger numbers. load: the receipt the hosted import gives this plan with every source approved (tests/js/hosted_load.test.mjs). Not a live run.",
  "brief": {
   "domain": "food",
   "market": "US",
@@ -396,5 +396,120 @@
  "models": {
   "needs": "claude-opus-5-5",
   "mapping": "claude-sonnet-5-5"
+ },
+ "load": {
+  "loaded": {
+   "run": "0a5a0a5a-0000-4000-8000-000000000001",
+   "via": "hosted",
+   "loaded_from": "committed parsed snapshots (app-worker/slices)",
+   "sources": {
+    "off-ingredients-taxonomy": {
+     "tool": "import_off_taxonomy",
+     "slice": "off",
+     "lock": "off",
+     "sha256": "de6b09967b2674fc9afc6e87731c0d0f5c4d926dea7c37ca93bf83faa798fac9",
+     "nodes": {
+      "Allergen": 13,
+      "Approval": 1,
+      "Ingredient": 5895,
+      "Source": 1
+     },
+     "rels": {
+      "AVOIDS Viewer Allergen": 3,
+      "CARRIES Ingredient Allergen": 76,
+      "DECIDED Run Approval": 1,
+      "IMPORTED Run Source": 1,
+      "IS_A Ingredient Ingredient": 6348,
+      "OF Approval Source": 1
+     },
+     "python_import": {
+      "nodes": 5895,
+      "rels": 6424
+     }
+    },
+    "openfda-food-enforcement": {
+     "tool": "import_openfda_recalls",
+     "slice": "fda",
+     "lock": "fda",
+     "sha256": "01fb261cb80d764897a463a0549f69f3817fc24d515b1e2b38178d8cc49476ec",
+     "nodes": {
+      "Approval": 1,
+      "Recall": 221,
+      "Source": 1
+     },
+     "rels": {
+      "CITED_IN Recall Source": 221,
+      "DECIDED Run Approval": 1,
+      "IMPORTED Run Source": 1,
+      "LISTS Recall Ingredient": 1663,
+      "OF Approval Source": 1,
+      "UNDECLARED Recall Allergen": 112
+     },
+     "python_import": {
+      "nodes": 1574,
+      "rels": 4139
+     }
+    },
+    "off-data-exports": {
+     "tool": "load_products",
+     "slice": "products",
+     "lock": null,
+     "sha256": "9fbf097eed097b16e37cdfc0c047576a19d7322d103e81019b5e2a569d006126",
+     "nodes": {
+      "Fact": 58,
+      "Part": 2,
+      "Product": 4
+     },
+     "rels": {
+      "COMPETES_WITH Product Product": 2,
+      "CONTAINS Part Ingredient": 8,
+      "CONTAINS Product Ingredient": 21,
+      "CONTAINS Product Part": 2,
+      "DERIVES_FROM Fact Fact": 30,
+      "DERIVES_FROM Fact Product": 8,
+      "FROM_SOURCE Fact Source": 8,
+      "USES Claim Fact": 116
+     }
+    }
+   },
+   "base": {
+    "sha256": "f9998f13ebd10ca4c7ee3a23e7bc971d33d4c567efb3997b5a3d45af8280d498"
+   },
+   "refused": [],
+   "total": {
+    "nodes": 10374,
+    "rels": 18834
+   }
+  },
+  "check": {
+   "run": "0a5a0a5a-0000-4000-8000-000000000001",
+   "hosted": true,
+   "passed": true,
+   "score": 4,
+   "checks": [
+    {
+     "id": "counts",
+     "ok": true,
+     "text": "Counts match the reference import: 6,282 nodes, 8,732 relationships."
+    },
+    {
+     "id": "citations",
+     "ok": true,
+     "text": "5,895 ingredients, 6,348 IS_A and 76 CARRIES: 0 without a src and line in the locked taxonomy."
+    },
+    {
+     "id": "recalls",
+     "ok": true,
+     "text": "221 recalls: 0 without exactly one CITED_IN to its openFDA record."
+    },
+    {
+     "id": "approved",
+     "ok": true,
+     "text": "Every source a fact cites was approved in this run."
+    }
+   ],
+   "full_check": "python -m whyform.builder check 0a5a0a5a-0000-4000-8000-000000000001 on the receipts file"
+  },
+  "credit": "Ingredient data: Open Food Facts (https://world.openfoodfacts.org), ODbL 1.0 (https://opendatacommons.org/licenses/odbl/1-0/). Recall data: openFDA, public domain."
  }
 }

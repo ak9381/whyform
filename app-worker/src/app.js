@@ -298,6 +298,7 @@ export const app = {
     const m = /^\/api\/runs\/([^/]+)(?:\/(approvals|graph))?$/.exec(url.pathname), runId = m && UUID.test(m[1]) ? m[1] : null;
     const send = (status, body, headers = {}) => {
       console.log(JSON.stringify({ m: req.method, route: m ? `runs/${m[2] ?? ':id'}` : url.pathname.slice(0, 40), run: runId, status }));
+      if (typeof body === 'string') return new Response(body, { status, headers: { ...cors, 'Content-Type': 'application/json', ...headers } }); // JSON text as is
       return body === null ? new Response(null, { status, headers: { ...cors, ...headers } }) : Response.json(body, { status, headers: { ...cors, ...headers } });
     };
     const fail = r => send(r.status, { error: r.message, ...(r.run ? { run: r.run } : {}) }, r.retry ? { 'Retry-After': String(r.retry) } : {});
@@ -384,7 +385,9 @@ export const app = {
     const run = env.RUN.get(env.RUN.idFromName(runId)), only = (method, allow) => req.method === method || send(405, { error: `Use ${allow}.` }, { Allow: allow });
     if (m[2] === 'graph') {
       const ok = only('GET', 'GET');
-      return ok === true ? send(501, { error: 'The hosted graph is not ready yet.' }) : ok;
+      if (ok !== true) return ok;
+      const r = await run.graph(); // a string from the Run object: this Worker passes it on without parsing it
+      return r.ok ? send(200, r.text, { 'Cache-Control': 'no-store' }) : fail(r);
     }
     if (m[2] === 'approvals') {
       const ok = only('POST', 'POST');

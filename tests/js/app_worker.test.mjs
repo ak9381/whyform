@@ -108,7 +108,7 @@ test('a run starts with a code and a Turnstile token, returns its id, and is rea
   assert.equal((await api(f.env, 'GET', '/api/runs/not-a-uuid', { code })).status, 404);
   assert.equal((await api(f.env, 'PUT', `/api/runs/${id}`, { code })).status, 405);
   const graph = await api(f.env, 'GET', `/api/runs/${id}/graph`, { code });
-  assert.equal(graph.status, 501);
+  assert.deepEqual([graph.status, await err(graph)], [409, 'Nothing is loaded for this run.']);
   const appr = await api(f.env, 'POST', `/api/runs/${id}/approvals`, { code, body: { approvals: [] } });
   assert.equal(appr.status, 409);
   assert.match(await err(appr), /no plan to approve yet/);

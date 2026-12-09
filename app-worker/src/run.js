@@ -10,13 +10,14 @@ import { MAPPING_SCHEMA, NEEDS_SCHEMA, asData, assemblePlan, checkMappings, chec
   from './plan-core.js';
 import { PRICES, PlanFailed, plan as hostedPlan } from './planner.js';
 import INPUTS from './food-inputs.json' with { type: 'json' };
+import { COUNTS_DIFFER, HOSTED_CHECK, importRun, merge, runRows, summary } from './load.js';
 
 export const STATES = ['new', 'planning', 'planned', 'approved', 'imported', 'complete', 'failed'];
 export const MCP_BY = 'client model via MCP';
 const DECISIONS = ['approve', 'reject', 'use', 'ask'];
 export const NO_USE = 'Naming a new source is not open yet. Reject with a reason instead.'; // PROD-PLAN 3: no owner-named hosts on Friday
 const OPEN = ['new', 'planning', 'planned']; // an MCP run still takes fetches and plans
-export const OPENS_SOON = 'Loading into Relate opens soon. Your approvals are saved.';
+const LOAD_STOPPED = 'Loading stopped before it finished. Your approvals are saved. Start a new run.';
 const pad = n => String(n).padStart(3, '0');
 const round6 = x => Math.round(x * 1e6) / 1e6;
 const planSha = p => sha256(runFile(p)); // of the plan.json bytes the CLI would write
@@ -72,8 +73,9 @@ function fits(v, s, at, errs) {
 export class RunCore {
   // accounts: the Accounts object (reserve, settle, finish). fetch: HTTP for Claude and the sources. record: one URL
   // to a fetch record (tests pass recorded ones).
-  constructor(store, { env = {}, accounts = null, fetch = (...a) => globalThis.fetch(...a), record = fetchRecord, now = Date.now } = {}) {
-    Object.assign(this, { store, env, accounts, http: fetch, record, now, inflight: new Set() });
+  // slices: { manifest, texts, wasm } for the hosted import (index.js binds the bundled files; tests read them).
+  constructor(store, { env = {}, accounts = null, fetch = (...a) => globalThis.fetch(...a), record = fetchRecord, now = Date.now, slices = null } = {}) {
+    Object.assign(this, { store, env, accounts, http: fetch, record, now, slices, inflight: new Set(), loading: null });
   }
 
   stamp() { return new Date(this.now()).toISOString().slice(0, 19) + 'Z'; } // runs.now()
@@ -118,6 +120,7 @@ export class RunCore {
       cost_usd: spent(ledger), held_usd: held(ledger), ...(meta.error ? { error: meta.error } : {}),
       brief: await this.store.get('brief.json'), plan: (await this.store.get('plan.json')) ?? null, plan_sha: meta.plan_sha ?? null,
       approvals: await this.store.get('approvals.jsonl'),
+      ...(await this.receipt()),
       left: hosted ? { revises: CAPS.revisesPerRun - meta.revises, asks: CAPS.asksPerRun - meta.asks }
         : { asks: CAPS.asksPerRun - meta.asks, fetches: CAPS.mcpFetches - meta.fetches, submits: CAPS.mcpSubmits - meta.submits },
     } };
@@ -127,6 +130,7 @@ export class RunCore {
 
   async alarm() {
     const run = await this.store.get('run.json'), meta = await this.store.get('meta');
+    if (run?.status === 'approved') return void await this.load(); // the import, on the alarm the approval set
     if (!run || run.planner !== 'hosted' || !['new', 'planning'].includes(run.status)) return;
     // an alarm retried after the object died mid-pass: its open reservation stays counted at the worst case
     if (meta.pass) return this.end(run.id, 'failed', 'The planning step stopped before it finished. Start a new run.');
@@ -274,7 +278,7 @@ export class RunCore {
     if (add.length) meta.events.push({ at, step: 'approvals', text: `${add.length} decisions recorded.` });
     await this.store.put({ 'approvals.jsonl': all, 'run.json': run, meta });
     if (next === 'revise' && run.planner === 'hosted') await this.store.setAlarm(this.now());
-    if (next === 'approve') await this.end(run.id, 'approved');
+    if (next === 'approve') await this.end(run.id, 'approved'), await this.store.setAlarm(this.now()); // the import runs next
     return { ok: true, state: next === 'approve' ? 'approved' : run.status, added: add.length };
   }
 
@@ -385,20 +389,96 @@ export class RunCore {
     return { ok: true, secret };
   }
 
-  // ---- Task 58 hooks: hosted import and check. Until Task 58 fills these in, they say so and claim nothing. ----
+  // ---- Hosted import and check (load.js): the approved slices into relate-wasm, then 4 checks ----
 
-  async importApproved(token) {
+  // One load at a time in this object; the alarm and an MCP import_approved share it.
+  load() {
+    return this.loading ??= this.loadOnce().finally(() => { this.loading = null; });
+  }
+
+  async loadOnce() {
+    const run = await this.store.get('run.json');
+    if (run?.status !== 'approved') return;
+    const meta = await this.store.get('meta'), p = await this.store.get('plan.json'), lines = await this.store.get('approvals.jsonl');
+    const stop = async (error, puts = {}) => {
+      run.status = 'failed', meta.error = error, meta.events.push({ at: this.stamp(), step: 'import', text: error });
+      await this.store.put({ ...puts, 'run.json': run, meta });
+      await this.log('load', run.id, 'import', 'failed');
+    };
+    if (!this.slices) return stop('Loading is not set up on this server. Your approvals are saved.');
+    if (await planSha(p) !== meta.plan_sha) return stop('The plan does not match the one you approved. Nothing was loaded.');
+    let r;
+    try {
+      r = await importRun({ runId: run.id, plan: p, lines, planSha: meta.plan_sha, slices: this.slices });
+    } catch {
+      return stop(LOAD_STOPPED);
+    }
+    if (!(await this.store.get('run.json'))) return; // deleted while loading
+    if (!r.ok) return stop(r.error);
+    const n = Object.keys(r.delta.sources).length, at = this.stamp();
+    meta.events.push({ at, step: 'import', text: `Loaded ${n} approved source${n === 1 ? '' : 's'} into Relate.` },
+      { at, step: 'check', text: HOSTED_CHECK(r.check.score) });
+    run.status = r.check.passed ? 'complete' : 'failed';
+    if (!r.check.passed) meta.error = r.check.checks[0].ok ? `${HOSTED_CHECK(r.check.score)} The run stopped.` : COUNTS_DIFFER;
+    await this.store.put({ 'graph-delta.json': r.delta, 'check.json': r.check, 'run.json': run, meta });
+    await this.log('load', run.id, 'check', run.status);
+  }
+
+  // What the status view adds once loaded: the graph delta and the hosted check, with the credit line.
+  async receipt() {
+    const delta = await this.store.get('graph-delta.json');
+    return delta ? { loaded: delta, check: await this.store.get('check.json'), credit: this.slices?.manifest.credit ?? null } : {};
+  }
+
+  // GET /api/runs/:id/graph: base plus the approved slices plus this run's Run, Need and Approval nodes, as the
+  // studio's Whyform.load({ graphJson }) reads it. Rebuilt on each call, never stored. Returns { ok, text }.
+  async graph() {
+    const run = await this.store.get('run.json');
+    if (!run) return no(404, NO_RUN);
+    if (run.status !== 'complete' || !this.slices) {
+      return no(409, run.status === 'approved' ? 'Loading into Relate. Try again in a moment.' : 'Nothing is loaded for this run.');
+    }
+    const delta = await this.store.get('graph-delta.json'), { manifest, texts } = this.slices;
+    const names = ['base', ...['off', 'products', 'fda'].filter(n => Object.values(delta.sources).some(x => x.slice === n))];
+    const g = merge(names.map(n => JSON.parse(texts[n])));
+    const have = g.nodes.filter(([l]) => l[0] === 'Source').map(([, x]) => x.id);
+    const calls = await this.callTimes(), meta = await this.store.get('meta');
+    const own = runRows(manifest, have, { run, plan: await this.store.get('plan.json'), lines: await this.store.get('approvals.jsonl'), delta,
+      cost: spent(await this.store.get('ledger.jsonl')), note: (await this.store.get('brief.json')).note,
+      plannedAt: calls[0] ?? meta.events.find(e => e.step === 'planned')?.at ?? run.started_at });
+    return { ok: true, text: JSON.stringify({ credit: manifest.credit, nodes: [...g.nodes, ...own.nodes], rels: [...g.rels, ...own.rels] }) };
+  }
+
+  async callTimes() { // read_runs planned_at: the first plan call's time
+    const meta = await this.store.get('meta'), out = [];
+    for (let i = 1; i <= meta.calls; i++) {
+      const c = await this.store.get(`calls/${pad(i)}.json`);
+      if (c?.step?.startsWith('plan')) out.push(c.at);
+    }
+    return out;
+  }
+
+  // The MCP tools: import_approved loads now if the alarm has not yet; check reads the result.
+  async loaded(token) {
     const g = await this.mcp(token, true);
     if (!g.ok) return g;
-    if (g.run.status !== 'approved') return no(409, 'Nothing is approved yet. Give your human the approval link and wait.');
-    return no(501, OPENS_SOON);
+    if (g.run.status === 'approved') await this.load();
+    const run = await this.store.get('run.json'), meta = await this.store.get('meta');
+    if (['new', 'planning', 'planned'].includes(run.status)) return no(409, 'Nothing is approved yet. Give your human the approval link and wait.');
+    const delta = await this.store.get('graph-delta.json');
+    if (!delta) return no(409, meta.error ?? 'Nothing was loaded.');
+    return { ok: true, run, delta, check: await this.store.get('check.json'), error: meta.error ?? null };
+  }
+
+  async importApproved(token) {
+    const r = await this.loaded(token);
+    return r.ok ? { ok: true, text: summary(r.delta, r.check, this.slices.manifest) + (r.error ? `\n${r.error}` : '') } : r;
   }
 
   async check(token) {
-    const g = await this.mcp(token, true);
-    if (!g.ok) return g;
-    if (g.run.status !== 'approved') return no(409, 'Nothing is approved yet. Give your human the approval link and wait.');
-    return no(501, OPENS_SOON);
+    const r = await this.loaded(token);
+    if (!r.ok) return r;
+    return { ok: true, text: [HOSTED_CHECK(r.check.score), ...r.check.checks.map(c => `${c.ok ? 'Pass' : 'Fail'}: ${c.text}`)].join('\n') };
   }
 
   async rejectPlan(errors, output, left) {

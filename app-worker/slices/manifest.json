@@ -1,0 +1,150 @@
+{
+ "credit": "Ingredient data: Open Food Facts (https://world.openfoodfacts.org), ODbL 1.0 (https://opendatacommons.org/licenses/odbl/1-0/). Recall data: openFDA, public domain.",
+ "graph_sha256": "08b0c3290fe9eefb2f389d7f624894a008c6e3b1b18e5e01773e0ac5ecbea548",
+ "slices": {
+  "base": {
+   "bytes": 1034908,
+   "file": "base.json",
+   "nodes": {
+    "Approval": 1,
+    "Claim": 40,
+    "Component": 37,
+    "Concern": 6,
+    "Embedding": 1843,
+    "Genre": 2,
+    "Loading": 50,
+    "Model": 2,
+    "Pack": 1,
+    "Palette": 7,
+    "Pattern": 43,
+    "Role": 12,
+    "Run": 1,
+    "Section": 1876,
+    "Site": 179,
+    "Slot": 1,
+    "Source": 1,
+    "TasteDim": 6,
+    "TastePole": 12,
+    "Technique": 28,
+    "Tell": 25,
+    "Viewer": 4
+   },
+   "rels": {
+    "ANSWERED_BY Concern Claim": 22,
+    "DECIDED Run Approval": 1,
+    "EMBEDS Embedding Section": 1843,
+    "FITS Pattern Concern": 18,
+    "FITS Pattern Slot": 3,
+    "FOR Loading Technique": 50,
+    "FOR_GENRE Palette Genre": 7,
+    "HAS Site Section": 1876,
+    "IMPORTED Run Source": 1,
+    "IN_PACK Claim Pack": 40,
+    "IS Section Pattern": 1876,
+    "NAMES TastePole Technique": 12,
+    "OF Approval Source": 1,
+    "OF_MODEL Embedding Model": 1843,
+    "OF_MODEL Loading Model": 50,
+    "POLE TasteDim TastePole": 12,
+    "SERVES Pattern Role": 43,
+    "SERVES_ROLE Concern Role": 6,
+    "SERVES_ROLE Slot Role": 1,
+    "STYLED_WITH Section Technique": 2404,
+    "SUGGESTS TastePole Palette": 7,
+    "USES_COMPONENT Pattern Component": 70,
+    "WORRIES Viewer Concern": 24
+   },
+   "sha256": "f9998f13ebd10ca4c7ee3a23e7bc971d33d4c567efb3997b5a3d45af8280d498"
+  },
+  "fda": {
+   "bytes": 197670,
+   "file": "fda.json",
+   "lock": {
+    "id": "fda",
+    "licence": "Public domain (openFDA, CC0 1.0)",
+    "name": "openFDA food enforcement reports",
+    "sha256": "5c160546f6b639bee7e506e808fcb1078d8167a083bc10775dbe9be98c3020d9",
+    "url": "https://api.fda.gov/food/enforcement.json"
+   },
+   "needs": [
+    "off"
+   ],
+   "nodes": {
+    "Approval": 1,
+    "Recall": 221,
+    "Source": 1
+   },
+   "python_import": {
+    "nodes": 1574,
+    "rels": 4139
+   },
+   "rels": {
+    "CITED_IN Recall Source": 221,
+    "DECIDED Run Approval": 1,
+    "IMPORTED Run Source": 1,
+    "LISTS Recall Ingredient": 1663,
+    "OF Approval Source": 1,
+    "UNDECLARED Recall Allergen": 112
+   },
+   "sha256": "01fb261cb80d764897a463a0549f69f3817fc24d515b1e2b38178d8cc49476ec",
+   "tool": "import_openfda_recalls"
+  },
+  "off": {
+   "bytes": 1066642,
+   "file": "off.json",
+   "lock": {
+    "id": "off",
+    "licence": "ODbL 1.0",
+    "lines": 106462,
+    "name": "Open Food Facts ingredients taxonomy",
+    "sha256": "89402aa615dc7647b370f64d9199941302a74e557fa2ed11af7e5f93cd64313b",
+    "url": "https://raw.githubusercontent.com/openfoodfacts/openfoodfacts-server/ebb4273df717e176456c15b48099d948163df6b9/taxonomies/food/ingredients.txt"
+   },
+   "needs": [],
+   "nodes": {
+    "Allergen": 13,
+    "Approval": 1,
+    "Ingredient": 5895,
+    "Source": 1
+   },
+   "python_import": {
+    "nodes": 5895,
+    "rels": 6424
+   },
+   "rels": {
+    "AVOIDS Viewer Allergen": 3,
+    "CARRIES Ingredient Allergen": 76,
+    "DECIDED Run Approval": 1,
+    "IMPORTED Run Source": 1,
+    "IS_A Ingredient Ingredient": 6348,
+    "OF Approval Source": 1
+   },
+   "sha256": "de6b09967b2674fc9afc6e87731c0d0f5c4d926dea7c37ca93bf83faa798fac9",
+   "tool": "import_off_taxonomy"
+  },
+  "products": {
+   "bytes": 22712,
+   "file": "products.json",
+   "needs": [
+    "off"
+   ],
+   "nodes": {
+    "Fact": 58,
+    "Part": 2,
+    "Product": 4
+   },
+   "rels": {
+    "COMPETES_WITH Product Product": 2,
+    "CONTAINS Part Ingredient": 8,
+    "CONTAINS Product Ingredient": 21,
+    "CONTAINS Product Part": 2,
+    "DERIVES_FROM Fact Fact": 30,
+    "DERIVES_FROM Fact Product": 8,
+    "FROM_SOURCE Fact Source": 8,
+    "USES Claim Fact": 116
+   },
+   "sha256": "9fbf097eed097b16e37cdfc0c047576a19d7322d103e81019b5e2a569d006126",
+   "tool": "load_products"
+  }
+ }
+}

@@ -4,6 +4,16 @@ import { DurableObject } from 'cloudflare:workers';
 import { AccountsCore } from './app.js';
 import { worker } from './mcp.js';
 import { RunCore } from './run.js';
+// The hosted import's inputs, bundled: relate-wasm (as the MCP Worker bundles it) and the slices as text, so their
+// sha256 is of the committed bytes (wrangler.toml rules).
+import wasm from '../../docs/vendor/relate/relate_bg.wasm';
+import manifest from '../slices/manifest.json';
+import base from '../slices/base.json';
+import off from '../slices/off.json';
+import products from '../slices/products.json';
+import fda from '../slices/fda.json';
+
+const SLICES = { manifest: JSON.parse(manifest), texts: { base, off, products, fda }, wasm };
 
 export class Accounts extends DurableObject {
   constructor(ctx, env) {
@@ -32,7 +42,7 @@ export class Accounts extends DurableObject {
 export class Run extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env);
-    this.core = new RunCore(ctx.storage, { env, accounts: env.ACCOUNTS.get(env.ACCOUNTS.idFromName('accounts')) });
+    this.core = new RunCore(ctx.storage, { env, accounts: env.ACCOUNTS.get(env.ACCOUNTS.idFromName('accounts')), slices: SLICES });
   }
 
   init(id, brief, planner) { return this.core.init(id, brief, planner); }
@@ -42,8 +52,9 @@ export class Run extends DurableObject {
   recordFetch(token, url) { return this.core.recordFetch(token, url); }
   submitPlan(token, plan) { return this.core.submitPlan(token, plan); }
   newSecret(token) { return this.core.newSecret(token); }
-  importApproved(token) { return this.core.importApproved(token); } // Task 58 fills these in
+  importApproved(token) { return this.core.importApproved(token); }
   check(token) { return this.core.check(token); }
+  graph() { return this.core.graph(); }
   wipe() { return this.core.wipe(); }
   alarm() { return this.core.alarm(); }
 }

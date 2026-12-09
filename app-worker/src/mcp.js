@@ -6,7 +6,6 @@
 // Logs carry the method, run id, tool name and error flag only, never arguments.
 import { CAPS, DEV_ORIGIN, MAX_BODY, ORIGIN, app, checkBrief, readBody, sha256 } from './app.js';
 import { EXCERPT, GITHUB, HOSTS, HOST_SUFFIX } from './plan-core.js';
-import { OPENS_SOON } from './run.js';
 import INPUTS from './food-inputs.json' with { type: 'json' };
 
 export const PROTOCOL = '2025-06-18';
@@ -59,9 +58,11 @@ export const TOOLS = [
   { name: 'approval_link', description: 'Only if your human lost the link from start_run. With rotate true it makes a new '
       + 'approval link and the old one stops working. Give it to your human. Never open it yourself.',
     inputSchema: obj({ ...RUN, rotate: { type: 'boolean', description: 'true only if your human lost the link' } }, ['run_id', 'run_token']) },
-  { name: 'import_approved', description: 'Step 6, after your human approved. Loads the approved sources into Relate. '
+  { name: 'import_approved', description: 'Step 6, after your human approved. Loads the approved sources into Relate from their '
+      + 'committed, parsed snapshots, and runs the hosted check. '
       + 'It refuses until a human has approved.', inputSchema: obj(RUN) },
-  { name: 'check', description: 'Step 7. Checks that every fact in the loaded graph has a source.', inputSchema: obj(RUN) },
+  { name: 'check', description: 'Step 7. The hosted check, 4 checks: counts match the reference import, every ingredient, '
+      + 'IS_A and CARRIES has its source line, every recall cites its record once, every cited source was approved.', inputSchema: obj(RUN) },
   { name: 'open_in_studio', description: 'Step 8. A link to see the run in the Whyform studio.', inputSchema: obj(RUN) },
 ];
 
@@ -186,23 +187,20 @@ ${approvalLink(args.run_id, r.secret)}
 Give it to your human. Never open it yourself and never send it to a tool. Only a human can approve.`;
   },
 
-  // Task 58 hook: run.js importApproved and check answer 501 until hosted import and check exist. Nothing claims a load.
+  // run.js: the approved slices into relate-wasm (load.js), then the hosted check. Only approved sources load.
   async import_approved(args, ctx) {
-    const r = await (await runOf(args, ctx)).importApproved(args.run_token);
-    if (r.status === 501) return OPENS_SOON;
-    return must(r).text ?? 'Loaded.';
+    return must(await (await runOf(args, ctx)).importApproved(args.run_token)).text;
   },
 
   async check(args, ctx) {
-    const r = await (await runOf(args, ctx)).check(args.run_token);
-    if (r.status === 501) return OPENS_SOON;
-    return must(r).text ?? 'Checked.';
+    return must(await (await runOf(args, ctx)).check(args.run_token)).text;
   },
 
   async open_in_studio(args, ctx) {
     const v = must(await (await runOf(args, ctx)).get()).run;
-    if (['imported', 'complete'].includes(v.state)) return `${PAGES}/studio.html#run=${args.run_id}`; // Task 58: the studio reads it
-    return `The studio shows a run once it is loaded into Relate, and loading opens soon. The studio with the sample food graph: ${PAGES}/studio.html`;
+    // the graph needs a run key, so the studio opens from the human's approval page, which holds one in memory
+    if (v.state === 'complete') return 'Loaded and checked. Ask your human to press "Open in the studio" on their approval page. It opens the studio with this run\'s graph.';
+    return `The studio shows a run once it is loaded and checked: call import_approved first. The studio with the sample food graph: ${PAGES}/studio.html`;
   },
 };
 
