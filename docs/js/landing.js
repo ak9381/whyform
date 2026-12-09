@@ -6,7 +6,7 @@ import { SmartCanvas, TEXT } from './smart.js';
 import { mountHood } from './hood.js';
 import { receipt } from './receipt.js';
 import { lineName, nice } from './labels.js';
-import { esc, badgeList, vpathHtml, landingPaths, sourceRef, TRACE, traceLine } from './views.js';
+import { esc, badgeList, sourceRef, TRACE, traceLine } from './views.js';
 import { icon } from './icons.js';
 
 document.querySelectorAll('[data-icon]').forEach(s => { s.outerHTML = icon(s.dataset.icon); });
@@ -115,24 +115,6 @@ const ingredients = () => [...new Set(wf.recipe(P).flatMap(r => r.kind === 'part
 const isA = ids => wf.query('UNWIND $ids AS i MATCH p=(:Ingredient {id: i})-[:IS_A*1..2]->(:Ingredient) RETURN DISTINCT [n IN nodes(p) | n.id] AS ids', { ids });
 const carries = () => wf.query('MATCH (:Product {id: $p})-[:CONTAINS*1..2]->(:Ingredient)-[:IS_A*0..2]->(x:Ingredient)-[:CARRIES]->(a:Allergen) '
   + 'RETURN DISTINCT x.id AS x, a.id AS a', { p: P });
-
-function setupTabs() {
-  const PATHS = landingPaths(wf, P, SWAP); // each change runs for real in Relate and is undone
-  const tabs = [...document.querySelectorAll('.paths [role=tab]')];
-  const show = tab => {
-    tabs.forEach(t => { t.setAttribute('aria-selected', String(t === tab)); t.tabIndex = t === tab ? 0 : -1; });
-    $('#pathPanel').setAttribute('aria-labelledby', tab.id);
-    $('#pathPanel').innerHTML = vpathHtml(PATHS[tab.id]);
-  };
-  tabs.forEach((t, i) => {
-    t.addEventListener('click', () => show(t));
-    t.addEventListener('keydown', ev => {
-      const d = { ArrowRight: 1, ArrowLeft: -1 }[ev.key];
-      if (d) { const n = tabs[(i + d + tabs.length) % tabs.length]; n.focus(); show(n); }
-    });
-  });
-  show(tabs[0]);
-}
 
 // ---------- the radial claim graph ----------
 const R = { part: 80, 1: 150, 2: 235, 3: 305, al: 372 };
@@ -305,7 +287,6 @@ function setupLower() {
   lowerDone = true;
   wf.act('draw the claim graph', () => {
     if (story) wf.edit(P, BACK);
-    setupTabs();
     setupGraph();
     if (story) wf.edit(P, SWAP);
   });

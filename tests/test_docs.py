@@ -429,7 +429,7 @@ class LiveGate(unittest.TestCase):
         gate, connect = app[app.index('id="sGate"'):app.index('id="sBrief"')], app[app.index('id="connect"'):]
         if live == 'false':
             for part in (gate, connect):
-                self.assertIn('<p class="notlive wait-only"><b>Not live yet.</b> Built and tested. Goes live when the owner deploys it.', part)
+                self.assertIn('<p class="notlive wait-only"><b>Not live yet.</b> Goes live when the owner deploys it.', part)
             self.assertIn('The line below does not connect today.', connect)
             self.assertRegex(gate, r'<input id="code"[^>]* disabled ')
             self.assertIn('id="gateGo" disabled>', gate)

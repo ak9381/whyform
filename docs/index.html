@@ -29,7 +29,7 @@
         <h1 id="heroTitle">Build your website and ads<br><span class="red">from what you know about your product.</span></h1>
         <div class="stage-side">
           <p class="lede">AI site builders guess your design. Your claims drift when the recipe changes.</p>
-          <p class="stage-say"><span class="stage-chip">Food pack today</span> <span class="reader">For a small food brand with no designer and a recipe that changes.</span></p>
+          <p class="stage-say"><span class="stage-chip" title="For a small food brand with no designer and a recipe that changes.">Food pack today</span></p>
         </div>
       </div>
       <div class="lp-tabs" role="tablist" aria-label="Product and proof">
@@ -59,16 +59,18 @@
     <h2 id="whoTitle">Who needs this<span class="red">Demand signals, not users.</span></h2>
     <ol class="who-cards">
       <li><p class="who-q">Of 100 products, 15 had online allergen information that did not match the pack.</p>
-        <p class="who-src"><a href="https://www.foodsafetynews.com/2024/05/researchers-assess-allergen-information-on-food-bought-online">Food Control study funded by Campden BRI, reported by Food Safety News, 1 May 2024</a><span>verified 9 Dec 2026</span></p></li>
+        <p class="who-src"><a href="https://www.foodsafetynews.com/2024/05/researchers-assess-allergen-information-on-food-bought-online" title="Food Control study funded by Campden BRI, reported 1 May 2024">Food Safety News, May 2024</a><span class="sr-only">verified 9 Dec 2026</span></p></li>
       <li><p class="who-q">A food maker reports suppliers changing formulations, allergens included, sometimes without notice.</p>
-        <p class="who-src"><a href="https://www.ifsqn.com/forum/index.php/topic/32446-handling-labeling-updates/">IFSQN food-safety practitioner forum, Jun 2018</a><span>verified 9 Dec 2026</span></p></li>
+        <p class="who-src"><a href="https://www.ifsqn.com/forum/index.php/topic/32446-handling-labeling-updates/">IFSQN forum, Jun 2018</a><span class="sr-only">verified 9 Dec 2026</span></p></li>
       <li><p class="who-q">FDA: undeclared allergens are the leading cause of the most serious food recalls.</p>
-        <p class="who-src"><a href="https://www.fda.gov/food/hfp-constituent-updates/fda-warns-whole-foods-market-after-repeated-food-recalls-undeclared-allergens">FDA, 22 Dec 2020</a><span>verified 9 Dec 2026</span></p></li>
+        <p class="who-src"><a href="https://www.fda.gov/food/hfp-constituent-updates/fda-warns-whole-foods-market-after-repeated-food-recalls-undeclared-allergens">FDA, Dec 2020</a><span class="sr-only">verified 9 Dec 2026</span></p></li>
     </ol>
     <div class="who-foot">
-      <p>Whyform does not check your pack. It keeps your page and ads in step with the recipe you give it.</p>
-      <p>On design we found complaints about look-alike AI pages, not requests. The canvas is our answer.</p>
       <p class="who-none">Nobody outside the team has used Whyform yet.</p>
+      <details><summary>What it is not</summary>
+        <p>Whyform does not check your pack. It keeps your page and ads in step with the recipe you give it.</p>
+        <p>On design we found complaints about look-alike AI pages, not requests. The canvas is our answer.</p>
+      </details>
     </div>
   </section>
 
@@ -77,8 +79,8 @@
     <p class="doors-line"><a href="app.html?mock=1">Watch a real plan Claude made on 8 Dec 2026.</a> The owner's approval comes next.</p>
     <div class="build">
       <div class="rc">
-        <p class="rc-h">Receipt of the recorded plan</p>
-        <ol class="rc-lines mono" id="receipt"><li>Loading the receipt</li></ol>
+        <details class="rc-fold"><summary class="rc-h">Receipt of the recorded plan</summary>
+        <ol class="rc-lines mono" id="receipt"><li>Loading the receipt</li></ol></details>
         <p class="rc-label">Today's graph came from the fixed pipeline.</p>
         <p class="rc-go"><a class="pill red" href="app.html?mock=1">Watch the replay</a> <a class="rc-live live-only" href="app.html?mock=1" data-live-href="app.html">Have an invite code? Run it live.</a></p>
       </div>
@@ -86,15 +88,12 @@
       <article class="door">
         <p class="door-state"><span class="wait-only">Goes live on deploy</span><span class="live-only">Live</span></p>
         <h3>Plan a graph</h3>
-        <p>Bring a note. Approve each source.</p>
         <p class="door-go"><a class="pill red" href="app.html">Open the planner</a> <a class="door-sample wait-only" href="app.html?mock=1">See a sample run</a></p>
       </article>
       <article class="door door-blue">
         <p class="door-state"><span class="wait-only">Goes live on deploy</span><span class="live-only">Live</span></p>
         <h3>Use your own Claude</h3>
-        <p>One line in Claude Code.</p>
         <p class="door-go"><a class="pill ghost" href="app.html#connect">Get the line</a> <a class="door-sample wait-only" href="app.html?mock=1">See a sample run</a></p>
-        <p class="door-line mono" aria-hidden="true">claude mcp add --transport http whyform-agent .../mcp</p>
       </article>
     </div>
     </div>
@@ -138,21 +137,11 @@
   </section>
   <p class="label">Drafts for a person, not a label or a safety check. <a href="https://github.com/ak9381/whyform#results-preregistered">All results</a></p>
 
-  <section class="paths" aria-label="One change, one path">
-    <div class="tabs" role="tablist" aria-label="Changes">
-      <button class="pill" role="tab" type="button" id="tWhey" aria-selected="true" aria-controls="pathPanel">Whey</button>
-      <button class="pill" role="tab" type="button" id="tMilk" aria-selected="false" aria-controls="pathPanel" tabindex="-1">Milk solids</button>
-      <button class="pill" role="tab" type="button" id="tPrice" aria-selected="false" aria-controls="pathPanel" tabindex="-1">Price</button>
-    </div>
-    <ol id="pathPanel" role="tabpanel" aria-labelledby="tWhey" class="vpath"></ol>
-  </section>
 </main>
 
 <footer class="foot">
-  <p>The canvas is inspired by MIT Media Lab, Realtime LLM vector steering.</p>
-  <p><a href="https://github.com/ak9381/whyform#results-preregistered">Results</a> · <a href="https://github.com/ak9381/whyform">Code</a> · <span title="visual-taxonomy at d5b077c">Built on the Iris visual taxonomy</span></p>
-  <p>Ingredient data: Open Food Facts, ODbL · Recall data: openFDA · Sample numbers, fictional brand</p>
-  <p>A Relate by Neo4j Hackathon entry, not affiliated with Neo4j.</p>
+  <p><a href="https://github.com/ak9381/whyform#results-preregistered">Results</a> · <a href="https://github.com/ak9381/whyform">Code</a> · <span title="visual-taxonomy at d5b077c">Built on the Iris visual taxonomy</span> · Data: Open Food Facts (ODbL), openFDA · Sample numbers, fictional brand</p>
+  <p>Canvas inspired by MIT Media Lab, Realtime LLM vector steering. A Relate by Neo4j Hackathon entry, not affiliated with Neo4j.</p>
 </footer>
 <script type="module" src="js/landing.js"></script>
 </body>

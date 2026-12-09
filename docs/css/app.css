@@ -314,3 +314,15 @@ html[data-live="true"] .wait-only { display: none; }
 .notlive { margin: 14px 0; padding: 10px 14px; background: var(--wf-hot); border: 1px solid #eadf9a; border-radius: 12px; font-size: 14px; line-height: 1.5; }
 .connect.off .snip, .connect.off .shake, .connect.off #shakeLine, .connect.off .soft { opacity: .45; }
 .connect.off .snip { text-decoration: line-through; user-select: none; }
+
+/* not live yet: one quiet chip says so and the replay is the one red action; the dead button and the empty check slot go */
+.notlive { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; background: none; border: 0; padding: 0; color: var(--wf-ink-soft); }
+.notlive b { color: var(--wf-ink); font-weight: 600; }
+.notlive b::before { content: ''; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--wf-ochre); margin-right: 8px; vertical-align: 1px; }
+#sGate .notlive { justify-content: center; margin: 4px 0 30px; }
+#sGate .notlive a { order: 9; margin: 18px auto 0; font: 600 15px/1 var(--sans); color: #fff; background: var(--wf-red); border-radius: 999px; padding: 15px 28px; text-decoration: none; }
+#sGate .notlive a:hover { background: #9c2c19; }
+#sGate .notlive::after { content: ''; order: 8; flex-basis: 100%; } /* the pill takes its own line under the chip */
+html[data-live="false"] :is(#gateGo, #humanGate) { display: none; }
+html[data-live="false"] #sGate .gate { opacity: .55; }
+.connect .notlive { margin: 0 0 6px; }
