@@ -713,7 +713,7 @@ def design_at(c, pid, viewer, x, y, plan=None):
         used.add(pick['pattern'])
         picks[slot] = (pick, ranked)
     ids = [i for pick, _ in picks.values() for i in pick['nearest']]
-    site = {r['id']: r['site'] for r in q(c, 'UNWIND $ids AS i MATCH (x:Site)-[:HAS]->(s:Section {id: i}) RETURN s.id AS id, x.id AS site', ids=ids)}
+    site = {r['id']: r['site'] for r in q(c, 'MATCH (s:Section) WHERE s.id IN $ids MATCH (s)<-[:HAS]-(x:Site) RETURN s.id AS id, x.id AS site', ids=ids)}
     out = {}
     for slot, (pick, ranked) in picks.items():
         near = [{'id': i, 'site': site.get(i)} for i in pick['nearest']]

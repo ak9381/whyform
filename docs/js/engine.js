@@ -273,7 +273,7 @@ export class Whyform {
     }
     const ids = [...picks.values()].flatMap(([pick]) => pick.nearest);
     const site = {};
-    for (const r of this.query('UNWIND $ids AS i MATCH (x:Site)-[:HAS]->(s:Section {id: i}) RETURN s.id AS id, x.id AS site', { ids })) site[r.id] = r.site;
+    for (const r of this.query('MATCH (s:Section) WHERE s.id IN $ids MATCH (s)<-[:HAS]-(x:Site) RETURN s.id AS id, x.id AS site', { ids })) site[r.id] = r.site;
     const out = {};
     for (const [slot, [pick, ranked]] of picks) {
       const near = pick.nearest.map(i => ({ id: i, site: site[i] ?? null }));

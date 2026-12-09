@@ -95,3 +95,21 @@ test('tokens: text colours reach 4.5:1 on the canvas ground', () => {
   for (const n of ['ink', 'dim', 'hot', 'ok']) assert.ok(got[n] >= 4.5, `${n} ${got[n]}`);
   assert.ok(ratio(tok('ink'), tok('line')) >= 4.5, 'a boxed pattern name');
 });
+
+test('designAt site lookup: anchored on the section ids it gives the old site for every id', async () => {
+  const wf = await Whyform.load({ graphJson: read('docs/data/graph.json').toString(), wasmBytes: read('docs/vendor/relate/relate_bg.wasm') });
+  const old = 'UNWIND $ids AS i MATCH (x:Site)-[:HAS]->(s:Section {id: i}) RETURN s.id AS id, x.id AS site';
+  const seen = [];
+  for (const [pid, x, y] of [['daybreak-bar-us', 0.3, 0.2], ['daybreak-bar-us', -0.9, 0.7], ['daybreak-bar', 0.6, -0.4]]) {
+    wf.onQuery = q => seen.push(q);
+    const design = wf.designAt(pid, 'allergy-parent', x, y);
+    wf.onQuery = null;
+    const now = seen.findLast(q => /Site/.test(q.text));
+    assert.match(now.text, /^MATCH \(s:Section\) WHERE s\.id IN \$ids /);
+    const rows = text => wf.query(text, now.params).map(r => `${r.id} ${r.site}`);
+    // the old statement repeated a row when two slots shared a nearest section; designAt keys rows by id, so one is enough
+    assert.deepEqual(rows(now.text).sort(), [...new Set(rows(old))].sort());
+    assert.equal(rows(now.text).length, new Set(now.params.ids).size);
+    for (const pick of Object.values(design)) for (const n of pick.nearest) assert.ok(n.site, n.id);
+  }
+});
