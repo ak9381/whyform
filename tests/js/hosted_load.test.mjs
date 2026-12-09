@@ -111,11 +111,34 @@ test('Run object: the alarm after approval loads and checks; the graph route ser
   assert.match((await s2.get('meta')).error, /does not match the one you approved/);
 });
 
+// I6: the isolate dies mid-load (memory): nothing after the "started" mark is written, and the alarm runs again.
+test('Run object: a load that kills the object is tried once more, then the run fails with a plain message', async () => {
+  const store = new Store(), put = store.put.bind(store), planSha = await sha256(runFile(PLAN));
+  let dead = false, tries = 0;
+  store.put = async (...a) => (dead ? undefined : put(...a));
+  const killer = { get manifest() { tries++, dead = true; throw new Error('killed'); } };
+  await put({ 'run.json': { id: 'r1', status: 'approved', planner: 'hosted' }, 'plan.json': PLAN, 'ledger.jsonl': [],
+    'approvals.jsonl': all(() => 'approve', planSha), meta: { events: [], calls: 0, plan_sha: planSha } });
+  for (let i = 0; i < 4; i++) { // each alarm is a new instance of the object
+    dead = false;
+    await new RunCore(store, { slices: killer }).alarm();
+    if (i === 0) assert.deepEqual([(await store.get('run.json')).status, (await store.get('meta')).loads], ['approved', 1]);
+  }
+  const meta = await store.get('meta');
+  assert.deepEqual([(await store.get('run.json')).status, tries, meta.error], ['failed', 2, 'Loading stopped before it finished. Your approvals are saved. Start a new run.']);
+  assert.equal(meta.events.filter(e => e.step === 'import').length, 1);
+  assert.equal(await store.get('graph-delta.json'), undefined);
+});
+
 test('the sample run on app.html?mock=1 shows the receipt the hosted import gives its plan', async () => {
   const d = JSON.parse(read('docs/data/sample-run.json'));
   const lines = all(() => 'approve');
   const r = await importRun({ runId: '0a5a0a5a-0000-4000-8000-000000000001', plan: d.plan, lines, planSha: SHA, slices: SLICES });
   assert.deepEqual(d.load, { loaded: r.delta, check: r.check, credit: r.credit });
+  // the total is what was loaded into Relate (no design rows), the same numbers the first check prints
+  assert.match(r.check.checks[0].text, new RegExp(`${r.delta.total.nodes.toLocaleString('en-US')} nodes, ${r.delta.total.rels.toLocaleString('en-US')} relationships`));
+  // I1: no line claims more than the check lines below it show
+  assert.doesNotMatch(summary(r.delta, r.check, manifest) + read('docs/js/app.js') + read('docs/app.html'), /every fact (keeps|has)/i);
 });
 
 test('loads in one isolate run one at a time: a second waits for the first, and a failure does not block the next', async () => {

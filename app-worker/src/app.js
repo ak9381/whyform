@@ -32,6 +32,15 @@ export function isolateLimit(key, max, windowMs, now = Date.now()) {
   if (!c || c.w !== w) return hits.set(key, { w, n: 1 }), true;
   return ++c.n <= max;
 }
+// The key every per-address limit counts on: an IPv6 address by its /64 (one home line owns all 2^64 of them), an
+// IPv4 address as it is.
+export function addrKey(ip) {
+  if (!ip.includes(':')) return ip;
+  const [head, tail] = ip.toLowerCase().split('%')[0].split('::');
+  const h = head ? head.split(':') : [], t = tail ? tail.split(':') : [];
+  const zeros = tail === undefined ? 0 : 8 - h.length - t.length - (ip.includes('.') ? 1 : 0); // a dotted tail is two groups
+  return [...h, ...Array(Math.max(0, zeros)).fill('0'), ...t].slice(0, 4).map(g => g.replace(/^0+(?=.)/, '')).join(':') + '::/64';
+}
 export const OVER_DAY = 'This address has made too many requests today. Try again after midnight UTC.';
 const HEALTH_MS = 30_000;
 let health = { at: -Infinity, body: null }; // per isolate: at most one Accounts read per 30 s
@@ -308,7 +317,7 @@ export async function readBody(req, max = MAX_BODY) {
 
 export const app = {
   async fetch(req, env) {
-    const url = new URL(req.url), origin = req.headers.get('origin'), ip = req.headers.get('cf-connecting-ip') || 'local';
+    const url = new URL(req.url), origin = req.headers.get('origin'), from = req.headers.get('cf-connecting-ip') || 'local', ip = addrKey(from);
     const allowed = env.DEV ? [ORIGIN, DEV_ORIGIN] : [ORIGIN];
     const cors = { Vary: 'Origin', ...(allowed.includes(origin) ? {
       'Access-Control-Allow-Origin': origin, 'Access-Control-Allow-Methods': 'GET, POST, DELETE, OPTIONS',
@@ -322,7 +331,7 @@ export const app = {
     };
     const fail = r => send(r.status, { error: r.message, ...(r.run ? { run: r.run } : {}) }, r.retry ? { 'Retry-After': String(r.retry) } : {});
     const accounts = env.ACCOUNTS.get(env.ACCOUNTS.idFromName('accounts'));
-    const human = token => turnstile(token, env.TURNSTILE_SECRET, ip, env.DEV ? ['whyform.pages.dev', 'localhost'] : ['whyform.pages.dev']);
+    const human = token => turnstile(token, env.TURNSTILE_SECRET, from, env.DEV ? ['whyform.pages.dev', 'localhost'] : ['whyform.pages.dev']);
     const body = async () => {
       if (Number(req.headers.get('content-length')) > MAX_BODY) return no(413, `Request over ${MAX_BODY / 1024} KB.`);
       const text = await readBody(req);

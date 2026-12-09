@@ -119,6 +119,24 @@ class Fetch(Base):
             self.assertFalse(fetch.allowed(u), u)
         self.assertTrue(fetch.allowed('https://example.org/a', extra_hosts=['example.org']))
 
+    def test_url_two_parsers_read_differently_is_blocked(self):
+        # C1: a browser-style parser reads "\\" as "/" and resolves dot segments; the allow-list must not pass them
+        bad = ['https://example.com\\.fda.gov/x', 'https://raw.githubusercontent.com/openfoodfacts/../someone/repo/x',
+               'https://raw.githubusercontent.com/openfoodfacts/%2e%2e/someone/repo/x', 'https://github.com/openfoodfacts/%2E%2e/someone/x',
+               'https://github.com/openfoodfacts/..%2Fsomeone/x', 'https://github.com/openfoodfacts/./x', 'https://github.com/openfoodfacts/..',
+               'https://api.fda.gov/a%5c..%5cb']
+        runs.create('r3', ROOT / 'runs' / 'briefs' / 'food-us.json')
+        with mock.patch.object(fetch, '_live', side_effect=AssertionError('fetched')):
+            for u in bad:
+                self.assertFalse(fetch.allowed(u), u)
+                self.assertEqual(fetch.url_problem(u), f'{u!r} contains a backslash, an encoded dot or slash, or a dot segment')
+                self.assertEqual(fetch.get('r3', u)['status'], 'blocked', u)
+        fixture = ROOT / 'tests' / 'fixtures' / 'food-001' / 'fetches'
+        for u in ['https://schema.org/a..b/.c', 'https://api.fda.gov/food/enforcement.json?search=a%2Fb',
+                  *(json.loads(p.read_text())['url'] for p in sorted(fixture.glob('*.json')))]:
+            self.assertIsNone(fetch.url_problem(u), u)
+            self.assertTrue(fetch.allowed(u), u)
+
     def test_blocked_url_is_logged_not_fetched(self):
         runs.create('r1', ROOT / 'runs' / 'briefs' / 'food-us.json')
         rec = fetch.get('r1', 'https://evil.com/')

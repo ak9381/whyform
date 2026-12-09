@@ -41,6 +41,7 @@ def _excerpt(url, data):
     return json.dumps(out, sort_keys=True)[:EXCERPT]
 
 
+BAD_PATH = re.compile(r'%(2e|2f|5c)', re.I)  # an encoded dot, slash or backslash in the path
 TAG = re.compile(r'<\s*/?\s*fetched[\s_-]*data', re.I)  # any spacing or case of the block's own tags
 
 
@@ -61,6 +62,9 @@ def url_problem(url):
         return f'{url!r} names port {port}; use the default https port'
     if any(c.isspace() or ord(c) < 32 for c in str(url)):
         return f'{url!r} contains spaces or control characters'
+    # two URL parsers read these differently (urllib and a browser's), so the allow-list would not bind what is sent
+    if '\\' in str(url) or BAD_PATH.search(u.path) or any(seg in ('.', '..') for seg in u.path.split('/')):
+        return f'{url!r} contains a backslash, an encoded dot or slash, or a dot segment'
     return None
 
 

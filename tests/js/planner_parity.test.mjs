@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { AccountsCore } from '../../app-worker/src/app.js';
 import { plan, worstCase, PlanFailed } from '../../app-worker/src/planner.js';
-import { allowed, asData, checkMappings, checkNeeds, excerpt, fetchRecord, pyJson, runFile, urlProblem, validatePlan }
+import { allowed, asData, checkMappings, checkNeeds, excerpt, fetchRecord, pyJson, pyRepr, runFile, urlProblem, validatePlan }
   from '../../app-worker/src/plan-core.js';
 
 const DIR = new URL('../fixtures/food-001/', import.meta.url);
@@ -143,6 +143,35 @@ test('allow-list and URL rules match fetch.py', () => {
   assert.equal(urlProblem('https://[::1/'), "'https://[::1/' is not a valid URL (invalid ipv6 url)");
   assert.equal(urlProblem('https://user:pw@schema.org/'), "'https://user:pw@schema.org/' carries a user name or password");
   assert.equal(urlProblem('https:///x'), "'https:///x' has no host");
+});
+
+// C1: urlsplit and the WHATWG parser must agree before anything is sent. The words match fetch.url_problem.
+const TWO_READINGS = ['https://example.com\\.fda.gov/x', 'https://raw.githubusercontent.com/openfoodfacts/../someone/repo/x',
+  'https://raw.githubusercontent.com/openfoodfacts/%2e%2e/someone/repo/x', 'https://github.com/openfoodfacts/%2E%2e/someone/x',
+  'https://github.com/openfoodfacts/..%2Fsomeone/x', 'https://github.com/openfoodfacts/./x', 'https://github.com/openfoodfacts/..',
+  'https://api.fda.gov/a%5c..%5cb'];
+test('C1: a URL two parsers read differently is blocked and never fetched', async () => {
+  let calls = 0;
+  const http = async () => (calls++, new Response('x'));
+  for (const u of TWO_READINGS) {
+    assert.equal(allowed(u), false, u);
+    assert.equal(urlProblem(u), `${pyRepr(u)} contains a backslash, an encoded dot or slash, or a dot segment`, u);
+    const rec = await fetchRecord(u, [], { fetch: http });
+    assert.deepEqual([rec.status, rec.bytes, rec.note === urlProblem(u)], ['blocked', 0, true], u);
+  }
+  assert.equal(urlProblem('https://example.com\\.fda.gov/x'), "'https://example.com\\\\.fda.gov/x' contains a backslash, an encoded dot or slash, or a dot segment");
+  // not refused by the words above, but the two parsers still disagree on host or path: off the list
+  for (const u of ['https://api.fda%2egov/x', 'https://schema.org/caf\u00e9', 'https://API.FDA.GOV\u3002evil.com/', 'https://schema.org\\@evil.com/']) assert.equal(allowed(u), false, u);
+  // a redirect to such a URL is refused too
+  const hop = async url => (calls++, url === 'https://schema.org/a'
+    ? new Response(null, { status: 302, headers: { location: 'https://github.com/openfoodfacts/%2e%2e/someone/x' } }) : new Response('leak'));
+  const moved = await fetchRecord('https://schema.org/a', [], { fetch: hop });
+  assert.deepEqual([moved.status, moved.bytes, calls], ['error: URLError', 0, 1]);
+  // dots in a name, an encoded character in the query and every recorded food-001 URL still pass
+  for (const u of ['https://schema.org/a..b/.c', 'https://api.fda.gov/food/enforcement.json?search=a%2Fb', ...FETCHES.map(f => f.url)]) {
+    assert.equal(urlProblem(u), null, u);
+    assert.equal(allowed(u), true, u);
+  }
 });
 
 function stub(routes) {

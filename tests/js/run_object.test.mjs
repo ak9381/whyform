@@ -65,7 +65,8 @@ async function hosted(id = 'food-001', { http = claude().http } = {}) {
 
 const shaOf = run => run.store.m.get('meta')?.plan_sha;
 const decide = (item, kind, decision, note = '') => ({ item, kind, decision, note });
-const approveAll = p => p.needs.flatMap(n => n.sources.flatMap(s =>
+const fetched = s => s.fetch.status === 200; // an unfetched source cannot be approved (gate.py unfetched)
+const approveAll = p => p.needs.flatMap(n => n.sources.filter(fetched).flatMap(s =>
   [decide(s.source_id, 'source', 'approve'), ...(s.mapping ? [decide(`${s.source_id}.mapping`, 'mapping', 'approve')] : [])]));
 
 test('hosted: the alarm runs one plan pass; receipts are the CLI files, byte for byte where food-001 has them', async () => {
@@ -136,7 +137,18 @@ test('approvals: checked as gate.py, appended all or none with by owner, via stu
   await bad([], /next is approve or revise/, { next: 'go' });
   await bad('x', /list of at most 50/);
   await bad([decide(sid, 'source', 'approve'), decide('nope', 'source', 'approve')], /not in this plan/);
+  // I2: a source whose fetch was not 2xx has nothing to approve, in gate.py's words; it can still be rejected or asked about
+  const gone = p.needs.flatMap(n => n.sources).find(s => s.fetch.status === 404).source_id;
+  const refused = await run.approve({ plan_sha: shaOf(run), decisions: [decide(sid, 'source', 'approve'), decide(gone, 'source', 'approve')] });
+  assert.deepEqual([refused.status, refused.message], [400, 'Not fetched. Nothing to approve.']);
   assert.deepEqual(run.store.m.get('approvals.jsonl'), []); // nothing half written
+  // an empty post writes nothing; past 200 lines a run takes no more decisions
+  const before = structuredClone(run.store.m.get('meta'));
+  assert.deepEqual(await run.approve({ plan_sha: shaOf(run), decisions: [] }), { ok: true, state: 'planned', added: 0 });
+  assert.deepEqual(run.store.m.get('meta'), before);
+  run.store.m.set('approvals.jsonl', Array(200).fill({ item: sid, kind: 'source', decision: 'approve', plan_sha: 'old' }));
+  await bad([decide(sid, 'source', 'approve')], /^This run has its 200 decisions\. Start a new run\.$/);
+  run.store.m.set('approvals.jsonl', []);
 
   const ok = await run.approve({ plan_sha: shaOf(run), decisions: [decide(sid, 'source', 'ask', ' Is this the newest file? '), decide(sid, 'source', 'approve')] });
   assert.deepEqual(ok, { ok: true, state: 'planned', added: 2 });
@@ -150,8 +162,8 @@ test('approvals: checked as gate.py, appended all or none with by owner, via stu
   await bad([], /at least one source and its mapping/, { next: 'approve' });
   t += 1000;
   const done = await run.approve({ plan_sha: shaOf(run), decisions: approveAll(p), next: 'approve' });
-  assert.deepEqual(done, { ok: true, state: 'approved', added: 18 });
-  assert.equal(run.store.m.get('approvals.jsonl').length, 20);
+  assert.deepEqual(done, { ok: true, state: 'approved', added: 16 });
+  assert.equal(run.store.m.get('approvals.jsonl').length, 18);
   assert.deepEqual((await accounts.global()).active, {}); // the hosted slot is free: no more spending
   await bad([decide(sid, 'source', 'approve')], /past approval/);
   assert.equal((await run.get()).run.left.asks, CAPS.asksPerRun - 1);
@@ -368,6 +380,11 @@ test('hosted: after a revise, the lines for the old plan do not approve the new 
   assert.equal(r.message, 'Approve at least one source and its mapping first.');
 });
 
+test('mcp: a URL named like an object key is refused, not looked up', async () => {
+  const { run, token } = await mcpRun();
+  for (const url of ['__proto__', 'constructor', 'toString']) assert.deepEqual([(await run.recordFetch(token, url)).status, run.store.m.get('meta').fetches], [400, 0]);
+});
+
 test('mcp: a fetch slot whose fetch died with the object is fetched again and counted once', async () => {
   const { run, token } = await mcpRun();
   await run.recordFetch(token, urls[0]);
@@ -416,7 +433,7 @@ test('routes: an MCP run is read with its token or secret; approvals need the se
   assert.equal((await call('POST', `/api/runs/${id}/approvals`, secret, { ...body, turnstile: 'wrong' })).status, 403);
   const ok = await call('POST', `/api/runs/${id}/approvals`, secret, { ...body, turnstile: TOKEN });
   assert.equal(ok.status, 200);
-  assert.deepEqual(await ok.json(), { ok: true, state: 'approved', added: 18 });
+  assert.deepEqual(await ok.json(), { ok: true, state: 'approved', added: 16 });
   assert.equal(run.store.m.get('approvals.jsonl')[0].via, 'studio-hosted');
   const hid = '11111111-2222-4333-8444-777777777777';
   await env.RUN.get(hid).init(hid, BRIEF);

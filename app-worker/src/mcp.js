@@ -4,7 +4,7 @@
 // No tool approves anything: a human opens the approval link, passes Turnstile and posts to the approvals route.
 // Protocol handling copied from worker/src/mcp.js and http.js (not imported across Workers).
 // Logs carry the method, run id, tool name and error flag only, never arguments.
-import { CAPS, DEV_ORIGIN, MAX_BODY, OK, ORIGIN, OVER_DAY, app, checkBrief, isolateLimit, readBody, sha256 } from './app.js';
+import { CAPS, DEV_ORIGIN, MAX_BODY, OK, ORIGIN, OVER_DAY, addrKey, app, checkBrief, isolateLimit, readBody, sha256 } from './app.js';
 import { EXCERPT, GITHUB, HOSTS, HOST_SUFFIX } from './plan-core.js';
 import INPUTS from './food-inputs.json' with { type: 'json' };
 
@@ -265,7 +265,7 @@ export const worker = {
     const call = msg.method === 'tools/call', name = call ? String(msg.params?.name ?? '').slice(0, 40) : undefined;
     const runId = call && UUID.test(msg.params?.arguments?.run_id) ? msg.params.arguments.run_id : null;
     log = { m: msg.method, run: runId, tool: name };
-    const ip = req.headers.get('cf-connecting-ip') || 'local', c = url.searchParams.get('c');
+    const ip = addrKey(req.headers.get('cf-connecting-ip') || 'local'), c = url.searchParams.get('c');
     const accounts = env.ACCOUNTS.get(env.ACCOUNTS.idFromName('accounts'));
     const mark = msg.method === 'initialize' && c && /^[0-9a-f]{32}$/.test(c) ? await sha256(c) : null; // the connect line
     // turned away in this isolate before any Durable Object request (app.js isolateLimit has the daily sum)

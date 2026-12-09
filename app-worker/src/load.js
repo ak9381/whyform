@@ -166,7 +166,7 @@ export async function importRun({ runId, plan, lines, planSha, slices, load = en
   }
   const delta = { run: runId, via: 'hosted', loaded_from: 'committed parsed snapshots (app-worker/slices)', sources,
     base: { sha256: manifest.slices.base.sha256 }, refused: g.refused,
-    total: { nodes: names.reduce((a, n) => a + total(manifest.slices[n].nodes), 0), rels: names.reduce((a, n) => a + total(manifest.slices[n].rels), 0) } };
+    total: { nodes: total(sum(manifest, names, 'nodes')), rels: total(sum(manifest, names, 'rels')) } }; // what was loaded: no design rows (DROP)
   const passed = checks.filter(c => c.ok).length;
   const check = { run: runId, hosted: true, passed: passed === 4, score: passed, checks,
     full_check: 'python -m whyform.builder check <run>, on your machine, for a run made with the CLI' };
@@ -208,7 +208,7 @@ export function runRows(manifest, have, { run, plan, lines, delta, cost, note, p
 // The words a person or an agent reads after a load (PROD-PLAN 1, step 6). FDA rows carry no free text.
 export function summary(delta, check, manifest) {
   const rows = Object.entries(delta.sources), n = rows.length;
-  return [`Loaded ${n} approved source${n === 1 ? '' : 's'} into Relate. Every fact keeps its source line.`,
+  return [`Loaded ${n} approved source${n === 1 ? '' : 's'} into Relate.`,
     ...rows.map(([sid, x]) => `${sid} (${x.tool}): ${total(x.nodes).toLocaleString('en-US')} nodes, ${total(x.rels).toLocaleString('en-US')} relationships. `
       + `${LOADED_FROM} (sha256 ${x.sha256.slice(0, 12)}).`),
     ...delta.refused.map(x => `Not loaded: ${x.source_id}. ${x.why}.`),

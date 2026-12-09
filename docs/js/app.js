@@ -656,8 +656,8 @@ async function loadGraph() {
   if (!d) { $('#nextLine').textContent = run.error ?? 'Nothing was loaded. Your approvals are saved.'; headline($('#planTitle'), 'Not loaded.'); return; }
   const rows = Object.entries(d.sources), n = rows.length, c = run.check;
   steps[1].classList.add('done'), steps[2].classList.toggle('done', Boolean(c?.passed));
-  headline($('#planTitle'), run.state === 'complete' ? 'Loaded.' : 'Loaded, then stopped.', run.state === 'complete' ? 'Every fact keeps its source line.' : run.error ?? '');
-  $('#planNow').textContent = `Loaded ${n} approved source${n === 1 ? '' : 's'} into Relate. Every fact keeps its source line.`;
+  headline($('#planTitle'), run.state === 'complete' ? 'Loaded.' : 'Loaded, then stopped.', run.state === 'complete' ? `Hosted check: ${c.score} of 4.` : run.error ?? '');
+  $('#planNow').textContent = `Loaded ${n} approved source${n === 1 ? '' : 's'} into Relate.`;
   $('#nextLine').innerHTML = `<ul class="loaded">${rows.map(([sid, x]) => `<li><b>${esc(nice(sid))}</b> <span class="mono">${nf(sumOf(x.nodes))} nodes, ${nf(sumOf(x.rels))} relationships</span>`
       + `<span class="soft small">${esc(LOADED_FROM)} (sha256 <span class="mono" title="${esc(x.sha256)}">${esc(x.sha256.slice(0, 12))}</span>).</span></li>`).join('')}</ul>`
     + (d.refused ?? []).map(x => `<p class="soft small">Not loaded: ${esc(nice(x.source_id))}. ${esc(x.why)}.</p>`).join('')

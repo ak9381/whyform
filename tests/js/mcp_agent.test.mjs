@@ -100,7 +100,7 @@ const started = async (c, brief = BRIEF) => {
   return { id: field(text, 'run_id'), token: field(text, 'run_token'), link: /https:\S+app\.html#run=\S+/.exec(text)[0], text };
 };
 const key = ({ id, token }) => ({ run_id: id, run_token: token });
-const items = p => p.needs.flatMap(n => n.sources.flatMap(s =>
+const items = p => p.needs.flatMap(n => n.sources.filter(s => s.fetch.status === 200).flatMap(s => // an unfetched source cannot be approved
   [{ item: s.source_id, kind: 'source' }, ...(s.mapping ? [{ item: `${s.source_id}.mapping`, kind: 'mapping' }] : [])]));
 
 test('fake client: the whole flow, from start_run to an approval by the human, the hosted import and check, and the graph', async () => {
@@ -170,15 +170,15 @@ test('fake client: the whole flow, from start_run to an approval by the human, t
   const v2 = await (await api(env, 'GET', `/api/runs/${run.id}`, { key: secret })).json();
   const ok = await api(env, 'POST', `/api/runs/${run.id}/approvals`, { key: secret, body: { plan_sha: v2.plan_sha, turnstile: TURNSTILE, next: 'approve',
     decisions: items(v2.plan).map(x => ({ ...x, decision: 'approve', note: '' })) } });
-  assert.deepEqual(await ok.json(), { ok: true, state: 'approved', added: 18 });
+  assert.deepEqual(await ok.json(), { ok: true, state: 'approved', added: 16 });
   c.transcript.push('(human) approves all 18 items on the new plan', '');
   const done = await c.tool('run_status', k);
   assert.match(done.text, /^State: approved\. Approved by your human\. Call import_approved\./);
-  assert.equal(JSON.parse(done.text.slice(done.text.indexOf('{'))).decisions.length, 18);
+  assert.equal(JSON.parse(done.text.slice(done.text.indexOf('{'))).decisions.length, 16);
   assert.ok(runs.get(run.id).store.alarm > 0); // the import is scheduled; import_approved runs it first here
   const loaded = await c.tool('import_approved', k);
   assert.equal(loaded.isError, false, loaded.text);
-  assert.match(loaded.text, /^Loaded 3 approved sources into Relate\. Every fact keeps its source line\.\n/);
+  assert.match(loaded.text, /^Loaded 3 approved sources into Relate\.\n/);
   assert.match(loaded.text, /^off-ingredients-taxonomy \(import_off_taxonomy\): 5,910 nodes, 6,430 relationships\. Loaded from the committed, parsed snapshot of this source \(sha256 [0-9a-f]{12}\)\.$/m);
   assert.match(loaded.text, /^Hosted check: 4 of 4\. Full check: run the CLI on your machine\.$/m);
   assert.match(loaded.text, /ODbL 1\.0/);

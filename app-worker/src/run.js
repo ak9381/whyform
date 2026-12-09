@@ -17,6 +17,11 @@ export const MCP_BY = 'client model via MCP';
 const DECISIONS = ['approve', 'reject', 'use', 'ask'];
 export const NO_USE = 'Naming a new source is not open yet. Reject with a reason instead.'; // PROD-PLAN 3: no owner-named hosts on Friday
 const OPEN = ['new', 'planning', 'planned']; // an MCP run still takes fetches and plans
+const NOT_FETCHED = 'Not fetched. Nothing to approve.'; // gate.py and the studio refuse the same approve with the same words
+const EMPTY_SHA = 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855';
+// gate.unfetched: a recorded fetch that did not return 2xx, or returned 0 bytes
+const notFetched = f => Boolean(f) && (!(Number.isInteger(f.status) && f.status >= 200 && f.status < 300) || f.sha256 === EMPTY_SHA);
+const MAX_LINES = 200; // approvals.jsonl is one stored value and every poll returns it
 const LOAD_STOPPED = 'Loading stopped before it finished. Your approvals are saved. Start a new run.';
 const pad = n => String(n).padStart(3, '0');
 const round6 = x => Math.round(x * 1e6) / 1e6;
@@ -249,6 +254,8 @@ export class RunCore {
     const known = new Set(planItems(p).map(([i, k]) => `${i}\n${k}`)), list = body.decisions ?? [], next = body.next;
     if (!Array.isArray(list) || list.length > 50) return no(400, 'Send decisions as a list of at most 50.');
     if (next !== undefined && next !== 'approve' && next !== 'revise') return no(400, 'next is approve or revise.');
+    if (lines.length + list.length > MAX_LINES) return no(409, `This run has its ${MAX_LINES} decisions. Start a new run.`);
+    const dead = new Set(p.needs.flatMap(n => n.sources).filter(s => notFetched(s.fetch)).map(s => s.source_id));
     const at = this.stamp(), add = [];
     let asks = meta.asks;
     for (const x of list) {
@@ -258,9 +265,11 @@ export class RunCore {
       if (note.length > CAPS.askChars) return no(400, `Keep each note to ${CAPS.askChars} characters or fewer.`);
       const bad = decisionProblem(x.decision, note);
       if (bad) return no(400, bad);
+      if (x.decision === 'approve' && x.kind === 'source' && dead.has(x.item)) return no(400, NOT_FETCHED);
       if (x.decision === 'ask' && ++asks > CAPS.asksPerRun) return no(400, `At most ${CAPS.asksPerRun} questions per run.`);
       add.push({ item: x.item, kind: x.kind, decision: x.decision, by: 'owner', via: 'studio-hosted', at, note, plan_sha: meta.plan_sha });
     }
+    if (!add.length && next === undefined) return { ok: true, state: run.status, added: 0 }; // nothing to write
     const all = [...lines, ...add], current = all.filter(l => l.plan_sha === meta.plan_sha);
     if (next === 'approve') {
       const said = Object.fromEntries(current.map(l => [`${l.item}\n${l.kind}`, l.decision])); // tools.decisions: a later line wins
@@ -303,7 +312,7 @@ export class RunCore {
     const g = await this.mcp(token);
     if (!g.ok) return g;
     const { run, meta } = g;
-    if (typeof url !== 'string' || !url || url.length > 2048) return no(400, 'Send one URL.');
+    if (typeof url !== 'string' || !url || url.length > 2048 || url in {}) return no(400, 'Send one URL.'); // meta.urls is a plain object
     let file = meta.urls[url];
     const fresh = !file;
     if (fresh) {
@@ -407,6 +416,11 @@ export class RunCore {
       await this.store.put({ ...puts, 'run.json': run, meta });
       await this.log('load', run.id, 'import', 'failed');
     };
+    // the "started" mark, as meta.pass is for a plan pass: a load that killed the object (memory) is tried once more on
+    // the next alarm or import_approved call, then the run fails. Written with the reads above, before any other await.
+    if ((meta.loads ?? 0) >= 2) return stop(LOAD_STOPPED);
+    meta.loads = (meta.loads ?? 0) + 1;
+    await this.store.put('meta', meta);
     if (!this.slices) return stop('Loading is not set up on this server. Your approvals are saved.');
     if (await planSha(p) !== meta.plan_sha) return stop('The plan does not match the one you approved. Nothing was loaded.');
     let r;

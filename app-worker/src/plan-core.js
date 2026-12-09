@@ -109,15 +109,30 @@ export function urlProblem(url) {
   if (u.username || u.password) return `${r} carries a user name or password`;
   if (u.port !== null && u.port !== 443) return `${r} names port ${u.port}; use the default https port`;
   if (/[\s\x00-\x1f]/.test(String(url))) return `${r} contains spaces or control characters`;
+  // two URL parsers read these differently (urlsplit and WHATWG), so the allow-list would not bind what is sent
+  if (String(url).includes('\\') || /%(2e|2f|5c)/i.test(u.path) || u.path.split('/').some(s => s === '.' || s === '..')) {
+    return `${r} contains a backslash, an encoded dot or slash, or a dot segment`;
+  }
   return null;
+}
+
+// The URL as fetch will read it (WHATWG), or null when that reading differs from urlsplit's on host or path: the
+// allow-list is decided on the same parse the HTTP client uses, and exactly this href is fetched.
+// shortcut: stricter than fetch.py for a path WHATWG re-encodes (non-ASCII, quotes): off the list here, a failed fetch there.
+function sent(url) {
+  if (urlProblem(url)) return null;
+  let w;
+  try { w = new URL(url); } catch { return null; }
+  const u = urlsplit(url);
+  return w.protocol === 'https:' && w.hostname === u.host && w.pathname === (u.path || '/') ? w : null;
 }
 
 // fetch.allowed: the food pack's allow-list, plus any host the owner named.
 export function allowed(url, extraHosts = []) {
-  if (urlProblem(url)) return false;
-  const u = urlsplit(url);
-  if (u.host in GITHUB) return u.path.startsWith(GITHUB[u.host]);
-  return HOSTS.includes(u.host) || u.host === 'fda.gov' || u.host.endsWith(HOST_SUFFIX) || extraHosts.includes(u.host);
+  const w = sent(url), host = w?.hostname;
+  if (!w) return false;
+  if (Object.hasOwn(GITHUB, host)) return w.pathname.startsWith(GITHUB[host]);
+  return HOSTS.includes(host) || host === 'fda.gov' || host.endsWith(HOST_SUFFIX) || extraHosts.includes(host);
 }
 
 // ---- Fetch ----
@@ -179,7 +194,8 @@ async function live(url, extraHosts, http, hops) {
   const signal = AbortSignal.timeout(TIMEOUT_MS), start = url;
   try {
     for (let hop = 0; ; hop++) {
-      const res = await http(url, { method: 'GET', redirect: 'manual', headers: { 'User-Agent': USER_AGENT }, signal });
+      if (!allowed(url, extraHosts)) return ['error: URLError', new Uint8Array(0), false, start]; // never send what the list did not pass
+      const res = await http(sent(url).href, { method: 'GET', redirect: 'manual', headers: { 'User-Agent': USER_AGENT }, signal });
       const loc = res.headers.get('location');
       if ([301, 302, 303, 307, 308].includes(res.status) && loc && hop < MAX_REDIRECTS && (!hops || hops.left-- > 0)) {
         await res.body?.cancel().catch(() => {});

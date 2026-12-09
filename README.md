@@ -169,7 +169,7 @@ Claude Desktop (needs Node), in `claude_desktop_config.json`:
 
 - **Prior work (disclosed):** the Iris visual taxonomy in `ak9381/visual-taxonomy` at commit `d5b077c` (before the contest, same author): its canonical ids, page captures, the design data slice in `data/sources/vt/design.json` and its palette code (`docs/js/palette.js`), licensed by the author under Apache-2.0 (NOTICE). Everything else was built during the contest.
 - **Third-party:** Relate (`relate-db` 1.5.0 and `@relate/relate-wasm` 1.5.0, Apache-2.0, Neo4j). Open Food Facts ingredient taxonomy (ODbL 1.0, see NOTICE). openFDA food enforcement records (public domain, see NOTICE). Google Fonts (Instrument Serif, Public Sans, IBM Plex Mono).
-- **AI use:** code, tests and copy were written with Claude Code under the author's direction and review. The builder's planning step calls Claude at build time, and the hosted beta calls it in its Worker; the real run is not committed yet, so no model has planned the committed graph. No model runs in the site, the studio CLI (`python -m whyform`) or either MCP server.
+- **AI use:** code, tests and copy were written with Claude Code under the author's direction and review. The builder's planning step calls Claude at build time, and the hosted beta calls it in its Worker; the real run is not committed yet, so no model has planned the committed graph. No model runs in the site, the studio CLI (`python -m whyform`) or any MCP server.
 
 ## Licence
 

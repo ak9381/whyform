@@ -3,7 +3,7 @@
 // Turnstile secrets are Cloudflare's published test keys.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { AccountsCore, CAPS, MAX_BODY, app, sha256 } from '../../app-worker/src/app.js';
+import { AccountsCore, CAPS, MAX_BODY, addrKey, app, sha256 } from '../../app-worker/src/app.js';
 import { RunCore } from '../../app-worker/src/run.js';
 import { newCode } from '../../app-worker/scripts/invite.mjs';
 
@@ -294,6 +294,17 @@ test('rate limits: 30 calls a minute per code, 20 run starts a day per address',
   const ip = freshIp();
   for (let i = 0; i < CAPS.startsPerIpDay; i++) await f.accounts.finish(await startId(f.env, await f.invite(), { ip }));
   assert.equal(await err(await start(f.env, await f.invite(), { ip })), 'At most 20 run starts a day from one address. Try again after midnight UTC.');
+});
+
+test('I5: an IPv6 address counts by its /64, an IPv4 address as it is', async () => {
+  for (const [ip, key] of [['2001:db8:1:2:aaaa:bbbb:cccc:dddd', '2001:db8:1:2::/64'], ['2001:db8:1:2::1', '2001:db8:1:2::/64'],
+    ['2001:DB8:0001:0002::', '2001:db8:1:2::/64'], ['2001:db8::1', '2001:db8:0:0::/64'], ['::1', '0:0:0:0::/64'], ['fe80::1%eth0', 'fe80:0:0:0::/64'],
+    ['a::b:c:d:e:1.2.3.4', 'a:0:b:c::/64'], ['::ffff:10.0.0.1', '0:0:0:0::/64'], ['10.9.0.1', '10.9.0.1'], ['local', 'local']]) assert.equal(addrKey(ip), key, ip);
+  // 20 run starts a day per address: a new address in the same /64 each time does not get past it
+  const f = fake(), net = `2001:db8:${(freshIp().split('.').pop())}:7`;
+  for (let i = 0; i < CAPS.startsPerIpDay; i++) await f.accounts.finish(await startId(f.env, await f.invite(), { ip: `${net}::${(i + 1).toString(16)}` }));
+  assert.equal(await err(await start(f.env, await f.invite(), { ip: `${net}:ffff::9` })), 'At most 20 run starts a day from one address. Try again after midnight UTC.');
+  assert.equal((await start(f.env, await f.invite(), { ip: `${net}8::1` })).status, 201); // another /64
 });
 
 test('DELETE wipes the run and frees the code; logs never carry the brief, the code or a header', async () => {
