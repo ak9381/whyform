@@ -37,6 +37,8 @@ const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 // One log line: `drag ×14 · 9.0 ms avg` for folded repeats, else `swap · 6 queries · 41 ms`.
 export const logLine = e => e.note ?? (e.times > 1 ? `${e.action} ×${e.times} · ${fmtMs(e.ms / e.times)} ms avg`
   : `${e.action} · ${plural(e.queries, 'query')} · ${fmtMs(e.ms)} ms`);
+// Now shows one statement closed: "Show all" is offered whenever the action ran more than one, or the one runs past three lines.
+export const hasMore = (e, lines) => e.stmts.length + e.cut > 1 || lines > 3;
 export const nowLine = e => `${plural(e.queries, 'query')} · ${fmtMs(e.ms)} ms · ${plural(e.rows, 'row')}`;
 export const statusLine = e => `last query: ${e.action} · ${fmtMs(e.last)} ms`; // the last statement's own time
 
@@ -503,7 +505,7 @@ export function mountHood(host, opts) {
         + (e.cut ? `\n\n// ${plural(e.cut, 'more statement')} not kept` : '') + (e.times > 1 ? `\n\n// the last of ${e.times} repeats` : '');
       const lines = all.split('\n');
       $('nowCy').innerHTML = cypherHtml(showAll ? all : (lead ? one(lead) : all).split('\n').slice(0, 3).join('\n'));
-      $('showAll').hidden = lines.length <= 3;
+      $('showAll').hidden = !hasMore(e, lines.length);
       $('showAll').textContent = showAll ? 'Show less' : 'Show all';
       $('showAll').setAttribute('aria-expanded', String(showAll));
       status.textContent = statusLine(core.now);

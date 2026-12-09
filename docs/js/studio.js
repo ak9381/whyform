@@ -102,18 +102,20 @@ async function boot() {
   }
   wf.onQuery = q => { if (!q.error) try { readOnly(q.text); } catch { ran.push({ text: q.text, params: q.params }); } }; // this page's writes, for a hood mounted again
   syncHood(); // before the page's first write
-  const [{ n }] = wf.query('MATCH (x) RETURN count(x) AS n');
-  const [{ r }] = wf.query('MATCH ()-[x]->() RETURN count(x) AS r');
-  $('#bootStatus').textContent = `${n.toLocaleString()} nodes, ${r.toLocaleString()} relationships`;
-  pairs = wf.tastePairs();
-  viewers = wf.viewers();
+  wf.act('load', () => {
+    const [{ n }] = wf.query('MATCH (x) RETURN count(x) AS n');
+    const [{ r }] = wf.query('MATCH ()-[x]->() RETURN count(x) AS r');
+    $('#bootStatus').textContent = `${n.toLocaleString()} nodes, ${r.toLocaleString()} relationships`;
+    pairs = wf.tastePairs();
+    viewers = wf.viewers();
+  });
   $('#readerSelect').innerHTML = viewers.map(v => `<option value="${v.id}">${esc(readerName(v))}</option>`).join('');
   readerIcon();
   $('#boot').hidden = true;
-  try { if (saved('name')) rename(saved('name')); } catch { /* a stored name that no longer passes stays out */ }
+  try { if (saved('name')) wf.act('load', () => rename(saved('name'))); } catch { /* a stored name that no longer passes stays out */ }
   if (DEMO) {
     state.market = DEMO_AT === 'ghee' ? 'in' : 'us'; state.viewer = 'allergy-parent';
-    finishTaste({}, mapInfo(), false);
+    wf.act('load', () => finishTaste({}, mapInfo(), false));
     if (DEMO_AT === 'design') return void go('design');
     go('true');
     $('#tryFirst').classList.add('pulse');
@@ -709,20 +711,25 @@ $('#trueNext').onclick = () => openStudio('grow');
 let sc = null, scKey = '', model = null, modelLoad = null, modelShown = false;
 // The map's edges in the taste words: x runs packed (left) to airy (right), y quiet (bottom) to bold (top).
 const EDGES = { left: 'packed', right: 'airy', top: 'bold', bottom: 'quiet' };
-function syncCanvas() {
+// as: the action the redraw is logged under. Only the pointer and the arrow keys log a drag.
+function syncCanvas(as = 'open canvas') {
+  if ($('#mapHost').hidden) return; // the model view is up: the canvas is built when the map has its box
   const info = state.info, p = state.pos?.[state.market] || posFor({}, info), key = `${pid()}|${state.market}`;
   if (!sc || scKey !== key) {
     scKey = key;
-    sc = new SmartCanvas($('#mapHost'), { wf, pid: pid(), viewer: state.viewer, market: state.market, taste: state.style, pos: p, onModel: () => openModel(true),
+    $('#designActions').append($('#designNext')); // out of the old canvas before it is replaced
+    sc = null; // so the first frame of the new canvas does not read the old one's moved flag
+    sc = new SmartCanvas($('#mapHost'), { wf, pid: pid(), viewer: state.viewer, market: state.market, taste: state.style, pos: p, fill: true, onModel: () => openModel(true),
       onDesign: ({ design, pos }) => { // the ring moved: the other steps and the downloads read the same design
         state.design = design; state.pos = { ...(state.pos || {}), [state.market]: pos }; save('pos', state.pos);
         if (sc?.moved) state.moved = true;
       } });
     $('#scPane').replaceChildren(sc.el.page);
+    $('#mapHost .sc-status').append($('#designNext')); // Next sits in the status row, so the map takes the column
   }
   sc.pos = p;
   if (model) sc.model = model;
-  sc.refresh({ changed: state.changed, old: state.old, taste: state.style, viewer: state.viewer });
+  sc.refresh({ changed: state.changed, old: state.old, taste: state.style, viewer: state.viewer, as });
   const pct = model?.models[state.market]?.explained_variance?.map(v => `${Math.round(v * 100)}%`);
   $('#modelCard').textContent = `A small linear model, PCA, our autoencoder, places ${info.points.length.toLocaleString('en-US')} real page sections on this map by the techniques they use. `
     + `It runs in this tab. Not tested with people.${pct ? ` The two axes explain ${pct[0]} and ${pct[1]} of the variation.` : ''} `
@@ -744,21 +751,23 @@ async function openModel(focus) {
   $('#mvReceipt').textContent = 'Loading the model file';
   if (focus) $('#mvStart').focus();
   const first = !model, market = state.market;
-  try { model = await (modelLoad ??= loadModel({ market })); } catch {
+  try { model = await (modelLoad ??= loadModel({ market }).then(m => Object.assign(m, { market }))); } catch {
     modelLoad = null;
     $('#mvFlow').replaceChildren(); $('#mvSay').textContent = 'A small linear model, PCA, our autoencoder.';
     $('#mvReceipt').textContent = 'The model file did not load. The dial reads the graph instead.';
     return;
   }
   const m = model.models[market], n = v => Number(v).toLocaleString('en-US');
+  const pages = /from (\d+)/.exec(m.trained_on)?.[1]; // no count read, no count printed
   const box = (big, words, under = '') => `<li><b>${esc(big)}</b> ${esc(words)}${under ? `<span>${esc(under)}</span>` : ''}</li>`;
-  $('#mvFlow').innerHTML = box(n(Object.keys(m.coords).length), 'real sections', `from ${n(/from (\d+)/.exec(m.trained_on)?.[1] ?? 0)} pages`)
+  $('#mvFlow').innerHTML = box(n(Object.keys(m.coords).length), 'real sections', pages ? `from ${n(pages)} pages` : '')
     + box(n(m.techniques.length), 'techniques, yes or no') + box(n(m.components.length), 'numbers') + box('', 'the map');
   $('#mvSay').textContent = `A small linear model, PCA, our autoencoder. On ${n(m.heldout.sections)} held-out sections its reconstruction error is ${Math.round(m.heldout.error_reduction * 100)}% lower than predicting the average section.`;
-  $('#mvReceipt').textContent = [model.note, model.receipt].filter(Boolean).join(' ');
-  if (first) { hood?.note(model.log); if (view === 'design' && sc) syncCanvas(); } // the dial now decodes from the loaded file
+  $('#mvReceipt').textContent = [model.note, model.receipt.replace(`whyform-latent-${model.market}`, `whyform-latent-${market}`)].filter(Boolean).join(' '); // one file holds both markets' models
+  if (first) hood?.note(model.log);
 }
-$('#mvStart').addEventListener('click', () => { showModel(false); $('#mapHost .dm')?.focus(); });
+// Back to the map: the canvas is built (or redrawn) now, so the dial decodes from the loaded file.
+$('#mvStart').addEventListener('click', () => { showModel(false); if (view === 'design') syncCanvas(); $('#mapHost .dm')?.focus(); });
 
 // The preview scrolls itself on a wide screen (it is its own scroller there), so the header and rail never move.
 function showInPreview(el) {
@@ -823,10 +832,10 @@ function markSurfaces() {
 document.querySelectorAll('[data-surf]').forEach(b => b.addEventListener('click', () => setSurf(b.dataset.surf)));
 setSurf('page');
 
-function refreshPlan() {
+function refreshPlan(as) {
   state.plan = wf.pagePlan(pid(), state.viewer);
   planVersion += 1;
-  if (view === 'design') syncCanvas();
+  if (view === 'design') syncCanvas(as);
   const p = state.pos?.[state.market] || posFor({}, state.info);
   draw(p[0], p[1]);
 }
@@ -839,7 +848,7 @@ function buildSliders() {
   $('#tasteSliders').querySelectorAll('input').forEach(inp => inp.addEventListener('input', () => {
     state.style[inp.dataset.dim] = inp.value / 100;
     save('style', state.style);
-    sc?.refresh({ taste: state.style });
+    sc?.refresh({ taste: state.style, as: 'change style' });
   }));
 }
 
@@ -883,6 +892,7 @@ function doEdit1(chip) {
   state.lastEdit = { ...res, change };
   state.changed = new Set(res.lines.map(l => l.claim));
   state.moved = true;
+  asides.clear(); // a changed recipe can change what a set-aside touches
   const planBefore = state.plan.map(s => s.concern);
   refreshPlan();
   renderFacts();
@@ -905,6 +915,7 @@ function undo1(key, story, mine) {
     for (const l of story.res.lines.filter(x => x.was_approved)) wf.approve(pid(), l.claim, l.before);
   } catch (err) { whyShell(plainError(err.message), ''); return; }
   delete state.stories[key];
+  asides.clear();
   state.changed = new Set(); state.old = {}; state.lastEdit = null;
   $('#why').hidden = true; showStory(true);
   refreshPlan(); renderFacts();
@@ -1147,7 +1158,7 @@ $('#readerSelect').addEventListener('change', ev => wf.act('change reader', () =
   state.viewer = ev.target.value; save('viewer', state.viewer); readerIcon(); clearOutputs(); $('#why').hidden = true; showStory(true);
   if (!$('#stepReader').hidden) { startReader(); return; }
   if ($('#studio').hidden) return; // no page yet to replan
-  refreshPlan();
+  refreshPlan('change reader');
   if (view === 'grow') renderShip();
 }));
 

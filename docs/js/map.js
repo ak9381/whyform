@@ -23,14 +23,15 @@ export const SLOT_COLOUR = {
 
 export class DesignMap {
   // dark: the smart canvas look (smart.css): plain threads that end in a family glyph (glyph(family) gives its SVG), no label column.
-  constructor(host, { onMove, onEnd, onStart, label, edges, dark, glyph } = {}) {
+  constructor(host, { onMove, onEnd, onStart, label, edges, dark, glyph, height = 700 } = {}) {
+    const H = this.H = height; // the drawing is 1000 wide and this tall; a host that is not 10 by 7 passes its own height so the map fills it
     this.host = host;
     this.onMove = onMove;
     this.onEnd = onEnd;
     this.onStart = onStart;
     this.dark = !!dark;
     this.glyph = glyph;
-    this.svg = el('svg', { class: dark ? 'dm dm-dark' : 'dm', viewBox: '0 0 1000 700', role: 'application', tabindex: 0,
+    this.svg = el('svg', { class: dark ? 'dm dm-dark' : 'dm', viewBox: `0 0 1000 ${H}`, role: 'application', tabindex: 0,
       'aria-label': label || 'Design map. Drag, or use the arrow keys, to move through the model.' }, host);
     this.gDots = el('g', { class: 'dm-dots' }, this.svg);
     this.gStrings = el('g', { class: 'dm-strings' }, this.svg);
@@ -42,12 +43,12 @@ export class DesignMap {
     this.tip = el('text', { class: 'dm-tip', x: 0, y: 0 }, this.svg);
     if (edges) { // four faint words on the map's edges: what moving that way does to the page
       const g = el('g', { class: 'dm-edges', 'aria-hidden': 'true' }, this.svg);
-      for (const [x, y, t, a] of [[14, 356, edges.left, 'start'], [986, 356, edges.right, 'end'], [500, 30, edges.top, 'middle'], [500, 688, edges.bottom, 'middle']]) {
+      for (const [x, y, t, a] of [[14, H / 2 + 6, edges.left, 'start'], [986, H / 2 + 6, edges.right, 'end'], [500, 30, edges.top, 'middle'], [500, H - 12, edges.bottom, 'middle']]) {
         el('text', { x, y, 'text-anchor': a, class: 'dm-edge' }, g).textContent = t;
       }
     }
     // labels keep about 12 px on screen whatever the frame's width
-    new ResizeObserver(() => { const { width: w, height: h } = this.svg.getBoundingClientRect(); if (w && h) this.svg.style.setProperty('--dm-k', Math.max(1000 / w, 700 / h).toFixed(3)); if (this.lastDesign) this.strings(this.lastDesign); if (this.lastDials) this.dials(this.lastDials); }).observe(this.svg);
+    new ResizeObserver(() => { const { width: w, height: h } = this.svg.getBoundingClientRect(); if (w && h) this.svg.style.setProperty('--dm-k', Math.max(1000 / w, H / h).toFixed(3)); if (this.lastDesign) this.strings(this.lastDesign); if (this.lastDials) this.dials(this.lastDials); }).observe(this.svg);
     this.#wire();
   }
 
@@ -83,11 +84,11 @@ export class DesignMap {
 
   toScreen(x, y) {
     const { x0, x1, y0, y1 } = this.ext;
-    return [30 + (x - x0) / (x1 - x0) * 940, 670 - (y - y0) / (y1 - y0) * 640];
+    return [30 + (x - x0) / (x1 - x0) * 940, this.H - 30 - (y - y0) / (y1 - y0) * (this.H - 60)];
   }
   toModel(sx, sy) {
     const { x0, x1, y0, y1 } = this.ext;
-    return [x0 + (sx - 30) / 940 * (x1 - x0), y0 + (670 - sy) / 640 * (y1 - y0)];
+    return [x0 + (sx - 30) / 940 * (x1 - x0), y0 + (this.H - 30 - sy) / (this.H - 60) * (y1 - y0)];
   }
 
   place(x, y, { emit = true } = {}) {
@@ -129,7 +130,7 @@ export class DesignMap {
     const boxes = [{ x: cx - 30, y: cy - 30, w: 60, h: 60 }, ...[...this.gDots.querySelectorAll('.dm-dot.on')].map(d => ({ x: +d.getAttribute('cx') - 7, y: +d.getAttribute('cy') - 7, w: 14, h: 14 })),
       ...[...this.svg.querySelectorAll('.dm-edge')].map(t => { const b = t.getBBox(); return { x: b.x, y: b.y, w: b.width, h: b.height }; })];
     const hits = r => boxes.some(o => r.x < o.x + o.w && o.x < r.x + r.width && r.y < o.y + o.h && o.y < r.y + r.height); // r: an SVG bbox
-    let y = Math.max(30, Math.min(Math.min(...labels.map(l => l.ty)) - gap, 668 - labels.length * gap)); // the column stays on the map
+    let y = Math.max(30, Math.min(Math.min(...labels.map(l => l.ty)) - gap, this.H - 32 - labels.length * gap)); // the column stays on the map
     for (const l of labels.sort((a, b) => a.ty - b.ty)) {
       const lab = el('text', { x: lx, y, 'text-anchor': left ? 'end' : 'start', class: 'dm-label', style: `fill:${SLOT_COLOUR[l.slot] || 'var(--wf-ink)'}` }, this.gStrings);
       lab.textContent = `${slotName(l.slot)}: ${patternName(l.pick.pattern)}`;
@@ -162,7 +163,7 @@ export class DesignMap {
     const { left, lx } = this.#side([cx], 30 + 26 * k), dir = left ? -1 : 1;
     const rows = groups.flatMap(g => [...(g.heading ? [{ heading: g.heading }] : []), ...g.dials]);
     const col = el('g', {}, this.gDials), pies = [];
-    let y = Math.max(row, Math.min(cy - (rows.length - 1) * row / 2, 690 - rows.length * row));
+    let y = Math.max(row, Math.min(cy - (rows.length - 1) * row / 2, this.H - 10 - rows.length * row));
     for (const d of rows) {
       const t = el('text', { x: lx + dir * (d.heading ? -r : r + 5 * k), y: y + 4 * k, 'text-anchor': left ? 'end' : 'start', class: d.heading ? 'dm-dial-h' : 'dm-dial' }, col);
       t.textContent = d.heading ?? d.text;
@@ -187,7 +188,7 @@ export class DesignMap {
   #wire() {
     const at = ev => {
       const r = this.svg.getBoundingClientRect();
-      const sx = (ev.clientX - r.left) / r.width * 1000, sy = (ev.clientY - r.top) / r.height * 700;
+      const sx = (ev.clientX - r.left) / r.width * 1000, sy = (ev.clientY - r.top) / r.height * this.H;
       return this.toModel(sx, sy);
     };
     this.svg.addEventListener('pointerdown', ev => { this.svg.setPointerCapture(ev.pointerId); this.dragging = true; this.onStart?.(); this.place(...at(ev)); });

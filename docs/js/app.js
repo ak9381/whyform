@@ -528,7 +528,7 @@ function mark(item, v, now) {
     ${v.sent ? `<span class="what">${!MOCK ? 'Sent' : v.by === 'owner' && v.at ? esc(ownerStamp(v)) : 'Kept in this tab'}</span>` : '<button class="pill small ghost" type="button" data-d="change">Change</button>'}`;
   tag.setAttribute('aria-label', `${item}: ${word}`);
   tag.dataset.v = v.decision;
-  tag.querySelector('.effect')?.remove();
+  if (!(MOCK && v.decision === 'reject') || now) tag.querySelector('.effect')?.remove(); // a redraw of the same set-aside keeps its line
   if (MOCK && now && v.decision === 'reject') effect(tag, srcOf(item));
   if (now && !still()) { tag.classList.remove('thud'); void tag.offsetWidth; tag.classList.add('thud'); }
   if (g) {
