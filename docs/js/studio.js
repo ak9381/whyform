@@ -9,7 +9,7 @@ import { loadCatalogue, touched, facts, lines, apply, cause, allergenPath, barSe
 import { drawRipple } from './ripple.js';
 import { metaTags, sitemapXml, robotsTxt, llmsTxt, brandKit, keywords, keywordsTxt, jsonld as shipJsonld } from './shippack.js';
 import { STEPS, NEXT, BECAUSE, clearStale, applied } from './journey.js';
-import { planItems, checkDecision, approvalsJsonl, proposedChip, mappingWords, runChip, decisionLine, runEvidence, SAVED_NOTE, openedLabel, sourceChip,
+import { hostedChip, planItems, checkDecision, approvalsJsonl, proposedChip, mappingWords, runChip, decisionLine, runEvidence, SAVED_NOTE, openedLabel, sourceChip,
   FALLBACK, BUILT_TITLE, PICK_LABEL, NOT_PLAN, isPlan, link, builtFrom, builtFromHtml, designParts } from './sources.js';
 import { nice, plainError, readerName, READER_SHORT } from './labels.js';
 import { esc, recipeNotes, recipeRows, rivalNote, whyParts, pathHtml, highlights, causeHtml, barHtml, nodeCard, surfaceOf, askFirst, undoOf,
@@ -244,7 +244,7 @@ function startGraph() {
   if (run) paintRun(run); else if (gate.plan) paintGate(); else paintBuilt();
   $('#graphWhy').classList.toggle('keep', Boolean(gate.plan) && !run); // an opened plan is the action on screen, not a detail
   // only a real, complete Claude run may say Claude planned it
-  $('#graphChip').textContent = run && run.proposed_by === 'claude' && !run.fixture && !run.scripted ? 'Planned by Claude' : 'No AI model ran';
+  $('#graphChip').textContent = (hostedText && hostedChip(run)) || (run && run.proposed_by === 'claude' && !run.fixture && !run.scripted ? 'Planned by Claude' : 'No AI model ran'); // #hosted: who planned it; else as pinned
   paintTiles();
   drawGraph();
 }

@@ -11,7 +11,7 @@ export const LOADED_FROM = 'Loaded from the committed, parsed snapshot of this s
 export const HOSTED_CHECK = n => `Hosted check: ${n} of 4. Full check: run the CLI on the receipts file.`;
 export const NO_TAXONOMY = 'Approve at least the ingredient taxonomy to build a graph.';
 export const BAD_HASH = 'A source file does not match its lock. Nothing was loaded.';
-export const COUNTS_DIFFER = 'The hosted import differs from the reference import. Run stopped. It is in our logs.'; // no alert is wired: a log line only
+export const COUNTS_DIFFER = 'The hosted load differs from the Python export. Run stopped. It is in our logs.'; // no alert is wired: a log line only
 const ORDER = ['base', 'off', 'products', 'fda'];
 
 // Run objects can share an isolate, and wasm-bindgen's memory is module-global: one load or graph build at a time
@@ -134,8 +134,8 @@ export function hostedChecks(wf, manifest, names) {
     ...q('MATCH ()-[x:CARRIES]->() RETURN DISTINCT x.src AS s'), ...q('MATCH (:Recall)-[:CITED_IN]->(s:Source) RETURN DISTINCT s.id AS s')].map(r => r.s));
   const stray = [...cited].filter(s => !loaded.has(s)).map(String).sort();
   return [
-    { id: 'counts', ok: counted, text: counted ? `Counts match the reference import: ${nf(total(nodes))} nodes, ${nf(total(rels))} relationships.`
-      : `Counts differ from the reference import: ${nf(total(nodes))} nodes, ${nf(total(rels))} relationships; expected ${nf(total(want.nodes))} and ${nf(total(want.rels))}.` },
+    { id: 'counts', ok: counted, text: counted ? `Counts match the Python export: ${nf(total(nodes))} nodes, ${nf(total(rels))} relationships.`
+      : `Counts differ from the Python export: ${nf(total(nodes))} nodes, ${nf(total(rels))} relationships; expected ${nf(total(want.nodes))} and ${nf(total(want.rels))}.` },
     { id: 'citations', ok: have && badCite === 0, text: `${nf(ing)} ingredients, ${nf(isa)} IS_A and ${nf(car)} CARRIES: ${badCite} without a src and line in the locked taxonomy.` },
     { id: 'recalls', ok: badRecall === 0, text: recalls ? `${nf(recalls)} recalls: ${badRecall} without exactly one CITED_IN to its openFDA record.` : 'No recalls loaded: nothing to cite.' },
     { id: 'approved', ok: stray.length === 0, text: stray.length ? `Cited but not approved: ${stray.join(', ')}.` : 'Every source a fact cites was approved in this run.' },

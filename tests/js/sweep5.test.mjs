@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { Whyform, checkFact } from '../../docs/js/engine.js';
-import { builtFrom, builtFromHtml, isPlan, runEvidence, BUILT_TITLE, PICK_LABEL, FALLBACK } from '../../docs/js/sources.js';
+import { builtFrom, builtFromHtml, hostedChip, isPlan, runEvidence, BUILT_TITLE, PICK_LABEL, FALLBACK } from '../../docs/js/sources.js';
 import { RECALL_LABEL } from '../../docs/js/views.js';
 import { NEUTRAL, decode } from '../../docs/js/page.js';
 import { brandKit } from '../../docs/js/shippack.js';
@@ -44,6 +44,16 @@ test('I1: with no builder run, the Graph step shows the 3 committed sources and 
   assert.doesNotMatch(html + studio, /Approve it|Nothing loads until you approve/);
   assert.match(studio, /if \(run\) paintRun\(run\); else if \(gate\.plan\) paintGate\(\); else paintBuilt\(\);/);
   assert.match(studio, /\$\('#graphLabel'\)\.textContent = FALLBACK;/);
+});
+
+test('hosted chip: at #hosted the Graph chip says who planned the run; off #hosted the pinned chip is unchanged', () => {
+  const studio = read('docs/js/studio.js');
+  assert.equal(hostedChip({ proposed_by: 'client' }), 'Planned by your own AI client');
+  assert.equal(hostedChip({ proposed_by: 'claude' }), 'Planned by Claude');
+  for (const r of [null, { proposed_by: 'builder' }, {}]) assert.equal(hostedChip(r), null);
+  // only a graph handed over from app.html (hostedText) takes the hosted chip; otherwise the pinned expression decides
+  assert.match(studio, /\$\('#graphChip'\)\.textContent = \(hostedText && hostedChip\(run\)\) \|\| \(run && run\.proposed_by === 'claude' && !run\.fixture && !run\.scripted \? 'Planned by Claude' : 'No AI model ran'\);/);
+  assert.match(studio, /const given = hostedText = location\.hash === '#hosted' \? await takeGraph\(\) : null;/);
 });
 
 test('M5: the plan picker refuses files that are not a plan, before drawing them', () => {

@@ -490,7 +490,7 @@
     {
      "id": "counts",
      "ok": true,
-     "text": "Counts match the reference import: 6,282 nodes, 8,732 relationships."
+     "text": "Counts match the Python export: 6,282 nodes, 8,732 relationships."
     },
     {
      "id": "citations",

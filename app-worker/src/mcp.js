@@ -61,7 +61,7 @@ export const TOOLS = [
   { name: 'import_approved', description: 'Step 6, after your human approved. Loads the approved sources into Relate from their '
       + 'committed, parsed snapshots, and runs the hosted check. '
       + 'It refuses until a human has approved.', inputSchema: obj(RUN) },
-  { name: 'check', description: 'Step 7. The hosted check, 4 checks: counts match the reference import, every ingredient, '
+  { name: 'check', description: 'Step 7. The hosted check, 4 checks: counts match the Python export, every ingredient, '
       + 'IS_A and CARRIES has its source line, every recall cites its record once, every cited source was approved.', inputSchema: obj(RUN) },
   { name: 'open_in_studio', description: 'Step 8. A link to see the run in the Whyform studio.', inputSchema: obj(RUN) },
 ];

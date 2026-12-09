@@ -108,6 +108,9 @@ export function mappingWords(m) {
 const day = at => String(at || '').slice(0, 10);
 
 // The chip over a saved run. A fixture or scripted run is never shown as Claude's plan or as owner-approved.
+// The short Graph chip for a hosted run's graph (studio.html#hosted): who planned it. Null for any other run.
+export const hostedChip = run => ({ client: 'Planned by your own AI client', claude: 'Planned by Claude' }[run?.proposed_by] ?? null);
+
 export function runChip(run) {
   if (run.fixture) return `Hand-written fixture run, not a real Claude run.${run.scripted ? ' Approved by a test script, not the owner.' : ''} No model runs on this page.`;
   if (run.scripted) return 'Scripted test run. Approved by a test script, not the owner. No model runs on this page.';
