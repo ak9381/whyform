@@ -257,7 +257,7 @@ function setupGraph() {
       'seo.title': () => `<p class="lf-serp"><span class="old">${esc(was)}</span><span class="new">${esc(now)}</span></p><p class="lf-url">daybreak.example/bar</p>`,
       'email.subject': () => `<p class="lf-meta">Subject</p><p><span class="old">${esc(was)}</span><span class="new">${esc(now)}</span></p>`,
     }[claim]();
-    return `<div class="leaf" style="left:${(l[0] + 640) / 12.8}%;top:${(l[1] + 390) / 7.8}%"><span class="lf-id" title="${claim}">${lineName(claim)}</span>${body}</div>`;
+    return `<div class="leaf${l[1] > 0 ? ' low' : ''}" style="left:${(l[0] + 640) / 12.8}%;top:${(l[1] + 390) / 7.8}%"><span class="lf-id" title="${claim}">${lineName(claim)}</span>${body}</div>`;
   };
   $('#cgLeaves').innerHTML = LEAVES.map(([c, l]) => leaf(c, l)).join('');
 

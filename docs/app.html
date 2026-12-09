@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-live="false">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Whyform, plan a graph</title>
-<meta name="description" content="Claude plans the sources for your food brand. You approve each one before anything loads.">
+<meta name="description" content="The hosted planner: Claude plans the sources for a food brand and you approve each one before anything loads. Built and tested. Not live yet. A replay of a real plan is here.">
 <link rel="icon" href="img/mark.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Public+Sans:wght@400..800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -31,13 +31,14 @@
 <main>
 <section class="stage" id="sGate" aria-labelledby="gateTitle">
   <h1 id="gateTitle" tabindex="-1">Have a code?<span class="l2">It starts your run.</span></h1>
+  <p class="notlive wait-only"><b>Not live yet.</b> Built and tested. Goes live when the owner deploys it. <a href="app.html?mock=1">Watch the replay</a></p>
   <form id="gateForm" class="gate" novalidate>
     <label class="code-field"><span class="sr-only">Invite code, 32 letters and numbers</span>
-      <input id="code" class="mono" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="35" placeholder="32 letters and numbers" aria-describedby="gateErr">
+      <input id="code" class="mono" disabled autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="35" placeholder="32 letters and numbers" aria-describedby="gateErr">
     </label>
     <div class="ticks" id="ticks" aria-hidden="true"></div>
     <div class="human" id="humanGate"></div>
-    <button class="pill red wide" type="submit" id="gateGo">Continue</button>
+    <button class="pill red wide" type="submit" id="gateGo" disabled>Continue</button>
     <p class="err" id="gateErr" aria-live="polite"></p>
   </form>
 </section>
@@ -93,6 +94,7 @@
 
 <section class="connect" id="connect" aria-labelledby="connectTitle">
   <h2 id="connectTitle">Use your own Claude.<span class="l2">You approve here.</span></h2>
+  <p class="notlive wait-only"><b>Not live yet.</b> Built and tested. Goes live when the owner deploys it. The line below does not connect today.</p>
   <p class="soft">Paste one line. Your Claude plans the sources.</p>
   <svg class="shake" id="shake" viewBox="0 0 560 90" aria-hidden="true">
     <line class="sh-base" x1="80" y1="40" x2="480" y2="40"/>
@@ -106,11 +108,11 @@
     <button class="pill small" role="tab" id="tabDesk" aria-selected="false" aria-controls="panDesk" tabindex="-1">Claude Desktop</button>
   </div>
   <div class="pan" id="panCode" role="tabpanel" aria-labelledby="tabCode">
-    <div class="snip-box"><pre class="snip wrap"><code id="snipCode"></code></pre><button class="pill small copy" type="button" data-copy="snipCode">Copy</button></div>
+    <div class="snip-box"><pre class="snip wrap"><code id="snipCode"></code></pre><button class="pill small copy" type="button" data-copy="snipCode" disabled>Copy</button></div>
   </div>
   <div class="pan" id="panDesk" role="tabpanel" aria-labelledby="tabDesk" hidden>
     <p class="soft small">Settings, Developer, Edit config: <span class="mono">~/Library/Application Support/Claude/claude_desktop_config.json</span></p>
-    <div class="snip-box"><pre class="snip"><code id="snipDesk"></code></pre><button class="pill small copy" type="button" data-copy="snipDesk">Copy</button></div>
+    <div class="snip-box"><pre class="snip"><code id="snipDesk"></code></pre><button class="pill small copy" type="button" data-copy="snipDesk" disabled>Copy</button></div>
   </div>
   <p class="soft small" id="shakeLine">Then ask: plan a page for my granola bar.</p>
 </section>

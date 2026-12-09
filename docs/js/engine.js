@@ -580,6 +580,7 @@ export class Whyform {
     const pf = isObj(get(p, 'proof', null)) ? p.proof : {};
     out.proof = { review_avg: own('review_avg', get(pf, 'review_avg', 0)), review_count: own('review_count', get(pf, 'review_count', 0)), demo: false };
     out.labels = { certified_gluten_free: isObj(get(p, 'labels', null)) && get(p.labels, 'certified_gluten_free', null) === true };
+    if (get(p, 'listed', null) === true) out.listed = true;
     if (get(p, 'rival', null) !== null) {
       if (!isObj(p.rival)) throw refuse('rival must be an object with a name, a price and a recipe.');
       out.rival = { name: own('name', get(p.rival, 'name', null)), price: own('rival_price', get(p.rival, 'price', null)), recipe: this._ids(get(p.rival, 'recipe', null), flagged) };
@@ -611,6 +612,7 @@ export class Whyform {
     const extra = { name: product.name, market: product.market ?? 'in', review_avg: proof.review_avg ?? 0, review_count: proof.review_count ?? 0,
       demo: Boolean(proof.demo), in_stock: Boolean(product.in_stock ?? true), certified_gluten_free: Boolean(product.labels?.certified_gluten_free),
       rival_price: rival ? rival.price : 0, rival_name: rival ? rival.name : '' };
+    if (product.listed) extra.listed = true; // known only by a published ingredient list: a fact only such a product has (claims.js badgeList)
     if (rival) {
       const rid = `${pid}~rival`;
       this.query('MATCH (p:Product {id: $p}) CREATE (p)-[:COMPETES_WITH]->(:Product {id: $r, name: $n, rival: true})', { p: pid, r: rid, n: rival.name });

@@ -1,6 +1,7 @@
 """Every result number that README.md and docs/index.html quote must match the committed json in results/,
 in context (the table row or the sentence it sits in). Timings are checked against the committed files.
 The landing keeps three numbers (the real-bar miss rates); the tables and the rest live in the README."""
+import datetime
 import json, os, re, unittest
 
 ROOT = os.path.join(os.path.dirname(__file__), '..')
@@ -361,6 +362,13 @@ class Builder(unittest.TestCase):
             claude_run = (r.get('status') == 'complete' and not r.get('scripted') and not r.get('fixture')
                           and p.get('proposed_by') == 'claude')
         if not claude_run:  # the landing's agent wording waits for a real, owner-approved Claude run
+            # Task 77: no present-tense "Claude plans. You approve." headline while the planner is a replay and no owner
+            # approval is committed. One line points at the replay, dated from the recorded run itself.
+            self.assertNotIn('Claude plans. You approve.', landing)
+            self.assertNotRegex(landing, r'<h2[^>]*>[^<]*(Claude|approve)')
+            day = datetime.date.fromisoformat(json.loads(read('docs', 'data', 'sample-run.json'))['recorded_at'][:10])
+            self.assertIn(f'<p class="doors-line"><a href="app.html?mock=1">Watch a real plan Claude made on {day.day} {day:%b %Y}.</a> '
+                          "The owner's approval comes next.</p>", landing)
             self.assertNotIn(f'<span>{agent}', landing)
             self.assertIn('<span>The builder loads only the sources you approve.</span><em class="beat-n" id="traceCount">12 of 20 lines of '
                           'the demo bar\'s copy trace to a source</em>', landing)  # the count is held to the graph in tests/js/t71.test.mjs
@@ -412,6 +420,34 @@ class LiveGate(unittest.TestCase):
             for tag in re.findall(r'<a [^>]*data-live-href="[^"]+"[^>]*>', landing):
                 self.assertIn('href="app.html?mock=1"', tag)
 
+    def test_planner_page_says_it_is_not_live(self):
+        """Task 77 (judge J, honesty hard rule): app.html and its "Use your own Claude" panel say on the page that they
+        are not live, the code form and the MCP line are off, and no Cloudflare test widget is ever drawn."""
+        app, js = read('docs', 'app.html'), read('docs', 'js', 'app.js')
+        live = re.search(r'<html lang="en" data-live="(true|false)">', app).group(1)
+        self.assertEqual(live, re.search(r'data-live="(true|false)"', read('docs', 'index.html')).group(1))
+        gate, connect = app[app.index('id="sGate"'):app.index('id="sBrief"')], app[app.index('id="connect"'):]
+        if live == 'false':
+            for part in (gate, connect):
+                self.assertIn('<p class="notlive wait-only"><b>Not live yet.</b> Built and tested. Goes live when the owner deploys it.', part)
+            self.assertIn('The line below does not connect today.', connect)
+            self.assertRegex(gate, r'<input id="code"[^>]* disabled ')
+            self.assertIn('id="gateGo" disabled>', gate)
+            self.assertEqual(connect.count('" disabled>Copy</button>'), 2)
+            self.assertIn('href="app.html?mock=1">Watch the replay</a>', gate)
+        self.assertIn("if (LIVE) document.querySelectorAll('#code, #gateGo, [data-copy]').forEach(x => { x.disabled = false; });", js)
+        self.assertIn("$('#connect').classList.toggle('off', !LIVE);", js)
+        self.assertIn('html[data-live="true"] .wait-only { display: none; }', read('docs', 'css', 'app.css'))
+        # one constant; while it is one of Cloudflare's test keys nothing is rendered ("For testing only")
+        keys = re.findall(r"TURNSTILE_SITE_KEY = '([^']+)'", js)
+        self.assertEqual(len(keys), 1)
+        self.assertIn('const TEST_KEY = /^[123]x0{20}[A-F]{2}$/.test(TURNSTILE_SITE_KEY);', js)
+        self.assertIn('if (TEST_KEY || !(await turnstileReady())', js)
+        self.assertEqual(js.count('turnstile.render('), 1)  # the one guarded call
+        if live == 'true':  # a deploy needs the real site key
+            self.assertNotRegex(keys[0], r'^[123]x0{20}[A-F]{2}$')
+        self.assertIn("const MOCK = new URLSearchParams(location.search).get('mock') === '1'", js)  # the replay needs none of it
+
     def test_watch_it_build_always_opens_the_replay(self):
         landing = read('docs', 'index.html')
         self.assertIn('<a class="pill small ghost" href="app.html?mock=1">Watch it build</a>', landing)  # no data-live-href: also after deploy
@@ -433,7 +469,7 @@ class JudgeFirstLanding(unittest.TestCase):
                   'Whyform does not check your pack. It keeps your page and ads in step with the recipe you give it.',
                   'On design we found complaints about look-alike AI pages, not requests. The canvas is our answer.',
                   'Nobody outside the team has used Whyform yet.',
-                  'First, your domain graph.<span class="red">Claude plans. You approve.</span>', "Today's graph came from the fixed pipeline.",
+                  '<h2 id="doorsTitle">First, your domain graph.</h2>', "Today's graph came from the fixed pipeline.",
                   'Then your taste, and a small linear model, PCA, our autoencoder.', 'A small linear model, PCA, on ', 'One more hop changes the page.',
                   'inspired by MIT Media Lab, Realtime LLM vector steering.'):
             self.assertIn(s, t, s)

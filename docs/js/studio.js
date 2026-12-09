@@ -10,7 +10,7 @@ import { mountHood } from './hood.js';
 import { loadModel, modelView, modelPhrase } from './model.js';
 import { tasteGraph, tasteChips, tasteSvg, tasteRows, noPicks } from './taste.js';
 import { readOnly } from './cyguard.js';
-import { loadCatalogue, touched, facts, lines, apply, cause, allergenPath, barSets, oneHopMiss, realProduct, NOT_IN_SLICE, recipeIds, productNote } from './catalogue.js';
+import { loadCatalogue, touched, facts, lines, apply, cause, allergenPath, barSets, oneHopMiss, realName, realProduct, NOT_IN_SLICE, recipeIds, productNote } from './catalogue.js';
 import { drawRipple } from './ripple.js';
 import { metaTags, sitemapXml, robotsTxt, llmsTxt, brandKit, keywords, keywordsTxt, jsonld as shipJsonld, adsCsv, pageDoc, OFF_CREDIT } from './shippack.js';
 import { STEPS, NEXT, BECAUSE, clearStale, applied } from './journey.js';
@@ -69,7 +69,11 @@ document.addEventListener('click', ev => {
 // ---------- the More sheet in Keep it true: over the left panel, a bottom sheet on a phone. Escape or Close shuts it ----------
 function openSheet() {
   $('#moreSheet').hidden = false; $('#moreBtn').setAttribute('aria-expanded', 'true');
-  const start = impactDefault(wf, state.lastEdit); // never an example that reaches nothing on the bar on screen
+  const start = impactDefault(wf, state.lastEdit, pid()); // never an example that reaches nothing on the bar on screen
+  for (const b of document.querySelectorAll('#moreSheet [data-try]')) { // a change that names a part shows only on a recipe that has that part
+    const part = JSON.parse(b.dataset.try).part;
+    b.hidden = Boolean(part) && !wf.recipe(pid()).some(x => x.kind === 'part' && x.name === part);
+  }
   if ($('#impInput').value !== start) { $('#impInput').value = start; $('#impOut').replaceChildren(); }
   $('#moreTitle').focus();
 }
@@ -253,7 +257,11 @@ function syncPills() { document.querySelectorAll('[data-market]').forEach(b => b
 
 // The name is a fact in the graph: an edit through the engine, so every line and download that uses it is rewritten.
 function rename(value) {
-  if (isReal()) return; // a real bar keeps its code as its name, and its code never lands on a demo bar or in the saved name
+  if (isReal()) { // a real bar takes the name you type (never a brand we chose), or "Real bar {code}" when the field is empty; neither lands on a demo bar or in the saved name
+    const name = checkFact('name', value.trim() || realName(realCode));
+    if (wf.productName(OWN) !== name) wf.edit(OWN, { fact: 'name', value: name });
+    return;
+  }
   const name = checkFact('name', value);
   for (const p of Object.values(PRODUCT)) if (wf.productName(p) !== name && !(realCode && p === OWN)) wf.edit(p, { fact: 'name', value: name }); // nor is a real bar renamed from the other market
   save('name', name);
@@ -275,19 +283,20 @@ function startBrief() {
   const paint = () => { document.querySelectorAll('[data-brief-market]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.briefMarket === state.market))); bar(); };
   document.querySelectorAll('[data-brief-market]').forEach(b => { b.onclick = () => { state.market = b.dataset.briefMarket; save('market', state.market); syncPills(); if (own) startBrief(); else paint(); }; }); // an own or real product is one market's: the other market's name, chip and label are redrawn
   const nameIn = $('#briefName');
-  nameIn.value = wf.productName(pid());
-  nameIn.readOnly = isReal(); // a real bar is named by its code, never by a brand
+  const real = isReal(), dflt = real ? realName(realCode) : '';
+  nameIn.value = wf.productName(pid()) === dflt ? '' : wf.productName(pid()); // a real bar opens with the field empty: the name is yours to give
+  nameIn.placeholder = real ? `Name this bar, or leave it as ${dflt}` : '';
   const check = () => { // blank: the button waits; a name the engine refuses: say what fits
     const v = nameIn.value;
     let err = '';
-    if (!v.trim()) err = 'Give the product a name.';
+    if (!v.trim()) err = real ? '' : 'Give the product a name.';
     else try { checkFact('name', v); } catch { err = `Up to ${NAME_MAX} characters on one line.`; }
     $('#briefNameErr').textContent = err;
     $('#briefNext').disabled = Boolean(err);
     return !err;
   };
   nameIn.oninput = () => { if (check()) bar(); };
-  nameIn.onchange = () => { if (check()) rename(nameIn.value); };
+  nameIn.onchange = () => { if (check()) { rename(nameIn.value); ownLabels(); } };
   $('#briefNext').onclick = () => { if (check()) { rename(nameIn.value); startGraph(); } };
   check(); paint();
 }
@@ -644,7 +653,14 @@ function startProfile1() {
 const startReader = () => wf.act('open reader', startReader1);
 function startReader1() {
   show('stepReader'); setStep('reader'); restart = startReader;
-  const short = v => READER_SHORT[v.id] || { name: readerName(v), icon: 'page', word: '', worryIcon: 'page' };
+  // The chip is the worry the page answers first for this reader on this product (the same read as "Asks first"); the
+  // reader's usual word only when it is that worry.
+  const short = v => {
+    const s = READER_SHORT[v.id] || { name: readerName(v), icon: 'page', word: '', worryIcon: 'page' }, c = wf.pagePlan(pid(), v.id)[0]?.concern;
+    if (!c || s.worry === c) return s;
+    const w = WORRY_WORD[c] || c;
+    return { ...s, word: `${w[0].toUpperCase()}${w.slice(1)}?`, worryIcon: WORRY_ICON[c] || 'page' };
+  };
   const paint = (prev = null) => {
     $('#readerOptions').innerHTML = viewers.map(v => `<button type="button" data-v="${v.id}" aria-pressed="${v.id === state.viewer}">
       <span class="r-ic">${icon(short(v).icon)}</span><b>${esc(short(v).name)}</b><span class="r-worry">${icon(short(v).worryIcon)}${esc(short(v).word)}</span>
@@ -663,6 +679,7 @@ function startReader1() {
 
 // The tiny page outline under the reader cards: one bar per section in this reader's order, the first answer in red.
 // After a tap the red bar starts where that answer sat for the reader before, and slides to the top.
+const WORRY_ICON = { allergy: 'shield', diet: 'leaf', price: 'coin', delivery: 'gift', proof: 'tick', compare: 'swap' };
 const WORRY_WORD = { allergy: 'allergy', diet: 'diet', price: 'price', delivery: 'delivery', proof: 'reviews', compare: 'compare' };
 function outline(prev) {
   const plan = wf.pagePlan(pid(), state.viewer).map(s => s.concern);
@@ -887,9 +904,10 @@ function renderFacts() {
   const cur = state.market === 'us' ? '$' : '₹';
   const nums = [['mrp', state.market === 'us' ? 'List price ($)' : 'MRP (₹)'], ['sale_pct', 'Sale (% off)'], ['code_pct', 'Code (% off)'],
     ['ship_threshold', `Free shipping over (${cur})`], ['ship_fee', `Shipping fee (${cur})`], ['emi_months', state.market === 'us' ? 'Payments' : 'EMI months'],
-    ['return_days', 'Return days'], ['review_count', 'Reviews'], ['rival_price', `Rival price (${cur})`]];
+    ['return_days', 'Return days'], ['review_count', 'Reviews'], ...(f.rival_name ? [['rival_price', `Rival price (${cur})`]] : [])]; // no rival in the file: no rival price to set
   $('#nums').innerHTML = nums.map(([k, lab]) => `<label for="n-${k}">${lab}</label><input id="n-${k}" data-fact="${k}" type="number" min="0" step="${['emi_months', 'return_days', 'review_count'].includes(k) ? 1 : 'any'}" value="${f[k]}">`).join('');
-  $('#rivalNote').innerHTML = rivalNote(f);
+  $('#rivalNote').innerHTML = f.rival_name ? rivalNote(f) : ''; // no rival in the file: no sentence about one
+  $('#rivalNote').hidden = !f.rival_name;
 }
 
 // An engine refusal in the copy deck's words where it has them.
@@ -1054,6 +1072,7 @@ async function runCatalogue() {
       <span class="cat-note">The supplier link is a test setup.</span>`;
     $('#catPath').innerHTML = path.length ? causeHtml(path, why) : '';
     drawRipple($('#catRipple'), data.n, rewrite.map(p => index.get(p)[0]));
+    reveal($('#catRipple')); reveal($('#catCount'));
   } finally {
     catBusy = false; btn.removeAttribute('aria-busy');
   }
@@ -1090,7 +1109,9 @@ $('#impForm').addEventListener('submit', async ev => {
 });
 
 // ---------- open a real bar: its label, one hop and the graph walk, side by side (by code, never by name) ----------
-function showBar(bar, sets = barSets(wf, bar)) { $('#barOut').innerHTML = barHtml(wf, bar, sets); }
+// A result that opens under the buttons is brought into view: on a short window it would open below the fold.
+const reveal = el => el.scrollIntoView({ block: 'nearest', behavior: REDUCED.matches ? 'auto' : 'smooth' });
+function showBar(bar, sets = barSets(wf, bar)) { $('#barOut').innerHTML = barHtml(wf, bar, sets); reveal($('#barOut')); }
 async function barData() {
   try { await loadCat(); return cat.data; } catch (err) { $('#barOut').textContent = `The bars did not load: ${err.message}. Reload to try again.`; return null; }
 }
@@ -1120,6 +1141,7 @@ $('#barMiss').addEventListener('click', async () => {
 $('#recallBtn').addEventListener('click', async () => {
   try { $('#recallOut').innerHTML = recallHtml(await (await fetch('data/recall.json')).json()); }
   catch (err) { $('#recallOut').textContent = `The recall did not load: ${err.message}. Reload to try again.`; }
+  reveal($('#recallOut'));
 });
 
 // ---------- events ----------

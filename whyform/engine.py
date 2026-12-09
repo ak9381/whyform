@@ -127,6 +127,8 @@ def add_product(c, product):
              'demo': bool(proof.get('demo')), 'in_stock': bool(product.get('in_stock', True)),
              'certified_gluten_free': bool(product.get('labels', {}).get('certified_gluten_free')),
              'rival_price': rival['price'] if rival else 0, 'rival_name': rival['name'] if rival else ''}
+    if product.get('listed'):  # known only by a published ingredient list: a fact only such a product has (claims._badge_list)
+        extra['listed'] = True
     if rival:
         rid = f'{pid}~rival'
         q(c, 'MATCH (p:Product {id: $p}) CREATE (p)-[:COMPETES_WITH]->(:Product {id: $r, name: $n, rival: true})',
@@ -221,6 +223,8 @@ def read_product(c, text):
                     'review_count': _own('review_count', pf.get('review_count', 0)), 'demo': False}
     labels = p.get('labels') if isinstance(p.get('labels'), dict) else {}
     out['labels'] = {'certified_gluten_free': labels.get('certified_gluten_free') is True}
+    if p.get('listed') is True:
+        out['listed'] = True
     rival = p.get('rival')
     if rival is not None:
         if not isinstance(rival, dict):

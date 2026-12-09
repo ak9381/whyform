@@ -138,10 +138,12 @@ export const REAL_BAR = '0001600431010'; // picked by scripts/pick_real_bar.mjs 
 export const realLabel = (code, edited = false) => `Real Open Food Facts bar ${code}. ${edited ? 'Edited here from the published list' : 'Ingredient list as published'}. Sample prices. Not the maker's page.`;
 export const NOT_IN_SLICE = 'That code is not in the 1,000-bar slice.';
 const SAMPLE_PRICES = { mrp: 30, sale_pct: 10, code_pct: 0, ship_threshold: 35, ship_fee: 6, emi_months: 4, return_days: 30 }; // docs/data/sample-product.json
+export const realName = code => `Real bar ${code}`; // until the person names it on Brief; never a brand
+// listed: all we hold is the published ingredient list, so its "no ..." lines say they come from that list (claims.js)
 export function realProduct(data, code) {
   const bar = data.products.find(p => p[0] === code);
-  return bar ? { name: `Bar ${code}`, market: 'us', recipe: bar[2], in_stock: true, pricing: SAMPLE_PRICES,
-    proof: { review_avg: 0, review_count: 0 }, labels: { certified_gluten_free: false } } : null;
+  return bar ? { name: realName(code), market: 'us', recipe: bar[2], in_stock: true, pricing: SAMPLE_PRICES,
+    proof: { review_avg: 0, review_count: 0 }, labels: { certified_gluten_free: false }, listed: true } : null;
 }
 
 // The Open Food Facts taxonomy gives en:soya no allergen (its children carry soybeans), so the walk up finds none from it.

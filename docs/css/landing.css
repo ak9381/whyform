@@ -37,6 +37,7 @@ main > section, main > p { max-width: 1240px; margin: 0 auto; padding: 0 32px; }
 .leaf { position: absolute; width: 19%; transform: translate(-50%, -50%); background: #fff; border: 1.5px solid var(--wf-blue); border-radius: 12px;
   padding: 14px 12px 10px; font-size: 13px; line-height: 1.35; box-shadow: 0 10px 24px rgba(30, 20, 10, .07); pointer-events: auto; }
 .leaf p { margin: 0; }
+@media (min-width: 901px) { .leaf.low { top: 100% !important; transform: translate(-50%, -100%); } } /* a lower card ends at the graph's edge, so it never covers Play again on a short window */
 .lf-id { position: absolute; top: -10px; left: 12px; background: #fff; border: 1px solid var(--wf-blue); border-radius: 2px; padding: 0 6px; font-size: 10.5px; line-height: 18px; color: var(--wf-ink); }
 .leaf .old, .leaf .new { display: block; }
 .leaf .new { visibility: hidden; } /* reserved in both states, so a card keeps its size through the change */
@@ -302,6 +303,7 @@ main > section.hero { max-width: none; padding: 0; display: grid; grid-template-
 .band { padding-top: 96px !important; }
 .band > h2 { font: 400 clamp(36px, 4.6vw, 64px)/1 var(--serif); letter-spacing: -.015em; margin: 0 0 30px; }
 .band > h2 .red { display: block; }
+.doors-line { margin: -16px 0 30px; font-size: 17px; line-height: 1.5; color: var(--wf-ink-soft); } /* the planner is a replay until the real run is committed: one line, not a headline */
 
 .who-cards { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1.25fr 1fr 1fr; gap: 28px; }
 .who-cards li { border-top: 2px solid var(--wf-ink); padding-top: 14px; display: grid; gap: 14px; align-content: space-between; }

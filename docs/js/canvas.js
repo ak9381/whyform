@@ -305,7 +305,12 @@ export class GraphCanvas {
       if (drag?.node && !drag.moved) this.select(drag.node.key);
       drag = null;
     });
+    // The wheel zooms only once the graph was clicked (until the pointer leaves) or with Ctrl or Cmd held; otherwise the page scrolls.
+    let armed = false;
+    this.svg.addEventListener('pointerdown', () => { armed = true; });
+    this.svg.addEventListener('pointerleave', () => { armed = false; });
     this.svg.addEventListener('wheel', ev => {
+      if (!armed && !ev.ctrlKey && !ev.metaKey) return;
       ev.preventDefault();
       const k = Math.max(0.25, Math.min(3, this.view.k * (ev.deltaY < 0 ? 1.12 : 1 / 1.12)));
       this.view.x = ev.offsetX - (ev.offsetX - this.view.x) * (k / this.view.k);

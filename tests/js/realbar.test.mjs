@@ -8,7 +8,7 @@ import { Whyform, OWN } from '../../docs/js/engine.js';
 import { NEUTRAL, decode, cleanPage, renderSurfaces } from '../../docs/js/page.js';
 import { recipeNotes, keepSlots, undoOf } from '../../docs/js/views.js';
 import { metaTags, jsonld, adsCsv, pageDoc, OFF_CREDIT } from '../../docs/js/shippack.js';
-import { REAL_BAR, NOT_IN_SLICE, SOYA_NOTE, realLabel, realProduct, soyaGap, recipeIds, productNote } from '../../docs/js/catalogue.js';
+import { REAL_BAR, NOT_IN_SLICE, SOYA_NOTE, realLabel, realName, realProduct, soyaGap, recipeIds, productNote } from '../../docs/js/catalogue.js';
 import { STEPS } from '../../docs/js/journey.js';
 
 const root = new URL('../../', import.meta.url);
@@ -66,7 +66,12 @@ test('a real bar through all seven steps, Brief to the downloaded page.html and 
   assert.deepEqual(flagged, [], 'every published ingredient is in the graph, so "Ingredient list as published" is true');
   wf.replaceOwn(product, 'daybreak-bar-us');
   const name = wf.productName(OWN);
-  assert.equal(name, `Bar ${REAL_BAR}`);
+  assert.equal(name, `Real bar ${REAL_BAR}`);
+  // Task 77: all we hold is the published list, so the "no ..." lines say so and the slogan gives way to where the words come from
+  assert.equal(wf.facts(OWN).listed, true);
+  for (const [k, t] of Object.entries(wf.lines(OWN))) { assert.doesNotMatch(t ?? '', /guesswork/, k); assert.doesNotMatch(t ?? '', /No (dairy|nut) ingredients(?! listed)/, k); }
+  assert.equal(wf.lines(OWN)['ad.diet'], 'No dairy ingredients listed | No nut ingredients listed\nNo dairy ingredients listed. No nut ingredients listed. Read from the ingredient list.');
+  assert.equal(wf.facts('daybreak-bar-us').listed, undefined, 'no demo product gains a fact');
   assert.equal(wf.facts(OWN).demo, false);
   walked.push('brief');
 
@@ -151,7 +156,7 @@ test('the studio wires it: the two Grow downloads, the Brief chip and real bar, 
   assert.match(js, /for \(const file of \['page\.html', 'ads\.csv',/);
   // no catalogue name is ever put on the page: the real bar is read through realProduct, which names it by code
   const p = realProduct(data, REAL_BAR);
-  assert.equal(p.name, `Bar ${REAL_BAR}`);
+  assert.equal(p.name, realName(REAL_BAR)); assert.equal(p.name, `Real bar ${REAL_BAR}`); assert.equal(p.listed, true);
   assert.ok(!JSON.stringify(p).includes(data.products.find(b => b[0] === REAL_BAR)[1]));
 });
 
@@ -170,8 +175,15 @@ test('fix round 1: the pick is the script\'s; a bar that lists soya with no soyb
   assert.equal(soyaGap(['en:oat'], []), false);
   assert.doesNotMatch(SOYA_NOTE, /[\u2013\u2014]/);
   const js = read('docs/js/studio.js').toString();
-  // I1: with a real bar on screen, rename does nothing: no demo bar takes its code and nothing is saved (walked in Chrome; pinned here)
-  assert.match(js, /function rename\(value\) \{\n  if \(isReal\(\)\) return;/);
+  // I1, then Task 77: with a real bar on screen, rename names that bar only (the typed name, or "Real bar {code}" when empty): no demo bar takes it and nothing is saved
+  const real = js.slice(js.indexOf('function rename(value) {'), js.indexOf("  const name = checkFact('name', value);"));
+  assert.match(real, /if \(isReal\(\)\) \{/);
+  assert.match(real, /checkFact\('name', value\.trim\(\) \|\| realName\(realCode\)\)/);
+  assert.match(real, /wf\.edit\(OWN, \{ fact: 'name', value: name \}\);\n    return;/);
+  assert.doesNotMatch(real, /save\(|PRODUCT/);
+  assert.doesNotMatch(js, /nameIn\.readOnly/); // the field is open on a real bar
+  wf.edit(OWN, { fact: 'name', value: 'Oat and honey bar' }); // the typed name reaches the lines that carry the name
+  assert.match(wf.lines(OWN)['seo.title'], /^Oat and honey bar/);
   assert.match(js, /syncPills\(\); if \(own\) startBrief\(\); else paint\(\);/); // switching market on Brief redraws the name and label for that market's product
 });
 

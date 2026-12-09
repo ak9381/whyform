@@ -2,7 +2,7 @@
 // can render every panel and scan the text a person reads.
 import { money } from './claims.js';
 import { lineName, nice, factName, factSteps } from './labels.js';
-import { lines, facts, allergenPath, FOOD_LINES } from './catalogue.js';
+import { lines, facts, allergenPath, realName, FOOD_LINES } from './catalogue.js';
 import { CLAIMS } from './claims.js';
 import { impactKeys, IMPACT, IMPACT_WALK } from './engine.js';
 import { icon } from './icons.js';
@@ -212,7 +212,7 @@ export function barHtml(wf, bar, sets) {
     return [`${p.path.join(' -> ')} -> ${a}`, `${nice(a)}: ${p.path.map(nice).join(' -> ')}`];
   });
   const f = facts(wf, ['off:' + code])['off:' + code];
-  const drafts = Object.entries(lines({ ...f, allergens: f.allergens.filter(a => declared.includes(a)) }, `Bar ${code}`))
+  const drafts = Object.entries(lines({ ...f, listed: true, allergens: f.allergens.filter(a => declared.includes(a)) }, realName(code)))
     .filter(([, v]) => v && !v.endsWith('[]')); // no text, or a JSON-LD list with nothing in it
   return `<h4>Bar <span class="mono">${esc(code)}</span></h4>`
     + `<div class="bar-cols">${[['Label', declared, 'No allergens declared'], ['One hop', oneHop, 'None found'], ['Graph walk', walk, 'None found']]
@@ -280,10 +280,13 @@ export function ownNote(name, flagged) {
 
 // ---------- before you change it (Keep it true, More) ----------
 // What the walk opens on: after a recipe change, the allergen the new ingredient carries (milk after the whey switch),
-// or the ingredient itself; with no change yet, almond, which the demo bars hold.
-export function impactDefault(wf, lastEdit) {
+// or the ingredient itself; with no change yet, almond, which the demo bars hold (see below for another product).
+export function impactDefault(wf, lastEdit, pid = null) {
   const id = lastEdit?.change?.with || lastEdit?.change?.add;
-  if (!id) return 'almond';
+  if (!id) { // an example the bar on screen holds: almond on the demo bars, else the recipe's first ingredient
+    const ids = pid ? wf.recipe(pid).flatMap(r => (r.kind === 'part' ? r.children.map(c => c.id) : [r.id])) : [];
+    return !ids.length || ids.includes('en:almond') ? 'almond' : nice(ids[0]);
+  }
   const up = allergenPath(wf, id);
   return nice(up ? up.allergens.split(',')[0].trim() : id);
 }

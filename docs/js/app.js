@@ -11,6 +11,11 @@ export const APP_ORIGIN = 'https://whyform-app.told-you-so.workers.dev';
 // for whyform.pages.dev and pastes its real site key here before the Pages deploy. With the test key and the real
 // TURNSTILE_SECRET on the server, every start and every MCP approval gets a 403 (BOT_FAILED below).
 export const TURNSTILE_SITE_KEY = '1x00000000000000000000AA';
+// Cloudflare's test keys draw a box that says "For testing only". No widget is drawn while the key is one of them.
+const TEST_KEY = /^[123]x0{20}[A-F]{2}$/.test(TURNSTILE_SITE_KEY);
+// <html data-live="true"> at deploy, with index.html and studio.html. Until then the code form and the MCP line are off
+// in the markup and the page says so; the replay (?mock=1) needs neither.
+const LIVE = document.documentElement.dataset.live === 'true';
 const BOT_FAILED = 'The bot check failed. Reload the page and try again.';
 const CAP_USD = 2.5, POLL_MS = 3000, FLY_MS = 600, GAP_MS = 250;
 const HUES = ['--wf-teal', '--wf-ochre', '--wf-plum', '--wf-blue', '--wf-ink-soft']; // red is for actions, grey for set aside
@@ -73,7 +78,7 @@ function turnstileReady() {
 }
 const humanSet = t => { human.token = t; if (st.run?.plan && st.sha && $('#next').hidden) foot(); }; // not once approved: the foot stays down
 async function renderHuman(el) {
-  if (!(await turnstileReady()) || !window.turnstile || human.ids[el.id] !== undefined) return;
+  if (TEST_KEY || !(await turnstileReady()) || !window.turnstile || human.ids[el.id] !== undefined) return;
   human.ids[el.id] = window.turnstile.render(el, { sitekey: TURNSTILE_SITE_KEY, size: 'flexible', theme: 'light',
     callback: t => humanSet(t), 'expired-callback': () => humanSet(null), 'error-callback': () => humanSet(null) });
 }
@@ -477,6 +482,7 @@ items.addEventListener('keydown', e => {
   if (e.key === 'Escape' && e.target.matches('.note-form input')) { restore(t); t.focus(); return; }
   if (e.target.matches('input, textarea, select') || e.metaKey || e.ctrlKey || e.altKey || items.classList.contains('ledger')) return; // a note being typed keeps its letters
   if (!/^[ars]$/i.test(e.key)) return;
+  if (st.verdicts.has(t.dataset.item)) return; // focus is still on the card just decided: the page-wide listener takes the key for the next one
   e.preventDefault(); e.stopPropagation(); // this card took the key: the page-wide listener below leaves it
   decide(t, /a/i.test(e.key) ? 'approve' : 'reject');
 });
@@ -486,7 +492,9 @@ document.addEventListener('keydown', e => {
   if ($('#items').closest('[hidden]') || items.classList.contains('ledger')) return;
   const t = [...items.querySelectorAll('.tag:not(.off)')].find(x => !st.verdicts.has(x.dataset.item));
   if (!t) return;
-  e.preventDefault(); decide(t, /a/i.test(e.key) ? 'approve' : 'reject');
+  e.preventDefault();
+  t.scrollIntoView({ block: 'nearest' }); // the card the key acts on is on screen when it changes
+  decide(t, /a/i.test(e.key) ? 'approve' : 'reject');
 });
 items.addEventListener('submit', e => {
   e.preventDefault(); // never a native submit: it would reload the page and lose the code or the approval secret
@@ -509,6 +517,8 @@ function decide(tag, d) {
   const item = tag.dataset.item;
   if (d === 'change') { st.verdicts.delete(item); return unmark(tag); }
   if (d === 'approve') return verdict(item, { decision: 'approve', note: '' });
+  // The replay sends nothing, so a set-aside needs no reason and opens no field: a field would take the next A and S presses as letters.
+  if (d === 'reject' && MOCK) return verdict(item, { decision: 'reject', note: '' });
   if (d !== 'reject' && d !== 'ask') return;
   if (d === 'ask' && asksLeft() < 1) return void ($('#planErr').textContent = 'No questions left on this run.');
   const ask = d === 'reject' ? 'Why not?' : 'Your question';
@@ -533,7 +543,7 @@ function mark(item, v, now) {
   tag.querySelector('.stamp')?.remove();
   tag.insertAdjacentHTML('beforeend', `<span class="stamp ${cls}" aria-hidden="true">${word}</span>`);
   // a set-aside prints its reason; in the replay an owner's recorded decision prints who and when
-  tag.querySelector('.verdict').innerHTML = `${v.note ? `<p class="said">${v.decision === 'reject' ? `Set aside: ${esc(v.note)}` : `"${esc(v.note)}"`}</p>` : '<span class="what"></span>'}
+  tag.querySelector('.verdict').innerHTML = `${v.note ? `<p class="said">${v.decision === 'reject' ? `Set aside: ${esc(v.note)}` : `"${esc(v.note)}"`}</p>` : `<span class="what">${MOCK && v.decision === 'reject' ? 'A live run asks why.' : ''}</span>`}
     ${v.sent ? `<span class="what">${!MOCK ? 'Sent' : v.by === 'owner' && v.at ? esc(ownerStamp(v)) : 'Kept in this tab'}</span>` : '<button class="pill small ghost" type="button" data-d="change">Change</button>'}`;
   tag.setAttribute('aria-label', `${item}: ${word}`);
   tag.dataset.v = v.decision;
@@ -646,6 +656,7 @@ async function showLoad() {
   $('#graphBox').classList.add('done');
   $('#next').hidden = false;
   show('plan', 'load-wait', `${ok} sources approved.`);
+  $('#sPlan').scrollIntoView({ block: 'start' }); // the foot is gone and the page is shorter: go to the result, not to whatever slid up under the pointer
   if (MOCK) return replayPanel();
   await loadGraph();
 }
@@ -727,6 +738,8 @@ async function openStudio() {
 // arrived" (GET /api/mcp/seen) and nothing about anyone else's runs.
 const CONNECT = [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, '0')).join('');
 const MCP_URL = `${APP_ORIGIN}/mcp?c=${CONNECT}`;
+if (LIVE) document.querySelectorAll('#code, #gateGo, [data-copy]').forEach(x => { x.disabled = false; });
+$('#connect').classList.toggle('off', !LIVE);
 $('#snipCode').textContent = `claude mcp add --transport http whyform-agent ${MCP_URL}`;
 $('#snipDesk').textContent = JSON.stringify({ mcpServers: { 'whyform-agent': { command: 'npx', args: ['-y', 'mcp-remote', MCP_URL] } } }, null, 2);
 const tabs = [...document.querySelectorAll('[role=tab]')];

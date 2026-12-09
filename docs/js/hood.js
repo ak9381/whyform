@@ -67,6 +67,9 @@ export function consoleTurns() {
 }
 export const STALE = 'The earlier query answered. Run this one again.';
 export const WAIT = 'One query at a time. Wait for the last one, or press Reset.';
+export const NEXT_UP = 'Still loading the console\'s copy. Your query runs as soon as it is ready.';
+// The proof column leads: a result with `types` (the cross-layer statement's node types) shows it first, not four screens to the right.
+export const colOrder = cols => [...cols.filter(c => c === 'types'), ...cols.filter(c => c !== 'types')];
 // The load's own statements (engine.js Whyform.load): never replayed, the second copy runs its own load.
 const LOAD_SHAPES = /^(UNWIND \$r AS r CREATE \(n:|UNWIND \$e AS e MATCH \(a:\w+ \{id: e\.a\}\)|MATCH \(e:Embedding\) SET e\.loc = point|CREATE POINT INDEX embedding_loc)/;
 
@@ -430,18 +433,26 @@ export function mountHood(host, opts) {
   $('hops').addEventListener('input', () => { if (preset?.id === 'walk') text.value = preset.text($('hops').value); });
   function say(msg, bad = false) { out.textContent = msg; out.classList.toggle('bad', bad); }
   const turns = consoleTurns();
+  let loading = false, queued = false; // Run pressed while the first typed query is still loading the second copy: it runs next, with no second press
   async function run() {
     let p = null;
     if (params.value.trim()) {
       try { p = JSON.parse(params.value); } catch { return say('The parameters are not valid JSON.', true); }
     }
     const asked = text.value.trim(), was = preset;
-    if (core.busy() && !core.isPreset(asked)) return say(WAIT, true); // a typed query is still out (button, Cmd or Ctrl Enter, Enter: all come here)
+    if (core.busy() && !core.isPreset(asked)) { // a typed query is still out (button, Cmd or Ctrl Enter, Enter: all come here)
+      if (!loading) return say(WAIT, true);
+      queued = true;
+      return say(NEXT_UP);
+    }
     const my = turns.take();
     table.hidden = true; $('plain').hidden = true;
     let res, failed = null;
-    say(core.loadsSecond(asked) ? 'Loading a second copy for your queries' : 'Running...');
+    loading = core.loadsSecond(asked);
+    say(loading ? 'Loading a second copy for your queries' : 'Running...');
     try { res = await core.ask(asked, p); } catch (err) { failed = err; }
+    loading = false;
+    if (queued) { queued = false; if (!failed?.cancelled) return run(); } // the query now on screen, asked while the copy loaded
     const fate = turns.settle(my, asked, text.value.trim());
     if (fate === 'keep' || failed?.cancelled) return; // a later Run owns the output, or Reset stopped this one and said its own line
     if (fate === 'stale') { table.hidden = true; $('plain').hidden = true; return say(failed ? `The earlier query did not answer: ${failed.message}` : STALE, Boolean(failed)); }
@@ -449,7 +460,7 @@ export function mountHood(host, opts) {
     say(`${plural(res.n, 'row')} · ${fmtMs(res.ms)} ms${res.n > SHOWN_ROWS ? ` · first ${SHOWN_ROWS} of up to ${MAX_ROWS} shown` : ''}${res.second ? ' · on the console\'s own copy' : ''}`
       + (res.drift ? ` · the second copy is out of step: ${res.drift}` : ''), Boolean(res.drift));
     if (!res.n) return;
-    const cols = Object.keys(res.shown[0]);
+    const cols = colOrder(Object.keys(res.shown[0]));
     table.innerHTML = `<table><thead><tr>${cols.map(c => `<th scope="col">${esc(c)}</th>`).join('')}</tr></thead><tbody>${
       res.shown.map(r => `<tr>${cols.map(c => `<td>${esc(cell(r[c]))}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
     table.hidden = false;

@@ -22,15 +22,17 @@ const glutenFree = f => !f.allergens.includes('en:gluten') && Boolean(f.certifie
 const ANIMAL = ['en:milk', 'en:eggs', 'en:fish', 'en:crustaceans', 'en:molluscs'];
 
 // "No ... ingredients", never "...-free": the graph holds the recipe, not cross-contact facts.
-const badgeList = f => [['Vegan', f.vegan === 'yes'], ['No dairy ingredients', !f.allergens.includes('en:milk')],
-  ['No nut ingredients', !f.allergens.includes('en:nuts') && !f.allergens.includes('en:peanuts')],
+// f.listed (a real bar: all we hold is its published ingredient list) says so in the words: "... listed", and no slogan.
+const badgeList = f => [['Vegan', f.vegan === 'yes'], [`No dairy ingredients${f.listed ? ' listed' : ''}`, !f.allergens.includes('en:milk')],
+  [`No nut ingredients${f.listed ? ' listed' : ''}`, !f.allergens.includes('en:nuts') && !f.allergens.includes('en:peanuts')],
   ['Gluten-free', glutenFree(f)]].filter(([, ok]) => ok).map(([b]) => b);
 const badges = f => badgeList(f).join(' · ');
 
 // Google Ads Help, "About responsive search ads" (support.google.com/google-ads/answer/7684791, read 8 Dec 2026):
 // 3 to 15 headlines of up to 30 characters, 2 to 4 descriptions of up to 90 characters. Python: claims.HEADLINE etc.
 export const HEADLINE = 30, DESCRIPTION = 90;
-const MIN_HEADLINES = 3, MIN_DESCRIPTIONS = 2, SLOGAN = 'Snack without the guesswork';
+const MIN_HEADLINES = 3, MIN_DESCRIPTIONS = 2, SLOGAN = 'Snack without the guesswork', LISTED = 'Read from the ingredient list';
+const slogan = f => (f.listed ? LISTED : SLOGAN);
 export const NOT_ENOUGH = 'Not enough true lines for an ad yet';
 export const chars = s => [...s].length; // code points, as Python len()
 
@@ -55,7 +57,7 @@ const ad = (heads, desc) => heads.join(' | ') + (desc ? '\n' + desc : '');
 function adDiet(f) {
   const b = badgeList(f);
   if (!b.length) return null;
-  return ad([...pack(b, HEADLINE), SLOGAN].slice(0, 2), fit([`${b.join('. ')}. ${SLOGAN}.`, `${b.join('. ')}.`], DESCRIPTION));
+  return ad([...pack(b, HEADLINE), slogan(f)].slice(0, 2), fit([`${b.join('. ')}. ${slogan(f)}.`, `${b.join('. ')}.`], DESCRIPTION));
 }
 
 // Headline 3 is the offer; description 2 adds the stated return policy, so it never repeats the headline.

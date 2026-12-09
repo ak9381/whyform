@@ -691,6 +691,7 @@ body[data-step="brief"] .bar .seg { visibility: hidden; }
 /* steps 5 to 7: the preview is its own scroller on a wide screen, so the header and rail stay */
 @media (min-width: 981px) {
   .right2 { position: sticky; top: var(--rail, 0px); max-height: calc(100vh - var(--rail, 0px)); overflow: auto; }
+  .right2 > .preview-bar { position: sticky; top: -18px; z-index: 3; background: inherit; margin: -18px 0 12px; padding: 18px 0 8px; } /* the tabs and Why stay in view when the preview scrolls to a rewritten line */
   .studio2 { align-items: start; }
 }
 

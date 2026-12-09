@@ -35,8 +35,10 @@ ANIMAL = ('en:milk', 'en:eggs', 'en:fish', 'en:crustaceans', 'en:molluscs')
 
 
 def _badge_list(f):
-    return [b for b, ok in (('Vegan', f['vegan'] == 'yes'), ('No dairy ingredients', 'en:milk' not in f['allergens']),
-                            ('No nut ingredients', not set(NUTS) & set(f['allergens'])),
+    """f['listed'] (a real bar: all we hold is its published ingredient list) says so in the words: "... listed"."""
+    listed = ' listed' if f.get('listed') else ''
+    return [b for b, ok in (('Vegan', f['vegan'] == 'yes'), ('No dairy ingredients' + listed, 'en:milk' not in f['allergens']),
+                            ('No nut ingredients' + listed, not set(NUTS) & set(f['allergens'])),
                             ('Gluten-free', _gluten_free(f))) if ok]
 
 
@@ -49,6 +51,7 @@ def _badges(f):
 HEADLINE, DESCRIPTION = 30, 90
 MIN_HEADLINES, MIN_DESCRIPTIONS = 3, 2
 SLOGAN = 'Snack without the guesswork'
+LISTED = 'Read from the ingredient list'  # in the slogan's place on a product known only by its published list
 NOT_ENOUGH = 'Not enough true lines for an ad yet'
 
 
@@ -77,7 +80,8 @@ def _ad_diet(f):
     b = _badge_list(f)
     if not b:
         return None
-    return _ad((_pack(b, HEADLINE) + [SLOGAN])[:2], _fit(['. '.join(b) + f'. {SLOGAN}.', '. '.join(b) + '.'], DESCRIPTION))
+    slogan = LISTED if f.get('listed') else SLOGAN
+    return _ad((_pack(b, HEADLINE) + [slogan])[:2], _fit(['. '.join(b) + f'. {slogan}.', '. '.join(b) + '.'], DESCRIPTION))
 
 
 def _ad_price(f):

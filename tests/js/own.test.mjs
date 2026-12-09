@@ -138,7 +138,14 @@ test('the walk opens on almond before a change and on milk after the whey switch
   const html = read('docs/studio.html').toString(), js = read('docs/js/studio.js').toString();
   assert.match(html, /placeholder="An ingredient or allergen, such as milk" autocomplete="off" value="almond"/);
   assert.match(js, /'That is not in the graph\. Try milk or almond\.'/);
-  assert.match(js, /const start = impactDefault\(wf, state\.lastEdit\);/);
+  assert.match(js, /const start = impactDefault\(wf, state\.lastEdit, pid\(\)\);/);
+  // Task 77: on a product with no almond the walk opens on its own first ingredient, and a part's chip shows only on a recipe with that part
+  assert.equal(impactDefault(wf, null, US), 'almond');
+  const [own] = wf.readProduct(JSON.stringify({ name: 'Plain oat bar', recipe: ['en:oat-flakes', 'en:honey'], pricing: { mrp: 30, sale_pct: 0, code_pct: 0, ship_threshold: 35, ship_fee: 6, emi_months: 4, return_days: 30 } }));
+  wf.replaceOwn(own, US);
+  assert.equal(impactDefault(wf, null, 'my-product'), 'oat flakes');
+  assert.match(js, /b\.hidden = Boolean\(part\) && !wf\.recipe\(pid\(\)\)\.some\(x => x\.kind === 'part' && x\.name === part\);/);
+  assert.match(js, /\$\('#rivalNote'\)\.innerHTML = f\.rival_name \? rivalNote\(f\) : '';/); // no "at \$0. Contains no listed allergens." with no rival
 });
 
 test('the sample file says it is a sample', () => {

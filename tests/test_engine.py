@@ -1,5 +1,5 @@
-import json, os, unittest
-from whyform import engine
+import json, os, re, unittest
+from whyform import claims, engine
 
 HERE = os.path.dirname(__file__)
 FIXTURE = os.path.join(HERE, 'fixtures', 'ingredients-min.txt')
@@ -288,6 +288,31 @@ class OwnProduct(unittest.TestCase):
         self.assertFalse(product['proof']['demo'])
         engine.add_product(c, product)
         self.assertNotIn('Words from a file', engine.lines(c, engine.OWN).values())  # approved wording is not read
+
+    def test_a_product_known_only_by_its_list_says_so(self):
+        """Task 77 (as docs/js/claims.js): "listed" in the file is a fact only that product has, and its "no ..." lines
+        and its ad say they come from the ingredient list. No other product gains a fact or changes a word."""
+        c = fresh()
+        with open(os.path.join(HERE, '..', 'docs', 'data', 'sample-product.json')) as fh:
+            p = json.load(fh)
+        p['recipe'] = [i for i in p['recipe'] if isinstance(i, str)]
+        product, _ = engine.read_product(c, json.dumps(p))
+        self.assertNotIn('listed', product)
+        engine.add_product(c, product)
+        plain = engine.lines(c, engine.OWN)
+        self.assertNotIn('listed', engine.stored_facts(c, engine.OWN))
+        c = fresh()
+        product, _ = engine.read_product(c, json.dumps({**p, 'listed': True}))
+        engine.add_product(c, product)
+        self.assertIs(engine.stored_facts(c, engine.OWN)['listed'], True)
+        soft = engine.lines(c, engine.OWN)
+        for k, text in plain.items():
+            want = re.sub(r'(No (?:dairy|nut) ingredients)', r'\1 listed', text or '').replace(claims.SLOGAN, claims.LISTED)
+            if (soft[k] or '') != want:  # an ad part that no longer fits its limit is left out, never cut
+                self.assertIn(k, ('ad.diet',), k)
+            self.assertNotIn(claims.SLOGAN, soft[k] or '', k)
+        self.assertIn('ingredients listed', soft['hero.badges'])
+        self.assertNotIn('listed', engine.stored_facts(c, 'daybreak-bar'))
 
     def test_bad_files_load_nothing(self):
         c = fresh()

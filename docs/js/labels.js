@@ -30,7 +30,7 @@ export const FACT_NAMES = {
   emi_months: 'Payments', return_days: 'Return days', sale_price: 'Sale price', code_price: 'Price with code', savings: 'Savings',
   savings_pct: 'Savings percent', ships_free: 'Free shipping', delivered: 'Delivered price', emi: 'Monthly payment',
   allergens: 'Allergens', vegan: 'Vegan', vegetarian: 'Vegetarian', market: 'Market', review_avg: 'Rating', review_count: 'Reviews',
-  demo: 'Sample data', certified_gluten_free: 'Gluten free certificate', rival_price: 'Rival price', rival_name: 'Rival',
+  demo: 'Sample data', listed: 'Known from its published list', certified_gluten_free: 'Gluten free certificate', rival_price: 'Rival price', rival_name: 'Rival',
   rival_allergens: 'Rival allergens', rival_vegan: 'Rival vegan', name: 'Product name', in_stock: 'In stock', sources: 'Sources',
 };
 export const factName = k => FACT_NAMES[k] ?? nice(k);
