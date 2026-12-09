@@ -10,7 +10,7 @@ export function readOnly(query) {
 }
 
 // The worker refuses shapes that build a big list or walk without a bound, then caps the rows. The tab keeps the same
-// rules so a query that runs here runs there. Returns the query to run.
+// rules for anything typed (the engine's own presets are run as they are, see hood.js). Returns the query to run.
 export function guard(query) {
   query = String(query);
   if (query.length > MAX_QUERY) throw new Error(`the query is over ${MAX_QUERY} characters`);

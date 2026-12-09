@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import { Whyform, CROSS_LAYER, NEAREST, IMPACT, IMPACT_WALK, WALK } from '../../docs/js/engine.js';
 import { loadCatalogue } from '../../docs/js/catalogue.js';
 import { guard, readOnly, MAX_QUERY } from '../../docs/js/cyguard.js';
-import { hoodCore, logLine, statusLine, RELATE, HOSTED_MCP, APP_HEALTH, COUNT, CLI, LOG_MAX } from '../../docs/js/hood.js';
+import { approvalLines, APPROVAL_JOIN, hoodCore, logLine, statusLine, RELATE, HOSTED_MCP, APP_HEALTH, COUNT, CLI, LOG_MAX } from '../../docs/js/hood.js';
 
 const root = new URL('../../', import.meta.url);
 const read = p => fs.readFileSync(new URL(p, root));
@@ -25,7 +25,7 @@ test('the log counts what the hook reported, folds quick repeats and keeps 12', 
   let spy = 0;
   wf.onQuery = () => { spy += 1; }; // a host listener set before the hood still hears everything
   const core = hood(wf);
-  assert.equal(core.count, 1);
+  assert.equal(core.count, 2); // the count, and the walk whose answer Reset checks against
   assert.equal(core.log[0].action, 'load'); // on load: the count query
   assert.equal(core.log[0].stmts[0].text, COUNT);
   assert.deepEqual([core.counts.nodes, core.counts.rels], [json('docs/data/graph.json').nodes.length, json('docs/data/graph.json').rels.length]);
@@ -67,8 +67,23 @@ test('the walk: 1 hop finds nothing, 8 finds milk at 2 hops; reset restores the 
   const r = core.reset();
   assert.deepEqual(walk(core, 8).rows, before.rows);
   assert.equal(core.impactResult, null);
-  assert.equal(r.same, false); // the host's bars stay (the host loaded them), and reset says the copy differs
-  assert.match(r.text, /^This copy differs from the load: /);
+  // the host's bars stay (the host loaded them): said plainly, and not as an error
+  assert.deepEqual([r.same, r.ok], [false, true]);
+  assert.equal(r.text, 'The walk answers as it did at load. 11,375 nodes: the 10,374 at load and 1,001 for the real bars this page loaded.');
+});
+
+test('reset with no onReset says nothing was undone and that the walk still differs', async () => {
+  const wf = await load();
+  const core = hood(wf);
+  wf.act('swap pea for whey', () => wf.edit(US, SWAP)); // node and relationship counts do not move
+  const r = core.reset();
+  assert.deepEqual([r.same, r.ok], [false, false]);
+  assert.equal(r.text, 'This page gave the console nothing to undo. The walk does not answer as it did at load. 10,374 nodes · 18,834 relationships, as at load.');
+  assert.equal(walk(core, 8).rows[0].allergen, 'en:milk'); // and it is true: the swap is still there
+  wf.edit(US, BACK);
+  const again = core.reset();
+  assert.deepEqual([again.same, again.ok], [true, true]);
+  assert.match(again.text, /^This page gave the console nothing to undo\. The walk answers as it did at load\. /);
 });
 
 test('reset drops the bars the hood itself loaded and reports the load counts', async () => {
@@ -81,8 +96,8 @@ test('reset drops the bars the hood itself loaded and reports the load counts', 
     const im = await core.impact();
     assert.equal(im.of, 1000);
     const r = core.reset();
-    assert.equal(r.same, true);
-    assert.equal(r.text, `Back to the copy as loaded: ${core.loaded.nodes.toLocaleString('en-US')} nodes · ${core.loaded.rels.toLocaleString('en-US')} relationships.`);
+    assert.deepEqual([r.same, r.ok], [true, true]);
+    assert.equal(r.text, 'The walk answers as it did at load. 10,374 nodes · 18,834 relationships, as at load.');
   } finally { globalThis.fetch = real; }
 });
 
@@ -117,7 +132,17 @@ test('presets: the engine statements run as they are, the rest pass the guard, a
     const res = core.run(t, p.params());
     assert.ok(res.n >= 0, p.id);
   }
-  assert.equal(core.run(text('approval')).n, 3);
+  const ap = core.run(text('approval'));
+  assert.equal(ap.n, 3);
+  assert.deepEqual(Object.keys(ap.rows[0]), ['source', 'kind', 'decision', 'decided_by', 'decided_at', 'run', 'scripted', 'fixture']);
+  assert.ok(!/approved_/.test(APPROVAL_JOIN));
+  assert.deepEqual(approvalLines(ap.rows), ['fda: pinned in the lock file.', 'off: pinned in the lock file.', 'vt: pinned in the lock file.']);
+  assert.deepEqual(approvalLines([
+    { source: 'off', kind: 'source', decision: 'ask', decided_by: 'owner', scripted: false },
+    { source: 'off', kind: 'source', decision: 'approve', decided_by: 'owner', decided_at: '2026-12-09T08:10:00Z', scripted: false },
+    { source: 'off', kind: 'source', decision: 'approve', decided_by: 'owner', decided_at: '2026-12-09T08:10:00Z', scripted: false, fixture: 'run-loop' },
+    { source: 'off', kind: 'plan', decision: 'approve', decided_by: 'owner', scripted: false },
+  ]), ['off: ask (source), not a source approval.', 'off: approved by the owner, 2026-12-09.', 'off: pinned in the lock file.', 'off: approve (plan), not a source approval.']);
   assert.ok(core.run(text('nearest'), core.presets.find(p => p.id === 'nearest').params()).n > 0);
   assert.equal(refusal(core, text('cross') + ' ', { pid: US, ing: SWAP.with, allergen: 'en:milk' }), null); // trimmed: still the engine's text
   assert.equal(refusal(core, text('cross').replace('ORDER BY', 'ORDER  BY')), 'keep every relationship one way: all -> or all <-'); // edited: every guard
@@ -189,6 +214,6 @@ test('constants match the files they are copied from; no long dashes in the new 
   const origin = /APP_ORIGIN = '([^']+)'/.exec(read('docs/js/app.js').toString())[1];
   assert.equal(APP_HEALTH, `${origin}/api/health`);
   assert.ok(read('app-worker/src/app.js').toString().includes("url.pathname === '/api/health'"));
-  assert.ok(CLI.startsWith('relate --mode table -d whyform.rl '));
+  assert.ok(CLI.startsWith('cp whyform.rl /tmp/w.rl && relate --mode table -d /tmp/w.rl ')); // never opens the committed store
   for (const f of ['docs/js/hood.js', 'docs/js/cyguard.js', 'docs/css/hood.css']) assert.ok(!/[–—]/.test(read(f).toString()), f);
 });

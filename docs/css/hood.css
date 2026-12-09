@@ -48,6 +48,7 @@
 .hood-table th, .hood-table td { padding: 5px 10px; border-bottom: 1px solid var(--wf-line); white-space: nowrap; max-width: 420px; overflow: hidden; text-overflow: ellipsis; }
 .hood-note { font-size: 12px; color: var(--wf-ink-soft); margin-top: 10px; max-width: 46ch; }
 .hood-say { max-width: 52ch; }
+.hood-plain { margin-top: 8px; }
 .hood-say + .hood-say { margin-top: 6px; }
 .hood-block > .hood-cy[data-h="impactCy"] { margin-top: 10px; }
 

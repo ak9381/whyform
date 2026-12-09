@@ -2,22 +2,28 @@
 // Everything shown comes from the engine's query hook (wf.onQuery) or from a statement run here. Nothing is staged.
 //   const hood = mountHood(host, { wf, pid, live, onReset, bars });
 // hoodCore is the same thing without a page (state and actions only); tests drive it.
-import { WALK, CROSS_LAYER, NEAREST, IMPACT, IMPACT_WALK, impactKeys } from './engine.js';
+import { WALK, CROSS_LAYER, NEAREST, IMPACT, IMPACT_WALK, impactKeys, approvalWords } from './engine.js';
 import { loadCatalogue } from './catalogue.js';
 import { guard, readOnly, settle, MAX_HOPS } from './cyguard.js';
 
 export const RELATE = 'relate-wasm 1.5.0'; // docs/vendor/relate/LICENSE-NOTE.md
 export const HOSTED_MCP = 'https://whyform-mcp.told-you-so.workers.dev/mcp'; // as studio.js
 export const APP_HEALTH = 'https://whyform-app.told-you-so.workers.dev/api/health'; // APP_ORIGIN in app.js
-export const CLI = 'relate --mode table -d whyform.rl "MATCH (n) RETURN count(n) AS nodes"';
+// Relate rewrites a store file on open, so the line queries a copy and the committed file stays as it is.
+export const CLI = 'cp whyform.rl /tmp/w.rl && relate --mode table -d /tmp/w.rl "MATCH (n) RETURN count(n) AS nodes"';
 export const COUNT = 'MATCH (n) OPTIONAL MATCH (n)-[r]->() RETURN count(DISTINCT n) AS nodes, count(r) AS rels, '
   + 'count(DISTINCT CASE WHEN n:Recall THEN n END) AS recalls, '
   + 'count(DISTINCT CASE WHEN n.catalogue = true OR n.supplier = true THEN n END) AS bars'; // bars: the real bars and their shared part, once loaded
+// Every decision line on every source, with what is needed to read it straight: its kind, who decided, the run, and
+// whether that run was scripted or a fixture. Same column names as CROSS_LAYER.
 export const APPROVAL_JOIN = 'MATCH (r:Run)-[:DECIDED]->(ap:Approval)-[:OF]->(s:Source)\n'
-  + 'RETURN s.id AS source, ap.decision AS decision, ap.by AS approved_by, ap.at AS approved_at, r.id AS run, r.scripted AS scripted\n'
-  + 'ORDER BY source';
+  + 'RETURN s.id AS source, ap.kind AS kind, ap.decision AS decision, ap.by AS decided_by, ap.at AS decided_at, '
+  + 'r.id AS run, r.scripted AS scripted, r.fixture AS fixture\n'
+  + 'ORDER BY source, decided_at';
+// One plain sentence per row: only an approve line on a source can be an approval, and approvalWords decides whose.
+export const approvalLines = rows => rows.map(r => `${r.source}: ${r.decision === 'approve' && r.kind === 'source' ? approvalWords(r) : `${r.decision} (${r.kind}), not a source approval`}.`);
 const BARS = 'MATCH (p:Product {catalogue: true}) RETURN count(p) AS n';
-export const LOG_MAX = 12, FOLD_MS = 300, SHOWN_ROWS = 20;
+export const LOG_MAX = 12, FOLD_MS = 300, SHOWN_ROWS = 20, PING_MS = 8000;
 const KEY = 'wf-hood';
 
 export const fmtMs = ms => (ms < 10 ? (Math.round(ms * 10) / 10).toFixed(1) : String(Math.round(ms)));
@@ -30,7 +36,7 @@ const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 export const logLine = e => (e.times > 1 ? `${e.action} ×${e.times} · ${fmtMs(e.ms / e.times)} ms avg`
   : `${e.action} · ${plural(e.queries, 'query')} · ${fmtMs(e.ms)} ms`);
 export const nowLine = e => `${plural(e.queries, 'query')} · ${fmtMs(e.ms)} ms · ${plural(e.rows, 'row')}`;
-export const statusLine = e => `last query: ${e.action} · ${fmtMs(e.ms / e.times)} ms`;
+export const statusLine = e => `last query: ${e.action} · ${fmtMs(e.last)} ms`; // the last statement's own time
 
 export function hoodCore({ wf, pid, viewer = 'allergy-parent', ingredient = 'en:whey-protein-isolate', allergen = 'en:milk',
   live = false, onReset, bars, store, fetch: fetchFn, onChange = () => {} }) {
@@ -46,20 +52,22 @@ export function hoodCore({ wf, pid, viewer = 'allergy-parent', ingredient = 'en:
       const action = q.action ?? 'query', at = performance.now();
       let e = core.log[0];
       if (!open || !e || e.action !== action) {
-        if (e && e.action === action && at - q.ms - e.at < FOLD_MS) { e.times += 1; e.stmts = []; } // a repeat that starts within 300 ms folds in
-        else { e = { action, times: 1, queries: 0, ms: 0, rows: 0, stmts: [], at }; core.log.unshift(e); core.log.length = Math.min(core.log.length, LOG_MAX); }
+        if (e && e.action === action && at - q.ms - e.at < FOLD_MS) { e.times += 1; e.stmts = []; e.cut = 0; } // a repeat that starts within 300 ms folds in
+        else { e = { action, times: 1, queries: 0, ms: 0, rows: 0, stmts: [], cut: 0, last: 0, at }; core.log.unshift(e); core.log.length = Math.min(core.log.length, LOG_MAX); }
         open = true;
         queueMicrotask(() => { open = false; });
       }
-      e.queries += 1; e.ms += q.ms; e.rows += q.rows; e.at = at;
-      if (e.stmts.length < 20) e.stmts.push(q);
+      e.queries += 1; e.ms += q.ms; e.rows += q.rows; e.at = at; e.last = q.ms;
+      if (e.stmts.length < 20) e.stmts.push(q); else e.cut += 1;
       core.now = e;
       onChange('log');
     } finally { before?.(q); }
   };
 
   const counts = () => wf.query(COUNT)[0];
-  core.loaded = wf.act('load', counts);
+  const walkNow = () => JSON.stringify(wf.query(WALK.replace('{hops}', MAX_HOPS), { v: viewer, p: pid }));
+  let walkAtLoad;
+  core.loaded = wf.act('load', () => { const c = counts(); walkAtLoad = walkNow(); return c; }); // the walk's answer, kept for Reset to check against
   core.counts = core.loaded;
   if (store) core.store = store;
   else if (store !== null) Promise.resolve().then(() => net(new URL('../data/store.json', import.meta.url))).then(r => r.json()).then(s => { core.store = s; onChange('system'); }).catch(() => {});
@@ -81,7 +89,7 @@ export function hoodCore({ wf, pid, viewer = 'allergy-parent', ingredient = 'en:
     { id: 'cross', name: 'Across every layer', text: () => CROSS_LAYER.trim(), params: () => ({ pid, ing: ingredient, allergen }) },
     { id: 'walk', name: 'The walk', hops: 1, text: h => WALK.replace('{hops}', clampHops(h)), params: () => ({ v: viewer, p: pid }) },
     { id: 'impact', name: `Impact of ${bare(allergen)}`, text: () => IMPACT.Allergen + IMPACT_WALK, params: () => ({ id: allergen, keys: impactKeys('Allergen') }) },
-    { id: 'approval', name: 'Approval join', text: () => APPROVAL_JOIN, params: () => null },
+    { id: 'approval', name: 'Approval join', text: () => APPROVAL_JOIN, params: () => null, plain: approvalLines },
     { id: 'nearest', name: 'Nearest sections', text: () => NEAREST.trim(), params: nearestParams },
   ];
   // The engine's own statements, byte for byte, run as the engine runs them. Anything else gets every guard.
@@ -134,8 +142,10 @@ export function hoodCore({ wf, pid, viewer = 'allergy-parent', ingredient = 'en:
     return core.cross;
   };
 
-  // Undo the host's swap, drop the bars this hood added, then count again and compare with the load.
+  // Undo the host's swap (if the host gave an onReset), drop the bars this hood added, then check with real statements:
+  // the walk at 8 hops against its answer at load, and the counts. The message says only what those two checks found.
   core.reset = () => {
+    let walkSame;
     wf.act('reset', () => {
       onReset?.();
       if (mine) {
@@ -144,19 +154,26 @@ export function hoodCore({ wf, pid, viewer = 'allergy-parent', ingredient = 'en:
         mine = false; barsLoad = null; barsSeen = 0;
       }
       core.counts = counts();
+      walkSame = walkNow() === walkAtLoad;
     });
     core.impactResult = null; core.cross = null;
-    const same = core.counts.nodes === core.loaded.nodes && core.counts.rels === core.loaded.rels;
+    const c = core.counts, l = core.loaded;
+    const countsSame = c.nodes === l.nodes && c.rels === l.rels;
+    const onlyBars = !countsSame && c.bars > l.bars && c.nodes - c.bars === l.nodes - l.bars; // bars the page loaded, not this hood
+    const text = [onReset ? null : 'This page gave the console nothing to undo.',
+      walkSame ? 'The walk answers as it did at load.' : 'The walk does not answer as it did at load.',
+      countsSame ? `${num(c.nodes)} nodes · ${num(c.rels)} relationships, as at load.`
+        : onlyBars ? `${num(c.nodes)} nodes: the ${num(l.nodes)} at load and ${num(c.bars - l.bars)} for the real bars this page loaded.`
+          : `${num(c.nodes)} nodes now, ${num(l.nodes)} at load.`].filter(Boolean).join(' ');
     onChange('all');
-    return { same, text: same ? `Back to the copy as loaded: ${num(core.counts.nodes)} nodes · ${num(core.counts.rels)} relationships.`
-      : `This copy differs from the load: ${num(core.counts.nodes)} nodes now, ${num(core.loaded.nodes)} at load.` };
+    return { same: walkSame && countsSame, ok: walkSame && (countsSame || onlyBars), text };
   };
 
   // ---------- pings: the only requests that leave the origin, one per press ----------
   core.ping = async kind => {
     try {
       if (kind === 'mcp') { // the endpoint wants a session first: initialize, then the one tools/list that is timed, then the session is closed
-        const post = (method, sid) => net(HOSTED_MCP, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json, text/event-stream',
+        const post = (method, sid) => net(HOSTED_MCP, { method: 'POST', signal: AbortSignal.timeout(PING_MS), headers: { 'Content-Type': 'application/json', Accept: 'application/json, text/event-stream',
           ...(sid ? { 'Mcp-Session-Id': sid } : {}) }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method,
           ...(sid ? {} : { params: { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'whyform-hood', version: '1' } } }) }) });
         const sid = (await post('initialize')).headers.get('Mcp-Session-Id');
@@ -167,7 +184,7 @@ export function hoodCore({ wf, pid, viewer = 'allergy-parent', ingredient = 'en:
         return `${plural(tools.length, 'tool')} · ${fmtMs(ms)} ms`;
       }
       const t0 = performance.now();
-      const r = await net(APP_HEALTH);
+      const r = await net(APP_HEALTH, { signal: AbortSignal.timeout(PING_MS) });
       if (!r.ok || !(await r.json()).ok) throw new Error('not ok');
       return `ok · ${fmtMs(performance.now() - t0)} ms`;
     } catch { return 'Did not answer.'; }
@@ -214,7 +231,8 @@ const TEMPLATE = `
   </div>
   <p class="hood-out" data-h="out" role="status"></p>
   <div class="hood-table" data-h="table" tabindex="0" role="region" aria-label="Query result" hidden></div>
-  <p class="hood-note">Runs in this tab on its own copy. Nothing typed here is sent anywhere. Typed queries get the hosted MCP server's limits.</p>
+  <p class="hood-say hood-plain" data-h="plain" hidden></p>
+  <p class="hood-note">Runs in this tab on its own copy. Nothing typed here is sent anywhere. Typed queries get the hosted MCP server's limits. The engine's own presets run as the engine runs them.</p>
 </section>
 <section class="hood-block" aria-labelledby="hoodImpH">
   <h3 id="hoodImpH">Impact</h3>
@@ -290,7 +308,7 @@ export function mountHood(host, opts) {
   $('hops').addEventListener('input', () => { if (preset?.id === 'walk') text.value = preset.text($('hops').value); });
   function say(msg, bad = false) { out.textContent = msg; out.classList.toggle('bad', bad); }
   function run() {
-    table.hidden = true;
+    table.hidden = true; $('plain').hidden = true;
     let p = null;
     if (params.value.trim()) {
       try { p = JSON.parse(params.value); } catch { return say('The parameters are not valid JSON.', true); }
@@ -303,6 +321,7 @@ export function mountHood(host, opts) {
     table.innerHTML = `<table><thead><tr>${cols.map(c => `<th scope="col">${esc(c)}</th>`).join('')}</tr></thead><tbody>${
       res.shown.map(r => `<tr>${cols.map(c => `<td>${esc(cell(r[c]))}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
     table.hidden = false;
+    if (preset?.plain && text.value.trim() === preset.text()) { $('plain').textContent = preset.plain(res.shown).join(' '); $('plain').hidden = false; }
   }
   $('run').addEventListener('click', run);
   text.addEventListener('keydown', ev => { if (ev.key === 'Enter' && (ev.metaKey || ev.ctrlKey)) { ev.preventDefault(); run(); } });
@@ -311,16 +330,16 @@ export function mountHood(host, opts) {
   $('reset').addEventListener('click', () => {
     let r;
     try { r = core.reset(); } catch (err) { return say(err.message, true); }
-    table.hidden = true;
+    table.hidden = true; $('plain').hidden = true;
     $('hops').value = 1;
     choose(core.presets[0]);
-    say(r.text, !r.same);
+    say(r.text, !r.ok);
   });
 
   // ---------- impact ----------
   async function impact(fn) {
     $('impactRun').disabled = true;
-    try { await fn(); } catch (err) { $('impact').textContent = `The real bars did not load: ${err.message}`; }
+    try { await fn(); } catch (err) { $('impact').textContent = `The impact walk did not run: ${err.message}`; }
     $('impactRun').disabled = false;
   }
   $('impactRun').addEventListener('click', () => impact(core.impact));
@@ -365,7 +384,8 @@ export function mountHood(host, opts) {
     if (e) {
       $('nowAction').textContent = e.times > 1 ? `${e.action} ×${e.times}` : e.action;
       $('nowNums').textContent = nowLine(e);
-      const all = e.stmts.map(s => s.text.trim() + (s.params ? `\n// ${paramsText(s.params)}` : '') + (s.error ? `\n// ${s.error}` : '')).join('\n\n');
+      const all = e.stmts.map(s => s.text.trim() + (s.params ? `\n// ${paramsText(s.params)}` : '') + (s.error ? `\n// ${s.error}` : '')).join('\n\n')
+        + (e.cut ? `\n\n// ${plural(e.cut, 'more statement')} not kept` : '') + (e.times > 1 ? `\n\n// the last of ${e.times} repeats` : '');
       const lines = all.split('\n');
       $('nowCy').innerHTML = cypherHtml(showAll ? all : lines.slice(0, 3).join('\n'));
       $('showAll').hidden = lines.length <= 3;
@@ -382,9 +402,9 @@ export function mountHood(host, opts) {
     $('cross').hidden = !core.cross;
     if (core.cross) $('cross').textContent = core.cross.text;
     $('sysLive').textContent = `Live: ${plural(core.count, 'query')}`;
-    $('sysLast').textContent = core.now ? `${fmtMs(core.now.ms / core.now.times)} ms last` : '';
+    $('sysLast').textContent = core.now ? `${fmtMs(core.now.last)} ms last` : '';
     $('sysNodes').textContent = `${num(c.nodes)} nodes`;
-    $('sysStore').textContent = core.store ? `${num(core.store.nodes)} nodes · single file` : 'Single file';
+    $('sysStore').textContent = core.store ? `${num(core.store.nodes)} nodes · ${num(core.store.rels)} relationships · single file` : 'Single file';
     $('reason').textContent = core.reason();
   }
 
