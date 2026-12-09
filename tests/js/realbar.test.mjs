@@ -8,7 +8,7 @@ import { Whyform, OWN } from '../../docs/js/engine.js';
 import { NEUTRAL, decode, cleanPage, renderSurfaces } from '../../docs/js/page.js';
 import { recipeNotes, keepSlots, undoOf } from '../../docs/js/views.js';
 import { metaTags, jsonld, adsCsv, pageDoc, OFF_CREDIT } from '../../docs/js/shippack.js';
-import { REAL_BAR, NOT_IN_SLICE, realLabel, realProduct } from '../../docs/js/catalogue.js';
+import { REAL_BAR, NOT_IN_SLICE, SOYA_NOTE, realLabel, realProduct, soyaGap } from '../../docs/js/catalogue.js';
 import { STEPS } from '../../docs/js/journey.js';
 
 const root = new URL('../../', import.meta.url);
@@ -73,7 +73,8 @@ test('a real bar through all seven steps, Brief to the downloaded page.html and 
   // 2 Graph: its corner of the graph holds every published ingredient; the walk finds every allergen the bar declares
   const hood = wf.neighbourhood(OWN, 4);
   for (const id of bar[2]) assert.ok(hood.nodes.some(n => n.label === 'Ingredient' && n.id === id), id);
-  for (const a of bar[3]) assert.ok(wf.facts(OWN).allergens.includes(a), a);
+  assert.deepEqual(wf.facts(OWN).allergens, [...bar[3]].sort(), 'the walk gives exactly the allergens the bar declares');
+  assert.ok(bar[3].length > 0 && !soyaGap(bar[2], wf.facts(OWN).allergens), 'no listed soya without soybeans in the allergen line');
   walked.push('graph');
 
   // 3 Taste: skipped pairs, so the middle of the map and the neutral style (studio.js posFor, styleAt, finishTaste)
@@ -117,6 +118,7 @@ test('a real bar through all seven steps, Brief to the downloaded page.html and 
   const rows = parseCsv(csv);
   assert.deepEqual(rows[0], ['surface', 'line', 'text', 'uses_facts']);
   assert.ok(rows.length > 4 && rows.every(r => r.length === 4));
+  assert.ok(rows.filter(r => r[0] === 'ad' && r[1].startsWith('headline')).length >= 3 && rows.filter(r => r[0] === 'ad' && r[1].startsWith('description')).length >= 2, 'the sample bar earns an ad under the ad rule');
   assert.deepEqual(rows.slice(-2), [['credit', 'label', note, ''], ['credit', 'source', OFF_CREDIT, '']]);
   assert.ok(html.includes(`${note} ${OFF_CREDIT}`) && /ODbL/.test(html));
   assert.match(html, /^<!doctype html>/);
@@ -140,7 +142,7 @@ test('the studio wires it: the two Grow downloads, the Brief chip and real bar, 
   assert.match(html, /<button class="pill red" type="button" data-dl="page\.html">Download page \(HTML\)<\/button>/);
   assert.match(html, /<button class="pill red" type="button" data-dl="ads\.csv">Download ads \(CSV\)<\/button>/);
   assert.match(html, /<span class="chip-label">Food pack today<\/span>/);
-  assert.match(html, /id="realCode"[^>]*value="00102469">\s*<button class="pill small" type="submit" id="realBtn">Try a real bar<\/button>/);
+  assert.match(html, /id="realCode"[^>]*value="0001600431010">\s*<button class="pill small" type="submit" id="realBtn">Try a real bar<\/button>/);
   assert.match(html, /<p class="real-label" id="realLabel" hidden><\/p>/);
   assert.equal(NOT_IN_SLICE, 'That code is not in the 1,000-bar slice.');
   assert.equal(data.n, 1000);
@@ -151,4 +153,26 @@ test('the studio wires it: the two Grow downloads, the Brief chip and real bar, 
   const p = realProduct(data, REAL_BAR);
   assert.equal(p.name, `Bar ${REAL_BAR}`);
   assert.ok(!JSON.stringify(p).includes(data.products.find(b => b[0] === REAL_BAR)[1]));
+});
+
+test('fix round 1: the pick is the script\'s; a bar that lists soya with no soybeans in the walk says so; a real bar never renames a demo bar', async () => {
+  const pick = JSON.parse(read('results/real-bar/selection.json'));
+  assert.equal(pick.picked.code, REAL_BAR, 'node scripts/pick_real_bar.mjs');
+  const { list_en_soya: m, walk_misses_soybeans: n, of_those_declare_soybeans: k } = pick.soya;
+  assert.ok(read('results/DETAILS.md').toString().includes(`on ${n} of the ${m} bars that list it, and ${k} of those ${n} declare soybeans`), 'DETAILS.md publishes the soya gap as measured');
+  // bar 00102469 lists en:soya and the walk reaches no soybeans: its label, page and CSV carry the caveat
+  const wf = await load();
+  const [product] = wf.readProduct(JSON.stringify(realProduct(data, '00102469')));
+  wf.replaceOwn(product, 'daybreak-bar-us');
+  assert.ok(product.recipe.includes('en:soya') && !/soy/.test(wf.lines(OWN)['faq.allergens']));
+  assert.equal(soyaGap(product.recipe, wf.facts(OWN).allergens), true);
+  assert.equal(soyaGap(['en:soya'], ['en:soybeans']), false);
+  assert.equal(soyaGap(['en:oat'], []), false);
+  assert.doesNotMatch(SOYA_NOTE, /[\u2013\u2014]/);
+  const js = read('docs/js/studio.js').toString();
+  assert.match(js, /realLabel\(realCode\) \+ \(realSoya \? ` \$\{SOYA_NOTE\}` : ''\)/); // realNote feeds the rail label, page.html and ads.csv
+  assert.match(js, /realSoya = Boolean\(code\) && soyaGap\(product\.recipe, wf\.facts\(OWN\)\.allergens\)/);
+  // I1: with a real bar on screen, rename does nothing: no demo bar takes its code and nothing is saved (walked in Chrome; pinned here)
+  assert.match(js, /function rename\(value\) \{\n  if \(realNote\(\)\) return;/);
+  assert.match(js, /syncPills\(\); if \(own\) startBrief\(\); else paint\(\);/); // switching market on Brief redraws the name and label for that market's product
 });

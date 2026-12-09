@@ -5,7 +5,7 @@ import { NEUTRAL, decode, renderPage, renderSurfaces, barSvg, cleanPage as clean
 import { icon } from './icons.js';
 import { GraphCanvas, LAYERS } from './canvas.js';
 import { DesignMap } from './map.js';
-import { loadCatalogue, touched, facts, lines, apply, cause, allergenPath, barSets, oneHopMiss, realProduct, realLabel, NOT_IN_SLICE } from './catalogue.js';
+import { loadCatalogue, touched, facts, lines, apply, cause, allergenPath, barSets, oneHopMiss, realProduct, realLabel, NOT_IN_SLICE, soyaGap, SOYA_NOTE } from './catalogue.js';
 import { drawRipple } from './ripple.js';
 import { metaTags, sitemapXml, robotsTxt, llmsTxt, brandKit, keywords, keywordsTxt, jsonld as shipJsonld, adsCsv, pageDoc, OFF_CREDIT } from './shippack.js';
 import { STEPS, NEXT, BECAUSE, clearStale, applied } from './journey.js';
@@ -171,7 +171,8 @@ function ownLabels() {
 }
 let own = null; // the person's product as last loaded whole, put back if a later one fails to build
 let realCode = null; // the Open Food Facts code when the product on the own path is a real bar from the slice, else null
-const realNote = () => (realCode && pid() === OWN ? realLabel(realCode) : ''); // the label every screen and export of a real bar carries
+let realSoya = false; // the real bar lists en:soya and the walk reached no soybeans: the label says so. shortcut: set at load, not after a recipe edit
+const realNote = () => (realCode && pid() === OWN ? realLabel(realCode) + (realSoya ? ` ${SOYA_NOTE}` : '') : ''); // the label every screen and export of a real bar carries
 let catJson; // docs/data/catalogue.json, fetched once, on the first press that needs it
 const catData = () => (catJson ??= fetch('data/catalogue.json').then(r => r.json()).catch(err => { catJson = null; throw err; }));
 async function loadOwn(file) {
@@ -197,7 +198,7 @@ function useOwn(text, code) {
   try { [product, flagged] = wf.readProduct(text); } catch (err) { msg.textContent = err.message; return; } // nothing changed
   try { wf.replaceOwn(product, DEMO_PRODUCT[product.market], own); } catch (err) { msg.textContent = `${plainError(err.message)} Nothing was loaded.`; return; } // a second file replaces the first
   own = { product, ref: DEMO_PRODUCT[product.market] };
-  realCode = code;
+  realCode = code; realSoya = Boolean(code) && soyaGap(product.recipe, wf.facts(OWN).allergens);
   Object.assign(PRODUCT, DEMO_PRODUCT, { [product.market]: OWN });
   state.market = product.market; save('market', state.market); syncPills();
   Object.assign(state, { stories: {}, lastEdit: null, changed: new Set(), old: {}, moved: false });
@@ -215,8 +216,9 @@ function syncPills() { document.querySelectorAll('[data-market]').forEach(b => b
 
 // The name is a fact in the graph: an edit through the engine, so every line and download that uses it is rewritten.
 function rename(value) {
+  if (realNote()) return; // a real bar keeps its code as its name, and its code never lands on a demo bar or in the saved name
   const name = checkFact('name', value);
-  for (const p of Object.values(PRODUCT)) if (wf.productName(p) !== name && !(realCode && p === OWN)) wf.edit(p, { fact: 'name', value: name }); // a real bar keeps its code as its name
+  for (const p of Object.values(PRODUCT)) if (wf.productName(p) !== name && !(realCode && p === OWN)) wf.edit(p, { fact: 'name', value: name }); // nor is a real bar renamed from the other market
   save('name', name);
 }
 
@@ -234,7 +236,7 @@ function startBrief() {
     $('#briefBar').innerHTML = `${barSvg(decode(NEUTRAL, wf.palettes()), n, 'big', pid() !== OWN)}<span class="tag-price">${state.market === 'us' ? '$' : '₹'}</span>`;
   };
   const paint = () => { document.querySelectorAll('[data-brief-market]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.briefMarket === state.market))); bar(); };
-  document.querySelectorAll('[data-brief-market]').forEach(b => { b.onclick = () => { state.market = b.dataset.briefMarket; save('market', state.market); syncPills(); paint(); }; });
+  document.querySelectorAll('[data-brief-market]').forEach(b => { b.onclick = () => { state.market = b.dataset.briefMarket; save('market', state.market); syncPills(); if (own) startBrief(); else paint(); }; }); // an own or real product is one market's: the other market's name, chip and label are redrawn
   const nameIn = $('#briefName');
   nameIn.value = wf.productName(pid());
   nameIn.readOnly = Boolean(realNote()); // a real bar is named by its code, never by a brand

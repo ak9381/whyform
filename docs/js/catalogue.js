@@ -134,7 +134,7 @@ export function oneHopMiss(wf, products) {
 // ---------- try a real bar (Brief) ----------
 // One bar from the slice as a product file for the own-product path (engine.readProduct): its published ingredient ids,
 // named by its code and never by its catalogue name or brand, with our sample prices. null when the code is not in the slice.
-export const REAL_BAR = '00102469';
+export const REAL_BAR = '0001600431010'; // picked by scripts/pick_real_bar.mjs (results/real-bar/selection.json)
 export const realLabel = code => `Real Open Food Facts bar ${code}. Ingredient list as published. Sample prices. Not the maker's page.`;
 export const NOT_IN_SLICE = 'That code is not in the 1,000-bar slice.';
 const SAMPLE_PRICES = { mrp: 30, sale_pct: 10, code_pct: 0, ship_threshold: 35, ship_fee: 6, emi_months: 4, return_days: 30 }; // docs/data/sample-product.json
@@ -143,3 +143,8 @@ export function realProduct(data, code) {
   return bar ? { name: `Bar ${code}`, market: 'us', recipe: bar[2], in_stock: true, pricing: SAMPLE_PRICES,
     proof: { review_avg: 0, review_count: 0 }, labels: { certified_gluten_free: false } } : null;
 }
+
+// The Open Food Facts taxonomy gives en:soya no allergen (its children carry soybeans), so the walk up finds none from it.
+// True when a recipe lists en:soya and the walk reached no soybeans; the real-bar label then says so (SOYA_NOTE).
+export const soyaGap = (recipe, allergens) => recipe.includes('en:soya') && !allergens.includes('en:soybeans');
+export const SOYA_NOTE = 'Soya is listed in the ingredients. The Open Food Facts taxonomy does not tag it as an allergen, so the allergen line leaves it out. Check your pack.';
