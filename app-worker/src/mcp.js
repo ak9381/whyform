@@ -56,15 +56,16 @@ export const TOOLS = [
   { name: 'run_status', description: 'Step 5. The run state and your human\'s decisions on your plan, with their notes. '
       + 'If they asked for a revise, read the notes, then fetch and submit_plan again. Call it again later if they are still reviewing.',
     inputSchema: obj(RUN) },
-  { name: 'approval_link', description: 'Only if your human lost the link from start_run. It makes a new approval link and '
-      + 'the old one stops working. Give it to your human. Never open it yourself.', inputSchema: obj(RUN) },
+  { name: 'approval_link', description: 'Only if your human lost the link from start_run. With rotate true it makes a new '
+      + 'approval link and the old one stops working. Give it to your human. Never open it yourself.',
+    inputSchema: obj({ ...RUN, rotate: { type: 'boolean', description: 'true only if your human lost the link' } }, ['run_id', 'run_token']) },
   { name: 'import_approved', description: 'Step 6, after your human approved. Loads the approved sources into Relate. '
       + 'It refuses until a human has approved.', inputSchema: obj(RUN) },
   { name: 'check', description: 'Step 7. Checks that every fact in the loaded graph has a source.', inputSchema: obj(RUN) },
   { name: 'open_in_studio', description: 'Step 8. A link to see the run in the Whyform studio.', inputSchema: obj(RUN) },
 ];
 
-const TYPES = { string: v => typeof v === 'string', array: Array.isArray, object: v => v && typeof v === 'object' && !Array.isArray(v) };
+const TYPES = { boolean: v => typeof v === 'boolean', string: v => typeof v === 'string', array: Array.isArray, object: v => v && typeof v === 'object' && !Array.isArray(v) };
 
 // Top-level arguments only; the Run object checks the plan's own shape and sends back fix-it lines.
 export function badArgs(schema, args) {
@@ -72,7 +73,7 @@ export function badArgs(schema, args) {
   const props = schema.properties;
   const missing = schema.required.filter(k => !(k in args)), extra = Object.keys(args).filter(k => !(k in props));
   if (missing.length || extra.length) return [missing.length && `missing ${missing.join(', ')}`, extra.length && `unknown ${extra.map(k => k.slice(0, 40)).join(', ')}`].filter(Boolean).join('; ');
-  const as = { string: 'text', array: 'a list', object: 'an object' };
+  const as = { boolean: 'true or false', string: 'text', array: 'a list', object: 'an object' };
   for (const [k, v] of Object.entries(args)) if (!TYPES[props[k].type](v)) return `${k} must be ${as[props[k].type]}`;
   return null;
 }
@@ -91,6 +92,8 @@ async function runOf({ run_id: id, run_token: token }, { env, ip, accounts }) {
   const run = env.RUN.get(env.RUN.idFromName(id)), a = await run.access(token);
   if (!a.ok) await accounts.auth(null, ip), refuse(BAD_KEY);
   if (a.role !== 'token') refuse(NOT_YOURS);
+  const lim = await accounts.mcpCall(id); // 30 a minute per run, charged only once the key checks out
+  if (!lim.ok) refuse(lim.message);
   return run;
 }
 const left = n => `${n} submit${n === 1 ? '' : 's'} left.`;
@@ -175,7 +178,9 @@ ${JSON.stringify({ state: v.state, sources: v.plan ? v.plan.needs.flatMap(n => n
   },
 
   async approval_link(args, ctx) {
-    const r = must(await (await runOf(args, ctx)).newSecret(args.run_token));
+    const run = await runOf(args, ctx);
+    if (args.rotate !== true) return 'Use the link from start_run. Pass rotate true only if your human lost it.';
+    const r = must(await run.newSecret(args.run_token));
     return `A new approval link. The old one no longer works.
 ${approvalLink(args.run_id, r.secret)}
 Give it to your human. Never open it yourself and never send it to a tool. Only a human can approve.`;
@@ -262,7 +267,8 @@ export const worker = {
     log = { m: msg.method, run: runId, tool: name };
     const ip = req.headers.get('cf-connecting-ip') || 'local', c = url.searchParams.get('c');
     const accounts = env.ACCOUNTS.get(env.ACCOUNTS.idFromName('accounts'));
-    const g = await accounts.mcpGate(ip, runId, call, c && /^[0-9a-f]{32}$/.test(c) ? await sha256(c) : null);
+    const mark = msg.method === 'initialize' && c && /^[0-9a-f]{32}$/.test(c) ? await sha256(c) : null; // the connect line
+    const g = await accounts.mcpGate(ip, call, mark);
     if (!('id' in msg)) return new Response(null, { status: 202, headers: cors }); // notifications/initialized and friends
     if (!g.ok) {
       if (call) return json({ jsonrpc: '2.0', id: msg.id, result: { content: [{ type: 'text', text: g.message }], isError: true } });

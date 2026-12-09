@@ -22,7 +22,8 @@ export class Accounts extends DurableObject {
   addInvite(hash) { return this.core.addInvite(hash); }
   setPaused(paused) { return this.core.setPaused(paused); }
   limit(key, max) { return this.core.limit(key, max); }
-  mcpGate(ip, runId, tool, seen) { return this.core.mcpGate(ip, runId, tool, seen); }
+  mcpGate(ip, tool, seen) { return this.core.mcpGate(ip, tool, seen); }
+  mcpCall(runId) { return this.core.mcpCall(runId); }
   mcpStart(ip, runId) { return this.core.mcpStart(ip, runId); }
   seen(hash, ip) { return this.core.seen(hash, ip); }
 }

@@ -14,6 +14,7 @@ export const CAPS = {
   field: 80, note: 600,
   // MCP agent (mcp.js, PROD-PLAN 2b). keyPerMinute: page polls with an MCP key (one GET every 2 s, plus posts).
   mcpIpDayRuns: 5, mcpDayRuns: 100, mcpIpActive: 1, mcpIpPerMinute: 60, keyPerMinute: 60, seenPerMinute: 30,
+  mcpIdleMs: 20 * 60 * 1000, marks: 1000, markMs: 15 * 60 * 1000,
 };
 export const MAX_BODY = 64 * 1024;
 // shortcut: a run that never calls finish() frees its slot after an hour; Task 56 calls finish() when a run ends
@@ -44,7 +45,8 @@ const prune = (active, now) => { for (const [id, at] of Object.entries(active)) 
 // (reserve before each model call, settle after, finish when the run ends).
 export class AccountsCore {
   constructor(store, now = Date.now) {
-    Object.assign(this, { store, now, calls: new Map() });
+    // marks: connect codes seen on initialize; lastCall: an MCP run's last tool call. Both in memory only.
+    Object.assign(this, { store, now, calls: new Map(), marks: new Map(), lastCall: new Map() });
   }
 
   async global() {
@@ -91,17 +93,33 @@ export class AccountsCore {
     return OK;
   }
 
-  // ---- MCP agent (mcp.js): no code, no money. Keys: mcpip:<ip>, run:<id> = { mcp: ip }, seen:<sha256> ----
+  // ---- MCP agent (mcp.js): no code, no money. Keys: mcpip:<ip>, run:<id> = { mcp: ip } ----
 
-  // Every POST /mcp: 60 a minute per address, 30 tool calls a minute per run, the kill switch for tool calls, and the
-  // connect line's mark (seen: the SHA-256 of the page's connect code, when the client's URL carries one).
-  async mcpGate(ip, runId, tool, seen) {
+  // Every POST /mcp: 60 a minute per address, the kill switch for tool calls, and on initialize the connect line's
+  // mark (seen: the SHA-256 of the page's connect code, when the client's URL carries one).
+  // shortcut: marks live in this object's memory (at most 1,000, oldest dropped, 15 minutes); if the object restarts
+  // a mark is lost and the page's line just keeps waiting. Never written to storage: the route has no auth.
+  async mcpGate(ip, tool, seen) {
     const lim = this.limit(`mcpip:${ip}`, CAPS.mcpIpPerMinute);
     if (!lim.ok) return lim;
-    // shortcut: a seen mark the page never reads stays stored (one small key per connect code); add a sweep if they pile up
-    if (seen && HASH.test(seen) && !(await this.store.get(`seen:${seen}`))) await this.store.put(`seen:${seen}`, 1);
+    if (seen && HASH.test(seen)) {
+      this.marks.delete(seen);
+      if (this.marks.size >= CAPS.marks) this.marks.delete(this.marks.keys().next().value);
+      this.marks.set(seen, this.now());
+    }
     if (tool && (await this.global()).paused) return no(503, MCP_PAUSED);
-    return runId ? this.limit(`mcp:${runId}`, CAPS.callsPerMinute) : OK;
+    return OK;
+  }
+
+  // After the run key checks out: 30 tool calls a minute per run, and the run counts as active from now.
+  // shortcut: lastCall is in memory; after a restart an open run's idle time counts from its start (frees sooner)
+  mcpCall(runId) {
+    const lim = this.limit(`mcp:${runId}`, CAPS.callsPerMinute);
+    if (lim.ok) {
+      if (this.lastCall.size > 10000) this.lastCall.clear();
+      this.lastCall.set(runId, this.now());
+    }
+    return lim;
   }
 
   // start_run: 5 runs per address a day, 100 a day in all, 1 open per address. Nothing is spent, so no money caps.
@@ -109,8 +127,9 @@ export class AccountsCore {
     const now = this.now(), g = await this.global(), d = dayOf(now), r = (await this.store.get(`mcpip:${ip}`)) ?? {};
     if (g.paused) return no(503, MCP_PAUSED);
     const mine = { d, runs: r.d === d ? r.runs : 0, active: r.active ?? {} };
-    if (prune(mine.active, now).length >= CAPS.mcpIpActive) {
-      return no(409, 'A run from this address is still open. Finish it (a human approves it), delete it, or wait up to an hour.');
+    for (const [id, at] of Object.entries(mine.active)) if (now - Math.max(at, this.lastCall.get(id) ?? 0) >= CAPS.mcpIdleMs) delete mine.active[id];
+    if (Object.keys(mine.active).length >= CAPS.mcpIpActive) {
+      return no(409, 'A run from this address is still open. Finish it (a human approves it), delete it, or leave it 20 minutes with no tool call.');
     }
     if (mine.runs >= CAPS.mcpIpDayRuns) return no(429, `At most ${CAPS.mcpIpDayRuns} runs a day from one address. Try again after midnight UTC.`, { retry: toMidnight(now) });
     if ((g.mcpRuns ?? 0) >= CAPS.mcpDayRuns) return no(429, `Today's ${CAPS.mcpDayRuns} runs are used up. Try again after midnight UTC.`, { retry: toMidnight(now) });
@@ -123,8 +142,8 @@ export class AccountsCore {
   async seen(hash, ip) {
     const lim = this.limit(`seen:${ip}`, CAPS.seenPerMinute);
     if (!lim.ok) return lim;
-    const hit = HASH.test(hash) && Boolean(await this.store.get(`seen:${hash}`));
-    if (hit) await this.store.delete(`seen:${hash}`);
+    const at = this.marks.get(hash), hit = at !== undefined && this.now() - at < CAPS.markMs;
+    this.marks.delete(hash);
     return { ok: true, seen: hit };
   }
 
@@ -339,7 +358,7 @@ export const app = {
       if (!lock.ok) return fail(lock);
       const r = await env.RUN.get(env.RUN.idFromName(runId)).access(key);
       if (!r.ok) return await accounts.auth(null, ip), fail(r); // counts as a wrong code
-      const lim = await accounts.limit(`key:${runId}`, CAPS.keyPerMinute);
+      const lim = await accounts.limit(`key:${r.role}:${runId}`, CAPS.keyPerMinute); // the agent cannot starve its human's page
       if (!lim.ok) return fail(lim);
       role = r.role;
     } else {

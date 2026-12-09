@@ -15,8 +15,8 @@ export const STATES = ['new', 'planning', 'planned', 'approved', 'imported', 'co
 export const MCP_BY = 'client model via MCP';
 const DECISIONS = ['approve', 'reject', 'use', 'ask'];
 export const NO_USE = 'Naming a new source is not open yet. Reject with a reason instead.'; // PROD-PLAN 3: no owner-named hosts on Friday
-const OPEN = ['new', 'planning', 'planned'];
-export const OPENS_SOON = 'Loading into Relate opens soon. Your approvals are saved.'; // an MCP run still takes fetches and plans
+const OPEN = ['new', 'planning', 'planned']; // an MCP run still takes fetches and plans
+export const OPENS_SOON = 'Loading into Relate opens soon. Your approvals are saved.';
 const pad = n => String(n).padStart(3, '0');
 const round6 = x => Math.round(x * 1e6) / 1e6;
 const planSha = p => sha256(runFile(p)); // of the plan.json bytes the CLI would write
@@ -360,6 +360,11 @@ export class RunCore {
     }
     p.planned_by = MCP_BY;
     const sha = await planSha(p);
+    if (sha === meta.plan_sha && (await this.store.get('approvals.jsonl')).some(l => l.plan_sha === sha)) { // after a revise
+      meta.submits--; // not counted: nothing was submitted
+      await this.store.put('meta', meta);
+      return no(409, 'Nothing changed. Revise the plan before you submit it again.', { submits_left: left + 1 });
+    }
     const previous = await this.store.get('plan.json'), m = await this.store.get('meta'), puts = { 'plan.json': p };
     m.plan_sha = sha;
     if (previous) puts[`plan.v${++m.versions}.json`] = previous;
@@ -392,6 +397,7 @@ export class RunCore {
   async check(token) {
     const g = await this.mcp(token, true);
     if (!g.ok) return g;
+    if (g.run.status !== 'approved') return no(409, 'Nothing is approved yet. Give your human the approval link and wait.');
     return no(501, OPENS_SOON);
   }
 

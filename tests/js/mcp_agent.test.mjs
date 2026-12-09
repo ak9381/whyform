@@ -5,7 +5,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync } from 'node:fs';
-import { AccountsCore, CAPS, MCP_PAUSED } from '../../app-worker/src/app.js';
+import { AccountsCore, CAPS, MCP_PAUSED, sha256 as sha256hex } from '../../app-worker/src/app.js';
 import { RunCore, OPENS_SOON } from '../../app-worker/src/run.js';
 import { TOOLS, worker } from '../../app-worker/src/mcp.js';
 import { fetchRecord } from '../../app-worker/src/plan-core.js';
@@ -155,6 +155,8 @@ test('fake client: the whole flow, from start_run to an approval by the human an
   const st = await c.tool('run_status', k);
   assert.match(st.text, /^State: planning\. Your human asked for a revise\./);
   assert.ok(st.text.includes('"note": "Too old. &lt;b&gt;Find&lt;/b&gt; a newer one &amp; say why."'), st.text); // escaped plain text
+  const same = await c.tool('submit_plan', { ...k, ...PLAN }, { needs: '... unchanged', answers: [], mappings: '...' });
+  assert.deepEqual(same, { text: 'Nothing changed. Revise the plan before you submit it again.', isError: true });
   const revised = structuredClone(PLAN);
   revised.needs[0].sources[0].why_this = 'The pinned taxonomy commit is the newest; it is the source the builder imports.';
   assert.equal((await c.tool('submit_plan', { ...k, ...revised }, { needs: '... revised why_this', answers: [], mappings: '...' })).isError, false);
@@ -173,6 +175,7 @@ test('fake client: the whole flow, from start_run to an approval by the human an
 
   const r = runs.get(run.id).store.m;
   assert.equal(r.get('plan.json').planned_by, 'client model via MCP');
+  assert.equal(r.get('plan.json').proposed_by, 'client');
   assert.deepEqual([r.get('run.json').status, r.get('ledger.jsonl').length, r.get('run.json').model_calls], ['approved', 0, 0]);
   assert.ok(r.get('approvals.jsonl').every(l => l.by === 'owner'));
   // logs: method, run id, tool name; never a key, the brief, a URL argument or a plan
@@ -190,7 +193,7 @@ test('no tool can approve, and neither can the run_token or a model-written appr
   assert.match((await c.rpc('tools/call', { name: 'submit_plan', arguments: { ...k, ...PLAN, decisions: [] } })).body.error.message, /unknown decisions/);
   for (const url of URLS) await c.tool('fetch_source', { ...k, url });
   await c.tool('submit_plan', { ...k, ...PLAN });
-  let secret = null; // approval_link replaces the link start_run gave
+  let secret = run.link.split('a=')[1]; // approval_link without rotate keeps it
   for (const t of tools.filter(x => !['start_run', 'fetch_source', 'submit_plan'].includes(x.name))) {
     const { text } = await c.tool(t.name, k);
     secret = /a=([0-9a-f]{64})/.exec(text)?.[1] ?? secret;
@@ -214,12 +217,13 @@ test('run keys: a wrong run_token is refused and counts as a wrong code; approva
   const wrong = await c.tool('run_status', { run_id: run.id, run_token: 'f'.repeat(64) });
   assert.deepEqual(wrong, { text: 'That run_id and run_token do not match. Use the pair start_run gave you.', isError: true });
   assert.equal((await accounts.ip('10.8.2.1')).fails, 1);
-  const old = run.link.split('a=')[1], next = await c.tool('approval_link', key(run));
+  assert.equal((await c.tool('approval_link', key(run))).text, 'Use the link from start_run. Pass rotate true only if your human lost it.');
+  const old = run.link.split('a=')[1], next = await c.tool('approval_link', { ...key(run), rotate: true });
   const fresh = /a=([0-9a-f]{64})/.exec(next.text)[1];
   assert.notEqual(fresh, old);
   assert.equal((await api(env, 'GET', `/api/runs/${run.id}`, { key: old })).status, 401);
   assert.equal((await api(env, 'GET', `/api/runs/${run.id}`, { key: fresh })).status, 200);
-  assert.match((await c.tool('import_approved', key(run))).text, /Nothing is approved yet/);
+  for (const t of ['import_approved', 'check']) assert.match((await c.tool(t, key(run))).text, /Nothing is approved yet/);
 });
 
 test('caps: 1 open run and 5 runs a day per address, 100 a day in all', async () => {
@@ -294,4 +298,37 @@ test('protocol and CORS: no-Origin clients and the Whyform site only; GET, bad v
   assert.equal((await c.post({ jsonrpc: '2.0', id: 1, method: 'ping', pad: 'x'.repeat(70000) })).status, 413);
   assert.equal((await c.rpc('nope')).body.error.code, -32601);
   for (const t of TOOLS) assert.ok(!/[–—]/.test(t.description), t.name); // no en or em dashes
+});
+
+test('caps through /mcp: 18 fetches and 3 submits per run', async () => {
+  const { env } = fake(), c = new Client(env, { ip: '10.8.8.1' }), run = await started(c), k = key(run);
+  for (let i = 0; i < CAPS.mcpFetches; i++) assert.equal((await c.tool('fetch_source', { ...k, url: `https://api.fda.gov/x${i}` })).isError, false);
+  assert.match((await c.tool('fetch_source', { ...k, url: 'https://api.fda.gov/one-more' })).text, /used its 18 fetches/);
+  for (let i = 0; i < CAPS.mcpSubmits; i++) assert.match((await c.tool('submit_plan', { ...k, needs: [], mappings: [] })).text, /The plan has problems/);
+  assert.match((await c.tool('submit_plan', { ...k, needs: [], mappings: [] })).text, /used its 3 plan submits/);
+});
+
+test('caps: an open MCP run frees its address slot after 20 minutes with no tool call', async () => {
+  const { env, clock } = fake(), c = new Client(env, { ip: '10.8.9.1' }), run = await started(c);
+  clock.t += 15 * 60000;
+  assert.equal((await c.tool('run_status', key(run))).isError, false); // a call keeps it open
+  clock.t += 15 * 60000;
+  assert.match((await c.tool('start_run', { brief: BRIEF })).text, /still open/);
+  clock.t += 6 * 60000;
+  assert.equal((await c.tool('start_run', { brief: BRIEF })).isError, false);
+  assert.equal((await c.tool('run_status', key(run))).isError, false); // the idle run itself stays readable
+});
+
+test('connect marks: memory only, set on initialize only, at most 1,000, 15 minutes', async () => {
+  const { env, accounts, clock } = fake(), hex = i => i.toString(16).padStart(32, '0');
+  const seen = async c => (await (await api(env, 'GET', `/api/mcp/seen?c=${c}`, { ip: `10.30.${c.slice(-2)}.1` })).json()).seen;
+  await new Client(env, { ip: '10.8.10.1', query: `?c=${hex(1)}` }).rpc('tools/list');
+  assert.equal(await seen(hex(1)), false); // not initialize: no mark
+  for (let i = 0; i <= CAPS.marks; i++) await accounts.mcpGate(`10.40.${i >> 8}.${i & 255}`, false, await sha256hex(hex(i)));
+  assert.equal(accounts.marks.size, CAPS.marks);
+  assert.equal(await seen(hex(0)), false); // the oldest was dropped
+  assert.equal(await seen(hex(CAPS.marks)), true);
+  assert.ok(![...accounts.store.m.keys()].some(k => k.startsWith('seen')));
+  clock.t += CAPS.markMs;
+  assert.equal(await seen(hex(5)), false); // expired
 });
