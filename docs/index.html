@@ -3,46 +3,85 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Whyform: vibe marketing with receipts</title>
-<meta name="description" content="Build a brand's page, ads and search text by feel. Change one fact and every claim rewrites itself, and shows why. Runs in your browser on a Relate graph.">
+<title>Whyform: build your website and ads from your domain</title>
+<meta name="description" content="Drag to design a product page from real sections. Change a fact and the claims that depended on it follow, with the path shown. Runs in your browser on a Relate graph.">
 <link rel="icon" href="img/mark.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Public+Sans:wght@400..800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/whyform.css">
+<link rel="stylesheet" href="css/smart.css">
+<link rel="stylesheet" href="css/hood.css">
 <link rel="stylesheet" href="css/landing.css">
 </head>
 <body>
 <header class="bar">
   <a class="logo" href="./" aria-label="Whyform"><img src="img/mark.svg" alt="" width="28" height="28"><span class="logo-w">Whyform</span></a>
   <span class="spacer"></span>
-  <a class="pill small ghost" href="app.html?mock=1" data-live-href="app.html">Plan your own</a>
+  <span id="hoodSlot"><button type="button" class="hood-toggle" disabled>Under the hood</button></span>
+  <a class="pill small ghost" href="app.html?mock=1">Watch it build</a>
   <a class="pill dark small" href="studio.html">Open the studio</a>
 </header>
 
 <main>
-  <section class="hero">
-    <h1>Vibe marketing,<br><span class="red">with receipts.</span></h1>
-    <p class="lede">Build a food brand's page and ads by feel. Change one fact and every claim rewrites itself.</p>
-    <a class="pill red" href="studio.html?demo=whey">Try the ingredient change</a>
+  <section class="hero" aria-labelledby="heroTitle">
+    <div class="stage">
+      <div class="stage-top">
+        <h1 id="heroTitle">Build your website and ads<br><span class="red">from your domain.</span></h1>
+        <div class="stage-side">
+          <p class="lede">Drag to design. Change a fact and the claims follow.</p>
+          <p class="stage-say"><span class="stage-chip">Food pack today</span> <span class="reader">For a small food brand with no designer and a recipe that changes.</span></p>
+        </div>
+      </div>
+      <div class="lp-tabs" role="tablist" aria-label="Product and proof">
+        <button type="button" role="tab" id="tabProduct" aria-controls="product" aria-selected="true" disabled>Product</button>
+        <button type="button" role="tab" id="tabHood" aria-controls="hoodHost" aria-selected="false" tabindex="-1" disabled>Under the hood</button>
+      </div>
+      <div class="lp-panel" id="product" role="tabpanel" aria-label="The product, live: drag the ring to change the layout, or swap an ingredient">
+        <div id="canvas"><p class="sc-status" role="status">Loading the graph · relate-wasm 1.5.0</p></div>
+        <div class="lp-swap" id="swapRow">
+          <button class="lp-btn" id="swapBtn" type="button" disabled>Swap pea for whey</button>
+          <span class="lp-hop" id="hop1">1 hop: nothing.</span>
+          <span class="lp-hop" id="hop2">2 hops: milk.</span>
+          <span class="lp-last"><span id="lastSlot"></span><button type="button" id="lastGo" aria-label="Show this query under the hood">&rsaquo;</button></span>
+        </div>
+        <div class="lp-out" id="swapOut" role="status" hidden></div>
+        <div class="lp-measured" id="measured">
+          <p class="lp-m">One hop misses 63.3% of declared allergens. The walk misses 21.6%. 905 real bars.</p>
+          <p class="lp-tie">A flat recompute ties on correctness. The graph gives the path and the impact. <a href="https://github.com/ak9381/whyform#results-preregistered">All results</a></p>
+        </div>
+        <p class="stage-chips"><span>Fictional brand, real ingredient data</span><span>Runs in your tab. No key.</span><a href="studio.html?demo=design">Design your own</a></p>
+      </div>
+    </div>
+    <div class="hero-hood" id="hoodHost" role="tabpanel" aria-labelledby="tabHood"><p class="hood-wait" id="hoodWait"><b>Under the hood</b><span role="status">Loading the graph</span></p></div>
   </section>
 
-  <section class="claim-graph" aria-label="Claim graph of the bar, live in Relate: pea protein becomes whey, and every claim that depends on it rewrites itself">
-    <div class="cg" id="cg" data-state="before">
-      <svg class="cg-svg" id="cgSvg" viewBox="-640 -390 1280 780" aria-hidden="true"></svg>
-      <div class="cg-leaves" id="cgLeaves"></div>
+  <section class="who band" aria-labelledby="whoTitle">
+    <h2 id="whoTitle">Who needs this<span class="red">Demand signals, not users.</span></h2>
+    <ol class="who-cards">
+      <li><p class="who-q">Of 100 products, 15 had online allergen information that did not match the pack.</p>
+        <p class="who-src"><a href="https://www.foodsafetynews.com/2024/05/researchers-assess-allergen-information-on-food-bought-online">Food Control study funded by Campden BRI, reported by Food Safety News, 1 May 2024</a><span>verified 9 Dec 2026</span></p></li>
+      <li><p class="who-q">A food maker reports suppliers changing formulations, allergens included, sometimes without notice.</p>
+        <p class="who-src"><a href="https://www.ifsqn.com/forum/index.php/topic/32446-handling-labeling-updates/">IFSQN food-safety practitioner forum, Jun 2018</a><span>verified 9 Dec 2026</span></p></li>
+      <li><p class="who-q">FDA: undeclared allergens are the leading cause of the most serious food recalls.</p>
+        <p class="who-src"><a href="https://www.fda.gov/food/hfp-constituent-updates/fda-warns-whole-foods-market-after-repeated-food-recalls-undeclared-allergens">FDA, 22 Dec 2020</a><span>verified 9 Dec 2026</span></p></li>
+    </ol>
+    <div class="who-foot">
+      <p>Whyform does not check your pack. It keeps your page and ads in step with the recipe you give it.</p>
+      <p>On design we found complaints about look-alike AI pages, not requests. The canvas is our answer.</p>
+      <p class="who-none">Nobody outside the team has used Whyform yet.</p>
     </div>
-    <div class="cg-ctl">
-      <button class="pill small ghost" type="button" id="cgPause">Play again</button>
-      <label class="cg-hops">Hops <input type="range" id="cgHops" min="0" max="2" value="2" aria-describedby="cgOut"> <b id="cgHopsN">2</b></label>
-      <span class="hop-chip mono" id="hop1" aria-hidden="true">1 hop: nothing</span><span class="hop-chip mono" id="hop2" aria-hidden="true">2 hops: milk</span>
-      <p class="cg-out sr-only" id="cgOut" aria-live="polite">Loading the graph</p>
-    </div>
-    <p class="cg-chip">Fictional brand, real ingredient data</p>
   </section>
 
-  <section class="doors" id="doors" aria-labelledby="doorsTitle">
-    <h2 id="doorsTitle">Your facts next.<span class="red">Claude plans. You approve.</span></h2>
-    <div class="door-row">
+  <section class="doors band" id="doors" aria-labelledby="doorsTitle">
+    <h2 id="doorsTitle">First, your domain graph.<span class="red">Claude plans. You approve.</span></h2>
+    <div class="build">
+      <div class="rc">
+        <p class="rc-h">Receipt of the recorded plan</p>
+        <ol class="rc-lines mono" id="receipt"><li>Loading the receipt</li></ol>
+        <p class="rc-label">Today's graph came from the fixed pipeline.</p>
+        <p class="rc-go"><a class="pill red" href="app.html?mock=1">Watch the replay</a> <a class="rc-live live-only" href="app.html?mock=1" data-live-href="app.html">Have an invite code? Run it live.</a></p>
+      </div>
+      <div class="door-row">
       <article class="door">
         <p class="door-state"><span class="wait-only">Goes live on deploy</span><span class="live-only">Live</span></p>
         <h3>Plan a graph</h3>
@@ -57,6 +96,31 @@
         <p class="door-line mono" aria-hidden="true">claude mcp add --transport http whyform-agent .../mcp</p>
       </article>
     </div>
+    </div>
+  </section>
+
+  <section class="how band" aria-labelledby="howTitle">
+    <h2 id="howTitle">Then your taste, and a model we trained.</h2>
+    <ul class="how-cards">
+      <li><a href="studio.html"><b>Taste graph</b><span>Six picks, linked to named techniques.</span></a></li>
+      <li><a href="studio.html?demo=design"><b>Design model</b><span>A small linear model, PCA, on <span id="howN">real</span> sections.</span></a></li>
+      <li><a href="studio.html?demo=whey"><b>Yours to keep</b><span>Page HTML and ads CSV.</span></a></li>
+    </ul>
+  </section>
+
+  <section class="claim-graph band" aria-labelledby="truthTitle">
+    <h2 id="truthTitle">Then a fact changes.<span class="red">One more hop changes the page.</span></h2>
+    <div class="cg" id="cg" data-state="before">
+      <svg class="cg-svg" id="cgSvg" viewBox="-640 -390 1280 780" aria-hidden="true"></svg>
+      <div class="cg-leaves" id="cgLeaves"></div>
+    </div>
+    <div class="cg-ctl">
+      <button class="pill small ghost" type="button" id="cgPause">Play again</button>
+      <label class="cg-hops">Hops <input type="range" id="cgHops" min="0" max="2" value="2" aria-describedby="cgOut"> <b id="cgHopsN">2</b></label>
+      <span class="hop-chip mono" id="cgHop1" aria-hidden="true">1 hop: nothing</span><span class="hop-chip mono" id="cgHop2" aria-hidden="true">2 hops: milk</span>
+      <p class="cg-out sr-only" id="cgOut" aria-live="polite">Loading the graph</p>
+    </div>
+    <p class="cg-go"><a class="pill red" href="studio.html?demo=whey">Try the ingredient change</a></p>
   </section>
 
   <ol class="beats" aria-label="The story in four beats">
@@ -84,6 +148,7 @@
 </main>
 
 <footer class="foot">
+  <p>The canvas is inspired by MIT Media Lab, Realtime LLM vector steering.</p>
   <p><a href="https://github.com/ak9381/whyform#results-preregistered">Results</a> · <a href="https://github.com/ak9381/whyform">Code</a> · <span title="visual-taxonomy at d5b077c">Built on the Iris visual taxonomy</span></p>
   <p>Ingredient data: Open Food Facts, ODbL · Recall data: openFDA · Sample numbers, fictional brand</p>
   <p>A Relate by Neo4j Hackathon entry, not affiliated with Neo4j.</p>

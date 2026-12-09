@@ -133,7 +133,9 @@ export class SmartCanvas {
     const [x0, x1, y0, y1] = this.ext, p = this.pos ?? [(x0 + x1) / 2, (y0 + y1) / 2];
     this.map.place(p[0], p[1], { emit: false });
     this.base = null;
+    this.acting = 'open canvas'; // this frame is the canvas drawing itself, not a drag
     this.#frame(p[0], p[1]);
+    this.acting = 'drag';
   }
 
   #schedule(x, y) {
@@ -146,14 +148,14 @@ export class SmartCanvas {
     const key = `${Math.round(x / CELL)}|${Math.round(y / CELL)}`, hit = this.cells.get(key);
     if (hit) return hit;
     const cx = Math.round(x / CELL) * CELL, cy = Math.round(y / CELL) * CELL;
-    const made = this.wf.act('drag', () => ({ design: this.wf.designAt(this.pid, this.viewer, cx, cy, this.plan), decoded: this.model?.decode(cx, cy, this.market) ?? this.wf.decodeAt(cx, cy, this.market) })); // this.model: loadModel() of model.js, set by the host when the model view opens
+    const made = this.wf.act(this.acting, () => ({ design: this.wf.designAt(this.pid, this.viewer, cx, cy, this.plan), decoded: this.model?.decode(cx, cy, this.market) ?? this.wf.decodeAt(cx, cy, this.market) })); // this.model: loadModel() of model.js, set by the host when the model view opens
     if (this.cells.size > 4000) this.cells.clear();
     this.cells.set(key, made);
     return made;
   }
 
   #driver(pattern) {
-    if (!this.drivers.has(pattern)) this.drivers.set(pattern, this.wf.act('drag', () => this.wf.driverFor(pattern, this.pid)));
+    if (!this.drivers.has(pattern)) this.drivers.set(pattern, this.wf.act(this.acting, () => this.wf.driverFor(pattern, this.pid)));
     return this.drivers.get(pattern);
   }
 

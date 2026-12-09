@@ -1,24 +1,111 @@
-// The landing: one radial claim graph of the bar, read live from Relate in this tab. Pea protein becomes whey (a real
-// edit through the engine, undone once it is read), the path to milk lights red and the leaf claims flip.
-import { Whyform } from './engine.js';
+// The landing. The hero is the product, live: the smart canvas (drag the ring, the layout follows), the pea to whey swap
+// beside it (a real edit through the engine) and Under the hood, which shows every statement Relate was sent. Lower down,
+// the radial claim graph of the same swap, drawn from two real reads of the graph.
+import { Whyform, approvalWords } from './engine.js';
+import { SmartCanvas, TEXT } from './smart.js';
+import { mountHood } from './hood.js';
+import { receipt } from './receipt.js';
 import { lineName, nice } from './labels.js';
-import { esc, badgeList, vpathHtml, landingPaths } from './views.js';
+import { esc, badgeList, vpathHtml, landingPaths, sourceRef } from './views.js';
 import { icon } from './icons.js';
 
 document.querySelectorAll('[data-icon]').forEach(s => { s.outerHTML = icon(s.dataset.icon); });
 // The site goes live at deploy: <html data-live="true">. Until then the doors offer the sample run.
-if (document.documentElement.dataset.live === 'true') document.querySelectorAll('[data-live-href]').forEach(a => { a.href = a.dataset.liveHref; });
+const LIVE = document.documentElement.dataset.live === 'true';
+if (LIVE) document.querySelectorAll('[data-live-href]').forEach(a => { a.href = a.dataset.liveHref; });
 
 const $ = s => document.querySelector(s);
 const NS = 'http://www.w3.org/2000/svg';
-const P = 'daybreak-bar-us';
-const SWAP = { swap: 'en:pea-protein', with: 'en:whey-protein-isolate' };
+const P = 'daybreak-bar-us', V = 'allergy-parent';
+const SWAP = { swap: 'en:pea-protein', with: 'en:whey-protein-isolate' }, BACK = { swap: SWAP.with, with: SWAP.swap };
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+// The receipt of the recorded plan: the same lines the replay prints, from the same file.
+fetch('data/sample-run.json').then(r => r.json()).then(d => { $('#receipt').innerHTML = receipt(d).map(l => `<li>${esc(l)}</li>`).join(''); })
+  .catch(() => { $('#receipt').innerHTML = '<li>The receipt did not load. The replay shows it.</li>'; });
+
 const wf = await Whyform.load({ graphUrl: 'data/graph.json', wasmUrl: 'vendor/relate/relate_bg.wasm' }).catch(err => {
-  $('#cgOut').textContent = `The graph did not load: ${err.message}`;
+  console.error(err);
+  $('#canvas').innerHTML = `<p class="sc-status" role="status">${TEXT.failed} <a href="studio.html">Open the studio</a></p>`;
+  $('#cgOut').textContent = TEXT.failed;
+  $('#hoodWait span').textContent = TEXT.failed; // the tabs and the header toggle stay disabled: there is no hood to show
   return null;
 });
+
+// ---------- the hero: canvas, swap, hood ----------
+let lowerDone = false, story = null; // story: the swap as it stands, or null
+function setupHero() {
+  // tabs at 980 or less: the hood is the second tab; at wider widths it is the column beside the product
+  const tabs = [$('#tabProduct'), $('#tabHood')];
+  const tab = open => tabs.forEach((t, i) => { t.setAttribute('aria-selected', String(Boolean(i) === open)); t.tabIndex = Boolean(i) === open ? 0 : -1; });
+  const hood = mountHood($('#hoodHost'), { wf, pid: P, viewer: V, live: LIVE, onReset: () => undo(), onToggle: tab }); // mounted before the page's first write
+  $('#hoodWait').remove();
+  $('#hoodSlot').replaceChildren(hood.toggle);
+  // the console opens to its text area on first use; until then it is its preset chips and one result line
+  hood.el.querySelector('[data-h="presets"]').addEventListener('click', () => hood.el.classList.add('lp-con'), { once: true });
+  $('#lastSlot').append(hood.status);
+  tab(!hood.el.hidden);
+  tabs.forEach((t, i) => {
+    t.disabled = false;
+    t.addEventListener('click', () => hood.open(Boolean(i)));
+    t.addEventListener('keydown', ev => { if (ev.key === 'ArrowRight' || ev.key === 'ArrowLeft') { hood.open(!i); tabs[1 - i].focus(); } });
+  });
+  $('#lastGo').addEventListener('click', () => { hood.open(true); if (matchMedia('(max-width: 980px)').matches) tabs[1].focus(); });
+
+  // The ring starts up and left of centre, so its dials have room on the right. Its place is read from the map's own points.
+  const pts = wf.act('open canvas', () => wf.sectionMap(wf.marketOf(P)));
+  const span = (k, f) => { const v = pts.map(p => p[k]), lo = Math.min(...v); return lo + (Math.max(...v) - lo) * f; };
+  const sc = new SmartCanvas($('#canvas'), { wf, pid: P, viewer: V, mini: true, pos: [span('x', matchMedia('(max-width: 600px)').matches ? 0.14 : 0.25), span('y', 0.8)] });
+  $('#canvas').append($('#swapRow'), $('#swapOut'), $('#measured')); // one panel: the swap sits under the ring, beside the page
+  $('#howN').textContent = `${pts.length.toLocaleString('en-US')} real`;
+  performance.mark('whyform-first-drag'); // the ring can be dragged from here (read back in the Chrome check)
+
+  const btn = $('#swapBtn'), out = $('#swapOut');
+  const low = s => s[0].toLowerCase() + s.slice(1);
+  // One picture: the count, the red path on one line, where it comes from. The impact walk and the cross-layer statement are in the hood beside it.
+  const paint = () => {
+    const s = story;
+    btn.textContent = s ? 'Undo' : 'Swap pea for whey';
+    $('#product').dataset.swapped = String(Boolean(s));
+    out.hidden = !s;
+    if (!s) return;
+    const n = s.res.lines.length, k = s.res.untouched_approved.length;
+    const src = s.src ? (s.src.url ? `<a href="${esc(s.src.url)}" target="_blank" rel="noopener noreferrer">${esc(low(s.src.text))}</a>` : esc(low(s.src.text))) : '';
+    const hop = ' <i aria-hidden="true">→</i> ';
+    out.innerHTML = `<p class="so-n"><b>${n}</b> <span>line${n === 1 ? '' : 's'} rewritten. ${k} kept.${s.moved ? ' The diet answer moved to the bottom.' : ''}</span></p>
+      <p class="so-path">${[...s.chain.map(id => `<span title="${esc(id)}">${esc(nice(id))}</span>`), ...(s.found ? [`<b>carries ${esc(nice(s.found))}</b>`] : [])].join(hop)}</p>
+      <p class="so-src">${src}<span id="soBy"></span> <a href="studio.html?demo=whey">See each rewritten line in the studio</a></p>`;
+  };
+  // The last step of the path, once the cross-layer statement has answered: who let the source in.
+  const proof = () => { const row = hood.core.cross?.rows[0], by = $('#soBy'); if (row && by) by.innerHTML = ` <i aria-hidden="true">→</i> ${esc(approvalWords(row))}.`; };
+  // Also the hood's Reset: synchronous, and it puts the button back.
+  function undo() {
+    if (!story) return;
+    wf.act('undo', () => wf.edit(P, BACK));
+    story = null;
+    sc.refresh({ changed: new Set(), old: {} });
+    paint();
+  }
+  function swap() {
+    const order = () => wf.pagePlan(P, V).map(s => s.concern);
+    story = wf.act('swap pea for whey', () => {
+      const old = wf.lines(P), before = order(), res = wf.edit(P, SWAP);
+      const chain = res.lines.find(l => l.claim === 'hero.badges')?.path.slice(1, -1) ?? []; // whey protein isolate ... milk proteins
+      const found = chain.length ? wf.query('MATCH (:Ingredient {id: $i})-[:CARRIES]->(a:Allergen) RETURN a.id AS a', { i: chain.at(-1) })[0]?.a : null;
+      return { old, res, chain, found, src: chain.length ? sourceRef(wf, chain.at(-1)) : null, moved: before.at(-1) !== 'diet' && order().at(-1) === 'diet' };
+    });
+    if (story.found) $('#hop2').textContent = `${story.chain.length - 1} hops: ${nice(story.found)}.`;
+    sc.refresh({ changed: new Set(story.res.lines.map(l => l.claim)), old: story.old }); // a drag after the swap keeps the swapped facts
+    sc.el.page.scrollTop = 0; // the badges and the first rewritten line are at the top of the page card
+    paint();
+  }
+  btn.addEventListener('click', () => {
+    if (story) undo(); else swap();
+    const mine = story;
+    hood.swapped().then(() => { if (mine && story === mine) proof(); }).catch(console.error); // the cross-layer statement, then the impact walk
+  });
+  btn.disabled = false;
+}
 
 // ---------- reads ----------
 const ingredients = () => [...new Set(wf.recipe(P).flatMap(r => r.kind === 'part' ? r.children.map(c => c.id) : [r.id]))];
@@ -184,9 +271,9 @@ function setupGraph() {
 
     // the two hop chips: the slider lights one or both, after the swap
     const n = chain.length - 1;
-    $('#hop1').classList.toggle('on', s === 'after' && hops >= 1);
-    $('#hop2').classList.toggle('on', s === 'after' && hops >= n);
-    $('#hop2').textContent = `${n} hops: ${found}`;
+    $('#cgHop1').classList.toggle('on', s === 'after' && hops >= 1);
+    $('#cgHop2').classList.toggle('on', s === 'after' && hops >= n);
+    $('#cgHop2').textContent = `${n} hops: ${found}`;
   };
   const set = s => {
     cg.dataset.state = s;
@@ -208,7 +295,22 @@ function setupGraph() {
   seen.observe(cg);
 }
 
+// The lower bands read the graph before and after the same swap (real edits, each undone). They are drawn when the page
+// is scrolled towards them, under their own name in the hood. If the hero's swap is in, it is taken out for the reads and put back.
+function setupLower() {
+  if (lowerDone) return;
+  lowerDone = true;
+  wf.act('draw the claim graph', () => {
+    if (story) wf.edit(P, BACK);
+    setupTabs();
+    setupGraph();
+    if (story) wf.edit(P, SWAP);
+  });
+}
+
 if (wf) {
-  setupTabs();   // each trial edits and undoes before the hero's own edit
-  setupGraph();
+  setupHero();
+  const near = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { near.disconnect(); setupLower(); } }, { rootMargin: '900px' });
+  near.observe($('#cg'));
+  near.observe($('.paths'));
 }
