@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { Whyform } from '../../docs/js/engine.js';
-import { planItems, checkDecision, approvalsJsonl, proposedChip, runChip, decisionLine, runEvidence, mappingWords, FALLBACK, planLabel, openedLabel, sourceChip } from '../../docs/js/sources.js';
+import { CLIENT_LABEL, planItems, checkDecision, approvalsJsonl, proposedChip, runChip, decisionLine, runEvidence, mappingWords, FALLBACK, planLabel, openedLabel, sourceChip } from '../../docs/js/sources.js';
 
 const root = new URL('../../', import.meta.url);
 const read = p => fs.readFileSync(new URL(p, root));
@@ -62,4 +62,13 @@ test('sources: an opened plan is labelled by the gate.label rule, and never "Cla
   assert.equal(openedLabel(null, plan), 'Plan file you opened. It says: proposed by claude. Not checked on this page.');
   assert.match(openedLabel(fixture, plan), /hand-written fixture/);
   assert.match(runChip({ fixture: 'x', scripted: false, proposed_by: 'claude' }), /^Hand-written fixture run, not a real Claude run\. No model/);
+});
+
+test('sources: a plan from the owner\'s own AI client says so, the same words as gate.label', () => {
+  assert.equal(CLIENT_LABEL, 'Planned by your own AI client');
+  for (const run of [{}, { model_calls: 2 }, { model_calls: 2, fixture: 'x' }]) assert.equal(planLabel(run, { proposed_by: 'client' }), CLIENT_LABEL);
+  assert.equal(planLabel({ scripted: true }, { proposed_by: 'client' }), `${CLIENT_LABEL}; approvals by a test script, not the owner`);
+  assert.equal(proposedChip('client'), CLIENT_LABEL);
+  assert.equal(sourceChip({ model_calls: 0 }, { proposed_by: 'client' }, 'client'), CLIENT_LABEL);
+  assert.match(String(read('whyform/builder/gate.py')), /base = 'Planned by your own AI client'/);
 });

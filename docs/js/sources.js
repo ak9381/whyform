@@ -7,6 +7,7 @@ export const SAVED_NOTE = 'Approvals are saved to a file you commit. Nothing is 
 export const BUILT_TITLE = 'What this graph was built from';
 export const PICK_LABEL = 'Have a builder run? Open its plan.json to approve it.';
 export const NOT_PLAN = 'This is not a plan the builder wrote.';
+export const CLIENT_LABEL = 'Planned by your own AI client'; // an MCP plan: gate.py label() says the same
 export const PLAN_MAX = 200; // needs; a bigger file is not a plan a person reads item by item
 
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -67,7 +68,7 @@ export function approvalsJsonl(decisions) {
 
 export function proposedChip(by, fixture = '') {
   if (fixture) return 'Hand-written fixture';
-  return { claude: 'Claude proposed', builder: 'Builder proposed', owner: 'Owner proposed' }[by] || 'Proposed';
+  return { claude: 'Claude proposed', builder: 'Builder proposed', owner: 'Owner proposed', client: CLIENT_LABEL }[by] || 'Proposed';
 }
 
 // Who made a plan, by the same rule as whyform/builder/gate.py label(run, plan, dry=False). Files opened from disk are
@@ -75,6 +76,7 @@ export function proposedChip(by, fixture = '') {
 export function planLabel(run, plan) {
   let base;
   if (plan.proposed_by === 'builder') base = 'hand-written template (no model call)';
+  else if (plan.proposed_by === 'client') base = CLIENT_LABEL;
   else if (run.fixture) base = 'hand-written fixture (not a real Claude run)';
   else if (!run.model_calls) base = 'recorded (replay of a saved Claude run)';
   else base = 'proposed by Claude';

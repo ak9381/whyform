@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Whyform, plan a graph</title>
+<meta name="description" content="Claude plans the sources for your food brand. You approve each one before anything loads.">
+<link rel="icon" href="img/mark.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Public+Sans:wght@400..800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/whyform.css">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<p class="sample" id="sample" hidden>Sample run. Nothing here is live.</p>
+<header class="bar">
+  <a class="logo" href="./"><img src="img/mark.svg" alt="" width="28" height="28">Whyform</a>
+  <ol class="rail" id="rail" aria-label="Steps">
+    <li data-s="gate"><span>Code</span></li><li data-s="brief"><span>Brief</span></li><li data-s="plan"><span>Plan</span></li><li data-s="check"><span>Check</span></li><li data-s="load"><span>Load</span></li>
+  </ol>
+  <span class="spacer"></span>
+  <p class="meter" id="meter" hidden aria-label="Cost so far"><span class="odo" id="odo" aria-hidden="true"></span><span class="sr-only" id="odoText"></span><span class="meter-cap">of <span class="mono" id="capText">$2.50</span></span></p>
+  <a class="pill small ghost" href="#connect">Use your own Claude</a>
+</header>
+<p class="sr-only" id="live" aria-live="polite"></p>
+
+<main>
+<section class="stage" id="sGate" aria-labelledby="gateTitle">
+  <h1 id="gateTitle" tabindex="-1">Have a code?</h1>
+  <form id="gateForm" class="gate" novalidate>
+    <label class="code-field"><span class="sr-only">Invite code, 32 letters and numbers</span>
+      <input id="code" class="mono" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="40" placeholder="32 letters and numbers" aria-describedby="gateErr">
+    </label>
+    <div class="ticks" id="ticks" aria-hidden="true"></div>
+    <div class="human" id="humanGate"></div>
+    <button class="pill red wide" type="submit" id="gateGo">Continue</button>
+    <p class="err" id="gateErr" aria-live="polite"></p>
+  </form>
+</section>
+
+<section class="stage" id="sBrief" hidden aria-labelledby="briefTitle">
+  <p class="code-pill mono" id="codePill"></p>
+  <h1 id="briefTitle" tabindex="-1">What are you selling?</h1>
+  <form id="briefForm" class="brief" novalidate>
+    <label class="f"><span>Product</span><input id="bSells" maxlength="80" placeholder="snack bars" autocomplete="off" required></label>
+    <div class="f" role="group" aria-labelledby="mkLabel"><span id="mkLabel">Market</span>
+      <div class="seg"><button type="button" class="pill small" data-mk="US" aria-pressed="true">US</button><button type="button" class="pill small" data-mk="India" aria-pressed="false">India</button></div>
+    </div>
+    <label class="f"><span>Your note to Claude</span><textarea id="bNote" maxlength="600" rows="3" placeholder="We make oat bars and want every claim checked." required></textarea></label>
+    <p class="cap-line"><span class="chip">Food only</span> <span>Stops at <span class="mono">$2.50</span>.</span></p>
+    <button class="pill red wide" type="submit" id="briefGo">Plan it</button>
+    <p class="err" id="briefErr" aria-live="polite"></p>
+  </form>
+</section>
+
+<section class="stage wide" id="sPlan" hidden aria-labelledby="planTitle">
+  <div class="plan-head">
+    <h1 id="planTitle" tabindex="-1">Claude is planning.</h1>
+    <p class="by" id="planBy"></p>
+    <p class="now" id="planNow"></p>
+  </div>
+  <div class="plan-grid">
+    <div class="left">
+      <details class="trace" id="trace" open><summary id="traceSum">Live steps</summary><ol id="traceList"></ol></details>
+      <ol class="items" id="items" aria-label="Sources to check"></ol>
+      <div class="next" id="next" hidden>
+        <ol class="steps"><li class="done">Sources approved</li><li>Load into Relate</li><li>Check every fact has a source</li><li>Open in the studio</li></ol>
+        <p class="soft" id="nextLine"></p>
+      </div>
+    </div>
+    <div class="graph dots" id="graphBox"><svg id="graph" viewBox="0 0 1100 640" role="img" aria-label="Your graph, filling as Claude plans"></svg></div>
+  </div>
+  <div class="plan-foot" id="planFoot" hidden>
+    <p class="judged mono" id="judged"></p>
+    <div class="human" id="humanApprove" hidden></div>
+    <button class="pill ghost" type="button" id="reviseBtn" hidden>Ask Claude to revise</button>
+    <button class="pill" type="button" id="loadBtn" disabled>Load approved</button>
+    <p class="err" id="planErr" aria-live="polite"></p>
+  </div>
+</section>
+
+</main>
+
+<section class="connect" id="connect" aria-labelledby="connectTitle">
+  <h2 id="connectTitle">Use your own Claude.</h2>
+  <p class="soft">Paste one line. Your Claude plans, you approve here.</p>
+  <svg class="shake" id="shake" viewBox="0 0 560 80" aria-hidden="true">
+    <line class="sh-base" x1="80" y1="40" x2="480" y2="40"/>
+    <line class="sh-edge" id="shEdge" x1="80" y1="40" x2="480" y2="40"/>
+    <circle class="sh-node you" cx="80" cy="40" r="9"/><circle class="sh-node wf" cx="480" cy="40" r="9"/>
+    <text x="80" y="72" text-anchor="middle">Your Claude</text><text x="480" y="72" text-anchor="middle">Whyform</text>
+  </svg>
+  <div class="tabs" role="tablist" aria-label="Your client">
+    <button class="pill small" role="tab" id="tabCode" aria-selected="true" aria-controls="panCode">Claude Code</button>
+    <button class="pill small" role="tab" id="tabDesk" aria-selected="false" aria-controls="panDesk" tabindex="-1">Claude Desktop</button>
+  </div>
+  <div class="pan" id="panCode" role="tabpanel" aria-labelledby="tabCode">
+    <pre class="snip"><code id="snipCode"></code></pre>
+    <button class="pill small copy" type="button" data-copy="snipCode">Copy</button>
+  </div>
+  <div class="pan" id="panDesk" role="tabpanel" aria-labelledby="tabDesk" hidden>
+    <p class="soft small">Settings, Developer, Edit config. Then restart.</p>
+    <pre class="snip"><code id="snipDesk"></code></pre>
+    <button class="pill small copy" type="button" data-copy="snipDesk">Copy</button>
+  </div>
+  <p class="soft small" id="shakeLine">Then ask: plan a page for my granola bar.</p>
+</section>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
