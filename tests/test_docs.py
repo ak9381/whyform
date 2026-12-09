@@ -602,3 +602,32 @@ class Sweep5(unittest.TestCase):
         step4 = next(l for l in doc[doc.index('## The longer path through the studio'):].splitlines() if l.startswith('4. '))
         self.assertIn('**More**', step4)
         self.assertIn('>More</button>', read('docs', 'studio.html'))
+
+
+class NightShow(unittest.TestCase):
+    NEW = [('docs', 'show.html'), ('docs', 'css', 'show.css'), ('docs', 'js', 'show.js'), ('docs', 'js', 'grow.js')]  # later tasks append their files
+
+    def test_shell(self):
+        t = read('docs', 'show.html')
+        for s in ('<a href="#build">1 Build</a>', '<a href="#drag">2 Design</a>', '<a href="#hood">3 Relate</a>', '<a href="#model">4 Model</a>',
+                  'Claude planned it. Relate grows it.', 'A small linear model, PCA, our autoencoder.'):
+            self.assertIn(s, t, s)
+        self.assertEqual(len(re.findall(r'<section data-screen="(build|drag|hood|model)"', t)), 4)
+
+    def test_never_says(self):
+        for path in self.NEW:
+            t = read(*path)
+            self.assertNotIn('Neo4j', t, path)
+            self.assertNotRegex(t, '[–—]', path)
+            if path[-1] == 'build.js':  # Task 5B: the three live chips live in LIVE_TEXT and nowhere else
+                t = re.sub(r'export const LIVE_TEXT = \{.*?\};', '', t, flags=re.S)
+            for bad in ('Claude is planning', 'Claude plans', 'live Claude', 'Live · Claude', 'approved by the owner'):
+                self.assertNotIn(bad.lower(), t.lower(), (path, bad))
+            self.assertEqual(t.lower().count('autoencoder'), t.count('A small linear model, PCA, our autoencoder.'), path)
+
+    def test_word_budget(self):
+        t = read('docs', 'show.html')
+        for name, cap in (('build', 30), ('drag', 12), ('hood', 30), ('model', 30)):
+            sec = re.search(rf'<section data-screen="{name}".*?</section>', t, re.S).group(0)
+            words = re.sub(r'<[^>]+>', ' ', re.sub(r'<(script|style|template)\b.*?</\1>', ' ', sec, flags=re.S)).split()
+            self.assertLessEqual(len(words), cap, (name, len(words)))

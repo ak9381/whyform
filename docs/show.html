@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Whyform: the demo, four screens on one graph</title>
+<meta name="description" content="Four screens on one Relate graph in your browser: the plan becomes a graph, a drag designs the page, the statements, the model.">
+<link rel="icon" href="img/mark.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Public+Sans:wght@400..800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/whyform.css">
+<link rel="stylesheet" href="css/smart.css">
+<link rel="stylesheet" href="css/hood.css">
+<link rel="stylesheet" href="css/show.css">
+</head>
+<body class="sh">
+<header class="sh-bar">
+  <a class="logo" href="./" aria-label="Whyform"><img src="img/mark.svg" alt="" width="24" height="24"><span class="logo-w">Whyform</span></a>
+  <nav aria-label="Screens">
+    <a href="#build">1 Build</a>
+    <a href="#drag">2 Design</a>
+    <a href="#hood">3 Relate</a>
+    <a href="#model">4 Model</a>
+  </nav>
+</header>
+<p class="sh-load" role="status" hidden></p>
+<main>
+  <section data-screen="build" hidden>
+    <h1 tabindex="-1">Claude planned it. Relate grows it.</h1>
+  </section>
+  <section data-screen="drag" hidden>
+    <h1 tabindex="-1" class="sr-only">Design</h1>
+  </section>
+  <section data-screen="hood" hidden>
+    <h1 tabindex="-1">Relate, live.</h1>
+  </section>
+  <section data-screen="model" hidden>
+    <h1 tabindex="-1">A small linear model, PCA, our autoencoder.</h1>
+  </section>
+</main>
+<p class="sr-only" aria-live="polite" id="shSay"></p>
+<script type="module" src="js/show.js"></script>
+</body>
+</html>

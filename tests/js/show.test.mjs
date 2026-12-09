@@ -1,5 +1,6 @@
 import { test } from 'node:test'; import assert from 'node:assert/strict'; import fs from 'node:fs';
 import { Whyform } from '../../docs/js/engine.js';
+import { screenOf, keyTarget } from '../../docs/js/show.js';
 const root = new URL('../../', import.meta.url), read = p => fs.readFileSync(new URL(p, root));
 const load = (extra = {}) => Whyform.load({ graphJson: read('docs/data/graph.json').toString(), wasmBytes: read('docs/vendor/relate/relate_bg.wasm'), ...extra });
 const sharedSeen = []; let _wf; // one engine for every read-only test (each load is about 190 MB and 2.5 s)
@@ -26,4 +27,9 @@ test('hook: a refused statement reports stats null', async () => {
   const wf = await shared(); let got;
   wf.onQuery = q => { got = q; };
   try { assert.throws(() => wf.query('MATCH (n RETURN n')); assert.equal(got.stats, null); } finally { wf.onQuery = null; }
+});
+test('router: hash to screen, and the keys', () => {
+  assert.equal(screenOf(''), 'build'); assert.equal(screenOf('#drag'), 'drag'); assert.equal(screenOf('#nope'), 'build');
+  assert.equal(keyTarget('3', 'build'), 'hood'); assert.equal(keyTarget(']', 'build'), 'drag');
+  assert.equal(keyTarget('[', 'build'), null); assert.equal(keyTarget(']', 'model'), null); assert.equal(keyTarget('x', 'drag'), null);
 });
