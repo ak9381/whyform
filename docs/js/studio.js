@@ -1049,7 +1049,7 @@ document.addEventListener('click', ev => {
     state.changed = new Set(); state.old = {}; state.lastEdit = null; $('#why').hidden = true; showStory(true);
     clearOutputs();
     if (restart) { syncPills(); restart(); return; } // an early step stays on its step
-    if (!$('#stepGraph').hidden) { syncPills(); drawGraph(); return; }
+    if (!$('#stepGraph').hidden) { syncPills(); ownLabels(); drawGraph(); return; }
     openStudio();
   }
 });
