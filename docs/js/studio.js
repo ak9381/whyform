@@ -5,13 +5,17 @@ import { NEUTRAL, decode, renderPage, renderSurfaces, barSvg, cleanPage as clean
 import { icon } from './icons.js';
 import { GraphCanvas, LAYERS } from './canvas.js';
 import { DesignMap } from './map.js';
+import { SmartCanvas } from './smart.js';
+import { mountHood } from './hood.js';
+import { loadModel } from './model.js';
+import { readOnly } from './cyguard.js';
 import { loadCatalogue, touched, facts, lines, apply, cause, allergenPath, barSets, oneHopMiss, realProduct, NOT_IN_SLICE, recipeIds, productNote } from './catalogue.js';
 import { drawRipple } from './ripple.js';
 import { metaTags, sitemapXml, robotsTxt, llmsTxt, brandKit, keywords, keywordsTxt, jsonld as shipJsonld, adsCsv, pageDoc, OFF_CREDIT } from './shippack.js';
 import { STEPS, NEXT, BECAUSE, clearStale, applied } from './journey.js';
 import { hostedChip, planItems, checkDecision, approvalsJsonl, proposedChip, mappingWords, runChip, decisionLine, runEvidence, SAVED_NOTE, openedLabel, sourceChip, gateChip, notFetched, saveText, planSha, keptDecisions, NOT_FETCHED,
-  FALLBACK, BUILT_TITLE, PICK_LABEL, NOT_PLAN, isPlan, link, builtFrom, builtFromHtml, designParts } from './sources.js';
-import { nice, plainError, readerName, READER_SHORT, patternName, slotName } from './labels.js';
+  FALLBACK, BUILT_TITLE, PICK_LABEL, NOT_PLAN, isPlan, link, builtFrom, builtFromHtml, designParts, setAside } from './sources.js';
+import { nice, plainError, readerName, READER_SHORT } from './labels.js';
 import { esc, recipeNotes, recipeRows, rivalNote, whyParts, pathHtml, highlights, causeHtml, barHtml, nodeCard, surfaceOf, askFirst, undoOf,
   sectionRoles, topWorry, keepSlots, recallHtml, ttSumHtml, ownNote, impactHtml, impactDefault } from './views.js';
 
@@ -35,7 +39,7 @@ const state = {
   surf: 'page', moved: false,            // the preview surface; moved: a drag or a change happened, so the top worry's section was kept
   stories: {},                           // `${market}|${chip change}` -> {res, change, ctx, old, factsBefore}, shown again on a repeat press
 };
-let wf, pairs, viewers, map, canvas;
+let wf, pairs, viewers, canvas;
 const pid = () => PRODUCT[state.market];
 const REDUCED = matchMedia('(prefers-reduced-motion: reduce)');
 // A number that counts up to its value; with reduced motion it shows the end value at once.
@@ -96,6 +100,8 @@ async function boot() {
     $('#bootRetry')?.addEventListener('click', () => location.reload());
     return;
   }
+  wf.onQuery = q => { if (!q.error) try { readOnly(q.text); } catch { ran.push({ text: q.text, params: q.params }); } }; // this page's writes, for a hood mounted again
+  syncHood(); // before the page's first write
   const [{ n }] = wf.query('MATCH (x) RETURN count(x) AS n');
   const [{ r }] = wf.query('MATCH ()-[x]->() RETURN count(x) AS r');
   $('#bootStatus').textContent = `${n.toLocaleString()} nodes, ${r.toLocaleString()} relationships`;
@@ -119,10 +125,32 @@ async function boot() {
   if (step === 'profile') startProfile(); else if (step === 'taste') startTaste(); else go(step); // 'taste' is saved mid-pairs
 }
 
+// ---------- Under the hood: the side screen on every step (js/hood.js). It follows the product on screen. ----------
+let hood = null, hoodFor = null;
+const ran = [];
+const railHeight = () => document.documentElement.style.setProperty('--rail', `${$('.journey').offsetHeight}px`); // the sticky panels start below the rail
+function syncHood() {
+  if (hoodFor === pid()) return;
+  hood?.destroy(); // shortcut: another product starts a new hood and a new log; follow the product inside hood.js if that log must be kept
+  hoodFor = pid();
+  hood = mountHood($('#hoodHost'), { wf, pid: hoodFor, viewer: state.viewer, live: LIVE, bars: loadCat, ran: [...ran], onToggle: () => requestAnimationFrame(railHeight),
+    ingredient: state.market === 'in' ? 'en:ghee' : 'en:whey-protein-isolate',
+    onReset: () => { if (state.undoKey) undo(state.undoKey, false); } }); // synchronous: it runs inside the hood's own act
+  $('#hoodSlot').replaceChildren(hood.toggle);
+  $('#hoodStatus').replaceChildren(hood.status);
+  showAside();
+}
+// The action a change is logged under, in plain words.
+const SHORT = { 'en:pea-protein': 'pea', 'en:whey-protein-isolate': 'whey' };
+const short = id => SHORT[id] ?? nice(id);
+const editName = c => (c.swap ? `swap ${short(c.swap)} for ${short(c.with)}` : c.add ? `add ${short(c.add)}` : c.remove ? `remove ${short(c.remove)}` : 'change a number');
+const recipeChange = c => Boolean(c.swap || c.add || c.remove);
+
 // ---------- the journey rail: the only navigation ----------
 let stepAt = 0, reached = 0, seen = '';
 function setStep(name) {
   const at = stepAt = STEPS.indexOf(name);
+  syncHood();
   if (at > reached) { reached = at; save('reached', reached); }
   document.querySelectorAll('.journey li').forEach((li, i) => {
     const b = li.querySelector('button');
@@ -166,7 +194,7 @@ function ownLabels() {
   $('#briefChip').textContent = real ? 'Real bar, sample prices' : mine ? 'Your product, your file' : 'Fictional bar, real ingredients';
   $('#previewLabel').textContent = real ? `${note.includes('Edited here') ? 'Edited recipe' : 'Real ingredient list'}, sample prices` : mine ? 'Your numbers, your file' : 'Sample numbers, fictional brand';
   $('#realLabel').hidden = !note; $('#realLabel').textContent = note ? `${note} ${OFF_CREDIT}` : ''; // on every step, for a real bar and for any recipe with the soya gap
-  document.documentElement.style.setProperty('--rail', `${$('.journey').offsetHeight}px`); // the sticky panel starts below the rail, label included
+  railHeight(); // label included
   for (const el of [$('#tryFirst').parentElement, $('#story')]) el.hidden = mine; // the demo switch is pea protein to whey: More has the changes for your recipe
 }
 let own = null; // the person's product as last loaded whole, put back if a later one fails to build
@@ -259,7 +287,7 @@ function startBrief() {
 
 // ---------- step 2: the plan, the owner's approval, the saved run, then the graph itself ----------
 // Decisions come only from this person's clicks: nothing is decided in advance and nothing is uploaded.
-const gate = { plan: null, sha: null, brief: null, run: null, decisions: new Map(), editing: null, saved: false, pending: null };
+const gate = { plan: null, sha: null, brief: null, run: null, decisions: new Map(), editing: null, saved: false, pending: null, aside: null };
 // The open plan and its decisions live in this tab (sessionStorage, decisions keyed by the plan's sha), so a reload keeps them.
 const GATE_KEY = 'whyform.gate';
 function persist() {
@@ -283,7 +311,8 @@ const undecided = () => planItems(gate.plan).filter(x => !gate.decisions.has(x.i
 const OPEN = `<p class="gate-open"><label>${esc(PICK_LABEL)} Add its run.json and brief.json too.
   <input type="file" id="planFile" accept=".json,application/json" multiple></label></p>`;
 
-function startGraph() {
+const startGraph = () => wf.act('open graph', startGraph1);
+function startGraph1() {
   show('stepGraph'); setStep('graph'); restart = null;
   $('#graphNext').onclick = startTaste;
   const run = lastRun();
@@ -355,6 +384,7 @@ function paintGate() {
   const row = x => {
     const ed = gate.editing?.item === x.item ? gate.editing.decision : null, now = gate.decisions.get(x.item)?.decision;
     const dead = x.kind === 'source' && notFetched(x.source);
+    const eff = x.kind === 'source' && now === 'reject' ? asideOf(x) : null; // spec 8.4: what the loaded graph says this set-aside touches
     const form = ed ? `<form class="gate-ask" data-d="${ed}"><label>${esc(ASK[ed])} <input name="note" ${ed === 'use' ? 'type="url" placeholder="https://"' : ''} autocomplete="off" required></label>
       <button class="pill small dark" type="submit">Save</button> <button class="pill small ghost" type="button" data-cancel>Cancel</button><span class="gate-err" role="alert"></span></form>` : '';
     return `<div class="gate-dec" data-item="${esc(x.item)}">
@@ -362,7 +392,8 @@ function paintGate() {
       ${[['approve', 'Approve'], ['reject', 'Set aside'], ['use', 'Point to another source'], ['ask', 'Ask']] // "Set aside" records "reject"
         .filter(([d]) => d !== 'use' || x.kind === 'source') // a mapping has no other source to point to
         .map(([d, t]) => `<button class="pill small" type="button" data-d="${d}" aria-label="${t}: ${esc(x.item)}" aria-pressed="${now === d}"${ed === d ? ' aria-expanded="true"' : ''}${d === 'approve' && dead ? ' disabled' : ''}>${t}</button>`).join(' ')}
-      ${dead ? `<span class="gate-dead">${esc(NOT_FETCHED)}</span>` : ''}${form}</div>`;
+      ${dead ? `<span class="gate-dead">${esc(NOT_FETCHED)}</span>` : ''}${form}
+      ${eff ? `<p class="gate-effect">${eff.lines.map(l => `<span>${esc(l)}</span>`).join(' ')}</p>` : ''}</div>`;
   };
   $('#graphBody').innerHTML = (gate.brief ? `<blockquote class="gate-note">${esc(gate.brief.note)}</blockquote>` : '')
     + p.needs.map(n => `<section class="gate-need"><h2>${esc(n.what)}</h2><p>${esc(n.why)}</p>${n.sources.map(s => `
@@ -395,6 +426,26 @@ function paintGate() {
     f.addEventListener('keydown', ev => { if (ev.key === 'Escape') { ev.preventDefault(); cancel(); } });
   }
   $('#gateSave').onclick = saveApprovals; // writes only what was decided; it never approves
+  showAside();
+}
+
+// One count per source and product, run when the source is set aside (or its kept decision is drawn again after a reload).
+const asides = new Map();
+function asideOf(x) {
+  const key = `${pid()}|${gate.sha}|${x.item}`;
+  if (!asides.has(key)) asides.set(key, setAside(wf, pid(), x.source));
+  return asides.get(key);
+}
+// The hood's Sources block: the last set-aside, its query as sent and its answer.
+function showAside() {
+  const set = gate.plan ? planItems(gate.plan).filter(i => i.kind === 'source' && gate.decisions.get(i.item)?.decision === 'reject') : [];
+  const x = set.find(i => i.item === gate.aside) ?? set.at(-1); // after a reload: the last one still set aside
+  if (!hood || !x) return void hood?.setSources();
+  const r = asideOf(x), d = document.createElement('div');
+  d.innerHTML = `<p class="hood-action">Set aside ${esc(x.item)}</p>${r.lines.map(l => `<p class="hood-say">${esc(l)}</p>`).join('')}`
+    + (r.statement ? `<pre class="hood-cy" tabindex="0" aria-label="The query this set-aside ran">${esc(r.statement)}\n// ${esc(JSON.stringify(r.params))}</pre>
+      <p class="hood-nums">${r.n} of ${r.total} lines</p>` : r.asked ? '' : '<p class="hood-nums">No query ran.</p>');
+  hood.setSources(d);
 }
 
 const focusDecision = (item, d) => document.querySelector(`.gate-dec[data-item="${CSS.escape(item)}"] button[data-d="${d}"]`)?.focus();
@@ -418,7 +469,7 @@ function decide(item, decision) {
   save1(item, decision, '');
 }
 function save1(item, decision, note) {
-  try { record(item, decision, note); gate.editing = null; paintGate(); focusDecision(item, decision); }
+  try { record(item, decision, note); gate.editing = null; if (decision === 'reject') gate.aside = item; paintGate(); focusDecision(item, decision); }
   catch (err) { ($('.gate-ask .gate-err') || $('#gateErr')).textContent = err.message; } // next to the field
 }
 
@@ -494,7 +545,8 @@ function posFor(answers, info) {
 }
 
 // ---------- step 3: taste ----------
-function startTaste() {
+const startTaste = () => wf.act('open taste', startTaste1);
+function startTaste1() {
   show('stepTaste'); setStep('taste'); restart = startTaste;
   const info = mapInfo();
   const answers = {};
@@ -547,7 +599,8 @@ function finishTaste(answers, info, profile = true) {
 
 // ---------- step 3, after the pairs: the taste on the map ----------
 let profileMap;
-function startProfile() {
+const startProfile = () => wf.act('open taste', startProfile1);
+function startProfile1() {
   show('stepProfile'); setStep('taste'); save('step', 'profile'); restart = startProfile;
   const info = mapInfo();
   const p = state.pos?.[state.market] || posFor({}, info);
@@ -576,7 +629,8 @@ function startProfile() {
 }
 
 // ---------- step 4: reader ----------
-function startReader() {
+const startReader = () => wf.act('open reader', startReader1);
+function startReader1() {
   show('stepReader'); setStep('reader'); restart = startReader;
   const short = v => READER_SHORT[v.id] || { name: readerName(v), icon: 'page', word: '', worryIcon: 'page' };
   const paint = (prev = null) => {
@@ -621,7 +675,8 @@ function readerIcon() {
 // ---------- steps 5 to 7: controls on the left, the preview on the right ----------
 const VIEWS = { design: '#viewMap', true: '#viewFacts', grow: '#viewShip' };
 let view = 'design';
-function openStudio(to = view) {
+const openStudio = to => wf.act(`open ${{ true: 'keep it true' }[to ?? view] ?? to ?? view}`, () => openStudio1(to));
+function openStudio1(to = view) {
   view = to;
   show('studio'); restart = null;
   for (const [k, sel] of Object.entries(VIEWS)) $(sel).hidden = k !== view;
@@ -639,7 +694,10 @@ function openStudio(to = view) {
   $('#studio').classList.remove('open');
   if (!state.undoKey) $('#tryFirst').textContent = 'Make the switch';
   buildSliders();
-  setupMap();
+  state.info = mapInfo();
+  setSurf(state.surf);
+  for (const pane of [$('.left'), $('#preview')]) pane.classList.toggle('sc-dark', view === 'design'); // Design is one dark canvas
+  if (view === 'design' && !modelSeen()) openModel(false); else showModel(false); // the model view, once per session
   refreshPlan();
   renderFacts();
   if (view === 'grow') renderShip();
@@ -647,50 +705,61 @@ function openStudio(to = view) {
 $('#designNext').onclick = () => openStudio('true');
 $('#trueNext').onclick = () => openStudio('grow');
 
-function setupMap() {
-  const info = mapInfo();
-  state.info = info;
-  if (!map) map = new DesignMap($('#mapHost'), { edges: EDGES, onMove: (x, y) => { state.moved = true; $('#mapHost').classList.remove('fresh'); schedule(x, y); }, onEnd: settle });
-  map.setData(info.points, info.axes);
-  $('#mapHost').classList.toggle('fresh', !state.moved); // the ring pulses until it is first moved
-  // first visit: a ghost dot leaves the ring and comes back, once. With reduced motion, three words say it instead.
-  $('#mapDrag').hidden = state.moved || !REDUCED.matches;
-  if (!state.moved && !REDUCED.matches && !ghosted) {
-    ghosted = true;
-    requestAnimationFrame(() => {
-      const c = $('#mapHost .dm-core')?.getBoundingClientRect(), h = $('#mapHost').getBoundingClientRect();
-      if (!c || !c.width) return;
-      const g = $('#mapGhost');
-      g.style.left = `${c.left - h.left + c.width / 2}px`; g.style.top = `${c.top - h.top + c.height / 2}px`;
-      g.classList.add('go');
-    });
-  }
-  $('#modelCard').textContent = `Our own small model places ${info.points.length.toLocaleString('en-US')} real page sections on this map by the techniques they use. `
-    + 'It trains in seconds and runs in this tab. It has not been tested with people. '
-    + `Left: ${info.axes.x.low.map(nice).join(', ')}. Right: ${info.axes.x.high.map(nice).join(', ')}. Top: ${info.axes.y.high.map(nice).join(', ')}. Bottom: ${info.axes.y.low.map(nice).join(', ')}.`;
-  const p = state.pos?.[state.market] || posFor({}, info);
-  map.place(p[0], p[1], { emit: false });
-  schedule(p[0], p[1]);
-  settled = null; $('#mapChange').replaceChildren();
-  requestAnimationFrame(() => requestAnimationFrame(() => { if (!settled) settleNow(); })); // the page as opened is the baseline
-}
-
-let frame = 0, pending = null, ghosted = false;
+// ---------- step 5: the smart canvas (js/smart.js). The map and its dials on the left, the page with its gutters in the preview. ----------
+let sc = null, scKey = '', model = null, modelLoad = null, modelShown = false;
 // The map's edges in the taste words: x runs packed (left) to airy (right), y quiet (bottom) to bold (top).
 const EDGES = { left: 'packed', right: 'airy', top: 'bold', bottom: 'quiet' };
-// After a drag: every section whose pattern changed flashes once in the preview, and one line under the map names it.
-let settled = null;
-const settle = () => requestAnimationFrame(settleNow); // after the drag's last scheduled draw
-function settleNow() {
-  const now = Object.fromEntries(Object.entries(state.design).map(([k, d]) => [k, d.pattern]));
-  const moved = settled ? Object.keys(now).filter(k => settled[k] && settled[k] !== now[k]) : [];
-  $('#mapChange').innerHTML = moved.slice(0, 2).map(k => `<li><b>${esc(slotName(k))}</b> ${esc(patternName(settled[k]))} <span aria-hidden="true">→</span><span class="sr-only">to</span> ${esc(patternName(now[k]))}</li>`).join('')
-    || (settled ? '<li>Same sections here. Drag further.</li>' : '');
-  settled = now;
-  const els = moved.map(k => $(`#viewPage ${k === 'hero' ? '.pg-hero' : `[data-concern="${k}"]`}`)).filter(Boolean);
-  els.forEach(e => e.classList.add('pg-moved'));
-  if (els[0]) showInPreview(els[0]);
+function syncCanvas() {
+  const info = state.info, p = state.pos?.[state.market] || posFor({}, info), key = `${pid()}|${state.market}`;
+  if (!sc || scKey !== key) {
+    scKey = key;
+    sc = new SmartCanvas($('#mapHost'), { wf, pid: pid(), viewer: state.viewer, market: state.market, taste: state.style, pos: p, onModel: () => openModel(true),
+      onDesign: ({ design, pos }) => { // the ring moved: the other steps and the downloads read the same design
+        state.design = design; state.pos = { ...(state.pos || {}), [state.market]: pos }; save('pos', state.pos);
+        if (sc?.moved) state.moved = true;
+      } });
+    $('#scPane').replaceChildren(sc.el.page);
+  }
+  sc.pos = p;
+  if (model) sc.model = model;
+  sc.refresh({ changed: state.changed, old: state.old, taste: state.style, viewer: state.viewer });
+  const pct = model?.models[state.market]?.explained_variance?.map(v => `${Math.round(v * 100)}%`);
+  $('#modelCard').textContent = `A small linear model, PCA, our autoencoder, places ${info.points.length.toLocaleString('en-US')} real page sections on this map by the techniques they use. `
+    + `It runs in this tab. Not tested with people.${pct ? ` The two axes explain ${pct[0]} and ${pct[1]} of the variation.` : ''} `
+    + `Left: ${info.axes.x.low.map(nice).join(', ')}. Right: ${info.axes.x.high.map(nice).join(', ')}. Top: ${info.axes.y.high.map(nice).join(', ')}. Bottom: ${info.axes.y.low.map(nice).join(', ')}.`;
 }
+
+// The model view (spec 10): what the model is, in its own numbers, with the receipt of the file this tab loaded.
+const MODEL_SEEN = 'wf.model.seen';
+const modelSeen = () => { try { return modelShown || sessionStorage.getItem(MODEL_SEEN) === '1'; } catch { return modelShown; } };
+function showModel(on) {
+  $('#modelView').hidden = !on; $('#mapHost').hidden = on; $('#designActions').hidden = on;
+  $('#studio').classList.toggle('model-on', on);
+  $('#designHead').innerHTML = on ? 'A model we trained<span class="l2">It places real sections on a map.</span>' : 'Drag the ring.<span class="l2">The layout follows.</span>';
+}
+async function openModel(focus) {
+  modelShown = true;
+  try { sessionStorage.setItem(MODEL_SEEN, '1'); } catch { /* no storage: shown once per page load */ }
+  showModel(true);
+  $('#mvReceipt').textContent = 'Loading the model file';
+  if (focus) $('#mvStart').focus();
+  const first = !model, market = state.market;
+  try { model = await (modelLoad ??= loadModel({ market })); } catch {
+    modelLoad = null;
+    $('#mvFlow').replaceChildren(); $('#mvSay').textContent = 'A small linear model, PCA, our autoencoder.';
+    $('#mvReceipt').textContent = 'The model file did not load. The dial reads the graph instead.';
+    return;
+  }
+  const m = model.models[market], n = v => Number(v).toLocaleString('en-US');
+  const box = (big, words, under = '') => `<li><b>${esc(big)}</b> ${esc(words)}${under ? `<span>${esc(under)}</span>` : ''}</li>`;
+  $('#mvFlow').innerHTML = box(n(Object.keys(m.coords).length), 'real sections', `from ${n(/from (\d+)/.exec(m.trained_on)?.[1] ?? 0)} pages`)
+    + box(n(m.techniques.length), 'techniques, yes or no') + box(n(m.components.length), 'numbers') + box('', 'the map');
+  $('#mvSay').textContent = `A small linear model, PCA, our autoencoder. On ${n(m.heldout.sections)} held-out sections its reconstruction error is ${Math.round(m.heldout.error_reduction * 100)}% lower than predicting the average section.`;
+  $('#mvReceipt').textContent = [model.note, model.receipt].filter(Boolean).join(' ');
+  if (first) { hood?.note(model.log); if (view === 'design' && sc) syncCanvas(); } // the dial now decodes from the loaded file
+}
+$('#mvStart').addEventListener('click', () => { showModel(false); $('#mapHost .dm')?.focus(); });
+
 // The preview scrolls itself on a wide screen (it is its own scroller there), so the header and rail never move.
 function showInPreview(el) {
   const r = $('#preview');
@@ -698,15 +767,10 @@ function showInPreview(el) {
   const top = el.getBoundingClientRect().top - r.getBoundingClientRect().top + r.scrollTop;
   r.scrollTo({ top: Math.max(0, top - r.clientHeight / 3), behavior: REDUCED.matches ? 'auto' : 'smooth' });
 }
-function schedule(x, y) {
-  pending = [x, y];
-  if (frame) return;
-  frame = requestAnimationFrame(() => { frame = 0; const [a, b] = pending; draw(a, b); });
-}
 
 // Each map cell is computed by Relate once per plan; revisits are instant and report the time the first visit took.
 const cache = new Map();
-let planVersion = 0, lastGood = null;
+let planVersion = 0;
 const CELL = 0.03;
 function designFor(x, y) {
   const key = `${pid()}|${state.viewer}|${planVersion}|${Math.round(x / CELL)}|${Math.round(y / CELL)}`;
@@ -721,24 +785,16 @@ function designFor(x, y) {
 
 const pageArgs = () => ({ pid: pid(), name: wf.productName(pid()), plan: state.plan, lines: wf.lines(pid()), facts: wf.facts(pid()), recipe: recipeNotes(wf, pid()) });
 function draw(x, y) {
-  let found, ms;
-  try { [found, ms] = designFor(x, y); } catch {
-    $('#latency').textContent = 'Relate could not answer that drag. The page is unchanged.';
-    if (lastGood) map.place(lastGood[0], lastGood[1], { emit: false });
-    return;
-  }
+  let found;
+  try { found = view === 'design' && sc?.design ? sc.design : designFor(x, y)[0]; } catch { return; } // Relate refused: the page stays as it was (on Design the canvas says so)
   const slots = ['hero', ...state.plan.map(s => s.concern)];
-  const { design, kept } = keepSlots(found, state.design, slots); // a slot with nothing near the ring keeps its section
+  const { design } = keepSlots(found, state.design, slots); // a slot with nothing near the ring keeps its section
   state.design = design;
-  lastGood = [x, y];
   const k = decode(styleAt(x, y, state.info), wf.palettes());
   const args = pageArgs();
   $('#viewPage').innerHTML = renderPage({ ...args, design, k, changed: state.changed, old: state.old, showWhy: state.showWhy,
     cards: wf.patternCards(), roles: sectionRoles(wf, state.plan), kept: state.moved ? topWorry(wf, state.viewer) : null });
   $('#surfaces').innerHTML = renderSurfaces({ lines: args.lines, changed: state.changed, old: state.old, uses: state.showWhy ? usesOf() : null, url: surfUrl() });
-  map.strings(design);
-  $('#latency').textContent = kept.length ? 'Nothing new here. Keeping the last layout.' : `Relate ${ms.toFixed(0)} ms`;
-  $('#latency').title = kept.length ? '' : `Relate answered in ${ms.toFixed(0)} ms`;
   state.pos = { ...(state.pos || {}), [state.market]: [x, y] };
   save('pos', state.pos);
   markSurfaces();
@@ -750,7 +806,8 @@ const usesOf = () => Object.fromEntries(wf.query('MATCH (cl:Claim {product: $p})
 function setSurf(s) {
   state.surf = s;
   document.querySelectorAll('[data-surf]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.surf === s)));
-  $('#viewPage').hidden = s !== 'page';
+  $('#viewPage').hidden = s !== 'page' || view === 'design'; // on Design the page is the canvas's own pane, with its gutters and paths
+  $('#scPane').hidden = s !== 'page' || view !== 'design';
   $('#surfaces').hidden = s === 'page';
   $('#surfaces').dataset.show = s;
 }
@@ -769,6 +826,7 @@ setSurf('page');
 function refreshPlan() {
   state.plan = wf.pagePlan(pid(), state.viewer);
   planVersion += 1;
+  if (view === 'design') syncCanvas();
   const p = state.pos?.[state.market] || posFor({}, state.info);
   draw(p[0], p[1]);
 }
@@ -781,8 +839,7 @@ function buildSliders() {
   $('#tasteSliders').querySelectorAll('input').forEach(inp => inp.addEventListener('input', () => {
     state.style[inp.dataset.dim] = inp.value / 100;
     save('style', state.style);
-    const [x, y] = state.pos[state.market];
-    schedule(x, y);
+    sc?.refresh({ taste: state.style });
   }));
 }
 
@@ -814,6 +871,9 @@ function editError(change, msg) {
 }
 
 function doEdit(chip) {
+  if (wf.act(editName(chip), () => doEdit1(chip)) && recipeChange(chip)) hood.swapped();
+}
+function doEdit1(chip) {
   const change = chip.value === 'low' ? { ...chip, value: Math.round(wf.facts(pid()).mrp * 0.75) } : chip;
   state.old = wf.lines(pid());
   const factsBefore = wf.facts(pid());
@@ -830,12 +890,16 @@ function doEdit(chip) {
   const key = `${state.market}|${JSON.stringify(chip)}`;
   state.stories[key] = { res, change, ctx, old: state.old, factsBefore };
   renderWhy(res, change, ctx, key);
+  return true;
 }
 
 // Undo: the change put back, and the lines it rewrote approved again in the wording they had.
-function undo(key) {
+function undo(key, mine = true) { // mine: false when the hood's Reset asks; it reports for itself and keeps the focus
   const story = state.stories[key];
   if (!story) return;
+  if (wf.act('undo', () => undo1(key, story, mine)) && mine && recipeChange(story.change)) hood.swapped();
+}
+function undo1(key, story, mine) {
   try {
     wf.edit(pid(), undoOf(story.change, story.factsBefore));
     for (const l of story.res.lines.filter(x => x.was_approved)) wf.approve(pid(), l.claim, l.before);
@@ -844,7 +908,8 @@ function undo(key) {
   state.changed = new Set(); state.old = {}; state.lastEdit = null;
   $('#why').hidden = true; showStory(true);
   refreshPlan(); renderFacts();
-  if ($('#moreSheet').hidden) $('#tryFirst').focus();
+  if (mine && $('#moreSheet').hidden) $('#tryFirst').focus();
+  return true;
 }
 
 // Before a change: the two chips and "Make the switch". After: the count, the chain and "Undo" on the same button.
@@ -917,7 +982,7 @@ function loadCat() {
   catLoad ??= (async () => {
     let data;
     try { data = await catData(); } catch (err) { catLoad = null; throw err; } // nothing loaded yet: the next press retries
-    loadCatalogue(wf, data, [data.demo.part]);
+    wf.act('load real bars', () => loadCatalogue(wf, data, [data.demo.part]));
     const index = new Map(data.products.map(([code, name], i) => ['off:' + code, [i, name]]));
     cat = { data, index, change: { part: `supplier/${data.demo.part}`, swap: data.demo.part, with: data.demo.with } };
     catLabel();
@@ -984,7 +1049,7 @@ $('#impForm').addEventListener('submit', async ev => {
   const data = await barData(); // the 1,000 real bars join the graph on first use
   if (!data || my !== runId) return;
   const t0 = performance.now();
-  const rows = wf.impact(node.kind, node.id);
+  const rows = wf.act('impact walk', () => wf.impact(node.kind, node.id));
   const ms = performance.now() - t0;
   out.innerHTML = impactHtml({ ...node, rows, pid: pid(), ms, total: data.n });
 });
@@ -1049,7 +1114,7 @@ document.addEventListener('click', ev => {
     state.changed = new Set(); state.old = {}; state.lastEdit = null; $('#why').hidden = true; showStory(true);
     clearOutputs();
     if (restart) { syncPills(); restart(); return; } // an early step stays on its step
-    if (!$('#stepGraph').hidden) { syncPills(); ownLabels(); drawGraph(); return; }
+    if (!$('#stepGraph').hidden) { syncPills(); startGraph(); return; } // the gate's counts are for the bar on screen
     openStudio();
   }
 });
@@ -1078,13 +1143,13 @@ document.addEventListener('change', ev => {
   const inp = ev.target.closest('[data-fact]');
   if (inp && inp.value !== '') doEdit({ fact: inp.dataset.fact, value: +inp.value });
 });
-$('#readerSelect').addEventListener('change', ev => {
+$('#readerSelect').addEventListener('change', ev => wf.act('change reader', () => {
   state.viewer = ev.target.value; save('viewer', state.viewer); readerIcon(); clearOutputs(); $('#why').hidden = true; showStory(true);
   if (!$('#stepReader').hidden) { startReader(); return; }
   if ($('#studio').hidden) return; // no page yet to replan
   refreshPlan();
   if (view === 'grow') renderShip();
-});
+}));
 
 // Start over asks first; Escape or Keep going closes the question.
 const resetAsk = (open, focus = true) => {

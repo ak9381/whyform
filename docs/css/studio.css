@@ -797,3 +797,73 @@ body[data-step="brief"] .bar .seg { visibility: hidden; }
 .real-label { margin: 8px -24px -8px; padding: 6px 24px; font-size: 13px; text-align: center; color: var(--wf-ink); border-top: 1px solid var(--wf-line); }
 .grow-actions { flex-wrap: wrap; }
 @media (max-width: 600px) { .real-label { margin: 8px -12px -8px; padding: 6px 12px; font-size: 12px; } }
+
+/* ---------- Task 70: the hood as a side screen, Design as one dark canvas, the gate's consequence ---------- */
+.shell { display: grid; grid-template-columns: minmax(0, 1fr); } /* the hood's column is as tall as the page, so the hood can stick */
+.shell-main { min-width: 0; }
+@media (min-width: 981px) {
+  :root[data-hood="open"] .shell { grid-template-columns: minmax(0, 72fr) minmax(0, 28fr); }
+  :root[data-hood="open"] .hood-status-slot { display: none; } /* the hood itself shows the last query */
+}
+.hood-status-slot .hood-status { font-size: 11px; margin: 4px 0 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bar .hood-toggle { white-space: nowrap; }
+.bar .hood-toggle:focus-visible { outline: 2px solid var(--wf-blue); outline-offset: 2px; }
+
+/* Design: tokens as smart.css, on the two panes (the page pane sits outside the canvas's own box) */
+.sc-dark { --sc-bg: #14110f; --sc-ink: #ece7e1; --sc-dim: #a39a90; --sc-line: #3a3531; --sc-hot: #e2533c; --sc-ok: #4fb39f; --sc-dot: #5a534c; }
+.studio2[data-view="design"] { grid-template-columns: minmax(0, 56%) minmax(0, 1fr); background: #14110f; }
+.studio2[data-view="design"] .left.sc-dark, .right2.sc-dark { background: var(--sc-bg); color: var(--sc-ink); border-color: var(--sc-line); }
+.sc-dark :focus-visible { outline-color: var(--sc-ink); }
+.sc-dark .step-h { color: var(--sc-ink); }
+.sc-dark .step-h .l2 { color: var(--sc-hot); }
+.sc-dark .map-foot .model-card { color: var(--sc-dim); font: 12px/1.5 var(--mono); }
+.sc-dark .pill.ghost { color: var(--sc-ink); border-color: var(--sc-dot); }
+.sc-dark .pill.ghost:hover { background: var(--sc-line); }
+.sc-dark .pill.ghost[aria-pressed="true"] { background: var(--sc-ink); color: var(--sc-bg); border-color: var(--sc-ink); }
+#mapHost.sc { display: block; padding: 0; border-radius: 0; background: none; }
+#mapHost .sc-map { position: static; margin: 0; padding: 0; }
+#mapHost .dm-dial-bg { opacity: .96; } /* a dial over an edge word stays readable */
+#mapHost .sc-foot { display: none; } /* here that line is the Why foot */
+.studio2[data-view="design"] .sc-host { max-height: calc(100vh - var(--rail, 0px) - 250px); }
+.sc-pane { font: 12px/1.5 var(--mono); }
+.sc-pane p { margin: 0; }
+.sc-pane .sc-page { --sc-page-h: calc(100vh - var(--rail, 0px) - 150px); }
+.sc-pane .sc-page:focus-visible { outline: 2px solid var(--sc-ink); outline-offset: 2px; border-radius: 4px; }
+.sc-dark .frame .preview-label { background: var(--sc-bg); color: var(--sc-dim); border-color: var(--sc-line); font-family: var(--mono); }
+
+/* the model view: four boxes in a row, the claim in its own numbers, the receipt of the file */
+.model-view { display: grid; gap: 14px; max-width: 64ch; font: 13px/1.55 var(--mono); color: var(--sc-ink); padding-bottom: 8px; }
+.mv-flow { list-style: none; margin: 4px 0 0; padding: 0; display: grid; grid-template-columns: 1.35fr 1.35fr 1fr 1fr; }
+.mv-flow li { position: relative; border: 1px solid var(--sc-line); border-radius: 6px; padding: 10px 12px 12px; margin-right: 24px; display: grid; align-content: center; min-height: 92px; }
+.mv-flow li:last-child { margin-right: 0; }
+.mv-flow li + li::before { content: '\2192'; content: '\2192' / ''; position: absolute; left: -19px; top: 50%; transform: translateY(-50%); color: var(--sc-dim); }
+.mv-flow b { font: 400 32px/1 var(--serif); margin-bottom: 4px; }
+.mv-flow b:empty { display: none; }
+.mv-flow span { color: var(--sc-dim); }
+.mv-say, .mv-receipt { margin: 0; }
+.mv-receipt { color: var(--sc-ok); overflow-wrap: anywhere; min-height: 1.55em; }
+.model-view .step-actions { margin-top: 6px; }
+
+/* a set-aside's consequence, counted on the loaded graph */
+.gate-effect { flex-basis: 100%; margin: 2px 0 0; padding: 8px 12px; border-left: 2px solid var(--wf-teal); background: #f8f6f3; font-size: 14px; display: grid; gap: 2px; }
+.gate-effect span:first-child { font-weight: 600; }
+.gate-effect span + span { color: var(--wf-ink-soft); font-size: 13px; }
+
+@media (max-width: 980px) {
+  .studio2[data-view="design"] { grid-template-columns: 1fr; }
+  .studio2[data-view="design"] .sc-host { aspect-ratio: auto; height: min(340px, 38vh); max-height: none; }
+  .studio2[data-view="design"].model-on .left { position: static; }
+  .sc-pane .sc-page { max-height: none; overflow: visible; }
+  .hood-host .hood { z-index: 40; }
+}
+@media (max-width: 600px) {
+  .studio2[data-view="design"] .sc-host { height: 240px; }
+  .bar .reader-w { display: none; } /* room for the hood's toggle */
+  .bar .hood-toggle { padding: 8px 10px; }
+  .studio2[data-view="design"] .right2 { padding-top: 8px; }
+  .mv-flow { grid-template-columns: 1fr 1fr; gap: 10px 0; }
+  .mv-flow li { min-height: 72px; }
+  .mv-flow li:nth-child(even) { margin-right: 0; }
+  .mv-flow li:nth-child(3)::before { display: none; }
+  .mv-flow b { font-size: 26px; }
+}
