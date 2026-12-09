@@ -6,7 +6,7 @@ import { Whyform, CROSS_LAYER, NEAREST, IMPACT, IMPACT_WALK, WALK } from '../../
 import { loadCatalogue } from '../../docs/js/catalogue.js';
 import { guard, readOnly, MAX_QUERY } from '../../docs/js/cyguard.js';
 import { answer } from '../../docs/js/hood-worker.js';
-import { approvalLines, APPROVAL_JOIN, consoleTurns, STALE, WAIT, hoodCore, logLine, statusLine, RELATE, HOSTED_MCP, APP_HEALTH, COUNT, CLI, LOG_MAX } from '../../docs/js/hood.js';
+import { hasMore, approvalLines, APPROVAL_JOIN, consoleTurns, STALE, WAIT, hoodCore, logLine, statusLine, RELATE, HOSTED_MCP, APP_HEALTH, COUNT, CLI, LOG_MAX } from '../../docs/js/hood.js';
 
 const root = new URL('../../', import.meta.url);
 const read = p => fs.readFileSync(new URL(p, root));
@@ -366,4 +366,13 @@ test('writes the host ran before mounting reach the second copy when passed as r
   const r = await core.ask('MATCH (:Product {id: $p})-[:CONTAINS]->(i:Ingredient {id: $i}) RETURN i.id AS id', { p: US, i: SWAP.with });
   assert.equal(r.n, 1);
   core.destroy();
+});
+
+test('Now: Show all is offered whenever an action ran more than one statement', () => {
+  const one = { stmts: [{ text: 'RETURN 1' }], cut: 0 }, two = { stmts: [{ text: 'RETURN 1' }, { text: 'RETURN 2' }], cut: 0 };
+  assert.equal(hasMore(one, 1), false);
+  assert.equal(hasMore(one, 4), true, 'one statement longer than three lines');
+  assert.equal(hasMore(two, 3), true, 'two one-line statements are three lines joined, and only one shows closed');
+  assert.equal(hasMore({ stmts: [{ text: 'RETURN 1' }], cut: 3 }, 1), true);
+  assert.match(read('docs/js/hood.js').toString(), /\$\('showAll'\)\.hidden = !hasMore\(e, lines\.length\);/);
 });

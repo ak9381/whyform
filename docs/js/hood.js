@@ -35,8 +35,10 @@ const bare = id => String(id).replace(/^[a-z]+:/, '').replaceAll('-', ' ');
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 
 // One log line: `drag ×14 · 9.0 ms avg` for folded repeats, else `swap · 6 queries · 41 ms`.
-export const logLine = e => (e.times > 1 ? `${e.action} ×${e.times} · ${fmtMs(e.ms / e.times)} ms avg`
+export const logLine = e => e.note ?? (e.times > 1 ? `${e.action} ×${e.times} · ${fmtMs(e.ms / e.times)} ms avg`
   : `${e.action} · ${plural(e.queries, 'query')} · ${fmtMs(e.ms)} ms`);
+// Now shows one statement closed: "Show all" is offered whenever the action ran more than one, or the one runs past three lines.
+export const hasMore = (e, lines) => e.stmts.length + e.cut > 1 || lines > 3;
 export const nowLine = e => `${plural(e.queries, 'query')} · ${fmtMs(e.ms)} ms · ${plural(e.rows, 'row')}`;
 export const statusLine = e => `last query: ${e.action} · ${fmtMs(e.last)} ms`; // the last statement's own time
 
@@ -92,6 +94,13 @@ export function hoodCore({ wf, pid, viewer = 'allergy-parent', ingredient = 'en:
       record(q);
       if (!q.error && isWrite(q.text)) { const w = { w: q.text, params: q.params }; writes.push(w); second?.postMessage(w); }
     } finally { before?.(q); }
+  };
+
+  // A log line for something the page did without Relate (the model file's load): no query is counted for it.
+  core.note = text => {
+    core.log.unshift({ note: text, action: text, times: 1, queries: 0, ms: 0, rows: 0, stmts: [], cut: 0, last: 0, at: performance.now() });
+    core.log.length = Math.min(core.log.length, LOG_MAX);
+    onChange('log');
   };
 
   const counts = () => wf.query(COUNT)[0];
@@ -496,7 +505,7 @@ export function mountHood(host, opts) {
         + (e.cut ? `\n\n// ${plural(e.cut, 'more statement')} not kept` : '') + (e.times > 1 ? `\n\n// the last of ${e.times} repeats` : '');
       const lines = all.split('\n');
       $('nowCy').innerHTML = cypherHtml(showAll ? all : (lead ? one(lead) : all).split('\n').slice(0, 3).join('\n'));
-      $('showAll').hidden = lines.length <= 3;
+      $('showAll').hidden = !hasMore(e, lines.length);
       $('showAll').textContent = showAll ? 'Show less' : 'Show all';
       $('showAll').setAttribute('aria-expanded', String(showAll));
       status.textContent = statusLine(core.now);
@@ -528,6 +537,7 @@ export function mountHood(host, opts) {
     // Task 70 fills the Sources block: pass a node (or nothing to empty and hide it).
     setSources(node) { sources.replaceChildren(...(node ? [node] : [])); $('sourcesBlock').hidden = !node; },
     swapped: () => impact(core.swapped),
+    note: text => core.note(text),
     destroy() { core.destroy(); el.remove(); toggle.remove(); status.remove(); },
   };
 }

@@ -77,9 +77,10 @@ export function counted(wf, fn) {
 }
 
 // The status line after a frame. "no query" only when no statement ran.
-export function statusLine({ queries, relateMs, ms }) {
-  return queries ? `drag · ${queries} ${queries === 1 ? 'query' : 'queries'} · Relate ${relateMs.toFixed(0)} ms · frame ${ms.toFixed(0)} ms`
-    : `drag · cell kept, no query · frame ${ms.toFixed(1)} ms`;
+// action: the name the hood logs this frame under, so the two never disagree ("open canvas" for a redraw, "drag" for a drag).
+export function statusLine({ queries, relateMs, ms, action = 'drag' }) {
+  return queries ? `${action} · ${queries} ${queries === 1 ? 'query' : 'queries'} · Relate ${relateMs.toFixed(0)} ms · frame ${ms.toFixed(0)} ms`
+    : `${action} · cell kept, no query · frame ${ms.toFixed(1)} ms`;
 }
 
 // ---------- the canvas ----------
@@ -92,7 +93,7 @@ export class SmartCanvas {
   // wf: a loaded Whyform. mini: the landing's compact form (no foot line). taste: the six taste values, when known.
   // onDesign({ design, k, pos, moved, ms, queries, relateMs, cached }) after every frame: queries and relateMs count every
   // statement the frame sent to Relate, cached is true only when it sent none. onModel adds a Model button.
-  constructor(host, { wf, pid, viewer, market, mini = false, onDesign, onModel, taste, pos } = {}) {
+  constructor(host, { wf, pid, viewer, market, mini = false, fill = false, onDesign, onModel, taste, pos } = {}) {
     Object.assign(this, { host, wf, pid, viewer, market, onDesign, taste, pos });
     host.classList.add('sc');
     host.classList.toggle('sc-mini', mini);
@@ -103,7 +104,9 @@ export class SmartCanvas {
     const $ = s => host.querySelector(s);
     this.el = { host: $('.sc-host'), state: $('.sc-state'), page: $('.sc-page'), live: $('[aria-live]') };
     if (onModel) $('.sc-model').onclick = onModel;
-    this.map = new DesignMap(this.el.host, { dark: true, glyph: wire, edges: { left: 'packed', right: 'airy', top: 'bold', bottom: 'quiet' },
+    // fill: the map is drawn to the box the host's CSS gives it (measured once, here), not to 10 by 7
+    const box = fill ? this.el.host.getBoundingClientRect() : null;
+    this.map = new DesignMap(this.el.host, { dark: true, glyph: wire, ...(box?.width && box.height ? { height: Math.round(Math.min(1500, Math.max(450, 1000 * box.height / box.width))) } : {}), edges: { left: 'packed', right: 'airy', top: 'bold', bottom: 'quiet' },
       label: 'Design map. Drag the ring, or use the arrow keys, to change the layout of the page.',
       onStart: () => { this.base = this.design; this.el.host.classList.remove('fresh'); this.moved = true; },
       onMove: (x, y) => this.#schedule(x, y),
@@ -113,10 +116,10 @@ export class SmartCanvas {
 
   // Read the product again (after a swap, a new reader or a new taste) and redraw where the ring is. The swapped facts stay.
   // changed, old: as renderPage, so rewritten lines show struck through.
-  refresh({ changed = this.changed, old = this.old, taste = this.taste, viewer = this.viewer } = {}) {
+  refresh({ changed = this.changed, old = this.old, taste = this.taste, viewer = this.viewer, as = 'open canvas' } = {}) { // as: the action this redraw is logged under
     Object.assign(this, { changed, old, taste, viewer });
     const { wf, pid } = this;
-    wf.act('open canvas', () => {
+    wf.act(as, () => {
       const market = this.market ?? wf.marketOf(pid);
       this.plan = wf.pagePlan(pid, this.viewer);
       this.args = { pid, name: wf.productName(pid), plan: this.plan, lines: wf.lines(pid), facts: wf.facts(pid), recipe: recipeNotes(wf, pid) };
@@ -133,7 +136,7 @@ export class SmartCanvas {
     const [x0, x1, y0, y1] = this.ext, p = this.pos ?? [(x0 + x1) / 2, (y0 + y1) / 2];
     this.map.place(p[0], p[1], { emit: false });
     this.base = null;
-    this.acting = 'open canvas'; // this frame is the canvas drawing itself, not a drag
+    this.acting = as; // this frame is the canvas drawing itself (or the host's named change), not a drag
     this.#frame(p[0], p[1]);
     this.acting = 'drag';
   }
@@ -211,7 +214,7 @@ export class SmartCanvas {
     const ms = performance.now() - t0;
     this.el.state.textContent = !this.moved ? (still() ? TEXT.readyStill : TEXT.ready)
       : kept.length ? TEXT.nothing
-      : statusLine({ ...ran, ms });
+      : statusLine({ ...ran, ms, action: this.acting });
     this.#say(liveLine(moved, design));
     this.onDesign?.({ design, k, pos: this.pos, moved, ms, queries: ran.queries, relateMs: ran.relateMs, cached: ran.queries === 0 });
   }

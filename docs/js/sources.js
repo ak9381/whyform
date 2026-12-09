@@ -1,6 +1,8 @@
 // The studio's Graph step: the builder plan, the owner's approval gate, and the saved run read back from the graph.
 // Pure functions; studio.js draws them. No model runs here and nothing is uploaded: approvals leave as a downloaded file.
 
+import { kindOf } from './receipt.js';
+
 export const DECISIONS = ['approve', 'reject', 'use', 'ask'];
 export const FALLBACK = 'Builder: a fixed pipeline. No AI model ran.';
 export const SAVED_NOTE = 'Approvals are saved to a file you commit. Nothing is uploaded.';
@@ -179,3 +181,34 @@ export function runEvidence(wf) {
 // and tells). The Graph step's Design tile names these, so its number is a count of real things, not a vague "design".
 export const DESIGN_KINDS = [['Genre', 'genres'], ['Palette', 'palettes'], ['Component', 'components'], ['Tell', 'tells']];
 export const designParts = wf => DESIGN_KINDS.map(([label, word]) => [word, wf.query(`MATCH (x:${label} {src: "vt"}) RETURN count(x) AS n`)[0].n]);
+
+// ---------- a set-aside, said in the graph's numbers (spec 8.4). A preview: nothing is removed. ----------
+export const ASIDE_SOURCES = 'MATCH (s:Source) RETURN s.id AS id, s.name AS name, s.url AS url ORDER BY id';
+export const ASIDE_LINES = 'MATCH (s:Source {id: $s})<-[:FROM_SOURCE]-(f:Fact)<-[:USES]-(c:Claim) WHERE c.product = $p RETURN count(DISTINCT c) AS n';
+export const ASIDE_TOTAL = 'MATCH (c:Claim {product: $p}) RETURN count(c) AS total';
+export const ASIDE_HOLDS = 'MATCH (r:Recall)-[:CITED_IN]->(:Source {id: $s}) RETURN count(r) AS n';
+export const ASIDE_ACTION = 'set aside a source';
+export const ASIDE_PREVIEW = 'Preview. Nothing was removed.';
+export const ASIDE_NOTHING = 'This page loads nothing. No line changes.';
+
+// The build's rule for the plan-to-graph table (scripts/make_sample_run.py same_endpoint): same scheme, host and path; the query is ignored.
+const endpoint = u => { try { const x = new URL(u); return `${x.protocol}//${x.hostname}${x.pathname.replace(/\/+$/, '')}`; } catch { return null; } };
+export const graphSource = (rows, s) => rows.find(r => endpoint(r.url) && endpoint(r.url) === endpoint(s.url)) ?? null;
+
+// s: a plan source. A source that imports data runs the count on the loaded graph, inside one act; a page that loads
+// nothing runs no query and claims none. Returns { lines, statement, params, n, total }: statement is null when no count ran
+// (asked: true when only the lookup of the graph's sources ran).
+export function setAside(wf, pid, s) {
+  const kind = kindOf(s), none = { statement: null, params: null, n: null, total: null };
+  if (kind === 'reference') return { ...none, lines: [ASIDE_NOTHING] };
+  if (kind === 'not_found') return { ...none, lines: ['This source was not fetched. It loads nothing. No line changes.'] };
+  return wf.act(ASIDE_ACTION, () => {
+    const g = graphSource(wf.query(ASIDE_SOURCES), s);
+    if (!g) return { ...none, asked: true, lines: ['This source is not in the graph this tab loaded. No line here cites it.'] };
+    const params = { s: g.id, p: pid }, n = wf.query(ASIDE_LINES, params)[0].n, total = wf.query(ASIDE_TOTAL, { p: pid })[0].total;
+    const num = v => Number(v).toLocaleString('en-US');
+    const first = n ? `Set aside ${g.name}: ${num(n)} of ${num(total)} lines on this bar lose their source.`
+      : `No line on this bar cites this source. It holds ${num(wf.query(ASIDE_HOLDS, { s: g.id })[0].n)} recall records.`;
+    return { lines: [first, ASIDE_PREVIEW], statement: ASIDE_LINES, params, n, total };
+  });
+}

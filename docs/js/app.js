@@ -2,7 +2,7 @@
 // then the owner's verdicts posted to the API with the plan_sha they saw. The same page is the approval page for a plan
 // made by the owner's own AI client over MCP: app.html#run=<id>&a=<approval secret>. The secret lives only in the
 // fragment, is moved to memory, and is wiped from the address bar at once.
-import { planLabel } from './sources.js';
+import { planLabel, setAside } from './sources.js';
 import { putGraph } from './handoff.js';
 import { TAG, kindOf, ownerApprovals, ownerStamp, receipt, replayLoad, replayText } from './receipt.js';
 
@@ -528,15 +528,33 @@ function mark(item, v, now) {
     ${v.sent ? `<span class="what">${!MOCK ? 'Sent' : v.by === 'owner' && v.at ? esc(ownerStamp(v)) : 'Kept in this tab'}</span>` : '<button class="pill small ghost" type="button" data-d="change">Change</button>'}`;
   tag.setAttribute('aria-label', `${item}: ${word}`);
   tag.dataset.v = v.decision;
+  if (!(MOCK && v.decision === 'reject') || now) tag.querySelector('.effect')?.remove(); // a redraw of the same set-aside keeps its line
+  if (MOCK && now && v.decision === 'reject') effect(tag, srcOf(item));
   if (now && !still()) { tag.classList.remove('thud'); void tag.offsetWidth; tag.classList.add('thud'); }
   if (g) {
     g.edge.classList.toggle('ok', v.decision === 'approve'), g.edge.classList.toggle('no', v.decision === 'reject');
     g.node.classList.toggle('ok', v.decision === 'approve'), g.node.classList.toggle('no', v.decision === 'reject');
   }
 }
+// The replay's set-aside prints what it would touch (spec 8.4), counted on the demo bar in the graph this tab loads.
+// The engine and graph.json load on the first set-aside of a source that imports data, never before; a page that
+// loads nothing prints its line with no load and no query.
+const DEMO_BAR = 'daybreak-bar-us';
+let engine = null;
+const loadEngine = () => (engine ??= import('./engine.js').then(m => m.Whyform.load()).catch(err => { engine = null; throw err; }));
+async function effect(tag, s) {
+  const p = document.createElement('p');
+  p.className = 'effect'; p.setAttribute('role', 'status');
+  tag.append(p);
+  const print = r => { p.innerHTML = r.lines.map(l => `<span>${esc(l)}</span>`).join(' ') + (r.statement ? ' <span>Counted in this tab, on the demo bar.</span>' : ''); };
+  if (kindOf(s) !== 'imports') return print(setAside(null, DEMO_BAR, s));
+  p.textContent = 'Loading the graph · relate-wasm 1.5.0';
+  try { const wf = await loadEngine(); print(setAside(wf, DEMO_BAR, s)); } catch { p.textContent = 'The graph did not load. Nothing was counted.'; }
+}
 function unmark(tag) {
   const g = layout.get(tag.dataset.item);
   tag.querySelector('.stamp')?.remove();
+  tag.querySelector('.effect')?.remove();
   delete tag.dataset.v;
   tag.setAttribute('aria-label', tag.dataset.item);
   restore(tag);

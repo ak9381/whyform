@@ -135,6 +135,14 @@ test('counted and statusLine: every statement in a frame is counted, and "no que
   const none = counted(wf, () => 1);
   assert.deepEqual([none.queries, none.relateMs, none.out], [0, 0, 1]);
   assert.equal(statusLine({ ...none, ms: 5.23 }), 'drag · cell kept, no query · frame 5.2 ms');
+  // a redraw the host asked for carries the hood's action name, never "drag"
+  assert.equal(statusLine({ queries: 2, relateMs: 3, ms: 5, action: 'open canvas' }), 'open canvas · 2 queries · Relate 3 ms · frame 5 ms');
+  assert.equal(statusLine({ ...none, ms: 5.23, action: 'change reader' }), 'change reader · cell kept, no query · frame 5.2 ms');
+  const src = read('docs/js/smart.js').toString();
+  assert.match(src, /refresh\(\{[^}]*as = 'open canvas' \} = \{\}\)/);
+  assert.match(src, /this\.acting = as;[^\n]*\n    this\.#frame\(p\[0\], p\[1\]\);\n    this\.acting = 'drag';/, 'only frames after the redraw, from the pointer or the keys, are drags');
+  assert.match(src, /wf\.act\(this\.acting, \(\) => \(\{ design:/);
+  assert.match(src, /statusLine\(\{ \.\.\.ran, ms, action: this\.acting \}\)/);
   assert.throws(() => counted(wf, () => { throw new Error('x'); }));
   wf.onQuery({ ms: 0 }); // still the hood's hook after a throw
   assert.equal(hood.length, cell.queries + 2);

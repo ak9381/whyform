@@ -9,6 +9,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Public+Sans:wght@400..800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/whyform.css">
+<link rel="stylesheet" href="css/smart.css">
+<link rel="stylesheet" href="css/hood.css">
 <link rel="stylesheet" href="css/studio.css">
 </head>
 <body>
@@ -20,6 +22,7 @@
   </div>
   <label class="reader" title="Change the reader"><span id="readerIcon" aria-hidden="true"></span><span class="reader-w" id="readerWord" aria-hidden="true"></span><span class="sr-only">Reading</span> <select id="readerSelect"></select></label>
   <span class="spacer"></span>
+  <span class="hood-slot" id="hoodSlot"></span>
   <div class="reset">
     <button class="pill small ghost" id="resetBtn" type="button" aria-expanded="false" aria-controls="resetAsk" aria-label="Start over"><span class="ic-wrap" data-icon="restart" aria-hidden="true"></span><span class="reset-w">Start over</span></button>
     <div class="reset-ask" id="resetAsk" role="dialog" aria-label="Start over?" hidden>
@@ -29,11 +32,14 @@
   </div>
 </header>
 
+<div class="shell">
+<div class="shell-main">
 <nav class="journey" aria-label="Steps">
   <ol>
     <li><button type="button" data-step="brief">Brief</button></li><li><button type="button" data-step="graph">Graph</button></li><li><button type="button" data-step="taste">Taste</button></li><li><button type="button" data-step="reader">Reader</button></li><li><button type="button" data-step="design">Design</button></li><li><button type="button" data-step="true">Keep it true</button></li><li><button type="button" data-step="grow">Grow</button></li>
   </ol>
   <p class="step-path mono" id="stepPath" aria-hidden="true"></p>
+  <div class="hood-status-slot" id="hoodStatus"></div>
   <p class="real-label" id="realLabel" hidden></p>
 </nav>
 
@@ -158,26 +164,26 @@
   <h1 id="studioTitle" class="sr-only" tabindex="-1">Design</h1>
   <section class="left" aria-label="Controls">
     <div id="viewMap">
-      <p class="step-h">Drag the ring.<span class="l2">The page follows.</span></p>
-      <div class="map-host dots" id="mapHost"><span class="ghost-dot" id="mapGhost" aria-hidden="true"></span></div>
-      <p class="map-drag" id="mapDrag" hidden>Drag the ring</p>
-      <ul class="map-change mono" id="mapChange" aria-live="polite"></ul>
+      <p class="step-h" id="designHead">Drag the ring.<span class="l2">The layout follows.</span></p>
+      <div class="model-view" id="modelView" hidden>
+        <ol class="mv-flow" id="mvFlow" aria-label="What the model does"></ol>
+        <p class="mv-say" id="mvSay"></p>
+        <p class="mv-say">Structure only: no copy, no images. Not tested with people.</p>
+        <p class="mv-receipt mono" id="mvReceipt" role="status"></p>
+        <p class="step-actions"><button class="pill red" type="button" id="mvStart">Start dragging</button></p>
+      </div>
+      <div id="mapHost"></div>
       <div class="map-foot">
         <p class="model-card">Structure only. No affiliation.</p>
-        <p class="latency mono" id="latency" aria-live="polite"></p>
       </div>
       <div class="why-only why-box">
-        <p class="map-hint">Drag the ring. The page rebuilds from real sections.</p>
-        <div class="map-legend" aria-hidden="true">
-          <span class="f-hero">Hero</span><span class="f-offer">Offer</span><span class="f-answer">Answers</span>
-          <span class="f-proof">Proof</span><span class="f-other">Other</span>
-        </div>
+        <p class="map-hint">Each dot is a real section. The ring picks the nearest for each part of your page. A drag changes the layout. The words stay as they are.</p>
         <p class="model-card" id="modelCard"></p>
         <h3>Style</h3>
         <div class="taste-sliders" id="tasteSliders"></div>
-        <p class="why-schema mono" data-schema aria-hidden="true"></p><p class="why-foot">No AI model runs in this page.</p>
+        <p class="why-schema mono" data-schema aria-hidden="true"></p><p class="why-foot">No language model runs in this page. The design model is ours and runs in this tab.</p>
       </div>
-      <p class="step-actions"><button class="pill red" type="button" id="designNext">Next</button></p>
+      <p class="step-actions" id="designActions"><button class="pill red" type="button" id="designNext">Next</button></p>
     </div>
 
     <div id="viewFacts" hidden>
@@ -266,11 +272,15 @@
     </div>
     <div class="frame">
       <p class="preview-label" id="previewLabel">Sample numbers, fictional brand</p>
+      <div id="scPane" class="sc-dark sc-pane" hidden></div>
       <div id="viewPage" class="view-page"></div>
       <div id="surfaces" class="surfaces" data-show="page"></div>
     </div>
   </section>
 </main>
+</div>
+<div class="hood-host" id="hoodHost"></div>
+</div>
 
 <script type="module" src="js/studio.js"></script>
 </body>
