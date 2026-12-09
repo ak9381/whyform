@@ -55,7 +55,7 @@ WITH p, s, sum(CASE WHEN l IS NULL THEN 0.0 ELSE (l.value - 0.5) * 2 * (CASE e.\
 RETURN p.id AS pattern, count(s) AS sections, sum(sc) / count(s) AS score
 ORDER BY score DESC, sections DESC, pattern
 `;
-const NEAREST = `
+export const NEAREST = `
 MATCH (e:Embedding {model: $model}) WHERE point.distance(e.loc, point({x: $x, y: $y})) < $r
 MATCH (e)-[:EMBEDS]->(s:Section)-[:IS]->(p:Pattern)-[:FITS]->(slot:PageSlot) WHERE slot.id IN $slots
 WITH slot.id AS slot_id, p, s, point.distance(e.loc, point({x: $x, y: $y})) AS d
@@ -71,6 +71,28 @@ MATCH (:Pattern {id: $p})<-[:IS]-(s:Section)-[:STYLED_WITH]->(t:Technique)<-[:NA
 RETURN d.id AS dim, t.id AS technique, sum((l.value - 0.5) * 2 * (CASE e.\`end\` WHEN 1 THEN 1 ELSE -1 END)) AS push
 ORDER BY push DESC LIMIT 1
 `;
+// The same query with how many real sections carry the winning lean (the "Fits your taste" line).
+export const DRIVER_FOR = DRIVERS.replace(' AS push', ' AS push, count(DISTINCT s) AS sections');
+// Does the recipe reach something this reader avoids? {hops} is the IS_A bound: 1 finds nothing for whey, 8 finds milk.
+export const WALK = 'MATCH (v:Viewer {id: $v})-[:AVOIDS]->(a:Allergen) MATCH (:Product {id: $p})-[:CONTAINS*1..4]->(i:Ingredient) '
+  + 'MATCH up=(i)-[:IS_A*0..{hops}]->(x:Ingredient) MATCH (x)-[:CARRIES]->(a) '
+  + 'RETURN a.id AS allergen, [n IN nodes(up) | n.id] AS path ORDER BY length(up), allergen LIMIT 20';
+// One statement across every layer: recipe, taxonomy, allergen, fact, lines, source, approval.
+// No relationship joins Allergen to Fact (the fact's value is computed in code from the walk), so the statement reaches
+// the Fact through the Product and only checks that the stored value names the allergen. crossLayer says so.
+export const CROSS_LAYER = `
+MATCH (p:Product {id: $pid})-[:CONTAINS*1..2]->(i:Ingredient {id: $ing})
+MATCH up=(i)-[:IS_A*0..8]->(x:Ingredient)-[:CARRIES]->(a:Allergen {id: $allergen})
+MATCH (p)<-[:DERIVES_FROM]-(f:Fact {key: 'allergens'})<-[:USES]-(cl:Claim)
+WHERE f.value CONTAINS '"' + a.id + '"'
+MATCH (f)-[:FROM_SOURCE]->(s:Source)
+OPTIONAL MATCH (s)<-[:OF]-(ap:Approval)
+RETURN [n IN nodes(up) | n.id] AS path, a.id AS allergen, f.id AS fact, cl.id AS claim, s.id AS source,
+       ap.id AS approval, ap.by AS approved_by, ap.at AS approved_at,
+       [labels(p)[0], labels(i)[0], labels(a)[0], labels(f)[0], labels(cl)[0], labels(s)[0]] + CASE WHEN ap IS NULL THEN [] ELSE [labels(ap)[0]] END AS types
+ORDER BY length(up), claim
+`;
+export const CROSS_LAYER_OUTSIDE = 'allergen to fact';
 
 // ---------- a person's own product file (the studio's "Use your own product"; Python: engine.read_product) ----------
 export const OWN = 'my-product', OWN_MAX = 64 * 1024, LIST_MAX = 60, ID_MAX = 100;
@@ -91,11 +113,12 @@ export class Whyform {
     this.db = db;
   }
 
-  static async load({ graphUrl, wasmUrl, graphJson, wasmBytes } = {}) {
+  static async load({ graphUrl, wasmUrl, graphJson, wasmBytes, onQuery } = {}) {
     await init({ module_or_path: wasmBytes ?? wasmUrl ?? new URL('../vendor/relate/relate_bg.wasm', import.meta.url) });
     let graph = graphJson ?? await (await fetch(graphUrl ?? new URL('../data/graph.json', import.meta.url))).json();
     if (typeof graph === 'string') graph = JSON.parse(graph);
     const wf = new Whyform(new RelateDb());
+    wf.onQuery = onQuery; // set here to see the load's own statements too
     // Consecutive runs of one label (or one rel type + end labels) go in one UNWIND, keeping creation order.
     for (const [labels, rows] of runs(graph.nodes, ([l]) => l.join(':'), ([, p]) => p)) {
       for (let i = 0; i < rows.length; i += BATCH) {
@@ -116,10 +139,44 @@ export class Whyform {
     return wf;
   }
 
+  // wf.onQuery = fn: called after every statement really sent to Relate, with its exact text and parameters,
+  // the row count, the time and the action it ran under (see act). A statement Relate refused carries `error`.
   query(cypher, params = null) {
+    const t0 = performance.now();
     const res = JSON.parse(this.db.execute(cypher, params ? JSON.stringify(params) : null));
+    if (this.onQuery) {
+      const seen = { text: cypher, params, rows: res.error ? 0 : res.rows.length, ms: performance.now() - t0, action: this._action ?? null };
+      if (res.error) seen.error = res.error;
+      try { this.onQuery(seen); } catch (e) { console.error(e); } // a broken listener must not stop an edit half way
+    }
     if (res.error) throw new Error(res.error);
     return res.rows;
+  }
+
+  // Run fn with every statement inside it reported under one action name; returns what fn returns.
+  act(name, fn) {
+    const outer = this._action, back = () => { this._action = outer; };
+    this._action = name;
+    let out;
+    try { out = fn(); } catch (e) { back(); throw e; }
+    if (typeof out?.then === 'function') return out.finally(back);
+    back();
+    return out;
+  }
+
+  // The taste lean behind a pattern: {dim, technique, push, sections}, or null when nothing pushes toward it.
+  driverFor(pattern, pid) {
+    const r = this.query(DRIVER_FOR, { p: pattern, pid })[0];
+    return r && r.push > 0 ? r : null;
+  }
+
+  // CROSS_LAYER, run once. row_count 0 means the ingredient is not in the recipe or does not reach the allergen.
+  crossLayer(pid, ingredientId, allergenId) {
+    const t0 = performance.now();
+    const rows = this.query(CROSS_LAYER, { pid, ing: ingredientId, allergen: allergenId });
+    return { statement: CROSS_LAYER, rows, row_count: rows.length, ms: performance.now() - t0,
+      node_types: [...new Set(rows.flatMap(r => r.types))], claims: [...new Set(rows.map(r => r.claim))].sort(),
+      computed_outside: CROSS_LAYER_OUTSIDE };
   }
 
   // ---------- derive ----------
@@ -247,9 +304,7 @@ export class Whyform {
   }
 
   conflicts(pid, viewerId, hops = 8) {
-    const rows = this.query(`MATCH (v:Viewer {id: $v})-[:AVOIDS]->(a:Allergen) MATCH (:Product {id: $p})-[:CONTAINS*1..4]->(i:Ingredient) `
-      + `MATCH up=(i)-[:IS_A*0..${Math.trunc(hops)}]->(x:Ingredient) MATCH (x)-[:CARRIES]->(a) `
-      + 'RETURN a.id AS allergen, [n IN nodes(up) | n.id] AS path ORDER BY length(up), allergen LIMIT 20', { v: viewerId, p: pid });
+    const rows = this.query(WALK.replace('{hops}', Math.trunc(hops)), { v: viewerId, p: pid });
     const seen = new Set(), out = [];
     for (const r of rows) if (!seen.has(r.allergen)) { seen.add(r.allergen); out.push(r); }
     return out;
