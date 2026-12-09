@@ -1,0 +1,42 @@
+{
+ "date": "2026-12-09",
+ "node": "v22.23.4",
+ "machine": "Apple M2, 8 GB, Darwin 25.6.0",
+ "uncached_frame": {
+  "n": 200,
+  "p50_ms": 33.87,
+  "p95_ms": 103.26
+ },
+ "cached_frame": {
+  "n": 200,
+  "p50_ms": 0.27,
+  "p95_ms": 21.21
+ },
+ "drag_statements": {
+  "MATCH (f:Fact {id: $id}) RETURN f.value AS v": {
+   "n": 200,
+   "p50_ms": 0.3,
+   "p95_ms": 1.51,
+   "per_frame": 1
+  },
+  "MATCH (e:Embedding {model: $model}) WHERE point.distance(e.l": {
+   "n": 280,
+   "p50_ms": 16.8,
+   "p95_ms": 41.99,
+   "per_frame": 1.4
+  },
+  "MATCH (s:Section) WHERE s.id IN $ids MATCH (s)<-[:HAS]-(x:Si": {
+   "n": 200,
+   "p50_ms": 0.71,
+   "p95_ms": 3.56,
+   "per_frame": 1
+  },
+  "MATCH (l:Loading {model: $m})-[:FOR]->(t:Technique) RETURN t": {
+   "n": 200,
+   "p50_ms": 0.87,
+   "p95_ms": 5.72,
+   "per_frame": 1
+  }
+ },
+ "note": "Node, no DOM: query and page string only. 2 products, 4 readers, a 5 by 5 grid across each map."
+}

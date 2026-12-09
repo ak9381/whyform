@@ -22,15 +22,20 @@ export const SLOT_COLOUR = {
 };
 
 export class DesignMap {
-  constructor(host, { onMove, onEnd, label, edges } = {}) {
+  // dark: the smart canvas look (smart.css): plain threads that end in a family glyph (glyph(family) gives its SVG), no label column.
+  constructor(host, { onMove, onEnd, onStart, label, edges, dark, glyph } = {}) {
     this.host = host;
     this.onMove = onMove;
     this.onEnd = onEnd;
-    this.svg = el('svg', { class: 'dm', viewBox: '0 0 1000 700', role: 'application', tabindex: 0,
+    this.onStart = onStart;
+    this.dark = !!dark;
+    this.glyph = glyph;
+    this.svg = el('svg', { class: dark ? 'dm dm-dark' : 'dm', viewBox: '0 0 1000 700', role: 'application', tabindex: 0,
       'aria-label': label || 'Design map. Drag, or use the arrow keys, to move through the model.' }, host);
     this.gDots = el('g', { class: 'dm-dots' }, this.svg);
     this.gStrings = el('g', { class: 'dm-strings' }, this.svg);
     this.gAxes = el('g', { class: 'dm-axes' }, this.svg);
+    this.gDials = el('g', { class: 'dm-dials', 'aria-hidden': 'true' }, this.svg);
     this.cursor = el('g', { class: 'dm-cursor' }, this.svg);
     el('circle', { r: 26, class: 'dm-halo' }, this.cursor);
     el('circle', { r: 9, class: 'dm-core' }, this.cursor);
@@ -42,7 +47,7 @@ export class DesignMap {
       }
     }
     // labels keep about 12 px on screen whatever the frame's width
-    new ResizeObserver(() => { const { width: w, height: h } = this.svg.getBoundingClientRect(); if (w && h) this.svg.style.setProperty('--dm-k', Math.max(1000 / w, 700 / h).toFixed(3)); if (this.lastDesign) this.strings(this.lastDesign); }).observe(this.svg);
+    new ResizeObserver(() => { const { width: w, height: h } = this.svg.getBoundingClientRect(); if (w && h) this.svg.style.setProperty('--dm-k', Math.max(1000 / w, 700 / h).toFixed(3)); if (this.lastDesign) this.strings(this.lastDesign); if (this.lastDials) this.dials(this.lastDials); }).observe(this.svg);
     this.#wire();
   }
 
@@ -108,16 +113,19 @@ export class DesignMap {
         dot.classList.add('on');
         const tx = +dot.getAttribute('cx'), ty = +dot.getAttribute('cy');
         const mx = (cx + tx) / 2, my = (cy + ty) / 2 - 30;
-        el('path', { d: `M${cx},${cy} Q${mx},${my} ${tx},${ty}`, class: 'dm-string', style: `stroke:${SLOT_COLOUR[slot] || 'var(--wf-ink)'}` }, this.gStrings);
+        el('path', { d: `M${cx},${cy} Q${mx},${my} ${tx},${ty}`, class: 'dm-string', ...(this.dark ? {} : { style: `stroke:${SLOT_COLOUR[slot] || 'var(--wf-ink)'}` }) }, this.gStrings);
         if (i === 0) labels.push({ slot, pick, tx, ty });
       }
     }
+    if (this.dark) { // the thread to each slot's nearest section ends in its family glyph; the names are beside the page
+      const k = this.#k();
+      for (const l of labels) el('g', { class: 'dm-glyph', transform: `translate(${Math.min(l.tx + 5, 1000 - 20 * k)},${Math.max(l.ty - 16 * k, 2)}) scale(${0.75 * k})` }, this.gStrings).innerHTML = this.glyph?.(FAMILY(l.pick.pattern)) ?? '';
+      return;
+    }
     // One label per slot, in a column beside the ring cluster on the side with room. Each label takes the first height
     // where it clears the ring, every lit dot and the labels before it, and a thin leader runs back to its section.
-    const k = parseFloat(this.svg.style.getPropertyValue('--dm-k')) || 1.5, gap = 17 * k;
-    const xs = [cx, ...labels.map(l => l.tx)], out = 36 + 12 * k;
-    const left = Math.min(...xs) - out > 1000 - (Math.max(...xs) + out); // the side with more room
-    const lx = left ? Math.min(...xs) - out : Math.max(...xs) + out;
+    const k = this.#k(), gap = 17 * k;
+    const { left, lx } = this.#side([cx, ...labels.map(l => l.tx)], 36 + 12 * k);
     const boxes = [{ x: cx - 30, y: cy - 30, w: 60, h: 60 }, ...[...this.gDots.querySelectorAll('.dm-dot.on')].map(d => ({ x: +d.getAttribute('cx') - 7, y: +d.getAttribute('cy') - 7, w: 14, h: 14 })),
       ...[...this.svg.querySelectorAll('.dm-edge')].map(t => { const b = t.getBBox(); return { x: b.x, y: b.y, w: b.width, h: b.height }; })];
     const hits = r => boxes.some(o => r.x < o.x + o.w && o.x < r.x + r.width && r.y < o.y + o.h && o.y < r.y + r.height); // r: an SVG bbox
@@ -136,13 +144,53 @@ export class DesignMap {
     }
   }
 
+  #k() { return parseFloat(this.svg.style.getPropertyValue('--dm-k')) || 1.5; }
+  // A column beside these x positions, on the side with more room.
+  #side(xs, out) {
+    const left = Math.min(...xs) - out > 1000 - (Math.max(...xs) + out);
+    return { left, lx: left ? Math.min(...xs) - out : Math.max(...xs) + out };
+  }
+
+  // Dials tethered to the ring by dotted lines, in one column on the roomier side.
+  // groups: [{ heading, dials: [{ text, value }] }]; value (0 to 1) fills the dial's pie.
+  dials(groups) {
+    this.lastDials = groups;
+    this.gDials.replaceChildren();
+    if (!this.pos) return;
+    const [cx, cy] = this.toScreen(...this.pos);
+    const k = this.#k(), row = 21 * k, r = 5.5 * k;
+    const { left, lx } = this.#side([cx], 30 + 26 * k), dir = left ? -1 : 1;
+    const rows = groups.flatMap(g => [...(g.heading ? [{ heading: g.heading }] : []), ...g.dials]);
+    const col = el('g', {}, this.gDials), pies = [];
+    let y = Math.max(row, Math.min(cy - (rows.length - 1) * row / 2, 690 - rows.length * row));
+    for (const d of rows) {
+      const t = el('text', { x: lx + dir * (d.heading ? -r : r + 5 * k), y: y + 4 * k, 'text-anchor': left ? 'end' : 'start', class: d.heading ? 'dm-dial-h' : 'dm-dial' }, col);
+      t.textContent = d.heading ?? d.text;
+      if (!d.heading) {
+        const v = Math.min(1, Math.max(0, d.value)), a = v * 2 * Math.PI;
+        el('circle', { cx: lx, cy: y, r, class: 'dm-pie-ring' }, col);
+        if (v > 0.999) el('circle', { cx: lx, cy: y, r, class: 'dm-pie' }, col);
+        else if (v > 0) el('path', { d: `M${lx},${y} v${-r} A${r},${r} 0 ${v > 0.5 ? 1 : 0} 1 ${lx + r * Math.sin(a)},${y - r * Math.cos(a)} Z`, class: 'dm-pie' }, col);
+        pies.push(y);
+      }
+      y += row;
+    }
+    const b = col.getBBox(), dx = b.x < 8 ? 8 - b.x : Math.min(0, 992 - (b.x + b.width)); // the column never leaves the map
+    if (dx) col.setAttribute('transform', `translate(${dx},0)`);
+    col.prepend(el('rect', { x: b.x - 4 * k, y: b.y - 3 * k, width: b.width + 8 * k, height: b.height + 6 * k, rx: 3 * k, class: 'dm-dial-bg' })); // dials stay readable over dots and glyphs
+    for (const py of pies) {
+      const ex = lx + dx - dir * (r + 2 * k), len = Math.hypot(ex - cx, py - cy) || 1;
+      this.gDials.insertBefore(el('path', { d: `M${cx + (ex - cx) / len * 28},${cy + (py - cy) / len * 28} L${ex},${py}`, class: 'dm-tether' }), col);
+    }
+  }
+
   #wire() {
     const at = ev => {
       const r = this.svg.getBoundingClientRect();
       const sx = (ev.clientX - r.left) / r.width * 1000, sy = (ev.clientY - r.top) / r.height * 700;
       return this.toModel(sx, sy);
     };
-    this.svg.addEventListener('pointerdown', ev => { this.svg.setPointerCapture(ev.pointerId); this.dragging = true; this.place(...at(ev)); });
+    this.svg.addEventListener('pointerdown', ev => { this.svg.setPointerCapture(ev.pointerId); this.dragging = true; this.onStart?.(); this.place(...at(ev)); });
     this.svg.addEventListener('pointermove', ev => {
       if (this.dragging) { this.place(...at(ev)); return; }
       const dot = ev.target.closest?.('.dm-dot');
@@ -156,7 +204,8 @@ export class DesignMap {
     this.svg.addEventListener('keydown', ev => {
       const { x0, x1, y0, y1 } = this.ext;
       const step = { ArrowLeft: [-(x1 - x0) / 40, 0], ArrowRight: [(x1 - x0) / 40, 0], ArrowUp: [0, (y1 - y0) / 40], ArrowDown: [0, -(y1 - y0) / 40] }[ev.key];
-      if (step && this.pos) { ev.preventDefault(); this.place(this.pos[0] + step[0], this.pos[1] + step[1]); this.onEnd?.(); }
+      // a run of key presses less than a second apart is one drag
+      if (step && this.pos) { ev.preventDefault(); if (performance.now() - (this.keyAt ?? -1e4) > 1000) this.onStart?.(); this.keyAt = performance.now(); this.place(this.pos[0] + step[0], this.pos[1] + step[1]); this.onEnd?.(); }
     });
   }
 }

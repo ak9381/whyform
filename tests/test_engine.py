@@ -177,6 +177,24 @@ class LatentModel(unittest.TestCase):
             regions = {r['g'] for r in engine.q(c, 'UNWIND $s AS s MATCH (x:Site {id: s}) RETURN x.region AS g', s=sorted(sites))}
             self.assertTrue(regions <= {'us', 'global'}, regions)
 
+    def test_site_lookup_anchored_on_the_section_gives_the_old_site_for_every_id(self):
+        # design_at looks up each nearest section's site starting from the Section ids, not from every Site.
+        c = fresh()
+        old = 'UNWIND $ids AS i MATCH (x:Site)-[:HAS]->(s:Section {id: i}) RETURN s.id AS id, x.id AS site'
+        new = 'MATCH (s:Section) WHERE s.id IN $ids MATCH (s)<-[:HAS]-(x:Site) RETURN s.id AS id, x.id AS site'
+        repeats = 0
+        for pid, x, y in (('daybreak-bar', -0.8, 0), ('daybreak-bar-us', 0.6, 0.9), ('daybreak-bar-us', 0, 0)):
+            d = engine.design_at(c, pid, 'student', x, y)
+            ids = [n['id'] for v in d.values() for n in v['nearest']]
+            rows = lambda text: sorted((r['id'], r['site']) for r in engine.q(c, text, ids=ids))
+            # the old statement repeated a row when two slots shared a nearest section; design_at keys rows by id, so one is enough
+            self.assertEqual(rows(new), sorted(set(rows(old))))
+            self.assertEqual(len(rows(new)), len(set(ids)))
+            repeats += len(ids) - len(set(ids))
+            for v in d.values():
+                self.assertTrue(all(n['site'] for n in v['nearest']), v)
+        self.assertGreater(repeats, 0)  # a section two slots share: the case the old statement repeated
+
     def test_decoder_returns_technique_probabilities(self):
         dec = engine.decode_at(fresh(), 0, 0, 'us')
         self.assertIn('maximal-density', dec)

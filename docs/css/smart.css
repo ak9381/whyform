@@ -1,0 +1,72 @@
+/* The smart canvas (js/smart.js): a dark map with the ring and its dials, beside the page it designs.
+   Contrast on --sc-bg, measured (tests/js/smart.test.mjs): ink 15.29, dim 6.78, hot 4.95, ok 7.41 to 1. Line (1.55) and dot (2.48) carry no text. */
+.sc {
+  --sc-bg: #14110f; --sc-ink: #ece7e1; --sc-dim: #a39a90; --sc-line: #3a3531; --sc-hot: #e2533c; --sc-ok: #4fb39f; --sc-dot: #5a534c;
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 20px; align-items: start;
+  background: var(--sc-bg); color: var(--sc-ink); font: 12px/1.5 var(--mono); padding: 16px; border-radius: 10px;
+}
+.sc p { margin: 0; }
+.sc :focus-visible { outline: 2px solid var(--sc-ink); outline-offset: 2px; border-radius: 4px; }
+.sc .dm:focus { outline: none; }
+.sc .dm:focus-visible { outline: 2px solid var(--sc-ink); outline-offset: 2px; border-radius: 6px; }
+
+/* the map */
+.sc-map { position: sticky; top: var(--sc-top, 0px); }
+.sc-host { aspect-ratio: 10 / 7; border: 1px solid var(--sc-line); border-radius: 6px; }
+.sc-status { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 30px; padding-top: 8px; color: var(--sc-dim); font-variant-numeric: tabular-nums; }
+.sc-model { font: inherit; color: var(--sc-ink); background: none; border: 1px solid var(--sc-line); border-radius: 4px; padding: 3px 10px; cursor: pointer; }
+.sc-model:hover { border-color: var(--sc-dim); }
+.dm-dark .dm-dot { fill: var(--sc-dot); stroke: none; opacity: 1; transition: none; }
+.dm-dark .dm-dot.on { fill: var(--sc-ink); r: 4.5; }
+.dm-dark .dm-string { stroke: var(--sc-dim); stroke-width: 1; opacity: .55; }
+.dm-dark .dm-halo { fill: rgba(226, 83, 60, .12); stroke: var(--sc-hot); stroke-width: 1.6; }
+.dm-dark .dm-core { fill: var(--sc-hot); stroke: var(--sc-bg); }
+.dm-dark .dm-edge { font: calc(11px * var(--dm-k, 1.5)) var(--mono); fill: var(--sc-dim); opacity: 1; }
+.dm-dark .dm-tip { font: calc(12px * var(--dm-k, 1.5)) var(--mono); fill: var(--sc-ink); stroke: var(--sc-bg); stroke-width: calc(4px * var(--dm-k, 1.5)); }
+.dm-glyph { fill: var(--sc-bg); stroke: var(--sc-ink); stroke-width: 1; pointer-events: none; }
+.dm-dials { pointer-events: none; }
+.dm-tether { fill: none; stroke: var(--sc-dim); stroke-width: calc(1px * var(--dm-k, 1.5)); stroke-dasharray: calc(1px * var(--dm-k, 1.5)) calc(4px * var(--dm-k, 1.5)); stroke-linecap: round; }
+.dm-pie-ring { fill: var(--sc-bg); stroke: var(--sc-dim); stroke-width: calc(1px * var(--dm-k, 1.5)); }
+.dm-pie { fill: var(--sc-hot); }
+.dm-dial-bg { fill: var(--sc-bg); opacity: .86; }
+.dm-dial, .dm-dial-h { font: calc(12px * var(--dm-k, 1.5)) var(--mono); fill: var(--sc-ink); paint-order: stroke; stroke: var(--sc-bg); stroke-width: calc(5px * var(--dm-k, 1.5)); stroke-linejoin: round; }
+.dm-dial-h { font-size: calc(10.5px * var(--dm-k, 1.5)); fill: var(--sc-dim); }
+.sc-host.fresh .dm-halo { animation: sc-ring 1.6s ease-in-out 3; transform-box: fill-box; transform-origin: center; }
+@keyframes sc-ring { 50% { transform: scale(1.35); opacity: .45; } }
+
+/* the page: one row per section, a gutter with its number and gauge, then the section as designed */
+.sc-page { display: grid; gap: 14px; align-content: start; max-height: var(--sc-page-h, 78vh); overflow-y: auto; scrollbar-color: var(--sc-line) transparent; padding: 2px; }
+.sc-sec { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 10px; }
+.sc-gut { display: grid; gap: 6px; align-content: start; justify-items: start; color: var(--sc-dim); padding-top: 1px; }
+.sc-gauge { display: flex; gap: 2px; }
+.sc-gauge i { width: 7px; height: 11px; border: 1px solid var(--sc-dot); border-radius: 1px; }
+.sc-gauge i.on { background: var(--sc-dim); border-color: var(--sc-dim); }
+.sc-hot .sc-gauge i.on { background: var(--sc-hot); border-color: var(--sc-hot); }
+.sc-hot .sc-n { color: var(--sc-ink); }
+.sc-head { color: var(--sc-ink); display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.sc-pat { color: var(--sc-dim); padding: 0 5px; border: 1px solid transparent; border-radius: 3px; }
+.sc-hot .sc-pat { color: var(--sc-ink); background: var(--sc-line); border-color: var(--sc-dot); }
+.sc-path { color: var(--sc-dim); overflow-wrap: anywhere; }
+.sc-body { display: grid; gap: 4px; min-width: 0; }
+/* the page is shown small, so two or three sections are in view while the ring moves */
+.sc-body > .pg { margin-top: 6px; zoom: var(--sc-zoom, .6); }
+.sc-hot .sc-body > .pg { outline: 2px solid var(--sc-dim); outline-offset: 2px; }
+.sc-fade { animation: sc-fade .14s ease-out 1; }
+@keyframes sc-fade { from { opacity: .25; } }
+.sc-foot { grid-column: 1 / -1; color: var(--sc-dim); padding-top: 12px; }
+
+@media (max-width: 900px) {
+  .sc { grid-template-columns: minmax(0, 1fr); padding: 10px; }
+  .sc-map { z-index: 2; background: var(--sc-bg); margin: 0 -10px; padding: 0 10px 2px; }
+  .sc-host { aspect-ratio: auto; height: 340px; }
+  .sc-page { max-height: none; overflow: visible; padding-top: 10px; }
+  /* one line per section: number, gauge, name; the path and the section under it, full width */
+  .sc-sec { grid-template-columns: auto minmax(0, 1fr); gap: 4px 8px; align-items: center; }
+  .sc-gut { display: flex; gap: 8px; align-items: center; padding: 0; }
+  .sc-body { display: contents; }
+  .sc-path, .sc-body > .pg { grid-column: 1 / -1; }
+}
+@media (max-width: 600px) { .sc-host { height: 240px; } }
+@media (prefers-reduced-motion: reduce) {
+  .sc-host.fresh .dm-halo, .sc-fade { animation: none; }
+}
