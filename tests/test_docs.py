@@ -430,7 +430,7 @@ class JudgeFirstLanding(unittest.TestCase):
             self.assertIn(s, t, s)
         self.assertEqual(t.count('verified 9 Dec 2026'), 3)
         self.assertNotIn('13 of 210', t)  # the FDA dairy-free sampling is cross-contact, which Whyform cannot catch
-        self.assertNotRegex(t + read('docs', 'js', 'landing.js'), '[\u2013\u2014]')
+        self.assertNotRegex(t + read('docs', 'js', 'landing.js') + read('docs', 'css', 'landing.css'), '[\u2013\u2014]')
 
     def test_hero_never_says(self):
         t, js = read('docs', 'index.html'), read('docs', 'js', 'landing.js')

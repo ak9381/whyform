@@ -212,28 +212,50 @@ html[data-live="false"] .live-only, html[data-live="true"] .wait-only { display:
 
 /* ---------- judge first: the hero is the product, live, with the proof beside it ---------- */
 /* Two screens: a dark stage (the canvas tokens of smart.css) and the hood, a paper column. */
-.bar { border-bottom: 1px solid var(--wf-line); }
+.bar { background: #14110f; border-bottom: 1px solid #3a3531; } /* header and stage are one dark surface; the hood is the paper beside it */
+.bar .logo { color: #ece7e1; }
+.bar .pill.ghost, .bar .hood-toggle { background: none; color: #ece7e1; border-color: #5a534c; }
+.bar .pill.ghost:hover, .bar .hood-toggle:hover { background: #2a2521; }
+.bar .pill.dark, .bar .hood-toggle[aria-pressed="true"] { background: #ece7e1; color: #14110f; border-color: #ece7e1; }
+.bar :focus-visible { outline-color: #ece7e1; }
+.bar .hood-toggle:disabled { opacity: .5; cursor: default; }
 main > section.hero { max-width: none; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); }
 :root[data-hood="open"] main > section.hero { grid-template-columns: minmax(0, 62fr) minmax(0, 38fr); }
+/* the split is there from first paint where the hood opens by default, so nothing moves when it mounts */
+@media (min-width: 1280px) { :root:not([data-hood]) main > section.hero { grid-template-columns: minmax(0, 62fr) minmax(0, 38fr); } }
+.hood-wait { display: none; margin: 0; padding: 20px; gap: 6px; font: 12px/1.5 var(--mono); color: var(--wf-ink-soft); }
+.hood-wait b { font: 400 28px/1.1 var(--serif); color: var(--wf-ink); }
+@media (min-width: 1280px) { .hood-wait { display: grid; } }
 .stage { --sc-bg: #14110f; --sc-ink: #ece7e1; --sc-dim: #a39a90; --sc-line: #3a3531; --sc-hot: #e2533c; --sc-ok: #4fb39f;
-  background: var(--sc-bg); color: var(--sc-ink); padding: 30px 28px 22px 40px; min-width: 0; }
+  background: var(--sc-bg); color: var(--sc-ink); padding: 22px 28px 20px 40px; min-width: 0; }
 .stage :focus-visible { outline-color: var(--sc-ink); }
-.stage h1 { font: 400 clamp(38px, 4.5vw, 68px)/.98 var(--serif); letter-spacing: -.015em; margin: 0 0 14px; }
+.stage-top { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: end; gap: 8px 44px; margin-bottom: 18px; }
+.stage-side { display: grid; gap: 8px; max-width: 36ch; padding-bottom: 5px; }
+.stage h1 { font: 400 56px/.98 var(--serif); letter-spacing: -.015em; margin: 0; }
 .stage h1 .red { color: var(--sc-hot); }
-.stage-say { margin: 0 0 4px; font-size: 14px; color: var(--sc-dim); display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+.stage-say { margin: 0; font-size: 13.5px; line-height: 1.4; color: var(--sc-dim); display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
 .stage-chip, .stage-chips span { font: 500 12px/1 var(--sans); color: var(--sc-ink); border: 1px solid var(--sc-line); border-radius: 999px; padding: 6px 11px; white-space: nowrap; }
 .stage-chip::before, .stage-chips span::before { content: ''; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--sc-ok); margin-right: 8px; }
-.stage .lede { font: 400 21px/1.3 var(--sans); color: var(--sc-ink); margin: 0 0 20px; }
+.stage .lede { font: 400 19px/1.3 var(--sans); color: var(--sc-ink); margin: 0; text-wrap: balance; }
 .lp-tabs { display: none; }
 
 /* the canvas fills the stage: map and ring on the left with the swap under it, the page it designs on the right */
-.lp-panel .sc { padding: 0; border-radius: 0; background: none; grid-template-columns: minmax(0, 1.08fr) minmax(0, .92fr); grid-template-rows: auto auto auto 1fr; gap: 0 22px;
-  --sc-page-h: max(430px, calc(100svh - 384px)); }
+.lp-panel .sc { padding: 0; border-radius: 0; background: none; grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); grid-template-rows: auto auto auto 1fr; gap: 0 22px;
+  --sc-page-h: max(400px, calc(100svh - 330px)); }
 .lp-panel .sc-map { grid-column: 1; grid-row: 1; position: static; }
 .lp-panel .sc-page { grid-column: 2; grid-row: 1 / span 4; }
-.lp-panel .sc-host { background: radial-gradient(120% 90% at 50% 40%, #1c1815, var(--sc-bg)); }
+.lp-panel .sc-host { background: radial-gradient(120% 90% at 50% 40%, #211c18, var(--sc-bg)); border-color: #4a443e; }
+/* the map is the picture: brighter points, the sections the ring holds in ink, a ring of about 40 px */
+.lp-panel .dm-dark .dm-dot { fill: #8d847a; }
+.lp-panel .dm-dark .dm-dot.on { fill: var(--sc-ink); r: 6; }
+.lp-panel .dm-halo { r: calc(20px * var(--dm-k, 1.5)); stroke-width: calc(1.6px * var(--dm-k, 1.5)); }
+.lp-panel .dm-core { r: calc(6px * var(--dm-k, 1.5)); }
+.lp-panel .dm-dial-bg { opacity: .95; }
+/* a rewritten line is seen, not read: larger on the small page card */
+.lp-panel .pg-new { font-size: 1.45em; line-height: 1.25; }
+.lp-panel .pg-badges li.gone { font-size: 1.3em; border-width: 2px; }
 /* while the graph loads: the map's box with the ring waiting in it, so nothing jumps when the canvas arrives */
-#canvas:not(.sc) { width: 52%; aspect-ratio: 10 / 7; border: 1px solid var(--sc-line); border-radius: 6px; display: grid; place-items: center; align-content: center; gap: 14px; margin-bottom: 8px; font: 12px/1.5 var(--mono); }
+#canvas:not(.sc) { width: 62.5%; aspect-ratio: 10 / 7; border: 1px solid var(--sc-line); border-radius: 6px; display: grid; place-items: center; align-content: center; gap: 14px; margin-bottom: 8px; font: 12px/1.5 var(--mono); }
 #canvas:not(.sc)::before { content: ''; width: 26px; height: 26px; border-radius: 50%; border: 1.6px solid var(--sc-hot); background: rgba(226, 83, 60, .12); }
 #canvas:not(.sc) .sc-status { padding: 0 12px; text-align: center; display: block; min-height: 0; }
 #canvas:not(.sc) a { color: var(--sc-ink); }
@@ -250,23 +272,28 @@ main > section.hero { max-width: none; padding: 0; display: grid; grid-template-
 .lp-last .hood-status { color: var(--sc-dim); }
 .lp-last button { font: 18px/1 var(--mono); color: var(--sc-ink); background: none; border: 1px solid var(--sc-line); border-radius: 999px; width: 30px; height: 30px; cursor: pointer; }
 :root[data-hood="closed"] .lp-last { display: inline-flex; }
-.lp-out { margin-top: 12px; padding: 10px 0 2px 12px; border-left: 2px solid var(--sc-hot); display: grid; gap: 5px; color: var(--sc-dim); }
+.lp-out { margin-top: 12px; padding-left: 12px; border-left: 2px solid var(--sc-hot); display: grid; gap: 3px; color: var(--sc-dim); }
 .lp-out[hidden] { display: none; }
 .lp-out a { color: var(--sc-ink); text-underline-offset: 3px; }
-.so-n { font: 400 15px/1.3 var(--sans); color: var(--sc-ink); }
-.so-n b { font: 400 26px/1 var(--serif); margin-right: 6px; }
-.so-path { color: var(--sc-ink); }
-.so-path i { color: var(--sc-hot); font-style: normal; }
+.so-n { font: 400 15px/1.2 var(--sans); color: var(--sc-ink); display: flex; align-items: baseline; gap: 10px; }
+.so-n b { font: 400 44px/.9 var(--serif); color: var(--sc-hot); }
+.so-path { color: var(--sc-ink); font-size: clamp(10.5px, .82vw, 12.5px); white-space: nowrap; overflow-x: auto; scrollbar-width: none; }
+.so-path i, .so-src i { color: var(--sc-hot); font-style: normal; }
 .so-path b { color: var(--sc-hot); font-weight: 500; }
-.so-impact { color: var(--sc-ink); }
-.lp-measured { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--sc-line); }
+.so-src { font-size: 11px; }
+.lp-measured { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--sc-line); }
 .lp-m { font: 400 clamp(19px, 1.55vw, 23px)/1.2 var(--serif); color: var(--sc-ink); text-wrap: balance; }
 .lp-tie { font: 12.5px/1.5 var(--sans); color: var(--sc-dim); margin-top: 6px !important; }
 .lp-tie a { color: var(--sc-ink); text-underline-offset: 3px; }
-.stage-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin: 18px 0 0; }
+.stage-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin: 14px 0 0; }
 .stage-chips a { font-size: 13px; color: var(--sc-ink); text-underline-offset: 3px; margin-left: auto; }
 .hero-hood { min-width: 0; }
-@media (min-width: 981px) { .hero-hood .hood { height: 100svh; } }
+/* the hood is quiet paper, one screen high with the stage; its console is preset chips and one result line until a chip is used */
+.hero-hood { background: #f5f2ed; }
+.hero-hood .hood { background: #f5f2ed; --h-wash: #ebe6df; }
+@media (min-width: 981px) { .hero-hood .hood { height: calc(100svh - 57px); } main > section.hero { min-height: calc(100svh - 57px); } }
+.hero-hood .hood:not(.lp-con) :is(.hood-label, textarea, #hoodParams, .hood-row:has([data-h="run"])) { display: none; }
+.hero-hood .hood:not(.lp-con) .hood-out:empty { display: none; }
 @media (prefers-reduced-motion: no-preference) { .lp-btn, .lp-hop { transition: background-color .2s, color .2s, border-color .2s; } }
 
 /* bands: one heading pattern, left aligned, the second line in red */
@@ -307,16 +334,21 @@ main > section.hero { max-width: none; padding: 0; display: grid; grid-template-
 @media (max-width: 980px) {
   .bar .hood-toggle { display: none; } /* the tabs do this job */
   .stage { padding: 20px 16px 18px; }
-  .stage h1 { font-size: clamp(34px, 9.6vw, 56px); margin-bottom: 10px; }
-  .stage .lede { font-size: 17px; margin-bottom: 12px; }
+  .stage-top { grid-template-columns: minmax(0, 1fr); margin-bottom: 12px; }
+  .stage-side { max-width: none; padding: 0; gap: 6px; }
+  .stage h1 { font-size: clamp(34px, 9.6vw, 56px); }
+  .stage .lede { font-size: 17px; }
   .lp-tabs { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--sc-line); border-radius: 999px; padding: 3px; margin-bottom: 12px; }
-  .lp-tabs button { font: 500 14px/1 var(--sans); color: var(--sc-dim); background: none; border: 0; border-radius: 999px; padding: 10px; cursor: pointer; }
+  .lp-tabs button { font: 500 14px/1 var(--sans); color: var(--sc-dim); background: none; border: 0; border-radius: 999px; padding: 10px; min-height: 44px; cursor: pointer; }
+  .lp-tabs button:disabled { opacity: .5; cursor: default; }
+  .lp-last button { width: 44px; height: 44px; }
   .lp-tabs button[aria-selected="true"] { background: var(--sc-ink); color: var(--sc-bg); }
   .lp-last { display: inline-flex; }
   :root[data-hood="open"] main > section.hero { grid-template-columns: minmax(0, 1fr); }
   :root[data-hood="open"] #product { display: none; }
   /* the hood is the second tab here, in the page, not a sheet over it */
   .hero-hood .hood { position: static; max-height: none; z-index: auto; border-top: 0; border-radius: 0; box-shadow: none; padding-top: 4px; }
+  :root:not([data-hood="open"]) .hero-hood { display: none; }
   .hero-hood .hood-head { position: static; }
   .hero-hood .hood-close { display: none; }
   .who-cards, .build, .how-cards { grid-template-columns: 1fr; }
@@ -339,7 +371,10 @@ main > section.hero { max-width: none; padding: 0; display: grid; grid-template-
   .lp-hop { grid-column: 2; font-size: 11px; padding: 4px 9px; }
   .lp-last { grid-column: 1 / -1; grid-row: 3; justify-self: stretch; justify-content: space-between; min-width: 0; display: flex; margin-left: 0; }
   .lp-last #lastSlot, .lp-last .hood-status { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .lp-last button { flex: none; width: 44px; height: 36px; }
+  .lp-last button { flex: none; }
+  .so-path { white-space: normal; font-size: 12px; }
   .lp-btn { min-height: 44px; }
   .rc { padding: 14px 14px 16px; }
 }
+#canvas:not(.sc) ~ .lp-swap .lp-last { display: none; } /* no query yet */
+.hero-hood .hood-head { background: #f5f2ed; }

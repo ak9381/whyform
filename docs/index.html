@@ -17,7 +17,7 @@
 <header class="bar">
   <a class="logo" href="./" aria-label="Whyform"><img src="img/mark.svg" alt="" width="28" height="28"><span class="logo-w">Whyform</span></a>
   <span class="spacer"></span>
-  <span id="hoodSlot"></span>
+  <span id="hoodSlot"><button type="button" class="hood-toggle" disabled>Under the hood</button></span>
   <a class="pill small ghost" href="app.html?mock=1">Watch it build</a>
   <a class="pill dark small" href="studio.html">Open the studio</a>
 </header>
@@ -27,14 +27,16 @@
     <div class="stage">
       <div class="stage-top">
         <h1 id="heroTitle">Build your website and ads<br><span class="red">from your domain.</span></h1>
-        <p class="stage-say"><span class="stage-chip">Food pack today</span> <span class="reader">For a small food brand with no designer and a recipe that changes.</span></p>
-        <p class="lede">Drag to design. Change a fact and the claims follow.</p>
+        <div class="stage-side">
+          <p class="lede">Drag to design. Change a fact and the claims follow.</p>
+          <p class="stage-say"><span class="stage-chip">Food pack today</span> <span class="reader">For a small food brand with no designer and a recipe that changes.</span></p>
+        </div>
       </div>
       <div class="lp-tabs" role="tablist" aria-label="Product and proof">
-        <button type="button" role="tab" id="tabProduct" aria-controls="product" aria-selected="true">Product</button>
-        <button type="button" role="tab" id="tabHood" aria-controls="hoodHost" aria-selected="false" tabindex="-1">Under the hood</button>
+        <button type="button" role="tab" id="tabProduct" aria-controls="product" aria-selected="true" disabled>Product</button>
+        <button type="button" role="tab" id="tabHood" aria-controls="hoodHost" aria-selected="false" tabindex="-1" disabled>Under the hood</button>
       </div>
-      <div class="lp-panel" id="product" role="group" aria-label="The product, live: drag the ring to change the layout, or swap an ingredient">
+      <div class="lp-panel" id="product" role="tabpanel" aria-label="The product, live: drag the ring to change the layout, or swap an ingredient">
         <div id="canvas"><p class="sc-status" role="status">Loading the graph · relate-wasm 1.5.0</p></div>
         <div class="lp-swap" id="swapRow">
           <button class="lp-btn" id="swapBtn" type="button" disabled>Swap pea for whey</button>
@@ -50,7 +52,7 @@
         <p class="stage-chips"><span>Fictional brand, real ingredient data</span><span>Runs in your tab. No key.</span><a href="studio.html?demo=design">Design your own</a></p>
       </div>
     </div>
-    <div class="hero-hood" id="hoodHost" role="tabpanel" aria-labelledby="tabHood"></div>
+    <div class="hero-hood" id="hoodHost" role="tabpanel" aria-labelledby="tabHood"><p class="hood-wait" id="hoodWait"><b>Under the hood</b><span role="status">Loading the graph</span></p></div>
   </section>
 
   <section class="who band" aria-labelledby="whoTitle">

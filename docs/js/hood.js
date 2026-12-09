@@ -326,7 +326,8 @@ const TEMPLATE = `
   <p class="hood-out" data-h="out" role="status"></p>
   <div class="hood-table" data-h="table" tabindex="0" role="region" aria-label="Query result" hidden></div>
   <p class="hood-say hood-plain" data-h="plain" hidden></p>
-  <p class="hood-note">Runs in this tab on its own copy. Nothing typed here is sent anywhere. Presets run on this page's engine, as the engine runs them. Typed queries get the hosted MCP server's limits and run on a second copy in a worker, kept in step by replaying this page's writes; one that passes 2 s is ended.</p>
+  <p class="hood-note">Runs in this tab on its own copy. Nothing typed here is sent anywhere.</p>
+  <details class="hood-note"><summary>How queries run</summary>Presets run on this page's engine, as the engine runs them. Typed queries get the hosted MCP server's limits and run on a second copy in a worker, kept in step by replaying this page's writes; one that passes 2 s is ended.</details>
 </section>
 <section class="hood-block" aria-labelledby="hoodImpH">
   <h3 id="hoodImpH">Impact</h3>
@@ -489,10 +490,12 @@ export function mountHood(host, opts) {
     if (e) {
       $('nowAction').textContent = e.times > 1 ? `${e.action} ×${e.times}` : e.action;
       $('nowNums').textContent = nowLine(e);
-      const all = e.stmts.map(s => s.text.trim() + (s.params ? `\n// ${paramsText(s.params)}` : '') + (s.error ? `\n// ${s.error}` : '')).join('\n\n')
+      const one = s => s.text.trim() + (s.params ? `\n// ${paramsText(s.params)}` : '') + (s.error ? `\n// ${s.error}` : '');
+      const lead = e.stmts.reduce((a, s) => (s.text.length > a.text.length ? s : a), e.stmts[0]); // closed, Now leads with the action's longest statement, not a one-line lookup
+      const all = e.stmts.map(one).join('\n\n')
         + (e.cut ? `\n\n// ${plural(e.cut, 'more statement')} not kept` : '') + (e.times > 1 ? `\n\n// the last of ${e.times} repeats` : '');
       const lines = all.split('\n');
-      $('nowCy').innerHTML = cypherHtml(showAll ? all : lines.slice(0, 3).join('\n'));
+      $('nowCy').innerHTML = cypherHtml(showAll ? all : (lead ? one(lead) : all).split('\n').slice(0, 3).join('\n'));
       $('showAll').hidden = lines.length <= 3;
       $('showAll').textContent = showAll ? 'Show less' : 'Show all';
       $('showAll').setAttribute('aria-expanded', String(showAll));

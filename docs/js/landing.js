@@ -28,6 +28,7 @@ const wf = await Whyform.load({ graphUrl: 'data/graph.json', wasmUrl: 'vendor/re
   console.error(err);
   $('#canvas').innerHTML = `<p class="sc-status" role="status">${TEXT.failed} <a href="studio.html">Open the studio</a></p>`;
   $('#cgOut').textContent = TEXT.failed;
+  $('#hoodWait span').textContent = TEXT.failed; // the tabs and the header toggle stay disabled: there is no hood to show
   return null;
 });
 
@@ -38,10 +39,14 @@ function setupHero() {
   const tabs = [$('#tabProduct'), $('#tabHood')];
   const tab = open => tabs.forEach((t, i) => { t.setAttribute('aria-selected', String(Boolean(i) === open)); t.tabIndex = Boolean(i) === open ? 0 : -1; });
   const hood = mountHood($('#hoodHost'), { wf, pid: P, viewer: V, live: LIVE, onReset: () => undo(), onToggle: tab }); // mounted before the page's first write
-  $('#hoodSlot').append(hood.toggle);
+  $('#hoodWait').remove();
+  $('#hoodSlot').replaceChildren(hood.toggle);
+  // the console opens to its text area on first use; until then it is its preset chips and one result line
+  hood.el.querySelector('[data-h="presets"]').addEventListener('click', () => hood.el.classList.add('lp-con'), { once: true });
   $('#lastSlot').append(hood.status);
   tab(!hood.el.hidden);
   tabs.forEach((t, i) => {
+    t.disabled = false;
     t.addEventListener('click', () => hood.open(Boolean(i)));
     t.addEventListener('keydown', ev => { if (ev.key === 'ArrowRight' || ev.key === 'ArrowLeft') { hood.open(!i); tabs[1 - i].focus(); } });
   });
@@ -54,25 +59,25 @@ function setupHero() {
   $('#canvas').append($('#swapRow'), $('#swapOut'), $('#measured')); // one panel: the swap sits under the ring, beside the page
   $('#howN').textContent = `${pts.length.toLocaleString('en-US')} real`;
   performance.mark('whyform-first-drag'); // the ring can be dragged from here (read back in the Chrome check)
-  $('#howN').textContent = sc.map.points?.length ? sc.map.points.length.toLocaleString('en-US') + ' real' : 'real';
 
   const btn = $('#swapBtn'), out = $('#swapOut');
+  const low = s => s[0].toLowerCase() + s.slice(1);
+  // One picture: the count, the red path on one line, where it comes from. The impact walk and the cross-layer statement are in the hood beside it.
   const paint = () => {
     const s = story;
     btn.textContent = s ? 'Undo' : 'Swap pea for whey';
     $('#product').dataset.swapped = String(Boolean(s));
     out.hidden = !s;
     if (!s) return;
-    const n = s.res.lines.length, k = s.res.untouched_approved.length, row = s.proof ? hood.core.cross?.rows[0] : null;
-    const src = s.src ? (s.src.url ? `<a href="${esc(s.src.url)}" target="_blank" rel="noopener noreferrer">${esc(s.src.text[0].toLowerCase() + s.src.text.slice(1))}</a>` : esc(s.src.text[0].toLowerCase() + s.src.text.slice(1))) : '';
-    const steps = [...s.chain.map(id => `<span title="${esc(id)}">${esc(nice(id))}</span>`), s.found ? `<b>carries ${esc(nice(s.found))}</b>` : '', src, row ? esc(approvalWords(row)) : ''].filter(Boolean);
-    out.innerHTML = `<p class="so-n"><b>${n} line${n === 1 ? '' : 's'} rewritten.</b> ${k} kept.</p>
-      <p class="so-path">${steps.join(' <i aria-hidden="true">→</i> ')}</p>
-      ${s.moved ? '<p>The diet answer moved to the bottom.</p>' : ''}
-      ${s.proof && hood.core.impactResult ? `<p class="so-impact">${esc(hood.core.impactResult.text)}</p>` : ''}
-      ${s.proof && hood.core.cross ? `<p class="so-cross">${esc(hood.core.cross.text)}</p>` : ''}
-      <p><a href="studio.html?demo=whey">See each rewritten line in the studio</a></p>`;
+    const n = s.res.lines.length, k = s.res.untouched_approved.length;
+    const src = s.src ? (s.src.url ? `<a href="${esc(s.src.url)}" target="_blank" rel="noopener noreferrer">${esc(low(s.src.text))}</a>` : esc(low(s.src.text))) : '';
+    const hop = ' <i aria-hidden="true">→</i> ';
+    out.innerHTML = `<p class="so-n"><b>${n}</b> <span>line${n === 1 ? '' : 's'} rewritten. ${k} kept.${s.moved ? ' The diet answer moved to the bottom.' : ''}</span></p>
+      <p class="so-path">${[...s.chain.map(id => `<span title="${esc(id)}">${esc(nice(id))}</span>`), ...(s.found ? [`<b>carries ${esc(nice(s.found))}</b>`] : [])].join(hop)}</p>
+      <p class="so-src">${src}<span id="soBy"></span> <a href="studio.html?demo=whey">See each rewritten line in the studio</a></p>`;
   };
+  // The last step of the path, once the cross-layer statement has answered: who let the source in.
+  const proof = () => { const row = hood.core.cross?.rows[0], by = $('#soBy'); if (row && by) by.innerHTML = ` <i aria-hidden="true">→</i> ${esc(approvalWords(row))}.`; };
   // Also the hood's Reset: synchronous, and it puts the button back.
   function undo() {
     if (!story) return;
@@ -91,12 +96,13 @@ function setupHero() {
     });
     if (story.found) $('#hop2').textContent = `${story.chain.length - 1} hops: ${nice(story.found)}.`;
     sc.refresh({ changed: new Set(story.res.lines.map(l => l.claim)), old: story.old }); // a drag after the swap keeps the swapped facts
+    sc.el.page.scrollTop = 0; // the badges and the first rewritten line are at the top of the page card
     paint();
   }
   btn.addEventListener('click', () => {
     if (story) undo(); else swap();
     const mine = story;
-    hood.swapped().then(() => { if (mine && story === mine) { mine.proof = true; paint(); } }).catch(console.error); // the cross-layer statement, then the impact walk
+    hood.swapped().then(() => { if (mine && story === mine) proof(); }).catch(console.error); // the cross-layer statement, then the impact walk
   });
   btn.disabled = false;
 }
