@@ -1,7 +1,8 @@
 // whyform-app: the hosted beta API. The logic lives in app.js (tested in Node); this file only binds it to
 // SQLite-backed Durable Objects. Secrets (set by the owner with wrangler): ANTHROPIC_API_KEY, TURNSTILE_SECRET, ADMIN_TOKEN.
 import { DurableObject } from 'cloudflare:workers';
-import { AccountsCore, app } from './app.js';
+import { AccountsCore } from './app.js';
+import { worker } from './mcp.js';
 import { RunCore } from './run.js';
 
 export class Accounts extends DurableObject {
@@ -20,6 +21,10 @@ export class Accounts extends DurableObject {
   locked(ip) { return this.core.locked(ip); }
   addInvite(hash) { return this.core.addInvite(hash); }
   setPaused(paused) { return this.core.setPaused(paused); }
+  limit(key, max) { return this.core.limit(key, max); }
+  mcpGate(ip, runId, tool, seen) { return this.core.mcpGate(ip, runId, tool, seen); }
+  mcpStart(ip, runId) { return this.core.mcpStart(ip, runId); }
+  seen(hash, ip) { return this.core.seen(hash, ip); }
 }
 
 // One object per run: receipts in its SQLite storage, the hosted plan pass on an alarm (run.js).
@@ -35,8 +40,11 @@ export class Run extends DurableObject {
   approve(body) { return this.core.approve(body); }
   recordFetch(token, url) { return this.core.recordFetch(token, url); }
   submitPlan(token, plan) { return this.core.submitPlan(token, plan); }
+  newSecret(token) { return this.core.newSecret(token); }
+  importApproved(token) { return this.core.importApproved(token); } // Task 58 fills these in
+  check(token) { return this.core.check(token); }
   wipe() { return this.core.wipe(); }
   alarm() { return this.core.alarm(); }
 }
 
-export default app;
+export default worker; // POST /mcp (mcp.js), everything else app.js

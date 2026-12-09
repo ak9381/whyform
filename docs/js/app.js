@@ -436,7 +436,7 @@ function sentVerdicts(run) {
 const STAMP = { approve: ['Approved', ''], reject: ['Set aside', 'aside'], ask: ['Asked', 'asked'] };
 const buttons = id => `<button class="pill small dark" type="button" data-d="approve" aria-label="Approve ${esc(id)}">Approve <kbd>A</kbd></button>
   <button class="pill small" type="button" data-d="reject" aria-label="Reject ${esc(id)}">Reject <kbd>R</kbd></button>
-  ${st.mcp ? '' : `<button class="pill small ghost" type="button" data-d="ask" aria-label="Ask about ${esc(id)}">Ask</button>`}`;
+  <button class="pill small ghost" type="button" data-d="ask" aria-label="Ask about ${esc(id)}">Ask</button>`;
 function tagHtml(s) {
   if (!s.counted) return `<p class="tag off" data-item="${esc(s.source_id)}"><span class="mono">${esc(s.source_id)}</span> <span class="mono">${esc(host(s.url))}, ${s.fetch ? esc(s.fetch.status) : 'not fetched'}, not used</span></p>`;
   const loads = s.mapping ? `Loads ${s.mapping.feeds_facts.join(', ') || 'no fact'} with ${s.mapping.tool}. Approve covers the source and its fields.` : 'Nothing from it is imported.';
@@ -542,7 +542,7 @@ function foot() {
   $('#loadBtn').disabled = approved === 0;
   $('#loadBtn').classList.toggle('red', done && approved > 0);
   const notes = [...st.verdicts.values()].some(v => v.decision !== 'approve');
-  $('#revise').hidden = st.mcp || !notes || (st.run.left?.revises ?? 0) < 1;
+  $('#revise').hidden = !notes || ((st.mcp ? st.run.left?.submits : st.run.left?.revises) ?? 0) < 1; // MCP: the client resubmits
   if (done && !was && approved > 0 && !still()) pulse();
 }
 // the last verdict: every approved edge pulses once, from the centre outward
@@ -616,7 +616,10 @@ async function loadGraph() {
 }
 
 // ---------- use your own Claude ----------
-const MCP_URL = `${APP_ORIGIN}/mcp`;
+// The connect code: random per page load and only in this page's snippet, so the server can say "a call carrying it
+// arrived" (GET /api/mcp/seen) and nothing about anyone else's runs.
+const CONNECT = [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, '0')).join('');
+const MCP_URL = `${APP_ORIGIN}/mcp?c=${CONNECT}`;
 $('#snipCode').textContent = `claude mcp add --transport http whyform-agent ${MCP_URL}`;
 $('#snipDesk').textContent = JSON.stringify({ mcpServers: { 'whyform-agent': { command: 'npx', args: ['-y', 'mcp-remote', MCP_URL] } } }, null, 2);
 const tabs = [...document.querySelectorAll('[role=tab]')];
@@ -632,13 +635,27 @@ tabs.forEach((t, i) => {
     if (d) { const n = tabs[(i + d + tabs.length) % tabs.length]; pick(n); n.focus(); }
   });
 });
-// Copying draws the edge halfway. Task 60: when the server reports this owner's first MCP call, add .done to #shake.
+// Copying draws the edge halfway. When a call carrying this page's connect code reaches /mcp, the edge completes.
+let watching = false;
+async function watchConnect(until = Date.now() + 10 * 60 * 1000) {
+  if (!HEX32.test(CONNECT) || Date.now() > until) return void (watching = false);
+  try {
+    const r = await fetch(`${APP_ORIGIN}/api/mcp/seen?c=${CONNECT}`);
+    if (r.ok && (await r.json()).seen) {
+      $('#shake').classList.add('done');
+      $('#shakeLine').textContent = 'Your AI client reached Whyform. Ask it to plan a food page.';
+      return void (watching = false);
+    }
+  } catch { /* offline: try again */ }
+  setTimeout(() => watchConnect(until), 3000);
+}
 document.querySelectorAll('[data-copy]').forEach(b => b.addEventListener('click', async () => {
   try {
     await navigator.clipboard.writeText($(`#${b.dataset.copy}`).textContent);
     b.textContent = 'Copied';
     $('#shake').classList.add('on');
     $('#shakeLine').textContent = 'Copied. Waiting for your first call.';
+    if (!watching && !MOCK) watching = true, watchConnect();
   } catch {
     b.textContent = 'Select and copy';
   }
@@ -690,6 +707,7 @@ const relabel = p => JSON.parse(JSON.stringify(p).replaceAll('"proposed_by":"cla
 // ---------- start ----------
 if (MOCK) $('#sample').hidden = false;
 if (st.mcp) document.querySelectorAll('#rail [data-s=gate], #rail [data-s=brief]').forEach(li => li.remove()); // the client wrote the brief
+if (st.mcp) $('#revise .soft').textContent = 'Set something aside? Your AI client can send a new plan.', $('#reviseBtn').textContent = 'Ask your AI client to revise';
 resetGraph();
 if (st.mcp) startPolling();
 else {

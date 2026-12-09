@@ -4,8 +4,8 @@
 // reach a model request or a run file. planner.js (hosted Claude) and the MCP agent (Task 60) both use it.
 
 export const HOSTS = ['api.fda.gov', 'world.openfoodfacts.org', 'wiki.openfoodfacts.org', 'schema.org'];
-const HOST_SUFFIX = '.fda.gov';
-const GITHUB = { 'github.com': '/openfoodfacts/', 'raw.githubusercontent.com': '/openfoodfacts/' };
+export const HOST_SUFFIX = '.fda.gov';
+export const GITHUB = { 'github.com': '/openfoodfacts/', 'raw.githubusercontent.com': '/openfoodfacts/' };
 export const CAP_BYTES = 2 * 1024 * 1024;
 export const TIMEOUT_MS = 10_000;
 export const USER_AGENT = 'whyform-builder/1.0';

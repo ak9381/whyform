@@ -15,7 +15,8 @@ export const STATES = ['new', 'planning', 'planned', 'approved', 'imported', 'co
 export const MCP_BY = 'client model via MCP';
 const DECISIONS = ['approve', 'reject', 'use', 'ask'];
 export const NO_USE = 'Naming a new source is not open yet. Reject with a reason instead.'; // PROD-PLAN 3: no owner-named hosts on Friday
-const OPEN = ['new', 'planning', 'planned']; // an MCP run still takes fetches and plans
+const OPEN = ['new', 'planning', 'planned'];
+export const OPENS_SOON = 'Loading into Relate opens soon. Your approvals are saved.'; // an MCP run still takes fetches and plans
 const pad = n => String(n).padStart(3, '0');
 const round6 = x => Math.round(x * 1e6) / 1e6;
 const planSha = p => sha256(runFile(p)); // of the plan.json bytes the CLI would write
@@ -183,7 +184,7 @@ export class RunCore {
     run.status = state, meta.pass = false;
     if (error) meta.error = error, meta.events.push({ at: this.stamp(), step: state, text: error });
     await this.store.put({ 'run.json': run, meta });
-    if (run.planner === 'hosted') await this.accounts?.finish(id);
+    await this.accounts?.finish(id); // a hosted run's code slot, or an MCP run's address slot
     await this.log('end', id, state, state);
   }
 
@@ -262,28 +263,31 @@ export class RunCore {
       }
     }
     if (next === 'revise') {
-      if (run.planner === 'mcp') return no(409, 'Your AI client revises this plan. Ask it to submit a new one.');
-      if (meta.revises >= CAPS.revisesPerRun) return no(409, 'This run has used its one revise.');
+      const mcp = run.planner === 'mcp'; // an MCP revise reopens submit_plan for the client; its submits are the cap
+      if (mcp ? meta.submits >= CAPS.mcpSubmits : meta.revises >= CAPS.revisesPerRun) {
+        return no(409, mcp ? 'Your AI client has used its plan submits. Approve what you can.' : 'This run has used its one revise.');
+      }
       if (!current.some(l => l.decision !== 'approve')) return no(409, 'Add a reject, use or ask note before you revise.');
       run.status = 'planning', meta.revises++;
     }
     meta.asks = asks;
     if (add.length) meta.events.push({ at, step: 'approvals', text: `${add.length} decisions recorded.` });
     await this.store.put({ 'approvals.jsonl': all, 'run.json': run, meta });
-    if (next === 'revise') await this.store.setAlarm(this.now());
+    if (next === 'revise' && run.planner === 'hosted') await this.store.setAlarm(this.now());
     if (next === 'approve') await this.end(run.id, 'approved');
     return { ok: true, state: next === 'approve' ? 'approved' : run.status, added: add.length };
   }
 
   // ---- MCP (Task 60 wires these to tools): no model, no money ----
 
-  async mcp(token) {
+  // any: also past approval (status, link, import and check), not only while the run takes fetches and plans.
+  async mcp(token, any = false) {
     const h = typeof token === 'string' ? await sha256(token) : null; // before the reads: callers write meta back with no other await between
     const run = await this.store.get('run.json');
     if (!run || run.planner !== 'mcp') return no(404, NO_RUN);
     const meta = await this.store.get('meta');
     if (!h || h !== meta.token) return no(401, 'That run key is not valid.');
-    if (!OPEN.includes(run.status)) return no(409, 'This plan is approved. It takes no more fetches or plans.');
+    if (!any && !OPEN.includes(run.status)) return no(409, 'This plan is approved. It takes no more fetches or plans.');
     return { ok: true, run, meta };
   }
 
@@ -324,7 +328,7 @@ export class RunCore {
     const g = await this.mcp(token);
     if (!g.ok) return g;
     const { run, meta } = g;
-    if (meta.plan_sha && (await this.store.get('approvals.jsonl')).some(l => l.plan_sha === meta.plan_sha)) {
+    if (run.status === 'planned' && (await this.store.get('approvals.jsonl')).some(l => l.plan_sha === meta.plan_sha)) {
       return no(409, 'The owner is reviewing this plan. Wait for their answer.');
     }
     if (meta.submits >= CAPS.mcpSubmits) return no(429, `This run has used its ${CAPS.mcpSubmits} plan submits.`);
@@ -364,6 +368,31 @@ export class RunCore {
     await this.store.put({ ...puts, 'run.json': run, meta: m });
     await this.log('submitPlan', run.id, 'plan', 'planned');
     return { ok: true, state: 'planned', items: planItems(p).length, submits_left: left };
+  }
+
+  // approval_link: a new approval secret for the human. The old link stops working. Only the agent's token asks.
+  async newSecret(token) {
+    const g = await this.mcp(token, true);
+    if (!g.ok) return g;
+    const secret = randomHex(32);
+    g.meta.secret = await sha256(secret);
+    await this.store.put('meta', g.meta);
+    return { ok: true, secret };
+  }
+
+  // ---- Task 58 hooks: hosted import and check. Until Task 58 fills these in, they say so and claim nothing. ----
+
+  async importApproved(token) {
+    const g = await this.mcp(token, true);
+    if (!g.ok) return g;
+    if (g.run.status !== 'approved') return no(409, 'Nothing is approved yet. Give your human the approval link and wait.');
+    return no(501, OPENS_SOON);
+  }
+
+  async check(token) {
+    const g = await this.mcp(token, true);
+    if (!g.ok) return g;
+    return no(501, OPENS_SOON);
   }
 
   async rejectPlan(errors, output, left) {

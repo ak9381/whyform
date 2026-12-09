@@ -12,16 +12,19 @@ export const CAPS = {
   callsPerMinute: 30, failsPerIpHour: 5, startsPerIpDay: 20,
   revisesPerRun: 1, asksPerRun: 3, askChars: 200, mcpFetches: 18, mcpSubmits: 3, // for the Run object (run.js)
   field: 80, note: 600,
+  // MCP agent (mcp.js, PROD-PLAN 2b). keyPerMinute: page polls with an MCP key (one GET every 2 s, plus posts).
+  mcpIpDayRuns: 5, mcpDayRuns: 100, mcpIpActive: 1, mcpIpPerMinute: 60, keyPerMinute: 60, seenPerMinute: 30,
 };
 export const MAX_BODY = 64 * 1024;
 // shortcut: a run that never calls finish() frees its slot after an hour; Task 56 calls finish() when a run ends
 export const ACTIVE_MS = 60 * 60 * 1000;
-const ORIGIN = 'https://whyform.pages.dev', DEV_ORIGIN = 'http://localhost:8790';
+export const ORIGIN = 'https://whyform.pages.dev', DEV_ORIGIN = 'http://localhost:8790';
 const SITEVERIFY = 'https://challenges.cloudflare.com/turnstile/v0/siteverify';
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/, HASH = /^[0-9a-f]{64}$/;
 const BRIEF_FIELDS = ['domain', 'market', 'sells', 'note', 'example_product'], BRIEF_NEEDS = ['domain', 'market', 'sells', 'note'];
 
 const PAUSED = 'Hosted runs are paused.';
+export const MCP_PAUSED = 'Whyform runs are paused. Try again later.';
 const USED_UP = "Today's hosted runs are used up. Try after midnight UTC, or open the recorded run.";
 const BAD_CODE = 'That invite code is not valid.';
 const HUMAN_FAILED = 'The human check failed. Reload the page and try again.';
@@ -30,7 +33,7 @@ export const NO_RUN = 'Run not found.';
 export const sha256 = async s => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))]
   .map(b => b.toString(16).padStart(2, '0')).join('');
 const micro = usd => Math.round(usd * 1e6), usd = m => `$${(m / 1e6).toFixed(2)}`;
-const OK = { ok: true };
+export const OK = { ok: true };
 export const no = (status, message, extra = {}) => ({ ok: false, status, message, ...extra });
 const dayOf = now => new Date(now).toISOString().slice(0, 10);
 const toMidnight = now => 86400 - Math.floor(now / 1000) % 86400;
@@ -46,7 +49,7 @@ export class AccountsCore {
 
   async global() {
     const g = (await this.store.get('global')) ?? { paused: false, usd: 0, day: '', dayUsd: 0, dayRuns: 0, active: {} }, d = dayOf(this.now());
-    return g.day === d ? g : { ...g, day: d, dayUsd: 0, dayRuns: 0 };
+    return g.day === d ? g : { ...g, day: d, dayUsd: 0, dayRuns: 0, mcpRuns: 0 };
   }
 
   async ip(ip) {
@@ -73,13 +76,56 @@ export class AccountsCore {
       await this.store.put(`ip:${ip}`, { ...r, fails: r.fails + 1 });
       return no(401, BAD_CODE);
     }
-    // shortcut: the per-minute count lives in this object's memory and resets if it is evicted; fine at 30 a minute
-    const w = Math.floor(now / 60000), c = this.calls.get(hash);
-    if (this.calls.size > 10000) this.calls.clear();
-    if (!c || c.w !== w) this.calls.set(hash, { w, n: 1 });
-    else if (++c.n > CAPS.callsPerMinute) return no(429, `At most ${CAPS.callsPerMinute} calls a minute per code.`, { retry: 60 });
+    if (!this.limit(hash, CAPS.callsPerMinute).ok) return no(429, `At most ${CAPS.callsPerMinute} calls a minute per code.`, { retry: 60 });
     if (runId && (await this.store.get(`run:${runId}`))?.code !== hash) return no(404, NO_RUN);
     return OK;
+  }
+
+  // At most `max` calls in this clock minute for `key` (callers prefix their keys).
+  // shortcut: the per-minute count lives in this object's memory and resets if it is evicted; fine at these rates
+  limit(key, max) {
+    const w = Math.floor(this.now() / 60000), c = this.calls.get(key);
+    if (this.calls.size > 10000) this.calls.clear();
+    if (!c || c.w !== w) this.calls.set(key, { w, n: 1 });
+    else if (++c.n > max) return no(429, `At most ${max} calls a minute. Wait a minute and try again.`, { retry: 60 });
+    return OK;
+  }
+
+  // ---- MCP agent (mcp.js): no code, no money. Keys: mcpip:<ip>, run:<id> = { mcp: ip }, seen:<sha256> ----
+
+  // Every POST /mcp: 60 a minute per address, 30 tool calls a minute per run, the kill switch for tool calls, and the
+  // connect line's mark (seen: the SHA-256 of the page's connect code, when the client's URL carries one).
+  async mcpGate(ip, runId, tool, seen) {
+    const lim = this.limit(`mcpip:${ip}`, CAPS.mcpIpPerMinute);
+    if (!lim.ok) return lim;
+    // shortcut: a seen mark the page never reads stays stored (one small key per connect code); add a sweep if they pile up
+    if (seen && HASH.test(seen) && !(await this.store.get(`seen:${seen}`))) await this.store.put(`seen:${seen}`, 1);
+    if (tool && (await this.global()).paused) return no(503, MCP_PAUSED);
+    return runId ? this.limit(`mcp:${runId}`, CAPS.callsPerMinute) : OK;
+  }
+
+  // start_run: 5 runs per address a day, 100 a day in all, 1 open per address. Nothing is spent, so no money caps.
+  async mcpStart(ip, runId) {
+    const now = this.now(), g = await this.global(), d = dayOf(now), r = (await this.store.get(`mcpip:${ip}`)) ?? {};
+    if (g.paused) return no(503, MCP_PAUSED);
+    const mine = { d, runs: r.d === d ? r.runs : 0, active: r.active ?? {} };
+    if (prune(mine.active, now).length >= CAPS.mcpIpActive) {
+      return no(409, 'A run from this address is still open. Finish it (a human approves it), delete it, or wait up to an hour.');
+    }
+    if (mine.runs >= CAPS.mcpIpDayRuns) return no(429, `At most ${CAPS.mcpIpDayRuns} runs a day from one address. Try again after midnight UTC.`, { retry: toMidnight(now) });
+    if ((g.mcpRuns ?? 0) >= CAPS.mcpDayRuns) return no(429, `Today's ${CAPS.mcpDayRuns} runs are used up. Try again after midnight UTC.`, { retry: toMidnight(now) });
+    mine.runs++, mine.active[runId] = now, g.mcpRuns = (g.mcpRuns ?? 0) + 1;
+    await this.store.put({ global: g, [`mcpip:${ip}`]: mine, [`run:${runId}`]: { mcp: ip, at: new Date(now).toISOString() } });
+    return OK;
+  }
+
+  // GET /api/mcp/seen: has a call carrying this connect code arrived? Read once, then forgotten.
+  async seen(hash, ip) {
+    const lim = this.limit(`seen:${ip}`, CAPS.seenPerMinute);
+    if (!lim.ok) return lim;
+    const hit = HASH.test(hash) && Boolean(await this.store.get(`seen:${hash}`));
+    if (hit) await this.store.delete(`seen:${hash}`);
+    return { ok: true, seen: hit };
   }
 
   // A new run, after auth and Turnstile. It needs room for its whole $2.50 cap in the code, daily and total pools.
@@ -146,6 +192,11 @@ export class AccountsCore {
   async finish(runId) {
     const g = await this.global(), run = await this.store.get(`run:${runId}`);
     if (!run) return no(404, NO_RUN);
+    if (run.mcp) { // an MCP run frees its address's slot
+      const r = await this.store.get(`mcpip:${run.mcp}`);
+      if (r) delete r.active[runId], await this.store.put(`mcpip:${run.mcp}`, r);
+      return OK;
+    }
     const code = await this.store.get(`code:${run.code}`);
     delete g.active[runId], delete code.active[runId];
     await this.store.put({ global: g, [`code:${run.code}`]: code });
@@ -203,7 +254,7 @@ async function turnstile(token, secret, ip, hosts) {
 }
 
 // The body, read as a stream and dropped past `max` bytes whatever Content-Length says. null when too big.
-async function readBody(req, max = MAX_BODY) {
+export async function readBody(req, max = MAX_BODY) {
   if (!req.body) return '';
   const reader = req.body.getReader(), parts = [];
   let size = 0;
@@ -270,6 +321,14 @@ export const app = {
       return send(404, { error: 'Not found.' });
     }
 
+    // The connect line on app.html: did a call carrying this page's connect code reach /mcp? Says nothing else.
+    if (url.pathname === '/api/mcp/seen' && req.method === 'GET') {
+      const c = url.searchParams.get('c') ?? '';
+      if (!/^[0-9a-f]{32}$/.test(c)) return send(400, { error: 'Send c, the 32 hex connect code.' });
+      const r = await accounts.seen(await sha256(c), ip);
+      return r.ok ? send(200, { seen: r.seen }) : fail(r);
+    }
+
     const isStart = url.pathname === '/api/runs';
     if (!isStart && !runId) return send(404, { error: 'Not found.' });
     const bearer = req.headers.get('authorization') ?? '', code = /^Bearer ([0-9a-f]{32})$/.exec(bearer)?.[1];
@@ -280,6 +339,8 @@ export const app = {
       if (!lock.ok) return fail(lock);
       const r = await env.RUN.get(env.RUN.idFromName(runId)).access(key);
       if (!r.ok) return await accounts.auth(null, ip), fail(r); // counts as a wrong code
+      const lim = await accounts.limit(`key:${runId}`, CAPS.keyPerMinute);
+      if (!lim.ok) return fail(lim);
       role = r.role;
     } else {
       const a = await accounts.auth(code ? await sha256(code) : null, ip, runId);
@@ -326,7 +387,7 @@ export const app = {
     }
     if (req.method === 'DELETE') {
       await run.wipe();
-      if (!role) await accounts.finish(runId);
+      await accounts.finish(runId); // a hosted run's code slot, or an MCP run's address slot
       return send(204, null);
     }
     return send(405, { error: 'Use GET or DELETE.' }, { Allow: 'GET, DELETE' });

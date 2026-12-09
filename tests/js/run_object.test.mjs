@@ -303,8 +303,12 @@ test('mcp: a resubmit keeps the old plan as plan.vN.json; fetch cap 18; approval
   assert.ok(run.store.m.get('plan.v1.json'));
   for (let i = 0; run.store.m.get('meta').fetches < CAPS.mcpFetches; i++) await run.recordFetch(token, `https://api.fda.gov/x${i}`);
   assert.match((await run.recordFetch(token, 'https://api.fda.gov/one-more')).message, /used its 18 fetches/);
-  const p = run.store.m.get('plan.json');
-  assert.match((await run.approve({ plan_sha: shaOf(run), decisions: [decide(p.needs[0].sources[0].source_id, 'source', 'ask', 'Why?')], next: 'revise' })).message, /AI client revises/);
+  const p = run.store.m.get('plan.json'), ask = [decide(p.needs[0].sources[0].source_id, 'source', 'ask', 'Why?')];
+  // Task 56 Minor 3 ruling: an owner revise on an MCP run reopens submit_plan; it counts toward the 3 submits
+  assert.equal((await run.approve({ plan_sha: shaOf(run), decisions: ask, next: 'revise' })).state, 'planning');
+  assert.equal(run.store.alarm, null); // no hosted pass: the client resubmits
+  assert.equal((await run.submitPlan(token, PLAN)).ok, true);
+  assert.equal((await run.approve({ plan_sha: shaOf(run), decisions: ask, next: 'revise' })).message, 'Your AI client has used its plan submits. Approve what you can.');
   assert.equal((await run.approve({ plan_sha: shaOf(run), decisions: approveAll(p), next: 'approve' })).state, 'approved');
   assert.equal((await run.recordFetch(token, urls[0])).status, 409);
   assert.equal((await run.submitPlan(token, PLAN)).status, 409);
