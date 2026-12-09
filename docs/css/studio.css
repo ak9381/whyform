@@ -879,7 +879,8 @@ body[data-step="design"] .hood-run:hover { background: #fff; }
   .studio2[data-view="design"] .preview-bar { flex-wrap: nowrap; margin-bottom: 8px; }
   .studio2[data-view="design"] .surf .pill { padding: 7px 9px; }
   .studio2[data-view="design"] .frame { padding-top: 0; }
-  .studio2[data-view="design"] .frame .preview-label { display: none; } /* the label stays on Brief, Keep it true and Grow; here the hero card takes its place under the map */
+  /* the honesty label is never hidden: on a phone it is one small line over the page, so the hero card stays under the map */
+  .studio2[data-view="design"] .frame .preview-label { position: static; display: block; border: 0; padding: 0; margin: 0 0 6px; font-size: 10.5px; background: none; }
   .mv-flow { grid-template-columns: 1fr 1fr; gap: 10px 0; }
   .mv-flow li { min-height: 72px; }
   .mv-flow li:nth-child(even) { margin-right: 0; }

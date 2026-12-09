@@ -58,3 +58,15 @@ test('set aside: the count is the lines that reach the source; the recall source
   // nothing was removed
   assert.equal(wf.query('MATCH (c:Claim {product: $p}) RETURN count(c) AS n', { p: US })[0].n, lines.length);
 });
+
+test('the preview honesty label is never hidden, at any width or on any step', () => {
+  const html = read('docs/studio.html').toString();
+  assert.match(html, /<p class="preview-label" id="previewLabel">Sample numbers, fictional brand<\/p>/);
+  for (const f of ['docs/css/studio.css', 'docs/css/smart.css', 'docs/css/hood.css', 'docs/css/whyform.css']) {
+    const rules = read(f).toString().match(/[^{}]*\{[^{}]*\}/g) || [];
+    for (const r of rules.filter(x => /preview-label|previewLabel/.test(x.split('{')[0]))) assert.doesNotMatch(r, /display:\s*none|visibility:\s*hidden|opacity:\s*0(?![.\d])|font-size:\s*0/, `${f}: ${r.trim()}`);
+  }
+  assert.doesNotMatch(read('docs/js/studio.js').toString(), /previewLabel'\)\.(hidden|style)/);
+  // the map is measured again when the window changes shape
+  assert.match(read('docs/js/studio.js').toString(), /addEventListener\('resize', \(\) => \{\s*clearTimeout\(resizeT\);/);
+});

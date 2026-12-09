@@ -726,6 +726,7 @@ function syncCanvas(as = 'open canvas') {
       } });
     $('#scPane').replaceChildren(sc.el.page);
     $('#mapHost .sc-status').append($('#designNext')); // Next sits in the status row, so the map takes the column
+    scShape = mapShape();
   }
   sc.pos = p;
   if (model) sc.model = model;
@@ -735,6 +736,18 @@ function syncCanvas(as = 'open canvas') {
     + `It runs in this tab. Not tested with people.${pct ? ` The two axes explain ${pct[0]} and ${pct[1]} of the variation.` : ''} `
     + `Left: ${info.axes.x.low.map(nice).join(', ')}. Right: ${info.axes.x.high.map(nice).join(', ')}. Top: ${info.axes.y.high.map(nice).join(', ')}. Bottom: ${info.axes.y.low.map(nice).join(', ')}.`;
 }
+
+// The map is drawn to its box when the canvas is built. A window resize that changes the box's shape builds it again (debounced).
+let scShape = 0, resizeT = 0;
+const mapShape = () => { const b = $('#mapHost .sc-host')?.getBoundingClientRect(); return b?.width ? b.height / b.width : 0; };
+addEventListener('resize', () => {
+  clearTimeout(resizeT);
+  resizeT = setTimeout(() => {
+    const now = mapShape();
+    if (view !== 'design' || !sc || !now || Math.abs(now - scShape) / scShape < 0.02) return; // hidden, or the same shape
+    scKey = ''; syncCanvas();
+  }, 200);
+});
 
 // The model view (spec 10): what the model is, in its own numbers, with the receipt of the file this tab loaded.
 const MODEL_SEEN = 'wf.model.seen';
