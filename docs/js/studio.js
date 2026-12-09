@@ -755,6 +755,7 @@ const modelSeen = () => { try { return modelShown || sessionStorage.getItem(MODE
 function showModel(on) {
   $('#modelView').hidden = !on; $('#mapHost').hidden = on; $('#designActions').hidden = on;
   $('#studio').classList.toggle('model-on', on);
+  setSurf(state.surf);
   $('#designHead').innerHTML = on ? 'A model we trained<span class="l2">It places real sections on a map.</span>' : 'Drag the ring.<span class="l2">The layout follows.</span>';
 }
 async function openModel(focus) {
@@ -828,8 +829,9 @@ const usesOf = () => Object.fromEntries(wf.query('MATCH (cl:Claim {product: $p})
 function setSurf(s) {
   state.surf = s;
   document.querySelectorAll('[data-surf]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.surf === s)));
-  $('#viewPage').hidden = s !== 'page' || view === 'design'; // on Design the page is the canvas's own pane, with its gutters and paths
-  $('#scPane').hidden = s !== 'page' || view !== 'design';
+  const canvasUp = view === 'design' && !$('#mapHost').hidden; // while the model view is up there is no canvas: the plain page shows
+  $('#viewPage').hidden = s !== 'page' || canvasUp; // on Design the page is the canvas's own pane, with its gutters and paths
+  $('#scPane').hidden = s !== 'page' || !canvasUp;
   $('#surfaces').hidden = s === 'page';
   $('#surfaces').dataset.show = s;
 }

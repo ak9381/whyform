@@ -70,3 +70,10 @@ test('the preview honesty label is never hidden, at any width or on any step', (
   // the map is measured again when the window changes shape
   assert.match(read('docs/js/studio.js').toString(), /addEventListener\('resize', \(\) => \{\s*clearTimeout\(resizeT\);/);
 });
+
+test('Design never shows an empty preview: the plain page stands in while the model view is up', () => {
+  const js = read('docs/js/studio.js').toString();
+  assert.match(js, /const canvasUp = view === 'design' && !\$\('#mapHost'\)\.hidden;/);
+  assert.match(js, /\$\('#viewPage'\)\.hidden = s !== 'page' \|\| canvasUp;/);
+  assert.match(js, /classList\.toggle\('model-on', on\);\n  setSurf\(state\.surf\);/);
+});
