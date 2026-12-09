@@ -268,3 +268,24 @@ main { min-height: 62vh; }
 .checks li::before { content: ''; position: absolute; left: 0; top: 8px; width: 7px; height: 7px; border-radius: 50%; background: var(--wf-teal); }
 .checks li.no::before { background: var(--wf-red); }
 .next .credit { margin-top: 10px; }
+
+/* ---------- one product with the landing and the studio ---------- */
+/* the honesty label: the same white pill with a teal dot as "Sample numbers, fictional brand" in the studio */
+.sample { display: table; margin: 12px auto 0; background: #fff; border: 1px solid var(--wf-line); border-radius: 999px; padding: 6px 14px; font: 500 12px/1 var(--sans); color: var(--wf-ink-soft); }
+.sample::before { content: ''; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--wf-teal); margin-right: 8px; vertical-align: 0; }
+/* the step rail: the studio's numbered rail, a top rule per step, red for now, ochre and a tick for done */
+.rail { counter-reset: r; font-size: inherit; align-self: stretch; align-items: stretch; }
+.rail li { counter-increment: r; border-top: 2px solid var(--wf-line); min-width: 96px; padding: 8px 12px 0 4px; color: #746d66; font: 400 18px/1 var(--serif); }
+.rail li + li::before { display: none; }
+.rail span::before { content: counter(r); width: auto; height: auto; border: 0; border-radius: 0; background: none; box-shadow: none; font: 500 11px var(--mono); color: inherit; margin-right: 2px; }
+.rail li.done { border-top-color: var(--wf-ochre); color: var(--wf-ink-soft); }
+.rail li.done span::before { content: '\2713'; color: var(--wf-ochre); background: none; border: 0; font-size: 13px; }
+.rail li.now { border-top-color: var(--wf-red); color: var(--wf-red); font-weight: 400; }
+.rail li.now span::before { background: none; border: 0; box-shadow: none; }
+.rail li.wait { border-top: 2px dashed var(--wf-red); color: var(--wf-ink); }
+.rail li.wait span::before { background: none; border: 0; }
+@media (max-width: 720px) {
+  .rail li { min-width: 0; flex: 1; padding-right: 6px; font-size: 15px; }
+  .rail li:not(.now):not(.wait) span { font-size: 0; }
+  .rail li:not(.now):not(.wait) span::before { font-size: 11px; }
+}
