@@ -144,6 +144,20 @@ class Fetch(Base):
             self.assertIsNone(fetch.url_problem(u), u)
             self.assertTrue(fetch.allowed(u), u)
 
+    def test_no_at_sign_in_the_authority_and_no_feff(self):
+        for u in ('https://:@schema.org/', 'https://@schema.org/', 'https://a@b@schema.org/'):
+            self.assertEqual(fetch.url_problem(u), f'{u!r} carries a user name or password')
+            self.assertFalse(fetch.allowed(u), u)
+        self.assertIsNone(fetch.url_problem('https://schema.org/a@b?c=@'))
+        for u in ('https://schema.org/a?q=\ufeffb', '\ufeffhttps://schema.org/a', 'https://schema.org/a\ufeff'):
+            self.assertRegex(fetch.url_problem(u), r'(contains spaces or control characters|is not https)$')
+            self.assertFalse(fetch.allowed(u), u)
+
+    def test_live_never_raises_on_a_url_http_client_refuses(self):
+        import http.client
+        with mock.patch('urllib.request.OpenerDirector.open', side_effect=http.client.InvalidURL('nonnumeric port')):
+            self.assertEqual(fetch._live('https://schema.org/x', ()), ('error: InvalidURL', b'', False, 'https://schema.org/x'))
+
     def test_blocked_url_is_logged_not_fetched(self):
         runs.create('r1', ROOT / 'runs' / 'briefs' / 'food-us.json')
         rec = fetch.get('r1', 'https://evil.com/')

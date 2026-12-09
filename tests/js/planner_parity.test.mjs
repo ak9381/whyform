@@ -143,6 +143,16 @@ test('allow-list and URL rules match fetch.py', () => {
   assert.equal(urlProblem('https://[::1/'), "'https://[::1/' is not a valid URL (invalid ipv6 url)");
   assert.equal(urlProblem('https://user:pw@schema.org/'), "'https://user:pw@schema.org/' carries a user name or password");
   assert.equal(urlProblem('https:///x'), "'https:///x' has no host");
+  // no "@" in the authority, even with an empty user; U+FEFF anywhere counts as a space (fetch.py says the same)
+  for (const u of ['https://:@schema.org/', 'https://@schema.org/', 'https://a@b@schema.org/']) {
+    assert.equal(urlProblem(u), `'${u}' carries a user name or password`);
+    assert.equal(allowed(u), false, u);
+  }
+  assert.equal(urlProblem('https://schema.org/a@b?c=@'), null);
+  for (const u of ['https://schema.org/a?q=\ufeffb', '\ufeffhttps://schema.org/a', 'https://schema.org/a\ufeff']) {
+    assert.match(urlProblem(u), /(contains spaces or control characters|is not https)$/, u);
+    assert.equal(allowed(u), false, u);
+  }
 });
 
 // C1: urlsplit and the WHATWG parser must agree before anything is sent. The words match fetch.url_problem.

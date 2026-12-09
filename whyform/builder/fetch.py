@@ -1,7 +1,7 @@
 """GET only, https only, on an allow-list of hosts, 2 MB cap, 10 s timeout, a generic user agent, no redirect off the
 list. Each fetch is logged to fetches/NNN.json and replays in a dry run. Fetched text is untrusted data: it reaches the
 model only inside a marked data block."""
-import hashlib, json, re, ssl, urllib.error, urllib.parse, urllib.request
+import hashlib, http.client, json, re, ssl, urllib.error, urllib.parse, urllib.request
 from . import client, runs
 
 HOSTS = ('api.fda.gov', 'world.openfoodfacts.org', 'wiki.openfoodfacts.org', 'schema.org')
@@ -59,11 +59,11 @@ def url_problem(url):
         return f'{url!r} is not https'
     if not u.hostname:
         return f'{url!r} has no host'
-    if u.username or u.password:
+    if '@' in u.netloc:  # even an empty user, as in https://:@host/
         return f'{url!r} carries a user name or password'
     if port not in (None, 443):
         return f'{url!r} names port {port}; use the default https port'
-    if any(c.isspace() or ord(c) < 32 for c in str(url)):
+    if any(c.isspace() or ord(c) < 32 or c == '\ufeff' for c in str(url)):  # U+FEFF: space to the Worker's regex
         return f'{url!r} contains spaces or control characters'
     # two URL parsers read these differently (urllib and a browser's), so the allow-list would not bind what is sent
     if '\\' in str(url) or BAD_PATH.search(u.path) or any(seg in ('.', '..') for seg in u.path.split('/')):
@@ -115,7 +115,7 @@ def _live(url, extra_hosts):
             return r.status, data[:CAP_BYTES], len(data) > CAP_BYTES, r.geturl()
     except urllib.error.HTTPError as e:
         return e.code, b'', False, url
-    except (urllib.error.URLError, OSError, ValueError) as e:
+    except (urllib.error.URLError, OSError, ValueError, http.client.HTTPException) as e:  # InvalidURL is an HTTPException
         return f'error: {type(e).__name__}', b'', False, url
 
 

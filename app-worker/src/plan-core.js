@@ -106,7 +106,7 @@ export function urlProblem(url) {
   const r = pyRepr(String(url));
   if (u.scheme !== 'https') return `${r} is not https`;
   if (!u.host) return `${r} has no host`;
-  if (u.username || u.password) return `${r} carries a user name or password`;
+  if (u.username !== null) return `${r} carries a user name or password`;
   if (u.port !== null && u.port !== 443) return `${r} names port ${u.port}; use the default https port`;
   if (/[\s\x00-\x1f]/.test(String(url))) return `${r} contains spaces or control characters`;
   // two URL parsers read these differently (urlsplit and WHATWG), so the allow-list would not bind what is sent
