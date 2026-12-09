@@ -81,18 +81,22 @@ export const WALK = 'MATCH (v:Viewer {id: $v})-[:AVOIDS]->(a:Allergen) MATCH (:P
 // No relationship joins Allergen to Fact (the fact's value is computed in code from the walk), so the statement reaches
 // the Fact through the Product and only checks that the stored value names the allergen. crossLayer says so.
 export const CROSS_LAYER = `
-MATCH (p:Product {id: $pid})-[:CONTAINS*1..2]->(i:Ingredient {id: $ing})
+MATCH (p:Product {id: $pid})-[:CONTAINS*1..4]->(i:Ingredient {id: $ing})
 MATCH up=(i)-[:IS_A*0..8]->(x:Ingredient)-[:CARRIES]->(a:Allergen {id: $allergen})
 MATCH (p)<-[:DERIVES_FROM]-(f:Fact {key: 'allergens'})<-[:USES]-(cl:Claim)
 WHERE f.value CONTAINS '"' + a.id + '"'
 MATCH (f)-[:FROM_SOURCE]->(s:Source)
-OPTIONAL MATCH (s)<-[:OF]-(ap:Approval)
+OPTIONAL MATCH (s)<-[:OF]-(ap:Approval {decision: 'approve', kind: 'source'})<-[:DECIDED]-(r:Run)
 RETURN [n IN nodes(up) | n.id] AS path, a.id AS allergen, f.id AS fact, cl.id AS claim, s.id AS source,
-       ap.id AS approval, ap.by AS approved_by, ap.at AS approved_at,
-       [labels(p)[0], labels(i)[0], labels(a)[0], labels(f)[0], labels(cl)[0], labels(s)[0]] + CASE WHEN ap IS NULL THEN [] ELSE [labels(ap)[0]] END AS types
+       ap.id AS approval, ap.by AS decided_by, ap.at AS decided_at, r.id AS run, r.scripted AS scripted, r.fixture AS fixture,
+       [labels(p)[0], labels(i)[0], labels(a)[0], labels(f)[0], labels(cl)[0], labels(s)[0]] + CASE WHEN ap IS NULL THEN [] ELSE [labels(ap)[0], labels(r)[0]] END AS types
 ORDER BY length(up), claim
 `;
 export const CROSS_LAYER_OUTSIDE = 'allergen to fact';
+// The last step of a path, from one CROSS_LAYER row. Only an approve line by the owner in a real run (not scripted, no
+// fixture) is an approval; the build's lines, and anything else, are what they are: pinned in the lock file.
+export const approvalWords = row => (row.decided_by === 'owner' && row.scripted === false && !row.fixture
+  ? `approved by the owner, ${String(row.decided_at).slice(0, 10)}` : 'pinned in the lock file');
 
 // ---------- a person's own product file (the studio's "Use your own product"; Python: engine.read_product) ----------
 export const OWN = 'my-product', OWN_MAX = 64 * 1024, LIST_MAX = 60, ID_MAX = 100;
@@ -154,14 +158,15 @@ export class Whyform {
   }
 
   // Run fn with every statement inside it reported under one action name; returns what fn returns.
+  // Synchronous only: the name lives on the instance, so an action still pending would label other code's statements.
   act(name, fn) {
-    const outer = this._action, back = () => { this._action = outer; };
+    const outer = this._action;
     this._action = name;
-    let out;
-    try { out = fn(); } catch (e) { back(); throw e; }
-    if (typeof out?.then === 'function') return out.finally(back);
-    back();
-    return out;
+    try {
+      const out = fn();
+      if (typeof out?.then === 'function') throw new Error('act takes a synchronous function');
+      return out;
+    } finally { this._action = outer; }
   }
 
   // The taste lean behind a pattern: {dim, technique, push, sections}, or null when nothing pushes toward it.

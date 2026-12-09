@@ -1,0 +1,89 @@
+/* Under the hood: a margin column of the same paper. Serif for block names, typewriter for what Relate was sent. */
+.hood { --h-wash: #f8f6f3; font: 14px/1.5 var(--sans); color: var(--wf-ink); background: var(--wf-paper);
+  border-left: 1px solid var(--wf-line); padding: 20px 20px 48px; position: sticky; top: 0; height: 100vh; overflow-y: auto;
+  overscroll-behavior: contain; min-width: 0; }
+.hood h2 { font: 400 28px/1.1 var(--serif); margin: 0; }
+.hood h3 { font: 400 20px/1.2 var(--serif); margin: 0 0 8px; display: flex; align-items: baseline; gap: 10px; }
+.hood h4 { font: 600 13px/1.3 var(--sans); margin: 0 0 4px; }
+.hood p { margin: 0; }
+.hood-head { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 4px 12px; padding-bottom: 14px; }
+.hood-meta { grid-column: 1 / -1; font: 12px/1.5 var(--mono); color: var(--wf-ink-soft); font-variant-numeric: tabular-nums; }
+.hood-meta span { display: inline-block; margin-right: 10px; }
+.hood-close { display: none; }
+.hood-block { border-top: 1px solid var(--wf-line); padding: 16px 0 18px; }
+
+.hood-action { font: 500 15px/1.3 var(--sans); }
+.hood-nums, .hood-count, .hood-out, .hood-status { font: 12px/1.5 var(--mono); font-variant-numeric: tabular-nums; }
+.hood-nums { color: var(--wf-ink-soft); margin: 2px 0 8px; }
+.hood-count { color: var(--wf-ink-soft); }
+.hood-status { color: var(--wf-ink-soft); margin: 0; }
+
+.hood-cy { font: 12px/1.6 var(--mono); margin: 0; padding: 10px 12px; background: var(--h-wash); border-left: 2px solid var(--wf-teal);
+  overflow-x: auto; white-space: pre; tab-size: 2; max-height: 340px; }
+.hood-cy b { font-weight: 600; color: var(--wf-teal); }
+.hood-link { font: 13px/1 var(--sans); background: none; border: 0; padding: 8px 0 0; color: var(--wf-ink); text-decoration: underline;
+  text-underline-offset: 3px; cursor: pointer; }
+
+.hood-presets { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.hood-chip, .hood-btn, .hood-run, .hood-close, .hood-toggle { font: 500 13px/1 var(--sans); border: 1px solid var(--wf-line); background: #f4f2ef;
+  color: var(--wf-ink); border-radius: 999px; padding: 8px 13px; cursor: pointer; }
+.hood-chip:hover, .hood-btn:hover, .hood-close:hover, .hood-toggle:hover { background: #ebe7e2; }
+.hood-chip[aria-pressed="true"], .hood-toggle[aria-pressed="true"], .hood-run { background: var(--wf-ink); border-color: var(--wf-ink); color: #fff; }
+.hood-run { padding: 9px 22px; }
+.hood-run:hover { background: #000; }
+.hood button:disabled { opacity: .5; cursor: default; }
+.hood-label { display: block; font: 500 12px/1.3 var(--sans); color: var(--wf-ink-soft); margin: 10px 0 4px; }
+.hood-hops { display: flex; align-items: center; gap: 10px; font: 500 13px/1.3 var(--sans); }
+.hood-hops input { width: 64px; font: 14px/1 var(--mono); padding: 7px 8px; border: 1px solid var(--wf-ink); border-radius: 6px; background: var(--wf-hot); color: var(--wf-ink); }
+.hood textarea, .hood input[type="text"] { width: 100%; font: 12px/1.6 var(--mono); color: var(--wf-ink); background: var(--wf-paper);
+  border: 1px solid var(--wf-ink-soft); border-radius: 6px; padding: 9px 11px; }
+.hood textarea { resize: vertical; min-height: 132px; white-space: pre-wrap; overflow-wrap: anywhere; display: block; }
+.hood-row { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
+.hood-hint { font: 12px/1 var(--sans); color: var(--wf-ink-soft); margin-left: auto; }
+.hood-out { margin-top: 10px; min-height: 18px; overflow-wrap: anywhere; }
+.hood-out.bad { color: var(--wf-red); border-left: 2px solid var(--wf-red); padding-left: 10px; }
+.hood-table { margin-top: 8px; overflow: auto; max-height: 280px; border: 1px solid var(--wf-line); }
+.hood-table table { border-collapse: collapse; font: 12px/1.45 var(--mono); width: max-content; min-width: 100%; }
+.hood-table th { position: sticky; top: 0; background: var(--h-wash); text-align: left; font-weight: 600; }
+.hood-table th, .hood-table td { padding: 5px 10px; border-bottom: 1px solid var(--wf-line); white-space: nowrap; max-width: 420px; overflow: hidden; text-overflow: ellipsis; }
+.hood-note { font-size: 12px; color: var(--wf-ink-soft); margin-top: 10px; max-width: 46ch; }
+.hood-say { max-width: 52ch; }
+.hood-plain { margin-top: 8px; }
+.hood-say + .hood-say { margin-top: 6px; }
+.hood-block > .hood-cy[data-h="impactCy"] { margin-top: 10px; }
+
+.hood-log { list-style: none; margin: 0; padding: 0; }
+.hood-log button { display: block; width: 100%; text-align: left; font: 12px/1.4 var(--mono); font-variant-numeric: tabular-nums; color: var(--wf-ink);
+  background: none; border: 0; border-bottom: 1px solid var(--wf-line); padding: 7px 8px; cursor: pointer; }
+.hood-log button:hover { background: var(--h-wash); }
+.hood-log button[aria-current="true"] { background: var(--wf-hot); }
+
+/* four runtimes hanging off one rule: the schema */
+.hood-sys { list-style: none; margin: 6px 0 12px; padding: 0; display: grid; grid-template-columns: 1fr 1fr; border-top: 2px solid var(--wf-ink); }
+.hood-sys li { padding: 12px 12px 14px 0; border-bottom: 1px solid var(--wf-line); min-width: 0; font-size: 12.5px; position: relative; }
+.hood-sys li:nth-child(even) { padding-left: 12px; border-left: 1px solid var(--wf-line); }
+.hood-sys li[data-box="browser"]::before { content: ''; position: absolute; top: -2px; left: 0; width: 100%; height: 2px; background: var(--wf-teal); } /* the live one */
+.hood-sys p { font: 12px/1.5 var(--mono); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.hood-sys .quiet { font-family: var(--sans); color: var(--wf-ink-soft); }
+.hood-sys .live { color: var(--wf-teal); font-weight: 600; }
+.hood-sys .cmd { background: var(--h-wash); padding: 6px 8px; margin-top: 6px; white-space: pre-wrap; overflow-wrap: anywhere; user-select: all; } /* the whole command in view, one tap selects it */
+.hood-sys .hood-btn { margin: 8px 0 4px; padding: 6px 12px; }
+
+.hood :focus-visible { outline: 2px solid var(--wf-blue); outline-offset: 2px; }
+@media (prefers-reduced-motion: no-preference) {
+  .hood-chip, .hood-btn, .hood-run, .hood-toggle, .hood-log button { transition: background-color .12s; }
+}
+
+/* 980 or less: a bottom sheet over the product, opened by the header toggle */
+@media (max-width: 980px) {
+  .hood { position: fixed; inset: auto 0 0 0; height: auto; max-height: 82vh; z-index: 40; border-left: 0; border-top: 1px solid var(--wf-ink);
+    border-radius: 14px 14px 0 0; padding: 0 16px 40px; box-shadow: 0 -18px 48px rgba(31, 28, 25, .18); }
+  .hood-head { position: sticky; top: 0; z-index: 1; background: var(--wf-paper); padding-top: 14px; padding-bottom: 10px; } /* Close stays in reach */
+  .hood-close { display: inline-block; }
+  .hood textarea, .hood input[type="text"], .hood-hops input { font-size: 16px; } /* no zoom on focus on a phone */
+  .hood textarea { height: 132px; }
+  .hood-chip, .hood-btn, .hood-close { padding: 11px 14px; }
+  .hood-run { padding: 12px 24px; }
+  .hood-log button { padding: 11px 8px; }
+  .hood-hint { display: none; }
+}

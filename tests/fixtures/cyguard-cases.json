@@ -1,0 +1,210 @@
+[
+ {
+  "q": "MATCH (n:Ingredient) RETURN n.id AS id",
+  "ok": "MATCH (n:Ingredient) RETURN n.id AS id\nLIMIT 201"
+ },
+ {
+  "q": "MATCH (n:Ingredient) RETURN n.id AS id LIMIT 5",
+  "ok": "MATCH (n:Ingredient) RETURN n.id AS id LIMIT 5"
+ },
+ {
+  "q": "MATCH (n:Ingredient) RETURN n.id AS id LIMIT 99999",
+  "ok": "MATCH (n:Ingredient) RETURN n.id AS id LIMIT 201"
+ },
+ {
+  "q": "MATCH (n:Ingredient) RETURN n.id AS id LIMIT 10 + 5",
+  "error": "LIMIT needs a plain number"
+ },
+ {
+  "q": "MATCH (n:Ingredient) RETURN n.id AS id LIMIT $n",
+  "error": "LIMIT needs a plain number"
+ },
+ {
+  "q": "MATCH (n:Ingredient) WITH n LIMIT 5000 RETURN n.id AS id;  ",
+  "ok": "MATCH (n:Ingredient) WITH n LIMIT 201 RETURN n.id AS id\nLIMIT 201"
+ },
+ {
+  "q": "CREATE (n) RETURN n",
+  "error": "read-only: CREATE is not allowed"
+ },
+ {
+  "q": "MATCH (n) SET n.x = 1 RETURN n",
+  "error": "read-only: SET is not allowed"
+ },
+ {
+  "q": "MATCH (n) DETACH DELETE n",
+  "error": "read-only: DELETE is not allowed"
+ },
+ {
+  "q": "MERGE (n:X {id: 1}) RETURN n",
+  "error": "read-only: MERGE is not allowed"
+ },
+ {
+  "q": "MATCH (n) REMOVE n.x RETURN n",
+  "error": "read-only: REMOVE is not allowed"
+ },
+ {
+  "q": "DROP INDEX embedding_loc",
+  "error": "read-only: DROP is not allowed"
+ },
+ {
+  "q": "CALL db.labels()",
+  "error": "read-only: CALL is not allowed"
+ },
+ {
+  "q": "call db.labels() yield label return label",
+  "error": "read-only: CALL is not allowed"
+ },
+ {
+  "q": "LOAD CSV FROM \"x\" AS r RETURN r",
+  "error": "read-only: LOAD is not allowed"
+ },
+ {
+  "q": "FOREACH (x IN [1] | CREATE (:N))",
+  "error": "read-only: FOREACH is not allowed"
+ },
+ {
+  "q": "MATCH (n:Ingredient {id: 'CREATE'}) RETURN n.id AS id",
+  "ok": "MATCH (n:Ingredient {id: 'CREATE'}) RETURN n.id AS id\nLIMIT 201"
+ },
+ {
+  "q": "MATCH (n:Ingredient) WHERE n.id = \"DELETE me\" RETURN n.id AS id",
+  "ok": "MATCH (n:Ingredient) WHERE n.id = \"DELETE me\" RETURN n.id AS id\nLIMIT 201"
+ },
+ {
+  "q": "MATCH (n:Ingredient) RETURN n.id AS id // SET nothing\n",
+  "ok": "MATCH (n:Ingredient) RETURN n.id AS id // SET nothing\nLIMIT 201"
+ },
+ {
+  "q": "MATCH (n:Ingredient) /* CALL */ RETURN n.`set` AS id",
+  "ok": "MATCH (n:Ingredient) /* CALL */ RETURN n.`set` AS id\nLIMIT 201"
+ },
+ {
+  "q": "MATCH (n:Ingredient) WHERE n.id CONTAINS 'LIMIT 9999' RETURN n.id AS id",
+  "ok": "MATCH (n:Ingredient) WHERE n.id CONTAINS 'LIMIT 9999' RETURN n.id AS id\nLIMIT 201"
+ },
+ {
+  "q": "MATCH (a:Ingredient {id: $i})-[:IS_A*0..99]->(b) RETURN b.id AS id",
+  "error": "a variable-length path needs an upper bound of 8 or less, like *1..8"
+ },
+ {
+  "q": "MATCH (a:Ingredient {id: $i})-[:IS_A*]->(b) RETURN b.id AS id",
+  "error": "a variable-length path needs an upper bound of 8 or less, like *1..8"
+ },
+ {
+  "q": "MATCH (a:Ingredient {id: $i})-[:IS_A*0..8]->(b) RETURN b.id AS id",
+  "ok": "MATCH (a:Ingredient {id: $i})-[:IS_A*0..8]->(b) RETURN b.id AS id\nLIMIT 201"
+ },
+ {
+  "q": "MATCH (a:Ingredient {id: $i})-[:IS_A*3]->(b) RETURN b.id AS id",
+  "ok": "MATCH (a:Ingredient {id: $i})-[:IS_A*3]->(b) RETURN b.id AS id\nLIMIT 201"
+ },
+ {
+  "q": "MATCH (a {id: 1})-[:A*1..2]->(b)-[:B*1..2]->(c)-[:C*1..2]->(d) RETURN d",
+  "error": "at most 2 variable-length paths per query"
+ },
+ {
+  "q": "MATCH (a:Ingredient {id: $i})-[:IS_A]->(b)<-[:IS_A]-(c) RETURN c.id AS id",
+  "error": "keep every relationship one way: all -> or all <-"
+ },
+ {
+  "q": "MATCH (a:Ingredient {id: $i})-[:IS_A]-(b) RETURN b.id AS id",
+  "error": "keep every relationship one way: all -> or all <-"
+ },
+ {
+  "q": "MATCH (a:Ingredient), (b:Allergen) RETURN a.id, b.id",
+  "error": "two patterns are not joined (a cartesian product): connect them, or match one by id"
+ },
+ {
+  "q": "MATCH (a:Ingredient) RETURN a.id AS id UNION MATCH (b:Allergen) RETURN b.id AS id",
+  "error": "two patterns are not joined (a cartesian product): connect them, or match one by id"
+ },
+ {
+  "q": "UNWIND range(1, 1000000) AS i RETURN i",
+  "error": "range() is not allowed here"
+ },
+ {
+  "q": "MATCH (n:Ingredient) RETURN reduce(a = 0, x IN [1, 2] | a + x) AS s",
+  "error": "reduce() is not allowed here"
+ },
+ {
+  "q": "UNWIND $a AS a UNWIND $b AS b RETURN a, b",
+  "error": "at most one UNWIND or IN per query"
+ },
+ {
+  "q": "MATCH (n:Ingredient) WHERE n.id = 'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx' RETURN n.id AS id",
+  "error": "the query is over 2048 characters"
+ },
+ {
+  "q": "RETURN 1 AS ok",
+  "ok": "RETURN 1 AS ok\nLIMIT 201"
+ },
+ {
+  "q": "",
+  "ok": "\nLIMIT 201"
+ },
+ {
+  "q": "MATCH (n:Ingredient) RETURN n.id AS id LIMIT 007",
+  "ok": "MATCH (n:Ingredient) RETURN n.id AS id LIMIT 7"
+ },
+ {
+  "q": "match (n:Ingredient) return n.id as id",
+  "ok": "match (n:Ingredient) return n.id as id\nLIMIT 201"
+ },
+ {
+  "q": "MATCH (a:Ingredient {id: $i})-[:IS_A*2..]->(b) RETURN b.id AS id",
+  "error": "a variable-length path needs an upper bound of 8 or less, like *1..8"
+ },
+ {
+  "q": "MATCH (a:Ingredient {id: $i}) WITH a MATCH (a)-[:IS_A]->(b) RETURN b.id AS id",
+  "ok": "MATCH (a:Ingredient {id: $i}) WITH a MATCH (a)-[:IS_A]->(b) RETURN b.id AS id\nLIMIT 201"
+ },
+ {
+  "q": "MATCH (a:Ingredient {id: $i}) WITH a.id AS x MATCH (a)-[:IS_A]->(b:Ingredient) RETURN b.id AS id",
+  "ok": "MATCH (a:Ingredient {id: $i}) WITH a.id AS x MATCH (a)-[:IS_A]->(b:Ingredient) RETURN b.id AS id\nLIMIT 201"
+ },
+ {
+  "q": "MATCH p=(a:Ingredient {id: $i})-[:IS_A*0..8]->(b) RETURN [n IN nodes(p) | n.id] AS path ORDER BY length(p) LIMIT 20",
+  "ok": "MATCH p=(a:Ingredient {id: $i})-[:IS_A*0..8]->(b) RETURN [n IN nodes(p) | n.id] AS path ORDER BY length(p) LIMIT 20"
+ },
+ {
+  "q": "MATCH (n:Ingredient) WHERE n.id IN $ids RETURN [x IN [1] | x] AS l",
+  "error": "at most one UNWIND or IN per query"
+ },
+ {
+  "q": "MATCH (n:Ingredient) RETURN n.id AS id LIMIT 5; ",
+  "ok": "MATCH (n:Ingredient) RETURN n.id AS id LIMIT 5; "
+ },
+ {
+  "q": "MATCH (n:Ingredient {id: 'café 🍫'}) RETURN n.id AS id",
+  "ok": "MATCH (n:Ingredient {id: 'café 🍫'}) RETURN n.id AS id\nLIMIT 201"
+ },
+ {
+  "q": "UNWIND range (1, 5) AS i RETURN i",
+  "error": "range() is not allowed here"
+ },
+ {
+  "q": "MATCH (n:Ingredient) RETURN reduce (a = 0, x IN [1] | a + x) AS s",
+  "error": "reduce() is not allowed here"
+ },
+ {
+  "q": "MATCH (a:Allergen), (b:Allergen) RETURN count(*) AS n",
+  "error": "two patterns are not joined (a cartesian product): connect them, or match one by id"
+ },
+ {
+  "q": "MATCH (n:Ingredient) RETURN n.id AS id LIMIT 5",
+  "ok": "MATCH (n:Ingredient) RETURN n.id AS id LIMIT 5"
+ },
+ {
+  "q": "MATCH (n:Ingredient) RETURN n.id AS id LIMIT 5 ; ",
+  "ok": "MATCH (n:Ingredient) RETURN n.id AS id LIMIT 5 ; "
+ },
+ {
+  "q": "MATCH (a:Ingredient {id: $i})-[:IS_A*0.. 99]->(b) RETURN b.id AS id",
+  "error": "a variable-length path needs an upper bound of 8 or less, like *1..8"
+ },
+ {
+  "q": "MATCH (n:Ingredient) WITH n MATCH (m:Allergen) RETURN count(*) AS n",
+  "error": "two patterns are not joined (a cartesian product): connect them, or match one by id"
+ }
+]
