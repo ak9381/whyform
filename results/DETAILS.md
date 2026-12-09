@@ -79,6 +79,18 @@ Move the ring across a map of real web page sections and the page rebuilds itsel
 
 It is small on purpose: it trains in seconds, runs in a browser tab, and each axis is described by canonical technique ids. It has not been tested with people: we have no preference study showing that its layouts beat a simpler choice.
 
+Words and layout hang off the same graph. Readers worry about things, worries are answered by lines, and lines sit in page sections. When the whey change makes the allergy worry heavier, the page reorders itself.
+
+**The reader and design layers in the graph.**
+
+| Layer | Nodes and relationships |
+|---|---|
+| Readers | `Viewer -WORRIES {weight}-> Concern -SERVES_ROLE-> Role`, `Viewer -AVOIDS-> Allergen`, `Concern -ANSWERED_BY-> Claim` |
+| Client taste | `Client -LEANS {value}-> TasteDim -POLE-> TastePole -NAMES-> Technique` |
+| Real sections | 179 captured pages, `Site -HAS-> Section -IS-> Pattern`, `Section -STYLED_WITH-> Technique`, `Pattern -FITS-> PageSlot` |
+| Our design model | `Model <-OF_MODEL- Embedding {x, y, loc} -EMBEDS-> Section`, `Loading -FOR-> Technique`, with a point index on `Embedding.loc` |
+| Design data (visual-taxonomy, prior work) | 7 house `Palette` -FOR_GENRE-> `Genre`, `TastePole -SUGGESTS {why}-> Palette`, 37 `Component` with `Pattern -USES_COMPONENT-> Component`, 25 `Tell` (names only). Each one cites `src`, `file` and `line` |
+
 ## What Whyform generates
 
 All of it is derived from the graph in your browser, and the Grow step downloads each file:
@@ -138,7 +150,7 @@ WHYFORM_RL=/tmp/wf.rl python -m whyform plan daybreak-bar-us allergy-parent
 python -m whyform design daybreak-bar-us student '{"density":0.9,"signal":0.8}'
 ```
 
-`plan` after the whey edit moves the allergy worry from weight 1.0 to 2.0 and the diet worry from second to last (0.6 to 0.18). Without `WHYFORM_RL`, `show`, `plan`, `design` and `edit` work on a temporary copy, so the committed store never changes. Other changes: `+en:milk-solids@"chocolate chips"` adds to a part, `mrp=36` changes a price.
+`plan` after the whey edit moves the allergy worry from weight 1.0 to 2.0 and the diet worry from second to last (0.6 to 0.18). Without `WHYFORM_RL`, `show`, `plan`, `design` and `edit` work on a temporary copy, so the committed store never changes. Other changes: `+en:milk-solids@"chocolate chips"` adds to a part, `mrp=36` changes a price. For a permanent product, add a file to `data/demo/` and run `python -m whyform build && python -m whyform.export`.
 
 ## Where the data lives
 
@@ -163,5 +175,6 @@ Rebuild from source, offline: `python -m whyform build && python -m whyform.expo
 ## Timings and other limits
 
 - A drag position not yet visited takes 61.58 ms at p50 and 70.61 ms at p95 in Relate WebAssembly (Node 22, n = 200 positions: 2 products, 4 readers, a 5 by 5 grid across the map; `node scripts/bench_design.mjs`, `results/design-browser.json`, 2026-12-07). Positions already visited are cached and run no query.
+- **Before you change it** lists the lines that read a fact the node can move. Only the lines whose words change are rewritten by an edit.
 - The pinned Open Food Facts file comments out the barley malt extract parent of barley malt syrup, so the walk draws no gluten from it. 17 of the 1,000 bars list it. Whyform never writes Gluten-free without a certificate, so no free-from line is affected; the allergy answer omits gluten from that ingredient. This is the upstream file's state, not a statement about any bar's label.
 - The browser graph loads more slowly since the sources were added. Measured 2026-12-08 in Node 22, median of 5 loads: the food slice (no design sections) loads in 659 ms against 408 ms before (+62%), and the full export in 2,403 ms against 2,210 ms (+9%). The design data added 38,556 bytes after that measurement: `docs/data/graph.json` is 2,321,276 bytes.
