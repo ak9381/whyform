@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hood scratch page</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Instrument+Serif&family=Public+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../docs/css/whyform.css">
+<link rel="stylesheet" href="../../docs/css/hood.css">
+<style>
+  /* a stand-in host: the product on the left, the hood as a 28% column at 981 and wider */
+  .page { display: grid; grid-template-columns: minmax(0, 1fr); min-height: 100vh; }
+  :root[data-hood="open"] .page { grid-template-columns: minmax(0, 72fr) minmax(0, 28fr); }
+  .product { padding: 0 32px 120px; }
+  .product h1 { font: 400 44px/1.05 var(--serif); margin: 24px 0 12px; max-width: 18ch; }
+  .product p { max-width: 60ch; }
+  .acts { display: flex; flex-wrap: wrap; gap: 8px; margin: 20px 0; }
+  @media (max-width: 980px) { :root[data-hood="open"] .page { grid-template-columns: minmax(0, 1fr); } .product { padding: 0 16px 120px; } .bar { padding: 14px 16px; } }
+</style>
+</head>
+<body>
+<div class="page">
+  <main class="product">
+    <header class="bar"><span class="logo">Whyform</span><span class="spacer"></span><span id="toggleSlot"></span></header>
+    <h1>Scratch host for the hood.</h1>
+    <p>Not a product page. Each button runs a real engine call inside <span class="mono">wf.act</span>; the hood shows what Relate was sent.</p>
+    <div class="acts">
+      <button class="pill red" id="swap" disabled>Swap pea for whey</button>
+      <button class="pill" id="drag" disabled>Drag (one nearest query)</button>
+      <button class="pill" id="drags" disabled>14 quick drags</button>
+    </div>
+    <p id="say" role="status">Loading the graph · relate-wasm 1.5.0</p>
+    <div id="statusSlot"></div>
+  </main>
+  <div id="hoodHost"></div>
+</div>
+<script type="module">
+import { Whyform } from '../../docs/js/engine.js';
+import { mountHood } from '../../docs/js/hood.js';
+const P = 'daybreak-bar-us', SWAP = { swap: 'en:pea-protein', with: 'en:whey-protein-isolate' }, BACK = { swap: SWAP.with, with: SWAP.swap };
+const $ = s => document.querySelector(s);
+const wf = await Whyform.load({ graphUrl: '../../docs/data/graph.json', wasmUrl: '../../docs/vendor/relate/relate_bg.wasm' });
+let swapped = false;
+const undo = () => { if (swapped) { wf.act('undo', () => wf.edit(P, BACK)); swapped = false; $('#swap').textContent = 'Swap pea for whey'; } };
+const hood = mountHood($('#hoodHost'), { wf, pid: P, live: new URLSearchParams(location.search).has('live'), onReset: undo });
+$('#toggleSlot').append(hood.toggle);
+$('#statusSlot').append(hood.status);
+$('#swap').onclick = () => {
+  if (swapped) undo();
+  else { const r = wf.act('swap pea for whey', () => wf.edit(P, SWAP)); swapped = true; $('#swap').textContent = 'Undo'; $('#say').textContent = `${r.lines.length} lines rewritten.`; }
+  hood.swapped();
+};
+let x = 0;
+const drag = () => wf.act('drag', () => wf.designAt(P, 'allergy-parent', (x += 0.07) % 2 - 1, 0.2));
+$('#drag').onclick = drag;
+$('#drags').onclick = () => { let n = 14; const t = setInterval(() => { drag(); if (!--n) clearInterval(t); }, 30); };
+for (const b of document.querySelectorAll('.acts button')) b.disabled = false;
+$('#say').textContent = 'Ready.';
+window.hood = hood;
+</script>
+</body>
+</html>

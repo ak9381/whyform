@@ -81,7 +81,7 @@ export const WALK = 'MATCH (v:Viewer {id: $v})-[:AVOIDS]->(a:Allergen) MATCH (:P
 // No relationship joins Allergen to Fact (the fact's value is computed in code from the walk), so the statement reaches
 // the Fact through the Product and only checks that the stored value names the allergen. crossLayer says so.
 export const CROSS_LAYER = `
-MATCH (p:Product {id: $pid})-[:CONTAINS*1..2]->(i:Ingredient {id: $ing})
+MATCH (p:Product {id: $pid})-[:CONTAINS*1..4]->(i:Ingredient {id: $ing})
 MATCH up=(i)-[:IS_A*0..8]->(x:Ingredient)-[:CARRIES]->(a:Allergen {id: $allergen})
 MATCH (p)<-[:DERIVES_FROM]-(f:Fact {key: 'allergens'})<-[:USES]-(cl:Claim)
 WHERE f.value CONTAINS '"' + a.id + '"'

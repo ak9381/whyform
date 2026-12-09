@@ -1,0 +1,405 @@
+// Under the hood: what Relate did for each action in this tab, and a read-only Cypher console on the same copy.
+// Everything shown comes from the engine's query hook (wf.onQuery) or from a statement run here. Nothing is staged.
+//   const hood = mountHood(host, { wf, pid, live, onReset, bars });
+// hoodCore is the same thing without a page (state and actions only); tests drive it.
+import { WALK, CROSS_LAYER, NEAREST, IMPACT, IMPACT_WALK, impactKeys } from './engine.js';
+import { loadCatalogue } from './catalogue.js';
+import { guard, readOnly, settle, MAX_HOPS } from './cyguard.js';
+
+export const RELATE = 'relate-wasm 1.5.0'; // docs/vendor/relate/LICENSE-NOTE.md
+export const HOSTED_MCP = 'https://whyform-mcp.told-you-so.workers.dev/mcp'; // as studio.js
+export const APP_HEALTH = 'https://whyform-app.told-you-so.workers.dev/api/health'; // APP_ORIGIN in app.js
+export const CLI = 'relate --mode table -d whyform.rl "MATCH (n) RETURN count(n) AS nodes"';
+export const COUNT = 'MATCH (n) OPTIONAL MATCH (n)-[r]->() RETURN count(DISTINCT n) AS nodes, count(r) AS rels, '
+  + 'count(DISTINCT CASE WHEN n:Recall THEN n END) AS recalls, '
+  + 'count(DISTINCT CASE WHEN n.catalogue = true OR n.supplier = true THEN n END) AS bars'; // bars: the real bars and their shared part, once loaded
+export const APPROVAL_JOIN = 'MATCH (r:Run)-[:DECIDED]->(ap:Approval)-[:OF]->(s:Source)\n'
+  + 'RETURN s.id AS source, ap.decision AS decision, ap.by AS approved_by, ap.at AS approved_at, r.id AS run, r.scripted AS scripted\n'
+  + 'ORDER BY source';
+const BARS = 'MATCH (p:Product {catalogue: true}) RETURN count(p) AS n';
+export const LOG_MAX = 12, FOLD_MS = 300, SHOWN_ROWS = 20;
+const KEY = 'wf-hood';
+
+export const fmtMs = ms => (ms < 10 ? (Math.round(ms * 10) / 10).toFixed(1) : String(Math.round(ms)));
+const num = n => Number(n).toLocaleString('en-US');
+const plural = (n, word) => `${num(n)} ${n === 1 ? word : word.replace(/y$/, 'ie') + 's'}`;
+const bare = id => String(id).replace(/^[a-z]+:/, '').replaceAll('-', ' ');
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+
+// One log line: `drag ×14 · 9.0 ms avg` for folded repeats, else `swap · 6 queries · 41 ms`.
+export const logLine = e => (e.times > 1 ? `${e.action} ×${e.times} · ${fmtMs(e.ms / e.times)} ms avg`
+  : `${e.action} · ${plural(e.queries, 'query')} · ${fmtMs(e.ms)} ms`);
+export const nowLine = e => `${plural(e.queries, 'query')} · ${fmtMs(e.ms)} ms · ${plural(e.rows, 'row')}`;
+export const statusLine = e => `last query: ${e.action} · ${fmtMs(e.ms / e.times)} ms`;
+
+export function hoodCore({ wf, pid, viewer = 'allergy-parent', ingredient = 'en:whey-protein-isolate', allergen = 'en:milk',
+  live = false, onReset, bars, store, fetch: fetchFn, onChange = () => {} }) {
+  const net = (...a) => (fetchFn ?? globalThis.fetch)(...a);
+  const core = { count: 0, log: [], loaded: null, now: null, store: null, impactResult: null, cross: null, live };
+  let open = false; // true while one synchronous act is still reporting
+
+  // ---------- the hook: every statement the engine really sent ----------
+  const before = wf.onQuery;
+  wf.onQuery = q => {
+    try {
+      core.count += 1;
+      const action = q.action ?? 'query', at = performance.now();
+      let e = core.log[0];
+      if (!open || !e || e.action !== action) {
+        if (e && e.action === action && at - q.ms - e.at < FOLD_MS) { e.times += 1; e.stmts = []; } // a repeat that starts within 300 ms folds in
+        else { e = { action, times: 1, queries: 0, ms: 0, rows: 0, stmts: [], at }; core.log.unshift(e); core.log.length = Math.min(core.log.length, LOG_MAX); }
+        open = true;
+        queueMicrotask(() => { open = false; });
+      }
+      e.queries += 1; e.ms += q.ms; e.rows += q.rows; e.at = at;
+      if (e.stmts.length < 20) e.stmts.push(q);
+      core.now = e;
+      onChange('log');
+    } finally { before?.(q); }
+  };
+
+  const counts = () => wf.query(COUNT)[0];
+  core.loaded = wf.act('load', counts);
+  core.counts = core.loaded;
+  if (store) core.store = store;
+  else if (store !== null) Promise.resolve().then(() => net(new URL('../data/store.json', import.meta.url))).then(r => r.json()).then(s => { core.store = s; onChange('system'); }).catch(() => {});
+
+  // Why the browser and the store differ, only when the numbers say so.
+  core.reason = () => {
+    const s = core.store, c = core.counts, own = c.nodes - c.bars;
+    if (!s || s.nodes === c.nodes) return '';
+    const extra = c.bars ? ` It also holds ${num(c.bars)} nodes for the real bars.` : '';
+    return s.nodes - own === s.recalls - c.recalls ? `The browser copy keeps ${num(c.recalls)} of ${num(s.recalls)} recalls.${extra}`
+      : `The counts differ: ${num(c.nodes)} nodes here, ${num(s.nodes)} in the store.`;
+  };
+
+  // ---------- console ----------
+  let nearest = null;
+  const nearestParams = () => (nearest ??= wf.act('console', () => ({ model: `whyform-latent-${wf.marketOf(pid)}`, x: 0, y: 0, r: 0.8,
+    slots: wf.query('MATCH (s:PageSlot) RETURN s.id AS id ORDER BY id').map(r => r.id) })));
+  core.presets = [
+    { id: 'cross', name: 'Across every layer', text: () => CROSS_LAYER.trim(), params: () => ({ pid, ing: ingredient, allergen }) },
+    { id: 'walk', name: 'The walk', hops: 1, text: h => WALK.replace('{hops}', clampHops(h)), params: () => ({ v: viewer, p: pid }) },
+    { id: 'impact', name: `Impact of ${bare(allergen)}`, text: () => IMPACT.Allergen + IMPACT_WALK, params: () => ({ id: allergen, keys: impactKeys('Allergen') }) },
+    { id: 'approval', name: 'Approval join', text: () => APPROVAL_JOIN, params: () => null },
+    { id: 'nearest', name: 'Nearest sections', text: () => NEAREST.trim(), params: nearestParams },
+  ];
+  // The engine's own statements, byte for byte, run as the engine runs them. Anything else gets every guard.
+  const own = new Set([CROSS_LAYER.trim(), NEAREST.trim(), IMPACT.Allergen + IMPACT_WALK]);
+
+  // Runs one console query. Returns {rows, shown, n, ms} or throws the guard's or Relate's own message.
+  core.run = (text, params = null) => {
+    text = String(text).trim();
+    if (!text) throw new Error('Type a query, or pick a preset.');
+    const mineOwn = own.has(text), q = mineOwn ? text : guard(text);
+    if (mineOwn) readOnly(text);
+    const t0 = performance.now();
+    const rows = wf.act('console', () => wf.query(q, params));
+    const ms = performance.now() - t0;
+    if (!mineOwn) settle(rows, ms);
+    return { rows, shown: rows.slice(0, SHOWN_ROWS), n: rows.length, ms };
+  };
+
+  // ---------- impact: the allergen's reach on this bar and on the real bars ----------
+  let barsLoad = null, mine = false, barsSeen = 0;
+  const IMPACT_NAME = `impact of ${bare(allergen)}`;
+  const ensureBars = () => (barsLoad ??= (async () => {
+    if (bars) return void await bars(); // the host loads them (and owns them)
+    if (wf.act(IMPACT_NAME, () => wf.query(BARS)[0].n)) return;
+    const data = await (await net(new URL('../data/catalogue.json', import.meta.url))).json();
+    wf.act('load real bars', () => loadCatalogue(wf, data, [data.demo.part]));
+    mine = true;
+  })().catch(err => { barsLoad = null; throw err; }));
+
+  core.impact = async () => {
+    await ensureBars();
+    const t0 = performance.now();
+    const rows = wf.act(IMPACT_NAME, () => wf.impact('Allergen', allergen));
+    const ms = performance.now() - t0, of = wf.act(IMPACT_NAME, () => wf.query(BARS)[0].n);
+    if (of !== barsSeen) { barsSeen = of; core.counts = wf.act(IMPACT_NAME, counts); } // the bars joined the graph: count again
+    const a = rows.find(r => r.id === pid)?.lines.length ?? 0, b = rows.filter(r => r.catalogue).length;
+    core.impactResult = { a, b, of, ms, statement: IMPACT.Allergen + IMPACT_WALK,
+      text: `${cap(bare(allergen))} now reaches ${plural(a, 'line')} on this bar. The same walk finds ${bare(allergen)} in ${num(b)} of ${num(of)} real bars. ${fmtMs(ms)} ms.` };
+    onChange('impact');
+    return core.impactResult;
+  };
+
+  // The host calls this after its swap (and after its undo): the cross-layer statement, then the impact walk.
+  core.swapped = async () => {
+    const c = wf.act('across every layer', () => wf.crossLayer(pid, ingredient, allergen));
+    core.cross = { ...c, text: `One statement, ${num(c.node_types.length)} node types, ${plural(c.row_count, 'row')}, ${fmtMs(c.ms)} ms.`
+      + (c.computed_outside ? ` ${cap(c.computed_outside)} is computed outside the graph.` : '') };
+    onChange('impact');
+    await core.impact();
+    return core.cross;
+  };
+
+  // Undo the host's swap, drop the bars this hood added, then count again and compare with the load.
+  core.reset = () => {
+    wf.act('reset', () => {
+      onReset?.();
+      if (mine) {
+        wf.query('MATCH (p:Product {catalogue: true}) DETACH DELETE p');
+        wf.query('MATCH (s:Part {supplier: true}) DETACH DELETE s');
+        mine = false; barsLoad = null; barsSeen = 0;
+      }
+      core.counts = counts();
+    });
+    core.impactResult = null; core.cross = null;
+    const same = core.counts.nodes === core.loaded.nodes && core.counts.rels === core.loaded.rels;
+    onChange('all');
+    return { same, text: same ? `Back to the copy as loaded: ${num(core.counts.nodes)} nodes · ${num(core.counts.rels)} relationships.`
+      : `This copy differs from the load: ${num(core.counts.nodes)} nodes now, ${num(core.loaded.nodes)} at load.` };
+  };
+
+  // ---------- pings: the only requests that leave the origin, one per press ----------
+  core.ping = async kind => {
+    try {
+      if (kind === 'mcp') { // the endpoint wants a session first: initialize, then the one tools/list that is timed, then the session is closed
+        const post = (method, sid) => net(HOSTED_MCP, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json, text/event-stream',
+          ...(sid ? { 'Mcp-Session-Id': sid } : {}) }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method,
+          ...(sid ? {} : { params: { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'whyform-hood', version: '1' } } }) }) });
+        const sid = (await post('initialize')).headers.get('Mcp-Session-Id');
+        const t1 = performance.now();
+        const tools = (await (await post('tools/list', sid)).json()).result.tools;
+        const ms = performance.now() - t1;
+        net(HOSTED_MCP, { method: 'DELETE', headers: { 'Mcp-Session-Id': sid } }).catch(() => {});
+        return `${plural(tools.length, 'tool')} · ${fmtMs(ms)} ms`;
+      }
+      const t0 = performance.now();
+      const r = await net(APP_HEALTH);
+      if (!r.ok || !(await r.json()).ok) throw new Error('not ok');
+      return `ok · ${fmtMs(performance.now() - t0)} ms`;
+    } catch { return 'Did not answer.'; }
+  };
+
+  core.destroy = () => { wf.onQuery = before; };
+  return core;
+}
+
+const clampHops = h => Math.max(0, Math.min(MAX_HOPS, Math.trunc(Number(h)) || 0));
+
+// ---------- the page part ----------
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const KEYWORDS = /\b(OPTIONAL MATCH|MATCH|WHERE|RETURN|WITH|UNWIND|ORDER BY|LIMIT|CREATE|SET|DETACH DELETE|DELETE|MERGE|CASE|WHEN|THEN|ELSE|END|AS|DISTINCT)\b/g;
+const cypherHtml = text => esc(text).replace(KEYWORDS, '<b>$1</b>');
+const paramsText = p => { const s = JSON.stringify(p); return s.length > 240 ? `${s.slice(0, 240)}... (${num(s.length)} characters)` : s; };
+const cell = v => (typeof v === 'string' ? v : JSON.stringify(v));
+
+const TEMPLATE = `
+<header class="hood-head">
+  <h2>Under the hood</h2>
+  <button type="button" class="hood-close" data-h="close">Close</button>
+  <p class="hood-meta"><span data-h="relate"></span> <span data-h="counts"></span></p>
+</header>
+<section class="hood-block" aria-labelledby="hoodNowH">
+  <h3 id="hoodNowH">Now</h3>
+  <p class="hood-action" data-h="nowAction"></p>
+  <p class="hood-nums" data-h="nowNums"></p>
+  <pre class="hood-cy" data-h="nowCy" tabindex="0" aria-label="Cypher sent to Relate"></pre>
+  <button type="button" class="hood-link" data-h="showAll" aria-expanded="false">Show all</button>
+</section>
+<section class="hood-block" aria-labelledby="hoodConH">
+  <h3 id="hoodConH">Console</h3>
+  <div class="hood-presets" role="group" aria-label="Presets" data-h="presets"></div>
+  <label class="hood-hops" data-h="hopsRow" hidden>Hops, 0 to 8 <input type="number" min="0" max="8" step="1" value="1" inputmode="numeric" data-h="hops"></label>
+  <label class="hood-label" for="hoodText">Cypher, read-only</label>
+  <textarea id="hoodText" data-h="text" rows="7" spellcheck="false" data-gramm="false" autocapitalize="off" autocomplete="off"></textarea>
+  <label class="hood-label" for="hoodParams">Parameters, as JSON</label>
+  <input id="hoodParams" data-h="params" type="text" spellcheck="false" autocapitalize="off" autocomplete="off">
+  <div class="hood-row">
+    <button type="button" class="hood-run" data-h="run">Run</button>
+    <button type="button" class="hood-btn" data-h="reset">Reset</button>
+    <span class="hood-hint" data-h="hint"></span>
+  </div>
+  <p class="hood-out" data-h="out" role="status"></p>
+  <div class="hood-table" data-h="table" tabindex="0" role="region" aria-label="Query result" hidden></div>
+  <p class="hood-note">Runs in this tab on its own copy. Nothing typed here is sent anywhere. Typed queries get the hosted MCP server's limits.</p>
+</section>
+<section class="hood-block" aria-labelledby="hoodImpH">
+  <h3 id="hoodImpH">Impact</h3>
+  <p class="hood-say" data-h="impact">Not run yet.</p>
+  <p class="hood-say" data-h="cross" hidden></p>
+  <div class="hood-row"><button type="button" class="hood-btn" data-h="impactRun">Run</button></div>
+  <pre class="hood-cy" data-h="impactCy" tabindex="0" aria-label="The impact walk" hidden></pre>
+</section>
+<section class="hood-block" aria-labelledby="hoodSrcH" data-h="sourcesBlock" hidden>
+  <h3 id="hoodSrcH">Sources</h3>
+  <div data-h="sources"></div>
+</section>
+<section class="hood-block" aria-labelledby="hoodLogH">
+  <h3 id="hoodLogH">Log <span class="hood-count" data-h="count"></span></h3>
+  <ol class="hood-log" data-h="log"></ol>
+</section>
+<section class="hood-block" aria-labelledby="hoodSysH">
+  <h3 id="hoodSysH">One schema, four runtimes.</h3>
+  <ul class="hood-sys" data-h="sys"></ul>
+  <p class="hood-say">One schema, same Cypher, four runtimes. <span data-h="reason"></span></p>
+</section>`;
+
+export function mountHood(host, opts) {
+  const doc = host.ownerDocument, win = doc.defaultView;
+  const el = doc.createElement('aside');
+  el.className = 'hood';
+  el.setAttribute('role', 'complementary');
+  el.setAttribute('aria-label', 'Under the hood');
+  el.innerHTML = TEMPLATE;
+  const $ = k => el.querySelector(`[data-h="${k}"]`);
+  const toggle = doc.createElement('button');
+  toggle.type = 'button'; toggle.className = 'hood-toggle'; toggle.textContent = 'Under the hood';
+  const status = doc.createElement('p');
+  status.className = 'hood-status';
+
+  let dirty = false, picked = null, showAll = false, pings = {};
+  const core = hoodCore({ ...opts, onChange: () => { if (!dirty) { dirty = true; win.requestAnimationFrame(render); } } });
+
+  // ---------- open state ----------
+  const narrow = () => win.matchMedia('(max-width: 980px)').matches;
+  let isOpen = win.matchMedia('(min-width: 1280px)').matches;
+  try { const s = win.sessionStorage.getItem(KEY); if (s) isOpen = s === '1'; } catch { /* storage is blocked: the width decides */ }
+  function setOpen(v, keep = true) {
+    isOpen = v;
+    el.hidden = !v;
+    toggle.setAttribute('aria-pressed', String(v));
+    doc.documentElement.dataset.hood = v ? 'open' : 'closed';
+    if (keep) try { win.sessionStorage.setItem(KEY, v ? '1' : '0'); } catch { /* not kept */ }
+    opts.onToggle?.(v);
+  }
+  toggle.addEventListener('click', () => { setOpen(!isOpen); if (isOpen && narrow()) $('close').focus(); });
+  $('close').addEventListener('click', () => { setOpen(false); toggle.focus(); });
+  el.addEventListener('keydown', ev => { if (ev.key === 'Escape' && narrow()) { setOpen(false); toggle.focus(); } });
+
+  // ---------- console ----------
+  const text = $('text'), params = $('params'), out = $('out'), table = $('table');
+  let preset = null;
+  for (const p of core.presets) {
+    const b = doc.createElement('button');
+    b.type = 'button'; b.className = 'hood-chip'; b.textContent = p.name; b.dataset.id = p.id; b.setAttribute('aria-pressed', 'false');
+    b.addEventListener('click', () => choose(p));
+    $('presets').append(b);
+  }
+  function choose(p) {
+    preset = p;
+    for (const b of $('presets').children) b.setAttribute('aria-pressed', String(b.dataset.id === p.id));
+    $('hopsRow').hidden = p.id !== 'walk';
+    text.value = p.text($('hops').value);
+    const v = p.params();
+    params.value = v ? JSON.stringify(v) : '';
+  }
+  text.addEventListener('input', () => { for (const b of $('presets').children) b.setAttribute('aria-pressed', 'false'); $('hopsRow').hidden = true; preset = null; });
+  $('hops').addEventListener('input', () => { if (preset?.id === 'walk') text.value = preset.text($('hops').value); });
+  function say(msg, bad = false) { out.textContent = msg; out.classList.toggle('bad', bad); }
+  function run() {
+    table.hidden = true;
+    let p = null;
+    if (params.value.trim()) {
+      try { p = JSON.parse(params.value); } catch { return say('The parameters are not valid JSON.', true); }
+    }
+    let res;
+    try { res = core.run(text.value, p); } catch (err) { return say(err.message, true); }
+    say(`${plural(res.n, 'row')} · ${fmtMs(res.ms)} ms${res.n > SHOWN_ROWS ? ` · first ${SHOWN_ROWS} shown` : ''}`);
+    if (!res.n) return;
+    const cols = Object.keys(res.shown[0]);
+    table.innerHTML = `<table><thead><tr>${cols.map(c => `<th scope="col">${esc(c)}</th>`).join('')}</tr></thead><tbody>${
+      res.shown.map(r => `<tr>${cols.map(c => `<td>${esc(cell(r[c]))}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+    table.hidden = false;
+  }
+  $('run').addEventListener('click', run);
+  text.addEventListener('keydown', ev => { if (ev.key === 'Enter' && (ev.metaKey || ev.ctrlKey)) { ev.preventDefault(); run(); } });
+  params.addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.preventDefault(); run(); } });
+  $('hint').textContent = /Mac|iPhone|iPad/.test(win.navigator.platform || '') ? 'Cmd Enter runs' : 'Ctrl Enter runs';
+  $('reset').addEventListener('click', () => {
+    let r;
+    try { r = core.reset(); } catch (err) { return say(err.message, true); }
+    table.hidden = true;
+    $('hops').value = 1;
+    choose(core.presets[0]);
+    say(r.text, !r.same);
+  });
+
+  // ---------- impact ----------
+  async function impact(fn) {
+    $('impactRun').disabled = true;
+    try { await fn(); } catch (err) { $('impact').textContent = `The real bars did not load: ${err.message}`; }
+    $('impactRun').disabled = false;
+  }
+  $('impactRun').addEventListener('click', () => impact(core.impact));
+
+  // ---------- now, log ----------
+  $('showAll').addEventListener('click', () => { showAll = !showAll; render(); });
+  $('log').addEventListener('click', ev => {
+    const b = ev.target.closest('button[data-i]');
+    if (b) { picked = core.log[Number(b.dataset.i)]; showAll = false; render(); }
+  });
+
+  // ---------- system ----------
+  function sysBox(key, name, lines, ping) {
+    const li = doc.createElement('li');
+    li.dataset.box = key;
+    li.innerHTML = `<h4>${esc(name)}</h4>${lines.map(l => `<p${l.cls ? ` class="${l.cls}"` : ''}${l.h ? ` data-h="${l.h}"` : ''}>${esc(l.t ?? '')}</p>`).join('')}`;
+    if (ping) {
+      const b = doc.createElement('button');
+      b.type = 'button'; b.className = 'hood-btn'; b.textContent = 'Ping';
+      const o = doc.createElement('p');
+      o.setAttribute('role', 'status');
+      o.textContent = 'Nothing asked yet.';
+      b.addEventListener('click', async () => { b.disabled = true; o.textContent = 'Asking...'; o.textContent = await core.ping(ping); b.disabled = false; });
+      li.append(b, o);
+    }
+    return li;
+  }
+  $('sys').append(
+    sysBox('browser', 'Browser tab', [{ t: RELATE }, { h: 'sysLive', cls: 'live' }, { h: 'sysLast' }, { h: 'sysNodes' }]),
+    core.live ? sysBox('run', 'Run object', [{ t: 'relate-wasm in a Durable Object, one per run' }, { t: 'Asked only when you press Ping.', cls: 'quiet' }], 'run')
+      : sysBox('run', 'Run object', [{ t: 'relate-wasm in a Durable Object, one per run' }, { t: 'Not deployed yet.', cls: 'quiet' }]),
+    sysBox('cli', 'CLI', [{ t: 'relate-db 1.5.0 · whyform.rl' }, { h: 'sysStore' }, { t: 'From the committed store', cls: 'quiet' }, { t: CLI, cls: 'cmd' }]),
+    sysBox('mcp', 'MCP servers', [{ t: 'Hosted and local' }, { t: 'What-if only.', cls: 'quiet' }], 'mcp'),
+  );
+
+  function render() {
+    dirty = false;
+    const c = core.counts;
+    $('relate').textContent = `${RELATE} · this tab`;
+    $('counts').textContent = `${num(c.nodes)} nodes · ${num(c.rels)} relationships`;
+    const e = picked && core.log.includes(picked) ? picked : core.now;
+    if (e) {
+      $('nowAction').textContent = e.times > 1 ? `${e.action} ×${e.times}` : e.action;
+      $('nowNums').textContent = nowLine(e);
+      const all = e.stmts.map(s => s.text.trim() + (s.params ? `\n// ${paramsText(s.params)}` : '') + (s.error ? `\n// ${s.error}` : '')).join('\n\n');
+      const lines = all.split('\n');
+      $('nowCy').innerHTML = cypherHtml(showAll ? all : lines.slice(0, 3).join('\n'));
+      $('showAll').hidden = lines.length <= 3;
+      $('showAll').textContent = showAll ? 'Show less' : 'Show all';
+      $('showAll').setAttribute('aria-expanded', String(showAll));
+      status.textContent = statusLine(core.now);
+    }
+    $('count').textContent = plural(core.count, 'query');
+    $('log').innerHTML = core.log.map((l, i) => `<li><button type="button" data-i="${i}"${l === e ? ' aria-current="true"' : ''}>${esc(logLine(l))}</button></li>`).join('');
+    const im = core.impactResult;
+    $('impact').textContent = im ? im.text : 'Not run yet.';
+    $('impactCy').hidden = !im;
+    if (im) $('impactCy').innerHTML = cypherHtml(im.statement);
+    $('cross').hidden = !core.cross;
+    if (core.cross) $('cross').textContent = core.cross.text;
+    $('sysLive').textContent = `Live: ${plural(core.count, 'query')}`;
+    $('sysLast').textContent = core.now ? `${fmtMs(core.now.ms / core.now.times)} ms last` : '';
+    $('sysNodes').textContent = `${num(c.nodes)} nodes`;
+    $('sysStore').textContent = core.store ? `${num(core.store.nodes)} nodes · single file` : 'Single file';
+    $('reason').textContent = core.reason();
+  }
+
+  host.append(el);
+  choose(core.presets[0]);
+  setOpen(isOpen, false);
+  render();
+
+  const sources = $('sources');
+  return {
+    el, toggle, status, sources, core,
+    open: v => setOpen(Boolean(v)),
+    // Task 70 fills the Sources block: pass a node (or nothing to empty and hide it).
+    setSources(node) { sources.replaceChildren(...(node ? [node] : [])); $('sourcesBlock').hidden = !node; },
+    swapped: () => impact(core.swapped),
+    destroy() { core.destroy(); el.remove(); toggle.remove(); status.remove(); },
+  };
+}
