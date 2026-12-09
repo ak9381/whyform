@@ -1,0 +1,8 @@
+surface,line,text,uses_facts
+ad,none,Not enough true lines for an ad yet,
+google,title,Bar 00102469,allergens certified_gluten_free name vegan
+google,description,"$27. Contains gluten, milk, peanuts, sesame seeds.",allergens code_price market
+ai answer,answer,Is Bar 00102469 vegan? No. It contains milk.,allergens name vegan
+email,subject,10% off Bar 00102469,name savings_pct vegan
+credit,label,Real Open Food Facts bar 00102469. Ingredient list as published. Sample prices. Not the maker's page.,
+credit,source,"Ingredient data: Open Food Facts, Open Database License (ODbL).",

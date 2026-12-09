@@ -786,3 +786,14 @@ body[data-step="brief"] .bar .seg { visibility: hidden; }
 #graphHost .gc-e.on { opacity: 1; }
 .g-own .g-next { grid-template-rows: auto 1fr; }
 .g-own-ic .ic { width: 64px; height: 64px; stroke-width: 1.2; }
+
+/* Task 68: try a real bar (Brief), its always-on label, and the two Grow downloads */
+.real-try { display: flex; gap: 8px; justify-content: center; align-items: center; }
+.real-try input { width: 11ch; font: 14px var(--mono, ui-monospace, monospace); color: var(--wf-ink); border: 1px solid var(--wf-line); border-radius: 999px; padding: 9px 12px; background: #fff; text-align: center; min-height: 44px; box-sizing: border-box; }
+.real-try .pill { min-height: 44px; }
+.brief-chips { margin: 14px 0 0; display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.brief-chips .chip-label { display: inline-block; margin: 0; }
+/* inside the sticky rail, so it stays on screen on every step and --rail counts it */
+.real-label { margin: 8px -24px -8px; padding: 6px 24px; font-size: 13px; text-align: center; color: var(--wf-ink); border-top: 1px solid var(--wf-line); }
+.grow-actions { flex-wrap: wrap; }
+@media (max-width: 600px) { .real-label { margin: 8px -12px -8px; padding: 6px 12px; font-size: 12px; } }

@@ -210,7 +210,8 @@ export function cleanPage(args) {
 
 // The other surfaces: ad, Google result, schema, answer engines, email.
 // uses: {claim: [fact keys]} turns on the Why under each surface: the facts each line is built from.
-export function renderSurfaces({ lines, changed = new Set(), old = {}, uses = null }) {
+// url: the address under the Google title; the demo brand's unless the product is a person's own or a real bar.
+export function renderSurfaces({ lines, changed = new Set(), old = {}, uses = null, url = 'daybreak.example/bar' }) {
   const m = key => {
     const v = lines[key];
     const was = old[key];
@@ -232,7 +233,7 @@ export function renderSurfaces({ lines, changed = new Set(), old = {}, uses = nu
     `<span class="mono">${esc(lineName(k))} ← ${esc(uses[k].map(factName).join(', ').toLowerCase())}</span>`).join('')}</p>` : '');
   return [
     ['Search ad', 'ad', adHtml, ['ad.diet', 'ad.price']],
-    ['Google result', 'seo', `<p class="sf-serp-t">${m('seo.title')}</p><p class="sf-serp-u">daybreak.example/bar</p><p>${m('seo.description')}</p>`, ['seo.title', 'seo.description']],
+    ['Google result', 'seo', `<p class="sf-serp-t">${m('seo.title')}</p><p class="sf-serp-u">${esc(url)}</p><p>${m('seo.description')}</p>`, ['seo.title', 'seo.description']],
     ['Product schema', 'schema', `<pre class="sf-code">{\n  "@type": "Product",\n  ${m('jsonld.offer')},\n  ${m('jsonld.diet')}\n}</pre>`, ['jsonld.offer', 'jsonld.diet']],
     ['Answer engines', 'aeo', `<p>${m('aeo.answer')}</p>`, ['aeo.answer']],
     ['Launch email', 'email', `<p class="sf-mail">Subject: ${m('email.subject')}</p>`, ['email.subject']],

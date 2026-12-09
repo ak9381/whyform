@@ -1,0 +1,154 @@
+// Task 68: the Grow downloads (page.html, ads.csv) and a real Open Food Facts bar taken through all seven studio steps.
+// The two files this walk produces are committed in results/real-bar/ and compared byte for byte here.
+// To write them again after a deliberate change: REAL_BAR_WRITE=1 node --test tests/js/realbar.test.mjs
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { Whyform, OWN } from '../../docs/js/engine.js';
+import { NEUTRAL, decode, cleanPage, renderSurfaces } from '../../docs/js/page.js';
+import { recipeNotes, keepSlots, undoOf } from '../../docs/js/views.js';
+import { metaTags, jsonld, adsCsv, pageDoc, OFF_CREDIT } from '../../docs/js/shippack.js';
+import { REAL_BAR, NOT_IN_SLICE, realLabel, realProduct } from '../../docs/js/catalogue.js';
+import { STEPS } from '../../docs/js/journey.js';
+
+const root = new URL('../../', import.meta.url);
+const read = p => fs.readFileSync(new URL(p, root));
+const load = () => Whyform.load({ graphJson: read('docs/data/graph.json').toString(), wasmBytes: read('docs/vendor/relate/relate_bg.wasm') });
+const data = JSON.parse(read('docs/data/catalogue.json'));
+const usesOf = (wf, pid) => Object.fromEntries(wf.query('MATCH (cl:Claim {product: $p})-[:USES]->(f:Fact) RETURN cl.key AS k, collect(f.key) AS f ORDER BY k', { p: pid }).map(r => [r.k, r.f])); // studio.js usesOf
+
+// RFC 4180, the reading side: quoted fields, doubled quotes, CRLF rows.
+function parseCsv(text) {
+  const rows = [];
+  let row = [], cur = '', quoted = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (quoted) {
+      if (c === '"' && text[i + 1] === '"') { cur += '"'; i++; } else if (c === '"') quoted = false; else cur += c;
+    } else if (c === '"') quoted = true;
+    else if (c === ',') { row.push(cur); cur = ''; } else if (c === '\r' && text[i + 1] === '\n') { row.push(cur); rows.push(row); row = []; cur = ''; i++; } else cur += c;
+  }
+  assert.equal(cur, '', 'the file ends with a row break');
+  return rows;
+}
+
+test('ads.csv round-trips: a comma, a quote and a line break survive, and a formula is not run', () => {
+  const lines = {
+    'ad.diet': 'Vegan | No dairy ingredients | Snack, "without" guesswork\nVegan. No dairy ingredients, none.',
+    'ad.price': '10% off today\n10% off today. 30-day easy returns.',
+    'seo.title': 'Oat, honey & "nut" bar', 'seo.description': 'Line one\nline two', 'aeo.answer': '=SUM(A1)', 'email.subject': 'Hello',
+  };
+  const csv = adsCsv(lines, { 'ad.diet': ['vegan', 'allergens'], 'seo.title': ['name'] }, 'A note, with a comma');
+  assert.ok(csv.startsWith('surface,line,text,uses_facts\r\n'));
+  const rows = parseCsv(csv);
+  assert.ok(rows.every(r => r.length === 4), 'four cells in every row');
+  const at = (s, l) => rows.find(r => r[0] === s && r[1] === l);
+  assert.deepEqual(at('ad', 'headline 3'), ['ad', 'headline 3', 'Snack, "without" guesswork', 'allergens vegan']);
+  assert.deepEqual(at('ad', 'headline 4'), ['ad', 'headline 4', '10% off today', '']);
+  assert.equal(at('ad', 'description 1')[2], 'Vegan. No dairy ingredients, none.');
+  assert.deepEqual(at('google', 'title'), ['google', 'title', 'Oat, honey & "nut" bar', 'name']);
+  assert.equal(at('google', 'description')[2], 'Line one\nline two');
+  assert.equal(at('ai answer', 'answer')[2], "'=SUM(A1)");
+  assert.deepEqual(rows.slice(-2), [['credit', 'label', 'A note, with a comma', ''], ['credit', 'source', OFF_CREDIT, '']]);
+  // too few true lines for an ad: one row says so, the other surfaces stay
+  const few = parseCsv(adsCsv({ 'ad.diet': 'Vegan', 'seo.title': 'T' }));
+  assert.deepEqual(few.slice(1), [['ad', 'none', 'Not enough true lines for an ad yet', ''], ['google', 'title', 'T', ''], ['credit', 'source', OFF_CREDIT, '']]);
+});
+
+test('a real bar through all seven steps, Brief to the downloaded page.html and ads.csv', async () => {
+  const wf = await load();
+  const bar = data.products.find(p => p[0] === REAL_BAR), viewer = 'allergy-parent', market = 'us';
+  const walked = [];
+
+  // 1 Brief: the bar by code, through the own-product path, with sample prices
+  assert.equal(realProduct(data, '0'), null, NOT_IN_SLICE);
+  const [product, flagged] = wf.readProduct(JSON.stringify(realProduct(data, REAL_BAR)));
+  assert.deepEqual(flagged, [], 'every published ingredient is in the graph, so "Ingredient list as published" is true');
+  wf.replaceOwn(product, 'daybreak-bar-us');
+  const name = wf.productName(OWN);
+  assert.equal(name, `Bar ${REAL_BAR}`);
+  assert.equal(wf.facts(OWN).demo, false);
+  walked.push('brief');
+
+  // 2 Graph: its corner of the graph holds every published ingredient; the walk finds every allergen the bar declares
+  const hood = wf.neighbourhood(OWN, 4);
+  for (const id of bar[2]) assert.ok(hood.nodes.some(n => n.label === 'Ingredient' && n.id === id), id);
+  for (const a of bar[3]) assert.ok(wf.facts(OWN).allergens.includes(a), a);
+  walked.push('graph');
+
+  // 3 Taste: skipped pairs, so the middle of the map and the neutral style (studio.js posFor, styleAt, finishTaste)
+  const pts = wf.sectionMap(market), xs = pts.map(p => p.x), ys = pts.map(p => p.y);
+  const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+  const [x, y] = [x1 - 0.5 * (x1 - x0) * 0.8 - (x1 - x0) * 0.1, y0 + 0.5 * (y1 - y0) * 0.8 + (y1 - y0) * 0.1];
+  wf.saveTaste(OWN, { ...NEUTRAL, density: 0.5, signal: 0.5 });
+  const k = decode({ ...NEUTRAL, density: 1 - (x - x0) / (x1 - x0), signal: (y - y0) / (y1 - y0) }, wf.palettes());
+  walked.push('taste');
+
+  // 4 Reader: the default reader; the page answers their worries
+  const plan = wf.pagePlan(OWN, viewer);
+  assert.ok(plan.length > 0);
+  walked.push('reader');
+
+  // 5 Design: real sections near the ring (studio.js designFor: cells of 0.03)
+  const CELL = 0.03, found = wf.designAt(OWN, viewer, Math.round(x / CELL) * CELL, Math.round(y / CELL) * CELL, plan);
+  const { design } = keepSlots(found, {}, ['hero', ...plan.map(s => s.concern)]);
+  assert.ok(design.hero, 'the hero has a section');
+  walked.push('design');
+
+  // 6 Keep it true: one ingredient changes, the lines follow with a path; the change is undone, so the files are the bar as published
+  const before = wf.lines(OWN), change = { add: 'en:egg' };
+  const res = wf.edit(OWN, change);
+  assert.ok(res.lines.some(l => l.claim === 'faq.allergens' && /eggs/.test(l.after) && l.path.length), 'the allergen line follows the recipe');
+  wf.edit(OWN, undoOf(change));
+  assert.deepEqual(wf.lines(OWN), before);
+  walked.push('true');
+
+  // 7 Grow: the two downloads
+  const lines = wf.lines(OWN), facts = wf.facts(OWN), note = realLabel(REAL_BAR);
+  const body = cleanPage({ pid: OWN, name, plan, lines, facts, recipe: recipeNotes(wf, OWN), design, k });
+  const html = pageDoc({ tags: metaTags(lines, facts, market, name, `https://example.com/bar-${REAL_BAR}`), schema: jsonld(facts, name, market, OWN),
+    css: read('docs/css/whyform.css').toString(), body, note: `${note} ${OFF_CREDIT}` });
+  const csv = adsCsv(lines, usesOf(wf, OWN), note);
+  walked.push('grow');
+  assert.deepEqual(walked, STEPS);
+
+  // honest labels: real data with sample prices, by code, with the licence credit; never the catalogue name or our fictional brand
+  assert.equal(note, `Real Open Food Facts bar ${REAL_BAR}. Ingredient list as published. Sample prices. Not the maker's page.`);
+  const rows = parseCsv(csv);
+  assert.deepEqual(rows[0], ['surface', 'line', 'text', 'uses_facts']);
+  assert.ok(rows.length > 4 && rows.every(r => r.length === 4));
+  assert.deepEqual(rows.slice(-2), [['credit', 'label', note, ''], ['credit', 'source', OFF_CREDIT, '']]);
+  assert.ok(html.includes(`${note} ${OFF_CREDIT}`) && /ODbL/.test(html));
+  assert.match(html, /^<!doctype html>/);
+  const screens = [html, csv, renderSurfaces({ lines }), JSON.stringify(hood.nodes.filter(n => n.label !== 'Ingredient'))].join('\n');
+  assert.ok(bar[1].length > 12 && !screens.toLowerCase().includes(bar[1].toLowerCase()), 'the catalogue name is never shown');
+  assert.ok(!/daybreak/i.test(html + csv), 'our fictional brand is not on a real bar');
+  assert.ok(!/[–—]/.test(csv + note));
+
+  for (const [file, text] of [['page.html', html], ['ads.csv', csv]]) {
+    const at = new URL(`results/real-bar/${file}`, root);
+    if (process.env.REAL_BAR_WRITE) fs.writeFileSync(at, text);
+    assert.equal(fs.readFileSync(at, 'utf8'), text, `results/real-bar/${file} is what the walk produces`);
+  }
+  const noteFile = read('results/real-bar/NOTE.txt').toString();
+  assert.equal(noteFile.trim().split('\n').length, 3);
+  assert.ok(noteFile.includes(REAL_BAR) && noteFile.includes("sample prices; not the maker's page"));
+});
+
+test('the studio wires it: the two Grow downloads, the Brief chip and real bar, the label, and ?demo=design', () => {
+  const html = read('docs/studio.html').toString(), js = read('docs/js/studio.js').toString();
+  assert.match(html, /<button class="pill red" type="button" data-dl="page\.html">Download page \(HTML\)<\/button>/);
+  assert.match(html, /<button class="pill red" type="button" data-dl="ads\.csv">Download ads \(CSV\)<\/button>/);
+  assert.match(html, /<span class="chip-label">Food pack today<\/span>/);
+  assert.match(html, /id="realCode"[^>]*value="00102469">\s*<button class="pill small" type="submit" id="realBtn">Try a real bar<\/button>/);
+  assert.match(html, /<p class="real-label" id="realLabel" hidden><\/p>/);
+  assert.equal(NOT_IN_SLICE, 'That code is not in the 1,000-bar slice.');
+  assert.equal(data.n, 1000);
+  assert.match(js, /DEMO = \['whey', 'ghee', 'design'\]\.includes\(DEMO_AT\)/);
+  assert.match(js, /'ads\.csv': \['text\/csv', \(\) => adsCsv\(l, usesOf\(\), realNote\(\)\)\]/);
+  assert.match(js, /for \(const file of \['page\.html', 'ads\.csv',/);
+  // no catalogue name is ever put on the page: the real bar is read through realProduct, which names it by code
+  const p = realProduct(data, REAL_BAR);
+  assert.equal(p.name, `Bar ${REAL_BAR}`);
+  assert.ok(!JSON.stringify(p).includes(data.products.find(b => b[0] === REAL_BAR)[1]));
+});

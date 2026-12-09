@@ -5,9 +5,9 @@ import { NEUTRAL, decode, renderPage, renderSurfaces, barSvg, cleanPage as clean
 import { icon } from './icons.js';
 import { GraphCanvas, LAYERS } from './canvas.js';
 import { DesignMap } from './map.js';
-import { loadCatalogue, touched, facts, lines, apply, cause, allergenPath, barSets, oneHopMiss } from './catalogue.js';
+import { loadCatalogue, touched, facts, lines, apply, cause, allergenPath, barSets, oneHopMiss, realProduct, realLabel, NOT_IN_SLICE } from './catalogue.js';
 import { drawRipple } from './ripple.js';
-import { metaTags, sitemapXml, robotsTxt, llmsTxt, brandKit, keywords, keywordsTxt, jsonld as shipJsonld } from './shippack.js';
+import { metaTags, sitemapXml, robotsTxt, llmsTxt, brandKit, keywords, keywordsTxt, jsonld as shipJsonld, adsCsv, pageDoc, OFF_CREDIT } from './shippack.js';
 import { STEPS, NEXT, BECAUSE, clearStale, applied } from './journey.js';
 import { hostedChip, planItems, checkDecision, approvalsJsonl, proposedChip, mappingWords, runChip, decisionLine, runEvidence, SAVED_NOTE, openedLabel, sourceChip, gateChip, notFetched, saveText, planSha, keptDecisions, NOT_FETCHED,
   FALLBACK, BUILT_TITLE, PICK_LABEL, NOT_PLAN, isPlan, link, builtFrom, builtFromHtml, designParts } from './sources.js';
@@ -20,8 +20,9 @@ const LIVE = document.documentElement.dataset.live === 'true'; // flipped at dep
 const PRODUCT = { ...DEMO_PRODUCT }; // a market's product becomes OWN once a person loads their own file
 const STYLE_DIMS = ['voice', 'colour', 'copy', 'texture'];         // set by sliders; density and signal come from the map
 const $ = s => document.querySelector(s);
-// ?demo=whey lands on the US whey change, ?demo=ghee on the India ghee one; a demo ignores and never writes saved state.
-const DEMO_AT = new URLSearchParams(location.search).get('demo'), DEMO = ['whey', 'ghee'].includes(DEMO_AT);
+// ?demo=whey lands on the US whey change, ?demo=ghee on the India ghee one, ?demo=design on Design for the US demo bar;
+// a demo ignores and never writes saved state.
+const DEMO_AT = new URLSearchParams(location.search).get('demo'), DEMO = ['whey', 'ghee', 'design'].includes(DEMO_AT);
 const saved = k => { if (DEMO) return null; try { return JSON.parse(localStorage.getItem(`wf.${k}`)); } catch { return null; } };
 const save = (k, v) => { if (!DEMO) try { localStorage.setItem(`wf.${k}`, JSON.stringify(v)); } catch { /* storage blocked: the journey still works */ } };
 
@@ -107,6 +108,7 @@ async function boot() {
   if (DEMO) {
     state.market = DEMO_AT === 'ghee' ? 'in' : 'us'; state.viewer = 'allergy-parent';
     finishTaste({}, mapInfo(), false);
+    if (DEMO_AT === 'design') return void go('design');
     go('true');
     $('#tryFirst').classList.add('pulse');
     $('#tryFirst').focus();
@@ -133,13 +135,13 @@ function setStep(name) {
   if (now) ol.scrollLeft += now.getBoundingClientRect().left - ol.getBoundingClientRect().left - 12;
   $('#stepPath').textContent = BECAUSE[name] || '';
   document.querySelectorAll('[data-schema]').forEach(p => { p.textContent = BECAUSE[name] || ''; }); // the graph path, inside each Why only
+  ownLabels(); // before the rail is measured: a real bar's label sits in it
   document.documentElement.style.setProperty('--rail', `${$('.journey').offsetHeight}px`); // the sticky panel starts below the rail
   save('step', name);
   // a new step or screen: focus its heading, so a keyboard or screen-reader user hears where they are (not on first load)
   const sec = document.querySelector('.step:not([hidden]), #studio:not([hidden])'), key = `${sec.id}|${name}`;
   if (sec.id === 'studio') $('#studioTitle').textContent = $(`.journey button[data-step="${name}"]`).textContent;
   document.body.dataset.step = name;
-  ownLabels();
   if (seen !== key) { setWhy(false); closeSheet(false); }
   if (seen && seen !== key) sec.querySelector('h1').focus();
   seen = key;
@@ -161,21 +163,41 @@ function show(id) { for (const s of ['stepBrief', 'stepGraph', 'stepTaste', 'ste
 // ---------- your own product: a file in the shape of data/demo/*.json, read in this tab only ----------
 // Labels follow the product on screen: our sample labels for the demo bar, plain ones for a person's own file.
 function ownLabels() {
-  const mine = pid() === OWN;
-  $('#briefChip').textContent = mine ? 'Your product, your file' : 'Fictional bar, real ingredients';
-  $('#previewLabel').textContent = mine ? 'Your numbers, your file' : 'Sample numbers, fictional brand';
+  const mine = pid() === OWN, real = realNote();
+  $('#briefChip').textContent = real ? 'Real bar, sample prices' : mine ? 'Your product, your file' : 'Fictional bar, real ingredients';
+  $('#previewLabel').textContent = real ? 'Real ingredient list, sample prices' : mine ? 'Your numbers, your file' : 'Sample numbers, fictional brand';
+  $('#realLabel').hidden = !real; $('#realLabel').textContent = real ? `${real} ${OFF_CREDIT}` : ''; // on every step while the real bar is on screen
   for (const el of [$('#tryFirst').parentElement, $('#story')]) el.hidden = mine; // the demo switch is pea protein to whey: More has the changes for your recipe
 }
 let own = null; // the person's product as last loaded whole, put back if a later one fails to build
+let realCode = null; // the Open Food Facts code when the product on the own path is a real bar from the slice, else null
+const realNote = () => (realCode && pid() === OWN ? realLabel(realCode) : ''); // the label every screen and export of a real bar carries
+let catJson; // docs/data/catalogue.json, fetched once, on the first press that needs it
+const catData = () => (catJson ??= fetch('data/catalogue.json').then(r => r.json()).catch(err => { catJson = null; throw err; }));
 async function loadOwn(file) {
   const msg = $('#ownMsg');
   msg.classList.remove('ok');
   if (!file) return;
   if (file.size > OWN_MAX) { msg.textContent = 'The file is over 64 KB. Nothing was loaded.'; return; } // before reading it
+  useOwn(await file.text(), null);
+}
+// Try a real bar: one bar from the committed slice, by code, through the same path as a person's own file.
+async function loadReal(code) {
+  const msg = $('#ownMsg');
+  msg.classList.remove('ok');
+  let data;
+  try { data = await catData(); } catch { msg.textContent = 'The real bars did not load. Check your connection and try again.'; return; }
+  const product = realProduct(data, code.trim());
+  if (!product) { msg.textContent = NOT_IN_SLICE; return; }
+  useOwn(JSON.stringify(product), code.trim());
+}
+function useOwn(text, code) {
+  const msg = $('#ownMsg');
   let product, flagged;
-  try { [product, flagged] = wf.readProduct(await file.text()); } catch (err) { msg.textContent = err.message; return; } // nothing changed
+  try { [product, flagged] = wf.readProduct(text); } catch (err) { msg.textContent = err.message; return; } // nothing changed
   try { wf.replaceOwn(product, DEMO_PRODUCT[product.market], own); } catch (err) { msg.textContent = `${plainError(err.message)} Nothing was loaded.`; return; } // a second file replaces the first
   own = { product, ref: DEMO_PRODUCT[product.market] };
+  realCode = code;
   Object.assign(PRODUCT, DEMO_PRODUCT, { [product.market]: OWN });
   state.market = product.market; save('market', state.market); syncPills();
   Object.assign(state, { stories: {}, lastEdit: null, changed: new Set(), old: {}, moved: false });
@@ -185,6 +207,7 @@ async function loadOwn(file) {
 }
 $('#ownBtn').addEventListener('click', () => $('#ownFile').click());
 $('#ownFile').addEventListener('change', ev => { loadOwn(ev.target.files[0]); ev.target.value = ''; }); // the same file again reloads it
+$('#realForm').addEventListener('submit', ev => { ev.preventDefault(); loadReal($('#realCode').value); });
 
 // ---------- step 1: the brief ----------
 let restart = null; // the early step on screen, re-run when the market changes there
@@ -193,7 +216,7 @@ function syncPills() { document.querySelectorAll('[data-market]').forEach(b => b
 // The name is a fact in the graph: an edit through the engine, so every line and download that uses it is rewritten.
 function rename(value) {
   const name = checkFact('name', value);
-  for (const p of Object.values(PRODUCT)) if (wf.productName(p) !== name) wf.edit(p, { fact: 'name', value: name });
+  for (const p of Object.values(PRODUCT)) if (wf.productName(p) !== name && !(realCode && p === OWN)) wf.edit(p, { fact: 'name', value: name }); // a real bar keeps its code as its name
   save('name', name);
 }
 
@@ -214,6 +237,7 @@ function startBrief() {
   document.querySelectorAll('[data-brief-market]').forEach(b => { b.onclick = () => { state.market = b.dataset.briefMarket; save('market', state.market); syncPills(); paint(); }; });
   const nameIn = $('#briefName');
   nameIn.value = wf.productName(pid());
+  nameIn.readOnly = Boolean(realNote()); // a real bar is named by its code, never by a brand
   const check = () => { // blank: the button waits; a name the engine refuses: say what fits
     const v = nameIn.value;
     let err = '';
@@ -707,7 +731,7 @@ function draw(x, y) {
   const args = pageArgs();
   $('#viewPage').innerHTML = renderPage({ ...args, design, k, changed: state.changed, old: state.old, showWhy: state.showWhy,
     cards: wf.patternCards(), roles: sectionRoles(wf, state.plan), kept: state.moved ? topWorry(wf, state.viewer) : null });
-  $('#surfaces').innerHTML = renderSurfaces({ lines: args.lines, changed: state.changed, old: state.old, uses: state.showWhy ? usesOf() : null });
+  $('#surfaces').innerHTML = renderSurfaces({ lines: args.lines, changed: state.changed, old: state.old, uses: state.showWhy ? usesOf() : null, url: surfUrl() });
   map.strings(design);
   $('#latency').textContent = kept.length ? 'Nothing new here. Keeping the last layout.' : `Relate ${ms.toFixed(0)} ms`;
   $('#latency').title = kept.length ? '' : `Relate answered in ${ms.toFixed(0)} ms`;
@@ -887,7 +911,7 @@ function clearOutputs() { runId += 1; clearStale($); } // a slower result from b
 function loadCat() {
   catLoad ??= (async () => {
     let data;
-    try { data = await (await fetch('data/catalogue.json')).json(); } catch (err) { catLoad = null; throw err; } // nothing loaded yet: the next press retries
+    try { data = await catData(); } catch (err) { catLoad = null; throw err; } // nothing loaded yet: the next press retries
     loadCatalogue(wf, data, [data.demo.part]);
     const index = new Map(data.products.map(([code, name], i) => ['off:' + code, [i, name]]));
     cat = { data, index, change: { part: `supplier/${data.demo.part}`, swap: data.demo.part, with: data.demo.with } };
@@ -1081,10 +1105,14 @@ function download(name, type, text) {
 }
 const SHIP_URL = 'https://example.com/daybreak-bar';
 const jsonld = () => shipJsonld(wf.facts(pid()), wf.productName(pid()), state.market, pid());
+// The address in the field, or the default for the product on screen: a real bar gets its own, never the demo brand's.
 function shipUrl() {
+  const base = realNote() ? `https://example.com/bar-${realCode}` : pid() === OWN ? 'https://example.com/your-product' : SHIP_URL;
   const v = $('#shipUrl')?.value.trim();
-  try { return /^https?:$/.test(new URL(v).protocol) ? v : SHIP_URL; } catch { return SHIP_URL; }
+  if (/^https:\/\/example\.com\/(daybreak-bar|your-product|bar-\d+)$/.test(v)) return base; // a default, not a typed address
+  try { return /^https?:$/.test(new URL(v).protocol) ? v : base; } catch { return base; }
 }
+const surfUrl = () => (pid() === OWN ? shipUrl().replace(/^https?:\/\//, '') : undefined); // under the Google title: never the demo brand's address on another product
 function shipKit() {
   const p = state.pos?.[state.market] || posFor({}, state.info);
   return brandKit(decode(styleAt(p[0], p[1], state.info), wf.palettes()), wf.productName(pid()), state.market);
@@ -1095,12 +1123,8 @@ function cleanPage() {
 }
 async function pageHtml() {
   const css = await fetch('css/whyform.css').then(r => { if (!r.ok) throw new Error(`css/whyform.css: HTTP ${r.status}`); return r.text(); });
-  const l = wf.lines(pid());
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-${metaTags(l, wf.facts(pid()), state.market, wf.productName(pid()), shipUrl())}
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Public+Sans:wght@400..800&display=swap" rel="stylesheet">
-<script type="application/ld+json">${jsonld()}<\/script><style>${css}body{padding:24px}</style></head>
-<body>${cleanPage()}</body></html>`;
+  return pageDoc({ tags: metaTags(wf.lines(pid()), wf.facts(pid()), state.market, wf.productName(pid()), shipUrl()), schema: jsonld(), css, body: cleanPage(),
+    note: realNote() && `${realNote()} ${OFF_CREDIT}` });
 }
 let files = {};
 const CARDS = [['Page', 'page', 'page.html', 'page'], ['Ads', 'ads', 'ads.txt', 'megaphone'], ['Google', 'google', 'google.txt', 'magnifier'],
@@ -1124,6 +1148,7 @@ function renderShip() {
   files = {
     'page.html': ['text/html', pageHtml],
     'ads.txt': ['text/plain', () => adTxt],
+    'ads.csv': ['text/csv', () => adsCsv(l, usesOf(), realNote())],
     'google.txt': ['text/plain', () => google],
     'ai-answer.txt': ['text/plain', () => answer],
     'email.txt': ['text/plain', () => email],
@@ -1143,7 +1168,7 @@ function renderShip() {
   // the gallery: each surface as a live card drawn from the graph as it is now; a red dot where lines were rewritten
   const hit = new Set([...state.changed].map(surfaceOf)), p = state.pos?.[state.market] || posFor({}, state.info);
   const page = renderPage({ ...pageArgs(), design: state.design, k: decode(styleAt(p[0], p[1], state.info), wf.palettes()), changed: state.changed, old: state.old, interactive: false, showWhy: false });
-  const surfs = renderSurfaces({ lines: l, changed: state.changed, old: state.old });
+  const surfs = renderSurfaces({ lines: l, changed: state.changed, old: state.old, url: surfUrl() });
   $('#growCards').innerHTML = CARDS.map(([label, surf, , ic], i) => `<li class="g-${surf}" style="--i:${i}"><button type="button" class="g-card${hit.has(surf) ? ' has-dot' : ''}" data-why="${surf}">
     <span class="g-label">${icon(ic)}${label}${hit.has(surf) ? '<span class="sr-only"> (lines changed)</span>' : ''}</span>
     <span class="g-thumb" aria-hidden="true">${surf === 'page' ? page : `<span class="surfaces" data-show="${surf}">${surfs}</span>`}</span></button></li>`).join('')
@@ -1154,6 +1179,7 @@ function renderShip() {
     <ul class="ship-list">
     ${row('schema.json', 'Product schema for search engines.', `<pre class="sf-code">${esc(jsonld())}</pre>`)}
     ${row('copy.txt', 'Ads, search and email copy, and the AI answer as plain text for the visible page.')}
+    ${row('ads.csv', 'The same lines as a table for a spreadsheet or an ads tool, with the facts each line reads.')}
     ${row('sitemap.xml', 'One entry for the page address, dated today.')}
     ${row('robots.txt', 'Lets every crawler in and points to the sitemap.')}
     ${row('llms.txt', 'A plain summary for AI assistants: allergens, price and returns. Google says Search does not use it.', `<pre class="sf-code">${esc(llmsTxt(l, f, name))}</pre>`)}
@@ -1203,7 +1229,7 @@ $('#preview').addEventListener('keydown', ev => { if (ev.key === 'Escape') close
 $('#kitBtn').addEventListener('click', async () => { // one file at a time: the browser may ask once to allow several downloads
   $('#kitNote').textContent = '';
   const btn = $('#kitBtn');
-  for (const file of ['page.html', 'copy.txt', 'schema.json', 'llms.txt', 'sitemap.xml', 'robots.txt', 'keywords.txt', 'brand.json', 'tokens.json', 'brand.css', 'brand.md', 'wordmark.svg', 'product.png']) {
+  for (const file of ['page.html', 'ads.csv', 'copy.txt', 'schema.json', 'llms.txt', 'sitemap.xml', 'robots.txt', 'keywords.txt', 'brand.json', 'tokens.json', 'brand.css', 'brand.md', 'wordmark.svg', 'product.png']) {
     await dl(file); await new Promise(r => setTimeout(r, 250));
   }
   btn.classList.add('done'); setTimeout(() => btn.classList.remove('done'), 2000); // a tick on the button for two seconds

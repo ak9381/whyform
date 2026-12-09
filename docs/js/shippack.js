@@ -2,7 +2,7 @@
 // and the decoded taste. Pure functions, no network, so they re-derive the moment a fact changes.
 
 import { OWN } from './engine.js';
-import { dietValues, render } from './claims.js';
+import { dietValues, render, adItems, adParts, NOT_ENOUGH } from './claims.js';
 import { swatches, toCss, toTokens } from './palette.js';
 
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -130,4 +130,38 @@ export function jsonld(f, name, market, pid = null) {
     // demo review numbers are sample data, never structured data a search engine would show as a real rating
     ...(f.review_count >= 20 && !f.demo ? { aggregateRating: { '@type': 'AggregateRating', ratingValue: f.review_avg, reviewCount: f.review_count } } : {}) }, null, 2)
     .replace(/<\//g, '<\\/'); // page.html embeds this in a <script>; a "</script>" in a name would end it early
+}
+
+// page.html, whole: search tags, schema, the stylesheet inline and the page as shipped. note: a plain line under the page
+// (the real-bar label and its data credit); the studio and the real-bar test build the file with this one function.
+export function pageDoc({ tags, schema, css, body, note = '' }) {
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+${tags}
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Public+Sans:wght@400..800&display=swap" rel="stylesheet">
+<script type="application/ld+json">${schema}<\/script><style>${css}body{padding:24px}</style></head>
+<body>${body}${note ? `<p style="max-width:720px;margin:24px auto 0;font-size:13px;color:#555">${esc(note)}</p>` : ''}</body></html>`;
+}
+
+// ads.csv (RFC 4180: CRLF rows; a field with a comma, a quote or a line break is quoted, a quote is doubled).
+// One row per ad headline and description (or one row saying there are too few true lines), then the Google result, the AI answer and the email subject, each with
+// the facts it reads; the last rows credit the data. A cell that a spreadsheet would run as a formula gets a leading '.
+export const OFF_CREDIT = 'Ingredient data: Open Food Facts, Open Database License (ODbL).';
+const cell = v => { const s = String(v ?? '').replace(/^[=+\-@\t\r]/, "'$&"); return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
+export function adsCsv(lines, uses = {}, note = '') {
+  const rows = [['surface', 'line', 'text', 'uses_facts']];
+  const add = (surface, line, text, key) => { if (text) rows.push([surface, line, text, [...(uses[key] || [])].sort().join(' ')]); };
+  if (!adParts(lines)) rows.push(['ad', 'none', NOT_ENOUGH, '']); // too few true lines: the file says so, as the Ads preview does
+  else {
+    const parts = ['ad.diet', 'ad.price'].map(key => [key, adItems(lines[key])]);
+    let h = 0, d = 0;
+    for (const [key, a] of parts) for (const t of a.headlines) add('ad', `headline ${++h}`, t, key);
+    for (const [key, a] of parts) for (const t of a.descriptions) add('ad', `description ${++d}`, t, key);
+  }
+  add('google', 'title', lines['seo.title'], 'seo.title');
+  add('google', 'description', lines['seo.description'], 'seo.description');
+  add('ai answer', 'answer', lines['aeo.answer'], 'aeo.answer');
+  add('email', 'subject', lines['email.subject'], 'email.subject');
+  if (note) rows.push(['credit', 'label', note, '']);
+  rows.push(['credit', 'source', OFF_CREDIT, '']);
+  return rows.map(r => r.map(cell).join(',')).join('\r\n') + '\r\n';
 }

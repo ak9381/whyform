@@ -34,6 +34,7 @@
     <li><button type="button" data-step="brief">Brief</button></li><li><button type="button" data-step="graph">Graph</button></li><li><button type="button" data-step="taste">Taste</button></li><li><button type="button" data-step="reader">Reader</button></li><li><button type="button" data-step="design">Design</button></li><li><button type="button" data-step="true">Keep it true</button></li><li><button type="button" data-step="grow">Grow</button></li>
   </ol>
   <p class="step-path mono" id="stepPath" aria-hidden="true"></p>
+  <p class="real-label" id="realLabel" hidden></p>
 </nav>
 
 <div id="boot" class="boot" role="status">
@@ -51,12 +52,17 @@
       <input type="file" id="ownFile" accept=".json,application/json" hidden>
     </div>
     <p class="brief-err" id="briefNameErr" aria-live="polite"></p>
+    <form class="real-try" id="realForm">
+      <label class="sr-only" for="realCode">Open Food Facts bar code</label>
+      <input id="realCode" inputmode="numeric" autocomplete="off" spellcheck="false" maxlength="14" value="00102469">
+      <button class="pill small" type="submit" id="realBtn">Try a real bar</button>
+    </form>
     <p class="brief-err" id="ownMsg" aria-live="polite"></p>
     <div class="brief-markets" role="group" aria-label="Market">
       <button type="button" class="brief-mk" data-brief-market="us" title="United States"><b><span class="glyph" aria-hidden="true">$</span> US</b><span class="why-only">Dollars, pay in 4, 30-day returns</span></button>
       <button type="button" class="brief-mk" data-brief-market="in" title="India"><b><span class="glyph" aria-hidden="true">₹</span> India</b><span class="why-only">Rupees, MRP and EMI, 7-day returns</span></button>
     </div>
-    <p class="chip-label" id="briefChip">Fictional bar, real ingredients</p>
+    <p class="brief-chips"><span class="chip-label" id="briefChip">Fictional bar, real ingredients</span> <span class="chip-label">Food pack today</span></p>
     <div class="why-only why-box">
       <figure class="note">
         <blockquote id="briefNote">"We are a food marketing agency and we want to build our domain graph."</blockquote>
@@ -241,7 +247,7 @@
         <p class="why-note">Drafts for a person to approve. No traffic or ranking is promised. Search volumes not measured.</p>
         <p class="why-schema mono" data-schema aria-hidden="true"></p><p class="why-foot">No AI model runs in this page.</p>
       </div>
-      <p class="step-actions grow-actions"><span class="ship-note">Drafts for a person</span> <button class="pill red" type="button" id="kitBtn" aria-label="Download all files">Download</button></p>
+      <p class="step-actions grow-actions"><span class="ship-note">Drafts for a person</span> <button class="pill red" type="button" data-dl="page.html">Download page (HTML)</button> <button class="pill red" type="button" data-dl="ads.csv">Download ads (CSV)</button> <button class="pill ghost" type="button" id="kitBtn" aria-label="Download all files">All files</button></p>
       <p class="ship-note" id="kitNote" aria-live="polite"></p>
     </div>
   </section>

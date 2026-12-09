@@ -1,0 +1,3 @@
+Open Food Facts bar 00102469, taken through all seven Whyform studio steps (tests/js/realbar.test.mjs).
+9 Dec 2026. Ingredient data: Open Food Facts, Open Database License (ODbL).
+Real ingredient list as published; sample prices; not the maker's page.
