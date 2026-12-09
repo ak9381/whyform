@@ -185,6 +185,9 @@ class Docs(unittest.TestCase):
         self.has(LANDING, re.escape(f'<p class="n plum">{pirg[2]}%</p><p>of US recall announcements in 2024 were undeclared allergens or ingredients</p>'
                                     f'<p class="nn">{pirg[0]} of {pirg[1]}, <a href="{PIRG}">U.S. PIRG Education Fund</a></p>'), 'PIRG tile')
         self.assertEqual(pirg, ('101', '296', '34'))
+        # the hero repeats the two graph numbers, from the same result file as the tiles
+        self.has(LANDING, re.escape(f'<p class="lp-m">One hop misses {pct(m["one_hop"])} of declared allergens. The walk misses {pct(m["walk"])}. '
+                                    f'{m["products"]} real bars.</p>'), 'the measured line in the hero')
         self.has(LANDING, re.escape('Drafts for a person, not a label or a safety check.'), 'draft label')
         self.has(LANDING, re.escape('Sample numbers, fictional brand'), 'sample label')
 
@@ -399,6 +402,44 @@ class LiveGate(unittest.TestCase):
             self.assertEqual(landing.count('<a class="door-sample wait-only" href="app.html?mock=1">See a sample run</a>'), 2)
             for tag in re.findall(r'<a [^>]*data-live-href="[^"]+"[^>]*>', landing):
                 self.assertIn('href="app.html?mock=1"', tag)
+
+    def test_watch_it_build_always_opens_the_replay(self):
+        landing = read('docs', 'index.html')
+        self.assertIn('<a class="pill small ghost" href="app.html?mock=1">Watch it build</a>', landing)  # no data-live-href: also after deploy
+        self.assertIn('<a class="rc-live live-only" href="app.html?mock=1" data-live-href="app.html">Have an invite code? Run it live.</a>', landing)
+
+
+class JudgeFirstLanding(unittest.TestCase):
+    """Task 67: the landing's copy as the spec fixes it (4.1, 5, 12), and what the hero must never say."""
+
+    def test_copy(self):
+        t = read('docs', 'index.html')
+        for s in ('Build your website and ads<br><span class="red">from your domain.</span></h1>', '>Food pack today<',
+                  'For a small food brand with no designer and a recipe that changes.', 'Drag to design. Change a fact and the claims follow.',
+                  'A flat recompute ties on correctness. The graph gives the path and the impact.', 'Runs in your tab. No key.',
+                  'Who needs this<span class="red">Demand signals, not users.</span>',
+                  'Of 100 products, 15 had online allergen information that did not match the pack.',
+                  'A food maker reports suppliers changing formulations, allergens included, sometimes without notice.',
+                  'FDA: undeclared allergens are the leading cause of the most serious food recalls.',
+                  'Whyform does not check your pack. It keeps your page and ads in step with the recipe you give it.',
+                  'On design we found complaints about look-alike AI pages, not requests. The canvas is our answer.',
+                  'Nobody outside the team has used Whyform yet.',
+                  'First, your domain graph.<span class="red">Claude plans. You approve.</span>', "Today's graph came from the fixed pipeline.",
+                  'Then your taste, and a model we trained.', 'A small linear model, PCA, on ', 'One more hop changes the page.',
+                  'inspired by MIT Media Lab, Realtime LLM vector steering.'):
+            self.assertIn(s, t, s)
+        self.assertEqual(t.count('verified 9 Dec 2026'), 3)
+        self.assertNotIn('13 of 210', t)  # the FDA dairy-free sampling is cross-contact, which Whyform cannot catch
+        self.assertNotRegex(t + read('docs', 'js', 'landing.js'), '[\u2013\u2014]')
+
+    def test_hero_never_says(self):
+        t, js = read('docs', 'index.html'), read('docs', 'js', 'landing.js')
+        hero = t[t.index('<section class="hero"'):t.index('<section class="who band"')]
+        setup = js[js.index('function setupHero'):js.index('// ---------- reads')]
+        for bad in ('rewrites itself', 'every line', 'steering', 'autoencoder', 'the swap reaches'):
+            self.assertNotIn(bad, hero.lower(), bad)
+            self.assertNotIn(bad, setup.lower(), bad)
+        self.assertNotIn('steering', t[:t.index('<footer')])  # the credit names the MIT demo; nothing of Whyform is called that
 
 
 if __name__ == '__main__':
