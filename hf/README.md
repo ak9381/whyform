@@ -28,7 +28,7 @@ This repository holds one weights file. Whyform downloads it, checks its SHA-256
 | `whyform-latent-us` | 865 sections from 103 US and global English-language marketing pages (India and EU excluded) | 23% and 16% | 41% lower than predicting the average section, on 173 held-out sections |
 | `whyform-latent-in` | 978 sections from 113 India and global marketing pages (US and EU excluded) | 24% and 16% | 40% lower than predicting the average section, on 196 held-out sections |
 
-Held-out: 20% of each market's sections, fixed seed, never seen in training. The error is the mean squared reconstruction error per section (US: 0.797 against 1.344 for the average section; India: 0.804 against 1.350). The baseline is weak on purpose: it is the simplest fair one, and the result says only that two numbers keep some of the structure.
+Held-out: 20% of each market's sections, fixed seed. The error was measured on a model fit to the other 80%; the published weights were then fit again on all of the market's sections. The error is the mean squared reconstruction error per section (US: 0.797 against 1.344 for the average section; India: 0.804 against 1.350). The baseline is weak on purpose: it is the simplest fair one, and the result says only that two numbers keep some of the structure.
 
 ## How Whyform uses them
 
@@ -40,7 +40,7 @@ Training rows are structure only: which section pattern a captured public page u
 
 ## Limits
 
-- Small and linear on purpose: it runs in a browser tab. It keeps the two strongest directions of variation only, about 39% of it; the rest is lost.
+- Small and linear on purpose: it runs in a browser tab. It keeps the two strongest directions of variation only, about 39% of it in the US model and 40% in the India model; the rest is lost.
 - Layouts it retrieves have not been tested with people.
 - Technique labels come from deterministic rules, so they share those rules' blind spots.
 - Marketing pages only, two markets only, captured once. It says nothing about other kinds of page.
