@@ -18,6 +18,8 @@ else
 fi
 
 step "1/9 Python tests"
+# no graph build runs here (docs/data/graph.json is committed); after one, the hosted import's slices follow it
+"$PY" -m whyform.slices > /dev/null
 "$PY" -m unittest 2>&1 | tail -n 3
 
 step "2/9 Builder replay: plan, import and check rerun offline from the recordings, compared byte for byte"

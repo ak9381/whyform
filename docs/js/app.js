@@ -3,6 +3,7 @@
 // made by the owner's own AI client over MCP: app.html#run=<id>&a=<approval secret>. The secret lives only in the
 // fragment, is moved to memory, and is wiped from the address bar at once.
 import { planLabel } from './sources.js';
+import { putGraph } from './handoff.js';
 
 export const APP_ORIGIN = 'https://whyform-app.told-you-so.workers.dev';
 // shortcut: Cloudflare's published always-pass test site key; swap in the real site key before launch
@@ -618,7 +619,12 @@ async function loadGraph() {
   for (let tries = 0; !['complete', 'failed'].includes(run.state); tries++) { // st.run may still be the plan view just approved
     await sleep(tries ? POLL_MS : 300);
     const r = await api('GET', `/api/runs/${st.id}`);
-    if (r.status !== 200) { $('#nextLine').textContent = r.body.error ?? 'Could not read the run. Your approvals are saved.'; return; }
+    if (tries > 150) { $('#nextLine').textContent = 'Loading is taking too long. Your approvals are saved. Reload this page to check again.'; return; }
+    if (r.status !== 200) { // a passing 429 or 5xx: wait and ask again, as poll() does; a closed run says why
+      if (r.status === 401 || r.status === 404) { $('#nextLine').textContent = r.body.error ?? 'Could not read the run. Your approvals are saved.'; return; }
+      await sleep(POLL_MS * 2);
+      continue;
+    }
     run = st.run = r.body;
     trace(run.events.slice(st.events), run.started_at), st.events = run.events.length;
   }
@@ -640,8 +646,8 @@ async function loadGraph() {
   show('plan', 'load', run.state === 'complete' ? `Loaded. Hosted check: ${c.score} of 4.` : run.error ?? 'Loaded, then stopped.');
 }
 
-// The studio takes the graph from this tab: GET /graph, kept in sessionStorage (this tab only, gone when it closes),
-// then studio.html#hosted passes it to Whyform.load({ graphJson }). The run key never leaves this page.
+// The studio takes the graph from this page: GET /graph, handed over in IndexedDB (handoff.js, deleted once read), then
+// studio.html#hosted passes it to Whyform.load({ graphJson }). The run key never leaves this page.
 async function openStudio() {
   const b = $('#toStudio'), err = $('#studioErr');
   b.disabled = true, err.textContent = '';
@@ -656,7 +662,7 @@ async function openStudio() {
   }
   if (text) {
     try {
-      sessionStorage.setItem('whyform.hostedGraph', text);
+      await putGraph(text);
       return void location.assign('studio.html#hosted');
     } catch {
       err.textContent = 'This browser could not keep the graph for the studio. Close other Whyform tabs and try again.';

@@ -4,7 +4,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { BAD_HASH, NO_RECALLS, NO_TAXONOMY, gate, importRun, merge, summary } from '../../app-worker/src/load.js';
+import { BAD_HASH, NO_RECALLS, NO_TAXONOMY, gate, importRun, merge, serial, summary } from '../../app-worker/src/load.js';
 import { RunCore } from '../../app-worker/src/run.js';
 import { runFile } from '../../app-worker/src/plan-core.js';
 import { sha256 } from '../../app-worker/src/app.js';
@@ -116,4 +116,16 @@ test('the sample run on app.html?mock=1 shows the receipt the hosted import give
   const lines = all(() => 'approve');
   const r = await importRun({ runId: '0a5a0a5a-0000-4000-8000-000000000001', plan: d.plan, lines, planSha: SHA, slices: SLICES });
   assert.deepEqual(d.load, { loaded: r.delta, check: r.check, credit: r.credit });
+});
+
+test('loads in one isolate run one at a time: a second waits for the first, and a failure does not block the next', async () => {
+  const log = [];
+  const slow = tag => async () => { log.push(`${tag} start`); await new Promise(r => setTimeout(r, 30)); log.push(`${tag} end`); return tag; };
+  const fail = async () => { log.push('x start'); throw new Error('boom'); };
+  const [a, x, b] = await Promise.allSettled([serial(slow('a')), serial(fail), serial(slow('b'))]);
+  assert.deepEqual([a.value, x.status, b.value], ['a', 'rejected', 'b']);
+  assert.deepEqual(log, ['a start', 'a end', 'x start', 'b start', 'b end']);
+  // two real imports at once: each frees its database, both pass
+  const [r1, r2] = await Promise.all([run(all()), run(all())]);
+  assert.deepEqual([r1.check.score, r2.check.score], [4, 4]);
 });

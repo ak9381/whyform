@@ -11,14 +11,25 @@ export const LOADED_FROM = 'Loaded from the committed, parsed snapshot of this s
 export const HOSTED_CHECK = n => `Hosted check: ${n} of 4. Full check: run the CLI on the receipts file.`;
 export const NO_TAXONOMY = 'Approve at least the ingredient taxonomy to build a graph.';
 export const BAD_HASH = 'A source file does not match its lock. Nothing was loaded.';
-export const COUNTS_DIFFER = 'The hosted import differs from the reference import. Run stopped. We are told.';
+export const COUNTS_DIFFER = 'The hosted import differs from the reference import. Run stopped. It is in our logs.'; // no alert is wired: a log line only
 const ORDER = ['base', 'off', 'products', 'fda'];
+
+// Run objects can share an isolate, and wasm-bindgen's memory is module-global: one load or graph build at a time
+// per isolate, so two approvals close together never hold two graphs at once.
+// shortcut: measured in Node only (about 50 MB wasm, 40 MB heap per load); measure one load plus one /graph on the
+// first deploy (wrangler tail, the object's memory) before trusting the 128 MB isolate limit.
+let queue = Promise.resolve();
+export function serial(work) {
+  const run = queue.then(work, work);
+  queue = run.catch(() => {});
+  return run;
+}
 const SLICE_OF = { import_off_taxonomy: 'off', load_products: 'products', import_openfda_recalls: 'fda' };
 const PLAN_TO_LOCK = { 'openfda-food-enforcement': 'fda' }; // tools.PLAN_TO_LOCK
 // Design data no check reads: kept out of relate-wasm here, as the live MCP object does (worker/src/mcp.js DROP), so a
 // load fits the object's 128 MB with room. GET /graph still serves it to the studio, merged as JSON.
 export const DROP = new Set(['Site', 'Section', 'Pattern', 'Technique', 'Embedding', 'Model', 'Loading', 'Component', 'Tell', 'Palette', 'Genre']);
-const kept = g => ({ nodes: g.nodes.filter(([l]) => !l.some(x => DROP.has(x))),
+const kept = g => ({ nodes: g.nodes.filter(([l]) => !DROP.has(l[0])), // by first label, as the manifest counts nodes
   rels: g.rels.filter(([, a, b]) => !DROP.has(a.split('|')[0]) && !DROP.has(b.split('|')[0])) });
 
 // tools.same_endpoint: same scheme, host and path; the query is ignored.
@@ -141,10 +152,12 @@ export async function importRun({ runId, plan, lines, planSha, slices, load = en
   const g = gate(manifest, plan, lines, planSha);
   if (!g.load.some(x => x.slice === 'off')) return { ok: false, error: NO_TAXONOMY, refused: g.refused };
   const names = ['base', ...ORDER.filter(n => g.load.some(x => x.slice === n))];
+  // only the slices that load are hashed: one not loaded cannot reach this run's graph
   if ((await badHashes(manifest, texts, names)).length) return { ok: false, error: BAD_HASH, refused: g.refused };
-  const wf = await load(kept(merge(names.map(n => JSON.parse(texts[n])))), wasm);
-  let checks;
-  try { checks = hostedChecks(wf, manifest, names); } finally { wf.db?.free?.(); } // the wasm memory is reused by the next load
+  const checks = await serial(async () => {
+    const wf = await load(kept(merge(names.map(n => JSON.parse(texts[n])))), wasm);
+    try { return hostedChecks(wf, manifest, names); } finally { wf.db?.free?.(); } // the wasm memory is reused by the next load
+  });
   const sources = {};
   for (const x of g.load) {
     const m = manifest.slices[x.slice];

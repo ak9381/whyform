@@ -10,7 +10,7 @@ import { MAPPING_SCHEMA, NEEDS_SCHEMA, asData, assemblePlan, checkMappings, chec
   from './plan-core.js';
 import { PRICES, PlanFailed, plan as hostedPlan } from './planner.js';
 import INPUTS from './food-inputs.json' with { type: 'json' };
-import { COUNTS_DIFFER, HOSTED_CHECK, importRun, merge, runRows, summary } from './load.js';
+import { COUNTS_DIFFER, HOSTED_CHECK, importRun, merge, runRows, serial, summary } from './load.js';
 
 export const STATES = ['new', 'planning', 'planned', 'approved', 'imported', 'complete', 'failed'];
 export const MCP_BY = 'client model via MCP';
@@ -401,6 +401,7 @@ export class RunCore {
     if (run?.status !== 'approved') return;
     const meta = await this.store.get('meta'), p = await this.store.get('plan.json'), lines = await this.store.get('approvals.jsonl');
     const stop = async (error, puts = {}) => {
+      if (!(await this.store.get('run.json'))) return; // deleted while loading: write nothing back
       run.status = 'failed', meta.error = error, meta.events.push({ at: this.stamp(), step: 'import', text: error });
       await this.store.put({ ...puts, 'run.json': run, meta });
       await this.log('load', run.id, 'import', 'failed');
@@ -440,13 +441,15 @@ export class RunCore {
     }
     const delta = await this.store.get('graph-delta.json'), { manifest, texts } = this.slices;
     const names = ['base', ...['off', 'products', 'fda'].filter(n => Object.values(delta.sources).some(x => x.slice === n))];
-    const g = merge(names.map(n => JSON.parse(texts[n])));
-    const have = g.nodes.filter(([l]) => l[0] === 'Source').map(([, x]) => x.id);
     const calls = await this.callTimes(), meta = await this.store.get('meta');
-    const own = runRows(manifest, have, { run, plan: await this.store.get('plan.json'), lines: await this.store.get('approvals.jsonl'), delta,
+    const rows = { run, plan: await this.store.get('plan.json'), lines: await this.store.get('approvals.jsonl'), delta,
       cost: spent(await this.store.get('ledger.jsonl')), note: (await this.store.get('brief.json')).note,
-      plannedAt: calls[0] ?? meta.events.find(e => e.step === 'planned')?.at ?? run.started_at });
-    return { ok: true, text: JSON.stringify({ credit: manifest.credit, nodes: [...g.nodes, ...own.nodes], rels: [...g.rels, ...own.rels] }) };
+      plannedAt: calls[0] ?? meta.events.find(e => e.step === 'planned')?.at ?? run.started_at };
+    return serial(() => { // with the loads (load.js serial): one big graph in memory per isolate at a time
+      const g = merge(names.map(n => JSON.parse(texts[n])));
+      const own = runRows(manifest, g.nodes.filter(([l]) => l[0] === 'Source').map(([, x]) => x.id), rows);
+      return { ok: true, text: JSON.stringify({ credit: manifest.credit, nodes: [...g.nodes, ...own.nodes], rels: [...g.rels, ...own.rels] }) };
+    });
   }
 
   async callTimes() { // read_runs planned_at: the first plan call's time

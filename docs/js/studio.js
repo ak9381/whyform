@@ -1,4 +1,5 @@
 import { Whyform, checkFact, NAME_MAX, OWN, OWN_MAX } from './engine.js';
+import { putGraph, takeGraph } from './handoff.js';
 import { adParts, chars, HEADLINE, DESCRIPTION } from './claims.js';
 import { NEUTRAL, decode, renderPage, renderSurfaces, barSvg, cleanPage as cleanHtml } from './page.js';
 import { icon } from './icons.js';
@@ -74,12 +75,15 @@ $('#moreBtn').addEventListener('click', () => ($('#moreSheet').hidden ? openShee
 $('#moreClose').addEventListener('click', () => closeSheet());
 $('#moreSheet').addEventListener('keydown', ev => { if (ev.key === 'Escape' && !ev.target.closest('.recipe')) { ev.preventDefault(); closeSheet(); } });
 
-// app.html's "Open in the studio": a hosted run's graph, handed over in this tab's sessionStorage, opened at #hosted
-const hostedGraph = () => { try { return location.hash === '#hosted' ? sessionStorage.getItem('whyform.hostedGraph') : null; } catch { return null; } };
+// app.html's "Open in the studio": a hosted run's graph, handed over in IndexedDB (handoff.js), opened at #hosted.
+// Kept in memory so Start over can hand it back; a reload after that falls back to the sample graph, without #hosted.
+let hostedText = null;
+const HOSTED_LABEL = 'Loaded from your hosted run.';
 
 async function boot() {
   try {
-    const given = hostedGraph();
+    const given = hostedText = location.hash === '#hosted' ? await takeGraph() : null;
+    if (location.hash === '#hosted' && !given) history.replaceState(null, '', location.pathname + location.search); // nothing handed over: the sample graph, said plainly
     wf = await Whyform.load(given ? { graphJson: given, wasmUrl: 'vendor/relate/relate_bg.wasm' }
       : { graphUrl: 'data/graph.json', wasmUrl: 'vendor/relate/relate_bg.wasm' });
   } catch (err) {
@@ -200,6 +204,7 @@ function startBrief() {
   const run = lastRun();
   $('#briefClaude').hidden = !(run && run.proposed_by === 'claude' && !run.fixture && !run.scripted);
   if (run?.note) $('#briefNote').textContent = `"${run.note}"`;
+  if (hostedText && run) $('#briefNote').nextElementSibling.textContent = 'Your brief, from your hosted run'; // not the demo brief
   const bar = () => { // the drawn wrapper carries the typed name, and a price tag in the market's currency
     const n = $('#briefName').value.trim() || wf.productName(pid());
     $('#briefBar').innerHTML = `${barSvg(decode(NEUTRAL, wf.palettes()), n, 'big', pid() !== OWN)}<span class="tag-price">${state.market === 'us' ? '$' : '₹'}</span>`;
@@ -264,7 +269,8 @@ function paintTiles() {
 function paintRun(run) {
   $('#graphHow').hidden = false;
   $('#graphHead').textContent = run.scripted || run.fixture ? 'Here is the plan, from a test run.' : 'Here is the plan the owner approved.';
-  $('#graphLabel').textContent = runChip(run);
+  // a hosted run: runChip's "Planned by Claude" would be false for a plan from the owner's own AI client
+  $('#graphLabel').textContent = hostedText ? `${HOSTED_LABEL} ${run.proposed_by === 'client' ? 'Planned by your own AI client' : 'Planned by Claude'} on ${String(run.planned_at).slice(0, 10)}. Imported from committed snapshots. No model runs on this page.` : runChip(run);
   $('#graphBody').innerHTML = `<blockquote class="gate-note">${esc(run.note)}</blockquote>` + run.needs.map(n => `
     <section class="gate-need"><h2>${esc(n.what)}</h2><p>${esc(n.why)}</p>${n.sources.map(s => `
       <div class="gate-src">
@@ -974,8 +980,10 @@ const resetAsk = (open, focus = true) => {
 $('#resetBtn').addEventListener('click', () => resetAsk($('#resetAsk').hidden));
 $('#resetNo').addEventListener('click', () => resetAsk(false));
 $('#resetAsk').addEventListener('keydown', ev => { if (ev.key === 'Escape') resetAsk(false); });
-$('#resetYes').addEventListener('click', () => {
+$('#resetYes').addEventListener('click', async () => {
   if (!DEMO) try { for (const k of ['style', 'viewer', 'pos', 'market', 'step', 'name', 'reached']) localStorage.removeItem(`wf.${k}`); } catch { /* storage blocked */ } // demo never touches a saved journey
+  const keep = hostedText && await putGraph(hostedText).then(() => true, () => false); // a hosted graph starts over as itself
+  if (keep) return void (history.replaceState(null, '', `${location.pathname}#hosted`), location.reload()); // a hash-only replace would not reload
   location.replace(location.pathname + (DEMO ? location.search : '')); // the demo resets to the demo
 });
 
