@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import { Whyform, CROSS_LAYER, NEAREST, IMPACT, IMPACT_WALK, WALK } from '../../docs/js/engine.js';
 import { loadCatalogue } from '../../docs/js/catalogue.js';
 import { guard, readOnly, MAX_QUERY } from '../../docs/js/cyguard.js';
+import { answer } from '../../docs/js/hood-worker.js';
 import { approvalLines, APPROVAL_JOIN, hoodCore, logLine, statusLine, RELATE, HOSTED_MCP, APP_HEALTH, COUNT, CLI, LOG_MAX } from '../../docs/js/hood.js';
 
 const root = new URL('../../', import.meta.url);
@@ -214,6 +215,55 @@ test('constants match the files they are copied from; no long dashes in the new 
   const origin = /APP_ORIGIN = '([^']+)'/.exec(read('docs/js/app.js').toString())[1];
   assert.equal(APP_HEALTH, `${origin}/api/health`);
   assert.ok(read('app-worker/src/app.js').toString().includes("url.pathname === '/api/health'"));
-  assert.ok(CLI.startsWith('cp whyform.rl /tmp/w.rl && relate --mode table -d /tmp/w.rl ')); // never opens the committed store
+  assert.ok(CLI.startsWith('python -m whyform cypher "')); // tests/test_cyguard.py runs this command for real
+  assert.ok(read('whyform/__main__.py').toString().includes(CLI));
   for (const f of ['docs/js/hood.js', 'docs/js/cyguard.js', 'docs/css/hood.css']) assert.ok(!/[–—]/.test(read(f).toString()), f);
+});
+
+// A stand-in for the Web Worker: the worker module's own answer() on a second engine, with the same message order.
+function fakeWorkers({ silent = false } = {}) {
+  const made = [];
+  const make = () => {
+    const w = { dead: false, onmessage: null, queue: load().then(wf => { w.onmessage({ data: { ready: true } }); return wf; }),
+      postMessage(m) { w.queue = w.queue.then(wf => { if (w.dead) return wf; if (m.q) w.onmessage({ data: { start: m.id } }); const out = silent && m.q ? null : answer(wf, structuredClone(m)); if (out) w.onmessage({ data: out }); return wf; }); },
+      terminate() { w.dead = true; } };
+    made.push(w);
+    return w;
+  };
+  return { made, make };
+}
+
+test('typed queries run on a second copy that replays the page\'s writes; presets stay on the page\'s engine', async () => {
+  const wf = await load(), { made, make } = fakeWorkers();
+  const core = hood(wf, { makeWorker: make });
+  const HAS = 'MATCH (:Product {id: $p})-[:CONTAINS]->(i:Ingredient {id: $i}) RETURN i.id AS id';
+  assert.equal(await core.ask('CREATE (n) RETURN n').catch(e => e.message), 'read-only: CREATE is not allowed');
+  const n0 = core.count;
+  const preset = await core.ask(core.presets.find(p => p.id === 'walk').text(8), { v: 'allergy-parent', p: US });
+  assert.deepEqual([preset.second, core.count, made.length], [undefined, n0 + 1, 0]); // on the page's engine, in the log, no worker yet
+  assert.equal(core.loadsSecond(HAS), true);
+  const before = await core.ask(HAS, { p: US, i: SWAP.with });
+  assert.deepEqual([before.n, before.second, made.length, core.loadsSecond(HAS)], [0, true, 1, false]);
+  assert.equal(core.count, n0 + 1); // the page's engine ran nothing for it
+  assert.equal(core.log[0].action, 'typed query, second copy');
+  assert.equal(core.log[0].stmts[0].text, `${HAS}\nLIMIT 201`); // what really ran there
+  wf.act('swap pea for whey', () => wf.edit(US, SWAP));
+  const after = await core.ask(HAS, { p: US, i: SWAP.with });
+  assert.deepEqual([after.n, after.drift], [1, null]); // the swap reached the second copy
+  assert.equal(await core.ask('MATCH (n:Ingredient) RETURN n.id AS id').catch(e => e.message), '201 rows; at most 200. Add a LIMIT.');
+  assert.match(await core.ask('MATCH (n RETURN n').catch(e => e.message), /^syntax error/);
+  core.destroy();
+  assert.equal(made[0].dead, true);
+});
+
+test('a typed query past the budget ends the worker with the worker\'s message, and the next one gets a new copy', async () => {
+  const wf = await load(), slow = fakeWorkers({ silent: true }), fast = fakeWorkers();
+  let n = 0;
+  const core = hood(wf, { budgetMs: 40, makeWorker: () => (n++ ? fast.make() : slow.make()) });
+  wf.act('swap pea for whey', () => wf.edit(US, SWAP)); // before any copy exists
+  assert.equal(await core.ask('RETURN 1 AS ok').catch(e => e.message), 'the query took over 2 s; add a LIMIT or a narrower MATCH');
+  assert.equal(slow.made[0].dead, true);
+  const again = await core.ask('MATCH (:Product {id: $p})-[:CONTAINS]->(i:Ingredient {id: $i}) RETURN i.id AS id', { p: US, i: SWAP.with });
+  assert.deepEqual([again.n, fast.made.length], [1, 1]); // rebuilt, with the earlier swap replayed
+  core.destroy();
 });

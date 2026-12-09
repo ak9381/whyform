@@ -8,9 +8,12 @@
   (show, plan and edit work on a temporary copy of whyform.rl; set WHYFORM_RL to edit a store in place)
   python -m whyform edit daybreak-bar-us +en:milk-solids@"chocolate chips"   add an ingredient (to a part)
   python -m whyform edit daybreak-bar-us en:date=>en:honey                  swap an ingredient
+  python -m whyform cypher "MATCH (n) RETURN count(n) AS nodes"            one read-only Cypher query, as a table
+  (cypher always reads a temporary copy, with the limits of the site's console: no writes or CALL, 2,048 characters,
+   paths of at most 8 hops, at most 200 rows, 2 s)
 """
 import glob, json, os, pathlib, shutil, sys
-from . import engine, pack, sources
+from . import cyguard, engine, pack, sources
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 STORE = os.environ.get('WHYFORM_RL', os.path.join(ROOT, 'whyform.rl'))
@@ -40,7 +43,7 @@ def parse_change(arg):
 
 
 # command: (fewest, most) arguments after the command
-ARGS = {'build': (0, 0), 'show': (1, 1), 'plan': (2, 2), 'design': (2, 3), 'edit': (2, 2)}
+ARGS = {'build': (0, 0), 'show': (1, 1), 'plan': (2, 2), 'design': (2, 3), 'edit': (2, 2), 'cypher': (1, 1)}
 
 
 def usage(msg):
@@ -64,12 +67,12 @@ def main(argv):
     tmp = None
     try:
         store = STORE
-        if 'WHYFORM_RL' not in os.environ:  # Relate rewrites the file on open; keep the committed store clean
+        if cmd == 'cypher' or 'WHYFORM_RL' not in os.environ:  # Relate rewrites the file on open; keep the committed store clean
             import tempfile
             tmp = tempfile.mkdtemp(prefix='whyform-')
             store = os.path.join(tmp, 'whyform.rl')
             (shutil.copytree if os.path.isdir(STORE) else shutil.copy)(STORE, store)
-        run(engine.connect(store), cmd, argv)
+        (cypher if cmd == 'cypher' else run)(engine.connect(store), cmd, argv)
     except ValueError as e:  # bad input (JSONDecodeError is a ValueError too): one plain line, exit 1
         raise SystemExit(str(e)) from None
     finally:
@@ -153,6 +156,21 @@ def build(runs_dir=None, include_scripted=False):
     print(f'built {STORE} from {len(lock)} verified sources: '
           + '; '.join(f'{k} {n} nodes, {r} relationships' for k, (n, r) in counts.items())
           + f'; {len(done)} completed builder run{"" if len(done) == 1 else "s"}')
+
+
+def cypher(c, cmd, argv):
+    import time
+    query = cyguard.guard(argv[1])
+    t0 = time.perf_counter()
+    rows = [dict(r) for r in engine.q(c, query)]
+    ms = (time.perf_counter() - t0) * 1000
+    cyguard.settle(rows, ms)
+    cols = list(rows[0]) if rows else []
+    cells = [[v if isinstance(v, str) else json.dumps(v, default=str, ensure_ascii=False) for v in r.values()] for r in rows]
+    wide = [max(len(c), *(len(r[i]) for r in cells)) for i, c in enumerate(cols)]
+    for line in ([cols, ['-' * w for w in wide]] if cols else []) + cells:
+        print('  '.join(v.ljust(w) for v, w in zip(line, wide)).rstrip())
+    print(f"{len(rows)} row{'' if len(rows) == 1 else 's'}, {ms:.0f} ms")
 
 
 def run(c, cmd, argv):

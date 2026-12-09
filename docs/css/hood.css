@@ -66,7 +66,7 @@
 .hood-sys p { font: 12px/1.5 var(--mono); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .hood-sys .quiet { font-family: var(--sans); color: var(--wf-ink-soft); }
 .hood-sys .live { color: var(--wf-teal); font-weight: 600; }
-.hood-sys .cmd { background: var(--h-wash); padding: 6px 8px; margin-top: 6px; white-space: pre; overflow-x: auto; overflow-wrap: normal; }
+.hood-sys .cmd { background: var(--h-wash); padding: 6px 8px; margin-top: 6px; white-space: pre-wrap; overflow-wrap: anywhere; user-select: all; } /* the whole command in view, one tap selects it */
 .hood-sys .hood-btn { margin: 8px 0 4px; padding: 6px 12px; }
 
 .hood :focus-visible { outline: 2px solid var(--wf-blue); outline-offset: 2px; }

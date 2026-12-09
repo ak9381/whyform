@@ -43,7 +43,9 @@ const $ = s => document.querySelector(s);
 const wf = await Whyform.load({ graphUrl: '../../docs/data/graph.json', wasmUrl: '../../docs/vendor/relate/relate_bg.wasm' });
 let swapped = false;
 const undo = () => { if (swapped) { wf.act('undo', () => wf.edit(P, BACK)); swapped = false; $('#swap').textContent = 'Swap pea for whey'; } };
-const hood = mountHood($('#hoodHost'), { wf, pid: P, live: new URLSearchParams(location.search).has('live'), onReset: undo });
+const args = new URLSearchParams(location.search);
+// ?budget=300 shortens the typed-query time limit, only to watch the worker being ended on this scratch page
+const hood = mountHood($('#hoodHost'), { wf, pid: P, live: args.has('live'), onReset: undo, ...(args.has('budget') ? { budgetMs: Number(args.get('budget')) } : {}) });
 $('#toggleSlot').append(hood.toggle);
 $('#statusSlot').append(hood.status);
 $('#swap').onclick = () => {

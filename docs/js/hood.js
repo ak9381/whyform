@@ -4,13 +4,13 @@
 // hoodCore is the same thing without a page (state and actions only); tests drive it.
 import { WALK, CROSS_LAYER, NEAREST, IMPACT, IMPACT_WALK, impactKeys, approvalWords } from './engine.js';
 import { loadCatalogue } from './catalogue.js';
-import { guard, readOnly, settle, MAX_HOPS } from './cyguard.js';
+import { guard, readOnly, settle, MAX_HOPS, MAX_ROWS, CYPHER_MS } from './cyguard.js';
 
 export const RELATE = 'relate-wasm 1.5.0'; // docs/vendor/relate/LICENSE-NOTE.md
 export const HOSTED_MCP = 'https://whyform-mcp.told-you-so.workers.dev/mcp'; // as studio.js
 export const APP_HEALTH = 'https://whyform-app.told-you-so.workers.dev/api/health'; // APP_ORIGIN in app.js
-// Relate rewrites a store file on open, so the line queries a copy and the committed file stays as it is.
-export const CLI = 'cp whyform.rl /tmp/w.rl && relate --mode table -d /tmp/w.rl "MATCH (n) RETURN count(n) AS nodes"';
+// relate-db 1.5.0 ships no command of its own; this one (whyform/__main__.py) reads a temporary copy of the store with the console's guards.
+export const CLI = 'python -m whyform cypher "MATCH (n) RETURN count(n) AS nodes"';
 export const COUNT = 'MATCH (n) OPTIONAL MATCH (n)-[r]->() RETURN count(DISTINCT n) AS nodes, count(r) AS rels, '
   + 'count(DISTINCT CASE WHEN n:Recall THEN n END) AS recalls, '
   + 'count(DISTINCT CASE WHEN n.catalogue = true OR n.supplier = true THEN n END) AS bars'; // bars: the real bars and their shared part, once loaded
@@ -39,28 +39,35 @@ export const nowLine = e => `${plural(e.queries, 'query')} · ${fmtMs(e.ms)} ms 
 export const statusLine = e => `last query: ${e.action} · ${fmtMs(e.last)} ms`; // the last statement's own time
 
 export function hoodCore({ wf, pid, viewer = 'allergy-parent', ingredient = 'en:whey-protein-isolate', allergen = 'en:milk',
-  live = false, onReset, bars, store, fetch: fetchFn, onChange = () => {} }) {
+  live = false, onReset, bars, store, fetch: fetchFn, makeWorker, budgetMs = CYPHER_MS, onChange = () => {} }) {
   const net = (...a) => (fetchFn ?? globalThis.fetch)(...a);
   const core = { count: 0, log: [], loaded: null, now: null, store: null, impactResult: null, cross: null, live };
   let open = false; // true while one synchronous act is still reporting
 
   // ---------- the hook: every statement the engine really sent ----------
+  let second = null, ready = null, waiting = null, askId = 0; // the console's second copy (below)
+  const writes = []; // every write the page's engine ran since the hood opened, for the console's second copy
+  const isWrite = text => { try { readOnly(text); return false; } catch { return true; } };
+  function record(q, counted = true) {
+    if (counted) core.count += 1;
+    const action = q.action ?? 'query', at = performance.now();
+    let e = core.log[0];
+    if (!open || !e || e.action !== action) {
+      if (e && e.action === action && at - q.ms - e.at < FOLD_MS) { e.times += 1; e.stmts = []; e.cut = 0; } // a repeat that starts within 300 ms folds in
+      else { e = { action, times: 1, queries: 0, ms: 0, rows: 0, stmts: [], cut: 0, last: 0, at }; core.log.unshift(e); core.log.length = Math.min(core.log.length, LOG_MAX); }
+      open = true;
+      queueMicrotask(() => { open = false; });
+    }
+    e.queries += 1; e.ms += q.ms; e.rows += q.rows; e.at = at; e.last = q.ms;
+    if (e.stmts.length < 20) e.stmts.push(q); else e.cut += 1;
+    core.now = e;
+    onChange('log');
+  }
   const before = wf.onQuery;
   wf.onQuery = q => {
     try {
-      core.count += 1;
-      const action = q.action ?? 'query', at = performance.now();
-      let e = core.log[0];
-      if (!open || !e || e.action !== action) {
-        if (e && e.action === action && at - q.ms - e.at < FOLD_MS) { e.times += 1; e.stmts = []; e.cut = 0; } // a repeat that starts within 300 ms folds in
-        else { e = { action, times: 1, queries: 0, ms: 0, rows: 0, stmts: [], cut: 0, last: 0, at }; core.log.unshift(e); core.log.length = Math.min(core.log.length, LOG_MAX); }
-        open = true;
-        queueMicrotask(() => { open = false; });
-      }
-      e.queries += 1; e.ms += q.ms; e.rows += q.rows; e.at = at; e.last = q.ms;
-      if (e.stmts.length < 20) e.stmts.push(q); else e.cut += 1;
-      core.now = e;
-      onChange('log');
+      record(q);
+      if (!q.error && isWrite(q.text)) { const w = { w: q.text, params: q.params }; writes.push(w); second?.postMessage(w); }
     } finally { before?.(q); }
   };
 
@@ -106,6 +113,55 @@ export function hoodCore({ wf, pid, viewer = 'allergy-parent', ingredient = 'en:
     const ms = performance.now() - t0;
     if (!mineOwn) settle(rows, ms);
     return { rows, shown: rows.slice(0, SHOWN_ROWS), n: rows.length, ms };
+  };
+
+  // ---------- typed queries: a second copy in a worker, so a slow query cannot freeze the page ----------
+  // The copy loads on the first typed query, replays this page's writes, and is ended (and later rebuilt) when a
+  // query passes the time budget. Presets stay on the page's own engine, where the log sees them.
+  const make = makeWorker ?? (typeof Worker === 'undefined' ? null : () => new Worker(new URL('./hood-worker.js', import.meta.url), { type: 'module' }));
+  const endSecond = () => { second?.terminate(); second = null; ready = null; };
+  function secondCopy() {
+    if (ready) return ready;
+    const w = second = make();
+    ready = new Promise((ok, no) => {
+      w.onmessage = ev => {
+        const m = ev.data;
+        if (m.ready) ok(w);
+        else if (m.failed) no(new Error(`The second copy did not load: ${m.failed}`));
+        else if (m.start !== undefined) waiting?.id === m.start && waiting.clock();
+        else if (m.drift) core.drift = m.drift; // a replayed write failed there: said beside the next answer
+        else if (waiting?.id === m.id) { const p = waiting; waiting = null; clearTimeout(p.timer); m.error ? p.no(new Error(m.error)) : p.ok(m); }
+      };
+      w.onerror = ev => { no(new Error(`The second copy did not load: ${ev.message || 'worker error'}`)); waiting?.no(new Error('The second copy stopped.')); };
+    }).catch(err => { if (second === w) endSecond(); throw err; });
+    for (const m of writes) w.postMessage(m);
+    return ready;
+  }
+  const presetTexts = new Set([...own, APPROVAL_JOIN, ...Array.from({ length: MAX_HOPS + 1 }, (_, h) => WALK.replace('{hops}', h))]);
+  const isPreset = text => presetTexts.has(text);
+  // true when Run will first have to load the second copy (the page says so while it waits)
+  core.loadsSecond = text => Boolean(make) && !second && !isPreset(String(text).trim()) && String(text).trim() !== '';
+
+  // What the console's Run calls. Presets: the page's engine, at once. Anything else: guarded, then the second copy.
+  core.ask = async (text, params = null) => {
+    text = String(text).trim();
+    if (!text || isPreset(text) || !make) return core.run(text, params);
+    const q = guard(text);
+    if (waiting) throw new Error('One query at a time: the last one is still running.');
+    const w = await secondCopy();
+    const m = await new Promise((ok, no) => {
+      const id = ++askId;
+      // The clock starts when the worker says it began this query. It cannot be interrupted, only ended; the next typed query builds a new one.
+      const clock = () => { waiting.timer = setTimeout(() => {
+        waiting = null; endSecond();
+        no(new Error(`the query took over ${CYPHER_MS / 1000} s; add a LIMIT or a narrower MATCH`));
+      }, budgetMs); };
+      waiting = { id, ok, no, clock, timer: null };
+      w.postMessage({ id, q, params });
+    });
+    if (m.rows.length > MAX_ROWS) settle(m.rows, 0);
+    record({ text: q, params, rows: m.rows.length, ms: m.ms, action: 'typed query, second copy' }, false);
+    return { rows: m.rows, shown: m.rows.slice(0, SHOWN_ROWS), n: m.rows.length, ms: m.ms, second: true, drift: core.drift ?? null };
   };
 
   // ---------- impact: the allergen's reach on this bar and on the real bars ----------
@@ -190,7 +246,7 @@ export function hoodCore({ wf, pid, viewer = 'allergy-parent', ingredient = 'en:
     } catch { return 'Did not answer.'; }
   };
 
-  core.destroy = () => { wf.onQuery = before; };
+  core.destroy = () => { wf.onQuery = before; endSecond(); };
   return core;
 }
 
@@ -232,7 +288,7 @@ const TEMPLATE = `
   <p class="hood-out" data-h="out" role="status"></p>
   <div class="hood-table" data-h="table" tabindex="0" role="region" aria-label="Query result" hidden></div>
   <p class="hood-say hood-plain" data-h="plain" hidden></p>
-  <p class="hood-note">Runs in this tab on its own copy. Nothing typed here is sent anywhere. Typed queries get the hosted MCP server's limits. The engine's own presets run as the engine runs them.</p>
+  <p class="hood-note">Runs in this tab on its own copy. Nothing typed here is sent anywhere. Presets run on this page's engine, as the engine runs them. Typed queries get the hosted MCP server's limits and run on a second copy in a worker, kept in step by replaying this page's writes; one that passes 2 s is ended.</p>
 </section>
 <section class="hood-block" aria-labelledby="hoodImpH">
   <h3 id="hoodImpH">Impact</h3>
@@ -307,21 +363,25 @@ export function mountHood(host, opts) {
   text.addEventListener('input', () => { for (const b of $('presets').children) b.setAttribute('aria-pressed', 'false'); $('hopsRow').hidden = true; preset = null; });
   $('hops').addEventListener('input', () => { if (preset?.id === 'walk') text.value = preset.text($('hops').value); });
   function say(msg, bad = false) { out.textContent = msg; out.classList.toggle('bad', bad); }
-  function run() {
+  async function run() {
     table.hidden = true; $('plain').hidden = true;
     let p = null;
     if (params.value.trim()) {
       try { p = JSON.parse(params.value); } catch { return say('The parameters are not valid JSON.', true); }
     }
+    const asked = text.value.trim(), was = preset;
     let res;
-    try { res = core.run(text.value, p); } catch (err) { return say(err.message, true); }
-    say(`${plural(res.n, 'row')} · ${fmtMs(res.ms)} ms${res.n > SHOWN_ROWS ? ` · first ${SHOWN_ROWS} shown` : ''}`);
+    $('run').disabled = true;
+    say(core.loadsSecond(asked) ? 'Loading a second copy for your queries' : 'Running...');
+    try { res = await core.ask(asked, p); } catch (err) { return say(err.message, true); } finally { $('run').disabled = false; }
+    say(`${plural(res.n, 'row')} · ${fmtMs(res.ms)} ms${res.n > SHOWN_ROWS ? ` · first ${SHOWN_ROWS} shown` : ''}${res.second ? ' · on the second copy' : ''}`
+      + (res.drift ? ` · the second copy is out of step: ${res.drift}` : ''), Boolean(res.drift));
     if (!res.n) return;
     const cols = Object.keys(res.shown[0]);
     table.innerHTML = `<table><thead><tr>${cols.map(c => `<th scope="col">${esc(c)}</th>`).join('')}</tr></thead><tbody>${
       res.shown.map(r => `<tr>${cols.map(c => `<td>${esc(cell(r[c]))}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
     table.hidden = false;
-    if (preset?.plain && text.value.trim() === preset.text()) { $('plain').textContent = preset.plain(res.shown).join(' '); $('plain').hidden = false; }
+    if (was?.plain && asked === was.text()) { $('plain').textContent = was.plain(res.shown).join(' '); $('plain').hidden = false; }
   }
   $('run').addEventListener('click', run);
   text.addEventListener('keydown', ev => { if (ev.key === 'Enter' && (ev.metaKey || ev.ctrlKey)) { ev.preventDefault(); run(); } });
@@ -371,7 +431,7 @@ export function mountHood(host, opts) {
     sysBox('browser', 'Browser tab', [{ t: RELATE }, { h: 'sysLive', cls: 'live' }, { h: 'sysLast' }, { h: 'sysNodes' }]),
     core.live ? sysBox('run', 'Run object', [{ t: 'relate-wasm in a Durable Object, one per run' }, { t: 'Asked only when you press Ping.', cls: 'quiet' }], 'run')
       : sysBox('run', 'Run object', [{ t: 'relate-wasm in a Durable Object, one per run' }, { t: 'Not deployed yet.', cls: 'quiet' }]),
-    sysBox('cli', 'CLI', [{ t: 'relate-db 1.5.0 · whyform.rl' }, { h: 'sysStore' }, { t: 'From the committed store', cls: 'quiet' }, { t: CLI, cls: 'cmd' }]),
+    sysBox('cli', 'CLI', [{ t: 'relate-db 1.5.0 (Python) · whyform.rl' }, { h: 'sysStore' }, { t: 'From the committed store', cls: 'quiet' }, { t: CLI, cls: 'cmd' }]),
     sysBox('mcp', 'MCP servers', [{ t: 'Hosted and local' }, { t: 'What-if only.', cls: 'quiet' }], 'mcp'),
   );
 
