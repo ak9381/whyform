@@ -33,7 +33,20 @@
 .sh-dot.imports { background: var(--sc-ok); border-color: var(--sc-ok); }
 .sh-dot.not_found { background: transparent; }
 .sh-spend { margin: 0; font: 12px/1.4 var(--mono); color: var(--sc-dim); font-variant-numeric: tabular-nums; }
-.sh-grow { position: relative; min-width: 0; min-height: 240px; display: flex; flex-wrap: wrap; align-content: flex-start; gap: 8px; padding: 12px; border: 1px solid var(--sc-line); border-radius: 14px; }
+.sh-dot.on { box-shadow: 0 0 0 3px rgba(79, 179, 159, .35); }
+.sh-grow { position: relative; min-width: 0; display: flex; flex-wrap: wrap; align-content: flex-start; gap: 8px; padding: 12px; border: 1px solid var(--sc-line); border-radius: 14px; }
+/* the canvas fills its stage; the stage, not the canvas, takes the free height (a canvas's own size would feed back into the layout) */
+.sh-stage { position: relative; flex: 1 1 100%; align-self: stretch; min-height: 240px; }
+.sh-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.sh-grow { flex-direction: column; flex-wrap: nowrap; align-items: flex-start; }
+.sh-counts { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 0; font: 12px/1.4 var(--mono); color: var(--sc-dim); font-variant-numeric: tabular-nums; }
+.sh-counts output { color: var(--sc-ink); }
+.sh-end { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
+.sh-end[hidden] { display: flex; visibility: hidden; } /* keeps its room, so the picture does not jump when the load ends */
+.sh-end p { margin: 0 6px 0 0; font: 500 14px/1.3 var(--mono); font-variant-numeric: tabular-nums; }
+.sh-end .pill { text-decoration: none; }
+.sh-end .pill.ghost { color: var(--sc-ink); border-color: var(--sc-line); }
+.sh-end .pill.ghost:hover { background: var(--sc-line); }
 
 @media (max-width: 760px) {
   .sh [data-screen="build"]:not([hidden]) { gap: 10px; padding: 14px 12px; }

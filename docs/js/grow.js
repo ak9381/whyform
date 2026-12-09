@@ -49,3 +49,79 @@ export class Growth {
 
 // Sunflower offset of dot i: golden angle, radius growing with the square root so the disc fills evenly.
 export const spot = (i, gap) => { const r = gap * Math.sqrt(i + 0.5), t = i * 2.399963229728653; return [r * Math.cos(t), r * Math.sin(t)]; };
+
+// The loader's pace: run statements for budgetMs, then let the page draw. A hidden tab never yields:
+// Chrome slows its chained timers to about one a second, and 300 yields would take minutes.
+export function pacer(budgetMs = 12, hidden = () => document.hidden) {
+  let last = performance.now();
+  return () => {
+    if (hidden() || performance.now() - last < budgetMs) return;
+    return new Promise(r => setTimeout(() => { last = performance.now(); r(); }, 0));
+  };
+}
+
+// Layout only, never shown: how many dots each disc leaves room for. A test holds graph.json under these.
+export const ROOM = { ingredients: 6000, recalls: 240, products: 180, design: 2400, model: 2000, record: 8 };
+const rho = id => Math.max(0.2, Math.sqrt(ROOM[id] / ROOM.ingredients)); // disc area follows the node count; the small ones stay visible
+// Centres in units of the Ingredients radius. WIDE: a desktop box. ROW: a phone, the three big discs on one base line and the three small ones under them, a label's width apart.
+const WIDE = { ingredients: [0, 0], design: [1.75, -0.6], model: [1.7, 0.8], recalls: [2.75, -0.75], products: [2.8, 0], record: [2.75, 0.75] };
+const ROW = { ingredients: [0, 0], design: [1.79, 0.36], model: [3.16, 0.42], recalls: [-0.4, 1.9], products: [1.37, 1.9], record: [3.14, 1.9] };
+const PAD_TOP = 24, PAD_BOTTOM = 40; // the 24 px margin, plus room for the two label lines under a disc
+
+export function placeClusters(w, h) {
+  const row = w < 520 || w / h < 1.15, at = row ? ROW : WIDE, padX = row ? 30 : 44, ids = CLUSTERS.map(c => c.id); // padX: the margin plus the label that overhangs an edge disc
+  const lo = k => Math.min(...ids.map(id => at[id][k] - rho(id))), hi = k => Math.max(...ids.map(id => at[id][k] + rho(id)));
+  const bw = hi(0) - lo(0), bh = hi(1) - lo(1), s = Math.max(1, Math.min((w - 2 * padX) / bw, (h - PAD_TOP - PAD_BOTTOM) / bh));
+  const ox = (w - bw * s) / 2 - lo(0) * s, oy = PAD_TOP + (h - PAD_TOP - PAD_BOTTOM - bh * s) / 2 - lo(1) * s;
+  return new Map(ids.map(id => [id, { x: ox + at[id][0] * s, y: oy + at[id][1] * s, r: rho(id) * s }]));
+}
+
+const INK = '236, 231, 225', OK = '79, 179, 159', HOT = '#e2533c'; // the .sh tokens of show.css, which a canvas cannot read without a style lookup per frame
+const FRESH_MS = 400, NAMES = new Map(CLUSTERS.map(c => [c.id, c.name]));
+const painted = new WeakMap(); // per canvas context: the layer of settled dots and how far each cluster is drawn
+
+// Paints the tally. Settled dots are drawn once onto an offscreen layer; a frame adds only the new ones.
+// Returns true while a dot younger than 400 ms is still bright, so the caller knows to paint again. now = Infinity paints everything settled.
+export function paintGrowth(ctx, growth, places, now) {
+  const cv = ctx.canvas;
+  let s = painted.get(ctx);
+  if (!s || s.places !== places || s.layer.width !== cv.width || s.layer.height !== cv.height) {
+    const layer = document.createElement('canvas');
+    layer.width = cv.width; layer.height = cv.height;
+    const l = layer.getContext('2d');
+    l.setTransform(ctx.getTransform()); l.fillStyle = `rgba(${INK}, .5)`;
+    painted.set(ctx, s = { places, layer, l, seen: new Map(), fresh: [] });
+  }
+  const dots = (c, { id, from, to }) => {
+    const p = places.get(id), gap = Math.min(8, p.r / Math.sqrt(ROOM[id])), d = Math.min(3, Math.max(1, gap * 0.6));
+    for (let i = from; i < to; i++) {
+      const [dx, dy] = spot(i, gap);
+      if (d < 2) c.fillRect(p.x + dx - d / 2, p.y + dy - d / 2, d, d);
+      else { c.beginPath(); c.arc(p.x + dx, p.y + dy, d / 2, 0, 6.2832); c.fill(); }
+    }
+  };
+  for (const [id] of places) {
+    const n = growth.count(id), from = s.seen.get(id) || 0;
+    if (n > from) { s.fresh.push({ id, from, to: n, t: now }); s.seen.set(id, n); }
+  }
+  s.fresh = s.fresh.filter(b => now - b.t < FRESH_MS || (dots(s.l, b), false)); // Infinity - Infinity is NaN: settled
+
+  const flat = fn => { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); fn(); ctx.restore(); };
+  flat(() => ctx.clearRect(0, 0, cv.width, cv.height));
+  ctx.strokeStyle = `rgba(${OK}, .3)`; ctx.lineCap = 'round';
+  for (const { a, b, n } of growth.links()) if (a !== b) {
+    const p = places.get(a), q = places.get(b), bend = 0.12;
+    ctx.lineWidth = 1 + 2 * Math.log10(1 + n);
+    ctx.beginPath(); ctx.moveTo(p.x, p.y);
+    ctx.quadraticCurveTo((p.x + q.x) / 2 - (q.y - p.y) * bend, (p.y + q.y) / 2 + (q.x - p.x) * bend, q.x, q.y);
+    ctx.stroke();
+  }
+  flat(() => ctx.drawImage(s.layer, 0, 0));
+  ctx.fillStyle = HOT;
+  for (const b of s.fresh) dots(ctx, b);
+  ctx.font = '11px "IBM Plex Mono", ui-monospace, monospace'; ctx.textAlign = 'center'; ctx.fillStyle = `rgb(${INK})`;
+  for (const [id, p] of places) ctx.fillText(NAMES.get(id), p.x, p.y + p.r + 14);
+  ctx.fillStyle = `rgba(${INK}, .65)`;
+  for (const [id, p] of places) ctx.fillText(growth.count(id).toLocaleString('en-US'), p.x, p.y + p.r + 27);
+  return s.fresh.length > 0;
+}

@@ -1,6 +1,6 @@
 import { test } from 'node:test'; import assert from 'node:assert/strict'; import fs from 'node:fs';
 import { Whyform } from '../../docs/js/engine.js';
-import { CLUSTERS, clusterOf, stepOf, Growth, spot } from '../../docs/js/grow.js';
+import { CLUSTERS, clusterOf, stepOf, Growth, spot, pacer, placeClusters, ROOM } from '../../docs/js/grow.js';
 import { screenOf, keyTarget } from '../../docs/js/show.js';
 import { planView } from '../../docs/js/build.js';
 const root = new URL('../../', import.meta.url), read = p => fs.readFileSync(new URL(p, root));
@@ -8,6 +8,17 @@ const load = (extra = {}) => Whyform.load({ graphJson: read('docs/data/graph.jso
 const sharedSeen = []; let _wf; // one engine for every read-only test (each load is about 190 MB and 2.5 s)
 const shared = () => (_wf ??= load({ onQuery: q => sharedSeen.push(q.text) }).then(wf => { wf.onQuery = null; return wf; }));
 
+// First in the file: after the loads below, Node's next timer waits tens of ms behind the engines being freed, and this test counts timers.
+test('pacer: yields by the clock while visible, and never while hidden', async () => {
+  const src = read('docs/js/grow.js').toString();
+  assert.doesNotMatch(src.slice(src.indexOf('export function pacer'), src.indexOf('export function placeClusters')), /requestAnimationFrame/);
+  const p = pacer(5, () => false); let yields = 0; const t0 = performance.now();
+  while (performance.now() - t0 < 40) { const out = p({}); if (out) { yields += 1; await out; } }
+  assert.ok(yields >= 2 && yields <= 12, String(yields));
+  const h = pacer(1, () => true), t1 = performance.now(); let any = false; // a hidden tab: never yield, finish in one go
+  while (performance.now() - t1 < 20) if (h({})) any = true;
+  assert.equal(any, false);
+});
 test('load: onStep is awaited once per load statement, in order, and carries stats', async () => {
   const seen = [], steps = [];
   let inStep = false, overlap = false;
@@ -77,4 +88,20 @@ test('build: the plan view is read from the recorded run', () => {
   assert.equal(v.note, d.brief.note);
   assert.equal(v.needs[0].name, 'Ingredient diet allergens');
   assert.deepEqual(v.needs[0].sources[1], { id: 'fda-food-allergies', kind: 'not_found', tag: 'Not found', cluster: null });
+});
+test('placeClusters: every disc is inside the box, at a phone size and a desktop size', () => {
+  for (const [w, h] of [[343, 400], [1040, 820]]) for (const [, c] of placeClusters(w, h)) {
+    assert.ok(c.x - c.r >= 0 && c.x + c.r <= w && c.y - c.r >= 0 && c.y + c.r <= h, JSON.stringify([w, h, c]));
+  }
+});
+test('placeClusters: a 24 px margin, no two discs touch, and each disc has room for its nodes in graph.json', () => {
+  const g = JSON.parse(read('docs/data/graph.json')), made = {};
+  for (const [ls] of g.nodes) made[clusterOf(ls[0])] = (made[clusterOf(ls[0])] || 0) + 1;
+  for (const c of CLUSTERS) assert.ok(made[c.id] <= ROOM[c.id], c.id);
+  for (const [w, h] of [[343, 400], [343, 260], [1000, 620], [1040, 820]]) {
+    const all = [...placeClusters(w, h).values()];
+    assert.equal(all.length, CLUSTERS.length);
+    for (const c of all) assert.ok(c.x - c.r >= 24 && c.x + c.r <= w - 24 && c.y - c.r >= 24 && c.y + c.r <= h - 24, JSON.stringify([w, h, c]));
+    for (const a of all) for (const b of all) if (a !== b) assert.ok(Math.hypot(a.x - b.x, a.y - b.y) > a.r + b.r, JSON.stringify([w, h, a, b]));
+  }
 });

@@ -32,6 +32,18 @@
       <div class="sh-grow" id="shGrow">
         <p class="sh-chip sh-live">Live · Relate, in this tab</p>
         <p class="sh-chip">Graph file from the fixed pipeline</p>
+        <div class="sh-stage" id="shStage"><canvas id="shCanvas" role="img" aria-label="The graph, growing"></canvas></div>
+        <p class="sh-counts">
+          <span><output id="shNodes" aria-live="off"></output> nodes</span>
+          <span><output id="shRels" aria-live="off"></output> relationships</span>
+          <span><output id="shStatements" aria-live="off"></output> statements</span>
+          <span><output id="shSecs" aria-live="off"></output> seconds</span>
+        </p>
+        <div class="sh-end" id="shEnd" hidden>
+          <p id="shLine" role="status"></p>
+          <a class="pill small red" id="shDesign" href="#drag">Design with it</a>
+          <button class="pill small ghost" id="shAgain" type="button">Grow again</button>
+        </div>
       </div>
     </div>
   </section>
