@@ -137,11 +137,11 @@ Tests: `python -m unittest` (offline) and `npm test` (the browser engine matches
 
 Status: built and tested; goes live when the owner deploys it.
 
-New, food only, on a second Worker, `whyform-app`, not in the site, the CLI or an MCP server. A person approves each source on the page. Approved sources load into Relate on the server and open in the studio.
+New, food only. Claude is called only in a second Worker, `whyform-app`; its `/mcp` runs no model. A person approves each source on the page. Approved sources load into Relate on the server and open in the studio.
 
-**For judges.** Open https://whyform.pages.dev/app.html with the invite code in the Devpost judge notes. Claude plans with our key, a secret in the Worker. A plan costs us about $0.15. Caps: $2.50 a run; 3 runs a day, 10 in all and $5 per code; $5 and 40 runs a day, $20 in all.
+**For judges.** Open https://whyform.pages.dev/app.html with the invite code in the Devpost judge notes. Claude Opus 5.5 plans the needs and Claude Sonnet 5.5 the mappings (fallbacks Opus 4.8 and Sonnet 5), with our key, a secret in the Worker. A plan costs us about $0.15. Caps: $2.50 a run; 3 runs a day, 10 in all and $5 per code; $5 and 40 runs a day, $20 in all.
 
-**Real and not yet.** The plan, fetches, approvals and cost are real receipts. Import loads the committed, parsed snapshot of each approved source, checked by sha256. The hosted check: counts match the Python export, taxonomy facts cite their line, recalls cite their record, cited sources were approved. The full check (rebuild, pack binding, byte compare) runs only in the CLI. Not yet: sign-in, teammates, new sources, a second domain.
+**Real and not yet.** The plan, fetches, approvals and cost are real receipts. Import loads the committed, parsed snapshot of each approved source, checked by sha256. The hosted check (4 of 4) is lighter than the full check: counts match the Python export, taxonomy facts cite their line, recalls cite their record, cited sources were approved. The full check (rebuild, pack binding, byte compare) runs only in the CLI. Not yet: sign-in, teammates, new sources, a second domain.
 
 ### Use your own Claude (MCP agent)
 
@@ -162,6 +162,7 @@ Claude Desktop (needs Node), in `claude_desktop_config.json`:
 - The held-out evaluation uses synthetic products. The catalogue evaluation uses real products with synthetic supplier links. Seeded faults are easier than real ones. The recall lists are partial: a walk sees only what was printed.
 - A flat recompute ties with the graph on correctness, and a flat recompute run once per change names causes more often. In Python the graph is slower at p95.
 - Design retrieval and the taste profile have not been tested with people. The demo brand's reviews are sample numbers, labelled as such.
+- **Before you change it** lists the lines that read a fact the node can move. Only the lines whose words change are rewritten by an edit.
 - Whyform is not a full site builder: it has no hosting, no visual editor and no export to other tools. More limits and timings: `results/DETAILS.md`.
 
 ## Prior work, tools and AI use

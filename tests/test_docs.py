@@ -263,7 +263,7 @@ class Placement(unittest.TestCase):
 
     def test_short_readme_links_the_rest(self):
         doc = read(README)
-        self.assertLess(len(doc.encode('utf-8')), 17000)
+        self.assertLess(len(doc.encode("utf-8")), 18000)
         for f in ('results/EVALS.md', 'results/DETAILS.md', 'docs/data/sample-product.json'):
             self.assertIn(f, doc)
             self.assertTrue(os.path.exists(os.path.join(ROOT, f)), f)

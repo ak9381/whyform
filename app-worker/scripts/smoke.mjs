@@ -1,11 +1,12 @@
 // Abuse smoke test for a deployed whyform-app Worker. It spends nothing unless you pass --spend-one-run.
-// Usage: node app-worker/scripts/smoke.mjs <origin> [--spend-one-run]
+// Usage: node app-worker/scripts/smoke.mjs <origin> [--spend-one-run] [--lockout]
 //   ADMIN_TOKEN (optional): kill switch on, a run start refused, then the switch goes back to how it was.
 //   INVITE_CODE (optional): a 70 KB run start with a good code gets 413. It stops before the human check, so nothing is spent.
 //   --spend-one-run needs INVITE_CODE and TURNSTILE_TOKEN: one real hosted run (plan, approve every source, load,
 //   check, graph, delete). It costs at most $2.50. For the token, open https://whyform.pages.dev/app.html, let the
 //   human check pass, and run turnstile.getResponse() in the console. A token works once, for 5 minutes.
-// The wrong code test runs last: 6 wrong codes lock this address until the next clock hour, admin routes included.
+// One wrong code gets 401 (one strike of 5 this hour). --lockout sends up to 6, which locks this address until the next
+// clock hour, admin routes included, so the kill switch over HTTP stops working from here. It runs last.
 // Prints one pass or FAIL line per check and never a secret. Exits 1 on any failure.
 import { pathToFileURL } from 'node:url';
 
@@ -29,7 +30,7 @@ export const approveAll = plan => {
   return [...out.values()];
 };
 
-export async function smoke(base, { env = {}, spend = false, fetch = globalThis.fetch, log = console.log,
+export async function smoke(base, { env = {}, spend = false, lockout = false, fetch = globalThis.fetch, log = console.log,
   wait = ms => new Promise(r => setTimeout(r, ms)) } = {}) {
   let failed = 0, id = 0;
   const check = (name, ok, why = '') => (failed += !ok, log(`${ok ? 'pass' : 'FAIL'} ${name}${ok || !why ? '' : ` (${why})`}`), ok);
@@ -90,6 +91,7 @@ export async function smoke(base, { env = {}, spend = false, fetch = globalThis.
 
   // 4. Kill switch, put back as it was
   if (!env.ADMIN_TOKEN) log('skip kill switch: set ADMIN_TOKEN');
+  else if (h.status !== 200) log('skip kill switch: health did not answer, so its state is unknown');
   else {
     const on = await admin(true);
     try {
@@ -107,15 +109,18 @@ export async function smoke(base, { env = {}, spend = false, fetch = globalThis.
   // 5. One real hosted run, only when asked
   if (spend) await oneRun();
 
-  // 6. Wrong invite codes, last: they lock this address for the rest of the hour
+  // 6. Wrong invite codes, last. Only --lockout goes on to the lock.
   const seen = [];
-  for (let i = 0; i < 6 && !seen.includes(429); i++) {
+  if (lockout) log('warning: --lockout locks this address for up to an hour, admin routes included');
+  for (let i = 0; i < (lockout ? 6 : 1) && !seen.includes(429); i++) {
     seen.push((await api('/api/runs', { method: 'POST', headers: { Authorization: `Bearer ${hex(16)}` }, body: { brief: BRIEF } })).status);
   }
   check('a wrong invite code gets 401', seen[0] === 401, `got ${seen[0]}`);
-  const k = seen.indexOf(429);
-  check('wrong codes lock the address by the 6th (429)', k > 0 && seen.slice(0, k).every(x => x === 401), `got ${seen.join(' ')}`);
-  log('note: this address is locked until the next clock hour, admin routes included');
+  if (lockout) {
+    const k = seen.indexOf(429);
+    check('wrong codes lock the address by the 6th (429)', k > 0 && seen.slice(0, k).every(x => x === 401), `got ${seen.join(' ')}`);
+    log('note: this address is locked until the next clock hour, admin routes included');
+  } else log('skip lockout: pass --lockout');
 
   log(failed ? `${failed} failed` : 'all passed');
   return failed;
@@ -154,7 +159,7 @@ export async function smoke(base, { env = {}, spend = false, fetch = globalThis.
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   const base = process.argv.slice(2).find(a => !a.startsWith('--'));
-  if (!base) console.error('Usage: node app-worker/scripts/smoke.mjs <origin> [--spend-one-run]'), process.exit(2);
-  smoke(base, { env: process.env, spend: process.argv.includes('--spend-one-run') })
+  if (!base) console.error('Usage: node app-worker/scripts/smoke.mjs <origin> [--spend-one-run] [--lockout]'), process.exit(2);
+  smoke(base, { env: process.env, spend: process.argv.includes('--spend-one-run'), lockout: process.argv.includes('--lockout') })
     .then(n => process.exit(n ? 1 : 0), e => (console.error(`FAIL ${e.message}`), process.exit(1)));
 }
