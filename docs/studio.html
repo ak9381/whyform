@@ -36,7 +36,7 @@
 <div class="shell-main">
 <nav class="journey" aria-label="Steps">
   <ol>
-    <li><button type="button" data-step="brief">Brief</button></li><li><button type="button" data-step="graph">Graph</button></li><li><button type="button" data-step="taste">Taste</button></li><li><button type="button" data-step="reader">Reader</button></li><li><button type="button" data-step="design">Design</button></li><li><button type="button" data-step="true">Keep it true</button></li><li><button type="button" data-step="grow">Grow</button></li>
+    <li><button type="button" data-step="brief">Brief</button></li><li><button type="button" data-step="graph">Domain<span class="rail-w"> graph</span></button></li><li><button type="button" data-step="taste">Taste</button></li><li><button type="button" data-step="reader">Reader</button></li><li><button type="button" data-step="design">Design</button></li><li><button type="button" data-step="true">Keep it true</button></li><li><button type="button" data-step="grow">Grow</button></li>
   </ol>
   <p class="step-path mono" id="stepPath" aria-hidden="true"></p>
   <div class="hood-status-slot" id="hoodStatus"></div>
@@ -49,7 +49,7 @@
 </div>
 
 <section id="stepBrief" class="step" hidden aria-labelledby="briefTitle">
-  <div class="step-head"><h1 id="briefTitle" tabindex="-1">Name your bar.</h1><p class="l2">We draw it.</p><button class="pill small ghost why-btn" type="button" aria-pressed="false">Why</button></div>
+  <div class="step-head"><h1 id="briefTitle" tabindex="-1">Name your product.</h1><p class="l2">We draw it.</p><button class="pill small ghost why-btn" type="button" aria-pressed="false">Why</button></div>
   <div class="brief">
     <div class="brief-bar" id="briefBar" aria-hidden="true"></div>
     <div class="brief-row">
@@ -84,9 +84,9 @@
 </section>
 
 <section id="stepGraph" class="step wide" hidden aria-labelledby="graphTitle">
-  <div class="step-head"><h1 id="graphTitle" tabindex="-1">Your graph</h1><p class="l2">Every fact keeps its source.</p><button class="pill small ghost why-btn" type="button" aria-pressed="false">Why</button></div>
+  <div class="step-head"><h1 id="graphTitle" tabindex="-1">Your domain graph</h1><p class="l2">Your website and ads are built from it.</p><button class="pill small ghost why-btn" type="button" aria-pressed="false">Why</button></div>
   <ul class="src-tiles" id="srcTiles"></ul>
-  <p class="chip-label" id="graphChip">No AI model ran</p>
+  <div class="graph-chips"><p class="chip-label" id="graphChip">No AI model ran</p> <p class="chip-label" id="graphTrace"></p> <p class="chip-label">Food pack today</p></div>
   <div class="why-only why-box" id="graphWhy">
     <h2 class="why-h" id="graphHead">What this graph was built from</h2>
     <p class="step-sub" id="graphLabel"></p>
@@ -132,16 +132,18 @@
   <button class="pill ghost small skip" id="tasteSkip" type="button">Skip</button>
 </section>
 
-<section id="stepProfile" class="step" hidden aria-labelledby="profileTitle">
-  <div class="step-head"><h1 id="profileTitle" tabindex="-1">Your taste</h1><p class="l2">Change it any time.</p><button class="pill small ghost why-btn" type="button" aria-pressed="false">Why</button></div>
+<section id="stepProfile" class="step wide" hidden aria-labelledby="profileTitle">
+  <div class="step-head"><h1 id="profileTitle" tabindex="-1">Your taste graph</h1><p class="l2">Six picks. Named techniques.</p><button class="pill small ghost why-btn" type="button" aria-pressed="false">Why</button></div>
   <ul class="taste-chips" id="tasteChips"></ul>
-  <div class="profile-page" id="profilePage" aria-hidden="true"></div>
+  <p class="taste-none" id="tasteNone" hidden>No picks yet. This is the default.</p>
+  <div class="taste-graph">
+    <div id="tasteGraph"></div>
+    <div class="profile-map dots" id="profileMap" aria-label="Where your taste lands on the design map"></div>
+  </div>
   <div class="why-only why-box">
+    <p class="step-sub">Six picks are a nudge, not a measurement of you.</p>
     <p class="step-sub">Two answers place you on the design map. Four set your style. You can change all of it later under Style.</p>
-    <div class="profile">
-      <div class="profile-map dots" id="profileMap" aria-label="Where your taste lands on the design map"></div>
-      <ul class="profile-dims" id="profileDims"></ul>
-    </div>
+    <p class="step-sub">Each pick leans you to one pole. A pole names a technique from the taxonomy.</p>
     <p class="why-schema mono" data-schema aria-hidden="true"></p><p class="why-foot">No AI model runs in this page.</p>
   </div>
   <p class="step-actions"><button class="pill ghost" type="button" id="profileRedo">Again</button> <button class="pill red" type="button" id="profileNext">Next</button></p>

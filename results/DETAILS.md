@@ -4,8 +4,8 @@ The parts of the README that are reference: the longer path through the studio, 
 
 ## The story, in the studio's order
 
-1. **Brief.** Name the bar, or load your own product file.
-2. **Graph.** Three sources, each pinned, with a source on every fact. Today's graph comes from an offline build with no model call.
+1. **Brief.** Name the product, or load your own product file.
+2. **Domain graph.** Three sources, each pinned. 12 of the demo bar's 20 lines trace to a source. Today's graph comes from an offline build with no model call.
 3. **Taste, Reader, Design.** Six quick taste pairs, pick a reader, then drag the ring on the design map. The page and the ads rebuild from real web page sections, placed by our own small design model.
 4. **Keep it true.** The supplier switches pea protein to whey. One hop finds nothing. The graph finds milk 2 hops up. 11 lines rewrite themselves, the diet answer drops to the bottom, and approved lines that are still true are kept.
 5. **Grow.** The page, ads, Google result, AI answer, email, product schema and a brand kit, each with a **Why**.
@@ -16,7 +16,7 @@ The parts of the README that are reference: the longer path through the studio, 
 2. Press **Make the switch** (your supplier switches pea protein to whey). The panel shows 11 lines rewritten, the hop chain from whey to milk with a cross on the hop that finds nothing, "2 hops" and "1 kept"; the page strikes the old lines and marks the new ones. The diet answer drops to the bottom of the page. The same button now reads **Undo**.
 3. Press **Why** (top right of the preview). The panel reads: one hop finds nothing, the graph finds milk 2 hops up, and "Kept: the returns answer. Approved and still true." Pick any rewritten line: its path ends at its source line in the Open Food Facts taxonomy. Each page section shows its page job, its pattern and the real sections behind it.
 4. Press **More**, then under **On real data** press **Replay an FDA recall**: record F-0926-2023, where the printed list has cream cheese and the walk reaches milk. Or press **Find a bar one hop misses** (Open Food Facts bar 00102469). Under **Before you change it**, type milk and press **Walk**: one graph walk names the lines on your bar that read it and the real bars that reach it, with the time.
-5. Press **Graph** on the rail. Three tiles count what each source imported, under the chip "No AI model ran". Press **Why**: it reads "What this graph was built from" and "Builder: a fixed pipeline. No AI model ran.", then the 3 sources, each with its pinned ref, "Pinned in the committed lock file" and what it imported. Click any dot on the canvas to see its source line.
+5. Press **Domain graph** on the rail. Three tiles count what each source imported, beside the chips "No AI model ran" and "12 of 20 lines trace to a source". Press **Why**: it reads "What this graph was built from" and "Builder: a fixed pipeline. No AI model ran.", then the 3 sources, each with its pinned ref, "Pinned in the committed lock file" and what it imported. Click any dot on the canvas to see its source line.
 
 ## Try it on your own product
 

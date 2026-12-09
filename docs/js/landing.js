@@ -6,7 +6,7 @@ import { SmartCanvas, TEXT } from './smart.js';
 import { mountHood } from './hood.js';
 import { receipt } from './receipt.js';
 import { lineName, nice } from './labels.js';
-import { esc, badgeList, vpathHtml, landingPaths, sourceRef } from './views.js';
+import { esc, badgeList, vpathHtml, landingPaths, sourceRef, TRACE, traceLine } from './views.js';
 import { icon } from './icons.js';
 
 document.querySelectorAll('[data-icon]').forEach(s => { s.outerHTML = icon(s.dataset.icon); });
@@ -31,6 +31,9 @@ const wf = await Whyform.load({ graphUrl: 'data/graph.json', wasmUrl: 'vendor/re
   $('#hoodWait span').textContent = TEXT.failed; // the tabs and the header toggle stay disabled: there is no hood to show
   return null;
 });
+
+// step 2 of the story prints the count this graph gives, not "every"
+if (wf) { const tr = wf.query(TRACE, { p: P })[0]; $('#traceCount').textContent = traceLine(tr.sourced, tr.lines, 'lines on the demo bar'); }
 
 // ---------- the hero: canvas, swap, hood ----------
 let lowerDone = false, story = null; // story: the swap as it stands, or null

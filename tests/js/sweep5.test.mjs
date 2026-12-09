@@ -37,8 +37,8 @@ test('I1: with no builder run, the Graph step shows the 3 committed sources and 
   assert.equal(FALLBACK, 'Builder: a fixed pipeline. No AI model ran.');
   assert.equal(PICK_LABEL, 'Have a builder run? Open its plan.json to approve it.');
   // the page: the fallback title and chip by default, the picker as the secondary action, no "Approve it" anywhere
-  assert.match(html, /<h2 class="why-h" id="graphHead">What this graph was built from<\/h2>/); // behind Why; the h1 is "Your graph"
-  assert.match(html, /<h1 id="graphTitle" tabindex="-1">Your graph<\/h1>/);
+  assert.match(html, /<h2 class="why-h" id="graphHead">What this graph was built from<\/h2>/); // behind Why; the h1 is "Your domain graph"
+  assert.match(html, /<h1 id="graphTitle" tabindex="-1">Your domain graph<\/h1>/);
   // the short chip says Claude only for a real, complete Claude run
   assert.match(studio, /run && run\.proposed_by === 'claude' && !run\.fixture && !run\.scripted \? 'Planned by Claude' : 'No AI model ran'/);
   assert.doesNotMatch(html + studio, /Approve it|Nothing loads until you approve/);

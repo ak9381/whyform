@@ -7,7 +7,8 @@ import { GraphCanvas, LAYERS } from './canvas.js';
 import { DesignMap } from './map.js';
 import { SmartCanvas } from './smart.js';
 import { mountHood } from './hood.js';
-import { loadModel } from './model.js';
+import { loadModel, modelView, MODEL_PHRASE } from './model.js';
+import { tasteGraph, tasteChips, tasteSvg, tasteRows, noPicks } from './taste.js';
 import { readOnly } from './cyguard.js';
 import { loadCatalogue, touched, facts, lines, apply, cause, allergenPath, barSets, oneHopMiss, realProduct, NOT_IN_SLICE, recipeIds, productNote } from './catalogue.js';
 import { drawRipple } from './ripple.js';
@@ -17,7 +18,7 @@ import { hostedChip, planItems, checkDecision, approvalsJsonl, proposedChip, map
   FALLBACK, BUILT_TITLE, PICK_LABEL, NOT_PLAN, isPlan, link, builtFrom, builtFromHtml, designParts, setAside } from './sources.js';
 import { nice, plainError, readerName, READER_SHORT } from './labels.js';
 import { esc, recipeNotes, recipeRows, rivalNote, whyParts, pathHtml, highlights, causeHtml, barHtml, nodeCard, surfaceOf, askFirst, undoOf,
-  sectionRoles, topWorry, keepSlots, recallHtml, ttSumHtml, ownNote, impactHtml, impactDefault } from './views.js';
+  sectionRoles, topWorry, keepSlots, recallHtml, ttSumHtml, ownNote, impactHtml, impactDefault, TRACE, traceLine } from './views.js';
 
 const DEMO_PRODUCT = { us: 'daybreak-bar-us', in: 'daybreak-bar' };
 const LIVE = document.documentElement.dataset.live === 'true'; // flipped at deploy, with the landing's doors
@@ -323,6 +324,8 @@ function startGraph1() {
   // only a real, complete Claude run may say Claude planned it
   $('#graphChip').textContent = (hostedText && hostedChip(run)) || (run && run.proposed_by === 'claude' && !run.fixture && !run.scripted ? 'Planned by Claude' : 'No AI model ran'); // #hosted: who planned it; else as pinned
   if (!run && gate.plan) $('#graphChip').textContent = gateChip(gateRun(), gate.plan); // an opened Claude plan with its run.json says so
+  const tr = wf.query(TRACE, { p: pid() })[0]; // a true count, never "every fact"
+  $('#graphTrace').textContent = traceLine(tr.sourced, tr.lines);
   paintTiles();
   drawGraph();
 }
@@ -534,12 +537,6 @@ function styleAt(x, y, info) {
   const [x0, x1, y0, y1] = info.ext;
   return { ...state.style, density: 1 - (x - x0) / (x1 - x0), signal: (y - y0) / (y1 - y0) };
 }
-function tasteWords(info) {
-  const p = state.pos?.[state.market] || posFor({}, info);
-  const t = styleAt(p[0], p[1], info), word = (v, a, b) => v >= 0.5 ? b : a;
-  if ([...STYLE_DIMS, 'density', 'signal'].every(d => Math.abs((t[d] ?? 0.5) - 0.5) <= 0.1)) return null; // the centre reads as balanced
-  return [word(t.signal, 'quiet', 'bold'), word(t.density, 'airy', 'packed'), word(t.voice, 'editorial', 'plain-spoken')];
-}
 function posFor(answers, info) {
   const [x0, x1, y0, y1] = info.ext;
   const d = answers.density ?? 0.5, s = answers.signal ?? 0.5;
@@ -599,7 +596,15 @@ function finishTaste(answers, info, profile = true) {
   if (profile) startProfile();
 }
 
-// ---------- step 3, after the pairs: the taste on the map ----------
+// ---------- step 3, after the pairs: the taste graph beside the map ----------
+// The chips and the drawing are read from the same six leanings, which one statement returns (it shows in the hood).
+function drawTaste() {
+  const leanings = tasteGraph(wf, pid()), chips = tasteChips(leanings);
+  $('#tasteChips').innerHTML = chips.map((w, j) => `<li style="--i:${j}">${esc(w)}</li>`).join('');
+  $('#tasteChips').setAttribute('aria-label', `Your taste: ${chips.join(', ')}`);
+  $('#tasteNone').hidden = !noPicks(leanings);
+  $('#tasteGraph').innerHTML = tasteSvg(leanings) + tasteRows(leanings);
+}
 let profileMap;
 const startProfile = () => wf.act('open taste', startProfile1);
 function startProfile1() {
@@ -607,25 +612,18 @@ function startProfile1() {
   const info = mapInfo();
   const p = state.pos?.[state.market] || posFor({}, info);
   const t = styleAt(p[0], p[1], info);
-  const words = tasteWords(info);
-  $('#tasteChips').innerHTML = (words || ['in the middle']).map((w, j) => `<li style="--i:${j}">${esc(w)}</li>`).join('');
-  $('#tasteChips').setAttribute('aria-label', `Your taste: ${words ? words.join(', ') : 'in the middle'}`);
-  const plan = wf.pagePlan(pid(), state.viewer); // your page, drawn in your taste
-  $('#profilePage').innerHTML = renderPage({ pid: pid(), name: wf.productName(pid()), plan, lines: wf.lines(pid()), facts: wf.facts(pid()), recipe: recipeNotes(wf, pid()),
-    design: wf.designAt(pid(), state.viewer, p[0], p[1], plan), k: decode(t, wf.palettes()), interactive: false, showWhy: false });
-  const leans = wf.saveTaste(pid(), t);
-  $('#profileDims').innerHTML = pairs.map(pr => {
-    const v = t[pr.dim] ?? 0.5;
-    return `<li title="${esc(pr.question)} Leans to ${esc(nice(leans[pr.dim]?.technique || ''))}"><span class="pd-ends"><span>${esc(pr.poles[0].label)}</span>
-      <span class="pd-bar" role="img" aria-label="${esc(`${pr.poles[0].label} ${Math.round((1 - v) * 100)}%, ${pr.poles[1].label} ${Math.round(v * 100)}%`)}"><i style="left:${Math.round(v * 100)}%"></i></span>
-      <span>${esc(pr.poles[1].label)}</span></span></li>`;
-  }).join('');
+  wf.saveTaste(pid(), t);
   if (!profileMap) profileMap = new DesignMap($('#profileMap'), { edges: EDGES, onMove: (x, y) => {
     state.pos = { ...(state.pos || {}), [state.market]: [x, y] }; save('pos', state.pos);
     profileMap.strings(wf.designAt(pid(), state.viewer, x, y));
+  }, onEnd: () => { // the ring moved: the two map leanings follow it
+    const q = state.pos[state.market];
+    wf.act('change taste', () => wf.saveTaste(pid(), styleAt(q[0], q[1], mapInfo())));
+    drawTaste();
   } });
   profileMap.setData(info.points, info.axes);
   profileMap.place(p[0], p[1]);
+  drawTaste(); // last, so the hood shows the statement behind the drawing
   $('#profileRedo').onclick = startTaste;
   $('#profileNext').onclick = startReader;
 }
@@ -767,16 +765,13 @@ async function openModel(focus) {
   const first = !model, market = state.market;
   try { model = await (modelLoad ??= loadModel({ market }).then(m => Object.assign(m, { market }))); } catch {
     modelLoad = null;
-    $('#mvFlow').replaceChildren(); $('#mvSay').textContent = 'A small linear model, PCA, our autoencoder.';
+    $('#mvFlow').replaceChildren(); $('#mvSay').textContent = MODEL_PHRASE;
     $('#mvReceipt').textContent = 'The model file did not load. The dial reads the graph instead.';
     return;
   }
-  const m = model.models[market], n = v => Number(v).toLocaleString('en-US');
-  const pages = /from (\d+)/.exec(m.trained_on)?.[1]; // no count read, no count printed
-  const box = (big, words, under = '') => `<li><b>${esc(big)}</b> ${esc(words)}${under ? `<span>${esc(under)}</span>` : ''}</li>`;
-  $('#mvFlow').innerHTML = box(n(Object.keys(m.coords).length), 'real sections', pages ? `from ${n(pages)} pages` : '')
-    + box(n(m.techniques.length), 'techniques, yes or no') + box(n(m.components.length), 'numbers') + box('', 'the map');
-  $('#mvSay').textContent = `A small linear model, PCA, our autoencoder. On ${n(m.heldout.sections)} held-out sections its reconstruction error is ${Math.round(m.heldout.error_reduction * 100)}% lower than predicting the average section.`;
+  const mv = modelView(model.models[market]);
+  $('#mvFlow').innerHTML = mv.boxes.map(([big, words, under]) => `<li><b>${esc(big)}</b> ${esc(words)}${under ? `<span>${esc(under)}</span>` : ''}</li>`).join('');
+  $('#mvSay').textContent = mv.say;
   $('#mvReceipt').textContent = [model.note, model.receipt.replace(`whyform-latent-${model.market}`, `whyform-latent-${market}`)].filter(Boolean).join(' '); // one file holds both markets' models
   if (first) hood?.note(model.log);
 }

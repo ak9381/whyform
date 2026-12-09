@@ -353,7 +353,7 @@ class Builder(unittest.TestCase):
         # the agent wording below. Once the owner's real run is complete, the README paragraph under "How the domain graph
         # was built" may say: "Built by the Whyform builder. Planned by Claude. Approved by the owner. The run is committed
         # as evidence.", then the run folder, the real cost from runs/ledger.jsonl and the numbers from results/BUILDER.md.
-        landing, agent = read(LANDING), 'An agent plans the data. You approve. Every fact keeps its source.'
+        landing, agent = read(LANDING), 'An agent plans the data. You approve.'
         run = os.path.join(ROOT, 'runs', 'food-001')
         claude_run = False
         if os.path.exists(os.path.join(run, 'run.json')):
@@ -361,8 +361,12 @@ class Builder(unittest.TestCase):
             claude_run = (r.get('status') == 'complete' and not r.get('scripted') and not r.get('fixture')
                           and p.get('proposed_by') == 'claude')
         if not claude_run:  # the landing's agent wording waits for a real, owner-approved Claude run
-            self.assertNotIn(f'<span>{agent}</span>', landing)
-            self.assertIn('<span>The builder loads only the sources you approve. Every fact keeps its source.</span>', landing)
+            self.assertNotIn(f'<span>{agent}', landing)
+            self.assertIn('<span>The builder loads only the sources you approve. <span id="traceCount">12 of 20 lines on the demo bar '
+                          'trace to a source</span>.</span>', landing)  # the count is held to the graph in tests/js/t71.test.mjs
+        for page in (landing, read('docs', 'studio.html'), read('docs', 'js', 'studio.js'), read(DETAILS)):
+            self.assertNotIn('fact keeps its source', page)  # 4 of a bar's 29 facts name a source: never "every"
+            self.assertNotIn('a source on every fact', page)
         if not owner:  # the marked paragraph is switched only once food-001 is committed
             for name in (README,):
                 text = read(name)
@@ -552,7 +556,7 @@ class Sweep5(unittest.TestCase):
         title = re.search(r"BUILT_TITLE = '([^']+)'", js).group(1)
         chip = re.search(r"FALLBACK = '([^']+)'", js).group(1)
         self.assertEqual(read('data', 'sources.lock.json').count('"id"'), 3)
-        step5 = next(l for l in read(DETAILS).splitlines() if l.startswith('5. Press **Graph**'))
+        step5 = next(l for l in read(DETAILS).splitlines() if l.startswith('5. Press **Domain graph**'))
         for s in (f'"{title}"', f'"{chip}"', 'the 3 sources', '"Pinned in the committed lock file"'):
             self.assertIn(s, step5)
         self.assertIn('Pinned in the committed lock file', js)

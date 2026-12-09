@@ -18,8 +18,8 @@ const US = 'daybreak-bar-us', WHEY = { swap: 'en:pea-protein', with: 'en:whey-pr
 test('workflow: the rail is the seven steps of the copy deck, in order', () => {
   assert.deepEqual(STEPS, ['brief', 'graph', 'taste', 'reader', 'design', 'true', 'grow']);
   const html = read('docs/studio.html').toString();
-  const rail = [...html.matchAll(/data-step="(\w+)"[^>]*>([^<]+)</g)].map(m => [m[1], m[2]]);
-  assert.deepEqual(rail, [['brief', 'Brief'], ['graph', 'Graph'], ['taste', 'Taste'], ['reader', 'Reader'], ['design', 'Design'], ['true', 'Keep it true'], ['grow', 'Grow']]);
+  const rail = [...html.matchAll(/data-step="(\w+)"[^>]*>(.+?)<\/button>/g)].map(m => [m[1], m[2].replace(/<[^>]+>/g, '')]); // the visible words; "graph" hides on a phone
+  assert.deepEqual(rail, [['brief', 'Brief'], ['graph', 'Domain graph'], ['taste', 'Taste'], ['reader', 'Reader'], ['design', 'Design'], ['true', 'Keep it true'], ['grow', 'Grow']]);
   assert.doesNotMatch(html, /role="tab"|Show sources|Audience|>Ship</);
   assert.doesNotMatch(read('docs/js/studio.js').toString(), /\bprompt\(/); // inline controls, never a browser dialog
 });
