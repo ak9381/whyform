@@ -15,7 +15,17 @@ export const APP_HEALTH = 'https://whyform-app.told-you-so.workers.dev/api/healt
 export const CLI = 'python -m whyform cypher "MATCH (n) RETURN count(n) AS nodes"';
 export const COUNT = 'MATCH (n) OPTIONAL MATCH (n)-[r]->() RETURN count(DISTINCT n) AS nodes, count(r) AS rels, '
   + 'count(DISTINCT CASE WHEN n:Recall THEN n END) AS recalls, '
-  + 'count(DISTINCT CASE WHEN n.catalogue = true OR n.supplier = true THEN n END) AS bars'; // bars: the real bars and their shared part, once loaded
+  + 'count(DISTINCT CASE WHEN n.catalogue = true OR n.supplier = true THEN n END) AS bars, ' // bars: the real bars and their shared part, once loaded
+  + 'count(DISTINCT CASE WHEN n:Client THEN n END) AS taste'; // the node a saved taste adds (the studio, never the landing)
+// How deep the allergen sits in each real bar that reaches it: the fewest IS_A hops from an ingredient of the bar to one that carries it.
+export const DEPTH = 'MATCH (:Allergen {id: $allergen})<-[:CARRIES]-(x:Ingredient)\n'
+  + 'MATCH up=(x)<-[:IS_A*0..8]-(i:Ingredient)\n'
+  + 'MATCH (i)<-[:CONTAINS*1..2]-(p:Product {catalogue: true})\n'
+  + 'WITH p, min(length(up)) AS hops\n'
+  + 'RETURN hops, count(p) AS bars\n'
+  + 'ORDER BY hops';
+// Nodes that were not in the graph file, by what the count statement found: the header says so whenever there are any.
+export const addedLine = c => [c.bars && `${num(c.bars)} real-bar nodes`, c.taste && `${num(c.taste)} taste node${c.taste === 1 ? '' : 's'}`].filter(Boolean).join(' and ');
 // Every decision line on every source, with what is needed to read it straight: its kind, who decided, the run, and
 // whether that run was scripted or a fixture. Same column names as CROSS_LAYER.
 export const APPROVAL_JOIN = 'MATCH (r:Run)-[:DECIDED]->(ap:Approval)-[:OF]->(s:Source)\n'
@@ -113,9 +123,9 @@ export function hoodCore({ wf, pid, viewer = 'allergy-parent', ingredient = 'en:
 
   // Why the browser and the store differ, only when the numbers say so.
   core.reason = () => {
-    const s = core.store, c = core.counts, own = c.nodes - c.bars;
+    const s = core.store, c = core.counts, own = c.nodes - c.bars - (c.taste || 0);
     if (!s || s.nodes === c.nodes) return '';
-    const extra = c.bars ? ` It also holds ${num(c.bars)} nodes for the real bars.` : '';
+    const extra = (c.bars ? ` It also holds ${num(c.bars)} nodes for the real bars.` : '') + (c.taste ? ` Your saved taste adds ${num(c.taste)}.` : '');
     return s.nodes - own === s.recalls - c.recalls ? `The browser copy keeps ${num(c.recalls)} of ${num(s.recalls)} recalls.${extra}`
       : `The counts differ: ${num(c.nodes)} nodes here, ${num(s.nodes)} in the store.`;
   };
@@ -128,6 +138,7 @@ export function hoodCore({ wf, pid, viewer = 'allergy-parent', ingredient = 'en:
     { id: 'cross', name: 'Across every layer', text: () => CROSS_LAYER.trim(), params: () => ({ pid, ing: ingredient, allergen }) },
     { id: 'walk', name: 'The walk', hops: 1, text: h => WALK.replace('{hops}', clampHops(h)), params: () => ({ v: viewer, p: pid }) },
     { id: 'impact', name: `Impact of ${bare(allergen)}`, text: () => IMPACT.Allergen + IMPACT_WALK, params: () => ({ id: allergen, keys: impactKeys('Allergen') }) },
+    { id: 'depth', name: `How deep is ${bare(allergen)} in real bars`, text: () => DEPTH, params: () => ({ allergen }) },
     { id: 'approval', name: 'Approval join', text: () => APPROVAL_JOIN, params: () => null, plain: approvalLines },
     { id: 'nearest', name: 'Nearest sections', text: () => NEAREST.trim(), params: nearestParams },
   ];
@@ -182,7 +193,7 @@ export function hoodCore({ wf, pid, viewer = 'allergy-parent', ingredient = 'en:
   });
   // Reset's way out: end the copy and let go of a typed query that is still out.
   core.cancel = () => { const a = abort; endSecond(); a?.(Object.assign(new Error('Stopped by Reset.'), { cancelled: true })); };
-  const presetTexts = new Set([...own, APPROVAL_JOIN, ...Array.from({ length: MAX_HOPS + 1 }, (_, h) => WALK.replace('{hops}', h))]);
+  const presetTexts = new Set([...own, APPROVAL_JOIN, DEPTH, ...Array.from({ length: MAX_HOPS + 1 }, (_, h) => WALK.replace('{hops}', h))]);
   const isPreset = text => presetTexts.has(text);
   // true when Run will first have to load the second copy (the page says so while it waits)
   core.loadsSecond = text => Boolean(make) && !second && !isPreset(String(text).trim()) && String(text).trim() !== '';
@@ -195,6 +206,7 @@ export function hoodCore({ wf, pid, viewer = 'allergy-parent', ingredient = 'en:
   // one at a time. The copy gets loadMs to load and loadMs to catch up on replayed writes; the query's own 2 s start when it is posted.
   core.ask = async (text, params = null) => {
     text = String(text).trim();
+    if (text === DEPTH) { await ensureBars(); sawBars(); } // the real bars join the graph first, as for the impact walk
     if (!text || isPreset(text) || !make) return core.run(text, params);
     const q = guard(text);
     if (busy) throw new Error('One query at a time: the last one is still running.');
@@ -221,15 +233,19 @@ export function hoodCore({ wf, pid, viewer = 'allergy-parent', ingredient = 'en:
     mine = true;
   })().catch(err => { barsLoad = null; throw err; }));
 
+  const sawBars = () => {
+    const of = wf.act(IMPACT_NAME, () => wf.query(BARS)[0].n);
+    if (of !== barsSeen) { barsSeen = of; core.counts = wf.act(IMPACT_NAME, counts); onChange('log'); } // the bars joined the graph: count again
+    return of;
+  };
   core.impact = async () => {
     await ensureBars();
     const t0 = performance.now();
     const rows = wf.act(IMPACT_NAME, () => wf.impact('Allergen', allergen));
-    const ms = performance.now() - t0, of = wf.act(IMPACT_NAME, () => wf.query(BARS)[0].n);
-    if (of !== barsSeen) { barsSeen = of; core.counts = wf.act(IMPACT_NAME, counts); } // the bars joined the graph: count again
+    const ms = performance.now() - t0, of = sawBars();
     const a = rows.find(r => r.id === pid)?.lines.length ?? 0, b = rows.filter(r => r.catalogue).length;
     core.impactResult = { a, b, of, ms, statement: IMPACT.Allergen + IMPACT_WALK,
-      text: `${cap(bare(allergen))} now reaches ${plural(a, 'line')} on this bar. The same walk finds ${bare(allergen)} in ${num(b)} of ${num(of)} real bars. ${fmtMs(ms)} ms.` };
+      text: `${cap(bare(allergen))} now reaches ${plural(a, 'line')} on this bar: every line that reads its fact, whether or not its words changed. The same walk finds ${bare(allergen)} in ${num(b)} of ${num(of)} real bars. ${fmtMs(ms)} ms.` };
     onChange('impact');
     return core.impactResult;
   };
@@ -310,7 +326,7 @@ const TEMPLATE = `
 <header class="hood-head">
   <h2>Under the hood</h2>
   <button type="button" class="hood-close" data-h="close">Close</button>
-  <p class="hood-meta"><span data-h="relate"></span> <span data-h="counts"></span></p>
+  <p class="hood-meta"><span data-h="relate"></span> <span data-h="counts"></span><span data-h="added"></span></p>
 </header>
 <section class="hood-block" aria-labelledby="hoodNowH">
   <h3 id="hoodNowH">Now</h3>
@@ -335,7 +351,8 @@ const TEMPLATE = `
   <p class="hood-out" data-h="out" role="status"></p>
   <div class="hood-table" data-h="table" tabindex="0" role="region" aria-label="Query result" hidden></div>
   <p class="hood-say hood-plain" data-h="plain" hidden></p>
-  <p class="hood-note">Runs in this tab on its own copy. Nothing typed here is sent anywhere.</p>
+  <p class="hood-note">Typed queries run in this tab on the console's own copy. Nothing typed here is sent anywhere.</p>
+  <p class="hood-note">Guards: read-only, 2,048 characters, 8 hops, 200 rows, 2 s. Every relationship one way (all -> or all <-). Every pattern joined, or matched by id.</p>
   <details class="hood-note"><summary>How queries run</summary>Presets run on this page's engine, as the engine runs them. Typed queries get the hosted MCP server's limits and run on a second copy in a worker, kept in step by replaying this page's writes; one that passes 2 s is ended.</details>
 </section>
 <section class="hood-block" aria-labelledby="hoodImpH">
@@ -429,7 +446,7 @@ export function mountHood(host, opts) {
     if (fate === 'keep' || failed?.cancelled) return; // a later Run owns the output, or Reset stopped this one and said its own line
     if (fate === 'stale') { table.hidden = true; $('plain').hidden = true; return say(failed ? `The earlier query did not answer: ${failed.message}` : STALE, Boolean(failed)); }
     if (failed) return say(failed.message, true);
-    say(`${plural(res.n, 'row')} · ${fmtMs(res.ms)} ms${res.n > SHOWN_ROWS ? ` · first ${SHOWN_ROWS} shown` : ''}${res.second ? ' · on the second copy' : ''}`
+    say(`${plural(res.n, 'row')} · ${fmtMs(res.ms)} ms${res.n > SHOWN_ROWS ? ` · first ${SHOWN_ROWS} of up to ${MAX_ROWS} shown` : ''}${res.second ? ' · on the console\'s own copy' : ''}`
       + (res.drift ? ` · the second copy is out of step: ${res.drift}` : ''), Boolean(res.drift));
     if (!res.n) return;
     const cols = Object.keys(res.shown[0]);
@@ -495,6 +512,7 @@ export function mountHood(host, opts) {
     const c = core.counts;
     $('relate').textContent = `${RELATE} · this tab`;
     $('counts').textContent = `${num(c.nodes)} nodes · ${num(c.rels)} relationships`;
+    $('added').textContent = addedLine(c) ? `with ${addedLine(c)}` : ''; // its own line, kept when empty, so nothing below moves when the bars load
     const e = picked && core.log.includes(picked) ? picked : core.now;
     if (e) {
       $('nowAction').textContent = e.times > 1 ? `${e.action} ×${e.times}` : e.action;

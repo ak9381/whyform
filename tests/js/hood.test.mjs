@@ -6,7 +6,7 @@ import { Whyform, CROSS_LAYER, NEAREST, IMPACT, IMPACT_WALK, WALK } from '../../
 import { loadCatalogue } from '../../docs/js/catalogue.js';
 import { guard, readOnly, MAX_QUERY } from '../../docs/js/cyguard.js';
 import { answer } from '../../docs/js/hood-worker.js';
-import { hasMore, approvalLines, APPROVAL_JOIN, consoleTurns, STALE, WAIT, hoodCore, logLine, statusLine, RELATE, HOSTED_MCP, APP_HEALTH, COUNT, CLI, LOG_MAX } from '../../docs/js/hood.js';
+import { DEPTH, addedLine, hasMore, approvalLines, APPROVAL_JOIN, consoleTurns, STALE, WAIT, hoodCore, logLine, statusLine, RELATE, HOSTED_MCP, APP_HEALTH, COUNT, CLI, LOG_MAX } from '../../docs/js/hood.js';
 
 const root = new URL('../../', import.meta.url);
 const read = p => fs.readFileSync(new URL(p, root));
@@ -117,10 +117,29 @@ test('writes and CALL are refused with the guard message and the graph is unchan
   assert.deepEqual([ok.n, ok.shown.length], [30, 20]);
 });
 
+// Task 76: the depth chip. One read-only statement over the 1,000 real bars; the numbers the README and DETAILS print are its rows.
+test('how deep is milk in real bars: the bars load first, then one guarded statement returns the histogram the docs print', async () => {
+  const wf = await load();
+  const core = hood(wf);
+  assert.equal(guard(DEPTH), `${DEPTH}\nLIMIT 201`); // passes every guard a typed query gets
+  assert.equal(core.run(DEPTH, { allergen: 'en:milk' }).n, 0); // no real bar in the tab yet
+  const res = await core.ask(DEPTH, { allergen: 'en:milk' }); // the chip's Run: the bars join the graph first
+  assert.deepEqual(res.rows, [{ hops: 0, bars: 79 }, { hops: 1, bars: 104 }, { hops: 2, bars: 71 }, { hops: 3, bars: 2 }]);
+  assert.equal(res.rows.reduce((a, r) => a + r.bars, 0), 256); // the same 256 the impact walk finds
+  assert.equal(core.counts.bars, 1001);
+  assert.equal(addedLine(core.counts), '1,001 real-bar nodes'); // the header says why the node count grew
+  wf.saveTaste(US, { density: 0.5, signal: 0.5 });
+  assert.equal(addedLine(wf.query(COUNT)[0]), '1,001 real-bar nodes and 1 taste node'); // the studio's one extra node, named
+  assert.equal(addedLine({ bars: 0, taste: 0 }), '');
+  const readme = read('README.md').toString(), details = read('results/DETAILS.md').toString();
+  assert.ok(readme.includes('Of those 256, 79 hold an ingredient that carries milk, 104 need 1 `IS_A` hop, 71 need 2 and 2 need 3'));
+  assert.ok(details.includes(DEPTH) && details.includes('hops  bars\n0     79\n1     104\n2     71\n3     2\n'));
+});
+
 test('presets: the engine statements run as they are, the rest pass the guard, all are read-only', async () => {
   const wf = await load();
   const core = hood(wf);
-  assert.deepEqual(core.presets.map(p => p.name), ['Across every layer', 'The walk', 'Impact of milk', 'Approval join', 'Nearest sections']);
+  assert.deepEqual(core.presets.map(p => p.name), ['Across every layer', 'The walk', 'Impact of milk', 'How deep is milk in real bars', 'Approval join', 'Nearest sections']);
   const text = id => core.presets.find(p => p.id === id).text(1);
   assert.equal(text('cross'), CROSS_LAYER.trim());
   assert.equal(text('nearest'), NEAREST.trim());
@@ -160,7 +179,7 @@ test('impact and the cross-layer line equal results/impact.json after the swap',
   const im = core.impactResult;
   assert.deepEqual([im.a, im.b, im.of], [imp.demo_lines, imp.bars_reached, imp.n_products]);
   assert.deepEqual([im.a, im.b], [8, 256]);
-  assert.match(im.text, /^Milk now reaches 8 lines on this bar\. The same walk finds milk in 256 of 1,000 real bars\. [\d.]+ ms\.$/);
+  assert.match(im.text, /^Milk now reaches 8 lines on this bar: every line that reads its fact, whether or not its words changed\. The same walk finds milk in 256 of 1,000 real bars\. [\d.]+ ms\.$/);
   assert.match(cross.text, /^One statement, 8 node types, \d+ rows?, [\d.]+ ms\. Allergen to fact is computed outside the graph\.$/);
   assert.equal(cross.row_count > 0, true);
 });

@@ -500,9 +500,14 @@ body:not([data-step="design"]):not([data-step="true"]):not([data-step="grow"]) .
 .tt-sum.play .tt-big, .tt-sum.play .tt-kept { animation: wf-rise .35s both; }
 .tt-sum.play .chain li { animation: wf-fade .3s both; animation-delay: calc(var(--i) * 220ms + .25s); }
 .tt-actions { justify-content: space-between !important; }
+#viewFacts:has(#ttSum:not([hidden])) > .step-h { display: none; } /* after a change the count is the headline, so the path of a rewritten line fits on the first screen */
 .left .why { margin: 6px 0 0; }
 .sheet { position: fixed; z-index: 9; left: 0; top: 0; bottom: 0; width: max(360px, 40vw); box-sizing: border-box; overflow: auto; background: #fff;
   border-right: 1px solid var(--wf-line); padding: 16px 20px 32px; box-shadow: 12px 0 30px rgba(30, 20, 10, .1); }
+@media (min-width: 981px) { /* wide: the sheet takes the left panel's place, so the preview never covers it and Next is not under it */
+  .sheet { position: static; width: auto; border-right: 0; padding: 0; box-shadow: none; }
+  .left:has(#moreSheet:not([hidden])) #viewFacts { display: none; }
+}
 .sheet-head { display: flex; justify-content: space-between; align-items: center; position: sticky; top: -16px; background: #fff; padding: 8px 0; z-index: 1; }
 .sheet-head h2 { font: 400 32px/1 var(--serif); margin: 0; }
 .sheet h3 { font: 600 14px var(--sans); margin: 20px 0 8px; }
@@ -749,7 +754,8 @@ body[data-step="brief"] .bar .seg { visibility: hidden; }
   .studio2[data-view="design"] #viewMap .step-h { padding-right: 84px; }
 }
 .g-own .g-label { border-bottom: 0; }
-.g-own-ic { display: grid; place-items: center; padding: 6px 0 18px; color: var(--wf-teal); }
+.g-own-ic { display: grid; place-items: center; padding: 6px 0 4px; color: var(--wf-teal); }
+.g-own-say { display: block; text-align: center; font-size: 13px; color: var(--wf-ink-soft); padding: 0 12px 14px; }
 .g-own-ic .ic { width: 44px; height: 44px; }
 /* fix round 1: a recipe label with no clear spot waits for hover or focus; far nodes read as texture */
 #graphHost .gc-near.gc-lh:not(:hover):not(:focus):not(.on) .gc-t { opacity: 0; }
@@ -813,6 +819,7 @@ body[data-step="brief"] .bar .seg { visibility: hidden; }
 .sc-pane .sc-hot .sc-pat { color: var(--sc-hot); background: none; border-color: var(--sc-hot); }
 .sc-pane .sc-hot .sc-body > .pg { outline: 2px solid var(--sc-hot); outline-offset: 3px; }
 /* one surface: the preview's controls and the hood wear the canvas's tokens while Design is open */
+.right2.sc-dark .sf { color: var(--wf-ink); } /* the ad, search, answer and email cards stay white: dark ink on them */
 .right2.sc-dark .pill { background: transparent; color: var(--sc-ink); border-color: var(--sc-dot); }
 .right2.sc-dark .pill:hover { background: var(--sc-line); }
 .right2.sc-dark .pill[aria-pressed="true"] { background: var(--sc-ink); color: var(--sc-bg); border-color: var(--sc-ink); }
@@ -860,6 +867,7 @@ body[data-step="design"] .hood-run:hover { background: #fff; }
   .bar .hood-toggle { padding: 8px 10px; }
   .studio2[data-view="design"] .right2 { padding-top: 8px; }
   .studio2[data-view="design"] #viewMap .step-h { font-size: 21px; white-space: nowrap; }
+  .studio2[data-view="design"].model-on #viewMap .step-h { white-space: normal; } /* the model's full name is longer than "Drag the ring": it wraps */
   .studio2[data-view="design"] .preview-bar { flex-wrap: nowrap; margin-bottom: 8px; }
   .studio2[data-view="design"] .surf .pill { padding: 7px 9px; }
   .studio2[data-view="design"] .frame { padding-top: 0; }

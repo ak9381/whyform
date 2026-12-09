@@ -12,6 +12,7 @@
 .hood-close { display: none; }
 .hood-block { border-top: 1px solid var(--wf-line); padding: 16px 0 18px; }
 
+.hood-meta [data-h="added"] { display: block; min-height: 1.5em; }
 .hood-action { font: 500 15px/1.3 var(--sans); }
 .hood-nums, .hood-count, .hood-out, .hood-status { font: 12px/1.5 var(--mono); font-variant-numeric: tabular-nums; }
 .hood-nums { color: var(--wf-ink-soft); margin: 2px 0 8px; }
@@ -21,6 +22,9 @@
 .hood-cy { font: 12px/1.6 var(--mono); margin: 0; padding: 10px 12px; background: var(--h-wash); border-left: 2px solid var(--wf-teal);
   overflow-x: auto; white-space: pre; tab-size: 2; max-height: 340px; }
 .hood-cy b { font-weight: 600; color: var(--wf-teal); }
+/* Now keeps one height while closed (three lines and the Show all row), so Run, the chips and the hop field do not move after a Run */
+.hood-cy[data-h="nowCy"] { box-sizing: content-box; min-height: 4.8em; }
+.hood-link[data-h="showAll"][hidden] { display: inline-block !important; visibility: hidden; } /* beats the global [hidden] rule */
 .hood-link { font: 13px/1 var(--sans); background: none; border: 0; padding: 8px 0 0; color: var(--wf-ink); text-decoration: underline;
   text-underline-offset: 3px; cursor: pointer; }
 

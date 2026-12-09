@@ -171,3 +171,19 @@ test('fix round 1: the Design tile counts real design parts; the schema line is 
   assert.match(css, /#graphHost \.gc-t:not\(\.gc-serif\) \{ opacity: 0;/);
   assert.match(css, /#graphHost \.gc-n:hover \.gc-t, #graphHost \.gc-n:focus \.gc-t/);
 });
+
+// Task 76 (judges G and H, live round): source pins for the fixes that have no DOM harness.
+test('task 76: real data sits on the step, the sheet cannot be covered, no dead switch, no "every claim", dark cards keep dark ink', () => {
+  const html = read('docs/studio.html').toString(), js = read('docs/js/studio.js').toString(), css = read('docs/css/studio.css').toString();
+  const facts = html.slice(html.indexOf('id="viewFacts"'), html.indexOf('id="moreSheet"')), sheet = html.slice(html.indexOf('id="moreSheet"'), html.indexOf('id="viewShip"'));
+  for (const id of ['recallBtn', 'barMiss', 'catBtn', 'recallOut', 'barOut']) { assert.ok(facts.includes(`id="${id}"`), id); assert.ok(!sheet.includes(`id="${id}"`), id); }
+  assert.ok(facts.indexOf('id="trueNext"') < facts.indexOf('id="why"')); // Next keeps its place when the path is drawn
+  assert.match(css, /@media \(min-width: 981px\) \{[^@]*\.sheet \{ position: static;[^@]*\.left:has\(#moreSheet:not\(\[hidden\]\)\) #viewFacts \{ display: none; \}/);
+  assert.match(js, /\$\('#ownSwitch'\)\.hidden = !mine;\n  if \(mine\) for \(const el of \[\$\('#swapChips'\), \$\('#chainEmpty'\)\]\) el\.hidden = true;/);
+  assert.doesNotMatch(html + js, /every claim/i);
+  assert.match(css, /\.right2\.sc-dark \.sf \{ color: var\(--wf-ink\); \}/);
+  assert.match(js, /if \(busy\) \{ queue\.push\(opts\.indexOf\(o\)\); return; \}/); // a fast tap is kept for the next pair
+  assert.match(js, /in the store, \$\{here\.toLocaleString\('en-US'\)\} in this tab/);
+  assert.doesNotMatch(js + read('docs/index.html').toString(), /a model we trained/i);
+  assert.match(read('docs/js/hood.js').toString(), /first \$\{SHOWN_ROWS\} of up to \$\{MAX_ROWS\} shown/);
+});

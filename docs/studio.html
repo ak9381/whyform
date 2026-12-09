@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Whyform studio</title>
-<meta name="description" content="Build a brand's page, ads and search text by feel. Change one fact and every claim rewrites itself, and shows why.">
+<meta name="description" content="Build a brand's page, ads and search text by feel. Change one fact and the claims that depend on it are rewritten, each with its path.">
 <link rel="icon" href="img/mark.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Public+Sans:wght@400..800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -189,20 +189,34 @@
     </div>
 
     <div id="viewFacts" hidden>
-      <p class="step-h">Change one ingredient.<span class="l2">Watch every claim follow.</span></p>
+      <p class="step-h">Change one ingredient.<span class="l2">Watch the claims follow.</span></p>
       <p class="swap-chips" id="swapChips"><span class="chip teal" id="swapFrom">pea protein</span><span class="swap-arrow" aria-hidden="true">→</span><span class="chip red" id="swapTo">whey</span></p>
       <div class="chain chain-empty" id="chainEmpty" aria-hidden="true"><span class="ch-end teal" id="chainFrom">pea</span><ol><li><i></i></li><li><i></i></li><li><i></i></li><li><i></i></li></ol><span class="ch-end">?</span></div>
       <div class="tt-sum" id="ttSum" aria-live="polite" hidden></div>
       <p class="story why-only" id="story">Your supplier switches pea protein to whey.</p>
       <p class="switch"><button class="pill red" type="button" id="tryFirst" data-try='{"swap":"en:pea-protein","with":"en:whey-protein-isolate"}'>Make the switch</button></p>
-      <section class="why" id="why" tabindex="-1" aria-live="polite" hidden></section>
+      <p class="switch" id="ownSwitch" hidden><button class="pill red" type="button" id="ownEdit">Edit your recipe</button></p>
       <p class="step-actions tt-actions"><button class="pill small ghost" type="button" id="moreBtn" aria-expanded="false" aria-controls="moreSheet">More</button> <button class="pill red" type="button" id="trueNext">Next</button></p>
+      <section class="why" id="why" tabindex="-1" aria-live="polite" hidden></section>
+      <h3>On real data</h3>
+      <p class="cat-note sheet-label">Real data, by code or recall number. Drafts for a person.</p>
+      <div class="real">
+        <button class="pill small" type="button" id="recallBtn">Replay an FDA recall</button>
+        <button class="pill small" type="button" id="catBtn">Same switch on 1,000 real bars</button>
+        <button class="pill small" type="button" id="barMiss">Find a bar one hop misses</button>
+      </div>
+      <p class="cat-count" id="catCount" aria-live="polite"></p>
+      <ol class="cat-path" id="catPath" aria-label="Cause of every rewritten line"></ol>
+      <div class="cat-ripple dots" id="catRipple"></div>
+      <div class="bar-out" id="recallOut" aria-live="polite"></div>
+      <div class="bar-out" id="barOut" aria-live="polite"></div>
+      <input type="search" id="barSearch" placeholder="Search a bar by code or ingredient" aria-label="Search a bar by code or ingredient" autocomplete="off">
+      <ul class="bar-list" id="barList"></ul>
       <p class="why-only why-schema mono" data-schema aria-hidden="true"></p><p class="why-only why-foot">No AI model runs in this page.</p>
     </div>
 
     <div class="sheet" id="moreSheet" role="dialog" aria-labelledby="moreTitle" hidden>
       <div class="sheet-head"><h2 id="moreTitle" tabindex="-1">More</h2><button class="pill small ghost" type="button" id="moreClose">Close</button></div>
-      <p class="cat-note sheet-label">Real data, by code or recall number. Drafts for a person.</p>
       <h3>More changes</h3>
       <div class="try">
         <button class="pill small" type="button" data-try='{"add":"en:milk-solids","part":"chocolate chips"}'>Milk solids in the chips</button>
@@ -228,19 +242,6 @@
       <datalist id="ingList"></datalist>
       <div class="nums" id="nums"></div>
       <p class="rival" id="rivalNote"></p>
-      <h3>On real data</h3>
-      <div class="real">
-        <button class="pill small" type="button" id="recallBtn">Replay an FDA recall</button>
-        <button class="pill small" type="button" id="catBtn">Same switch on 1,000 real bars</button>
-        <button class="pill small" type="button" id="barMiss">Find a bar one hop misses</button>
-      </div>
-      <p class="cat-count" id="catCount" aria-live="polite"></p>
-      <ol class="cat-path" id="catPath" aria-label="Cause of every rewritten line"></ol>
-      <div class="cat-ripple dots" id="catRipple"></div>
-      <div class="bar-out" id="recallOut" aria-live="polite"></div>
-      <div class="bar-out" id="barOut" aria-live="polite"></div>
-      <input type="search" id="barSearch" placeholder="Search a bar by code or ingredient" aria-label="Search a bar by code or ingredient" autocomplete="off">
-      <ul class="bar-list" id="barList"></ul>
     </div>
 
     <div id="viewShip" hidden>

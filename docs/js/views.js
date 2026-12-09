@@ -149,7 +149,7 @@ export function whyParts(res, change, ctx, plan) {
   const had = new Set((ctx.deepBefore || []).map(c => c.allergen)), fresh = ctx.deep.filter(c => !had.has(c.allergen)); // only what this change brought in
   const up = fresh[0]?.path.length - 1;
   const flip = !('fact' in change) && fresh.length && !ctx.oneHopAfter.some(c => c.allergen === fresh[0].allergen)
-    ? `<p class="flip"><span>One hop finds nothing.</span><span>The graph finds ${esc(nice(fresh[0].allergen))} ${up} hop${up === 1 ? '' : 's'} up.</span></p>` : '';
+    ? `<p class="flip why-only"><span>One hop finds nothing.</span><span>The graph finds ${esc(nice(fresh[0].allergen))} ${up} hop${up === 1 ? '' : 's'} up.</span></p>` : '';
   const lead = plan[0]?.concern, moved = ctx.planBefore[0] !== lead ? ` The ${lead} answer moved to the top.` : '';
   if (!res.lines.length) return { sum: 'Nothing depended on that. No lines changed.', more: '', pick: null, body: flip };
   const pick = res.lines.find(l => l.claim === 'faq.allergens') || res.lines[0];
@@ -160,9 +160,9 @@ export function whyParts(res, change, ctx, plan) {
     pick,
     sum: `${n} line${n > 1 ? 's' : ''} rewritten.${moved}`,
     body: `${flip}
+    <div class="why-path" id="whyPath"></div>
     <div class="why-list" id="whyList" role="group" aria-label="Lines that changed">${res.lines.map(l => `<button class="pill small${l === pick ? ' dark' : ''}" type="button" data-claim="${l.claim}" title="${l.claim}">${esc(lineName(l.claim))}</button>`).join('')}
       ${untrue.length ? `<p class="why-note">Approved, now untrue: ${esc(untrue.join(', '))}. Rewritten.</p>` : ''}</div>
-    <div class="why-path" id="whyPath"></div>
     ${kept.length ? `<p class="why-note">Kept: the ${esc(kept.map(low).join(' and the '))}. Approved and still true.</p>` : ''}`,
     more: '', // the list is open behind Why; the switch button itself turns into Undo
   };

@@ -1,6 +1,6 @@
 # Whyform
 
-**Build your website and plan your ads from your domain.**
+**Build your website and ads from what you know about your product.**
 
 Food pack today: a product page and ads for a food brand.
 
@@ -16,7 +16,7 @@ Runs in your browser tab. No key, no sign-in, no language model in the page. Eve
 2. Press **Swap pea for whey**. The lines that depend on the recipe are rewritten, each with its path to a source line.
 3. In **Under the hood**, run **The walk** at 1 hop (0 rows) and at 8 (milk, 2 hops up), then **Across every layer** (one statement, 8 node types, 8 rows).
 
-The longer path through the studio: `results/DETAILS.md`.
+The longer path: `results/DETAILS.md`.
 
 ![The landing: the product, live, beside Under the hood.](docs/img/landing.png)
 
@@ -34,7 +34,7 @@ Food is the pack today: a fictional brand on real Open Food Facts data, a real b
 
 **Mode: single file.** `whyform.rl` is committed (built by `python -m whyform build`). Why: a judge can copy one file and query it, with no server.
 
-**One schema, four runtimes.** One schema and the same Cypher run in the browser tab (`@relate/relate-wasm` 1.5.0 on `docs/data/graph.json`: 10,374 nodes, 18,834 relationships, where each edit and each drag is a Cypher statement), in the CLI (`relate-db` 1.5.0 on `whyform.rl`), in the MCP servers (hosted and local) and in the hosted beta's run object (built, not deployed yet). The node counts differ, and the reason is one line: the browser copy keeps 221 of 1,574 recalls. Every label and type is counted in `results/DETAILS.md`.
+**One schema, four runtimes.** One schema and the same Cypher run in the browser tab (`@relate/relate-wasm` 1.5.0 on `docs/data/graph.json`: 10,374 nodes, 18,834 relationships, where each edit and each drag is a Cypher statement), in the CLI (`relate-db` 1.5.0 on `whyform.rl`), in the MCP servers (hosted and local) and in the hosted beta's run object (built, not deployed yet). The node counts differ, and the reason is one line: the browser copy keeps 221 of 1,574 recalls.
 
 **What the graph models:**
 
@@ -46,7 +46,7 @@ Food is the pack today: a fictional brand on real Open Food Facts data, a real b
 | The brand's recipe | `Product -CONTAINS-> Part -CONTAINS-> Ingredient`, a rival `Product` via `COMPETES_WITH` |
 | Facts | `Fact -DERIVES_FROM-> Fact` (prices, shipping, instalments) and food facts derived from the recipe |
 | Lines | `Claim -USES-> Fact` for 20 lines on six surfaces, all in the claim pack `data/packs/food.claims.json` (`Claim -IN_PACK-> Pack`) |
-| Readers and design | `Viewer -WORRIES-> Concern -SERVES_ROLE-> Role`, `Viewer -AVOIDS-> Allergen`, `Client -LEANS-> TasteDim -POLE-> TastePole -NAMES-> Technique`, `Embedding -EMBEDS-> Section -IS-> Pattern -FITS-> PageSlot`. Every layer: `results/DETAILS.md` |
+| Readers and design | `Viewer -WORRIES-> Concern -SERVES_ROLE-> Role`, `Viewer -AVOIDS-> Allergen`, `Client -LEANS-> TasteDim -POLE-> TastePole -NAMES-> Technique`, `Embedding -EMBEDS-> Section -IS-> Pattern -FITS-> PageSlot`. |
 
 Claim counts are per product, not per line of the claim pack: 20 lines each on 2 demo products (`daybreak-bar-us` and `daybreak-bar`) is 40 `Claim` nodes in `docs/data/graph.json`.
 
@@ -60,7 +60,7 @@ RETURN a.id AS allergen, length(up) AS hops, [n IN nodes(up) | n.id] AS path
 
 On 905 real Open Food Facts bars, a one-hop lookup misses 1,436 of 2,268 allergens the bars declare (63.3%); walking the taxonomy misses 490 (21.6%) (`results/CATALOGUE.md`). Bar 00102469 declares milk. One hop finds gluten, peanuts and sesame but not milk; the walk finds it: `en:buttermilk -> en:dairy -> carries en:milk`.
 
-**The impact walk.** **Before you change it** walks backwards from a node to the lines that read it. After the whey swap, milk reaches 8 lines on the demo bar. The same walk finds milk in 256 of 1,000 real bars, whatever the demo bar holds, in 6.01 ms at p50 (n = 20 walks, Relate WebAssembly, Node 22, `results/impact.json`, 2026-12-08).
+**The impact walk.** **Before you change it** walks backwards from a node to the lines that read it. After the whey swap, milk reaches 8 lines on the demo bar. The same walk finds milk in 256 of 1,000 real bars, whatever the demo bar holds, in 6.01 ms at p50 (n = 20 walks, Relate WebAssembly, Node 22, `results/impact.json`, 2026-12-08). Of those 256, 79 hold an ingredient that carries milk, 104 need 1 `IS_A` hop, 71 need 2 and 2 need 3 (console chip **How deep is milk in real bars**).
 
 **Across every layer.** After the swap, one statement goes from the product through the ingredient, the allergen, the fact and the line to the source and its approval: 8 rows, 8 node types (the browser copy, checked by `tests/js/hooks.test.mjs`). Allergen to fact is computed outside the graph, so that hop is a join on the fact's value.
 
@@ -79,13 +79,13 @@ ORDER BY length(up), claim
 
 **The approval join.** A path step reads "approved by the owner" only for an `Approval` with `by = 'owner'` under a `Run` that is not scripted and has no fixture. True count today: 0 of 3. The store holds 3 approvals, all written by the offline build from the lock file, and each prints as "pinned in the lock file" (the query and its output are under Setup and run). The owner's real run, food-001, is not committed yet, so no sentence here says that Claude planned this graph or that the owner approved it. The committed store was built offline from the pinned sources in `data/sources.lock.json`, with no model call. The builder for the real run (a planning step, an approval per source, fixed import tools, a check and a cost cap) is built and tested on fixture runs: `runs/README.md`, `results/BUILDER.md`.
 
-**The console and its guards.** Under the hood shows each statement the page runs, with its time and rows, and has a Cypher console on the tab's copy. Read-only: writes and `CALL` are refused (`read-only: CREATE is not allowed`), a query is at most 2,048 characters, a variable-length path at most 8 hops, a result at most 200 rows and 2 s. The hosted MCP server's `cypher` tool and `python -m whyform cypher` apply the same guards. Typed text never leaves the tab.
+**The console and its guards.** Under the hood shows each statement the page runs, with its time and rows, and has a Cypher console on the tab's copy. Read-only: writes and `CALL` are refused (`read-only: CREATE is not allowed`), a query is at most 2,048 characters, a variable-length path at most 8 hops, a result at most 200 rows and 2 s (the console shows the first 20). Unjoined and undirected patterns are refused. The hosted MCP server's `cypher` tool and `python -m whyform cypher` apply the same guards. Typed text never leaves the tab.
 
 ![Under the hood after the swap.](docs/img/under-the-hood.png)
 
 **The flat tie, stated.** A flat script that recomputes every fact and diffs gets the same lines right. From one run it does not give you three things: the path on each rewritten line, the impact before you edit, and the cause of a change. In batches of 5 changes, the graph names the correct cause for 87.7% of rewritten lines (9,770 of 11,138, n = 40 batches, `results/EVALS.md`, section 2); a full flat recompute names none. What a graph does not win: the flat script ties on correctness in both evaluations, and running it once per change, each change alone, names the cause for 98.8% (11,005 of 11,138), more than the graph. The graph's edge is cost, the path and the impact walk, not correctness. On 200 changes to 1,000 real bars, Whyform recomputes 5.4% of the products a full flat recompute does (10,822 of 200,000, run 2026-12-07).
 
-**MCP, for your own coding agent.** `python -m whyform.mcp` is an MCP server (stdio) with eight tools; the hosted copy needs no install. Setup: `whyform/MCP.md`, `results/DETAILS.md`.
+**MCP, for your own coding agent.** `python -m whyform.mcp` is an MCP server (stdio) with eight tools; the hosted copy has six and needs no install. Setup: `whyform/MCP.md`, `results/DETAILS.md`.
 
 ## Setup and run
 
@@ -126,11 +126,11 @@ Tests alone: `python -m unittest` and `npm test`. More commands: `results/DETAIL
 | `data/sources/` | Pinned snapshots: Open Food Facts taxonomy, a derived openFDA file with no free text, the design slice |
 | `data/catalogue/bars.json` | 1,000 real Open Food Facts bars (ODbL) |
 | `data/demo/`, `data/packs/` | Demo products (fictional brand) and the food pack |
-| `data/sections/`, `docs/data/latent.json` | Section structure for 1,876 sections on 179 public pages, and the design model's weights |
+| `data/sections/`, `docs/data/latent.json` | Section structure for 1,876 sections on 179 public pages (the US model is fit to 865), and the design model's weights |
 | `results/` | Each measurement as JSON, and a real bar's page and ads in `real-bar/` |
 | `runs/` | Builder runs and briefs |
 
-Rebuild offline: `python -m whyform build && python -m whyform.export`. Each file in full: `results/DETAILS.md`.
+Rebuild offline: `python -m whyform build && python -m whyform.export`.
 
 ## Results (preregistered)
 

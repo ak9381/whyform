@@ -80,6 +80,7 @@ function closeSheet(focus = true) {
 }
 $('#moreBtn').addEventListener('click', () => ($('#moreSheet').hidden ? openSheet() : closeSheet()));
 $('#moreClose').addEventListener('click', () => closeSheet());
+$('#ownEdit').addEventListener('click', openSheet);
 $('#moreSheet').addEventListener('keydown', ev => { if (ev.key === 'Escape' && !ev.target.closest('.recipe')) { ev.preventDefault(); closeSheet(); } });
 
 // app.html's "Open in the studio": a hosted run's graph, handed over in IndexedDB (handoff.js), opened at #hosted.
@@ -199,6 +200,8 @@ function ownLabels() {
   $('#realLabel').hidden = !note; $('#realLabel').textContent = note ? `${note} ${OFF_CREDIT}` : ''; // on every step, for a real bar and for any recipe with the soya gap
   railHeight(); // label included
   for (const el of [$('#tryFirst').parentElement, $('#story')]) el.hidden = mine; // the demo switch is pea protein to whey: More has the changes for your recipe
+  $('#ownSwitch').hidden = !mine;
+  if (mine) for (const el of [$('#swapChips'), $('#chainEmpty')]) el.hidden = true; // no pea protein in your recipe: never show a switch you cannot make
 }
 let own = null; // the person's product as last loaded whole, put back if a later one fails to build
 let realCode = null; // the Open Food Facts code when the product on the own path is a real bar from the slice, else null
@@ -235,6 +238,7 @@ function useOwn(text, code) {
   Object.assign(PRODUCT, DEMO_PRODUCT, { [product.market]: OWN });
   state.market = product.market; save('market', state.market); syncPills();
   Object.assign(state, { stories: {}, lastEdit: null, changed: new Set(), old: {}, moved: false });
+  $('#why').hidden = true; showStory(true); // the last product's switch, its count and its path do not belong to this one
   clearOutputs(); $('#impOut').replaceChildren();
   startBrief();
   msg.classList.add('ok'); msg.innerHTML = ownNote(product.name, flagged);
@@ -339,9 +343,12 @@ function paintTiles() {
     const [, word, colour] = TILE[r.id] || ['files', r.name, 'grey'];
     const parts = r.id === 'vt' ? designParts(wf) : null; // the 71: genres, palettes, components and tells, counted in the graph
     const what = parts && parts.reduce((a, [, n]) => a + n, 0) === Number(r.nodes) ? ` They are ${parts.map(([w, n]) => `${n} ${w}`).join(', ').replace(/, ([^,]*)$/, ' and $1')}.` : '';
+    // the import's count is the store's; the tab's copy keeps fewer recalls, so the tile says both, each counted where it lives
+    const here = r.id === 'fda' ? wf.query('MATCH (r:Recall) RETURN count(r) AS n')[0].n : Number(r.nodes);
+    const both = here === Number(r.nodes) ? '' : ` in the store, ${here.toLocaleString('en-US')} in this tab`;
     const line = `Imported ${Number(r.nodes).toLocaleString('en-US')} nodes and ${Number(r.rels).toLocaleString('en-US')} relationships from ${r.name}.${what}`;
     return `<li class="tile ${colour}" style="--i:${i}" title="${esc(line)}"><i class="tile-dot" aria-hidden="true"></i><b class="tile-n" data-n="${Number(r.nodes)}">${Number(r.nodes).toLocaleString('en-US')}</b>
-      <span>${esc(word.toLowerCase())}</span><span class="sr-only">${esc(line)}</span></li>`;
+      <span>${esc(word.toLowerCase() + both)}</span><span class="sr-only">${esc(line)}</span></li>`;
   }).join('');
   $('#srcTiles').querySelectorAll('.tile-n').forEach(b => countUp(b, +b.dataset.n));
   $('#tileWhy').innerHTML = [...$('#srcTiles').querySelectorAll('.tile')].map(t => `<li>${esc(t.title)}</li>`).join(''); // each number's source, behind Why
@@ -549,6 +556,7 @@ function startTaste1() {
   show('stepTaste'); setStep('taste'); restart = startTaste;
   const info = mapInfo();
   const answers = {};
+  const queue = []; // taps that land while a pick is still animating: each one picks the same side of the next pair, none is dropped
   let i = 0;
   $('#tasteProgress').innerHTML = pairs.map(() => '<li></li>').join('');
   const plan = wf.pagePlan(pid(), state.viewer);
@@ -569,8 +577,11 @@ function startTaste1() {
     }).join('');
     let busy = false;
     const opts = [...$('#pairOptions').querySelectorAll('.opt')];
+    // each thumbnail page is scaled to its frame's width, so neither card is cut on the right (measured once per pair, not on resize)
+    for (const t of $('#pairOptions').querySelectorAll('.thumb')) { const pg = t.firstElementChild; if (pg?.offsetWidth) pg.style.transform = `scale(${t.clientWidth / pg.offsetWidth})`; }
     const pick = o => { // the pick rings red and grows, the other fades, then the next pair comes in
-      if (busy) return; busy = true;
+      if (busy) { queue.push(opts.indexOf(o)); return; }
+      busy = true;
       answers[p.dim] = +o.dataset.end ? 0.85 : 0.15;
       o.classList.add('picked'); opts.forEach(x => { if (x !== o) x.classList.add('faded'); });
       setTimeout(() => { i += 1; if (i < pairs.length) next(); else finishTaste(answers, info); }, REDUCED.matches ? 0 : 250);
@@ -584,6 +595,7 @@ function startTaste1() {
       if (o) { ev.preventDefault(); pick(o); }
     };
     $('#pairOptions .opt')?.focus();
+    if (queue.length) pick(opts[queue.shift()]);
   };
   $('#tasteSkip').onclick = () => finishTaste({}, info);
   next();
@@ -678,6 +690,7 @@ let view = 'design';
 const openStudio = to => wf.act(`open ${{ true: 'keep it true' }[to ?? view] ?? to ?? view}`, () => openStudio1(to));
 function openStudio1(to = view) {
   view = to;
+  closeSheet(false); // the sheet belongs to Keep it true
   show('studio'); restart = null;
   for (const [k, sel] of Object.entries(VIEWS)) $(sel).hidden = k !== view;
   setStep(view);
@@ -754,7 +767,7 @@ function showModel(on) {
   $('#modelView').hidden = !on; $('#mapHost').hidden = on; $('#designActions').hidden = on;
   $('#studio').classList.toggle('model-on', on);
   setSurf(state.surf);
-  $('#designHead').innerHTML = on ? 'A model we trained<span class="l2">It places real sections on a map.</span>' : 'Drag the ring.<span class="l2">The layout follows.</span>';
+  $('#designHead').innerHTML = on ? 'A small linear model, PCA, our autoencoder.<span class="l2">It places real sections on a map.</span>' : 'Drag the ring.<span class="l2">The layout follows.</span>';
 }
 async function openModel(focus) {
   modelShown = true;
@@ -771,7 +784,8 @@ async function openModel(focus) {
   }
   const mv = modelView(model.models[market]);
   $('#mvFlow').innerHTML = mv.boxes.map(([big, words, under]) => `<li><b>${esc(big)}</b> ${esc(words)}${under ? `<span>${esc(under)}</span>` : ''}</li>`).join('');
-  $('#mvSay').textContent = mv.say;
+  const all = wf.query('MATCH (s:Section) RETURN count(s) AS n')[0].n, mine = Object.keys(model.models[market].coords).length;
+  $('#mvSay').textContent = `${mv.say} This market's model is fit to ${mine.toLocaleString('en-US')} of the ${all.toLocaleString('en-US')} sections in the graph.`;
   $('#mvReceipt').textContent = [model.note, model.receipt.replace(`whyform-latent-${model.market}`, `whyform-latent-${market}`)].filter(Boolean).join(' '); // one file holds both markets' models
   if (first) hood?.note(model.log);
 }
@@ -942,16 +956,16 @@ const showStory = on => {
   $('#trueNext').classList.toggle('red', !on); $('#trueNext').classList.toggle('ghost', on);
 };
 // Every why panel: a one-line result, then the body behind Why. A message with no body (an error) stays on screen.
-function whyShell(sum, body, more = '') {
+function whyShell(sum, body, more = '', open = false) { // open: the body shows without Why (the rewritten lines and the path of one)
   const why = $('#why'); why.hidden = false;
-  why.innerHTML = `<p class="why-sum${body ? ' why-only' : ''}">${esc(sum)}</p>${body ? `<div class="why-only">${body}${more ? `<p class="why-btns">${more}</p>` : ''}</div>` : ''}`;
+  why.innerHTML = `<p class="why-sum${body ? ' why-only' : ''}">${esc(sum)}</p>${body ? `<div${open ? '' : ' class="why-only"'}>${body}${more ? `<p class="why-btns">${more}</p>` : ''}</div>` : ''}`;
 }
 
 // ---------- why: an Iris-like string, plus the depth flip ----------
 function renderWhy(res, change, ctx, key) {
   const why = $('#why');
   const { sum, body, more, pick } = whyParts(res, change, ctx, state.plan);
-  whyShell(sum, body || ' ', more);
+  whyShell(sum, body || ' ', more, Boolean(pick));
   $('#ttSum').innerHTML = ttSumHtml(res, change, ctx);
   showStory(false);
   state.undoKey = key; $('#tryFirst').textContent = 'Undo'; // the same button takes the change back
@@ -1264,7 +1278,8 @@ function renderShip() {
     <span class="g-label">${icon(ic)}${label}${hit.has(surf) ? '<span class="sr-only"> (lines changed)</span>' : ''}</span>
     <span class="g-thumb" aria-hidden="true">${surf === 'page' ? page : `<span class="surfaces" data-show="${surf}">${surfs}</span>`}</span></button></li>`).join('')
     // the way on: plan a graph for a person's own product (the sample run until the site goes live)
-    + `<li class="g-own" style="--i:${CARDS.length}"><a class="g-card g-next" href="${LIVE ? 'app.html' : 'app.html?mock=1'}"><span class="g-label">${icon('page')}${LIVE ? 'Your product' : 'Sample run'}</span><span class="g-own-ic" aria-hidden="true">${icon('note')}</span></a></li>`; // 15 words on this step
+    + `<li class="g-own" style="--i:${CARDS.length}"><a class="g-card g-next" href="${LIVE ? 'app.html' : 'app.html?mock=1'}"><span class="g-label">${icon('page')}${LIVE ? 'Your product' : 'Watch a sample run'}</span><span class="g-own-ic" aria-hidden="true">${icon('note')}</span><span class="g-own-say">${LIVE ? 'Plan a graph for your own product.' : 'A replay of a recorded plan.'} Leaves the studio.</span></a></li>`; // 15 words on this step
+  { const t = $('#growCards .g-page .g-thumb'), pg = t?.firstElementChild; if (pg?.offsetWidth) pg.style.transform = `scale(${t.clientWidth / pg.offsetWidth})`; } // the whole page width in its card, not cut on the right
   $('#ship').innerHTML = `
     <label class="ship-url">Page address <input id="shipUrl" type="url" value="${esc(url)}" spellcheck="false"></label>
     <ul class="ship-list">

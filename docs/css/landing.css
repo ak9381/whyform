@@ -229,9 +229,10 @@ main > section.hero { max-width: none; padding: 0; display: grid; grid-template-
 .stage { --sc-bg: #14110f; --sc-ink: #ece7e1; --sc-dim: #a39a90; --sc-line: #3a3531; --sc-hot: #e2533c; --sc-ok: #4fb39f;
   background: var(--sc-bg); color: var(--sc-ink); padding: 22px 28px 20px 40px; min-width: 0; }
 .stage :focus-visible { outline-color: var(--sc-ink); }
-.stage-top { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: end; gap: 8px 44px; margin-bottom: 18px; }
-.stage-side { display: grid; gap: 8px; max-width: 36ch; padding-bottom: 5px; }
-.stage h1 { font: 400 56px/.98 var(--serif); letter-spacing: -.015em; margin: 0; }
+/* the headline, then the pain in one line under it, then who it is for: one column, so the long second line never squeezes the rest */
+.stage-top { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin-bottom: 14px; }
+.stage-side { display: grid; gap: 8px; }
+.stage h1 { font: 400 46px/.98 var(--serif); letter-spacing: -.015em; margin: 0; }
 .stage h1 .red { color: var(--sc-hot); }
 .stage-say { margin: 0; font-size: 13.5px; line-height: 1.4; color: var(--sc-dim); display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
 .stage-chip, .stage-chips span { font: 500 12px/1 var(--sans); color: var(--sc-ink); border: 1px solid var(--sc-line); border-radius: 999px; padding: 6px 11px; white-space: nowrap; }
@@ -241,8 +242,9 @@ main > section.hero { max-width: none; padding: 0; display: grid; grid-template-
 
 /* the canvas fills the stage: map and ring on the left with the swap under it, the page it designs on the right */
 .lp-panel .sc { padding: 0; border-radius: 0; background: none; grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); grid-template-rows: auto auto auto 1fr; gap: 0 22px;
-  --sc-page-h: max(400px, calc(100svh - 330px)); }
+  --sc-page-h: max(400px, calc(100svh - 362px)); }
 .lp-panel .sc-map { grid-column: 1; grid-row: 1; position: static; }
+@media (min-width: 901px) { .lp-panel .sc-host { aspect-ratio: 10 / 6.3; } } /* a little shorter than the studio's map: the pain line sits above it and the tie line still fits at 1440 by 779 */
 .lp-panel .sc-page { grid-column: 2; grid-row: 1 / span 4; }
 .lp-panel .sc-host { background: radial-gradient(120% 90% at 50% 40%, #211c18, var(--sc-bg)); border-color: #4a443e; }
 /* the map is the picture: brighter points, the sections the ring holds in ink, a ring of about 40 px */
@@ -255,7 +257,7 @@ main > section.hero { max-width: none; padding: 0; display: grid; grid-template-
 .lp-panel .pg-new { font-size: 1.45em; line-height: 1.25; }
 .lp-panel .pg-badges li.gone { font-size: 1.3em; border-width: 2px; }
 /* while the graph loads: the map's box with the ring waiting in it, so nothing jumps when the canvas arrives */
-#canvas:not(.sc) { width: 62.5%; aspect-ratio: 10 / 7; border: 1px solid var(--sc-line); border-radius: 6px; display: grid; place-items: center; align-content: center; gap: 14px; margin-bottom: 8px; font: 12px/1.5 var(--mono); }
+#canvas:not(.sc) { width: 62.5%; aspect-ratio: 10 / 6.3; border: 1px solid var(--sc-line); border-radius: 6px; display: grid; place-items: center; align-content: center; gap: 14px; margin-bottom: 8px; font: 12px/1.5 var(--mono); }
 #canvas:not(.sc)::before { content: ''; width: 26px; height: 26px; border-radius: 50%; border: 1.6px solid var(--sc-hot); background: rgba(226, 83, 60, .12); }
 #canvas:not(.sc) .sc-status { padding: 0 12px; text-align: center; display: block; min-height: 0; }
 #canvas:not(.sc) a { color: var(--sc-ink); }

@@ -13,9 +13,9 @@ The parts of the README that are reference: the longer path through the studio, 
 ## The longer path through the studio
 
 1. Open https://whyform.pages.dev/studio?demo=whey. The graph loads into Relate (WebAssembly) in your tab and the studio opens on **Keep it true**.
-2. Press **Make the switch** (your supplier switches pea protein to whey). The panel shows 11 lines rewritten, the hop chain from whey to milk with a cross on the hop that finds nothing, "2 hops" and "1 kept"; the page strikes the old lines and marks the new ones. The diet answer drops to the bottom of the page. The same button now reads **Undo**.
-3. Press **Why** (top right of the preview). The panel reads: one hop finds nothing, the graph finds milk 2 hops up, and "Kept: the returns answer. Approved and still true." Pick any rewritten line: its path ends at its source line in the Open Food Facts taxonomy. Each page section shows its page job, its pattern and the real sections behind it.
-4. Press **More**, then under **On real data** press **Replay an FDA recall**: record F-0926-2023, where the printed list has cream cheese and the walk reaches milk. Or press **Find a bar one hop misses** (Open Food Facts bar 00102469). Under **Before you change it**, type milk and press **Walk**: one graph walk names the lines on your bar that read it and the real bars that reach it, with the time.
+2. Press **Make the switch** (your supplier switches pea protein to whey). The panel shows 11 lines rewritten, the hop chain from whey to milk with a cross on the hop that finds nothing, "2 hops" and "1 kept", then the path of one rewritten line down to its source line, with a button for each other line; the page strikes the old lines and marks the new ones. The diet answer drops to the bottom of the page. The same button now reads **Undo**.
+3. Pick any rewritten line under the path: its path ends at its source line in the Open Food Facts taxonomy, and the panel reads "Kept: the returns answer. Approved and still true." Press **Why** (top right of the preview): the panel adds that one hop finds nothing and the graph finds milk 2 hops up. Each page section shows its page job, its pattern and the real sections behind it.
+4. Under **On real data**, on the step itself, press **Replay an FDA recall**: record F-0926-2023, where the printed list has cream cheese and the walk reaches milk. Or press **Find a bar one hop misses** (Open Food Facts bar 00102469). Press **More**; under **Before you change it**, type milk and press **Walk**: one graph walk names the lines on your bar that read it and the real bars that reach it, with the time.
 5. Press **Domain graph** on the rail. Three tiles count what each source imported, beside the chips "No AI model ran" and "12 of 20 lines of your copy trace to a source". Press **Why**: it reads "What this graph was built from" and "Builder: a fixed pipeline. No AI model ran.", then the 3 sources, each with its pinned ref, "Pinned in the committed lock file" and what it imported. Click any dot on the canvas to see its source line.
 
 ## Try it on your own product
@@ -28,7 +28,7 @@ Nobody outside the team has used Whyform yet. Three ways to try your own:
 
 ## The graph, counted
 
-**Counts in the browser export (10,374 nodes, 18,834 relationships).** A node with two labels counts under each. The store `whyform.rl` also keeps every recall record (see the layer table in the README).
+**Counts in the browser export (10,374 nodes, 18,834 relationships).** A node with two labels counts under each. The store `whyform.rl` also keeps every recall record (see the layer table in the README). Under the hood counts the tab as it is now, so the number grows: 11,375 nodes once the 1,000 real bars and their shared supplier part are loaded (1,001 nodes), and 11,376 in the studio, where a saved taste adds one `Client` node. The header says so ("with 1,001 real-bar nodes and 1 taste node").
 
 | Node label | Count | Relationship type | Count |
 |---|---|---|---|
@@ -83,6 +83,29 @@ RETURN slot.id, p.id, min(point.distance(e.loc, point({x: $x, y: $y})))
 // A price edit: only facts downstream of the one you changed are recomputed
 MATCH (s:Fact {id: 'daybreak-bar-us:mrp'})<-[:DERIVES_FROM*1..10]-(d:Fact) RETURN d.key
 ```
+
+**How deep is milk in real bars.** A console chip, one read-only statement over the 1,000 real bars (they load into the tab first): for each bar that reaches milk, the fewest `IS_A` hops from one of its ingredients to an ingredient that carries milk.
+
+```cypher
+MATCH (:Allergen {id: $allergen})<-[:CARRIES]-(x:Ingredient)
+MATCH up=(x)<-[:IS_A*0..8]-(i:Ingredient)
+MATCH (i)<-[:CONTAINS*1..2]-(p:Product {catalogue: true})
+WITH p, min(length(up)) AS hops
+RETURN hops, count(p) AS bars
+ORDER BY hops
+```
+
+Its real output with `{"allergen": "en:milk"}` (Relate WebAssembly, checked by `tests/js/hood.test.mjs`): 256 bars in all.
+
+```text
+hops  bars
+0     79
+1     104
+2     71
+3     2
+```
+
+**Console guards.** Read-only; at most 2,048 characters, 8 hops, 200 rows (the first 20 are shown) and 2 s. Also refused: an undirected pattern (`keep every relationship one way: all -> or all <-`), two patterns that are not joined (`two patterns are not joined (a cartesian product)`), `UNION`, `range()` and `reduce()`, more than one `UNWIND` or `IN`, and more than 2 variable-length paths.
 
 ## Design by dragging
 

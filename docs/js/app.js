@@ -475,9 +475,18 @@ items.addEventListener('keydown', e => {
   const t = cardOf(e);
   if (!t) return;
   if (e.key === 'Escape' && e.target.matches('.note-form input')) { restore(t); t.focus(); return; }
-  if (e.target !== t || e.metaKey || e.ctrlKey || e.altKey || items.classList.contains('ledger')) return;
-  if (e.key === 'a' || e.key === 'A') e.preventDefault(), decide(t, 'approve');
-  if (/^[rs]$/i.test(e.key)) e.preventDefault(), decide(t, 'reject');
+  if (e.target.matches('input, textarea, select') || e.metaKey || e.ctrlKey || e.altKey || items.classList.contains('ledger')) return; // a note being typed keeps its letters
+  if (!/^[ars]$/i.test(e.key)) return;
+  e.preventDefault(); e.stopPropagation(); // this card took the key: the page-wide listener below leaves it
+  decide(t, /a/i.test(e.key) ? 'approve' : 'reject');
+});
+// A and S with no card in focus (the page just opened, or a click landed outside the list): the first card not yet decided.
+document.addEventListener('keydown', e => {
+  if (e.metaKey || e.ctrlKey || e.altKey || !/^[ars]$/i.test(e.key) || e.target.closest?.('input, textarea, select, [contenteditable]')) return;
+  if ($('#items').closest('[hidden]') || items.classList.contains('ledger')) return;
+  const t = [...items.querySelectorAll('.tag:not(.off)')].find(x => !st.verdicts.has(x.dataset.item));
+  if (!t) return;
+  e.preventDefault(); decide(t, /a/i.test(e.key) ? 'approve' : 'reject');
 });
 items.addEventListener('submit', e => {
   e.preventDefault(); // never a native submit: it would reload the page and lose the code or the approval secret
@@ -647,6 +656,7 @@ function replayPanel() {
   $('#planNow').textContent = r.line;
   $('#nextLine').innerHTML = `<ul class="loaded">${r.rows.map(x => `<li${x.loads ? '' : ' class="soft"'}><b>${esc(nice(x.id))}</b> <span class="small">${esc(x.text)}</span></li>`).join('')}</ul>`;
   $('#live').textContent = r.line;
+  $('#nextLine').insertAdjacentHTML('beforeend', '<p><a class="pill red" href="studio.html">Open the studio</a></p>'); // the replay ends on a way on, not a dead end
 }
 const latest = (run, item) => (run.approvals ?? []).filter(l => l.item === item && l.kind === 'source').at(-1)?.decision;
 

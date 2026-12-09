@@ -213,7 +213,7 @@ class Docs(unittest.TestCase):
 
     def test_readme_order_and_two_result_tables(self):
         doc = self.docs[README]
-        self.assertEqual(doc.splitlines()[2:7:2], ['**Build your website and plan your ads from your domain.**',
+        self.assertEqual(doc.splitlines()[2:7:2], ['**Build your website and ads from what you know about your product.**',
                                                  'Food pack today: a product page and ads for a food brand.',
                                                  'For a small food brand with no designer and a recipe that changes.'])
         # the hackathon's README template, in its order, then results, demand signals, limits, prior work and AI use
@@ -423,8 +423,8 @@ class JudgeFirstLanding(unittest.TestCase):
 
     def test_copy(self):
         t = read('docs', 'index.html')
-        for s in ('Build your website and ads<br><span class="red">from your domain.</span></h1>', '>Food pack today<',
-                  'For a small food brand with no designer and a recipe that changes.', 'Drag to design. Change a fact and the claims follow.',
+        for s in ('Build your website and ads<br><span class="red">from what you know about your product.</span></h1>', '>Food pack today<',
+                  'For a small food brand with no designer and a recipe that changes.', 'AI site builders guess your design. Your claims drift when the recipe changes.',
                   'A flat recompute ties on correctness. The graph gives the path and the impact.', 'Runs in your tab. No key.',
                   'Who needs this<span class="red">Demand signals, not users.</span>',
                   'Of 100 products, 15 had online allergen information that did not match the pack.',
@@ -434,7 +434,7 @@ class JudgeFirstLanding(unittest.TestCase):
                   'On design we found complaints about look-alike AI pages, not requests. The canvas is our answer.',
                   'Nobody outside the team has used Whyform yet.',
                   'First, your domain graph.<span class="red">Claude plans. You approve.</span>', "Today's graph came from the fixed pipeline.",
-                  'Then your taste, and a model we trained.', 'A small linear model, PCA, on ', 'One more hop changes the page.',
+                  'Then your taste, and a small linear model, PCA, our autoencoder.', 'A small linear model, PCA, on ', 'One more hop changes the page.',
                   'inspired by MIT Media Lab, Realtime LLM vector steering.'):
             self.assertIn(s, t, s)
         self.assertEqual(t.count('verified 9 Dec 2026'), 3)

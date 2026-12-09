@@ -6,6 +6,8 @@ Hosted, no install: `https://whyform-mcp.told-you-so.workers.dev/mcp` (streamabl
 
 Tools: `grow`, `plan_page`, `edit_fact`, `change_recipe`, `why`, `approve_line`, `set_taste`, `cypher` (read-only: queries with CREATE, INSERT, MERGE, SET, DELETE, REMOVE, DROP, LOAD, CALL or FOREACH are refused; words inside a string literal or a comment do not count, and every query runs in a transaction that is rolled back, so nothing it does is kept). Malformed messages, unknown tools and arguments that do not fit a tool's schema get a JSON-RPC error (-32600, -32601 or -32602), and the server keeps serving.
 
+The hosted server has six tools: `products`, `grow`, `edit_fact`, `change_recipe`, `why` and a read-only `cypher`. Its edits are what-ifs and nothing is kept. `products` is hosted only; `plan_page`, `approve_line` and `set_taste` are local only.
+
 ## Store
 
 - `WHYFORM_RL`: path to the store. Default: `whyform.rl` at the repo root.
