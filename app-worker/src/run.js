@@ -145,8 +145,8 @@ export class RunCore {
       out = await hostedPlan({ runId: run.id, brief: await this.store.get('brief.json'), inputs: INPUTS, approvals, revise,
         previousPlan: previous, fetchOffset: meta.fetches, env: this.env, accounts: this.ledgered(run.id), fetch: this.http,
         onCall: rec => this.saveCall(rec),
-        get: async (url, hosts) => {
-          const rec = await this.record(url, hosts, { fetch: this.http });
+        get: async (url, hosts, hops) => {
+          const rec = await this.record(url, hosts, { fetch: this.http, hops });
           const ev = fetchEvent(url, rec.status);
           await this.note('fetch', ev.text, { host: ev.host, status: ev.status });
           return rec;
@@ -208,6 +208,8 @@ export class RunCore {
     };
     return {
       reserve: async (id, usd, info = {}) => {
+        // deleted mid-pass: no new call. A call already in flight still settles, so nothing stays open.
+        if (!(await this.store.get('run.json'))) return no(410, 'This run was deleted.');
         const r = await this.accounts.reserve(id, usd);
         if (!r.ok) return r;
         open = { id: randomHex(6), usd: round6(usd), ...info };
@@ -345,7 +347,6 @@ export class RunCore {
     let errs = [...fits(needs, NEEDS_SCHEMA, 'plan', []), ...fits({ mappings }, MAPPING_SCHEMA, 'plan', [])];
     if (errs.length) return bad(errs);
     if ((errs = checkNeeds(needs)).length) return bad(errs);
-    if (needs.needs.length > 6 || needs.needs.some(n => n.sources.length > 3)) return bad(['at most 6 needs and 3 sources per need']);
     const fetched = new Map(), records = new Map();
     for (const s of needs.needs.flatMap(n => n.sources)) {
       const file = meta.urls[s.url], rec = file && await this.store.get(file);

@@ -14,18 +14,16 @@ EXCERPT = 2000
 FDA_KEEP = ('recall_number', 'event_id', 'classification', 'report_date', 'status')  # no FDA free text, ever
 
 
-FDA_RECALL_PATH = re.compile(r'recall|enforcement', re.I)
-
-
 def _excerpt(url, data):
     """The first EXCERPT characters kept with a fetch and shown to the model. url is the final URL, after redirects.
     For api.fda.gov the record keeps its field names, but every value outside FDA_KEEP becomes "<text>": firms,
-    addresses and reasons never leave here. Another fda.gov page about recalls or enforcement keeps nothing."""
+    addresses and reasons never leave here. open.fda.gov (the API's documentation) keeps its excerpt. Every other
+    fda.gov page keeps nothing: recall pages, enforcement reports and warning letters can sit under any path there."""
     text = data.decode('utf-8', 'replace')
     u = urllib.parse.urlsplit(url)
     host = (u.hostname or '').lower()
     if host != 'api.fda.gov':
-        if (host == 'fda.gov' or host.endswith('.fda.gov')) and FDA_RECALL_PATH.search(u.path):
+        if (host == 'fda.gov' or host.endswith('.fda.gov')) and host != 'open.fda.gov':
             return ''
         return text[:EXCERPT]
     try:
@@ -130,5 +128,5 @@ def get(run, url, extra_hosts=()):
 def as_data(rec):
     """A fetched excerpt as a marked data block. The page cannot close the block early."""
     text = TAG.sub(lambda m: '&lt;' + m.group(0)[1:], rec['text'])
-    url = rec['url'].replace('"', '%22')
+    url = rec['url'].replace('"', '%22').replace('<', '%3C')
     return f'<fetched_data url="{url}" status="{rec["status"]}">\n{text}\n</fetched_data>'

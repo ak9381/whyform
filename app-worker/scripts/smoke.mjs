@@ -96,7 +96,9 @@ export async function smoke(base, { env = {}, spend = false, lockout = false, fe
     const on = await admin(true);
     try {
       check('kill switch on', on.status === 200 && on.body?.paused === true, `status ${on.status}`);
-      check('health says paused', (await api('/api/health')).body?.paused === true);
+      let paused = false; // health is cached 30 s per isolate; the admin call clears only its own isolate's copy
+      for (let i = 0; i < 8 && !(paused = (await api('/api/health')).body?.paused === true); i++) await new Promise(r => setTimeout(r, 5000));
+      check('health says paused', paused);
       const r = await startMcp();
       if (!r.isError) await drop(r.run);
       check('a run start is refused while paused', r.isError && r.text.includes('paused'));

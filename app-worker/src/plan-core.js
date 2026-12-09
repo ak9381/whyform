@@ -12,6 +12,12 @@ export const USER_AGENT = 'whyform-builder/1.0';
 export const EXCERPT = 2000;
 const FDA_KEEP = ['recall_number', 'event_id', 'classification', 'report_date', 'status']; // no FDA free text, ever
 const MAX_REDIRECTS = 10; // urllib's max_redirections
+// One hosted plan pass, one alarm, at most 50 subrequests on the free plan. Claude: at most 4 calls (2 asks, each with
+// one retry) x 2 requests (count_tokens, messages) = 8. Accounts: 4 reserves + 4 settles = 8, plus 1 finish = 9.
+// Sources: at most 6 needs x 3 = 18 fetches (checkNeeds). Redirects: REDIRECT_BUDGET = 12 hops for the whole pass.
+// 8 + 9 + 18 + 12 = 47, under 50. The Python CLI has no such limit and follows up to MAX_REDIRECTS per fetch.
+export const REDIRECT_BUDGET = 12;
+export const MAX_NEEDS = 6, MAX_SOURCES = 3;
 
 // ---- Python's json.dumps and repr, so the bytes match the Python builder ----
 
@@ -119,18 +125,17 @@ export function allowed(url, extraHosts = []) {
 // The first n code points, as a Python slice counts them.
 const head = (s, n) => { let i = 0, k = 0; for (const c of s) { if (k++ === n) return s.slice(0, i); i += c.length; } return s; };
 
-const FDA_RECALL_PATH = /recall|enforcement/i;
-
 // fetch._excerpt: the first EXCERPT characters. url is the final URL, after redirects. For api.fda.gov the record
 // keeps its field names, but every value outside FDA_KEEP becomes "<text>": firms, addresses and reasons never leave
-// here. Another fda.gov page about recalls or enforcement keeps nothing.
+// here. open.fda.gov (the API's documentation) keeps its excerpt. Every other fda.gov page keeps nothing: recall
+// pages, enforcement reports and warning letters can sit under any path there.
 export function excerpt(url, bytes) {
   const text = new TextDecoder('utf-8', { ignoreBOM: true }).decode(bytes);
   let u = { host: null, path: '' };
   try { u = urlsplit(url); } catch { /* not a URL: not an fda.gov host */ }
   const host = u.host ?? '';
   if (host !== 'api.fda.gov') {
-    if ((host === 'fda.gov' || host.endsWith(HOST_SUFFIX)) && FDA_RECALL_PATH.test(u.path)) return '';
+    if ((host === 'fda.gov' || host.endsWith(HOST_SUFFIX)) && host !== 'open.fda.gov') return '';
     return head(text, EXCERPT);
   }
   let doc;
@@ -166,16 +171,17 @@ async function readCapped(res) {
 }
 
 // fetch._live: (status, bytes, truncated, final URL). GET only, a generic user agent, redirects followed by hand and refused
-// off the list, 10 s for the whole fetch. Errors become a status string; nothing throws.
+// off the list, 10 s for the whole fetch. Errors become a status string; nothing throws. hops: { left }, shared by every
+// fetch of one hosted plan pass (REDIRECT_BUDGET); a redirect past it is recorded with its 3xx status and does not count.
 // shortcut: Workers fetch asks for and decodes gzip, urllib does not, so a hosted live fetch's bytes, sha256 and
 // text can differ from a CLI live fetch of the same URL; replay uses the records, so it is unaffected.
-async function live(url, extraHosts, http) {
+async function live(url, extraHosts, http, hops) {
   const signal = AbortSignal.timeout(TIMEOUT_MS), start = url;
   try {
     for (let hop = 0; ; hop++) {
       const res = await http(url, { method: 'GET', redirect: 'manual', headers: { 'User-Agent': USER_AGENT }, signal });
       const loc = res.headers.get('location');
-      if ([301, 302, 303, 307, 308].includes(res.status) && loc && hop < MAX_REDIRECTS) {
+      if ([301, 302, 303, 307, 308].includes(res.status) && loc && hop < MAX_REDIRECTS && (!hops || hops.left-- > 0)) {
         await res.body?.cancel().catch(() => {});
         const next = new URL(loc, url).href;
         if (!allowed(next, extraHosts)) return ['error: URLError', new Uint8Array(0), false, url];
@@ -195,9 +201,9 @@ async function live(url, extraHosts, http) {
 }
 
 // fetch.get, live: one fetch record, the shape of fetches/NNN.json. A URL off the list is recorded, not fetched.
-export async function fetchRecord(url, extraHosts = [], { fetch: http = globalThis.fetch, now = nowStamp } = {}) {
+export async function fetchRecord(url, extraHosts = [], { fetch: http = globalThis.fetch, now = nowStamp, hops = null } = {}) {
   const note = urlProblem(url) || (allowed(url, extraHosts) ? '' : 'host not on the allow-list');
-  const [status, data, truncated, final] = note ? ['blocked', new Uint8Array(0), false, url] : await live(url, extraHosts, http);
+  const [status, data, truncated, final] = note ? ['blocked', new Uint8Array(0), false, url] : await live(url, extraHosts, http, hops);
   return { url, at: now(), status, note, bytes: data.length, truncated,
     sha256: hex(await crypto.subtle.digest('SHA-256', data)), text: excerpt(final, data) };
 }
@@ -207,7 +213,7 @@ const TAG = /<\s*\/?\s*fetched[\s_-]*data/gi; // any spacing or case of the bloc
 // fetch.as_data: a fetched excerpt as a marked data block. The page cannot close the block early.
 export function asData(rec) {
   const text = rec.text.replace(TAG, m => '&lt;' + m.slice(1));
-  const url = rec.url.replaceAll('"', '%22');
+  const url = rec.url.replaceAll('"', '%22').replaceAll('<', '%3C');
   return `<fetched_data url="${url}" status="${rec.status}">\n${text}\n</fetched_data>`;
 }
 
@@ -241,6 +247,9 @@ export function checkNeeds(out) {
   const errs = [], ids = new Set(), sids = new Set();
   const needs = out && typeof out === 'object' && !Array.isArray(out) ? out.needs : null;
   if (!needs?.length) return ['the plan has no needs'];
+  if (needs.length > MAX_NEEDS || needs.some(n => (n.sources ?? []).length > MAX_SOURCES)) {
+    errs.push(`at most ${MAX_NEEDS} needs and ${MAX_SOURCES} sources per need`);
+  }
   for (const n of needs) {
     if (!text(n.id) || ids.has(n.id)) errs.push(`need id ${pyRepr(n.id)} is empty or repeated`);
     ids.add(n.id);

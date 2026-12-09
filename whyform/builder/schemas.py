@@ -8,6 +8,7 @@ from . import fetch, runs
 TOOLS_FILE = runs.ROOT / 'data' / 'domains' / 'tools.json'
 SOURCE_ID = re.compile(r'^[a-z0-9][a-z0-9-]{0,60}$')
 NO_TOOL = 'none'
+MAX_NEEDS, MAX_SOURCES = 6, 3  # 18 fetches a pass at most: the hosted planner's free-plan subrequest budget
 
 
 def tool_names():
@@ -56,6 +57,8 @@ def check_needs(out):
     needs = out.get('needs') if isinstance(out, dict) else None
     if not needs:
         return ['the plan has no needs']
+    if len(needs) > MAX_NEEDS or any(len(n.get('sources') or []) > MAX_SOURCES for n in needs):
+        errs.append(f'at most {MAX_NEEDS} needs and {MAX_SOURCES} sources per need')
     for n in needs:
         if not _text(n.get('id')) or n['id'] in ids:
             errs.append(f'need id {n.get("id")!r} is empty or repeated')

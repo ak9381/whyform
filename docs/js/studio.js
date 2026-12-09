@@ -270,7 +270,7 @@ function paintRun(run) {
   $('#graphHow').hidden = false;
   $('#graphHead').textContent = run.scripted || run.fixture ? 'Here is the plan, from a test run.' : 'Here is the plan the owner approved.';
   // a hosted run: runChip's "Planned by Claude" would be false for a plan from the owner's own AI client
-  $('#graphLabel').textContent = hostedText ? `${HOSTED_LABEL} ${run.proposed_by === 'client' ? 'Planned by your own AI client' : 'Planned by Claude'} on ${String(run.planned_at).slice(0, 10)}. Imported from committed snapshots. No model runs on this page.` : runChip(run);
+  $('#graphLabel').textContent = hostedText ? `${HOSTED_LABEL} ${hostedChip(run) ?? 'Planner not recorded'} on ${String(run.planned_at).slice(0, 10)}. Imported from committed snapshots. No model runs on this page.` : runChip(run);
   $('#graphBody').innerHTML = `<blockquote class="gate-note">${esc(run.note)}</blockquote>` + run.needs.map(n => `
     <section class="gate-need"><h2>${esc(n.what)}</h2><p>${esc(n.why)}</p>${n.sources.map(s => `
       <div class="gate-src">

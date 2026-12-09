@@ -12,10 +12,29 @@ export const CAPS = {
   callsPerMinute: 30, failsPerIpHour: 5, startsPerIpDay: 20,
   revisesPerRun: 1, asksPerRun: 3, askChars: 200, mcpFetches: 18, mcpSubmits: 3, // for the Run object (run.js)
   field: 80, note: 600,
-  // MCP agent (mcp.js, PROD-PLAN 2b). keyPerMinute: page polls with an MCP key (one GET every 2 s, plus posts).
-  mcpIpDayRuns: 5, mcpDayRuns: 100, mcpIpActive: 1, mcpIpPerMinute: 60, keyPerMinute: 60, seenPerMinute: 30,
+  // MCP agent (mcp.js, PROD-PLAN 2b). keyPerMinute: page polls with an MCP key (one GET every 3 s, plus posts).
+  mcpIpDayRuns: 5, mcpDayRuns: 100, mcpIpActive: 1, mcpIpPerMinute: 30, keyPerMinute: 60, seenPerMinute: 30,
   mcpIdleMs: 20 * 60 * 1000, marks: 1000, markMs: 15 * 60 * 1000,
+  ipDayRequests: 1800, // isolateLimit, below
 };
+
+// The free plan allows 100,000 Durable Object requests a day for everyone. Worst case for one address in a day:
+// every request that reaches an object makes at most 5 object requests (an MCP tool call: mcpGate, locked, access,
+// mcpCall, then the Run method; a hosted start: auth, start, init, cancel). ipDayRequests 1,800 x 5 = 9,000. Its
+// hosted plan passes add at most 20 starts x 2 passes x 9 Accounts calls = 360. 9,360, under 10,000.
+// ping, tools/list, initialize without a connect code, notifications and a cached /api/health make none.
+// shortcut: counts live in each isolate's memory, so an address spread over N isolates gets N times this; upgrade to
+// the Workers Rate Limiting binding if it is on the free plan.
+const hits = new Map();
+export function isolateLimit(key, max, windowMs, now = Date.now()) {
+  const w = Math.floor(now / windowMs), c = hits.get(key);
+  if (!c && hits.size >= 10000) hits.delete(hits.keys().next().value); // drop the oldest, not everyone's counts
+  if (!c || c.w !== w) return hits.set(key, { w, n: 1 }), true;
+  return ++c.n <= max;
+}
+export const OVER_DAY = 'This address has made too many requests today. Try again after midnight UTC.';
+const HEALTH_MS = 30_000;
+let health = { at: -Infinity, body: null }; // per isolate: at most one Accounts read per 30 s
 export const MAX_BODY = 64 * 1024;
 // shortcut: a run that never calls finish() frees its slot after an hour; Task 56 calls finish() when a run ends
 export const ACTIVE_MS = 60 * 60 * 1000;
@@ -87,7 +106,7 @@ export class AccountsCore {
   // shortcut: the per-minute count lives in this object's memory and resets if it is evicted; fine at these rates
   limit(key, max) {
     const w = Math.floor(this.now() / 60000), c = this.calls.get(key);
-    if (this.calls.size > 10000) this.calls.clear();
+    if (!c && this.calls.size >= 10000) this.calls.delete(this.calls.keys().next().value); // the oldest, not everyone's
     if (!c || c.w !== w) this.calls.set(key, { w, n: 1 });
     else if (++c.n > max) return no(429, `At most ${max} calls a minute. Wait a minute and try again.`, { retry: 60 });
     return OK;
@@ -95,8 +114,8 @@ export class AccountsCore {
 
   // ---- MCP agent (mcp.js): no code, no money. Keys: mcpip:<ip>, run:<id> = { mcp: ip } ----
 
-  // Every POST /mcp: 60 a minute per address, the kill switch for tool calls, and on initialize the connect line's
-  // mark (seen: the SHA-256 of the page's connect code, when the client's URL carries one).
+  // A tool call, or an initialize with a connect code (mcp.js answers other methods itself): 30 a minute per
+  // address, the kill switch for tool calls, and on initialize the connect line's mark (seen: the SHA-256 of the page's connect code, when the client's URL carries one).
   // shortcut: marks live in this object's memory (at most 1,000, oldest dropped, 15 minutes); if the object restarts
   // a mark is lost and the page's line just keeps waiting. Never written to storage: the route has no auth.
   async mcpGate(ip, tool, seen) {
@@ -318,7 +337,11 @@ export const app = {
 
     if (origin !== null && !allowed.includes(origin)) return send(403, { error: 'This origin may not call the Whyform API.' });
     if (req.method === 'OPTIONS') return send(204, null);
-    if (url.pathname === '/api/health' && req.method === 'GET') return send(200, { ok: true, ...(await accounts.status()) });
+    if (url.pathname === '/api/health' && req.method === 'GET') {
+      if (Date.now() - health.at >= HEALTH_MS) health = { at: Date.now(), body: { ok: true, ...(await accounts.status()) } };
+      return send(200, health.body);
+    }
+    if (!isolateLimit(`day:${ip}`, CAPS.ipDayRequests, 86400000)) return send(429, { error: OVER_DAY }, { 'Retry-After': String(toMidnight(Date.now())) });
 
     if (url.pathname.startsWith('/api/admin/')) {
       if (!env.ADMIN_TOKEN) return send(404, { error: 'Not found.' });
@@ -336,6 +359,7 @@ export const app = {
       if (url.pathname === '/api/admin/pause') {
         if (typeof b.v.paused !== 'boolean') return send(400, { error: 'Send {"paused": true} or {"paused": false}.' });
         await accounts.setPaused(b.v.paused);
+        health.at = -Infinity; // this isolate's health shows the change at once; others within 30 s
         return send(200, { ok: true, paused: b.v.paused });
       }
       return send(404, { error: 'Not found.' });

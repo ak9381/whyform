@@ -8,7 +8,7 @@ import { sha256 } from './app.js';
 import { urlsplit } from './plan-core.js';
 
 export const LOADED_FROM = 'Loaded from the committed, parsed snapshot of this source';
-export const HOSTED_CHECK = n => `Hosted check: ${n} of 4. Full check: run the CLI on the receipts file.`;
+export const HOSTED_CHECK = n => `Hosted check: ${n} of 4. Full check: run the CLI on your machine.`;
 export const NO_TAXONOMY = 'Approve at least the ingredient taxonomy to build a graph.';
 export const BAD_HASH = 'A source file does not match its lock. Nothing was loaded.';
 export const COUNTS_DIFFER = 'The hosted load differs from the Python export. Run stopped. It is in our logs.'; // no alert is wired: a log line only
@@ -169,7 +169,7 @@ export async function importRun({ runId, plan, lines, planSha, slices, load = en
     total: { nodes: names.reduce((a, n) => a + total(manifest.slices[n].nodes), 0), rels: names.reduce((a, n) => a + total(manifest.slices[n].rels), 0) } };
   const passed = checks.filter(c => c.ok).length;
   const check = { run: runId, hosted: true, passed: passed === 4, score: passed, checks,
-    full_check: `python -m whyform.builder check ${runId} on the receipts file` };
+    full_check: 'python -m whyform.builder check <run>, on your machine, for a run made with the CLI' };
   return { ok: true, delta, check, credit: manifest.credit };
 }
 

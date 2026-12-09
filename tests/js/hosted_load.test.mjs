@@ -95,7 +95,7 @@ test('Run object: the alarm after approval loads and checks; the graph route ser
   const v = (await core.get()).run;
   assert.equal(v.state, 'complete');
   assert.deepEqual([v.check.score, Object.keys(v.loaded.sources).length, v.events.map(e => e.text)],
-    [4, 2, ['Loaded 2 approved sources into Relate.', 'Hosted check: 4 of 4. Full check: run the CLI on the receipts file.']]);
+    [4, 2, ['Loaded 2 approved sources into Relate.', 'Hosted check: 4 of 4. Full check: run the CLI on your machine.']]);
   const g = JSON.parse((await core.graph()).text);
   const labels = new Set(g.nodes.map(([l]) => l[0]));
   assert.ok(!labels.has('Recall')); // rejected: not loaded, not served

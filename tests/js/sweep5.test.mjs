@@ -49,6 +49,8 @@ test('I1: with no builder run, the Graph step shows the 3 committed sources and 
 test('hosted chip: at #hosted the Graph chip says who planned the run; off #hosted the pinned chip is unchanged', () => {
   const studio = read('docs/js/studio.js');
   assert.equal(hostedChip({ proposed_by: 'client' }), 'Planned by your own AI client');
+  // the #hosted Graph label shares the chip's rule: an unknown planner never reads "Planned by Claude"
+  assert.match(studio, /\$\{hostedChip\(run\) \?\? 'Planner not recorded'\} on /);
   assert.equal(hostedChip({ proposed_by: 'claude' }), 'Planned by Claude');
   for (const r of [null, { proposed_by: 'builder' }, {}]) assert.equal(hostedChip(r), null);
   // only a graph handed over from app.html (hostedText) takes the hosted chip; otherwise the pinned expression decides

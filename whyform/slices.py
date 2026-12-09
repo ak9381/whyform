@@ -88,7 +88,7 @@ def merge(parts):
 
 
 def build(graph_text):
-    """(files {name: text}, manifest) for the export's text."""
+    """{name: text} for the export's text: one file per slice, plus manifest.json."""
     graph = json.loads(graph_text)
     parts = split(graph)
     imported = {r[2].split('|', 1)[1]: r[3] for r in graph['rels'] if r[0] == 'IMPORTED' and r[1] == 'Run|build'}

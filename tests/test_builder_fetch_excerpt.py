@@ -35,11 +35,13 @@ class FdaFinalHost(unittest.TestCase):
         self.assertIn('"recalling_firm": "<text>"', rec['text'])
         self.assertEqual(rec['url'], 'https://www.fda.gov/go')
 
-    def test_fda_recall_and_enforcement_pages_keep_nothing(self):
+    def test_fda_pages_other_than_the_api_docs_keep_nothing(self):
         for u in ('https://www.fda.gov/safety/recalls-market-withdrawals-safety-alerts/acme',
-                  'https://fda.gov/x/Enforcement-Reports', 'https://www.accessdata.fda.gov/RECALL/x'):
+                  'https://fda.gov/x/Enforcement-Reports', 'https://www.accessdata.fda.gov/RECALL/x',
+                  'https://www.accessdata.fda.gov/scripts/ires/index.cfm?Product=1',
+                  'https://www.fda.gov/media/12345/download', 'https://www.fda.gov/food/labeling'):
             self.assertEqual(fetch._excerpt(u, b'Acme Snacks recalls bars'), '', u)
 
-    def test_open_fda_docs_and_other_fda_pages_are_unchanged(self):
+    def test_open_fda_docs_keep_the_plain_excerpt(self):
         self.assertEqual(fetch._excerpt('https://open.fda.gov/apis/food/', b'docs ' * 10), 'docs ' * 10)
-        self.assertEqual(fetch._excerpt('https://www.fda.gov/food/labeling', b'x' * 3000), 'x' * fetch.EXCERPT)
+        self.assertEqual(fetch._excerpt('https://open.fda.gov/apis/', b'x' * 3000), 'x' * fetch.EXCERPT)

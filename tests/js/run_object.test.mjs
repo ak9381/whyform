@@ -206,12 +206,32 @@ test('hosted failure: a refused reservation fails the run, frees the slot and ne
   assert.match((await c.run.get()).run.error, /stopped before it finished/);
 });
 
-test('delete mid-pass: the pass finds the object wiped and writes nothing back', async () => {
-  let run;
-  ({ run } = await hosted('r4', { http: claude(CALLS, async n => { if (n === 2) await run.wipe(); }).http }));
+test('delete mid-pass: no further Claude call, the open call settles, and the pass writes nothing back', async () => {
+  let run, accounts;
+  const c = claude(CALLS, async n => { if (n === 2) await run.wipe(); }); // during call 1's message, as DELETE does
+  ({ run, accounts } = await hosted('r4', { http: c.http }));
   await run.alarm();
+  // call 2 is counted (free) but refused before its reservation: one model call in all, none after the delete
+  assert.deepEqual(c.sent.map(u => u.split('/v1/')[1]), ['messages/count_tokens?beta=true', 'messages?beta=true', 'messages/count_tokens?beta=true']);
+  const acct = await accounts.store.get('run:r4');
+  assert.deepEqual(acct.ledger.map(l => l.status), ['reserved', 'settled']);
+  assert.equal(acct.open, null);
   assert.equal(run.store.m.size, 0);
   assert.equal(run.store.alarm, null);
+});
+
+test('hosted: a needs answer over 6 needs is retried once with the reason, as plan._ask does', async () => {
+  const seven = structuredClone(CALLS[0]), out = JSON.parse(textOf(seven.response));
+  out.needs.push(...Array.from({ length: 7 - out.needs.length }, (_, i) => ({ id: `extra-${i}`, what: 'x', why: 'y', note: 'no source found', sources: [] })));
+  seven.response.content = [{ type: 'text', text: JSON.stringify(out) }];
+  const c = claude([seven, CALLS[0], CALLS[1]]);
+  const { run } = await hosted('food-001', { http: c.http });
+  await run.alarm();
+  const s = run.store.m;
+  assert.equal(s.get('run.json').status, 'planned');
+  assert.equal(s.get('calls/002.json').step, 'plan.needs');
+  assert.match(s.get('calls/002.json').request.messages[0].content, /Your previous answer was invalid: at most 6 needs and 3 sources per need\n/);
+  assert.equal(runFile(s.get('plan.json')), raw('plan.json')); // the retry's answer is food-001's
 });
 
 test('each call record is written when its call settles: a pass that dies after call 1 keeps it', async () => {

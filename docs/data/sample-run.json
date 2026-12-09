@@ -508,7 +508,7 @@
      "text": "Every source a fact cites was approved in this run."
     }
    ],
-   "full_check": "python -m whyform.builder check 0a5a0a5a-0000-4000-8000-000000000001 on the receipts file"
+   "full_check": "python -m whyform.builder check <run>, on your machine, for a run made with the CLI"
   },
   "credit": "Ingredient data: Open Food Facts (https://world.openfoodfacts.org), ODbL 1.0 (https://opendatacommons.org/licenses/odbl/1-0/). Recall data: openFDA, public domain."
  }

@@ -1,4 +1,4 @@
-// app.html: a hosted run. Invite code and the human check, a food brief, the plan filling a graph live (GET every 2 s),
+// app.html: a hosted run. Invite code and the human check, a food brief, the plan filling a graph live (GET every 3 s),
 // then the owner's verdicts posted to the API with the plan_sha they saw. The same page is the approval page for a plan
 // made by the owner's own AI client over MCP: app.html#run=<id>&a=<approval secret>. The secret lives only in the
 // fragment, is moved to memory, and is wiped from the address bar at once.
@@ -6,9 +6,12 @@ import { planLabel } from './sources.js';
 import { putGraph } from './handoff.js';
 
 export const APP_ORIGIN = 'https://whyform-app.told-you-so.workers.dev';
-// shortcut: Cloudflare's published always-pass test site key; swap in the real site key before launch
+// The one place the Turnstile site key lives. This is Cloudflare's always-pass TEST key: the owner creates the widget
+// for whyform.pages.dev and pastes its real site key here before the Pages deploy. With the test key and the real
+// TURNSTILE_SECRET on the server, every start and every MCP approval gets a 403 (BOT_FAILED below).
 export const TURNSTILE_SITE_KEY = '1x00000000000000000000AA';
-const CAP_USD = 2.5, POLL_MS = 2000, FLY_MS = 600, GAP_MS = 250;
+const BOT_FAILED = 'The bot check failed. Reload the page and try again.';
+const CAP_USD = 2.5, POLL_MS = 3000, FLY_MS = 600, GAP_MS = 250;
 const HUES = ['--wf-teal', '--wf-ochre', '--wf-plum', '--wf-blue', '--wf-ink-soft']; // red is for actions, grey for set aside
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/, HEX64 = /^[0-9a-f]{64}$/, HEX32 = /^[0-9a-f]{32}$/;
 const BAD_CODE = 'That code does not work. Check it and retry.';
@@ -141,7 +144,7 @@ $('#briefForm').addEventListener('submit', async e => {
   }
   resetHuman(); // a post can spend the token even when it fails
   if (r.status === 401) return backToGate(BAD_CODE);
-  if (r.status === 403 && /human/i.test(r.body.error ?? '')) return backToGate(r.body.error);
+  if (r.status === 403 && /human check/i.test(r.body.error ?? '')) return backToGate(BOT_FAILED);
   err.textContent = r.body.error ?? 'The run did not start. Try again.';
 });
 
@@ -584,6 +587,7 @@ async function send(next) {
     return;
   }
   if (r.status === 401 && !st.mcp) return backToGate(BAD_CODE);
+  if (r.status === 403 && /human check/i.test(r.body.error ?? '')) { err.textContent = BOT_FAILED; return; }
   err.textContent = r.body.error ?? 'Your verdicts were not sent. Try again.';
 }
 
@@ -638,7 +642,7 @@ async function loadGraph() {
       + `<span class="soft small">${esc(LOADED_FROM)} (sha256 <span class="mono" title="${esc(x.sha256)}">${esc(x.sha256.slice(0, 12))}</span>).</span></li>`).join('')}</ul>`
     + (d.refused ?? []).map(x => `<p class="soft small">Not loaded: ${esc(nice(x.source_id))}. ${esc(x.why)}.</p>`).join('')
     + (rows.some(([, x]) => x.slice === 'fda') ? '' : '<p class="soft small">Recalls not loaded. Keep it true will skip the recall replay.</p>')
-    + `<p class="checked"><b>Hosted check: ${c.score} of 4.</b> Full check: run the CLI on the receipts file.</p>`
+    + `<p class="checked"><b>Hosted check: ${c.score} of 4.</b> Full check: run the CLI on your machine.</p>`
     + `<ul class="checks">${c.checks.map(x => `<li class="${x.ok ? 'ok' : 'no'}">${x.ok ? 'Pass' : 'Fail'}: ${esc(x.text)}</li>`).join('')}</ul>`
     + (run.state === 'complete' ? '<p><button class="pill red" type="button" id="toStudio">Open in the studio</button></p><p class="err" id="studioErr" aria-live="polite"></p>' : '')
     + `<p class="soft small credit">${esc(run.credit ?? '')}</p>`;

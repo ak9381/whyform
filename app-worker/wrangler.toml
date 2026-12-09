@@ -1,6 +1,7 @@
 # Whyform hosted beta API. Free plan: SQLite-backed Durable Objects only.
 # Secrets are set by the owner with `wrangler secret put` and never written to a file:
 # ANTHROPIC_API_KEY, TURNSTILE_SECRET, ADMIN_TOKEN.
+# ADMIN_TOKEN is 32 random bytes (`openssl rand -hex 32`): only the per-address lock (5 a hour) slows guessing.
 # DEV is never set here; `npm run dev` passes it so http://localhost:8790 may call the API.
 name = "whyform-app"
 main = "src/index.js"

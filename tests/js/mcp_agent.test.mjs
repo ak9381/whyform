@@ -180,11 +180,11 @@ test('fake client: the whole flow, from start_run to an approval by the human, t
   assert.equal(loaded.isError, false, loaded.text);
   assert.match(loaded.text, /^Loaded 3 approved sources into Relate\. Every fact keeps its source line\.\n/);
   assert.match(loaded.text, /^off-ingredients-taxonomy \(import_off_taxonomy\): 5,910 nodes, 6,430 relationships\. Loaded from the committed, parsed snapshot of this source \(sha256 [0-9a-f]{12}\)\.$/m);
-  assert.match(loaded.text, /^Hosted check: 4 of 4\. Full check: run the CLI on the receipts file\.$/m);
+  assert.match(loaded.text, /^Hosted check: 4 of 4\. Full check: run the CLI on your machine\.$/m);
   assert.match(loaded.text, /ODbL 1\.0/);
   assert.equal((await c.tool('import_approved', k)).text, loaded.text); // loads once; later calls read the receipt
   const checked = await c.tool('check', k);
-  assert.equal(checked.text.split('\n')[0], 'Hosted check: 4 of 4. Full check: run the CLI on the receipts file.');
+  assert.equal(checked.text.split('\n')[0], 'Hosted check: 4 of 4. Full check: run the CLI on your machine.');
   assert.equal(checked.text.split('\n').filter(l => l.startsWith('Pass: ')).length, 4);
   assert.match((await c.tool('open_in_studio', k)).text, /Open in the studio/);
   // the graph: base, the approved slices and this run's Run, Need and Approval nodes, read by the studio's own queries
@@ -276,8 +276,9 @@ test('caps: 1 open run and 5 runs a day per address, 100 a day in all', async ()
   assert.equal((await c2.tool('start_run', { brief: BRIEF })).isError, false);
 });
 
-test('caps: 30 tool calls a minute per run, 60 requests a minute per address, 60 polls a minute with an MCP key', async () => {
+test('caps: 30 tool calls a minute per run, 30 requests a minute per address, 60 polls a minute with an MCP key', async () => {
   const { env, clock } = fake(), c = new Client(env, { ip: '10.8.4.1' }), run = await started(c);
+  clock.t += 60000; // start_run counted toward this address's minute
   for (let i = 0; i < CAPS.callsPerMinute; i++) assert.equal((await c.tool('run_status', key(run))).isError, false);
   assert.match((await c.tool('run_status', key(run))).text, /At most 30 calls a minute/);
   clock.t += 60000;

@@ -4,7 +4,7 @@
 // the call, as max_retries 0), settle. The request bodies equal client.body() in whyform/builder/client.py, so a
 // hosted run's calls/ and fetches/ replay in the Python CLI. The key is read from env only at call time.
 import { MAPPING_SCHEMA, NEEDS_SCHEMA, asData, assemblePlan, checkMappings, checkNeeds, countedSources, feedbackOf,
-  fetchRecord, nowStamp, ownerHosts, previousPlanOf, pyJson } from './plan-core.js';
+  REDIRECT_BUDGET, fetchRecord, nowStamp, ownerHosts, previousPlanOf, pyJson } from './plan-core.js';
 
 export const PLAN_MODEL = 'claude-opus-5-5';
 export const MAPPING_MODEL = 'claude-sonnet-5-5';
@@ -173,10 +173,11 @@ export async function plan({ runId, brief, inputs, approvedSources = [], approva
     const [needs, needsModel] = await ask(ctx, 'plan.needs', PLAN_MODEL, SYSTEM_NEEDS, user1, NEEDS_SCHEMA, checkNeeds);
 
     const fetched = new Map(), records = new Map();
-    const getOne = get ?? (url => fetchRecord(url, extraHosts, { fetch: http, now }));
+    const hops = { left: REDIRECT_BUDGET }; // shared by every fetch of this pass (plan-core: the 50 subrequest sum)
+    const getOne = get ?? ((url, hosts, h) => fetchRecord(url, hosts, { fetch: http, now, hops: h }));
     for (const n of needs.needs) for (const s of n.sources) {
       if (fetched.has(s.url)) continue;
-      const rec = await getOne(s.url, extraHosts);
+      const rec = await getOne(s.url, extraHosts, hops);
       fetches.push(rec);
       fetched.set(s.url, rec);
       records.set(s.url, `fetches/${String(fetchOffset + fetches.length).padStart(3, '0')}.json`);

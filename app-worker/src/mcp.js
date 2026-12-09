@@ -4,7 +4,7 @@
 // No tool approves anything: a human opens the approval link, passes Turnstile and posts to the approvals route.
 // Protocol handling copied from worker/src/mcp.js and http.js (not imported across Workers).
 // Logs carry the method, run id, tool name and error flag only, never arguments.
-import { CAPS, DEV_ORIGIN, MAX_BODY, ORIGIN, app, checkBrief, readBody, sha256 } from './app.js';
+import { CAPS, DEV_ORIGIN, MAX_BODY, OK, ORIGIN, OVER_DAY, app, checkBrief, isolateLimit, readBody, sha256 } from './app.js';
 import { EXCERPT, GITHUB, HOSTS, HOST_SUFFIX } from './plan-core.js';
 import INPUTS from './food-inputs.json' with { type: 'json' };
 
@@ -135,6 +135,8 @@ Next: call allowed_sources.`;
     return `Allowed hosts (https only, port 443, no user name or password in the URL):
 ${hosts.map(h => `- ${h}`).join('\n')}
 A URL on any other host is recorded as blocked and does not count. Redirects off this list are refused.
+FDA free text is never stored: api.fda.gov keeps field names, record ids, class, dates and status, open.fda.gov keeps its docs, and any
+other fda.gov page is stored with no text.
 
 Builder import tools, facts and claims. Each mapping's tool, feeds_facts and used_by_claims must use these names.
 used_by_claims lists only claims whose uses include a fact the mapping feeds. Use tool "none" with no fields and the note
@@ -266,7 +268,13 @@ export const worker = {
     const ip = req.headers.get('cf-connecting-ip') || 'local', c = url.searchParams.get('c');
     const accounts = env.ACCOUNTS.get(env.ACCOUNTS.idFromName('accounts'));
     const mark = msg.method === 'initialize' && c && /^[0-9a-f]{32}$/.test(c) ? await sha256(c) : null; // the connect line
-    const g = await accounts.mcpGate(ip, call, mark);
+    // turned away in this isolate before any Durable Object request (app.js isolateLimit has the daily sum)
+    if (!isolateLimit(`day:${ip}`, CAPS.ipDayRequests, 86400000)) return fail(429, -32000, OVER_DAY, msg.id ?? null);
+    if (!call && !isolateLimit(`mcpip:${ip}`, CAPS.mcpIpPerMinute, 60000)) {
+      return fail(429, -32000, `At most ${CAPS.mcpIpPerMinute} calls a minute. Wait a minute and try again.`, msg.id ?? null, { 'Retry-After': '60' });
+    }
+    // only a tool call, or an initialize carrying the connect code, reaches the Accounts object
+    const g = call || mark ? await accounts.mcpGate(ip, call, mark) : OK;
     if (!('id' in msg)) return new Response(null, { status: 202, headers: cors }); // notifications/initialized and friends
     if (!g.ok) {
       if (call) return json({ jsonrpc: '2.0', id: msg.id, result: { content: [{ type: 'text', text: g.message }], isError: true } });

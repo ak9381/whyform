@@ -141,7 +141,7 @@ New, food only. Claude is called only in a second Worker, `whyform-app`; its `/m
 
 **For judges.** Open https://whyform.pages.dev/app.html with the invite code in the Devpost judge notes. Claude Opus 5.5 plans the needs and Claude Sonnet 5.5 the mappings (fallbacks Opus 4.8 and Sonnet 5), with our key, a secret in the Worker. A plan costs us about $0.15. Caps: $2.50 a run; 3 runs a day, 10 in all and $5 per code; $5 and 40 runs a day, $20 in all.
 
-**Real and not yet.** The plan, fetches, approvals and cost are real receipts. Import loads the committed, parsed snapshot of each approved source, checked by sha256. The hosted check (4 of 4) is lighter than the full check: counts match the Python export, taxonomy facts cite their line, recalls cite their record, cited sources were approved. The full check (rebuild, pack binding, byte compare) runs only in the CLI. Not yet: sign-in, teammates, new sources, a second domain.
+**Real and not yet.** The plan, fetches, approvals and cost are real receipts. Import loads the committed, parsed snapshot of each approved source, checked by sha256. The hosted check (4 of 4) is lighter than the full check: counts match the Python export, taxonomy facts cite their line, recalls cite their record, cited sources were approved. The full check (rebuild, pack binding, byte compare) runs only in the CLI. Not yet: sign-in, teammates, new sources, a second domain, a receipts download.
 
 ### Use your own Claude (MCP agent)
 
@@ -169,7 +169,7 @@ Claude Desktop (needs Node), in `claude_desktop_config.json`:
 
 - **Prior work (disclosed):** the Iris visual taxonomy in `ak9381/visual-taxonomy` at commit `d5b077c` (before the contest, same author): its canonical ids, page captures, the design data slice in `data/sources/vt/design.json` and its palette code (`docs/js/palette.js`), licensed by the author under Apache-2.0 (NOTICE). Everything else was built during the contest.
 - **Third-party:** Relate (`relate-db` 1.5.0 and `@relate/relate-wasm` 1.5.0, Apache-2.0, Neo4j). Open Food Facts ingredient taxonomy (ODbL 1.0, see NOTICE). openFDA food enforcement records (public domain, see NOTICE). Google Fonts (Instrument Serif, Public Sans, IBM Plex Mono).
-- **AI use:** code, tests and copy were written with Claude Code under the author's direction and review. The builder's planning step calls Claude at build time, and the hosted beta calls it in its Worker; the real run is not committed yet, so no model has planned the committed graph. No model runs in the site, the CLI or either MCP server.
+- **AI use:** code, tests and copy were written with Claude Code under the author's direction and review. The builder's planning step calls Claude at build time, and the hosted beta calls it in its Worker; the real run is not committed yet, so no model has planned the committed graph. No model runs in the site, the studio CLI (`python -m whyform`) or either MCP server.
 
 ## Licence
 
