@@ -1,5 +1,6 @@
 import { test } from 'node:test'; import assert from 'node:assert/strict'; import fs from 'node:fs';
 import { Whyform } from '../../docs/js/engine.js';
+import { CLUSTERS, clusterOf, stepOf, Growth, spot } from '../../docs/js/grow.js';
 import { screenOf, keyTarget } from '../../docs/js/show.js';
 const root = new URL('../../', import.meta.url), read = p => fs.readFileSync(new URL(p, root));
 const load = (extra = {}) => Whyform.load({ graphJson: read('docs/data/graph.json').toString(), wasmBytes: read('docs/vendor/relate/relate_bg.wasm'), ...extra });
@@ -27,6 +28,31 @@ test('hook: a refused statement reports stats null', async () => {
   const wf = await shared(); let got;
   wf.onQuery = q => { got = q; };
   try { assert.throws(() => wf.query('MATCH (n RETURN n')); assert.equal(got.stats, null); } finally { wf.onQuery = null; }
+});
+test('grow: every label in graph.json has exactly one cluster', () => {
+  const g = JSON.parse(read('docs/data/graph.json'));
+  for (const l of new Set(g.nodes.flatMap(([ls]) => ls))) assert.equal(CLUSTERS.filter(c => c.labels.includes(l)).length, 1, l);
+  assert.throws(() => clusterOf('Nope'), /No cluster for label Nope/);
+});
+test('grow: stepOf reads both load shapes', () => {
+  assert.deepEqual(stepOf('UNWIND $r AS r CREATE (n:Concern:PageSlot) SET n = r'), { kind: 'node', labels: ['Concern', 'PageSlot'] });
+  assert.deepEqual(stepOf('UNWIND $e AS e MATCH (a:Recall {id: e.a}), (b:Ingredient {id: e.b}) CREATE (a)-[r:LISTS]->(b) SET r = e.p'), { kind: 'rel', type: 'LISTS', from: 'Recall', to: 'Ingredient' });
+  assert.deepEqual(stepOf('CREATE POINT INDEX embedding_loc IF NOT EXISTS FOR (e:Embedding) ON (e.loc)'), { kind: 'other' });
+});
+test('grow: the tally equals what Relate holds, and never NaN', async () => {
+  const gr = new Growth();
+  const wf = await load({ onStep: q => gr.add(q) });
+  const g = JSON.parse(read('docs/data/graph.json'));
+  assert.equal(gr.nodes, g.nodes.length); assert.equal(gr.rels, g.rels.length);
+  assert.equal(CLUSTERS.reduce((a, c) => a + gr.count(c.id), 0), gr.nodes);
+  assert.equal(gr.links().reduce((a, l) => a + l.n, 0), gr.rels);
+  assert.equal(gr.count('ingredients'), wf.query('MATCH (n) WHERE n:Ingredient OR n:Allergen RETURN count(n) AS n')[0].n);
+  gr.add({ text: 'MATCH (n RETURN n', stats: null, ms: 1 });
+  assert.ok(Number.isFinite(gr.nodes) && Number.isFinite(gr.ms));
+});
+test('grow: spot is deterministic and spreads', () => {
+  assert.deepEqual(spot(0, 2), spot(0, 2));
+  assert.ok(Math.hypot(...spot(400, 2)) > Math.hypot(...spot(4, 2)));
 });
 test('router: hash to screen, and the keys', () => {
   assert.equal(screenOf(''), 'build'); assert.equal(screenOf('#drag'), 'drag'); assert.equal(screenOf('#nope'), 'build');
