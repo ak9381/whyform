@@ -42,14 +42,23 @@ export function zonesOf(points, k = 5) {
   }) };
 }
 
+// The pin nearest the ring and no further than r from it, or null. ring: [x, y]; pins: [{ x, y }]; one unit all round.
+export function snap(ring, pins, r) {
+  let best = null, at = r;
+  for (const p of pins || []) { const d = Math.hypot(p.x - ring[0], p.y - ring[1]); if (d <= at) { at = d; best = p; } }
+  return best;
+}
+
 export class DesignMap {
   // smart: the smart canvas look (smart.css): coloured zones, plain threads that end in a family glyph (glyph(family) gives its SVG), no label column.
-  constructor(host, { onMove, onEnd, onStart, label, edges, smart, glyph, height = 700 } = {}) {
+  // onHover(id): after 120 ms on a dot, the SVG to show in a card beside the tip ('' or null: no card). Pins: setPins.
+  constructor(host, { onMove, onEnd, onStart, onHover, label, edges, smart, glyph, height = 700 } = {}) {
     const H = this.H = height; // the drawing is 1000 wide and this tall; a host that is not 10 by 7 passes its own height so the map fills it
     this.host = host;
     this.onMove = onMove;
     this.onEnd = onEnd;
     this.onStart = onStart;
+    this.onHover = onHover;
     this.smart = !!smart;
     this.glyph = glyph;
     this.still = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -58,6 +67,7 @@ export class DesignMap {
     this.gZones = el('g', { class: 'dm-zones', 'aria-hidden': 'true' }, this.svg);
     this.gDots = el('g', { class: 'dm-dots' }, this.svg);
     this.gStrings = el('g', { class: 'dm-strings' }, this.svg);
+    this.gPins = el('g', { class: 'dm-pins' }, this.svg);
     this.gAxes = el('g', { class: 'dm-axes' }, this.svg);
     this.trail = el('polyline', { class: 'dm-trail', 'aria-hidden': 'true' }, this.svg);
     this.cursor = el('g', { class: 'dm-cursor' }, this.svg);
@@ -65,6 +75,7 @@ export class DesignMap {
     this.halo = el('circle', { r: 26, class: 'dm-halo' }, this.cursor);
     el('circle', { r: 9, class: 'dm-core' }, this.cursor);
     this.tip = el('text', { class: 'dm-tip', x: 0, y: 0 }, this.svg);
+    this.card = el('g', { class: 'dm-card', 'aria-hidden': 'true' }, this.svg);
     if (edges) { // four faint words on the map's edges: what moving that way does to the page
       const g = el('g', { class: 'dm-edges', 'aria-hidden': 'true' }, this.svg);
       for (const [x, y, t, a] of [[14, H / 2 + 6, edges.left, 'start'], [986, H / 2 + 6, edges.right, 'end'], [500, 30, edges.top, 'middle'], [500, H - 12, edges.bottom, 'middle']]) {
@@ -72,7 +83,7 @@ export class DesignMap {
       }
     }
     // labels keep about 12 px on screen whatever the frame's width
-    new ResizeObserver(() => { const { width: w, height: h } = this.svg.getBoundingClientRect(); if (w && h) this.svg.style.setProperty('--dm-k', Math.max(1000 / w, H / h).toFixed(3)); if (this.lastDesign) this.strings(this.lastDesign); }).observe(this.svg);
+    new ResizeObserver(() => { const { width: w, height: h } = this.svg.getBoundingClientRect(); if (w && h) this.svg.style.setProperty('--dm-k', Math.max(1000 / w, H / h).toFixed(3)); if (this.lastDesign) this.strings(this.lastDesign); this.setPins(); }).observe(this.svg);
     this.#wire();
   }
 
@@ -110,6 +121,55 @@ export class DesignMap {
       // the corner labels are off the map's face; their words stay in its title (hover) and behind Why
       el('title', {}, this.gAxes).textContent = [...this.gAxes.querySelectorAll('.dm-axis')].map(n => n.textContent).join('; ');
     }
+  }
+
+  // Pins: a few sections drawn as 40 by 30 px tiles over the dots. pins: [{ id, x, y, svg, title }], x and y in model units;
+  // svg is our own wireframe markup (numbers and a fixed set of type ids), the title is set as text.
+  setPins(pins = this.pins) {
+    this.pins = pins;
+    this.gPins.replaceChildren();
+    const k = this.#k();
+    for (const p of pins || []) {
+      const [sx, sy] = this.toScreen(p.x, p.y);
+      const g = el('g', { class: 'dm-pin', transform: `translate(${sx - 20 * k},${sy - 15 * k}) scale(${k})` }, this.gPins);
+      g.dataset.id = p.id;
+      g.innerHTML = p.svg;
+      el('rect', { class: 'dm-pin-frame', x: 0, y: 0, width: 40, height: 30, rx: 4 }, g);
+      el('title', {}, g).textContent = p.title;
+    }
+  }
+
+  // On release: the ring settles on a pin whose centre is within 24 px on screen (150 ms; at once under reduced motion). Then done().
+  #settle(done) {
+    const k = this.#k(), at = p => { const [x, y] = this.toScreen(p.x, p.y); return { x, y, p }; };
+    const pin = snap(this.toScreen(...this.pos), (this.pins || []).map(at), 24 * k)?.p;
+    if (!pin) return done();
+    if (this.still) { this.place(pin.x, pin.y); return done(); }
+    const from = this.pos, t0 = performance.now();
+    const step = now => {
+      const t = Math.min(1, Math.max(0, (now - t0) / 150)), e = 1 - (1 - t) ** 3;
+      this.place(from[0] + (pin.x - from[0]) * e, from[1] + (pin.y - from[1]) * e);
+      if (t < 1) this.settleRaf = requestAnimationFrame(step); else { this.settleRaf = 0; done(); }
+    };
+    this.settleRaf = requestAnimationFrame(step);
+  }
+
+  // The hover card: the section under the pointer as a picture, below its tip (above when there is no room). No words.
+  #hover(id, dot) {
+    if (id === this.hoverId) return;
+    this.hoverId = id;
+    clearTimeout(this.hoverT);
+    this.card.replaceChildren();
+    if (!id || !this.onHover) return;
+    this.hoverT = setTimeout(() => {
+      const svg = this.hoverId === id && this.onHover(id);
+      if (!svg) return;
+      const k = this.#k(), w = 160 * k, h = 120 * k, cx = +dot.getAttribute('cx'), cy = +dot.getAttribute('cy');
+      const y = cy + 8 * k + h > this.H - 4 ? cy - 26 * k - h : cy + 8 * k;
+      const g = el('g', { transform: `translate(${Math.max(4, Math.min(cx + 8, 996 - w))},${Math.max(4, y)}) scale(${k})` }, this.card);
+      g.innerHTML = svg;
+      el('rect', { class: 'dm-card-frame', x: 0, y: 0, width: 160, height: 120, rx: 4 }, g);
+    }, 120);
   }
 
   toScreen(x, y) {
@@ -207,24 +267,28 @@ export class DesignMap {
     const end = () => {
       if (!this.dragging) return;
       this.dragging = false; this.svg.classList.remove('dragging');
-      this.onEnd?.();
+      this.#settle(() => this.onEnd?.());
       this.trailT = setTimeout(() => { this.pts = []; this.trail.setAttribute('points', ''); }, 600);
     };
     this.svg.addEventListener('pointerdown', ev => {
       if (ev.button) return; // press anywhere with the main button or a finger: the ring jumps there and follows
       clearTimeout(this.trailT);
       this.svg.setPointerCapture(ev.pointerId); this.dragging = true; this.svg.classList.add('dragging'); this.onStart?.(); move(ev);
+      cancelAnimationFrame(this.settleRaf); // a settle still running gives way to the new press
+      this.#hover(null);
     });
     this.svg.addEventListener('pointermove', ev => {
       if (this.dragging) { move(ev); return; }
-      const dot = ev.target.closest?.('.dm-dot');
+      const hit = ev.target.closest?.('.dm-dot, .dm-pin'), dot = hit && this.dotById.get(hit.dataset.id); // a pin stands for its dot
       const p = dot && this.points.find(q => q.id === dot.dataset.id);
+      this.#hover(p ? p.id : null, dot);
       if (p) {
         this.tip.textContent = `${nice(p.site).replace(/^./, c => c.toUpperCase())}: ${nice(p.pattern)}`;
         this.tip.setAttribute('x', +dot.getAttribute('cx') + 8); this.tip.setAttribute('y', +dot.getAttribute('cy') - 8);
       } else this.tip.textContent = '';
     });
     for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) this.svg.addEventListener(type, end);
+    this.svg.addEventListener('pointerleave', () => this.#hover(null));
     this.svg.addEventListener('keydown', ev => {
       const { x0, x1, y0, y1 } = this.ext;
       const step = { ArrowLeft: [-(x1 - x0) / 40, 0], ArrowRight: [(x1 - x0) / 40, 0], ArrowUp: [0, (y1 - y0) / 40], ArrowDown: [0, -(y1 - y0) / 40] }[ev.key];
