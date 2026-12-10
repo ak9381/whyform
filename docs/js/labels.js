@@ -24,6 +24,17 @@ export const LINE_NAMES = {
 export const lineName = id => LINE_NAMES[id] ?? id;
 // en:whey-protein-isolate -> whey protein isolate (any two-letter taxonomy prefix)
 export const nice = id => String(id).replace(/^[a-z]{2}:/, '').replace(/-/g, ' ');
+// A design technique in a shop owner's words, for every switch, readout and axis. The technique id stays in data, Cypher and the title.
+export const PLAIN = {
+  'alignment-axis': 'Lined up neatly', 'colour-contrast': 'Colours that pop', 'common-region': 'Boxed together', continuation: 'Leads the eye',
+  'crop-tension': 'Tight crop', 'cultural-reference': 'Nods to culture', 'festive-codes': 'Festival look', 'gaze-direction': 'Eyes point the way',
+  'grid-discipline': 'Tidy grid', isolation: 'Stands alone', 'maximal-density': 'Packed full', 'motion-cue': 'Sense of movement',
+  'negative-space-figure': 'Shape in empty space', 'pattern-break': 'Breaks the pattern', 'progressive-disclosure': 'Reveal step by step',
+  'proximity-grouping': 'Kept close together', 'reading-path': 'Clear reading order', reduction: 'Stripped back', repetition: 'Same thing repeated',
+  'scale-contrast': 'Big vs small', 'semantic-contrast': 'Opposite meanings', 'sequenced-reveal': 'Shown in order', 'similarity-echo': 'Matching looks',
+  'single-focus': 'One main thing', 'typographic-hierarchy': 'Headline stands out',
+};
+export const plainName = id => PLAIN[id] ?? nice(id);
 // What a person reads in place of a fact key (stored facts, editable or worked out from others).
 export const FACT_NAMES = {
   mrp: 'List price', sale_pct: 'Sale', code_pct: 'Code discount', ship_threshold: 'Free shipping threshold', ship_fee: 'Shipping fee',

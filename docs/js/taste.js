@@ -2,7 +2,7 @@
 // techniques. Drawn once as a small fixed node-link picture (wide) and as six rows (phone). No pan, no zoom.
 
 import { esc } from './views.js';
-import { nice } from './labels.js';
+import { plainName } from './labels.js';
 
 export const TASTE_GRAPH = 'MATCH (:Client {id: $p})-[l:LEANS]->(d:TasteDim)-[e:POLE]->(tp:TastePole)-[:NAMES]->(t:Technique) '
   + 'RETURN d.id AS dim, d.question AS question, l.value AS lean, e.end AS end, tp.id AS pole, tp.label AS label, collect(t.id) AS techniques';
@@ -33,7 +33,7 @@ export function tasteChips(leanings) {
 }
 const caption = l => l.none ? l.name : `${l.name}: ${l.word}`;
 
-const say = l => l.none ? `${l.name}: no lean` : `${caption(l)}. Your pick: ${l.label}. Technique it names: ${l.techniques.map(nice).join(', ')}`;
+const say = l => l.none ? `${l.name}: no lean` : `${caption(l)}. Your pick: ${l.label}. Technique it names: ${l.techniques.map(plainName).join(', ')}`;
 
 // 720 by 300: You at the left, a leaning per row under two column labels, then the technique its pole names.
 export function tasteSvg(leanings) {
@@ -48,11 +48,11 @@ export function tasteSvg(leanings) {
       <circle class="tg-dim" cx="${X1}" cy="${y(i)}" r="5"/>
       <text class="tg-pole" x="${X1 + 14}" y="${y(i) - 7}">${esc(l.label)}</text>
       <text class="tg-name" x="${X1 + 14}" y="${y(i) + 16}">${esc(caption(l))}</text>
-      ${l.none ? '' : `<rect class="tg-tech" x="${X2 - 4}" y="${y(i) - 4}" width="8" height="8"/><text class="tg-tech-w" x="${X2 + 14}" y="${y(i) + 5}">${esc(l.techniques.map(nice).join(', '))}</text>`}
+      ${l.none ? '' : `<rect class="tg-tech" x="${X2 - 4}" y="${y(i) - 4}" width="8" height="8"/><text class="tg-tech-w" x="${X2 + 14}" y="${y(i) + 5}">${esc(l.techniques.map(plainName).join(', '))}</text>`}
     </g>`).join('')}
   </svg>`;
 }
 
 // The same six leanings as rows, for a phone: the dimension and its word, the pick, the technique it names.
 export const tasteRows = leanings => `<ul class="tg-rows">${leanings.map(l => `<li class="${l.none ? 'none' : ''}"><span class="tg-name">${esc(caption(l))}</span>`
-  + `<b>${esc(l.label)}</b>${l.none ? '' : `<span class="tg-tech-w">${esc(l.techniques.map(nice).join(', '))}</span>`}</li>`).join('')}</ul>`;
+  + `<b>${esc(l.label)}</b>${l.none ? '' : `<span class="tg-tech-w">${esc(l.techniques.map(plainName).join(', '))}</span>`}</li>`).join('')}</ul>`;

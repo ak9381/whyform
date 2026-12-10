@@ -11,7 +11,7 @@ const root = new URL('../../', import.meta.url);
 const read = p => fs.readFileSync(new URL(p, root));
 
 test('techDial is the top technique the model decodes', () => {
-  assert.deepEqual(techDial({ 'grid-discipline': 0.4, 'scale-contrast': 0.81, proximity: 0.1 }), { text: 'scale contrast 81%', value: 0.81 });
+  assert.deepEqual(techDial({ 'grid-discipline': 0.4, 'scale-contrast': 0.81, proximity: 0.1 }), { text: 'Big vs small 81%', value: 0.81, id: 'scale-contrast' });
   assert.equal(techDial({}), null);
 });
 
@@ -36,7 +36,7 @@ test('pathLines: the pick line always, the taste line only when the push is abov
   assert.deepEqual(pathLines('hero', pick, null), ['Picked by: ring → oatly section 4 → campaign band → hero']);
   assert.equal(pathLines('hero', pick, { dim: 'signal', technique: 'scale-contrast', push: 0, sections: 9 }).length, 1);
   assert.deepEqual(pathLines('hero', pick, { dim: 'signal', technique: 'scale-contrast', push: 0.6, sections: 9 })[1],
-    'Fits your taste: signal → scale contrast → 9 sections like this');
+    'Fits your taste: signal → Big vs small → 9 sections like this');
   assert.deepEqual(pathLines('hero', { pattern: 'x' }, null), []);
 });
 

@@ -16,7 +16,7 @@ import { metaTags, sitemapXml, robotsTxt, llmsTxt, brandKit, keywords, keywordsT
 import { STEPS, NEXT, BECAUSE, clearStale, applied } from './journey.js';
 import { hostedChip, planItems, checkDecision, approvalsJsonl, proposedChip, mappingWords, runChip, decisionLine, runEvidence, SAVED_NOTE, openedLabel, sourceChip, gateChip, notFetched, saveText, planSha, keptDecisions, NOT_FETCHED,
   FALLBACK, BUILT_TITLE, PICK_LABEL, NOT_PLAN, isPlan, link, builtFrom, builtFromHtml, designParts, setAside } from './sources.js';
-import { nice, plainError, readerName, READER_SHORT } from './labels.js';
+import { nice, plainName, plainError, readerName, READER_SHORT } from './labels.js';
 import { esc, recipeNotes, recipeRows, rivalNote, whyParts, pathHtml, highlights, causeHtml, barHtml, nodeCard, surfaceOf, askFirst, undoOf,
   sectionRoles, topWorry, keepSlots, recallHtml, ttSumHtml, ownNote, impactHtml, impactDefault, TRACE, traceLine } from './views.js';
 
@@ -746,7 +746,7 @@ function syncCanvas(as = 'open canvas') {
   const pct = model?.models[state.market]?.explained_variance?.map(v => `${Math.round(v * 100)}%`);
   $('#modelCard').textContent = `A small linear model, PCA, our autoencoder, places ${info.points.length.toLocaleString('en-US')} real page sections on this map by the techniques they use. `
     + `It runs in this tab. Not tested with people.${pct ? ` The two axes explain ${pct[0]} and ${pct[1]} of the variation.` : ''} `
-    + `Left: ${info.axes.x.low.map(nice).join(', ')}. Right: ${info.axes.x.high.map(nice).join(', ')}. Top: ${info.axes.y.high.map(nice).join(', ')}. Bottom: ${info.axes.y.low.map(nice).join(', ')}.`;
+    + `Left: ${info.axes.x.low.map(plainName).join(', ')}. Right: ${info.axes.x.high.map(plainName).join(', ')}. Top: ${info.axes.y.high.map(plainName).join(', ')}. Bottom: ${info.axes.y.low.map(plainName).join(', ')}.`;
 }
 
 // The map is drawn to its box when the canvas is built. A window resize that changes the box's shape builds it again (debounced).

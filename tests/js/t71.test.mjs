@@ -49,7 +49,7 @@ test('taste graph: one statement under its own action; the chips are the leaning
   const svg = tasteSvg(l), rows = tasteRows(l);
   assert.equal((svg.match(/class="tg-l[ "]/g) || []).length, 6);
   assert.equal((rows.match(/<li/g) || []).length, 6);
-  for (const s of ['Room to breathe', 'Say them big', 'single focus', 'scale contrast', 'No lean', 'badges: bold', 'space: airy']) { assert.ok(svg.includes(s), s); assert.ok(rows.includes(s), s); }
+  for (const s of ['Room to breathe', 'Say them big', 'One main thing', 'Big vs small', 'No lean', 'badges: bold', 'space: airy']) { assert.ok(svg.includes(s), s); assert.ok(rows.includes(s), s); }
   assert.match(svg, /^<svg class="tg" viewBox="0 0 720 300"/);
   assert.match(svg, />Your pick<\/text><text class="tg-col" x="\d+" y="12">Technique it names</);
   assert.doesNotMatch(svg + rows, /stroke-width|leans \d/); // the graph holds no strength, so no weight is drawn or said

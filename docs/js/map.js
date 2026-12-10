@@ -1,7 +1,7 @@
 // The design map: every real section the market's model was trained on, placed at its latent point.
 // Drag the ring: the cursor is a point in model space; strings run to the real sections behind each pick.
 
-import { nice, patternName, slotName } from './labels.js';
+import { nice, plainName, patternName, slotName } from './labels.js';
 
 const NS = 'http://www.w3.org/2000/svg';
 const el = (tag, attrs = {}, parent) => {
@@ -115,8 +115,8 @@ export class DesignMap {
     this.gAxes.replaceChildren();
     if (axes) {
       const t = (x, y, txt, anchor = 'middle') => { const n = el('text', { x, y, 'text-anchor': anchor, class: 'dm-axis' }, this.gAxes); n.textContent = txt; };
-      t(16, 692, `\u2190 ${axes.x.low.map(nice).join(', ')}`, 'start'); t(984, 692, `${axes.x.high.map(nice).join(', ')} \u2192`, 'end');
-      t(984, 22, `\u2191 ${axes.y.high.map(nice).join(', ')}`, 'end'); t(984, 672, `\u2193 ${axes.y.low.map(nice).join(', ')}`, 'end');
+      t(16, 692, `\u2190 ${axes.x.low.map(plainName).join(', ')}`, 'start'); t(984, 692, `${axes.x.high.map(plainName).join(', ')} \u2192`, 'end');
+      t(984, 22, `\u2191 ${axes.y.high.map(plainName).join(', ')}`, 'end'); t(984, 672, `\u2193 ${axes.y.low.map(plainName).join(', ')}`, 'end');
       el('path', { d: 'M500 30 V670 M30 350 H970', class: 'dm-cross' }, this.gAxes);
       // the corner labels are off the map's face; their words stay in its title (hover) and behind Why
       el('title', {}, this.gAxes).textContent = [...this.gAxes.querySelectorAll('.dm-axis')].map(n => n.textContent).join('; ');

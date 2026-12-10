@@ -712,8 +712,8 @@ class NightShow(unittest.TestCase):
 
     def test_model_screen_markup(self):
         html = re.search(r'<section data-screen="model".*?</section>', read('docs', 'show.html'), re.S).group(0)
-        for s in ('<ol id="mdRows" data-names aria-label="25 switches and their guesses">', '<output id="mdX"', '<output id="mdY"', '<div id="mdMap" data-names>',
-                  '<p id="mdRelate"', '<p id="mdReceipt" class="mono"', '<p id="mdSay"', '25 switches', '2 numbers', '25 guesses'):
+        for s in ('<ol id="mdRows" data-names aria-label="25 styles and the model\'s guess for each">', '<output id="mdX"', '<output id="mdY"', '<div id="mdMap" data-names>',
+                  '<p id="mdRelate"', '<p id="mdReceipt" class="mono"', '<p id="mdSay"', '25 styles', 'Map spot', 'Guess'):
             self.assertIn(s, html, s)
         self.assertIn('js/modelscreen.js', read('docs', 'show.html'))
 
