@@ -25,6 +25,12 @@ export function decode(model, x, y) {
   return out;
 }
 
+// The other half: a section's yes/no techniques to its point, (bits - mean) . components. Ids the model does not know are ignored.
+export function encode(model, on) {
+  const has = new Set(on);
+  return model.components.map(c => Math.round(model.techniques.reduce((z, t, i) => z + ((has.has(t) ? 1 : 0) - model.mean[i]) * c[i], 0) * 1e4) / 1e4);
+}
+
 async function get(url, fetchFn, timeoutMs) {
   const res = await fetchFn(url, { signal: AbortSignal.timeout(timeoutMs) });
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
