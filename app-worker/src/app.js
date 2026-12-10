@@ -318,8 +318,9 @@ export async function readBody(req, max = MAX_BODY) {
 export const app = {
   async fetch(req, env) {
     const url = new URL(req.url), origin = req.headers.get('origin'), from = req.headers.get('cf-connecting-ip') || 'local', ip = addrKey(from);
-    const allowed = env.DEV ? [ORIGIN, DEV_ORIGIN] : [ORIGIN];
-    const cors = { Vary: 'Origin', ...(allowed.includes(origin) ? {
+    // DEV (wrangler dev only): any localhost port may call, e.g. docs/ served on 8101
+    const allowed = origin === ORIGIN || (!!env.DEV && /^http:\/\/localhost:\d+$/.test(origin ?? ''));
+    const cors = { Vary: 'Origin', ...(allowed ? {
       'Access-Control-Allow-Origin': origin, 'Access-Control-Allow-Methods': 'GET, POST, DELETE, OPTIONS',
       'Access-Control-Allow-Headers': 'Authorization, Content-Type', 'Access-Control-Max-Age': '600',
     } : {}) };
@@ -331,7 +332,8 @@ export const app = {
     };
     const fail = r => send(r.status, { error: r.message, ...(r.run ? { run: r.run } : {}) }, r.retry ? { 'Retry-After': String(r.retry) } : {});
     const accounts = env.ACCOUNTS.get(env.ACCOUNTS.idFromName('accounts'));
-    const human = token => turnstile(token, env.TURNSTILE_SECRET, from, env.DEV ? ['whyform.pages.dev', 'localhost'] : ['whyform.pages.dev']);
+    // DEV: Cloudflare's always-pass test secret answers with the hostname example.com
+    const human = token => turnstile(token, env.TURNSTILE_SECRET, from, env.DEV ? ['whyform.pages.dev', 'localhost', 'example.com'] : ['whyform.pages.dev']);
     const body = async () => {
       if (Number(req.headers.get('content-length')) > MAX_BODY) return no(413, `Request over ${MAX_BODY / 1024} KB.`);
       const text = await readBody(req);
@@ -344,7 +346,7 @@ export const app = {
       }
     };
 
-    if (origin !== null && !allowed.includes(origin)) return send(403, { error: 'This origin may not call the Whyform API.' });
+    if (origin !== null && !allowed) return send(403, { error: 'This origin may not call the Whyform API.' });
     if (req.method === 'OPTIONS') return send(204, null);
     if (url.pathname === '/api/health' && req.method === 'GET') {
       if (Date.now() - health.at >= HEALTH_MS) health = { at: Date.now(), body: { ok: true, ...(await accounts.status()) } };

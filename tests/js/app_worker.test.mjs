@@ -68,6 +68,9 @@ test('health is public; CORS allows only whyform.pages.dev, and localhost:8790 o
   }
   const dev = fake({ env: { DEV: '1' } });
   assert.equal((await api(dev.env, 'GET', '/api/health', { origin: 'http://localhost:8790' })).headers.get('access-control-allow-origin'), 'http://localhost:8790');
+  for (const o of ['http://localhost:8101', 'http://localhost:8790']) assert.equal((await api(dev.env, 'GET', '/api/health', { origin: o })).headers.get('access-control-allow-origin'), o);
+  assert.equal((await api(f.env, 'GET', '/api/health', { origin: 'http://localhost:8101' })).status, 403); // never without DEV
+  for (const o of ['https://localhost:8101', 'http://localhost:8101.evil.example', 'http://evil.example']) assert.equal((await api(dev.env, 'GET', '/api/health', { origin: o })).status, 403, o);
   const pre = await api(f.env, 'OPTIONS', '/api/runs');
   assert.equal(pre.status, 204);
   assert.match(pre.headers.get('access-control-allow-headers'), /Authorization/);
@@ -339,6 +342,10 @@ test('Turnstile: a token solved on another hostname is refused; localhost only w
     assert.equal((await start(f.env, code)).status, 403);
     const dev = fake({ env: { DEV: '1' } });
     assert.equal((await start(dev.env, await dev.invite())).status, 201);
+    host = 'example.com'; // what Cloudflare's test secret answers: DEV only
+    assert.equal((await start(f.env, code)).status, 403);
+    const dev2 = fake({ env: { DEV: '1' } });
+    assert.equal((await start(dev2.env, await dev2.invite())).status, 201);
   } finally {
     host = 'whyform.pages.dev';
   }

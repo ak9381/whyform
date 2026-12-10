@@ -442,7 +442,7 @@ class LiveGate(unittest.TestCase):
         keys = re.findall(r"TURNSTILE_SITE_KEY = '([^']+)'", js)
         self.assertEqual(len(keys), 1)
         self.assertIn('const TEST_KEY = /^[123]x0{20}[A-F]{2}$/.test(TURNSTILE_SITE_KEY);', js)
-        self.assertIn('if (TEST_KEY || !(await turnstileReady())', js)
+        self.assertIn('if ((TEST_KEY && !LOCAL) || !(await turnstileReady())', js)
         self.assertEqual(js.count('turnstile.render('), 1)  # the one guarded call
         if live == 'true':  # a deploy needs the real site key
             self.assertNotRegex(keys[0], r'^[123]x0{20}[A-F]{2}$')

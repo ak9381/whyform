@@ -3,6 +3,7 @@
   "type": "module",
   "scripts": {
     "dev": "wrangler dev --port 8788 --var DEV:1",
+    "dev:fixture": "wrangler dev dev/fixture.js --port 8102 --var DEV:1 --var ANTHROPIC_API_KEY:fixture-no-key --var TURNSTILE_SECRET:1x0000000000000000000000000000000AA --var ADMIN_TOKEN:local-fixture-admin",
     "deploy": "wrangler deploy",
     "tail": "wrangler tail whyform-app --format json",
     "invite": "node scripts/invite.mjs"

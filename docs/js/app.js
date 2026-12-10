@@ -17,6 +17,12 @@ export const TURNSTILE_SITE_KEY = '1x00000000000000000000AA';
 const TEST_KEY = /^[123]x0{20}[A-F]{2}$/.test(TURNSTILE_SITE_KEY);
 // <html data-live="true"> at deploy, with index.html and studio.html. Until then the code form and the MCP line are off
 // in the markup and the page says so; the replay (?mock=1) needs neither.
+// Localhost only: app.html?api=http://localhost:8102 points this page at `npm run dev:fixture` in app-worker/ (recorded
+// calls, no key, no spend) and turns the live markup on. The switch is dead on any other host.
+const LOCAL = ['localhost', '127.0.0.1'].includes(location.hostname)
+  ? /^http:\/\/localhost:\d+$/.exec(new URLSearchParams(location.search).get('api') ?? '')?.[0] ?? null : null;
+const API = LOCAL ?? APP_ORIGIN;
+if (LOCAL) document.documentElement.dataset.live = 'true';
 const LIVE = document.documentElement.dataset.live === 'true';
 const BOT_FAILED = 'The bot check failed. Reload the page and try again.';
 const CAP_USD = 2.5, POLL_MS = 3000, FLY_MS = 600, GAP_MS = 250;
@@ -57,7 +63,7 @@ addEventListener('hashchange', () => { if (/[#&](a|key)=/.test(location.hash)) l
 async function api(method, path, body) {
   if (MOCK) return mock(method, path, body);
   try {
-    const r = await fetch(APP_ORIGIN + path, { method, headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${st.key || st.code}` },
+    const r = await fetch(API + path, { method, headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${st.key || st.code}` },
       body: body ? JSON.stringify(body) : undefined });
     let j = null;
     try { j = await r.json(); } catch { /* 204 or not json */ }
@@ -80,7 +86,7 @@ function turnstileReady() {
 }
 const humanSet = t => { human.token = t; if (st.run?.plan && st.sha && $('#next').hidden) foot(); }; // not once approved: the foot stays down
 async function renderHuman(el) {
-  if (TEST_KEY || !(await turnstileReady()) || !window.turnstile || human.ids[el.id] !== undefined) return;
+  if ((TEST_KEY && !LOCAL) || !(await turnstileReady()) || !window.turnstile || human.ids[el.id] !== undefined) return;
   human.ids[el.id] = window.turnstile.render(el, { sitekey: TURNSTILE_SITE_KEY, size: 'flexible', theme: 'light',
     callback: t => humanSet(t), 'expired-callback': () => humanSet(null), 'error-callback': () => humanSet(null) });
 }
@@ -736,7 +742,7 @@ async function openStudio() {
   b.disabled = true, err.textContent = '';
   let text = null;
   try {
-    const r = await fetch(`${APP_ORIGIN}/api/runs/${st.id}/graph`, { headers: { Authorization: `Bearer ${st.key || st.code}` } });
+    const r = await fetch(`${API}/api/runs/${st.id}/graph`, { headers: { Authorization: `Bearer ${st.key || st.code}` } });
     if (r.ok) text = await r.text();
     else err.textContent = (await r.json().catch(() => ({}))).error ?? 'The graph did not load. Try again.';
   } catch {
@@ -757,7 +763,7 @@ async function openStudio() {
 // The connect code: random per page load and only in this page's snippet, so the server can say "a call carrying it
 // arrived" (GET /api/mcp/seen) and nothing about anyone else's runs.
 const CONNECT = [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, '0')).join('');
-const MCP_URL = `${APP_ORIGIN}/mcp?c=${CONNECT}`;
+const MCP_URL = `${API}/mcp?c=${CONNECT}`;
 if (LIVE) document.querySelectorAll('#code, #gateGo, [data-copy]').forEach(x => { x.disabled = false; });
 $('#connect').classList.toggle('off', !LIVE);
 $('#snipCode').textContent = `claude mcp add --transport http whyform-agent ${MCP_URL}`;
@@ -780,7 +786,7 @@ let watching = false;
 async function watchConnect(until = Date.now() + 10 * 60 * 1000) {
   if (!HEX32.test(CONNECT) || Date.now() > until) return void (watching = false);
   try {
-    const r = await fetch(`${APP_ORIGIN}/api/mcp/seen?c=${CONNECT}`);
+    const r = await fetch(`${API}/api/mcp/seen?c=${CONNECT}`);
     if (r.ok && (await r.json()).seen) {
       $('#shake').classList.add('done');
       $('#shakeLine').textContent = 'Your AI client reached Whyform. Ask it to plan a food page.';
