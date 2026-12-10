@@ -10,7 +10,6 @@
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Public+Sans:wght@400..800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/whyform.css">
 <link rel="stylesheet" href="css/smart.css">
-<link rel="stylesheet" href="css/hood.css">
 <link rel="stylesheet" href="css/studio.css">
 </head>
 <body>
@@ -22,7 +21,7 @@
   </div>
   <label class="reader" title="Change the reader"><span id="readerIcon" aria-hidden="true"></span><span class="reader-w" id="readerWord" aria-hidden="true"></span><span class="sr-only">Reading</span> <select id="readerSelect"></select></label>
   <span class="spacer"></span>
-  <span class="hood-slot" id="hoodSlot"></span>
+  <a class="pill small ghost" href="show.html#hood">Under the hood</a>
   <div class="reset">
     <button class="pill small ghost" id="resetBtn" type="button" aria-expanded="false" aria-controls="resetAsk" aria-label="Start over"><span class="ic-wrap" data-icon="restart" aria-hidden="true"></span><span class="reset-w">Start over</span></button>
     <div class="reset-ask" id="resetAsk" role="dialog" aria-label="Start over?" hidden>
@@ -39,7 +38,6 @@
     <li><button type="button" data-step="brief">Brief</button></li><li><button type="button" data-step="graph">Domain<span class="rail-w"> graph</span></button></li><li><button type="button" data-step="taste">Taste</button></li><li><button type="button" data-step="reader">Reader</button></li><li><button type="button" data-step="design">Design</button></li><li><button type="button" data-step="true">Keep it true</button></li><li><button type="button" data-step="grow">Grow</button></li>
   </ol>
   <p class="step-path mono" id="stepPath" aria-hidden="true"></p>
-  <div class="hood-status-slot" id="hoodStatus"></div>
   <p class="real-label" id="realLabel" hidden></p>
 </nav>
 
@@ -282,7 +280,6 @@
   </section>
 </main>
 </div>
-<div class="hood-host" id="hoodHost"></div>
 </div>
 
 <script type="module" src="js/studio.js"></script>

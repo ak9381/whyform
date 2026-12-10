@@ -6,7 +6,7 @@ import { icon } from './icons.js';
 import { GraphCanvas, LAYERS } from './canvas.js';
 import { DesignMap } from './map.js';
 import { SmartCanvas } from './smart.js';
-import { mountHood } from './hood.js';
+import { hoodCore } from './hood.js';
 import { loadModel, modelView, modelPhrase } from './model.js';
 import { tasteGraph, tasteChips, tasteSvg, tasteRows, noPicks } from './taste.js';
 import { readOnly } from './cyguard.js';
@@ -106,7 +106,7 @@ async function boot() {
     $('#bootRetry')?.addEventListener('click', () => location.reload());
     return;
   }
-  wf.onQuery = q => { if (!q.error) try { readOnly(q.text); } catch { ran.push({ text: q.text, params: q.params }); } }; // this page's writes, for a hood mounted again
+  wf.onQuery = q => { if (!q.error) try { readOnly(q.text); } catch { ran.push({ text: q.text, params: q.params }); } }; // this page's writes, for a hood started again
   syncHood(); // before the page's first write
   wf.act('load', () => {
     const [{ n }] = wf.query('MATCH (x) RETURN count(x) AS n');
@@ -133,7 +133,7 @@ async function boot() {
   if (step === 'profile') startProfile(); else if (step === 'taste') startTaste(); else go(step); // 'taste' is saved mid-pairs
 }
 
-// ---------- Under the hood: the side screen on every step (js/hood.js). It follows the product on screen. ----------
+// ---------- Under the hood: headless here (hoodCore in js/hood.js); its screen is show.html#hood. It follows the product on screen. ----------
 let hood = null, hoodFor = null;
 const ran = [];
 const railHeight = () => document.documentElement.style.setProperty('--rail', `${$('.journey').offsetHeight}px`); // the sticky panels start below the rail
@@ -141,12 +141,9 @@ function syncHood() {
   if (hoodFor === pid()) return;
   hood?.destroy(); // shortcut: another product starts a new hood and a new log; follow the product inside hood.js if that log must be kept
   hoodFor = pid();
-  hood = mountHood($('#hoodHost'), { wf, pid: hoodFor, viewer: state.viewer, live: LIVE, bars: loadCat, ran: [...ran], onToggle: () => requestAnimationFrame(railHeight),
+  hood = hoodCore({ wf, pid: hoodFor, viewer: state.viewer, live: LIVE, bars: loadCat, ran: [...ran],
     ingredient: state.market === 'in' ? 'en:ghee' : 'en:whey-protein-isolate',
     onReset: () => { if (state.undoKey) undo(state.undoKey, false); } }); // synchronous: it runs inside the hood's own act
-  $('#hoodSlot').replaceChildren(hood.toggle);
-  $('#hoodStatus').replaceChildren(hood.status);
-  showAside();
 }
 // The action a change is logged under, in plain words.
 const SHORT = { 'en:pea-protein': 'pea', 'en:whey-protein-isolate': 'whey' };
@@ -303,7 +300,7 @@ function startBrief() {
 
 // ---------- step 2: the plan, the owner's approval, the saved run, then the graph itself ----------
 // Decisions come only from this person's clicks: nothing is decided in advance and nothing is uploaded.
-const gate = { plan: null, sha: null, brief: null, run: null, decisions: new Map(), editing: null, saved: false, pending: null, aside: null };
+const gate = { plan: null, sha: null, brief: null, run: null, decisions: new Map(), editing: null, saved: false, pending: null };
 // The open plan and its decisions live in this tab (sessionStorage, decisions keyed by the plan's sha), so a reload keeps them.
 const GATE_KEY = 'whyform.gate';
 function persist() {
@@ -447,7 +444,6 @@ function paintGate() {
     f.addEventListener('keydown', ev => { if (ev.key === 'Escape') { ev.preventDefault(); cancel(); } });
   }
   $('#gateSave').onclick = saveApprovals; // writes only what was decided; it never approves
-  showAside();
 }
 
 // One count per source and product, run when the source is set aside (or its kept decision is drawn again after a reload).
@@ -457,18 +453,6 @@ function asideOf(x) {
   if (!asides.has(key)) asides.set(key, setAside(wf, pid(), x.source));
   return asides.get(key);
 }
-// The hood's Sources block: the last set-aside, its query as sent and its answer.
-function showAside() {
-  const set = gate.plan ? planItems(gate.plan).filter(i => i.kind === 'source' && gate.decisions.get(i.item)?.decision === 'reject') : [];
-  const x = set.find(i => i.item === gate.aside) ?? set.at(-1); // after a reload: the last one still set aside
-  if (!hood || !x) return void hood?.setSources();
-  const r = asideOf(x), d = document.createElement('div');
-  d.innerHTML = `<p class="hood-action">Set aside ${esc(x.item)}</p>${r.lines.map(l => `<p class="hood-say">${esc(l)}</p>`).join('')}`
-    + (r.statement ? `<pre class="hood-cy" tabindex="0" aria-label="The query this set-aside ran">${esc(r.statement)}\n// ${esc(JSON.stringify(r.params))}</pre>
-      <p class="hood-nums">${r.n} of ${r.total} lines</p>` : r.asked ? '' : '<p class="hood-nums">No query ran.</p>');
-  hood.setSources(d);
-}
-
 const focusDecision = (item, d) => document.querySelector(`.gate-dec[data-item="${CSS.escape(item)}"] button[data-d="${d}"]`)?.focus();
 
 function stateText(item) {
@@ -490,7 +474,7 @@ function decide(item, decision) {
   save1(item, decision, '');
 }
 function save1(item, decision, note) {
-  try { record(item, decision, note); gate.editing = null; if (decision === 'reject') gate.aside = item; paintGate(); focusDecision(item, decision); }
+  try { record(item, decision, note); gate.editing = null; paintGate(); focusDecision(item, decision); }
   catch (err) { ($('.gate-ask .gate-err') || $('#gateErr')).textContent = err.message; } // next to the field
 }
 
@@ -922,7 +906,7 @@ function editError(change, msg) {
 }
 
 function doEdit(chip) {
-  if (wf.act(editName(chip), () => doEdit1(chip)) && recipeChange(chip)) hood.swapped();
+  if (wf.act(editName(chip), () => doEdit1(chip)) && recipeChange(chip)) hood.swapped().catch(() => {}); // no panel to report a failed walk in: the change itself already printed
 }
 function doEdit1(chip) {
   const change = chip.value === 'low' ? { ...chip, value: Math.round(wf.facts(pid()).mrp * 0.75) } : chip;
@@ -949,7 +933,7 @@ function doEdit1(chip) {
 function undo(key, mine = true) { // mine: false when the hood's Reset asks; it reports for itself and keeps the focus
   const story = state.stories[key];
   if (!story) return;
-  if (wf.act('undo', () => undo1(key, story, mine)) && mine && recipeChange(story.change)) hood.swapped();
+  if (wf.act('undo', () => undo1(key, story, mine)) && mine && recipeChange(story.change)) hood.swapped().catch(() => {});
 }
 function undo1(key, story, mine) {
   try {
