@@ -9,10 +9,11 @@ import { popup, tray, pathHtml } from './decide.js';
 import { icon } from './icons.js';
 
 export const APP_ORIGIN = 'https://whyform-app.told-you-so.workers.dev';
-// The one place the Turnstile site key lives. This is Cloudflare's always-pass TEST key: the owner creates the widget
-// for whyform.pages.dev and pastes its real site key here before the Pages deploy. With the test key and the real
-// TURNSTILE_SECRET on the server, every start and every MCP approval gets a 403 (BOT_FAILED below).
-export const TURNSTILE_SITE_KEY = '1x00000000000000000000AA';
+// The one place the Turnstile site key lives: the owner's widget for whyform.pages.dev (a site key is public).
+// Its secret is TURNSTILE_SECRET on the server.
+export const TURNSTILE_SITE_KEY = '0x4AAAAAAGpnByrPqE7l-xSO';
+// Localhost (?api=, below) keeps Cloudflare's always-pass TEST key: the real widget only answers on whyform.pages.dev.
+const LOCAL_SITE_KEY = '1x00000000000000000000AA';
 // Cloudflare's test keys draw a box that says "For testing only". No widget is drawn while the key is one of them.
 const TEST_KEY = /^[123]x0{20}[A-F]{2}$/.test(TURNSTILE_SITE_KEY);
 // <html data-live="true"> at deploy, with index.html and studio.html. Until then the code form and the MCP line are off
@@ -87,7 +88,7 @@ function turnstileReady() {
 const humanSet = t => { human.token = t; if (st.run?.plan && st.sha && $('#next').hidden) foot(); }; // not once approved: the foot stays down
 async function renderHuman(el) {
   if ((TEST_KEY && !LOCAL) || !(await turnstileReady()) || !window.turnstile || human.ids[el.id] !== undefined) return;
-  human.ids[el.id] = window.turnstile.render(el, { sitekey: TURNSTILE_SITE_KEY, size: 'flexible', theme: 'light',
+  human.ids[el.id] = window.turnstile.render(el, { sitekey: LOCAL ? LOCAL_SITE_KEY : TURNSTILE_SITE_KEY, size: 'flexible', theme: 'light',
     callback: t => humanSet(t), 'expired-callback': () => humanSet(null), 'error-callback': () => humanSet(null) });
 }
 function resetHuman() {
