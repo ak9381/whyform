@@ -16,7 +16,8 @@ import { metaTags, sitemapXml, robotsTxt, llmsTxt, brandKit, keywords, keywordsT
 import { STEPS, NEXT, BECAUSE, clearStale, applied } from './journey.js';
 import { hostedChip, planItems, checkDecision, approvalsJsonl, proposedChip, mappingWords, runChip, decisionLine, runEvidence, SAVED_NOTE, openedLabel, sourceChip, gateChip, notFetched, saveText, planSha, keptDecisions, NOT_FETCHED,
   FALLBACK, BUILT_TITLE, PICK_LABEL, NOT_PLAN, isPlan, link, builtFrom, builtFromHtml, designParts, setAside } from './sources.js';
-import { nice, plainName, plainError, readerName, READER_SHORT } from './labels.js';
+import { popup, tray, pathHtml as pathChips, diffHtml } from './decide.js';
+import { nice, lineName, plainName, plainError, readerName, READER_SHORT } from './labels.js';
 import { esc, recipeNotes, recipeRows, rivalNote, whyParts, pathHtml, highlights, causeHtml, barHtml, nodeCard, surfaceOf, askFirst, undoOf,
   sectionRoles, topWorry, keepSlots, recallHtml, ttSumHtml, ownNote, impactHtml, impactDefault, TRACE, traceLine } from './views.js';
 
@@ -300,7 +301,9 @@ function startBrief() {
 
 // ---------- step 2: the plan, the owner's approval, the saved run, then the graph itself ----------
 // Decisions come only from this person's clicks: nothing is decided in advance and nothing is uploaded.
-const gate = { plan: null, sha: null, brief: null, run: null, decisions: new Map(), editing: null, saved: false, pending: null };
+const gate = { plan: null, sha: null, brief: null, run: null, decisions: new Map(), saved: false, pending: null };
+// Every decision made in this browser also lands in the decision tray (decide.js). The demo mode keeps nothing.
+const trail = tray({ key: 'studio', mount: $('#trayAt'), keep: !DEMO });
 // The open plan and its decisions live in this tab (sessionStorage, decisions keyed by the plan's sha), so a reload keeps them.
 const GATE_KEY = 'whyform.gate';
 function persist() {
@@ -400,17 +403,13 @@ function paintGate() {
   $('#graphBody').after($('#tileWhyHead'), $('#tileWhy')); // so they sit below the plan
   const p = gate.plan, rows = planItems(p), left = undecided().length;
   const row = x => {
-    const ed = gate.editing?.item === x.item ? gate.editing.decision : null, now = gate.decisions.get(x.item)?.decision;
+    const now = gate.decisions.get(x.item)?.decision;
     const dead = x.kind === 'source' && notFetched(x.source);
     const eff = x.kind === 'source' && now === 'reject' ? asideOf(x) : null; // spec 8.4: what the loaded graph says this set-aside touches
-    const form = ed ? `<form class="gate-ask" data-d="${ed}"><label>${esc(ASK[ed])} <input name="note" ${ed === 'use' ? 'type="url" placeholder="https://"' : ''} autocomplete="off" required></label>
-      <button class="pill small dark" type="submit">Save</button> <button class="pill small ghost" type="button" data-cancel>Cancel</button><span class="gate-err" role="alert"></span></form>` : '';
     return `<div class="gate-dec" data-item="${esc(x.item)}">
       <span class="gate-state" aria-live="polite">${esc(stateText(x.item))}</span>
-      ${[['approve', 'Approve'], ['reject', 'Set aside'], ['use', 'Point to another source'], ['ask', 'Ask']] // "Set aside" records "reject"
-        .filter(([d]) => d !== 'use' || x.kind === 'source') // a mapping has no other source to point to
-        .map(([d, t]) => `<button class="pill small" type="button" data-d="${d}" aria-label="${t}: ${esc(x.item)}" aria-pressed="${now === d}"${ed === d ? ' aria-expanded="true"' : ''}${d === 'approve' && dead ? ' disabled' : ''}>${t}</button>`).join(' ')}
-      ${dead ? `<span class="gate-dead">${esc(NOT_FETCHED)}</span>` : ''}${form}
+      <button class="pill small${now ? '' : ' dark'}" type="button" data-open aria-haspopup="dialog" aria-label="${now ? 'Change' : 'Decide'}: ${esc(x.item)}">${now ? 'Change' : 'Decide'}</button>
+      ${dead ? `<span class="gate-dead">${esc(NOT_FETCHED)}</span>` : ''}
       ${eff ? `<p class="gate-effect">${eff.lines.map(l => `<span>${esc(l)}</span>`).join(' ')}</p>` : ''}</div>`;
   };
   $('#graphBody').innerHTML = (gate.brief ? `<blockquote class="gate-note">${esc(gate.brief.note)}</blockquote>` : '')
@@ -419,7 +418,7 @@ function paintGate() {
         <p><b>${esc(s.source_id)}</b> · ${esc(s.licence)} · ${link(s.url)} <span class="gate-chip">${esc(sourceChip(gateRun(), p, s.proposed_by))}</span></p>
         <p>${esc(s.why_this)}${s.counted ? '' : ` Not counted: the URL gave ${esc(s.fetch?.status)}, not 200.`}</p>
         ${row(rows.find(x => x.item === s.source_id))}
-        ${s.mapping ? `<details class="gate-fields"${(s.mapping.tool && s.mapping.tool !== 'none') || gate.editing?.item === `${s.source_id}.mapping` || gate.decisions.has(`${s.source_id}.mapping`) ? ' open' : ''}><summary>Fields</summary>
+        ${s.mapping ? `<details class="gate-fields"${(s.mapping.tool && s.mapping.tool !== 'none') || gate.decisions.has(`${s.source_id}.mapping`) ? ' open' : ''}><summary>Fields</summary>
           <p class="gate-map">${esc(mappingWords(s.mapping))}</p>${row(rows.find(x => x.item === `${s.source_id}.mapping`))}</details>` : ''}
       </div>`).join('')}</section>`).join('')
     + `<p class="gate-line">Nothing from this plan loads until you approve.</p>
@@ -434,15 +433,7 @@ function paintGate() {
     $('#gateStay').onclick = () => { gate.pending = null; paintGate(); };
     $('#gateStay').focus();
   } else $('#planFile').onchange = openPlan; // open another plan, or add its run.json or brief.json
-  document.querySelectorAll('.gate-dec > button').forEach(b => { b.onclick = () => decide(b.closest('.gate-dec').dataset.item, b.dataset.d); });
-  const f = $('.gate-ask');
-  if (f) {
-    const item = f.closest('.gate-dec').dataset.item, cancel = () => { gate.editing = null; paintGate(); focusDecision(item, f.dataset.d); };
-    f.querySelector('input').focus();
-    f.onsubmit = ev => { ev.preventDefault(); save1(item, f.dataset.d, f.note.value); };
-    f.querySelector('[data-cancel]').onclick = cancel;
-    f.addEventListener('keydown', ev => { if (ev.key === 'Escape') { ev.preventDefault(); cancel(); } });
-  }
+  document.querySelectorAll('.gate-dec > button[data-open]').forEach(b => { b.onclick = () => openGate(b.closest('.gate-dec').dataset.item); });
   $('#gateSave').onclick = saveApprovals; // writes only what was decided; it never approves
 }
 
@@ -453,7 +444,32 @@ function asideOf(x) {
   if (!asides.has(key)) asides.set(key, setAside(wf, pid(), x.source));
   return asides.get(key);
 }
-const focusDecision = (item, d) => document.querySelector(`.gate-dec[data-item="${CSS.escape(item)}"] button[data-d="${d}"]`)?.focus();
+const focusDecision = item => document.querySelector(`.gate-dec[data-item="${CSS.escape(item)}"] button[data-open]`)?.focus();
+const gatePath = x => [...(x.need.id ? [x.need.id] : []), x.source.source_id, ...(x.kind === 'mapping' ? [x.source.mapping.feeds_facts.join(', ') || 'no fact'] : [])];
+const hostLink = url => link(url).replace(/>[^<]*<\/a>$/, m => { try { return `>${esc(new URL(url).host)}</a>`; } catch { return m; } }); // the same checked link, its host as the words
+// The popup for one item of the opened plan. Approve records at once; set aside, point and ask take their note in the popup.
+function openGate(item) {
+  const x = planItems(gate.plan).find(i => i.item === item), now = gate.decisions.get(item)?.decision, src = x.source;
+  const dead = x.kind === 'source' && notFetched(src);
+  popup({
+    kicker: item, title: x.kind === 'mapping' ? `Fields of ${src.source_id}` : src.source_id,
+    html: `<div class="dc-src">${icon(x.kind === 'mapping' ? 'grid' : 'files')}<span class="dc-host">${hostLink(src.url)}</span><span class="gate-chip">${esc(sourceChip(gateRun(), gate.plan, src.proposed_by))}</span></div>
+      ${pathChips(gatePath(x))}
+      <details class="dc-more"><summary>Why this</summary><p>${esc(x.kind === 'mapping' ? mappingWords(src.mapping) : src.why_this)}</p><p>Licence: ${esc(src.licence)}.</p></details>
+      ${dead ? `<p class="dc-meta">${esc(NOT_FETCHED)}</p>` : ''}`,
+    actions: [['approve', 'Approve'], ['reject', 'Set aside'], ['use', 'Point to another source'], ['ask', 'Ask']] // "Set aside" records "reject"
+      .filter(([d]) => d !== 'use' || x.kind === 'source') // a mapping has no other source to point to
+      .map(([d, t]) => ({ id: d, label: t, cls: d === 'approve' && !now ? 'dark' : '', pressed: now === d, disabled: d === 'approve' && dead, ask: ASK[d], url: d === 'use' })),
+    onPick(d, note, from) {
+      record(item, d, note); // throws the gate's own words (a reason, a question, an https URL): the popup shows them and stays
+      const kept = gate.decisions.get(item);
+      trail.add({ what: x.kind === 'mapping' ? `Fields of ${src.source_id}` : src.source_id, kicker: item, decision: d, note: kept.note, at: kept.at, path: gatePath(x),
+        where: 'Kept in this tab. It counts once you save approvals.jsonl and run the approve command.' }, from);
+      paintGate();
+      setTimeout(() => focusDecision(item)); // after the popup has closed
+    },
+  });
+}
 
 function stateText(item) {
   const d = gate.decisions.get(item);
@@ -468,21 +484,11 @@ function record(item, decision, note) {
   gate.saved = false; persist();
 }
 
-// Approve records at once; reject, point and ask open an inline field in the row (no browser dialog).
-function decide(item, decision) {
-  if (ASK[decision]) { gate.editing = { item, decision }; paintGate(); return; }
-  save1(item, decision, '');
-}
-function save1(item, decision, note) {
-  try { record(item, decision, note); gate.editing = null; paintGate(); focusDecision(item, decision); }
-  catch (err) { ($('.gate-ask .gate-err') || $('#gateErr')).textContent = err.message; } // next to the field
-}
-
 const PY = 'python -m whyform.builder';
 const SAVED_HINT = () => `Saved approvals.jsonl. Next, once, in your terminal: ${PY} approve ${gate.plan.run} --from ~/Downloads/approvals.jsonl, then ${PY} import ${gate.plan.run}.`;
 function saveApprovals() {
   download('approvals.jsonl', 'application/jsonl', approvalsJsonl([...gate.decisions.values()]));
-  gate.saved = true; gate.editing = null; persist(); paintGate(); $('#gateSave').focus();
+  gate.saved = true; persist(); paintGate(); $('#gateSave').focus();
 }
 
 // A plan takes the place of the open one, with the decisions this tab kept for it (none for a plan not seen before).
@@ -490,7 +496,7 @@ function usePlan(next) {
   if (next.plan && next.sha !== gate.sha) { Object.assign(gate, { plan: next.plan, sha: next.sha, saved: false }); loadDecisions(); }
   if (next.run) gate.run = next.run;
   if (next.brief) gate.brief = next.brief;
-  gate.editing = gate.pending = null;
+  gate.pending = null;
 }
 
 // Files replace only their own kind: a run.json or brief.json joins the open plan. A different plan asks first when
@@ -978,11 +984,50 @@ function renderWhy(res, change, ctx, key) {
   if (!$('#moreSheet').hidden) closeSheet(); // a change from the sheet: show its result on the panel
   firstChange();
   if (!pick) return;
+  $('#whyList').insertAdjacentHTML('beforeend', '<button class="pill small red" type="button" id="whyReview" aria-haspopup="dialog"></button>');
+  $('#whyReview').onclick = () => reviewLines(res);
+  paintReview(res);
   why.querySelectorAll('.why-list button').forEach(b => b.addEventListener('click', () => {
     why.querySelectorAll('.why-list button').forEach(x => x.classList.toggle('dark', x === b));
     drawPath(res.lines.find(x => x.claim === b.dataset.claim), change);
   }));
   drawPath(pick, change);
+}
+// The rewritten lines are drafts (Claim.approved is false after a rewrite). Approve sets it true in the graph in this tab,
+// in the wording on screen; set aside leaves the draft. Either way the decision goes to the tray with the line's path.
+const approvedNow = () => new Set(wf.claims(pid()).filter(c => c.approved).map(c => c.key));
+function paintReview(res) {
+  const b = $('#whyReview'), ok = approvedNow(), aside = res.aside?.size ?? 0, left = res.lines.filter(l => !ok.has(l.claim)).length - aside;
+  if (!b) return;
+  b.textContent = left ? `Review ${left} line${left === 1 ? '' : 's'}` : aside ? `${res.lines.length - aside} approved, ${aside} set aside` : 'All approved';
+  b.classList.toggle('red', left > 0);
+  const stale = $('#whyList .why-note'); // "Approved, now untrue" stops being so once each of those lines is approved in its new wording
+  if (stale) stale.hidden = !res.lines.some(l => l.was_approved && !ok.has(l.claim));
+  document.querySelectorAll('#whyList button[data-claim]').forEach(x => x.classList.toggle('ok', ok.has(x.dataset.claim)));
+}
+function reviewLines(res, at = null) {
+  const ok = approvedNow(), aside = res.aside ??= new Set(); // set aside here stays out of "Approve all" until it is opened again
+  const left = res.lines.filter(l => !ok.has(l.claim) && !aside.has(l.claim)), l = at ?? left[0] ?? res.lines.find(x => aside.has(x.claim)) ?? res.lines[0];
+  const pathOf = x => x.path.map((id, i) => (i === x.path.length - 1 ? lineName(id) : nice(id))), done = ok.has(l.claim); // the path ends on the line itself
+  const log = (x, decision, from) => trail.add({ what: lineName(x.claim), kicker: x.claim, decision, before: x.before, after: x.after, path: pathOf(x),
+    where: decision === 'approve' ? 'Written to the graph in this tab: this line is approved in this wording.' : 'Left as a draft. Nothing was written.' }, from);
+  const end = () => { paintReview(res); setTimeout(() => $('#whyReview')?.focus()); };
+  popup({
+    kicker: l.claim, title: lineName(l.claim),
+    html: `${diffHtml(l.before, l.after)}${pathChips(pathOf(l))}
+      <p class="dc-pips" aria-hidden="true">${res.lines.map(x => `<i class="${ok.has(x.claim) ? 'approve' : aside.has(x.claim) ? 'reject' : ''}${x === l ? ' at' : ''}"></i>`).join('')}<span>${res.lines.indexOf(l) + 1} of ${res.lines.length}</span></p>`,
+    actions: done ? [{ id: 'close', label: 'Approved', cls: 'ghost' }]
+      : [{ id: 'approve', label: 'Approve', key: 'a', cls: 'dark' }, { id: 'reject', label: 'Set aside', key: 'sr' },
+        ...(left.length > 1 && left.includes(l) ? [{ id: 'all', label: `Approve all ${left.length}`, cls: 'ghost' }] : [])],
+    onPick(d, _, from) {
+      if (d === 'close') return end();
+      for (const x of d === 'all' ? left : d === 'approve' ? [l] : []) { wf.approve(pid(), x.claim); aside.delete(x.claim); log(x, 'approve', from); }
+      if (d === 'reject') { aside.add(l.claim); log(l, 'reject', from); }
+      const next = d === 'all' ? null : left.find(x => x !== l);
+      if (next) reviewLines(res, next); else end();
+    },
+    onClose: () => paintReview(res),
+  });
 }
 // On a wide screen the preview scrolls itself to the first rewritten line; the page around it stays put.
 function firstChange() {
