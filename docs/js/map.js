@@ -21,9 +21,12 @@ export const SLOT_COLOUR = {
   proof: 'var(--wf-plum)', delivery: 'var(--wf-ochre)', price: 'var(--wf-blue)',
 };
 
+// one step of exponential smoothing: the ring closes the same share of its gap every tauMs, whatever the frame rate
+export const ease = (cur, target, dtMs, tauMs = 90) => target + (cur - target) * Math.exp(-dtMs / tauMs);
+
 export class DesignMap {
   // dark: the smart canvas look (smart.css): plain threads that end in a family glyph (glyph(family) gives its SVG), no label column.
-  constructor(host, { onMove, onEnd, onStart, label, edges, dark, glyph, height = 700 } = {}) {
+  constructor(host, { onMove, onEnd, onStart, label, edges, dark, glyph, glide = true, height = 700 } = {}) {
     const H = this.H = height; // the drawing is 1000 wide and this tall; a host that is not 10 by 7 passes its own height so the map fills it
     this.host = host;
     this.onMove = onMove;
@@ -31,14 +34,17 @@ export class DesignMap {
     this.onStart = onStart;
     this.dark = !!dark;
     this.glyph = glyph;
+    this.still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    this.glide = glide && !this.still;
     this.svg = el('svg', { class: dark ? 'dm dm-dark' : 'dm', viewBox: `0 0 1000 ${H}`, role: 'application', tabindex: 0,
       'aria-label': label || 'Design map. Drag, or use the arrow keys, to move through the model.' }, host);
     this.gDots = el('g', { class: 'dm-dots' }, this.svg);
     this.gStrings = el('g', { class: 'dm-strings' }, this.svg);
     this.gAxes = el('g', { class: 'dm-axes' }, this.svg);
     this.gDials = el('g', { class: 'dm-dials', 'aria-hidden': 'true' }, this.svg);
+    this.trail = el('polyline', { class: 'dm-trail', 'aria-hidden': 'true' }, this.svg);
     this.cursor = el('g', { class: 'dm-cursor' }, this.svg);
-    el('circle', { r: 26, class: 'dm-halo' }, this.cursor);
+    this.halo = el('circle', { r: 26, class: 'dm-halo' }, this.cursor);
     el('circle', { r: 9, class: 'dm-core' }, this.cursor);
     this.tip = el('text', { class: 'dm-tip', x: 0, y: 0 }, this.svg);
     if (edges) { // four faint words on the map's edges: what moving that way does to the page
@@ -97,6 +103,15 @@ export class DesignMap {
     const [sx, sy] = this.toScreen(...this.pos);
     this.cursor.setAttribute('transform', `translate(${sx},${sy})`);
     if (emit) this.onMove?.(...this.pos);
+  }
+
+  // the halo pulses once: a section's layout just changed
+  tick() {
+    if (this.still) return;
+    this.halo.classList.add('dm-tick');
+    clearTimeout(this.tickT);
+    this.tickT = setTimeout(() => this.halo.classList.remove('dm-tick'), 120);
+    navigator.vibrate?.(8);
   }
 
   // strings from the cursor to the real sections behind each slot's pick
@@ -191,9 +206,39 @@ export class DesignMap {
       const sx = (ev.clientX - r.left) / r.width * 1000, sy = (ev.clientY - r.top) / r.height * this.H;
       return this.toModel(sx, sy);
     };
-    this.svg.addEventListener('pointerdown', ev => { this.svg.setPointerCapture(ev.pointerId); this.dragging = true; this.onStart?.(); this.place(...at(ev)); });
+    const finish = () => { this.ending = false; this.onEnd?.(); this.trailT = setTimeout(() => { this.pts = []; this.trail.setAttribute('points', ''); }, 600); };
+    // glide: the pointer sets a target and the ring eases to it frame by frame; onMove fires where the ring really is
+    const step = () => {
+      const now = performance.now(), dt = now - this.glideAt, [sx, sy] = this.toScreen(...this.pos), [tx, ty] = this.target;
+      this.glideAt = now;
+      let nx = ease(sx, tx, dt), ny = ease(sy, ty, dt);
+      const done = Math.hypot(tx - nx, ty - ny) < 0.5;
+      if (done) [nx, ny] = [tx, ty];
+      this.place(...this.toModel(nx, ny));
+      this.pts = [...(this.pts || []), `${nx.toFixed(1)},${ny.toFixed(1)}`].slice(-24);
+      this.trail.setAttribute('points', this.pts.join(' '));
+      this.raf = done ? 0 : requestAnimationFrame(step);
+      if (done && this.ending) finish();
+    };
+    const move = ev => {
+      const [x, y] = at(ev);
+      if (!this.glide || !this.pos) return this.place(x, y);
+      const { x0, x1, y0, y1 } = this.ext; // the target stays on the map, or the ring would never arrive
+      this.target = this.toScreen(Math.min(x1, Math.max(x0, x)), Math.min(y1, Math.max(y0, y)));
+      if (!this.raf) { this.glideAt = performance.now(); this.raf = requestAnimationFrame(step); }
+    };
+    const end = () => {
+      if (!this.dragging) return;
+      this.dragging = false; this.svg.classList.remove('dragging');
+      if (this.raf) this.ending = true; else finish(); // the ring finishes its glide, then onEnd fires once
+    };
+    this.svg.addEventListener('pointerdown', ev => {
+      if (this.ending) finish(); // a new drag began while the last one was still settling
+      clearTimeout(this.trailT);
+      this.svg.setPointerCapture(ev.pointerId); this.dragging = true; this.svg.classList.add('dragging'); this.onStart?.(); move(ev);
+    });
     this.svg.addEventListener('pointermove', ev => {
-      if (this.dragging) { this.place(...at(ev)); return; }
+      if (this.dragging) { move(ev); return; }
       const dot = ev.target.closest?.('.dm-dot');
       const p = dot && this.points.find(q => q.id === dot.dataset.id);
       if (p) {
@@ -201,7 +246,7 @@ export class DesignMap {
         this.tip.setAttribute('x', +dot.getAttribute('cx') + 8); this.tip.setAttribute('y', +dot.getAttribute('cy') - 8);
       } else this.tip.textContent = '';
     });
-    this.svg.addEventListener('pointerup', () => { if (this.dragging) { this.dragging = false; this.onEnd?.(); } });
+    for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) this.svg.addEventListener(type, end);
     this.svg.addEventListener('keydown', ev => {
       const { x0, x1, y0, y1 } = this.ext;
       const step = { ArrowLeft: [-(x1 - x0) / 40, 0], ArrowRight: [(x1 - x0) / 40, 0], ArrowUp: [0, (y1 - y0) / 40], ArrowDown: [0, -(y1 - y0) / 40] }[ev.key];

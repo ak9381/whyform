@@ -20,6 +20,7 @@
 .dm-dark .dm-dot.on { fill: var(--sc-ink); r: 4.5; }
 .dm-dark .dm-string { stroke: var(--sc-dim); stroke-width: 1; opacity: .55; }
 .dm-dark .dm-halo { fill: rgba(226, 83, 60, .12); stroke: var(--sc-hot); stroke-width: 1.6; }
+.dm-dark .dm-trail { stroke: var(--sc-hot); opacity: .5; }
 .dm-dark .dm-core { fill: var(--sc-hot); stroke: var(--sc-bg); }
 .dm-dark .dm-edge { font: calc(11px * var(--dm-k, 1.5)) var(--mono); fill: var(--sc-dim); opacity: 1; }
 .dm-dark .dm-tip { font: calc(12px * var(--dm-k, 1.5)) var(--mono); fill: var(--sc-ink); stroke: var(--sc-bg); stroke-width: calc(4px * var(--dm-k, 1.5)); }

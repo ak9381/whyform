@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { axisDial, techDial, gauge, wire, pathLines, liveLine, counted, statusLine, TEXT } from '../../docs/js/smart.js';
 import { Whyform } from '../../docs/js/engine.js';
-import { FAMILY } from '../../docs/js/map.js';
+import { FAMILY, ease } from '../../docs/js/map.js';
 import { ratio } from '../../docs/js/palette.js';
 
 const root = new URL('../../', import.meta.url);
@@ -146,4 +146,11 @@ test('counted and statusLine: every statement in a frame is counted, and "no que
   assert.throws(() => counted(wf, () => { throw new Error('x'); }));
   wf.onQuery({ ms: 0 }); // still the hood's hook after a throw
   assert.equal(hood.length, cell.queries + 2);
+});
+
+test('ease: moves toward the target, never past it, and arrives', () => {
+  let x = 0; for (let i = 0; i < 60; i++) { const nx = ease(x, 100, 16); assert.ok(nx > x && nx <= 100); x = nx; }
+  assert.ok(100 - x < 0.01);
+  assert.equal(ease(5, 5, 16), 5);
+  assert.equal(ease(0, 100, 0), 0);
 });
