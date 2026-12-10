@@ -632,6 +632,19 @@ class NightShow(unittest.TestCase):
             self.assertIn(s, html + js, s)
         self.assertIn("`Replay · Claude's plan, recorded ${day(d.recorded_at)}`", js)
 
+    def test_live_claims_are_gated(self):
+        js, html = read('docs', 'js', 'build.js'), read('docs', 'show.html')
+        self.assertEqual(js.count('Live · Claude'), 3)  # the three chips, all inside LIVE_TEXT
+        self.assertIn("health.key === true && health.dry === false", js)
+        self.assertEqual(js.count('Dry run · recorded calls'), 1)
+        self.assertNotIn('Live', js[js.index('export const DRY_TEXT'):js.index('\n', js.index('export const DRY_TEXT'))])
+        shown = re.sub(r'<template id="liveTpl">.*?</template>', '', html, flags=re.S)  # ruling: a live plan must not read as the cause of the graph
+        for s in ('Graph file from the fixed pipeline', 'Owner approval: not yet'):
+            self.assertIn(s, shown, s)
+        self.assertNotIn('Live · Claude', re.sub(r'<template id="liveTpl">.*?</template>', '', html, flags=re.S))
+        self.assertNotIn('Ask Claude', re.sub(r'<template id="liveTpl">.*?</template>', '', html, flags=re.S))
+        self.assertIn("`Replay · Claude's plan, recorded ${day(d.recorded_at)}`", js)  # the fallback keeps its label
+
     def test_word_budget(self):
         t = read('docs', 'show.html')
         for name, cap in (('build', 30), ('drag', 12), ('hood', 30), ('model', 30)):

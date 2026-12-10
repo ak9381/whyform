@@ -2,7 +2,7 @@ import { test } from 'node:test'; import assert from 'node:assert/strict'; impor
 import { Whyform } from '../../docs/js/engine.js';
 import { CLUSTERS, clusterOf, stepOf, Growth, spot, pacer, placeClusters, ROOM } from '../../docs/js/grow.js';
 import { screenOf, keyTarget, spark } from '../../docs/js/show.js';
-import { planView } from '../../docs/js/build.js';
+import { planView, modeOf, probe, runLive } from '../../docs/js/build.js';
 import { groupOf, Pulse, barHeight } from '../../docs/js/pulse.js';
 import { strip } from '../../docs/js/relatescreen.js';
 const root = new URL('../../', import.meta.url), read = p => fs.readFileSync(new URL(p, root));
@@ -126,4 +126,33 @@ test('pulse: groups, the cap, the grow block, bar heights', () => {
 test('strip: four strings, grouped thousands', () => {
   const p = new Pulse(); p.add({ text: 'Q', ms: 3.21, rows: 1 });
   assert.deepEqual(strip({ nodes: 10374, rels: 18834 }, p), ['10,374', '18,834', '1', '3.2']);
+});
+test('live mode needs a local page, a key and a real (not dry) planner', () => {
+  const ok = { ok: true, key: true, dry: false };
+  assert.equal(modeOf(ok, 'localhost'), 'live'); assert.equal(modeOf(ok, '127.0.0.1'), 'live');
+  assert.equal(modeOf(ok, 'whyform.pages.dev'), 'replay'); assert.equal(modeOf({ ...ok, dry: true }, 'whyform.pages.dev'), 'replay');
+  assert.equal(modeOf({ ...ok, dry: true }, 'localhost'), 'dry'); assert.equal(modeOf({ ok: true, key: false, dry: true }, 'localhost'), 'dry');
+  for (const h of [null, undefined, {}, { ...ok, key: false }, { ...ok, ok: false }, { ok: 'true', key: 'true', dry: false }]) assert.equal(modeOf(h, 'localhost'), 'replay');
+});
+test('no call to a local address from the public site, or without ?live=1', async () => {
+  let asked = 0; const f = async () => { asked += 1; return { ok: true, json: async () => ({}) }; };
+  assert.equal(await probe(f, 'whyform.pages.dev', '?live=1'), null); assert.equal(await probe(f, 'localhost', ''), null); assert.equal(asked, 0);
+  await probe(f, 'localhost', '?live=1'); assert.equal(asked, 1);
+  assert.equal(await probe(async () => { throw new Error('refused'); }, 'localhost', '?live=1'), null);
+});
+test('runLive: ticks, then the run; every failure is an error line, never a throw', async () => {
+  const d = JSON.parse(read('docs/data/sample-run.json')), wait = async () => {};
+  const server = replies => async (url, o) => ({ ok: true, status: 200, json: async () => replies.shift() });
+  const ticks = [];
+  const good = await runLive({}, { wait, onTick: t => ticks.push(t), fetchFn: server([{ id: 'live-20261210-010203' }, { status: 'planning', calls: 1, fetches: 4 }, { status: 'done', calls: 2, fetches: 10, run: d }]) });
+  assert.equal(good.run.plan.needs.length, 6); assert.deepEqual(ticks[0], { calls: 1, fetches: 4 });
+  assert.match((await runLive({}, { wait, fetchFn: server([{ id: 'live-20261210-010203' }, { status: 'failed', error: 'refused: the total cap is 60' }]) })).error, /total cap is 60/);
+  assert.equal(typeof (await runLive({}, { wait, fetchFn: async () => { throw new Error('down'); } })).error, 'string');
+  assert.equal((await runLive({}, { wait, fetchFn: async () => { throw new TypeError('Failed to fetch'); } })).error, 'The planner on this machine did not answer.');
+  assert.equal(typeof (await runLive({}, { wait, fetchFn: async () => ({ ok: false, status: 409, json: async () => ({ error: 'A run is in progress.' }) }) })).error, 'string');
+});
+test('a live plan whose receipt could not be read still draws, with no line to a cluster', () => {
+  const d = JSON.parse(read('docs/data/sample-run.json')); delete d.sources; delete d.pipeline_sources; delete d.recorded_at;
+  const v = planView(d); assert.equal(v.links, false); assert.equal(v.needs.length, 6);
+  assert.ok(v.needs.flatMap(n => n.sources).every(s => s.cluster === null && s.kind));
 });

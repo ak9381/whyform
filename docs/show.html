@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-live="false">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -28,7 +28,10 @@
   <section data-screen="build" hidden>
     <h1 tabindex="-1">Claude planned it. Relate grows it.</h1>
     <div class="sh-build">
-      <div class="sh-plan" id="shPlan"></div>
+      <div class="sh-plan">
+        <div id="shPlan"></div>
+        <p class="sh-chip">Owner approval: not yet</p>
+      </div>
       <div class="sh-grow" id="shGrow">
         <p class="sh-chip sh-live">Live · Relate, in this tab</p>
         <p class="sh-chip">Graph file from the fixed pipeline</p>
@@ -42,10 +45,19 @@
         <div class="sh-end" id="shEnd" hidden>
           <p id="shLine" role="status"></p>
           <a class="pill small red" id="shDesign" href="#drag">Design with it</a>
-          <button class="pill small ghost" id="shAgain" type="button">Grow again</button>
+          <button class="pill small ghost" id="shAgain" type="button" aria-label="Grow again">Again</button>
         </div>
       </div>
     </div>
+    <template id="liveTpl">
+      <form class="sh-ask">
+        <label for="shNote">Your note</label>
+        <textarea id="shNote" maxlength="600" rows="3" required></textarea>
+        <button class="pill small red" id="shAsk" type="submit">Ask Claude</button>
+        <button class="pill small ghost" id="shWatch" type="button">Watch the replay</button>
+        <p class="sh-spend" id="shTick" role="status"></p>
+      </form>
+    </template>
   </section>
   <section data-screen="drag" hidden>
     <h1 tabindex="-1" class="sr-only">Design</h1>

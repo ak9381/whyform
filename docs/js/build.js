@@ -1,5 +1,6 @@
 // The Build screen. Left: Claude's recorded plan, read from docs/data/sample-run.json and labelled a replay.
 // Right: the graph as Relate writes it in this tab, painted from the tally of its own stats.
+// With ?live=1 on this machine and scripts/live_plan.py answering, the plan is asked for now; in every other case it is the replay.
 // Importable in Node (the tests): every DOM touch is guarded.
 import { day, kindOf, TAG, sameAsPipeline } from './receipt.js';
 import { nice } from './labels.js';
@@ -13,8 +14,50 @@ import { TEXT } from './smart.js';
 const modelName = id => String(id ?? '').replace(/^claude-([a-z]+)-(\d+)-(\d+)$/, (_, m, a, b) => `${m[0].toUpperCase()}${m.slice(1)} ${a}.${b}`);
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 
+export const LOCAL = 'http://127.0.0.1:8791'; // scripts/live_plan.py
+export const LIVE_TEXT = { ready: 'Live · Claude, from this machine', planning: 'Live · Claude is planning now', done: t => `Live · Claude planned this at ${t}` };
+export const DRY_TEXT = 'Dry run · recorded calls';
+const isLocal = host => host === 'localhost' || host === '127.0.0.1';
+
+export function modeOf(health, host) {
+  if (!isLocal(host) || health?.ok !== true) return 'replay';
+  if (health.dry === true) return 'dry';
+  return health.key === true && health.dry === false ? 'live' : 'replay';
+}
+
+// No request at all unless the page is local and asked with ?live=1: a refused connection is a console error.
+export async function probe(fetchFn = fetch, host = location.hostname, search = location.search) {
+  if (!isLocal(host) || new URLSearchParams(search).get('live') !== '1') return null;
+  try {
+    const r = await fetchFn(`${LOCAL}/health`, { signal: AbortSignal.timeout(800) });
+    return r.ok ? await r.json() : null;
+  } catch { return null; }
+}
+
+// Starts one run and polls it every 2 s for at most five minutes. Never throws: { run } or { error }.
+export async function runLive(body, { fetchFn = fetch, wait = ms => new Promise(r => setTimeout(r, ms)), onTick } = {}) {
+  try {
+    const ask = async (path, init) => {
+      const r = await fetchFn(LOCAL + path, init).catch(() => { throw new Error('The planner on this machine did not answer.'); }); // not the browser's own words
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(j.error || `The planner answered ${r.status}.`);
+      return j;
+    };
+    const { id } = await ask('/plan', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    for (let i = 0; i < 150; i++) {
+      await wait(2000);
+      const s = await ask(`/runs/${id}`);
+      if (s.status === 'failed') return { error: s.error || 'The run failed.' };
+      onTick?.({ calls: s.calls, fetches: s.fetches });
+      if (s.status === 'done') return { run: s.run };
+    }
+    return { error: 'No plan after five minutes.' };
+  } catch (e) { return { error: e.message }; }
+}
+
 export function planView(d) {
-  const links = sameAsPipeline(d), byId = new Map(d.sources.map(s => [s.source_id, s]));
+  // a plan made now may come without its receipt (sources, pipeline_sources): it still draws, with no line to a cluster
+  const links = !!d.sources && !!d.pipeline_sources && sameAsPipeline(d), byId = new Map((d.sources ?? []).map(s => [s.source_id, s]));
   return {
     chip: `Replay · Claude's plan, recorded ${day(d.recorded_at)}`,
     note: d.brief.note,
@@ -37,14 +80,13 @@ export function mountPlan(host, d, chip = planView(d).chip) {
 <ol class="sh-needs" data-names tabindex="0" aria-label="Needs in the plan">
 ${v.needs.map((n, i) => `<li style="--i:${i}"><span>${esc(n.name)}</span> <span class="sh-dots">${n.sources.map(dot).join('')}</span></li>`).join('\n')}
 </ol>
-<p class="sh-spend">${esc(v.spend)}</p>
-<p class="sh-chip">Owner approval: not yet</p>`;
+<p class="sh-spend">${esc(v.spend)}</p>`;
 }
 
 if (typeof document !== 'undefined') {
   const $ = id => document.getElementById(id), host = $('shPlan');
-  fetch('data/sample-run.json').then(r => (r.ok ? r.json() : Promise.reject(new Error(r.status)))).then(d => mountPlan(host, d))
-    .catch(() => { host.innerHTML = '<p class="sh-note">The replay could not load.</p>'; });
+  const sample = () => fetch('data/sample-run.json').then(r => (r.ok ? r.json() : Promise.reject(new Error(r.status))));
+  const replay = () => sample().then(d => mountPlan(host, d)).catch(() => { host.innerHTML = '<p class="sh-note">The replay could not load.</p>'; });
 
   const stage = $('shStage'), canvas = $('shCanvas'), ctx = canvas.getContext('2d'), end = $('shEnd'), line = $('shLine'), again = $('shAgain');
   const out = { nodes: $('shNodes'), rels: $('shRels'), statements: $('shStatements') }, secs = $('shSecs');
@@ -71,21 +113,65 @@ if (typeof document !== 'undefined') {
   const frame = now => { if (draw(now) || !done) requestAnimationFrame(frame); }; // stops once the load is over and its last dots have settled
   const settled = () => { if (done) draw(Infinity); };
 
-  engine.grow(pacer()).then(wf => {
-    done = true;
-    draw(still || document.hidden ? Infinity : performance.now());
-    const c = wf.act('count', () => wf.query(COUNT)[0]);
-    line.textContent = `${n(c.nodes)} nodes · ${n(c.rels)} relationships`;
-    canvas.setAttribute('aria-label', line.textContent);
-    end.hidden = false;
-  }, () => {
-    done = true;
-    line.textContent = TEXT.failed; again.textContent = 'Try again'; $('shDesign').hidden = true;
-    canvas.setAttribute('aria-label', TEXT.failed);
-    end.hidden = false;
-  });
-  if (!still) requestAnimationFrame(frame); // under reduced motion the picture is painted once, at the end
+  let grown = false;
+  const grow = () => { // once: at once in the replay, after the plan (or the choice of the replay) when a planner answers
+    if (grown) return;
+    grown = true;
+    engine.grow(pacer()).then(wf => {
+      done = true;
+      draw(still || document.hidden ? Infinity : performance.now());
+      const c = wf.act('count', () => wf.query(COUNT)[0]);
+      line.textContent = `${n(c.nodes)} nodes · ${n(c.rels)} relationships`;
+      canvas.setAttribute('aria-label', line.textContent);
+      end.hidden = false;
+    }, () => {
+      done = true;
+      line.textContent = TEXT.failed; again.textContent = 'Try again'; again.removeAttribute('aria-label'); $('shDesign').hidden = true;
+      canvas.setAttribute('aria-label', TEXT.failed);
+      end.hidden = false;
+    });
+    if (!still) requestAnimationFrame(frame); // under reduced motion the picture is painted once, at the end
+  };
   addEventListener('resize', settled);
-  onShow('build', Object.assign(settled, { again: settled })); // back on Build, or first here after another screen loaded the graph
+  onShow('build', Object.assign(() => { grow(); settled(); }, { again: settled })); // back on Build, or first here after another screen loaded the graph
   again.addEventListener('click', () => { location.hash = '#build'; location.reload(); });
+
+  probe().then(async health => {
+    const mode = modeOf(health, location.hostname);
+    if (mode === 'replay') {
+      grow();
+      await replay();
+      if (document.documentElement.dataset.live === 'true' && !isLocal(location.hostname)) // the hosted run happens in app.html's own gate
+        host.querySelector('.sh-replay')?.insertAdjacentHTML('afterend', '<a class="pill red" href="app.html">Run it live</a>');
+      return;
+    }
+    // dry mode: the same controls and flow, and no chip that says Live
+    const text = mode === 'live' ? LIVE_TEXT : { ready: DRY_TEXT, planning: DRY_TEXT, done: () => DRY_TEXT };
+    const chip = Object.assign(document.createElement('p'), { className: `sh-chip ${mode === 'live' ? 'sh-live' : 'sh-replay'}`, textContent: text.ready });
+    host.replaceChildren(chip, $('liveTpl').content.cloneNode(true));
+    const form = host.querySelector('form'), note = $('shNote'), ask = $('shAsk'), tick = $('shTick');
+    sample().then(d => { note.value ||= d.brief.note; }, () => {});
+    let left = false; // the replay was chosen, or an error fell back to it: a run that lands later is not shown
+    const fallback = async msg => {
+      left = true;
+      await replay();
+      if (msg) { const p = Object.assign(document.createElement('p'), { className: 'sh-err', textContent: msg }); p.setAttribute('role', 'alert'); host.prepend(p); }
+      grow();
+    };
+    $('shWatch').addEventListener('click', () => fallback());
+    form.addEventListener('submit', async e => {
+      e.preventDefault();
+      if (ask.disabled) return;
+      ask.disabled = note.readOnly = true;
+      chip.textContent = text.planning;
+      const out = await runLive({ note: note.value.trim() }, { onTick: t => { tick.textContent = `${t.calls} calls · ${t.fetches} pages read`; } });
+      if (left) return;
+      if (out.error) return fallback(out.error);
+      try {
+        mountPlan(host, out.run, text.done(new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })));
+        if (mode === 'live') host.querySelector('.sh-chip').className = 'sh-chip sh-live';
+      } catch { return fallback('The plan could not be shown.'); }
+      grow();
+    });
+  });
 }

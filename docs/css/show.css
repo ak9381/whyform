@@ -34,6 +34,18 @@
 .sh-dot.not_found { background: transparent; }
 .sh-spend { margin: 0; font: 12px/1.4 var(--mono); color: var(--sc-dim); font-variant-numeric: tabular-nums; }
 .sh-dot.on { box-shadow: 0 0 0 3px rgba(79, 179, 159, .35); }
+#shPlan { display: contents; } /* its children lay out in the plan column, and the approval chip after them stays in the page's own markup */
+.sh-plan .pill { text-decoration: none; }
+/* only when a planner on this machine answers: the note, Ask Claude, Watch the replay */
+.sh-ask { align-self: stretch; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
+.sh-ask label, .sh-ask textarea, .sh-ask p { flex: 1 0 100%; }
+.sh-ask label { font: 12px/1.4 var(--mono); color: var(--sc-dim); }
+.sh-ask textarea { min-height: 96px; padding: 10px 12px; border: 1px solid var(--sc-line); border-radius: 10px; background: transparent; color: var(--sc-ink); font: 16px/1.35 var(--sans); resize: vertical; }
+.sh-ask .pill.ghost { color: var(--sc-ink); border-color: var(--sc-line); }
+.sh-ask .pill.ghost:hover { background: var(--sc-line); }
+.sh-ask .pill:disabled { opacity: .5; cursor: default; }
+.sh-ask p { min-height: 1.4em; }
+.sh-err { margin: 0; font: 13px/1.4 var(--sans); color: var(--sc-hot); }
 .sh-grow { position: relative; min-width: 0; display: flex; flex-wrap: wrap; align-content: flex-start; gap: 8px; padding: 12px; border: 1px solid var(--sc-line); border-radius: 14px; }
 /* the canvas fills its stage; the stage, not the canvas, takes the free height (a canvas's own size would feed back into the layout) */
 .sh-stage { position: relative; flex: 1 1 100%; align-self: stretch; min-height: 240px; }
@@ -97,6 +109,7 @@
   .sh [data-screen="build"]:not([hidden]) { gap: 10px; padding: 14px 12px; }
   .sh-build { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: 10px; }
   .sh-plan { gap: 8px; }
+  .sh-ask textarea { min-height: 64px; }
   .sh-note { font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
   /* one swipeable row of cards, 96px tall */
   .sh-needs { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
