@@ -34,7 +34,7 @@ Food is the pack today: a fictional brand on real Open Food Facts data, a real b
 
 **Mode: single file.** `whyform.rl` is committed (built by `python -m whyform build`). Why: a judge can copy one file and query it, with no server.
 
-**One schema, four runtimes.** One schema and the same Cypher run in the browser tab (`@relate/relate-wasm` 1.5.0 on `docs/data/graph.json`: 10,395 nodes, 23,497 relationships, where each edit and each drag is a Cypher statement), in the CLI (`relate-db` 1.5.0 on `whyform.rl`), in the MCP servers (hosted and local) and in the hosted beta's run object (built, not deployed yet). The node counts differ, and the reason is one line: the browser copy keeps 221 of 1,574 recalls.
+**One schema, four runtimes.** One schema and the same Cypher run in the browser tab (`@relate/relate-wasm` 1.5.0 on `docs/data/graph.json`: 10,395 nodes, 23,497 relationships, where each edit and each drag is a Cypher statement), in the CLI (`relate-db` 1.5.0 on `whyform.rl`), in the MCP servers (hosted and local) and in the hosted beta's run object (live). The node counts differ, and the reason is one line: the browser copy keeps 221 of 1,574 recalls.
 
 **What the graph models:**
 
@@ -114,7 +114,7 @@ Tests alone: `python -m unittest` and `npm test`. More commands: `results/DETAIL
 
 **Where a key goes.** The site, the studio, the CLI, the tests, `repro.sh` and the MCP servers need no key. Only the builder's planning step calls a model: Anthropic, `claude-opus-5-5` for the needs and `claude-sonnet-5-5` for the mappings. To run it, `pip install -r requirements-builder.txt`, copy `.env.example` to `.env` and put your key after `ANTHROPIC_API_KEY=`. `python -m whyform.builder rehearse` practises on a recording with no key (`runs/README.md`).
 
-**Hosted beta.** Status: built and tested; goes live when the owner deploys it. Food only. Claude is called only in a second Worker, `whyform-app`, with our key held as a Worker secret; a person approves each source on the page, and no tool approves. Until deploy, `app.html?mock=1` replays a plan recorded on 8 Dec 2026 with no model call. Caps, the judge route and using your own Claude over MCP: `results/DETAILS.md`.
+**Hosted beta.** Status: live with an invite code; the replay needs none. Food only. Claude is called only in a second Worker, `whyform-app`, with our key held as a Worker secret; a person approves each source on the page, and no tool approves. The replay, `app.html?mock=1`, shows a plan recorded on 8 Dec 2026 with no model call. Caps, the judge route and using your own Claude over MCP: `results/DETAILS.md`.
 
 ## Where the data lives
 

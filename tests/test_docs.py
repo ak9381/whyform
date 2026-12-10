@@ -507,7 +507,7 @@ class Template(unittest.TestCase):
 
     def test_path_copy_and_status(self):
         for s in ('Press **Swap pea for whey**', 'run **The walk** at 1 hop (0 rows) and at 8 (milk, 2 hops up), then **Across every layer**',
-                  'A drag changes layout, not words.', 'Status: built and tested; goes live when the owner deploys it.',
+                  'A drag changes layout, not words.', 'Status: live with an invite code; the replay needs none.',
                   'Whyform does not check your pack. It keeps your page and ads in step with the recipe you give it.',
                   'Nobody outside the team has used Whyform yet.', '3 import data, 5 reference only, 2 not found',
                   'Whyform hands you files: a product page as HTML, ads as CSV and text, schema, a brand kit. It does not host, and it has no visual editor.',

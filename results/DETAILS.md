@@ -188,7 +188,7 @@ Check it yourself: `node worker/smoke.mjs https://whyform-mcp.told-you-so.worker
 
 ## Hosted beta
 
-Status: built and tested; goes live when the owner deploys it.
+Status: live with an invite code; the replay needs none.
 
 New, food only. Claude is called only in a second Worker, `whyform-app`; its `/mcp` runs no model. A person approves each source on the page. Approved sources load into Relate on the server and open in the studio.
 
