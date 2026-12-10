@@ -626,7 +626,7 @@ class NightShow(unittest.TestCase):
 
     def test_shell(self):
         t = read('docs', 'show.html')
-        for s in ('<a href="#build">1 Build</a>', '<a href="#hood">2 Relate</a>', '<a href="#drag">3 Design</a>', '<a href="#model">4 Model</a>',
+        for s in ('<a href="#build">1 Build</a>', '<a href="#hood">2 Neo4j Relate live</a>', '<a href="#drag">3 Design</a>', '<a href="#model">4 Model</a>',
                   'Claude planned it. Relate grows it.', 'A small linear model, PCA, our autoencoder.'):
             self.assertIn(s, t, s)
         self.assertEqual(len(re.findall(r'<section data-screen="(build|drag|hood|model|why)"', t)), 5)
@@ -655,10 +655,10 @@ class NightShow(unittest.TestCase):
     def test_never_says(self):
         for path in self.NEW:
             t = read(*path)
-            if path[-1] == 'show.html':  # the owner's title for the Relate screen, as plain text, once; no logo, no other mention
-                self.assertEqual(t.count('Neo4j'), 1)
+            if path[-1] == 'show.html':  # the owner's names for the Relate screen (tab and title), as plain text; no logo, no other mention
+                self.assertEqual(t.count('Neo4j'), 2)
                 self.assertNotRegex(t, r'(?i)neo4j[^"<]*\.(svg|png|jpg|webp|ico)|(?i:endorsed|partner|official|certified|powered by)')
-                t = t.replace('<h1 tabindex="-1">Neo4j Relate · live graph</h1>', '', 1)
+                t = t.replace('<h1 tabindex="-1">Neo4j Relate · live graph</h1>', '', 1).replace('<a href="#hood">2 Neo4j Relate live</a>', '', 1)
             self.assertNotIn('Neo4j', t, path)
             self.assertNotRegex(t, '[–—]', path)
             if path[-1] == 'build.js':  # Task 5B: the three live chips live in LIVE_TEXT and nowhere else
