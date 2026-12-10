@@ -1,0 +1,119 @@
+{
+  "run": "food-refs-001",
+  "domain": "food",
+  "step": "plan.references",
+  "proposed_by": "claude",
+  "model": "claude-sonnet-5-5",
+  "catalogue": {
+    "pages": 163,
+    "sections": 1776
+  },
+  "picked": [
+    {
+      "section": "glossier:4",
+      "site": "glossier",
+      "pattern": "product-grid",
+      "why": "Product grid with price tags and ratings is a model for presenting a snack bar flavor lineup with quick-buy buttons.",
+      "proposed_by": "claude"
+    },
+    {
+      "section": "glossier:3",
+      "site": "glossier",
+      "pattern": "search-suggestions",
+      "why": "Search and suggestions strip helps shoppers find bars by flavor, diet or protein level.",
+      "proposed_by": "claude"
+    },
+    {
+      "section": "glossier-cloud-paint:5",
+      "site": "glossier-cloud-paint",
+      "pattern": "review-summary",
+      "why": "Review summary with star ratings is a template for social proof on snack bar taste and texture.",
+      "proposed_by": "claude"
+    },
+    {
+      "section": "glossier:14",
+      "site": "glossier",
+      "pattern": "content:risk",
+      "why": "Risk-reversal block with a price tag shows how to frame a satisfaction guarantee or free-shipping threshold.",
+      "proposed_by": "claude"
+    },
+    {
+      "section": "glossier:13",
+      "site": "glossier",
+      "pattern": "newsletter-signup",
+      "why": "Newsletter signup is a model for capturing emails for launches, flavor drops and promo codes.",
+      "proposed_by": "claude"
+    },
+    {
+      "section": "mamaearth:3",
+      "site": "mamaearth",
+      "pattern": "horizontal-rail",
+      "why": "Horizontal product rail with ratings suits browsing snack bar variety packs and bestsellers by category.",
+      "proposed_by": "claude"
+    },
+    {
+      "section": "mamaearth:12",
+      "site": "mamaearth",
+      "pattern": "stats-band",
+      "why": "Stats band with many tiles can show proof points like grams of protein, customers served and ingredient claims.",
+      "proposed_by": "claude"
+    },
+    {
+      "section": "sugar-cosmetics:3",
+      "site": "sugar-cosmetics",
+      "pattern": "review-summary",
+      "why": "Review block with ratings and many filter inputs shows how to display bulk customer reviews.",
+      "proposed_by": "claude"
+    },
+    {
+      "section": "allbirds:3",
+      "site": "allbirds",
+      "pattern": "split-hero",
+      "why": "Offer hero with a single carousel is a clean template for a lead product-led snack bar hero.",
+      "proposed_by": "claude"
+    },
+    {
+      "section": "bombay-shaving-company:9",
+      "site": "bombay-shaving-company",
+      "pattern": "feature-grid",
+      "why": "Small feature grid with cards can lay out ingredient and nutrition benefits of the bars.",
+      "proposed_by": "claude"
+    },
+    {
+      "section": "boat:6",
+      "site": "boat",
+      "pattern": "logo-wall",
+      "why": "Logo wall for credentials suits retailer and press logos like grocery chains and certifications.",
+      "proposed_by": "claude"
+    },
+    {
+      "section": "masterclass:34",
+      "site": "masterclass",
+      "pattern": "faq-accordion",
+      "why": "FAQ accordion answers objections on allergens, shelf life, shipping and subscriptions.",
+      "proposed_by": "claude"
+    }
+  ],
+  "rejected": [
+    {
+      "industry": "saas",
+      "why": "Dashboards, pricing tables and docs are built for software and do not match a physical snack product."
+    },
+    {
+      "industry": "crypto",
+      "why": "Trading and wallet layouts have no relevance to selling consumable goods."
+    },
+    {
+      "industry": "real_estate",
+      "why": "Listings and EMI calculators serve property, not low-price repeat purchase snacks."
+    },
+    {
+      "industry": "food_delivery",
+      "why": "Delivery pages focus on address search and restaurant ordering rather than selling a branded packaged product."
+    },
+    {
+      "industry": "agency",
+      "why": "Portfolio pages are only loosely relevant, since the shopper-facing product page is the priority here."
+    }
+  ]
+}

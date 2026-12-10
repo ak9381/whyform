@@ -473,11 +473,11 @@
     }
    },
    "base": {
-    "sha256": "f9998f13ebd10ca4c7ee3a23e7bc971d33d4c567efb3997b5a3d45af8280d498"
+    "sha256": "0ddc79b71723d245c983988a0b535a6892214e9ba942583ab5efb0036d69e24d"
    },
    "refused": [],
    "total": {
-    "nodes": 6282,
+    "nodes": 6283,
     "rels": 8732
    }
   },
@@ -490,7 +490,7 @@
     {
      "id": "counts",
      "ok": true,
-     "text": "Counts match the Python export: 6,282 nodes, 8,732 relationships."
+     "text": "Counts match the Python export: 6,283 nodes, 8,732 relationships."
     },
     {
      "id": "citations",

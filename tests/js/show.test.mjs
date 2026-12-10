@@ -147,7 +147,7 @@ test('pulse: groups, the cap, the grow block, bar heights', () => {
 });
 test('strip: four strings, grouped thousands', () => {
   const p = new Pulse(); p.add({ text: 'Q', ms: 3.21, rows: 1 });
-  assert.deepEqual(strip({ nodes: 10374, rels: 18834 }, p), ['10,374', '18,834', '1', '3.2']);
+  assert.deepEqual(strip({ nodes: 10395, rels: 23497 }, p), ['10,395', '23,497', '1', '3.2']);
 });
 test('logText: one line per statement', () => { assert.equal(logText('\nMATCH (n)\n  RETURN n '), 'MATCH (n) RETURN n'); });
 test('the Relate graph: real statements, a small neighbourhood, a colour per label', async () => {

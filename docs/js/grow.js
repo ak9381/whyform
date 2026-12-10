@@ -4,7 +4,7 @@ export const CLUSTERS = [
   { id: 'ingredients', name: 'Ingredients', color: '#1d7a6c', labels: ['Ingredient', 'Allergen'], source: 'off' },
   { id: 'recalls', name: 'Recalls', color: '#b5341f', labels: ['Recall'], source: 'fda' },
   { id: 'products', name: 'Products', color: '#2e58a6', labels: ['Product', 'Part', 'Fact', 'Claim', 'Loading', 'Viewer', 'Pack'], source: null },
-  { id: 'design', name: 'Design', color: '#87489c', labels: ['Site', 'Section', 'Pattern', 'Component', 'Technique', 'Tell', 'Role', 'Palette', 'Genre', 'Concern', 'Slot', 'PageSlot', 'TasteDim', 'TastePole'], source: null },
+  { id: 'design', name: 'Design', color: '#87489c', labels: ['Site', 'Section', 'Pattern', 'Component', 'ImageRole', 'Technique', 'Tell', 'Role', 'Palette', 'Genre', 'Concern', 'Slot', 'PageSlot', 'TasteDim', 'TastePole'], source: null },
   { id: 'model', name: 'Model', color: '#8a6012', labels: ['Embedding', 'Model'], source: null },
   { id: 'record', name: 'Record', color: '#6e6862', labels: ['Source', 'Approval', 'Run'], source: null },
 ];

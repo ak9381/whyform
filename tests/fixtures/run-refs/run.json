@@ -1,0 +1,13 @@
+{
+  "id": "run-refs",
+  "domain": "food",
+  "started_at": "2026-12-10T00:00:00Z",
+  "status": "new",
+  "scripted": false,
+  "model_calls": 1,
+  "models": [
+    "claude-sonnet-5-5"
+  ],
+  "builder_version": "1",
+  "fixture": "hand-written responses; not a real Claude run"
+}
