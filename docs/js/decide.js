@@ -1,5 +1,6 @@
 // decide.js: the one popup every approve moment opens, and the decision tray that keeps the trail of what was decided.
-// Used by app.html and studio.html. The trail is kept in this browser only (localStorage, one list per page). Nothing
+// Used by app.html and studio.html. The trail is kept in this browser only (localStorage, one list per page, and per run
+// on app.html). Nothing
 // here sends, uploads or approves anything by itself: a page calls popup() to ask, and tray.add() once a person answered.
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 export const WORD = { approve: 'Approved', reject: 'Set aside', ask: 'Asked', use: 'Pointed elsewhere' };
@@ -13,6 +14,14 @@ const valid = e => Boolean(e && typeof e.id === 'string' && typeof e.what === 's
 export const trailAdd = (list, e) => (!valid(e) || list.some(x => x.id === e.id) ? list : [e, ...list].slice(0, MAX));
 export function trailLoad(store, key) {
   try { const l = JSON.parse(store.getItem(key)); return Array.isArray(l) ? l.filter(valid).slice(0, MAX) : []; } catch { return []; }
+}
+// The trails this page kept under its other keys: earlier runs ("app.<run id>") and the list from before trails were
+// per run ("app"). Read-only, newest first. Nothing is moved or deleted.
+export function trailEarlier(store, key) {
+  const base = `wf.decisions.${key.split('.')[0]}`, K = `wf.decisions.${key}`;
+  let keys = [];
+  try { keys = Object.keys(store).filter(k => k !== K && (k === base || k.startsWith(`${base}.`))); } catch { /* storage blocked */ }
+  return keys.flatMap(k => trailLoad(store, k)).sort((a, b) => Date.parse(b.at) - Date.parse(a.at)).slice(0, MAX);
 }
 export const when = (iso, locale) => new Date(iso).toLocaleString(locale, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); // the reader's own time zone
 export const whoLine = (e, locale) => [e.who, e.tag, when(e.at, locale)].filter(Boolean).join(' · ');
@@ -63,13 +72,17 @@ export function popup(spec) {
 function note(spec, a) {
   const acts = dlg.querySelector('.dc-acts');
   acts.innerHTML = `<form class="dc-note" novalidate><label class="sr-only" for="dcNote">${esc(a.ask)}</label>
-    <input id="dcNote" ${a.url ? 'type="url" placeholder="https://"' : `placeholder="${esc(a.ask)}"`} maxlength="200" autocomplete="off" required>
+    <textarea id="dcNote" rows="1" ${a.url ? 'inputmode="url" placeholder="https://"' : `placeholder="${esc(a.ask)}"`} maxlength="200" autocomplete="off" required></textarea>
     <button class="pill dark" type="submit">${esc(a.label)}</button> <button class="pill ghost" type="button">Back</button></form>`;
-  const f = acts.firstChild, input = f.querySelector('input');
+  const f = acts.firstChild, input = f.querySelector('textarea'); // a textarea, so a long reason wraps and stays in view on a narrow screen
   input.focus();
-  f.onsubmit = e => { e.preventDefault(); const v = input.value.trim(); if (v) pick(spec, a, v, f.querySelector('[type=submit]')); else input.focus(); };
+  input.oninput = () => { input.style.height = 'auto'; input.style.height = `${input.scrollHeight + 2}px`; }; // grows with its text (+2: the border)
+  f.onsubmit = e => { e.preventDefault(); const v = input.value.replace(/\s+/g, ' ').trim(); if (v) pick(spec, a, v, f.querySelector('[type=submit]')); else input.focus(); };
   f.querySelector('[type=button]').onclick = () => popup(spec);
-  input.onkeydown = e => { if (e.key === 'Escape') { e.preventDefault(); popup(spec); } }; // Esc leaves the note first, then the popup
+  input.onkeydown = e => {
+    if (e.key === 'Escape') { e.preventDefault(); popup(spec); } // Esc leaves the note first, then the popup
+    if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); f.requestSubmit(); } // one line of text: Enter sends, as the input did
+  };
 }
 function pick(spec, a, text, btn) {
   const from = btn.getBoundingClientRect();
@@ -93,10 +106,11 @@ function fly(from, to, cls) {
 }
 
 // ---------- the tray: a button with a count in the page chrome, and a drawer with the trail ----------
-// key: one list per page. keep: false leaves storage alone (the studio's demo mode). Returns { add(entry, fromRect), list() }.
+// key: one list per page. keep: false leaves storage alone (the studio's demo mode). Returns { add(entry, fromRect), list(),
+// rekey(key) }: rekey moves the tray to another list (app.html: one per run), and the drawer lists the others below it.
 export function tray({ key, mount, keep = true, store = globalThis.localStorage }) {
-  const K = `wf.decisions.${key}`;
-  let list = keep ? trailLoad(store, K) : [], armed = false, added = 0, timer = 0;
+  let K = `wf.decisions.${key}`;
+  let list = keep ? trailLoad(store, K) : [], old = [], armed = false, added = 0, timer = 0;
   const btn = document.createElement('button'), drawer = document.createElement('dialog'), live = document.createElement('p');
   live.className = 'sr-only'; live.setAttribute('role', 'status');
   btn.type = 'button'; btn.className = 'pill small ghost dt-btn'; btn.setAttribute('aria-haspopup', 'dialog');
@@ -105,11 +119,13 @@ export function tray({ key, mount, keep = true, store = globalThis.localStorage 
   const save = () => { if (keep) try { store.setItem(K, JSON.stringify(list)); } catch { /* storage blocked: the trail lasts until the page closes */ } };
   const paint = () => {
     const n = list.length;
+    old = keep ? trailEarlier(store, key) : [];
     btn.innerHTML = `${TRAY}<span class="dt-w">Decisions</span><b class="dt-n">${n}</b>`;
     btn.setAttribute('aria-label', `Decision tray, ${n} decision${n === 1 ? '' : 's'}`);
     drawer.innerHTML = `<div class="dt-head"><h2 id="dtTitle" tabindex="-1">Decision trail</h2><button type="button" class="dc-x" aria-label="Close">${X}</button></div>
       <p class="dt-kept">${keep ? 'Kept in this browser. Nothing is sent.' : 'Kept until this page closes. Nothing is sent.'}</p>
-      ${n ? `<ol class="dt-list">${list.map(rowHtml).join('')}</ol><p class="dt-foot"><button type="button" class="pill small ghost" data-clear>${armed ? `Clear ${n}?` : 'Clear'}</button></p>` : '<p class="dt-empty">No decisions yet.</p>'}`;
+      ${n ? `<ol class="dt-list">${list.map(rowHtml).join('')}</ol><p class="dt-foot"><button type="button" class="pill small ghost" data-clear>${armed ? `Clear ${n}?` : 'Clear'}</button></p>` : '<p class="dt-empty">No decisions yet.</p>'}
+      ${old.length ? `<details class="dt-old"><summary>Earlier runs in this browser (${old.length})</summary><ol class="dt-list">${old.map(rowHtml).join('')}</ol></details>` : ''}`;
   };
   btn.onclick = () => { armed = false; paint(); drawer.showModal(); drawer.querySelector('h2').focus(); };
   drawer.addEventListener('click', e => {
@@ -120,12 +136,13 @@ export function tray({ key, mount, keep = true, store = globalThis.localStorage 
       (drawer.querySelector('[data-clear]') ?? drawer.querySelector('h2')).focus();
       return;
     }
-    const row = e.target.closest('.dt-row'), entry = row && list.find(x => x.id === row.dataset.id);
+    const row = e.target.closest('.dt-row'), entry = row && [...list, ...old].find(x => x.id === row.dataset.id);
     if (entry) popup({ kicker: entry.kicker, title: entry.what, html: detailHtml(entry), actions: [{ id: 'close', label: 'Close' }], onPick() {} }); // over the drawer; closing it lands back on the row
   });
   paint();
   return {
     list: () => list,
+    rekey(k) { key = k; K = `wf.decisions.${k}`; list = keep ? trailLoad(store, K) : []; armed = false; paint(); },
     add(e, from) {
       const next = trailAdd(list, { id: `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`, who: 'You', at: new Date().toISOString(), ...e });
       if (next === list) return;

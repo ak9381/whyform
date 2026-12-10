@@ -4,7 +4,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { MAX, WORD, detailHtml, diffHtml, pathHtml, rowHtml, sayLine, trailAdd, trailLoad, whoLine } from '../../docs/js/decide.js';
+import { MAX, WORD, detailHtml, diffHtml, pathHtml, rowHtml, sayLine, trailAdd, trailEarlier, trailLoad, whoLine } from '../../docs/js/decide.js';
 import { ownerEntry } from '../../docs/js/receipt.js';
 
 const read = p => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
@@ -65,7 +65,7 @@ test('honesty: the tray sends nothing, writes only its own storage key, and says
   const js = read('docs/js/decide.js');
   assert.doesNotMatch(js, /fetch\(|XMLHttpRequest|sendBeacon|WebSocket|navigator\.|\b(alert|confirm|prompt)\(/);
   assert.equal(js.match(/setItem\(/g).length, 1);
-  assert.match(js, /const K = `wf\.decisions\.\$\{key\}`;/);
+  assert.match(js, /let K = `wf\.decisions\.\$\{key\}`;/);
   assert.match(js, /keep \? 'Kept in this browser\. Nothing is sent\.' : 'Kept until this page closes\. Nothing is sent\.'/);
   assert.match(js, /who: 'You', at: new Date\(\)\.toISOString\(\), \.\.\.e/); // "You" is only the default for a click made here
   // a native modal dialog: focus stays inside and Esc closes
@@ -122,4 +122,34 @@ test('Keep it true: the Review button is not one of the line buttons (it has no 
   const js = read('docs/js/studio.js');
   assert.equal(js.match(/'\.why-list button\[data-claim\]'/g).length, 2);
   assert.doesNotMatch(js, /'\.why-list button'/);
+});
+
+test('one trail per run: a new run starts empty, earlier runs and the old shared list are kept and listed apart', () => {
+  const at = h => `2026-12-11T${h}:00:00Z`;
+  const store = { getItem(k) { return this[k] ?? null; },
+    'wf.decisions.app': JSON.stringify([entry('old', { at: at('08') })]), // from before trails were per run
+    'wf.decisions.app.run-1': JSON.stringify([entry('r1', { at: at('10') })]),
+    'wf.decisions.app.run-2': JSON.stringify([entry('r2', { at: at('11') })]),
+    'wf.decisions.app-replay': JSON.stringify([entry('replay')]), 'wf.decisions.studio': JSON.stringify([entry('studio')]), 'other': 'x' };
+  assert.deepEqual(trailLoad(store, 'wf.decisions.app.run-3'), []);
+  assert.deepEqual(trailLoad(store, 'wf.decisions.app.run-2').map(e => e.id), ['r2']);
+  assert.deepEqual(trailEarlier(store, 'app.run-2').map(e => e.id), ['r1', 'old']); // newest first; never the replay's or the studio's
+  assert.deepEqual(trailEarlier(store, 'app-replay'), []);
+  assert.deepEqual(trailEarlier(store, 'studio'), []);
+  assert.deepEqual(trailEarlier(null, 'app.x'), []);
+  const app = read('docs/js/app.js'), js = read('docs/js/decide.js');
+  assert.match(app, /const trailKey = \(\) => `app\.\$\{st\.id \?\? 'new'\}`;/);
+  assert.match(app, /tray\(\{ key: MOCK \? 'app-replay' : trailKey\(\), mount/);
+  assert.match(app, /st\.id = r\.body\.id, st\.watched = true;\n    trail\.rekey\(trailKey\(\)\);/); // a run started in this tab
+  assert.doesNotMatch(js, /removeItem|\.clear\(\)/); // old keys are never deleted
+});
+
+test('the note in the popup is a textarea that grows and wraps, so a long reason is never clipped on a narrow screen', () => {
+  const js = read('docs/js/decide.js'), css = read('docs/css/decide.css');
+  assert.match(js, /<textarea id="dcNote" rows="1" [^>]*maxlength="200"/);
+  assert.doesNotMatch(js, /<input id="dcNote"/);
+  assert.match(js, /input\.style\.height = 'auto'; input\.style\.height = `\$\{input\.scrollHeight \+ 2\}px`;/);
+  assert.match(js, /if \(e\.key === 'Enter' && !e\.isComposing\) \{ e\.preventDefault\(\); f\.requestSubmit\(\); \}/); // Enter still sends
+  assert.match(js, /input\.value\.replace\(\/\\s\+\/g, ' '\)\.trim\(\)/); // a pasted line break never reaches the note
+  assert.match(css, /\.dc-note textarea \{[^}]*min-width: 0;[^}]*resize: none;[^}]*overflow-wrap: anywhere;/);
 });

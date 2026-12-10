@@ -155,6 +155,7 @@ $('#briefForm').addEventListener('submit', async e => {
   $('#briefGo').disabled = false;
   if (r.status === 201 && UUID.test(r.body.id ?? '')) {
     st.id = r.body.id, st.watched = true;
+    trail.rekey(trailKey());
     history.replaceState(null, '', `${location.pathname}${location.search}#run=${st.id}`);
     return startPolling();
   }
@@ -512,7 +513,9 @@ svg.addEventListener('click', e => {
 });
 
 // ---------- the decision popup and the tray (decide.js) ----------
-const trail = tray({ key: MOCK ? 'app-replay' : 'app', mount: $('#trayAt') });
+// One trail per run, so a new run's tray starts empty; the replay keeps its own. Earlier runs sit below it in the drawer.
+const trailKey = () => `app.${st.id ?? 'new'}`;
+const trail = tray({ key: MOCK ? 'app-replay' : trailKey(), mount: $('#trayAt') });
 const needOf = id => st.run.plan.needs.findIndex(n => n.sources.some(s => s.source_id === id));
 const whyPath = s => [nice(st.run.plan.needs[needOf(s.source_id)].id), nice(s.source_id), ...(s.mapping?.feeds_facts.length ? [s.mapping.feeds_facts.join(', ')] : [])];
 // The source as a card: its glyph and host, what it feeds, why Claude picked it, and where this one sits in the plan.
