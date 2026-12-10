@@ -167,23 +167,16 @@ html[data-live="false"] .live-only, html[data-live="true"] .wait-only { display:
 }
 .bar .pill { white-space: nowrap; }
 @media (max-width: 420px) { .bar .logo-w { display: none; } }
+@media (max-width: 479px) { .bar a[href^="show.html"] { display: none; } } /* four pills do not fit a phone: these two are in the footer */
 
-/* ---------- judge first: the hero is the product, live, with the proof beside it ---------- */
-/* Two screens: a dark stage (the canvas tokens of smart.css) and the hood, a paper column. */
-.bar { background: #14110f; border-bottom: 1px solid #3a3531; } /* header and stage are one dark surface; the hood is the paper beside it */
+/* ---------- judge first: the hero is the product, live, on a dark stage (the canvas tokens of smart.css) ---------- */
+.bar { background: #14110f; border-bottom: 1px solid #3a3531; } /* header and stage are one dark surface */
 .bar .logo { color: #ece7e1; }
-.bar .pill.ghost, .bar .hood-toggle { background: none; color: #ece7e1; border-color: #5a534c; }
-.bar .pill.ghost:hover, .bar .hood-toggle:hover { background: #2a2521; }
-.bar .pill.dark, .bar .hood-toggle[aria-pressed="true"] { background: #ece7e1; color: #14110f; border-color: #ece7e1; }
+.bar .pill.ghost { background: none; color: #ece7e1; border-color: #5a534c; }
+.bar .pill.ghost:hover { background: #2a2521; }
+.bar .pill.dark { background: #ece7e1; color: #14110f; border-color: #ece7e1; }
 .bar :focus-visible { outline-color: #ece7e1; }
-.bar .hood-toggle:disabled { opacity: .5; cursor: default; }
 main > section.hero { max-width: none; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); }
-:root[data-hood="open"] main > section.hero { grid-template-columns: minmax(0, 62fr) minmax(0, 38fr); }
-/* the split is there from first paint where the hood opens by default, so nothing moves when it mounts */
-@media (min-width: 1280px) { :root:not([data-hood]) main > section.hero { grid-template-columns: minmax(0, 62fr) minmax(0, 38fr); } }
-.hood-wait { display: none; margin: 0; padding: 20px; gap: 6px; font: 12px/1.5 var(--mono); color: var(--wf-ink-soft); }
-.hood-wait b { font: 400 28px/1.1 var(--serif); color: var(--wf-ink); }
-@media (min-width: 1280px) { .hood-wait { display: grid; } }
 .stage { --sc-bg: #14110f; --sc-ink: #ece7e1; --sc-dim: #a39a90; --sc-line: #3a3531; --sc-hot: #e2533c; --sc-ok: #4fb39f;
   background: var(--sc-bg); color: var(--sc-ink); padding: 22px 28px 20px 40px; min-width: 0; }
 .stage :focus-visible { outline-color: var(--sc-ink); }
@@ -196,12 +189,13 @@ main > section.hero { max-width: none; padding: 0; display: grid; grid-template-
 .stage-chip, .stage-chips span { font: 500 12px/1 var(--sans); color: var(--sc-ink); border: 1px solid var(--sc-line); border-radius: 999px; padding: 6px 11px; white-space: nowrap; }
 .stage-chip::before, .stage-chips span::before { content: ''; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--sc-ok); margin-right: 8px; }
 .stage .lede { font: 400 19px/1.3 var(--sans); color: var(--sc-ink); margin: 0; text-wrap: balance; }
-.lp-tabs { display: none; }
 
 /* the canvas fills the stage: map and ring on the left with the swap under it, the page it designs on the right */
 .lp-panel .sc { padding: 0; border-radius: 0; background: none; grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); grid-template-rows: auto auto auto 1fr; gap: 0 22px;
   --sc-page-h: max(400px, calc(100svh - 362px)); }
 .lp-panel .sc-map { grid-column: 1; grid-row: 1; position: static; }
+/* the stage is the full width: the page card takes the room the side panel had, and the map stays short enough that the swap is on the first screen */
+@media (min-width: 1280px) { .lp-panel .sc { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); } #canvas:not(.sc) { width: 52%; } }
 @media (min-width: 901px) { .lp-panel .sc-host { aspect-ratio: 10 / 6.3; } } /* a little shorter than the studio's map: the pain line sits above it and the tie line still fits at 1440 by 779 */
 .lp-panel .sc-page { grid-column: 2; grid-row: 1 / span 4; }
 .lp-panel .sc-host { background: radial-gradient(120% 90% at 50% 40%, #211c18, var(--sc-bg)); border-color: #4a443e; }
@@ -228,10 +222,9 @@ main > section.hero { max-width: none; padding: 0; display: grid; grid-template-
 .lp-hop { font: 12px/1 var(--mono); color: var(--sc-dim); border: 1px dashed var(--sc-line); border-radius: 999px; padding: 7px 11px; white-space: nowrap; }
 [data-swapped="true"] #hop1 { color: var(--sc-hot); border: 1px solid var(--sc-hot); }
 [data-swapped="true"] #hop2 { color: var(--sc-bg); background: var(--sc-ok); border: 1px solid var(--sc-ok); font-weight: 500; }
-.lp-last { display: none; align-items: center; gap: 4px; margin-left: auto; }
-.lp-last .hood-status { color: var(--sc-dim); }
-.lp-last button { font: 18px/1 var(--mono); color: var(--sc-ink); background: none; border: 1px solid var(--sc-line); border-radius: 999px; width: 30px; height: 30px; cursor: pointer; }
-:root[data-hood="closed"] .lp-last { display: inline-flex; }
+.lp-last { display: inline-flex; margin-left: auto; }
+.lp-last a { font: 18px/1 var(--mono); color: var(--sc-ink); text-decoration: none; border: 1px solid var(--sc-line); border-radius: 999px; width: 30px; height: 30px; display: grid; place-items: center; }
+.lp-last a:hover { background: #2a2521; }
 .lp-out { margin-top: 12px; padding-left: 12px; border-left: 2px solid var(--sc-hot); display: grid; gap: 3px; color: var(--sc-dim); }
 .lp-out[hidden] { display: none; }
 .lp-out a { color: var(--sc-ink); text-underline-offset: 3px; }
@@ -246,13 +239,7 @@ main > section.hero { max-width: none; padding: 0; display: grid; grid-template-
 .lp-tie { font: 12.5px/1.5 var(--sans); color: var(--sc-dim); margin-top: 6px !important; }
 .lp-tie a { color: var(--sc-ink); text-underline-offset: 3px; }
 .stage-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin: 14px 0 0; }
-.hero-hood { min-width: 0; }
-/* the hood is quiet paper, one screen high with the stage; its console is preset chips and one result line until a chip is used */
-.hero-hood { background: #f5f2ed; }
-.hero-hood .hood { background: #f5f2ed; --h-wash: #ebe6df; }
-@media (min-width: 981px) { .hero-hood .hood { height: calc(100svh - 57px); } main > section.hero { min-height: calc(100svh - 57px); } }
-.hero-hood .hood:not(.lp-con) :is(.hood-label, textarea, #hoodParams, .hood-row:has([data-h="run"])) { display: none; }
-.hero-hood .hood:not(.lp-con) .hood-out:empty { display: none; }
+@media (min-width: 981px) { main > section.hero { min-height: calc(100svh - 57px); } }
 @media (prefers-reduced-motion: no-preference) { .lp-btn, .lp-hop { transition: background-color .2s, color .2s, border-color .2s; } }
 
 /* bands: one heading pattern, left aligned, the second line in red */
@@ -288,25 +275,12 @@ main > section.hero { max-width: none; padding: 0; display: grid; grid-template-
 .how-cards a > span { color: var(--wf-ink-soft); }
 
 @media (max-width: 980px) {
-  .bar .hood-toggle { display: none; } /* the tabs do this job */
   .stage { padding: 20px 16px 18px; }
   .stage-top { grid-template-columns: minmax(0, 1fr); margin-bottom: 12px; }
   .stage-side { max-width: none; padding: 0; gap: 6px; }
   .stage h1 { font-size: clamp(34px, 9.6vw, 56px); }
   .stage .lede { font-size: 17px; }
-  .lp-tabs { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--sc-line); border-radius: 999px; padding: 3px; margin-bottom: 12px; }
-  .lp-tabs button { font: 500 14px/1 var(--sans); color: var(--sc-dim); background: none; border: 0; border-radius: 999px; padding: 10px; min-height: 44px; cursor: pointer; }
-  .lp-tabs button:disabled { opacity: .5; cursor: default; }
-  .lp-last button { width: 44px; height: 44px; }
-  .lp-tabs button[aria-selected="true"] { background: var(--sc-ink); color: var(--sc-bg); }
-  .lp-last { display: inline-flex; }
-  :root[data-hood="open"] main > section.hero { grid-template-columns: minmax(0, 1fr); }
-  :root[data-hood="open"] #product { display: none; }
-  /* the hood is the second tab here, in the page, not a sheet over it */
-  .hero-hood .hood { position: static; max-height: none; z-index: auto; border-top: 0; border-radius: 0; box-shadow: none; padding-top: 4px; }
-  :root:not([data-hood="open"]) .hero-hood { display: none; }
-  .hero-hood .hood-head { position: static; }
-  .hero-hood .hood-close { display: none; }
+  .lp-last a { width: 44px; height: 44px; }
   .who-cards, .build, .how-cards { grid-template-columns: 1fr; }
   .band { padding-top: 64px !important; }
 }
@@ -321,19 +295,15 @@ main > section.hero { max-width: none; padding: 0; display: grid; grid-template-
   .lp-measured { order: 1; }
 }
 @media (max-width: 600px) {
-  /* the two hop chips stack beside the button; the last query keeps its own line, so its time is never cut */
-  .lp-swap { display: grid; grid-template-columns: auto minmax(0, 1fr); justify-items: start; gap: 4px 10px; }
+  /* the two hop chips stack beside the button; the link to the hood sits at the end of the row */
+  .lp-swap { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; justify-items: start; align-items: center; gap: 4px 10px; }
   .lp-btn { grid-row: 1 / span 2; }
   .lp-hop { grid-column: 2; font-size: 11px; padding: 4px 9px; }
-  .lp-last { grid-column: 1 / -1; grid-row: 3; justify-self: stretch; justify-content: space-between; min-width: 0; display: flex; margin-left: 0; }
-  .lp-last #lastSlot, .lp-last .hood-status { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .lp-last button { flex: none; }
+  .lp-last { grid-column: 3; grid-row: 1 / span 2; margin-left: 0; }
   .so-path { white-space: normal; font-size: 12px; }
   .lp-btn { min-height: 44px; }
   .rc { padding: 14px 14px 16px; }
 }
-#canvas:not(.sc) ~ .lp-swap .lp-last { display: none; } /* no query yet */
-.hero-hood .hood-head { background: #f5f2ed; }
 
 /* the copy count stays in view */
 .beat-n { font: 400 13px/1.4 var(--mono); color: var(--wf-ink-soft); }
@@ -372,8 +342,6 @@ main > section.hero { max-width: none; padding: 0; display: grid; grid-template-
   .rc-label { grid-column: 1; }
 }
 @media (prefers-reduced-motion: reduce) { .door { transition: none; } }
-/* the console guards matter once you type; until then the hood shows queries, not rules */
-.hero-hood .hood:not(.lp-con) .hood-say + .hood-note + .hood-note { display: none; }
 /* how: a picture of each part, taken from the studio, and its name */
 .how-cards a { border-top: 0; padding-top: 0; gap: 12px; }
 .how-cards img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 12px; border: 1px solid var(--wf-line); background: #f5f2ed; }
