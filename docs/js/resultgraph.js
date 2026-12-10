@@ -21,31 +21,32 @@ export function firstHop(wf, pid, allergen) {
 const REST = 70, ROUNDS = 200, MARGIN = 28, HEAD = 0.12; // HEAD: share of each side left empty on a first layout
 const byId = (a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
 
-// Deterministic spring layout. With no start: a circle in id order, then springs and repulsion, then shrunk to fit.
-// With a start (the last drawing's places): only the new nodes settle; the old ones never move.
+// Point p's distance to the segment s-e, and whether segments a-b and c-d cross (shared ends do not count).
+const gap = (p, s, e) => {
+  const dx = e[0] - s[0], dy = e[1] - s[1], t = Math.max(0, Math.min(1, ((p[0] - s[0]) * dx + (p[1] - s[1]) * dy) / (dx * dx + dy * dy || 1)));
+  return Math.hypot(p[0] - s[0] - t * dx, p[1] - s[1] - t * dy);
+};
+const side = (p, q, r) => Math.sign((q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]));
+const cross = (a, b, c, d) => side(a, b, c) * side(a, b, d) < 0 && side(c, d, a) * side(c, d, b) < 0;
+const CLEAR = 18; // a line keeps this far from any dot it does not join: twice the largest dot radius
+
+// Deterministic layout. With no start: a circle in id order, then springs and repulsion, then shrunk to fit.
+// With a start (the last drawing's places): the old nodes never move, and each new one is put, one at a time, at the
+// spot round a placed neighbour where its dot and lines touch no other dot or line, so the drawing shows only paths
+// Relate returned. Spring forces alone could not promise that: at some box sizes they curled a new chain across the old.
 export function layout(graph, w, h, start = new Map()) {
   const nodes = [...graph.nodes].sort(byId), n = nodes.length, pos = new Map();
   if (!n) return pos;
   if (n === 1 && !start.has(nodes[0].id)) return pos.set(nodes[0].id, [w / 2, h / 2]);
   const rels = graph.rels.filter(r => r.start_node !== r.end_node), turn = i => (2 * Math.PI * i) / n;
-  const kept = nodes.filter(v => start.has(v.id));
-  for (const v of kept) pos.set(v.id, [...start.get(v.id)]);
-  const free = nodes.filter(v => !start.has(v.id)), radius = Math.min(w, h) / 3;
-  // Springs pull with d*d/k and every pair pushes apart with k*k/d, so a linked pair rests k apart: 70, or, when the
-  // graph grows inside a drawing already scaled to its box, the mean length of the lines already drawn.
-  const drawn = rels.filter(r => start.has(r.start_node) && start.has(r.end_node)).map(r => Math.hypot(start.get(r.start_node)[0] - start.get(r.end_node)[0], start.get(r.start_node)[1] - start.get(r.end_node)[1]));
-  const k = drawn.length ? drawn.reduce((a, b) => a + b) / drawn.length : REST;
-  nodes.forEach((v, i) => {
-    if (pos.has(v.id)) return;
-    // a new node starts beside a placed neighbour when it has one, else on the circle
-    const r = kept.length && rels.find(r => (r.start_node === v.id && start.has(r.end_node)) || (r.end_node === v.id && start.has(r.start_node)));
-    const [cx, cy] = r ? start.get(r.start_node === v.id ? r.end_node : r.start_node) : [w / 2, h / 2];
-    pos.set(v.id, [cx + (r ? k / 2 : radius) * Math.cos(turn(i)), cy + (r ? k / 2 : radius) * Math.sin(turn(i))]);
-  });
-  const lo = [MARGIN, MARGIN], hi = [w - MARGIN, h - MARGIN], size = [w, h];
-  for (let round = 0; round < ROUNDS && free.length; round++) {
-    const push = new Map(free.map(v => [v.id, [0, 0]])), cool = 1 - round / ROUNDS;
-    const add = (id, x, y) => { const f = push.get(id); if (f) { f[0] += x; f[1] += y; } };
+  const size = [w, h];
+  for (const v of nodes) if (start.has(v.id)) pos.set(v.id, [...start.get(v.id)]);
+  if (pos.size) return grow(nodes, rels, pos, size);
+  const radius = Math.min(w, h) / 3, k = REST;
+  nodes.forEach((v, i) => pos.set(v.id, [w / 2 + radius * Math.cos(turn(i)), h / 2 + radius * Math.sin(turn(i))]));
+  for (let round = 0; round < ROUNDS; round++) {
+    const push = new Map(nodes.map(v => [v.id, [0, 0]])), cool = 1 - round / ROUNDS;
+    const add = (id, x, y) => { const f = push.get(id); f[0] += x; f[1] += y; };
     for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) {
       const a = pos.get(nodes[i].id), b = pos.get(nodes[j].id);
       let dx = a[0] - b[0], dy = a[1] - b[1];
@@ -59,23 +60,51 @@ export function layout(graph, w, h, start = new Map()) {
       const dx = b[0] - a[0], dy = b[1] - a[1], f = Math.hypot(dx, dy) / k;
       add(r.start_node, dx * f, dy * f); add(r.end_node, -dx * f, -dy * f);
     }
-    // grown: each side of the box pushes like a dot on the wall, so new dots turn along the free axis, not pile up on it
-    if (kept.length) for (const [id, f] of push) for (const i of [0, 1]) {
-      const p = pos.get(id)[i];
-      f[i] += (k * k) / Math.max(1, p) - (k * k) / Math.max(1, size[i] - p);
-    }
     for (const [id, [fx, fy]] of push) {
       const p = pos.get(id), len = Math.hypot(fx, fy) || 1, step = Math.min(len, 0.2 * k * cool + 0.5) / len;
       p[0] += fx * step; p[1] += fy * step;
-      if (kept.length) for (const i of [0, 1]) p[i] = Math.min(hi[i], Math.max(lo[i], p[i])); // grown: never past the margin
     }
   }
-  if (kept.length) return pos; // a grown graph: kept nodes never moved, and new ones settled inside the box
   // First layout: one scale for both axes, shrink only, into the middle of the box, so growth has room around it.
   const all = [...pos.values()], min = [0, 1].map(i => Math.min(...all.map(p => p[i])));
   const span = [0, 1].map(i => Math.max(...all.map(p => p[i])) - min[i]);
   const s = Math.min(1, ...[0, 1].filter(i => span[i] >= 1).map(i => Math.max(0, size[i] - 2 * (MARGIN + HEAD * size[i])) / span[i]));
   for (const p of all) for (const i of [0, 1]) p[i] = size[i] / 2 + (p[i] - min[i] - span[i] / 2) * s;
+  return pos;
+}
+
+// pos holds the kept nodes; adds each new one inside the margin. Line length: the mean of the lines already drawn.
+function grow(nodes, rels, pos, [w, h]) {
+  const at = r => [pos.get(r.start_node), pos.get(r.end_node)];
+  const placed = () => rels.filter(r => pos.has(r.start_node) && pos.has(r.end_node));
+  const drawn = placed().map(r => Math.hypot(...[0, 1].map(i => at(r)[0][i] - at(r)[1][i])));
+  const k = drawn.length ? drawn.reduce((a, b) => a + b) / drawn.length : REST;
+  for (let free = nodes.filter(v => !pos.has(v.id)); free.length; free = free.filter(v => !pos.has(v.id))) {
+    // next: the first new node (id order) joined to a placed one; with none, the first new node, from the box centre
+    const ends = v => rels.filter(r => r.start_node === v.id || r.end_node === v.id).map(r => (r.start_node === v.id ? r.end_node : r.start_node)).filter(id => pos.has(id) && id !== v.id);
+    const v = free.find(u => ends(u).length) ?? free[0], to = ends(v), lines = placed();
+    const anchor = to.length ? pos.get(to[0]) : [w / 2, h / 2], dots = [...pos.values()];
+    const mid = [0, 1].map(i => dots.reduce((a, p) => a + p[i], 0) / dots.length);
+    const out = Math.atan2(anchor[1] - mid[1], anchor[0] - mid[0]) || 0; // prefer heading away from the drawing
+    let best = null;
+    for (const r of [k, 0.8 * k, 1.25 * k, 0.6 * k, 1.6 * k, 0.45 * k, 2.2 * k]) for (let a = 0; a < 72; a++) {
+      const turn = (a % 2 ? 1 : -1) * Math.ceil(a / 2) * (Math.PI / 36), p = [anchor[0] + r * Math.cos(out + turn), anchor[1] + r * Math.sin(out + turn)];
+      if (p[0] < MARGIN || p[0] > w - MARGIN || p[1] < MARGIN || p[1] > h - MARGIN) continue;
+      let bad = 0;
+      for (const q of dots) if (Math.hypot(p[0] - q[0], p[1] - q[1]) < 2 * CLEAR) bad++;
+      for (const l of lines) if (gap(p, ...at(l)) < CLEAR) bad++;
+      for (const id of to) {
+        const q = pos.get(id);
+        for (const u of pos.keys()) if (u !== id && gap(pos.get(u), p, q) < CLEAR) bad++;
+        for (const l of lines) if (l.start_node !== id && l.end_node !== id && cross(p, q, ...at(l))) bad++;
+      }
+      // room: how far the spot is from the nearest dot or margin, so a chain heads for open space, not into a corner
+      const room = Math.min(2 * k, p[0] - MARGIN, w - MARGIN - p[0], p[1] - MARGIN, h - MARGIN - p[1], ...dots.map(q => Math.hypot(p[0] - q[0], p[1] - q[1])));
+      const cost = bad * 1e6 + Math.abs(r - k) / k + Math.abs(turn) / Math.PI - 0.6 * room / k;
+      if (!best || cost < best.cost) best = { cost, p };
+    }
+    pos.set(v.id, best ? best.p : [Math.min(w - MARGIN, Math.max(MARGIN, anchor[0])), Math.min(h - MARGIN, Math.max(MARGIN, anchor[1]))]);
+  }
   return pos;
 }
 

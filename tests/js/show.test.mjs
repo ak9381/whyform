@@ -183,17 +183,26 @@ test('the walk, drawn: milk appears only after the swap, and at more than one ho
   const a = layout(pathsAt(wf, P, h - 1), 560, 420), b = layout(pathsAt(wf, P, h), 560, 420, a);
   assert.ok(b.size > a.size, `${a.size} -> ${b.size}`);
   for (const [id, xy] of a) assert.deepEqual(b.get(id), xy);
-  // and the grown picture reads as the path Relate returned: no line passes within a dot's radius (9) of a third dot
+  // and the grown picture reads as the path Relate returned, at any box: no line passes within a dot's radius (9) of a
+  // third dot, and no two lines cross
   const g = pathsAt(wf, P, h), near = (p, s, e) => {
     const dx = e[0] - s[0], dy = e[1] - s[1], t = Math.max(0, Math.min(1, ((p[0] - s[0]) * dx + (p[1] - s[1]) * dy) / (dx * dx + dy * dy)));
     return Math.hypot(p[0] - s[0] - t * dx, p[1] - s[1] - t * dy);
   };
-  for (const [w, ht] of [[560, 420], [343, 260]]) {
-    const pos = layout(g, w, ht, layout(pathsAt(wf, P, h - 1), w, ht));
+  const side = (p, q, r) => Math.sign((q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]));
+  const sizes = [[560, 420], [343, 260], [520, 600], [540, 520], [544, 520], [480, 300], [488, 520], [504, 610], [800, 200]];
+  for (let w = 360; w <= 1100; w += 74) for (let ht = 220; ht <= 820; ht += 60) sizes.push([w, ht]);
+  for (const [w, ht] of sizes) {
+    const pos = layout(g, w, ht, layout(pathsAt(wf, P, h - 1), w, ht)), ends = r => [pos.get(r.start_node), pos.get(r.end_node)];
     for (const r of g.rels) for (const n of g.nodes) {
       if (n.id === r.start_node || n.id === r.end_node) continue;
-      const d = near(pos.get(n.id), pos.get(r.start_node), pos.get(r.end_node));
+      const d = near(pos.get(n.id), ...ends(r));
       assert.ok(d > 9, `${w}x${ht}: ${r.type} line ${d.toFixed(1)} px from ${n.properties.id}`);
+    }
+    for (const r of g.rels) for (const q of g.rels) {
+      if ([r.start_node, r.end_node].some(id => id === q.start_node || id === q.end_node)) continue;
+      const [a, b] = ends(r), [c, d] = ends(q);
+      assert.ok(!(side(a, b, c) * side(a, b, d) < 0 && side(c, d, a) * side(c, d, b) < 0), `${w}x${ht}: ${r.type} crosses ${q.type}`);
     }
   }
 });
