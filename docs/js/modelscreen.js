@@ -4,7 +4,7 @@ import { onShow, P } from './show.js';
 import { loadModel, decode, encode, modelView, modelPhrase } from './model.js';
 import { DesignMap } from './map.js';
 import { fmtMs } from './hood.js';
-import { nice } from './labels.js';
+import { nice, plainName } from './labels.js';
 import { readSection } from './refgraph.js';
 import { wireframeNode } from './wireframe.js';
 
@@ -15,7 +15,7 @@ const NEAR = 'MATCH (e:Embedding {model: $model}) WITH e, point.distance(e.loc, 
 // What the model guesses at a point, beside what the switches say. model: one market's entry of latent.json.
 const stateAt = (model, xy, on) => {
   const p = decode(model, ...xy);
-  return { xy, guesses: model.techniques.map(id => ({ id, name: nice(id), p: p[id], on: on.has(id) })) };
+  return { xy, guesses: model.techniques.map(id => ({ id, name: plainName(id), p: p[id], on: on.has(id) })) };
 };
 export const modelState = (model, on) => stateAt(model, encode(model, on), on);
 
@@ -40,7 +40,7 @@ if (typeof document !== 'undefined') onShow('model', async wf => {
 
   const on = new Set();
   const ui = m.techniques.map((id, i) => {
-    const li = make('li'), b = make('button', { type: 'button', textContent: nice(id), title: id }), bar = make('span', { className: 'md-bar' });
+    const li = make('li'), b = make('button', { type: 'button', textContent: plainName(id), title: id }), bar = make('span', { className: 'md-bar' });
     bar.setAttribute('role', 'img');
     b.addEventListener('click', () => { on.has(id) ? on.delete(id) : on.add(id); fromSwitches(); });
     li.append(b, bar); rows.append(li);

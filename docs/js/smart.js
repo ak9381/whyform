@@ -3,7 +3,7 @@
 
 import { DesignMap } from './map.js';
 import { NEUTRAL, decode, renderPage } from './page.js';
-import { nice, patternName, slotName } from './labels.js';
+import { nice, plainName, patternName, slotName } from './labels.js';
 import { recipeNotes, keepSlots, esc } from './views.js';
 import { OPEN, readPicks, sectionOf } from './refgraph.js';
 import { wireframeNode } from './wireframe.js';
@@ -24,7 +24,7 @@ export const TEXT = {
 // decoded: Whyform.decodeAt(), technique id to likelihood. The readout under the map is the top one.
 export function techDial(decoded) {
   const top = Object.entries(decoded || {}).sort((a, b) => b[1] - a[1])[0];
-  return top ? { text: `${nice(top[0])} ${Math.round(top[1] * 100)}%`, value: top[1] } : null;
+  return top ? { text: `${plainName(top[0])} ${Math.round(top[1] * 100)}%`, value: top[1], id: top[0] } : null;
 }
 
 // How far a section moved since the drag began: how many of its 3 nearest real sections are new, hot when the pattern changed.
@@ -51,7 +51,7 @@ export function pathLines(slot, pick, driver) {
   if (!near) return [];
   const [site, ord] = near.id.split(':');
   const out = [`Picked by: ring → ${near.site ?? site} section ${+ord + 1} → ${patternName(pick.pattern)} → ${slot}`];
-  if (driver && driver.push > 0) out.push(`Fits your taste: ${nice(driver.dim)} → ${nice(driver.technique)} → ${driver.sections} sections like this`);
+  if (driver && driver.push > 0) out.push(`Fits your taste: ${nice(driver.dim)} → ${plainName(driver.technique)} → ${driver.sections} sections like this`);
   return out;
 }
 
@@ -284,7 +284,7 @@ export class SmartCanvas {
     this.map.strings(design);
     // readouts sit under the map, never on the ring: what the model reads here, and how many sections differ from where the drag began
     const tech = narrow() ? null : techDial(cell.decoded);
-    this.el.read.innerHTML = `${tech ? `<span title="Model reads">${esc(tech.text)}</span>` : ''}${moved.length ? `<b>${changedLine(moved.length)}</b>` : ''}`;
+    this.el.read.innerHTML = `${tech ? `<span title="Model reads: ${esc(tech.id)}">${esc(tech.text)}</span>` : ''}${moved.length ? `<b>${changedLine(moved.length)}</b>` : ''}`;
 
     const ms = performance.now() - t0;
     this.el.state.textContent = !this.moved ? (still() ? TEXT.readyStill : TEXT.ready)
