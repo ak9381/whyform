@@ -183,6 +183,19 @@ test('the walk, drawn: milk appears only after the swap, and at more than one ho
   const a = layout(pathsAt(wf, P, h - 1), 560, 420), b = layout(pathsAt(wf, P, h), 560, 420, a);
   assert.ok(b.size > a.size, `${a.size} -> ${b.size}`);
   for (const [id, xy] of a) assert.deepEqual(b.get(id), xy);
+  // and the grown picture reads as the path Relate returned: no line passes within a dot's radius (9) of a third dot
+  const g = pathsAt(wf, P, h), near = (p, s, e) => {
+    const dx = e[0] - s[0], dy = e[1] - s[1], t = Math.max(0, Math.min(1, ((p[0] - s[0]) * dx + (p[1] - s[1]) * dy) / (dx * dx + dy * dy)));
+    return Math.hypot(p[0] - s[0] - t * dx, p[1] - s[1] - t * dy);
+  };
+  for (const [w, ht] of [[560, 420], [343, 260]]) {
+    const pos = layout(g, w, ht, layout(pathsAt(wf, P, h - 1), w, ht));
+    for (const r of g.rels) for (const n of g.nodes) {
+      if (n.id === r.start_node || n.id === r.end_node) continue;
+      const d = near(pos.get(n.id), pos.get(r.start_node), pos.get(r.end_node));
+      assert.ok(d > 9, `${w}x${ht}: ${r.type} line ${d.toFixed(1)} px from ${n.properties.id}`);
+    }
+  }
 });
 test('layout: deterministic, inside the box, safe on 0 and 1 node', async () => {
   const wf = await shared(), g = pathsAt(wf, 'daybreak-bar-us', 8);

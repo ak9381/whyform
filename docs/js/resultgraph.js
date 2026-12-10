@@ -42,7 +42,7 @@ export function layout(graph, w, h, start = new Map()) {
     const [cx, cy] = r ? start.get(r.start_node === v.id ? r.end_node : r.start_node) : [w / 2, h / 2];
     pos.set(v.id, [cx + (r ? k / 2 : radius) * Math.cos(turn(i)), cy + (r ? k / 2 : radius) * Math.sin(turn(i))]);
   });
-  const lo = [MARGIN, MARGIN], hi = [w - MARGIN, h - MARGIN];
+  const lo = [MARGIN, MARGIN], hi = [w - MARGIN, h - MARGIN], size = [w, h];
   for (let round = 0; round < ROUNDS && free.length; round++) {
     const push = new Map(free.map(v => [v.id, [0, 0]])), cool = 1 - round / ROUNDS;
     const add = (id, x, y) => { const f = push.get(id); if (f) { f[0] += x; f[1] += y; } };
@@ -59,16 +59,21 @@ export function layout(graph, w, h, start = new Map()) {
       const dx = b[0] - a[0], dy = b[1] - a[1], f = Math.hypot(dx, dy) / k;
       add(r.start_node, dx * f, dy * f); add(r.end_node, -dx * f, -dy * f);
     }
+    // grown: each side of the box pushes like a dot on the wall, so new dots turn along the free axis, not pile up on it
+    if (kept.length) for (const [id, f] of push) for (const i of [0, 1]) {
+      const p = pos.get(id)[i];
+      f[i] += (k * k) / Math.max(1, p) - (k * k) / Math.max(1, size[i] - p);
+    }
     for (const [id, [fx, fy]] of push) {
       const p = pos.get(id), len = Math.hypot(fx, fy) || 1, step = Math.min(len, 0.2 * k * cool + 0.5) / len;
       p[0] += fx * step; p[1] += fy * step;
-      if (kept.length) for (const i of [0, 1]) p[i] = Math.min(hi[i], Math.max(lo[i], p[i])); // grown: settle inside the box
+      if (kept.length) for (const i of [0, 1]) p[i] = Math.min(hi[i], Math.max(lo[i], p[i])); // grown: never past the margin
     }
   }
   if (kept.length) return pos; // a grown graph: kept nodes never moved, and new ones settled inside the box
   // First layout: one scale for both axes, shrink only, into the middle of the box, so growth has room around it.
   const all = [...pos.values()], min = [0, 1].map(i => Math.min(...all.map(p => p[i])));
-  const span = [0, 1].map(i => Math.max(...all.map(p => p[i])) - min[i]), size = [w, h];
+  const span = [0, 1].map(i => Math.max(...all.map(p => p[i])) - min[i]);
   const s = Math.min(1, ...[0, 1].filter(i => span[i] >= 1).map(i => Math.max(0, size[i] - 2 * (MARGIN + HEAD * size[i])) / span[i]));
   for (const p of all) for (const i of [0, 1]) p[i] = size[i] / 2 + (p[i] - min[i] - span[i] / 2) * s;
   return pos;
