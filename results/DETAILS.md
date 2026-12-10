@@ -28,39 +28,41 @@ Nobody outside the team has used Whyform yet. Three ways to try your own:
 
 ## The graph, counted
 
-**Counts in the browser export (10,374 nodes, 18,834 relationships).** A node with two labels counts under each. The store `whyform.rl` also keeps every recall record (see the layer table in the README). Under the hood counts the tab as it is now, so the number grows: 11,375 nodes once the 1,000 real bars and their shared supplier part are loaded (1,001 nodes), and 11,376 in the studio, where a saved taste adds one `Client` node. The header says so ("with 1,001 real-bar nodes and 1 taste node").
+**Counts in the browser export (10,394 nodes, 23,485 relationships).** A node with two labels counts under each. The store `whyform.rl` also keeps every recall record (see the layer table in the README). Under the hood counts the tab as it is now, so the number grows: 11,395 nodes once the 1,000 real bars and their shared supplier part are loaded (1,001 nodes), and 11,396 in the studio, where a saved taste adds one `Client` node. The header says so ("with 1,001 real-bar nodes and 1 taste node").
 
 | Node label | Count | Relationship type | Count |
 |---|---|---|---|
 | `Ingredient` | 5,895 | `IS_A` | 6,348 |
-| `Section` | 1,876 | `STYLED_WITH` | 2,404 |
-| `Embedding` | 1,843 | `OF_MODEL` | 1,893 |
-| `Recall` | 221 | `HAS` | 1,876 |
-| `Site` | 179 | `IS` | 1,876 |
-| `Fact` | 58 | `EMBEDS` | 1,843 |
+| `Section` | 1,876 | `HAS_ELEMENT` | 3,323 |
+| `Embedding` | 1,843 | `STYLED_WITH` | 2,404 |
+| `Recall` | 221 | `OF_MODEL` | 1,893 |
+| `Site` | 179 | `HAS` | 1,876 |
+| `Fact` | 58 | `IS` | 1,876 |
+| `Component` | 53 | `EMBEDS` | 1,843 |
 | `Loading` | 50 | `LISTS` | 1,663 |
-| `Pattern` | 43 | `CITED_IN` | 221 |
-| `Claim` | 40 | `USES` | 116 |
-| `Component` | 37 | `UNDECLARED` | 112 |
-| `Technique` | 28 | `CARRIES` | 76 |
-| `Tell` | 25 | `USES_COMPONENT` | 70 |
-| `Allergen` | 13 | `FOR` | 50 |
-| `Role` | 12 | `SERVES` | 43 |
-| `TastePole` | 12 | `IN_PACK` | 40 |
-| `PageSlot` | 7 | `DERIVES_FROM` | 38 |
-| `Palette` | 7 | `CONTAINS` | 31 |
-| `Concern` | 6 | `WORRIES` | 24 |
-| `TasteDim` | 6 | `ANSWERED_BY` | 22 |
-| `Product` | 4 | `FITS` | 21 |
-| `Viewer` | 4 | `POLE` | 12 |
+| `Pattern` | 43 | `SHOWS` | 1,328 |
+| `Claim` | 40 | `CITED_IN` | 221 |
+| `Technique` | 28 | `USES` | 116 |
+| `Tell` | 25 | `UNDECLARED` | 112 |
+| `Allergen` | 13 | `CARRIES` | 76 |
+| `Role` | 12 | `USES_COMPONENT` | 70 |
+| `TastePole` | 12 | `FOR` | 50 |
+| `PageSlot` | 7 | `SERVES` | 43 |
+| `Palette` | 7 | `IN_PACK` | 40 |
+| `Concern` | 6 | `DERIVES_FROM` | 38 |
+| `TasteDim` | 6 | `CONTAINS` | 31 |
+| `ImageRole` | 4 | `WORRIES` | 24 |
+| `Product` | 4 | `ANSWERED_BY` | 22 |
+| `Viewer` | 4 | `FITS` | 21 |
 | `Approval` | 3 | `NAMES` | 12 |
-| `Source` | 3 | `FROM_SOURCE` | 8 |
-| `Genre` | 2 | `SERVES_ROLE` | 7 |
+| `Source` | 3 | `POLE` | 12 |
+| `Genre` | 2 | `FROM_SOURCE` | 8 |
 | `Model` | 2 | `FOR_GENRE` | 7 |
-| `Part` | 2 | `SUGGESTS` | 7 |
-| `Pack` | 1 | `AVOIDS` | 3 |
-| `Run` | 1 | `DECIDED` | 3 |
-| `Slot` | 1 | `IMPORTED` | 3 |
+| `Part` | 2 | `SERVES_ROLE` | 7 |
+| `Pack` | 1 | `SUGGESTS` | 7 |
+| `Run` | 1 | `AVOIDS` | 3 |
+| `Slot` | 1 | `DECIDED` | 3 |
+| | | `IMPORTED` | 3 |
 | | | `OF` | 3 |
 | | | `COMPETES_WITH` | 2 |
 
@@ -230,7 +232,7 @@ python -m whyform design daybreak-bar-us student '{"density":0.9,"signal":0.8}'
 | `data/catalogue/bars.json` | 1,000 Open Food Facts cereal and energy bars (real recipes, ODbL), used by the catalogue eval and the studio's catalogue button |
 | `data/demo/` | Two demo products (fictional brand "Daybreak"; real ingredient ids) |
 | `data/packs/` | Readers and their worries, taste dimensions, page slots, and which palette each taste pole suggests (`palettes.json`) |
-| `data/sections/slice.json` | Structure only for 1,876 sections on 179 public pages: page type, region, pattern id and technique ids per section. No copy, headlines or images |
+| `data/sections/slice.json` | Structure only for 1,876 sections on 179 public pages: page type, region, pattern id and technique ids per section; for the 1,776 sections with a capture file also the breakdown (box, density, role, layout id, component types and image roles with counts). No copy, headlines, labels or images |
 | `data/sections/latent.json` | The trained design models |
 | `data/sources/off-ingredients/ingredients.txt` | The Open Food Facts ingredient taxonomy at a pinned commit (ODbL) |
 | `data/sources/openfda-food-enforcement/derived.json` | Derived from 1,574 openFDA food enforcement records with "undeclared" in the reason, report dates 2023-01-04 to 2026-11-25 (public domain). The verbatim records hold free text, so they are not committed; the lock pins their sha256. Per record this file holds only the recall number, event id, class, report date, whether a list is printed, the printed tokens that equal a taxonomy name, and which fixed allergen, nut and sulphite words the reason and the other tokens hold. No reason, product description, firm, address or code text. The build and the recall eval read this file. `python scripts/fetch_sources.py --fda` re-fetches the verbatim records into a gitignored path, checks the pinned sha256 and re-derives it |
@@ -251,4 +253,4 @@ Rebuild from source, offline: `python -m whyform build && python -m whyform.expo
   - Where the time goes: the nearest-sections statement takes 16.8 ms at p50. The statement that looks up each section's site took 82.45 ms at p50 when it started from every site; starting from the section ids it takes 0.71 ms. The design-drag line above this block (`results/design-browser.json`) was measured before this change.
 - The pinned Open Food Facts file comments out the barley malt extract parent of barley malt syrup, so the walk draws no gluten from it. 17 of the 1,000 bars list it. Whyform never writes Gluten-free without a certificate, so no free-from line is affected; the allergy answer omits gluten from that ingredient. This is the upstream file's state, not a statement about any bar's label.
 - The pinned Open Food Facts file gives `en:soya` no allergen; its children, such as soya bean and soya lecithin, carry soybeans. The walk goes up, so from `en:soya` it reaches no soy. 41 of the 1,000 bars list `en:soya`. The walk reaches no soybeans on 20 of the 41 bars that list it, and 11 of those 20 declare soybeans themselves (`node scripts/pick_real_bar.mjs`, `results/real-bar/selection.json`, on the browser engine). Whyform does not add edges to the source taxonomy. In the studio, for any product with that gap, the label, the page file and the CSV then say that soya is listed and the allergen line leaves it out. The sample bar in `results/real-bar/` was picked by that script so that its walk equals its declared allergens and it earns an ad.
-- The browser graph loads more slowly since the sources were added. Measured 2026-12-08 in Node 22, median of 5 loads: the food slice (no design sections) loads in 659 ms against 408 ms before (+62%), and the full export in 2,403 ms against 2,210 ms (+9%). The design data added 38,556 bytes after that measurement: `docs/data/graph.json` is 2,321,276 bytes.
+- The browser graph loads more slowly since the sources were added. Measured 2026-12-08 in Node 22, median of 5 loads: the food slice (no design sections) loads in 659 ms against 408 ms before (+62%), and the full export in 2,403 ms against 2,210 ms (+9%). The design data added 38,556 bytes after that measurement: `docs/data/graph.json` is 2,824,471 bytes.

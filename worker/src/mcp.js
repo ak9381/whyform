@@ -12,7 +12,7 @@ const TEXT = /'(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*"|`[^`]*`|\/\/[^\n]*|\/\*[\s\S]*
 const EDITABLE = [...BASE, 'review_avg', 'review_count', 'rival_price', 'in_stock', 'name']; // engine.js EDITABLE (not exported)
 const LINES = pack.claims.map(c => c.id).sort(); // Python: mcp.LINES
 // Labels the tools never read (design and capture data): dropped so a session loads in about 0.4 s, not 2 s.
-const DROP = new Set(['Site', 'Section', 'Pattern', 'Technique', 'Embedding', 'Model', 'Loading', 'Component', 'Tell', 'Palette', 'Genre']);
+const DROP = new Set(['Site', 'Section', 'Pattern', 'Technique', 'Embedding', 'Model', 'Loading', 'Component', 'ImageRole', 'Tell', 'Palette', 'Genre']);
 
 export function slice(graph) {
   const keep = ls => !ls.some(l => DROP.has(l));

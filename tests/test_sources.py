@@ -137,7 +137,7 @@ class Citations(unittest.TestCase):
         cited = {a: p['record'] for t, a, b, p in self.rels if t == 'CITED_IN'}
         listed = [r for r in json.loads(DERIVED.read_text(encoding='utf-8')) if r['has_list']]
         self.assertEqual(sorted(p['id'] for p in recalls), sorted(r['recall_number'] for r in listed))  # size guard: export only these
-        self.assertLess(os.path.getsize(GRAPH), 2_600_000)
+        self.assertLess(os.path.getsize(GRAPH), 2_900_000)  # raised from 2.6 MB for the section breakdown (about 0.5 MB)
         for p in recalls:
             self.assertEqual(set(p), set(sources.RECALL_PROPS))
             self.assertEqual(cited[f'Recall|{p["id"]}'], p['id'])
@@ -155,12 +155,12 @@ class Citations(unittest.TestCase):
         new, pack = {'Source', 'Recall', 'Genre', 'Palette', 'Component', 'Tell', 'Run', 'Approval'}, {'Pack', 'Fact', 'Claim'}  # then the claim pack step (Task 30)
         labels = [l[0] for l, _ in self.nodes]
         first, last = min(i for i, l in enumerate(labels) if l in new), labels.index('Pack')
-        self.assertTrue(all(l in new for l in labels[first:last]) and all(l in pack for l in labels[last:]))
+        self.assertTrue(all(l in new for l in labels[first:last]) and all(l in pack | {'Component', 'ImageRole'} for l in labels[last:]))  # last: the section breakdown
         rtypes = [t for t, *_ in self.rels]
         first, last = rtypes.index('CITED_IN'), len(rtypes) - rtypes[::-1].index('IMPORTED')
         self.assertEqual(rtypes[first:last], sorted(rtypes[first:last], key=['CITED_IN', 'LISTS', 'UNDECLARED', 'FOR_GENRE', 'USES_COMPONENT',
                                                                              'SUGGESTS', 'DECIDED', 'OF', 'IMPORTED'].index))
-        self.assertEqual(set(rtypes[last:]), {'DERIVES_FROM', 'FROM_SOURCE', 'USES', 'IN_PACK'})
+        self.assertEqual(set(rtypes[last:]), {'DERIVES_FROM', 'FROM_SOURCE', 'USES', 'IN_PACK', 'HAS_ELEMENT', 'SHOWS'})
 
 
 class DerivedRecalls(unittest.TestCase):

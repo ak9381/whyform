@@ -124,6 +124,27 @@ def read_runs(folder=None, include_scripted=False):
     return rows
 
 
+def read_picks(folder=None, include_scripted=False):
+    """Rows for engine.add_picks: every run folder with a references.json (python -m whyform.builder references)."""
+    folder = os.path.join(ROOT, 'runs') if folder is None else str(folder)
+    read = lambda *p: json.loads(pathlib.Path(*p).read_text(encoding='utf-8'))
+    rows = []
+    for name in sorted(os.listdir(folder)) if os.path.isdir(folder) else []:
+        d = os.path.join(folder, name)
+        if not os.path.exists(os.path.join(d, 'references.json')):
+            continue
+        run, ref = read(d, 'run.json'), read(d, 'references.json')
+        if run.get('scripted') and not include_scripted:
+            continue
+        rows.append({'run': {'id': name, 'kind': 'references', 'domain': run['domain'], 'note': read(d, 'brief.json')['note'],
+                             'started_at': run['started_at'], 'status': run['status'], 'scripted': bool(run.get('scripted')),
+                             'fixture': run.get('fixture', ''), 'proposed_by': ref['proposed_by'], 'planned_model': ref['model'],
+                             'model_calls': run['model_calls']},
+                     'picked': [{'section': p['section'], 'why': p['why'], 'proposed_by': p['proposed_by'], 'pos': i}
+                                for i, p in enumerate(ref['picked'])]})
+    return rows
+
+
 def build(runs_dir=None, include_scripted=False):
     """Offline: every source comes from data/sources/ and must match data/sources.lock.json. No network call.
     Completed, owner-approved builder runs in runs/ are added last as run evidence (engine.add_runs)."""
@@ -151,11 +172,15 @@ def build(runs_dir=None, include_scripted=False):
     fails = pack.check(pack.load(), c)
     if fails:
         raise SystemExit('the claim pack does not bind:\n' + '\n'.join(fails))
+    made = engine.load_breakdown(c, os.path.join(ROOT, 'data', 'sections', 'slice.json'))
     done = read_runs(runs_dir, include_scripted)
     engine.add_runs(c, done)
+    picks = read_picks(runs_dir, include_scripted)
+    engine.add_picks(c, picks)
     print(f'built {STORE} from {len(lock)} verified sources: '
           + '; '.join(f'{k} {n} nodes, {r} relationships' for k, (n, r) in counts.items())
-          + f'; {len(done)} completed builder run{"" if len(done) == 1 else "s"}')
+          + f'; section breakdown {made[0]} nodes, {made[1]} relationships; {len(done)} completed builder run{"" if len(done) == 1 else "s"}'
+          + (f'; {sum(len(p["picked"]) for p in picks)} reference sections picked in {len(picks)} run{"" if len(picks) == 1 else "s"}' if picks else ''))
 
 
 def cypher(c, cmd, argv):

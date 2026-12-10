@@ -70,7 +70,7 @@ test('the walk: 1 hop finds nothing, 8 finds milk at 2 hops; reset restores the 
   assert.equal(core.impactResult, null);
   // the host's bars stay (the host loaded them): said plainly, and not as an error
   assert.deepEqual([r.same, r.ok], [false, true]);
-  assert.equal(r.text, 'The walk answers as it did at load. 11,375 nodes: the 10,374 at load and 1,001 for the real bars this page loaded.');
+  assert.equal(r.text, 'The walk answers as it did at load. 11,395 nodes: the 10,394 at load and 1,001 for the real bars this page loaded.');
 });
 
 test('reset with no onReset says nothing was undone and that the walk still differs', async () => {
@@ -79,7 +79,7 @@ test('reset with no onReset says nothing was undone and that the walk still diff
   wf.act('swap pea for whey', () => wf.edit(US, SWAP)); // node and relationship counts do not move
   const r = core.reset();
   assert.deepEqual([r.same, r.ok], [false, false]);
-  assert.equal(r.text, 'This page gave the console nothing to undo. The walk does not answer as it did at load. 10,374 nodes · 18,834 relationships, as at load.');
+  assert.equal(r.text, 'This page gave the console nothing to undo. The walk does not answer as it did at load. 10,394 nodes · 23,485 relationships, as at load.');
   assert.equal(walk(core, 8).rows[0].allergen, 'en:milk'); // and it is true: the swap is still there
   wf.edit(US, BACK);
   const again = core.reset();
@@ -98,7 +98,7 @@ test('reset drops the bars the hood itself loaded and reports the load counts', 
     assert.equal(im.of, 1000);
     const r = core.reset();
     assert.deepEqual([r.same, r.ok], [true, true]);
-    assert.equal(r.text, 'The walk answers as it did at load. 10,374 nodes · 18,834 relationships, as at load.');
+    assert.equal(r.text, 'The walk answers as it did at load. 10,394 nodes · 23,485 relationships, as at load.');
   } finally { globalThis.fetch = real; }
 });
 

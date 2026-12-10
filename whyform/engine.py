@@ -374,6 +374,19 @@ def add_runs(c, rows):
           r=rid, i=r['imported'])
 
 
+def add_picks(c, rows):
+    """The domain agent's reference picks (runs/<id>/references.json): (:Run)-[:PICKED {why, pos, proposed_by}]->(:Section).
+    A run that is not in the graph yet (it has picks but no completed import) gets a Run node with kind "references"."""
+    for r in rows:
+        if not q(c, 'MATCH (x:Run {id: $r}) RETURN x.id AS id', r=r['run']['id']):
+            q(c, 'CREATE (x:Run) SET x = $p', p=r['run'])
+        made = q(c, 'UNWIND $p AS p MATCH (x:Run {id: $r}), (s:Section {id: p.section}) '
+                    'CREATE (x)-[:PICKED {why: p.why, pos: p.pos, proposed_by: p.proposed_by}]->(s) RETURN count(*) AS n',
+                 r=r['run']['id'], p=r['picked'])[0]['n'] if r['picked'] else 0
+        if made != len(r['picked']):
+            raise ValueError(f'run {r["run"]["id"]}: {len(r["picked"]) - made} picked sections are not in the graph')
+
+
 # The studio's Graph step reads a run with these same queries (docs/js/sources.js runEvidence).
 RUN_Q = ('MATCH (r:Run) WHERE r.id <> "build" RETURN r.id AS id, r.note AS note, r.planned_at AS planned_at, '
          'r.proposed_by AS proposed_by, r.planned_model AS model, r.scripted AS scripted, r.fixture AS fixture, '
@@ -590,7 +603,10 @@ def load_sections(c, slice_path, slots_path):
         slots = json.load(fh)
     q(c, 'UNWIND $s AS s CREATE (:Site {id: s.id, industry: s.industry, region: s.region})', s=sl['sites'])
     q(c, 'UNWIND $s AS s MATCH (x:Site {id: s.site}) MERGE (p:Pattern {id: s.pattern}) '
-         'CREATE (x)-[:HAS]->(sec:Section {id: s.id, ord: s.ord})-[:IS]->(p)', s=sl['sections'])
+         'CREATE (x)-[:HAS]->(sec:Section)-[:IS]->(p) SET sec = s.props',
+      s=[{'site': s['site'], 'pattern': s['pattern'],
+          'props': {k: s[k] for k in ('id', 'ord', 'bbox', 'density', 'role', 'layout', 'confidence') if k in s}}
+         for s in sl['sections']])
     pairs = [{'s': x['id'], 't': t} for x in sl['sections'] for t in x['techniques']]
     q(c, 'UNWIND $e AS e MATCH (s:Section {id: e.s}) MERGE (t:Technique {id: e.t}) CREATE (s)-[:STYLED_WITH]->(t)', e=pairs)
     links = [dict(x, source='taxonomy') for x in sl['pattern_serves_role']]
@@ -654,6 +670,28 @@ def design(c, pid, viewer, taste=None):
                      'driver_technique': drv['technique'] if drv else None,
                      'runner_up': next((r['pattern'] for r in ranked if r['pattern'] != pick['pattern']), None)}
     return out
+
+
+def load_breakdown(c, slice_path):
+    """What each captured section is made of: (:Section)-[:HAS_ELEMENT {count, variant}]->(:Component) and
+    (:Section)-[:SHOWS {count}]->(:ImageRole). Component ids are the taxonomy's; a type the taxonomy only lists as
+    provisional gets a Component node flagged provisional, with its prov- id in `candidate`. Returns (nodes, rels)."""
+    with open(slice_path) as fh:
+        sl = json.load(fh)
+    known = {r['id'] for r in q(c, 'MATCH (k:Component) RETURN k.id AS id')}
+    prov = [{'id': k, 'candidate': v} for k, v in sl.get('component_candidates', {}).items() if k not in known]
+    q(c, 'UNWIND $r AS r CREATE (:Component {id: r.id, provisional: true, candidate: r.candidate})', r=prov)
+    els = [{'s': x['id'], 'k': e['type'], 'p': {k: e[k] for k in ('count', 'variant') if k in e}}
+           for x in sl['sections'] for e in x.get('components', [])]
+    made = q(c, 'UNWIND $e AS e MATCH (s:Section {id: e.s}), (k:Component {id: e.k}) CREATE (s)-[r:HAS_ELEMENT]->(k) SET r = e.p '
+                'RETURN count(*) AS n', e=els)[0]['n'] if els else 0
+    if made != len(els):
+        raise ValueError(f'{len(els) - made} section elements name a component that is not in the graph')
+    shows = [{'s': x['id'], 'r': i['role'], 'n': i['count']} for x in sl['sections'] for i in x.get('images', [])]
+    roles = sorted({e['r'] for e in shows})
+    q(c, 'UNWIND $r AS r CREATE (:ImageRole {id: r})', r=roles)
+    q(c, 'UNWIND $e AS e MATCH (s:Section {id: e.s}), (i:ImageRole {id: e.r}) CREATE (s)-[:SHOWS {count: e.n}]->(i)', e=shows)
+    return len(prov) + len(roles), len(els) + len(shows)
 
 
 def load_latent(c, path):

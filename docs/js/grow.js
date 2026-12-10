@@ -3,7 +3,7 @@ export const CLUSTERS = [
   { id: 'ingredients', name: 'Ingredients', labels: ['Ingredient', 'Allergen'], source: 'off' },
   { id: 'recalls', name: 'Recalls', labels: ['Recall'], source: 'fda' },
   { id: 'products', name: 'Products', labels: ['Product', 'Part', 'Fact', 'Claim', 'Loading', 'Viewer', 'Pack'], source: null },
-  { id: 'design', name: 'Design', labels: ['Site', 'Section', 'Pattern', 'Component', 'Technique', 'Tell', 'Role', 'Palette', 'Genre', 'Concern', 'Slot', 'PageSlot', 'TasteDim', 'TastePole'], source: null },
+  { id: 'design', name: 'Design', labels: ['Site', 'Section', 'Pattern', 'Component', 'ImageRole', 'Technique', 'Tell', 'Role', 'Palette', 'Genre', 'Concern', 'Slot', 'PageSlot', 'TasteDim', 'TastePole'], source: null },
   { id: 'model', name: 'Model', labels: ['Embedding', 'Model'], source: null },
   { id: 'record', name: 'Record', labels: ['Source', 'Approval', 'Run'], source: null },
 ];
