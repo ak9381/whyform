@@ -214,7 +214,7 @@ export function drawResult(svg, graph, { marks = {}, names = [] } = {}) {
     keys.add(k);
     lines.appendChild(el('line', { x1: a[0], y1: a[1], x2: b[0], y2: b[1], 'data-k': k, class: cls(k) })).append(el('title', {}, r.type)); // appendChild returns the line
   }
-  const late = [];
+  const late = [], last = [];
   [...graph.nodes].sort(byId).forEach((n, i) => {
     const [x, y] = pos.get(n.id), label = n.labels[0], k = `n${n.id}`, name = nameOf(n), c = cls(k);
     const named = label === NAMED || names.includes(n.properties.id);
@@ -223,9 +223,9 @@ export function drawResult(svg, graph, { marks = {}, names = [] } = {}) {
       el('text', (c => ({ x: c.x, y: c.y, 'text-anchor': c.anchor }))(caption(n, pos.get(n.id), w)), name));
     g.firstChild.append(el('title', {}, `${n.labels.join(', ')}: ${name}`));
     keys.add(k);
-    if (named || c) late.push(g); else dots.append(g); // a node that may show its name is drawn last, so no later dot covers the name
+    if (named) last.push(g); else if (c) late.push(g); else dots.append(g); // nodes that may show a name are drawn late, the named ones last, so no later dot covers a name
   });
-  dots.append(...late);
+  dots.append(...late, ...last);
   s.seen = keys;
   svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
   svg.replaceChildren(lines, dots);
