@@ -22,8 +22,8 @@ const lines = receipt(D), flat = lines.map(l => l.replace(/ {2,}/g, ' '));
 // Task 76: each call to a tenth of a cent, so the two calls add up to the total on screen ($0.094 + $0.051 = $0.145), and the line says the meter rounds it.
 test('the receipt is the five proven lines of spec 8.3, to the digit', () => {
   assert.deepEqual(flat, [
-    'call 1 claude-opus-5-5 plan the needs 3,429 in · 4,028 out · $0.094 · 40 s',
-    'call 2 claude-sonnet-5-5 map the sources 11,758 in · 2,728 out · $0.051 · 17 s',
+    'call 1 opus-5-5 plan the needs 3,429 in · 4,028 out · $0.094 · 40 s',
+    'call 2 sonnet-5-5 map the sources 11,758 in · 2,728 out · $0.051 · 17 s',
     'fetched 10 sources · 8 ok · 2 not found (fda.gov)',
     '10 proposed · 3 import data · 5 reference only · 2 not found',
     'this run $0.145, rounded to $0.15 · all attempts $0.40',
@@ -54,7 +54,7 @@ test('cost and time are those of the ledger', { skip: !existsSync(LEDGER) && 'no
   const usd = n => `$${n.toFixed(2)}`, usd3 = n => `$${n.toFixed(3)}`, nf = n => n.toLocaleString('en-US'), STEP = ['plan the needs', 'map the sources'];
   mine.forEach((l, i) => {
     const held = ledger.find(x => x.id === l.id && x.status === 'reserved');
-    assert.equal(flat[i], `call ${i + 1} ${l.served_by} ${STEP[i]} ${nf(l.input_tokens)} in · ${nf(l.output_tokens)} out · ${usd3(l.usd)} · ${sec(held.at, l.at)} s`);
+    assert.equal(flat[i], `call ${i + 1} ${l.served_by.replace(/^claude-/, '')} ${STEP[i]} ${nf(l.input_tokens)} in · ${nf(l.output_tokens)} out · ${usd3(l.usd)} · ${sec(held.at, l.at)} s`);
   });
   const run = mine.reduce((a, l) => a + l.usd, 0), all = settled.reduce((a, l) => a + l.usd, 0);
   assert.equal(flat.at(-1), `this run ${usd3(run)}, rounded to ${usd(run)} · all attempts ${usd(all)}`);

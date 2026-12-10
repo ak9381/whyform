@@ -28,7 +28,7 @@ export function receipt(d) {
   const count = k => d.sources.filter(s => s.kind === k).length, ok = d.fetches.filter(f => f.status === 200).length, bad = d.fetches.filter(f => f.status !== 200);
   const n = count('imports');
   return [
-    ...d.calls.map(c => `call ${c.n}  ${c.model}  ${STEP[c.step] ?? c.step}  ${nf(c.input_tokens)} in · ${nf(c.output_tokens)} out · ${usd3(c.usd)} · ${c.seconds} s`),
+    ...d.calls.map(c => `call ${c.n}  ${String(c.model).replace(/^claude-/, '')}  ${STEP[c.step] ?? c.step}  ${nf(c.input_tokens)} in · ${nf(c.output_tokens)} out · ${usd3(c.usd)} · ${c.seconds} s`),
     `fetched ${d.fetches.length} ${plural(d.fetches.length, 'source')} · ${ok} ok${bad.length ? ` · ${bad.length} not found (${[...new Set(bad.map(f => bare(f.host)))].join(', ')})` : ''}`,
     `${d.sources.length} proposed · ${n} import data · ${count('reference')} reference only · ${count('not_found')} not found`,
     ...(sameAsPipeline(d) ? [`The ${n} that import are the same ${word(n).toLowerCase()} sources the fixed pipeline uses.`] : []),

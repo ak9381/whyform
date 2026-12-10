@@ -57,7 +57,7 @@ test('readPicks: four graphs then the count, sorted by pos, a pattern on every p
 });
 
 test('pickedChip, pickedTitle: only a real Claude run says Claude', () => {
-  assert.equal(pickedChip(RUN), 'Picked by the domain agent, 10 Dec 2026'); assert.equal(pickedTitle(RUN), 'food-refs-001 · claude-sonnet-5-5');
+  assert.equal(pickedChip(RUN), 'Picked by the domain agent, 10 Dec 2026'); assert.equal(pickedTitle(RUN), 'food-refs-001 · sonnet-5-5');
   assert.equal(pickedChip(RUN.properties), 'Picked by the domain agent, 10 Dec 2026');
   assert.equal(pickedChip({ properties: { ...RUN.properties, started_at: '2026-12-10T23:59:59-05:00' } }), 'Picked by the domain agent, 11 Dec 2026'); // UTC date
   for (const bad of [{ scripted: true }, { fixture: 'food-001' }, { proposed_by: 'builder' }, { proposed_by: undefined }]) {
