@@ -41,7 +41,7 @@ export function workClock(pace, now = () => performance.now()) {
 }
 
 export const LOCAL = 'http://127.0.0.1:8791'; // scripts/live_plan.py
-export const LIVE_TEXT = { ready: 'Live · Claude, from this machine', planning: 'Live · Claude is planning now', done: t => `Live · Claude planned this at ${t}` };
+export const LIVE_TEXT = { ready: 'Live · domain agent, from this machine', planning: 'Live · domain agent is planning now', done: t => `Live · domain agent planned this at ${t}` };
 export const DRY_TEXT = 'Dry run · recorded calls';
 const isLocal = host => host === 'localhost' || host === '127.0.0.1';
 
@@ -85,7 +85,7 @@ export function planView(d) {
   // a plan made now may come without its receipt (sources, pipeline_sources): it still draws, with no line to a cluster
   const links = !!d.sources && !!d.pipeline_sources && sameAsPipeline(d), byId = new Map((d.sources ?? []).map(s => [s.source_id, s]));
   return {
-    chip: `Replay · Claude's plan, recorded ${day(d.recorded_at)}`,
+    chip: `Replay · domain agent plan, recorded ${day(d.recorded_at)}`,
     note: d.brief.note,
     needs: d.plan.needs.map(n => ({ id: n.id, name: cap(nice(n.id)), sources: n.sources.map(s => {
       const row = byId.get(s.source_id), kind = row?.kind ?? kindOf(s);

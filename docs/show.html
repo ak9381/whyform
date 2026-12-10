@@ -26,7 +26,7 @@
 <p class="sh-load" role="status" hidden></p>
 <main>
   <section data-screen="build" hidden>
-    <h1 tabindex="-1">Claude planned it. Relate grows it.</h1>
+    <h1 tabindex="-1">The domain agent planned it. Relate grows it.</h1>
     <div class="sh-build">
       <div class="sh-plan">
         <div id="shPlan"></div>
@@ -47,7 +47,7 @@
           </p>
           <div class="sh-end" id="shEnd" hidden>
             <p id="shLine" role="status"></p>
-            <a class="pill small red" id="shDesign" href="#drag">Design with it</a>
+            <a class="pill small red" id="shDesign" href="#drag">Design</a>
             <button class="pill small ghost" id="shAgain" type="button">Grow again</button>
           </div>
         </div>
@@ -58,7 +58,7 @@
       <form class="sh-ask">
         <label for="shNote">Your note</label>
         <textarea id="shNote" maxlength="600" rows="3" required></textarea>
-        <button class="pill small red" id="shAsk" type="submit">Ask Claude</button>
+        <button class="pill small red" id="shAsk" type="submit">Ask the domain agent</button>
         <button class="pill small ghost" id="shWatch" type="button">Watch the replay</button>
         <p class="sh-spend" id="shTick" role="status"></p>
       </form>
@@ -89,7 +89,7 @@
     </header>
     <div id="relStage">
       <div id="relCanvas" hidden>
-        <div id="rcGraph" role="img" aria-label="The whole graph, read from Relate. Dots are nodes, coloured by label. The pictures are the sections Claude picked."></div>
+        <div id="rcGraph" role="img" aria-label="The whole graph, read from Relate. Dots are nodes, coloured by label. The pictures are the sections the domain agent picked."></div>
         <label id="rcSearch"><input id="rcFind" type="search" placeholder="Try whey" aria-label="Search the graph" autocomplete="off" spellcheck="false"><output id="rcHits" aria-live="polite"></output></label>
         <ul id="rcKey" aria-label="Labels, shown of total. Press one to hide or show it."></ul>
         <ul id="rcRels" aria-label="Relationship types. Press one to hide or show it."></ul>
