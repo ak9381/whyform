@@ -208,3 +208,28 @@
 }
 @media (prefers-reduced-motion: reduce) { .sh-load::before { animation: none; width: 100%; } .sh-needs li { animation: none; } }
 #shSay { top: 0; margin: 0; } /* out of the flow at the page's end it added 17px of scroll */
+
+/* B3 */
+/* Build ends with the sections Claude picked: a tray of wireframe tiles under the graph, each a link into Relate */
+[data-screen="build"] .sh-tags, [data-screen="build"] .sh-foot { align-self: stretch; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+[data-screen="build"] .sh-foot { justify-content: space-between; gap: 8px 18px; }
+[data-screen="build"] #shPicks { align-self: stretch; max-width: 974px; margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(12, minmax(0, 72px)); gap: 10px; }
+[data-screen="build"] #shPicks[data-rows="2"] { grid-template-columns: repeat(6, minmax(0, 72px)); }
+[data-screen="build"] #shPicks a { display: block; aspect-ratio: 4 / 3; border: 1.5px solid #87489c; border-radius: 6px; overflow: hidden; background: #fff; transition: transform .15s ease-out, box-shadow .15s ease-out; }
+[data-screen="build"] #shPicks a:hover, [data-screen="build"] #shPicks a:focus-visible { transform: translateY(-3px); box-shadow: 0 6px 14px rgb(135 72 156 / .28); }
+[data-screen="build"] #shPicks svg { display: block; width: 100%; height: 100%; }
+[data-screen="build"] .sh-picked { display: flex; flex-wrap: wrap; gap: 6px 8px; margin: 0; }
+@media (min-width: 761px) {
+  /* two rows of six leave room at their side: the two chips stand there, not under */
+  [data-screen="build"] .sh-grow:has(#shPicks[data-rows="2"]) { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto 1fr auto auto; align-items: center; }
+  [data-screen="build"] .sh-grow:has(#shPicks[data-rows="2"]) > :not(#shPicks):not(.sh-picked) { grid-column: 1 / -1; }
+  [data-screen="build"] .sh-grow:has(#shPicks[data-rows="2"]) > .sh-stage { align-self: stretch; }
+  [data-screen="build"] .sh-grow:has(#shPicks[data-rows="2"]) > .sh-picked { flex-direction: column; align-items: flex-start; }
+  [data-screen="build"] .sh-stage { min-height: 360px; }
+}
+@media (min-width: 761px) and (max-height: 760px) { /* a short laptop window: the graph keeps its 360 px with the tray under it */
+  .sh [data-screen="build"]:not([hidden]) { gap: 8px; padding: 10px 20px; }
+  .sh [data-screen="build"] > h1 { font-size: 28px; }
+  [data-screen="build"] .sh-grow { padding: 8px 12px; }
+}
+@media (prefers-reduced-motion: reduce) { [data-screen="build"] #shPicks a { transition: none; } }

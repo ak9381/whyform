@@ -1,4 +1,4 @@
-// The Build screen. Left: Claude's recorded plan, read from docs/data/sample-run.json and labelled a replay.
+// The Build screen. Left: Claude's recorded plan, read from docs/data/live-run.json (scripts/make_live_run.py) and labelled a replay.
 // Right: the graph as Relate writes it in this tab, painted from the tally of its own stats.
 // With ?live=1 on this machine and scripts/live_plan.py answering, the plan is asked for now; in every other case it is the replay.
 // Importable in Node (the tests): every DOM touch is guarded.
@@ -9,6 +9,8 @@ import { CLUSTERS, pacer, placeClusters, paintGrowth } from './grow.js';
 import { engine, onShow, growth, clock } from './show.js';
 import { COUNT } from './hood.js';
 import { TEXT } from './smart.js';
+import { wireframeNode } from './wireframe.js';
+import { readPicks, pickedChip, pickedTitle, want } from './refgraph.js';
 
 // the rule of app.js modelName (app.js runs a page, so it is not imported): claude-opus-5-5 reads Opus 5.5
 const modelName = id => String(id ?? '').replace(/^claude-([a-z]+)-(\d+)-(\d+)$/, (_, m, a, b) => `${m[0].toUpperCase()}${m.slice(1)} ${a}.${b}`);
@@ -20,6 +22,22 @@ const COLOR = Object.fromEntries(CLUSTERS.map(c => [c.id, c.color]));
 export function edgePath(x1, y1, cx, cy, r) {
   const d = Math.hypot(cx - x1, cy - y1) || 1, x2 = cx - (cx - x1) / d * r, y2 = cy - (cy - y1) / d * r, f = v => Math.round(v * 10) / 10;
   return `M${f(x1)} ${f(y1)}C${f(x1 + (x2 - x1) * 0.4)} ${f(y1)} ${f(x2 - (cx - x1) / d * 60)} ${f(y2 - (cy - y1) / d * 60)} ${f(x2)} ${f(y2)}`;
+}
+
+// The tray under the graph: one item per pick, in the order readPicks gives. No string here holds a section or site id.
+export const trayItems = picks => picks.map((p, i) => ({ label: `Section ${i + 1}${p.pattern ? `: ${p.pattern}` : ''}, open in Relate`, why: p.why ?? '', svg: wireframeNode(p.section, 72).svg }));
+export const trayRows = growWidth => (growWidth >= 990 ? 1 : 2); // twelve 72 px tiles and their gaps need about 974 px
+// Where a tile starts its lift: a dot on the Design disc (a point inside the stage), given the box the layout gave the tile.
+export const liftFrom = (tile, stage, disc) => `translate(${Math.round(stage.left + disc.x - tile.left - tile.width / 2)}px, ${Math.round(stage.top + disc.y - tile.top - tile.height / 2)}px) scale(0.1)`;
+
+// The load pauses so the picture can paint. A tab Chrome throttles (a covered window, a debugger) stretches each pause to
+// about a second, and the wall clock then reads minutes for a load that ran seconds. paused() is the time spent in those pauses.
+export function workClock(pace, now = () => performance.now()) {
+  let waited = 0, since = null;
+  return {
+    step: q => { const p = pace(q); if (!p) return; since = now(); return p.then(() => { waited += now() - since; since = null; }); },
+    paused: () => waited + (since === null ? 0 : now() - since),
+  };
 }
 
 export const LOCAL = 'http://127.0.0.1:8791'; // scripts/live_plan.py
@@ -94,13 +112,14 @@ ${v.needs.map((n, i) => `<li style="--i:${i}"><span>${esc(n.name)}</span> <span 
 
 if (typeof document !== 'undefined') {
   const $ = id => document.getElementById(id), host = $('shPlan');
-  const sample = () => fetch('data/sample-run.json').then(r => (r.ok ? r.json() : Promise.reject(new Error(r.status))));
+  const sample = () => fetch('data/live-run.json').then(r => (r.ok ? r.json() : Promise.reject(new Error(r.status))));
   const replay = () => sample().then(d => mountPlan(host, d)).catch(() => { host.innerHTML = '<p class="sh-note">The replay could not load.</p>'; });
 
   const stage = $('shStage'), canvas = $('shCanvas'), ctx = canvas.getContext('2d'), end = $('shEnd'), line = $('shLine'), again = $('shAgain');
   const out = { nodes: $('shNodes'), rels: $('shRels'), statements: $('shStatements') }, secs = $('shSecs');
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches, n = x => x.toLocaleString('en-US');
   let places = null, done = false;
+  const work = workClock(pacer());
   const grew = new Map(); // cluster id -> [count, when it last rose]
   // The plan's edges: one path per source that became a cluster, redrawn from where the dot and the disc are now.
   const edges = $('shEdges'), box = edges.parentNode;
@@ -122,7 +141,7 @@ if (typeof document !== 'undefined') {
   };
   const draw = now => {
     for (const k in out) out[k].textContent = n(growth[k]);
-    secs.textContent = (((clock.t1 || performance.now()) - clock.t0) / 1000).toFixed(1);
+    secs.textContent = (Math.max(0, (clock.t1 || performance.now()) - clock.t0 - work.paused()) / 1000).toFixed(1);
     for (const el of host.querySelectorAll('[data-cluster]')) { // a plan source linked to a cluster lights while that cluster grows
       const id = el.dataset.cluster, c = growth.count(id), was = grew.get(id) ?? [0, -1e9], at = c > was[0] ? performance.now() : was[1];
       grew.set(id, [c, at]);
@@ -135,17 +154,45 @@ if (typeof document !== 'undefined') {
   const frame = now => { if (draw(now) || !done) requestAnimationFrame(frame); }; // stops once the load is over and its last dots have settled
   const settled = () => { if (done) draw(Infinity); };
 
+  // Claude's picks, as wireframe tiles under the graph. They lift out of the Design disc once; each one opens in Relate.
+  const tray = (run, picks, sections) => {
+    const ol = Object.assign(document.createElement('ol'), { id: 'shPicks' }), chips = Object.assign(document.createElement('p'), { className: 'sh-picked' });
+    ol.setAttribute('aria-label', 'Picked sections');
+    trayItems(picks).forEach((it, i) => {
+      const a = Object.assign(document.createElement('a'), { href: '#hood', innerHTML: it.svg });
+      a.setAttribute('aria-label', it.label);
+      if (it.why) a.firstElementChild.prepend(Object.assign(document.createElementNS('http://www.w3.org/2000/svg', 'title'), { textContent: it.why }));
+      a.addEventListener('click', () => { want.section = picks[i].id; });
+      ol.appendChild(document.createElement('li')).appendChild(a);
+    });
+    const chip = (text, title) => { if (text) chips.appendChild(Object.assign(document.createElement('span'), { className: 'sh-chip', textContent: text, title })); };
+    chip(`${picks.length} of ${n(sections)} sections`, '');
+    chip(pickedChip(run), pickedTitle(run)); // the picks run is not the plan run on the left: its chip stays its own
+    const rows = () => { const w = stage.parentNode.offsetWidth; if (w) ol.dataset.rows = trayRows(w); }; // 0 while Build is not on screen
+    rows(); addEventListener('resize', rows); onShow('build', Object.assign(rows, { again: rows }));
+    stage.after(ol, chips);
+    draw(still || document.hidden ? Infinity : performance.now()); // the stage gave up height: the picture is placed again before the tiles are measured against it
+    const disc = places?.get('design');
+    if (still || document.hidden || !disc || !stage.clientWidth) return;
+    const st = stage.getBoundingClientRect();
+    [...ol.children].forEach((li, i) => li.animate([{ transform: liftFrom(li.getBoundingClientRect(), st, disc), opacity: .9 }, { transform: 'none', opacity: 1 }],
+      { duration: 600, delay: i * 60, easing: 'cubic-bezier(.2, .7, .2, 1)', fill: 'backwards' }));
+  };
+
   let grown = false;
   const grow = () => { // once: at once in the replay, after the plan (or the choice of the replay) when a planner answers
     if (grown) return;
     grown = true;
-    engine.grow(pacer()).then(wf => {
+    engine.grow(work.step).then(wf => {
       done = true;
       draw(still || document.hidden ? Infinity : performance.now());
       const c = wf.act('count', () => wf.query(COUNT)[0]);
       line.textContent = `${n(c.nodes)} nodes · ${n(c.rels)} relationships`;
       canvas.setAttribute('aria-label', line.textContent);
+      line.classList.add('sr-only'); // the counts above it already show these two numbers
       end.hidden = false;
+      const { run, picks, n: sections } = wf.act('picks', () => readPicks(wf));
+      if (picks.length) tray(run, picks, sections);
     }, () => {
       done = true;
       line.textContent = TEXT.failed; again.textContent = 'Try again'; again.removeAttribute('aria-label'); $('shDesign').hidden = true;

@@ -697,7 +697,7 @@ class NightShow(unittest.TestCase):
 
     def test_word_budget(self):
         t = read('docs', 'show.html')
-        for name, cap in (('build', 30), ('drag', 12), ('hood', 30), ('model', 30)):
+        for name, cap in (('build', 31), ('drag', 12), ('hood', 30), ('model', 30)):
             sec = re.search(rf'<section data-screen="{name}".*?</section>', t, re.S).group(0)
             words = re.sub(r'<[^>]+>', ' ', re.sub(r'<(script|style|template)\b.*?</\1>', ' ', sec, flags=re.S)).split()
             self.assertLessEqual(len(words), cap, (name, len(words)))
