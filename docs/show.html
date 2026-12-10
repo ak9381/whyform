@@ -54,7 +54,20 @@
     <a class="sh-ticker" href="#hood">Relate <svg viewBox="0 0 120 20" width="120" height="20" aria-hidden="true"><path id="dragSpark"/></svg> <output id="dragLast" aria-live="off"></output></a>
   </section>
   <section data-screen="hood" hidden>
-    <h1 tabindex="-1">Relate, live.</h1>
+    <header class="sh-rel">
+      <h1 tabindex="-1">Relate, live.</h1>
+      <p class="sh-chip mono" id="relVer"></p>
+      <button id="relSwap" class="pill" type="button" disabled>Swap pea for whey</button>
+    </header>
+    <div id="relStrip">
+      <p><output aria-live="off"></output> nodes</p>
+      <p><output aria-live="off"></output> relationships</p>
+      <p><output aria-live="off"></output> statements</p>
+      <p><output aria-live="off"></output> ms</p>
+    </div>
+    <div id="relPulse"></div>
+    <div id="relWalk"></div>
+    <div id="relHood"></div>
   </section>
   <section data-screen="model" hidden>
     <h1 tabindex="-1">A small linear model, PCA, our autoencoder.</h1>
@@ -63,5 +76,6 @@
 <p class="sr-only" aria-live="polite" id="shSay"></p>
 <script type="module" src="js/show.js"></script>
 <script type="module" src="js/build.js"></script>
+<script type="module" src="js/relatescreen.js"></script>
 </body>
 </html>

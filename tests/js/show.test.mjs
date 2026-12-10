@@ -3,6 +3,8 @@ import { Whyform } from '../../docs/js/engine.js';
 import { CLUSTERS, clusterOf, stepOf, Growth, spot, pacer, placeClusters, ROOM } from '../../docs/js/grow.js';
 import { screenOf, keyTarget, spark } from '../../docs/js/show.js';
 import { planView } from '../../docs/js/build.js';
+import { groupOf, Pulse, barHeight } from '../../docs/js/pulse.js';
+import { strip } from '../../docs/js/relatescreen.js';
 const root = new URL('../../', import.meta.url), read = p => fs.readFileSync(new URL(p, root));
 const load = (extra = {}) => Whyform.load({ graphJson: read('docs/data/graph.json').toString(), wasmBytes: read('docs/vendor/relate/relate_bg.wasm'), ...extra });
 const sharedSeen = []; let _wf; // one engine for every read-only test (each load is about 190 MB and 2.5 s)
@@ -109,4 +111,19 @@ test('placeClusters: a 24 px margin, no two discs touch, and each disc has room 
 test('spark: a path for any list, never NaN', () => {
   for (const v of [[], [0, 0], [1], [3, 0, 9, 2], [NaN, 2]]) { const d = spark(v); assert.match(d, /^M/); assert.doesNotMatch(d, /NaN|Infinity/); }
   assert.equal(spark([]), 'M0 20.0H120'); assert.equal(spark([0, 0]), 'M0.0 20.0L120.0 20.0');
+});
+
+test('pulse: groups, the cap, the grow block, bar heights', () => {
+  assert.equal(groupOf(null, true), 'grow'); assert.equal(groupOf('drag', false), 'drag'); assert.equal(groupOf('open canvas', false), 'drag');
+  assert.equal(groupOf('swap pea for whey', false), 'swap'); assert.equal(groupOf('undo', false), 'swap'); assert.equal(groupOf(null, false), 'query');
+  const p = new Pulse();
+  for (let i = 0; i < 50; i++) p.add({ text: 'CREATE', ms: 2, rows: 0 }, true);
+  for (let i = 0; i < 450; i++) p.add({ text: `Q${i}`, ms: i % 7, rows: 1, action: 'drag' });
+  assert.deepEqual([p.grow.statements, p.grow.ms, p.bars.length, p.total, p.bars.at(-1).text, p.last], [50, 100, 400, 500, 'Q449', 449 % 7]);
+  for (const ms of [0, 0.4, 3, 5000]) { const h = barHeight(ms); assert.ok(h >= 2 && h <= 64 && Number.isFinite(h)); }
+  assert.ok(barHeight(50) > barHeight(1));
+});
+test('strip: four strings, grouped thousands', () => {
+  const p = new Pulse(); p.add({ text: 'Q', ms: 3.21, rows: 1 });
+  assert.deepEqual(strip({ nodes: 10374, rels: 18834 }, p), ['10,374', '18,834', '1', '3.2']);
 });

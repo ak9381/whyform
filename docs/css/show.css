@@ -72,6 +72,27 @@
   #dragCanvas .sc-host { height: calc(46vh - 72px); }
 } /* the sticky map, with its status row, is 46vh */
 
+/* Relate: the numbers, the swap, then the hood as the screen itself (hood.css makes it a side column or a bottom sheet; here it is neither) */
+.sh-rel { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
+.sh-rel h1 { margin: 0 auto 0 0; font: 400 clamp(28px, 4vw, 44px)/1.1 var(--serif); }
+#relStrip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 20px 0; }
+#relStrip p { margin: 0; padding-top: 10px; border-top: 1px solid var(--sc-line); font: 12px/1.4 var(--mono); color: var(--sc-dim); }
+#relStrip output { display: block; min-height: 1em; font: 400 clamp(30px, 5vw, 64px)/1 var(--serif); color: var(--sc-ink); font-variant-numeric: tabular-nums; }
+.sh [data-screen="hood"] .hood { position: static; height: auto; max-height: none; overflow: visible; z-index: auto; border: 0; border-radius: 14px; box-shadow: none; padding: 20px 20px 28px; }
+.sh [data-screen="hood"] .hood-head { position: static; padding-top: 0; }
+.sh [data-screen="hood"] .hood-close { display: none; }
+.sh [data-screen="hood"] .hood :focus-visible { outline-color: var(--wf-blue); }
+@media (min-width: 1100px) {
+  .sh [data-screen="hood"] .hood { columns: 2; column-gap: 40px; }
+  .sh [data-screen="hood"] .hood-head { column-span: all; }
+  .sh [data-screen="hood"] .hood-block { break-inside: avoid; }
+}
+@media (max-width: 600px) {
+  #relStrip { grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 14px 0; }
+  .sh [data-screen="hood"] { padding: 14px 12px; }
+  .sh [data-screen="hood"] .hood { padding: 16px 14px 24px; }
+}
+
 @media (max-width: 760px) {
   .sh [data-screen="build"]:not([hidden]) { gap: 10px; padding: 14px 12px; }
   .sh-build { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: 10px; }
