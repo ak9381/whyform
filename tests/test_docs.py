@@ -696,10 +696,10 @@ class NightShow(unittest.TestCase):
 
     def test_relate_screen_is_a_graph_and_a_log(self):
         html = re.search(r'<section data-screen="hood".*?</section>', read('docs', 'show.html'), re.S).group(0)
-        for s in ('id="relGraph"', 'id="relLog"', 'id="relKey"', 'id="relStrip"', 'id="relVer"', 'Swap pea for whey', 'id="rcGraph"', 'id="rcKey"', 'id="rcFind"', '>Structure only<'):
+        for s in ('id="relGraph"', 'id="relLog"', 'id="relKey"', 'id="relStrip"', 'id="relVer"', 'Swap pea for whey', 'id="rcGraph"', 'id="rcKey"', 'id="rcFind"', 'id="rcRels"', 'id="rcShots"', 'id="rcShot"'):  # rcShot: what the pictures are, set from the screenshot manifest (owner decision 10 Dec: real screenshots, not structure only)
             self.assertIn(s, html, s)
         self.assertNotIn('relHood', html)
-        self.assertLessEqual(len(re.sub(r'<[^>]+>', ' ', html).split()), 17)  # the title, two lenses, four units, one chip, the button: no sentence
+        self.assertLessEqual(len(re.sub(r'<[^>]+>', ' ', html).split()), 17)  # the title, two lenses, four units, the Reference and Ours switch, the button: no sentence
         self.assertLess(html.index('id="relStage"'), html.index('<details id="relLogBox">'))  # the log is folded under the graph
         self.assertNotIn('<details id="relLogBox" open', html)
         self.assertNotRegex(read('docs', 'show.html'), r'<script[^>]+src="https?:')  # the canvas library is ours to serve

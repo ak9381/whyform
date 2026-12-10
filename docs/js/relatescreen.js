@@ -20,7 +20,7 @@ if (typeof document !== 'undefined') {
   let show = null;
   const first = wf => {
     let counts, scene = { nodes: [], rels: [] }, swapped = false, wrote = 0, timer = 0, raf = 0;
-    let lens = null, page = null, canvas = null, stale = true; // page: what readPicks returned; stale: the canvas has not read the graph since a write
+    let lens = null, page = null, canvas = null, stale = true, shots = null; // page: what readPicks returned; stale: the canvas has not read the graph since a write
     const marks = { route: new Set(), hit: new Set() }, queue = []; // queue: statements (and drawings) waiting to be shown, in the order they ran
     // A line lights what its statement returned when this screen ran it, and otherwise the drawn nodes its parameters name.
     const keysFor = bar => bar.touch ?? touched(scene, bar.params);
@@ -94,16 +94,19 @@ if (typeof document !== 'undefined') {
       page = got;
       $('#relN').textContent = page.picks.length ? `${page.picks.length} of ${page.n.toLocaleString('en-US')} sections` : '';
       $('#relBy').textContent = pickedChip(page.run); $('#relBy').title = pickedTitle(page.run);
-      for (const e of box.querySelectorAll('#rcTags .sh-chip')) e.hidden = !page.picks.length || !e.textContent; // no "picked by" chip unless a real run picked
+      tags();
     };
+    const tags = () => { for (const e of box.querySelectorAll('#rcTags .sh-chip')) e.hidden = !page?.picks.length || !e.textContent; }; // no "picked by" chip unless a real run picked
     // The whole graph, read from Relate: on the first show of this lens, and again after any write (the screen's own swap, another screen's edit).
     const whole = () => {
-      canvas ??= mountCanvas(box, { wf, openPick });
-      canvas.show();
+      if (!canvas) { canvas = mountCanvas(box, { wf, openPick, ours: new URLSearchParams(location.search).get('ours') === '1' }); if (shots) canvas.shots(shots); }
+      canvas.show(); tags();
       if (!stale) return;
       stale = false;
       canvas.load(wf.act('whole graph', () => readWhole(wf)), page.picks);
     };
+    // The pictures are files, not graph: which sections have a screenshot, from where and when. Without it the wireframes stay.
+    fetch('data/refshots/manifest.json').then(r => (r.ok ? r.json() : null)).then(m => { shots = new Map((m?.shots ?? []).map(s => [s.id, s])); canvas?.shots(shots); tags(); }).catch(() => {});
     // The lens hides one drawing and shows the other; the log stays. Each is read again when it is switched to.
     const setLens = to => {
       if (to === lens) return;

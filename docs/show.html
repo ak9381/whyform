@@ -89,9 +89,11 @@
         <div id="rcGraph" role="img" aria-label="The whole graph, read from Relate. Dots are nodes, coloured by label. The pictures are the sections Claude picked."></div>
         <label id="rcSearch"><input id="rcFind" type="search" placeholder="Try whey" aria-label="Search the graph" autocomplete="off" spellcheck="false"><output id="rcHits" aria-live="polite"></output></label>
         <ul id="rcKey" aria-label="Labels, shown of total. Press one to hide or show it."></ul>
+        <ul id="rcRels" aria-label="Relationship types. Press one to hide or show it."></ul>
+        <div id="rcShots" role="group" aria-label="Pictures of the picked sections" hidden><button type="button" aria-pressed="true">Reference</button><button type="button" aria-pressed="false">Ours</button></div>
         <div id="rcZoom"><button type="button" aria-label="Zoom in"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg></button><button type="button" aria-label="Zoom out"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3 8h10"/></svg></button><button type="button" aria-label="Fit the graph"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"/></svg></button></div>
         <aside id="rcCard" aria-live="polite" hidden></aside>
-        <div id="rcTags"><p class="sh-chip" id="relN" hidden></p><p class="sh-chip" hidden>Structure only</p><p class="sh-chip" id="relBy" hidden></p></div>
+        <div id="rcTags"><p class="sh-chip" id="relN" hidden></p><p class="sh-chip" id="rcShot" hidden></p><p class="sh-chip" id="relBy" hidden></p></div>
       </div>
       <svg id="relGraph" role="img" aria-label="What Relate returned, drawn"></svg>
       <ul id="relKey" aria-label="Node labels"></ul>
