@@ -629,7 +629,8 @@ class NightShow(unittest.TestCase):
         for s in ('<a href="#build">1 Build</a>', '<a href="#hood">2 Relate</a>', '<a href="#drag">3 Design</a>', '<a href="#model">4 Model</a>',
                   'Claude planned it. Relate grows it.', 'A small linear model, PCA, our autoencoder.'):
             self.assertIn(s, t, s)
-        self.assertEqual(len(re.findall(r'<section data-screen="(build|drag|hood|model)"', t)), 4)
+        self.assertEqual(len(re.findall(r'<section data-screen="(build|drag|hood|model|why)"', t)), 5)
+        self.assertIn('<a href="#why">5 Why Relate</a>', t)
 
     def test_landing_links_to_the_show(self):
         t, js = read('docs', 'index.html'), read('docs', 'js', 'landing.js')
@@ -719,7 +720,7 @@ class NightShow(unittest.TestCase):
 
     def test_word_budget(self):
         t = read('docs', 'show.html')
-        for name, cap in (('build', 31), ('drag', 12), ('hood', 30), ('model', 30)):
+        for name, cap in (('build', 31), ('drag', 12), ('hood', 30), ('model', 30), ('why', 30)):
             sec = re.search(rf'<section data-screen="{name}".*?</section>', t, re.S).group(0)
             words = re.sub(r'<[^>]+>', ' ', re.sub(r'<(script|style|template)\b.*?</\1>', ' ', sec, flags=re.S)).split()
             self.assertLessEqual(len(words), cap, (name, len(words)))
