@@ -14,10 +14,11 @@
 /* the map */
 .sc-map { position: sticky; top: var(--sc-top, 0px); }
 .sc-host { aspect-ratio: 10 / 7; border: 1px solid var(--sc-line); border-radius: 6px; }
-.sc-status { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 30px; padding-top: 8px; color: var(--sc-dim); font-variant-numeric: tabular-nums; }
+.sc-status { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; min-height: 30px; padding-top: 8px; color: var(--sc-dim); font-variant-numeric: tabular-nums; }
 .sc-model { font: inherit; color: var(--sc-ink); background: none; border: 1px solid var(--sc-line); border-radius: 4px; padding: 3px 10px; cursor: pointer; }
 .sc-model:hover { border-color: var(--sc-dim); }
-.sc-read { display: flex; gap: 12px; margin-left: auto; white-space: nowrap; }
+/* readouts get their own reserved line so they never squeeze the state line or shift what sits below */
+.sc-read { order: 1; flex: 0 0 100%; display: flex; justify-content: flex-end; gap: 12px; min-height: 20px; white-space: nowrap; overflow: hidden; }
 .sc-read b { font-weight: 500; color: var(--sc-hot); }
 /* zones: one colour per clump of real sections; the one the handle is in lights up */
 .dm-smart .z-0 { --z: var(--sc-z0); } .dm-smart .z-1 { --z: var(--sc-z1); } .dm-smart .z-2 { --z: var(--sc-z2); } .dm-smart .z-3 { --z: var(--sc-z3); } .dm-smart .z-4 { --z: var(--sc-z4); }
