@@ -43,6 +43,10 @@ export function ownerApprovals(d) {
   return [...out.values()];
 }
 export const ownerStamp = l => `${l.decision === 'approve' ? 'Approved' : 'Set aside'} by the owner, ${time(l.at)}`;
+// The same recorded line as a decision-tray entry (decide.js). It keeps its own label: the owner's, read from the recorded
+// run, never "You" and never a decision made in this browser.
+export const ownerEntry = l => ({ id: `rec:${l.item}:${l.at}`, decision: l.decision, note: l.note ?? '', who: 'Owner', tag: `replay, recorded ${day(l.at)}`, at: l.at,
+  where: `Replay · recorded ${time(l.at)}. Read from the recorded run, not decided in this browser.` });
 
 export function replayText(d) {
   const own = ownerApprovals(d), when = day(d.recorded_at);

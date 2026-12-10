@@ -106,7 +106,9 @@ test('gate: a source that was not fetched cannot be approved, here or in gate.py
   assert.equal(notFetched({ fetch: { status: 200, sha256: 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855' } }), true); // 0 bytes
   assert.equal(NOT_FETCHED, 'Not fetched. Nothing to approve.');
   assert.match(String(read('whyform/builder/gate.py')), /NOT_FETCHED = 'Not fetched\. Nothing to approve\.'/);
-  assert.match(studioJs, /\$\{d === 'approve' && dead \? ' disabled' : ''\}/);
+  assert.match(studioJs, /disabled: d === 'approve' && dead/); // the popup's Approve is off, and record() refuses it too
+  assert.match(studioJs, /if \(decision === 'approve' && x\.kind === 'source' && notFetched\(x\.source\)\) throw new Error\(NOT_FETCHED\);/);
+  assert.match(String(read('docs/js/decide.js')), /\$\{a\.disabled \? ' disabled' : ''\}/);
 });
 
 test('gate: decisions kept in the tab come back for the same plan only, by the gate rules', async () => {
@@ -131,7 +133,8 @@ test('gate labels: "Set aside" records "reject", a Fields row has no other sourc
   assert.match(studioJs, /\['reject', 'Set aside'\]/);
   assert.doesNotMatch(studioJs, />Reject<|'Reject'|Rejected:/);
   assert.match(studioJs, /\.filter\(\(\[d\]\) => d !== 'use' \|\| x\.kind === 'source'\)/);
-  assert.match(studioJs, /aria-pressed="\$\{now === d\}"/);
+  assert.match(studioJs, /pressed: now === d/);
+  assert.match(String(read('docs/js/decide.js')), /aria-pressed="\$\{a\.pressed\}"/);
   const none = food.needs.flatMap(n => n.sources).find(s => s.mapping?.tool === 'none').mapping;
   assert.equal(mappingWords({ ...none, fields: [] }), 'Tool none. Feeds no fact. Used by no line yet.');
   for (const s of food.needs.flatMap(n => n.sources)) assert.doesNotMatch(mappingWords(s.mapping), /\. \.|[\u2013\u2014]/);

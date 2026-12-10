@@ -32,8 +32,8 @@ test('a product known only by its published list says so; every other product ke
 
 test('the replay: a set-aside opens no field, the acted card is in view, and Load approved lands on its result', () => {
   const js = read('docs/js/app.js');
-  assert.match(js, /if \(d === 'reject' && MOCK\) return verdict\(item, \{ decision: 'reject', note: '' \}\);/);
-  assert.match(js, /t\.scrollIntoView\(\{ block: 'nearest' \}\);[^\n]*\n  decide\(t, /);
+  assert.match(js, /\{ id: 'reject', label: 'Set aside', key: 'sr', pressed: now\?\.decision === 'reject', ask: MOCK \? null : 'Why not\?' \}/); // no note asked in the replay
+  assert.match(js, /\?\.scrollIntoView\(\{ block: 'nearest' \}\);[^\n]*\n  popup\(\{/); // the card behind the popup
   assert.match(js, /show\('plan', 'load-wait', `\$\{ok\} sources approved\.`\);\n  \$\('#sPlan'\)\.scrollIntoView\(\{ block: 'start' \}\);/);
 });
 

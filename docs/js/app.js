@@ -4,7 +4,9 @@
 // fragment, is moved to memory, and is wiped from the address bar at once.
 import { planLabel, setAside } from './sources.js';
 import { putGraph } from './handoff.js';
-import { TAG, kindOf, ownerApprovals, ownerStamp, receipt, replayLoad, replayText } from './receipt.js';
+import { TAG, kindOf, ownerApprovals, ownerEntry, ownerStamp, receipt, replayLoad, replayText } from './receipt.js';
+import { popup, tray, pathHtml } from './decide.js';
+import { icon } from './icons.js';
 
 export const APP_ORIGIN = 'https://whyform-app.told-you-so.workers.dev';
 // The one place the Turnstile site key lives. This is Cloudflare's always-pass TEST key: the owner creates the widget
@@ -350,6 +352,7 @@ async function drawPlan(run) {
   const first = st.sha === null;
   st.sha = run.plan_sha;
   st.verdicts = sentVerdicts(run);
+  if (MOCK) for (const [item, v] of st.verdicts) if (v.by === 'owner' && v.at) trail.add({ ...ownerEntry({ item, ...v }), what: nice(item), kicker: item });
   if (!gAll || !hung.size) resetGraph(); // keep the tags the owner watched arrive; otherwise start clean
   const p = run.plan, list = $('#items'), n = p.needs.length;
   list.innerHTML = '';
@@ -453,9 +456,8 @@ function sentVerdicts(run) {
 }
 const STAMP = { approve: ['Approved', ''], reject: ['Set aside', 'aside'], ask: ['Asked', 'asked'] };
 const kindTag = s => `<span class="kind ${kindOf(s)}">${TAG[kindOf(s)]}</span>`;
-const buttons = id => `<button class="pill small dark" type="button" data-d="approve" aria-label="Approve ${esc(id)}">Approve <kbd>A</kbd></button>
-  <button class="pill small" type="button" data-d="reject" aria-label="Set aside ${esc(id)}">Set aside <kbd>S</kbd></button>
-  ${asksLeft() > 0 ? `<button class="pill small ghost" type="button" data-d="ask" aria-label="Ask about ${esc(id)}">Ask</button>` : ''}`;
+// A card no longer decides in place: its one button opens the popup (decide.js), where the verdict is given.
+const buttons = id => `<button class="pill small dark" type="button" data-d="open" aria-haspopup="dialog" aria-label="Decide on ${esc(id)}">Decide <kbd>A</kbd></button>`;
 function tagHtml(s) {
   if (!s.counted) return `<p class="tag off" data-item="${esc(s.source_id)}">${kindTag(s)} <span class="mono">${esc(s.source_id)}</span> <span class="mono">${esc(host(s.url))}, ${s.fetch ? esc(s.fetch.status) : 'not fetched'}, not used</span></p>`;
   const loads = s.mapping ? `Loads ${s.mapping.feeds_facts.join(', ') || 'no fact'} with ${s.mapping.tool}. Approve covers the source and its fields.` : 'Nothing from it is imported.';
@@ -474,33 +476,22 @@ const items = $('#items');
 const cardOf = e => e.target.closest?.('.tag:not(.off)');
 items.addEventListener('click', e => {
   const b = e.target.closest('button[data-d]'), t = cardOf(e);
-  if (b && t) decide(t, b.dataset.d);
+  if (b && t) openFor(t.dataset.item);
 });
 items.addEventListener('keydown', e => {
   const t = cardOf(e);
-  if (!t) return;
-  if (e.key === 'Escape' && e.target.matches('.note-form input')) { restore(t); t.focus(); return; }
-  if (e.target.matches('input, textarea, select') || e.metaKey || e.ctrlKey || e.altKey || items.classList.contains('ledger')) return; // a note being typed keeps its letters
-  if (!/^[ars]$/i.test(e.key)) return;
+  if (!t || e.target.matches('input, textarea, select') || e.metaKey || e.ctrlKey || e.altKey || !/^[ars]$/i.test(e.key)) return;
   if (st.verdicts.has(t.dataset.item)) return; // focus is still on the card just decided: the page-wide listener takes the key for the next one
+  if (!openFor(t.dataset.item)) return;
   e.preventDefault(); e.stopPropagation(); // this card took the key: the page-wide listener below leaves it
-  decide(t, /a/i.test(e.key) ? 'approve' : 'reject');
 });
-// A and S with no card in focus (the page just opened, or a click landed outside the list): the first card not yet decided.
+// A and S with no card in focus (the page just opened, or a click landed outside the list): the popup for the first card not
+// yet decided. The key only opens it; the verdict is the next press, in the popup, with the source in view.
 document.addEventListener('keydown', e => {
-  if (e.metaKey || e.ctrlKey || e.altKey || !/^[ars]$/i.test(e.key) || e.target.closest?.('input, textarea, select, [contenteditable]')) return;
-  if ($('#items').closest('[hidden]') || items.classList.contains('ledger')) return;
+  if (e.metaKey || e.ctrlKey || e.altKey || !/^[ars]$/i.test(e.key) || e.target.closest?.('input, textarea, select, [contenteditable], dialog')) return;
+  if ($('#items').closest('[hidden]')) return;
   const t = [...items.querySelectorAll('.tag:not(.off)')].find(x => !st.verdicts.has(x.dataset.item));
-  if (!t) return;
-  e.preventDefault();
-  t.scrollIntoView({ block: 'nearest' }); // the card the key acts on is on screen when it changes
-  decide(t, /a/i.test(e.key) ? 'approve' : 'reject');
-});
-items.addEventListener('submit', e => {
-  e.preventDefault(); // never a native submit: it would reload the page and lose the code or the approval secret
-  const t = cardOf(e), input = e.target.querySelector('input'), note = input?.value.trim();
-  if (!t || !note) return input?.focus();
-  verdict(t.dataset.item, { decision: e.target.dataset.d, note });
+  if (t && openFor(t.dataset.item)) e.preventDefault();
 });
 // a card and its node are one thing: hover or focus either side lights both
 const light = (t, on) => { if (t) layout.get(t.dataset.item)?.node.classList.toggle('hot', on); };
@@ -513,28 +504,53 @@ svg.addEventListener('click', e => {
   if (t && !t.classList.contains('off')) { t.focus({ preventScroll: true }); t.scrollIntoView({ block: 'center', behavior: still() ? 'auto' : 'smooth' }); }
 });
 
-function decide(tag, d) {
-  const item = tag.dataset.item;
-  if (d === 'change') { st.verdicts.delete(item); return unmark(tag); }
-  if (d === 'approve') return verdict(item, { decision: 'approve', note: '' });
-  // The replay sends nothing, so a set-aside needs no reason and opens no field: a field would take the next A and S presses as letters.
-  if (d === 'reject' && MOCK) return verdict(item, { decision: 'reject', note: '' });
-  if (d !== 'reject' && d !== 'ask') return;
-  if (d === 'ask' && asksLeft() < 1) return void ($('#planErr').textContent = 'No questions left on this run.');
-  const ask = d === 'reject' ? 'Why not?' : 'Your question';
-  tag.querySelector('.verdict').innerHTML = `<form class="note-form" data-d="${d}"><label class="sr-only" for="n-${esc(item)}">${ask}</label>
-    <input id="n-${esc(item)}" maxlength="200" placeholder="${ask}" autocomplete="off" required>
-    <button class="pill small dark" type="submit">${d === 'reject' ? 'Set aside' : 'Ask'}</button></form>`;
-  tag.querySelector('input').focus();
+// ---------- the decision popup and the tray (decide.js) ----------
+const trail = tray({ key: MOCK ? 'app-replay' : 'app', mount: $('#trayAt') });
+const needOf = id => st.run.plan.needs.findIndex(n => n.sources.some(s => s.source_id === id));
+const whyPath = s => [nice(st.run.plan.needs[needOf(s.source_id)].id), nice(s.source_id), ...(s.mapping?.feeds_facts.length ? [s.mapping.feeds_facts.join(', ')] : [])];
+// The source as a card: its glyph and host, what it feeds, why Claude picked it, and where this one sits in the plan.
+function sourceHtml(s, all) {
+  const loads = s.mapping ? `Loads ${s.mapping.feeds_facts.join(', ') || 'no fact'} with ${s.mapping.tool}. Approve covers the source and its fields.` : 'Nothing from it is imported.';
+  return `<div class="dc-src" style="--c:${needColor(needOf(s.source_id))}">${icon(kindOf(s) === 'imports' ? 'files' : 'page')}
+      <span class="dc-host">${/^https:\/\//.test(s.url) ? `<a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(host(s.url))}</a>` : esc(host(s.url))}</span>${kindTag(s)}</div>
+    ${pathHtml(whyPath(s))}
+    <details class="dc-more"><summary>Why this</summary><p>${esc(s.why_this)}</p><p>${esc(loads)}</p><p>Licence: ${esc(s.licence)}.</p></details>
+    <p class="dc-pips" aria-hidden="true">${all.map(x => `<i class="${st.verdicts.get(x.source_id)?.decision ?? ''}${x === s ? ' at' : ''}"></i>`).join('')}<span>${all.indexOf(s) + 1} of ${all.length}</span></p>`;
 }
-const restore = tag => { tag.querySelector('.verdict').innerHTML = buttons(tag.dataset.item); };
-function verdict(item, v) {
+// One source at a time. After a verdict the popup moves to the next undecided source; after the last it closes.
+function openFor(item) {
+  const s = srcOf(item), now = st.verdicts.get(item);
+  if (!s?.counted || now?.sent || items.classList.contains('ledger')) return false;
+  const all = countable(st.run.plan), left = all.filter(x => !st.verdicts.has(x.source_id));
+  document.querySelector(`.tag[data-item="${CSS.escape(item)}"]`)?.scrollIntoView({ block: 'nearest' }); // the card the popup acts on is on screen behind it
+  popup({
+    kicker: item, title: nice(item), html: sourceHtml(s, all),
+    actions: [{ id: 'approve', label: 'Approve', key: 'a', cls: now ? '' : 'dark', pressed: now?.decision === 'approve' },
+      // The replay sends nothing, so a set-aside needs no reason there.
+      { id: 'reject', label: 'Set aside', key: 'sr', pressed: now?.decision === 'reject', ask: MOCK ? null : 'Why not?' },
+      ...(asksLeft() > 0 ? [{ id: 'ask', label: 'Ask', cls: 'ghost', ask: 'Your question' }] : []),
+      ...(!now && left.length > 1 ? [{ id: 'all', label: `Approve all ${left.length}`, cls: 'ghost' }] : [])],
+    onPick(d, note, from) {
+      if (d === 'all') { for (const x of left) verdict(x.source_id, { decision: 'approve', note: '' }, from); return after(); }
+      verdict(item, { decision: d, note }, from);
+      const next = now ? null : all.find(x => !st.verdicts.has(x.source_id)); // a changed verdict does not start the queue again
+      if (next) openFor(next.source_id); else after();
+    },
+  });
+  return true;
+}
+// the popup has closed: on to the next card, or to "Load approved" once every source has a verdict
+function after() {
+  const go = [...document.querySelectorAll('.tag:not(.off)')].find(t => !st.verdicts.has(t.dataset.item)) ?? $('#loadBtn');
+  setTimeout(() => { go.focus({ preventScroll: true }); go.scrollIntoView({ block: 'nearest', behavior: still() ? 'auto' : 'smooth' }); }, still() ? 0 : 420);
+}
+function verdict(item, v, from) {
   st.verdicts.set(item, v);
   mark(item, v, true);
   foot();
-  const next = [...document.querySelectorAll('.tag:not(.off)')].find(t => !st.verdicts.has(t.dataset.item));
-  const go = next ?? $('#loadBtn');
-  setTimeout(() => { go.focus({ preventScroll: true }); go.scrollIntoView({ block: 'nearest', behavior: still() ? 'auto' : 'smooth' }); }, still() ? 0 : 420);
+  // who is "You": this click, in this browser. In the replay it is kept in the tab and never sent.
+  trail.add({ what: nice(item), kicker: item, decision: v.decision, note: v.note, path: whyPath(srcOf(item)), ...(MOCK ? { tag: 'replay' } : {}),
+    where: MOCK ? 'Replay. Kept in this tab, not sent.' : 'Kept in this tab until you press Load approved.' }, from);
 }
 function mark(item, v, now) {
   const tag = document.querySelector(`.tag[data-item="${CSS.escape(item)}"]`), g = layout.get(item);
@@ -570,17 +586,6 @@ async function effect(tag, s) {
   p.textContent = 'Loading the graph · relate-wasm 1.5.0';
   try { const wf = await loadEngine(); print(setAside(wf, DEMO_BAR, s)); } catch { p.textContent = 'The graph did not load. Nothing was counted.'; }
 }
-function unmark(tag) {
-  const g = layout.get(tag.dataset.item);
-  tag.querySelector('.stamp')?.remove();
-  tag.querySelector('.effect')?.remove();
-  delete tag.dataset.v;
-  tag.setAttribute('aria-label', tag.dataset.item);
-  restore(tag);
-  if (g) g.edge.classList.remove('ok', 'no', 'pulse'), g.node.classList.remove('ok', 'no');
-  foot();
-  tag.focus();
-}
 const asksLeft = () => (st.run.left?.asks ?? 0) - [...st.verdicts.values()].filter(v => v.decision === 'ask' && !v.sent).length;
 
 function foot() {
@@ -604,9 +609,19 @@ function pulse() {
     .forEach((l, i) => { l.edge.style.setProperty('--d', `${0.5 + i * 0.08}s`); l.edge.classList.remove('pulse'); void l.edge.getBBox(); l.edge.classList.add('pulse'); });
 }
 
-$('#loadBtn').addEventListener('click', () => send('approve'));
+$('#loadBtn').addEventListener('click', () => {
+  const all = countable(st.run.plan), dec = s => st.verdicts.get(s.source_id)?.decision, ok = all.filter(s => dec(s) === 'approve');
+  popup({
+    title: `Load ${ok.length} source${ok.length === 1 ? '' : 's'}?`,
+    html: `<p class="dc-pips" aria-hidden="true">${all.map(s => `<i class="${dec(s) ?? ''}"></i>`).join('')}<span>${ok.length} in, ${all.length - ok.length} not</span></p>
+      <p class="dc-path flat">${ok.map(s => `<span>${esc(nice(s.source_id))}</span>`).join('')}</p>
+      <p class="dc-why">${MOCK ? 'Replay. Nothing loads.' : 'Only these load into Relate.'}</p>`,
+    actions: [{ id: 'load', label: 'Load approved', cls: 'red' }, { id: 'back', label: 'Back', cls: 'ghost' }],
+    onPick(d, _, from) { if (d === 'load') send('approve', from); },
+  });
+});
 $('#reviseBtn').addEventListener('click', () => send('revise'));
-async function send(next) {
+async function send(next, from) {
   const err = $('#planErr');
   err.textContent = '';
   if (st.mcp && !token()) { err.textContent = 'Finish the human check first.'; $('#humanBox').scrollIntoView({ block: 'center' }); return; }
@@ -623,6 +638,11 @@ async function send(next) {
   if (st.mcp) resetHuman();
   if (r.status === 200) {
     for (const v of st.verdicts.values()) v.sent = true;
+    if (next === 'approve') { // the plan itself, once the answer is back
+      const n = [...st.verdicts.values()].filter(v => v.decision === 'approve').length;
+      trail.add({ what: 'The plan', decision: 'approve', note: `${n} of ${st.verdicts.size} sources in.`, ...(MOCK ? { tag: 'replay' } : {}),
+        where: MOCK ? 'Replay. Nothing was sent and nothing loads.' : 'Sent to Whyform. Only approved sources load.' }, from);
+    }
     if (r.body.state === 'approved') return showLoad();
     return startPolling(); // a revise pass: the page watches it like the first
   }
