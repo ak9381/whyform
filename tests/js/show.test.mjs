@@ -7,7 +7,8 @@ import { groupOf, Pulse, barHeight } from '../../docs/js/pulse.js';
 import { strip, logText } from '../../docs/js/relatescreen.js';
 import { PATHS, pathsAt, firstHop, layout, fill, captionBox, nameOf, radiusOf, SCENE, ROUTE, REACH, COLORS, OTHER, readScene, merge, keysOf, touched } from '../../docs/js/resultgraph.js';
 import { ratio } from '../../docs/js/palette.js';
-import { SECTION_BITS, modelState, nearestIds } from '../../docs/js/modelscreen.js';
+import { SECTION_BITS, NEAR, modelState, nearest } from '../../docs/js/modelscreen.js';
+import { readSection } from '../../docs/js/refgraph.js';
 const root = new URL('../../', import.meta.url), read = p => fs.readFileSync(new URL(p, root));
 const load = (extra = {}) => Whyform.load({ graphJson: read('docs/data/graph.json').toString(), wasmBytes: read('docs/vendor/relate/relate_bg.wasm'), ...extra });
 const sharedSeen = []; let _wf; // one engine for every read-only test (each load is about 190 MB and 2.5 s)
@@ -303,7 +304,26 @@ test('model screen: switches in, two numbers, 25 guesses out; a real section lan
   assert.ok(Math.abs(st.xy[0] - m.coords[sid][0]) < 2e-4 && Math.abs(st.xy[1] - m.coords[sid][1]) < 2e-4);
   assert.equal(st.guesses.length, 25);
   for (const g of st.guesses) assert.ok(g.p >= 0 && g.p <= 1 && g.on === on.has(g.id));
-  const near = nearestIds(wf, m, st.xy);
+  const near = nearest(wf, m, st.xy);
   assert.equal(near.ids.length, 3); assert.ok(near.ids.every(id => id in m.coords));
   assert.ok(near.ms >= 0 && near.ids.some(id => Math.hypot(m.coords[id][0] - st.xy[0], m.coords[id][1] - st.xy[1]) < 2e-4)); // the nearest is the section's own point
+});
+
+test('model screen: one statement gives the nearest real sections and their parts, as the graph holds them', async () => {
+  const wf = await shared(), { models } = JSON.parse(read('docs/data/latent.json')), m = models.us, seen = [];
+  for (const k of ['Embedding', 'point.distance', 'EMBEDS', 'HAS_ELEMENT', 'SHOWS']) assert.ok(NEAR.includes(k), k);
+  const by = (a, b) => JSON.stringify(a) < JSON.stringify(b) ? -1 : 1, sorted = s => ({ id: s.id, bbox: s.bbox ?? null, layout: s.layout ?? null, components: [...s.components].sort(by), images: [...s.images].sort(by) });
+  for (const xy of [m.coords['allbirds:3'], [0, 0], [-0.9, 1.2]]) {
+    wf.onQuery = q => seen.push(q);
+    const near = nearest(wf, m, xy);
+    wf.onQuery = null;
+    assert.equal(seen.length, 1); assert.equal(seen.pop().text, NEAR); // the whole path is one statement
+    assert.equal(near.sections.length, 3); assert.deepEqual(near.sections.map(s => s.id), near.ids);
+    const d = near.ids.map(id => Math.hypot(m.coords[id][0] - xy[0], m.coords[id][1] - xy[1]));
+    assert.ok(d[0] <= d[1] + 1e-9 && d[1] <= d[2] + 1e-9); // nearest first
+    const rest = Object.keys(m.coords).filter(id => !near.ids.includes(id)).map(id => Math.hypot(m.coords[id][0] - xy[0], m.coords[id][1] - xy[1]));
+    assert.ok(Math.min(...rest) >= d[2] - 1e-9); // no other section is nearer
+    for (const s of near.sections) assert.deepEqual(sorted(s), sorted(readSection(wf, s.id).section ?? { id: s.id, components: [], images: [] })); // the same breakdown the Relate screen reads
+  }
+  assert.ok(nearest(wf, m, m.coords['allbirds:3']).ids.includes('allbirds:3')); // a pinned screenshot's section answers at its own point
 });
