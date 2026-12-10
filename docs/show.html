@@ -77,7 +77,12 @@
       <p><output aria-live="off"></output> statements</p>
       <p><output aria-live="off"></output> ms</p>
     </div>
-    <div id="relPulse"></div>
+    <div id="relPulse">
+      <canvas id="pulse" tabindex="0" role="img" aria-label="Statements Relate ran in this tab"></canvas>
+      <p class="sh-cap">Every bar is one statement Relate ran in this tab.</p>
+      <p id="pulseSay" class="mono" role="status"></p>
+      <details class="sh-cy"><summary>Cypher</summary><pre data-names></pre></details>
+    </div>
     <div id="relWalk"></div>
     <div id="relHood"></div>
   </section>

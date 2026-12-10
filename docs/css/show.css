@@ -90,6 +90,15 @@
 #relStrip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 20px 0; }
 #relStrip p { margin: 0; padding-top: 10px; border-top: 1px solid var(--sc-line); font: 12px/1.4 var(--mono); color: var(--sc-dim); }
 #relStrip output { display: block; min-height: 1em; font: 400 clamp(30px, 5vw, 64px)/1 var(--serif); color: var(--sc-ink); font-variant-numeric: tabular-nums; }
+/* the pulse: four causes, each at least 3:1 on --sc-bg (#14110f) */
+#pulse { --p-grow: #a39a90; --p-drag: #4fb39f; --p-swap: #e2533c; --p-query: #d9a441; display: block; width: 100%; height: 72px; font-family: var(--mono); border-bottom: 1px solid var(--sc-line); cursor: crosshair; }
+#relPulse { margin: 0 0 20px; }
+#relPulse p { margin: 6px 0 0; font-size: 12px; line-height: 1.4; color: var(--sc-dim); }
+#relPulse .sh-cap { font-family: var(--mono); }
+#pulseSay { min-height: 1.4em; color: var(--sc-ink); }
+.sh-cy { margin-top: 6px; font: 12px/1.5 var(--mono); color: var(--sc-dim); }
+.sh-cy summary { width: fit-content; cursor: pointer; }
+.sh-cy pre { margin: 6px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--sc-ink); font: inherit; }
 .sh [data-screen="hood"] .hood { position: static; height: auto; max-height: none; overflow: visible; z-index: auto; border: 0; border-radius: 14px; box-shadow: none; padding: 20px 20px 28px; }
 .sh [data-screen="hood"] .hood-head { position: static; padding-top: 0; }
 .sh [data-screen="hood"] .hood-close { display: none; }

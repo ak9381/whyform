@@ -3,7 +3,7 @@ import { Whyform } from '../../docs/js/engine.js';
 import { CLUSTERS, clusterOf, stepOf, Growth, spot, pacer, placeClusters, ROOM } from '../../docs/js/grow.js';
 import { screenOf, keyTarget, spark } from '../../docs/js/show.js';
 import { planView, modeOf, probe, runLive } from '../../docs/js/build.js';
-import { groupOf, Pulse, barHeight } from '../../docs/js/pulse.js';
+import { groupOf, Pulse, barHeight, barSlots } from '../../docs/js/pulse.js';
 import { strip } from '../../docs/js/relatescreen.js';
 import { PATHS, pathsAt, firstHop, layout } from '../../docs/js/resultgraph.js';
 const root = new URL('../../', import.meta.url), read = p => fs.readFileSync(new URL(p, root));
@@ -123,6 +123,15 @@ test('pulse: groups, the cap, the grow block, bar heights', () => {
   assert.deepEqual([p.grow.statements, p.grow.ms, p.bars.length, p.total, p.bars.at(-1).text, p.last], [50, 100, 400, 500, 'Q449', 449 % 7]);
   for (const ms of [0, 0.4, 3, 5000]) { const h = barHeight(ms); assert.ok(h >= 2 && h <= 64 && Number.isFinite(h)); }
   assert.ok(barHeight(50) > barHeight(1));
+});
+test('barSlots: the newest bars that fit, beside the grow block', () => {
+  const p = new Pulse();
+  assert.deepEqual(barSlots(p, 500), { growW: 0, first: 0, n: 0 });
+  for (let i = 0; i < 10; i++) p.add({ text: 'CREATE', ms: 1, rows: 0 }, true);
+  for (let i = 0; i < 300; i++) p.add({ text: `Q${i}`, ms: 1, rows: 1 });
+  const s = barSlots(p, 500);
+  assert.equal(s.growW, 120); assert.equal(s.n, Math.floor((500 - 120) / 5)); assert.equal(s.first, 300 - s.n);
+  assert.equal(barSlots(p, 5000).n, 300);
 });
 test('strip: four strings, grouped thousands', () => {
   const p = new Pulse(); p.add({ text: 'Q', ms: 3.21, rows: 1 });

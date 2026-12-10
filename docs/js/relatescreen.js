@@ -1,6 +1,7 @@
 // The Relate screen: Relate's own numbers for this tab, the swap (a real edit), and the hood filling the screen.
 import { SCREENS, onShow, P, V, SWAP, BACK, pulse, design } from './show.js';
 import { mountHood, COUNT, RELATE, fmtMs } from './hood.js';
+import { paintPulse, barAt, barSlots } from './pulse.js';
 
 const num = v => Number(v).toLocaleString('en-US');
 export const strip = (counts, pulse) => [num(counts.nodes), num(counts.rels), num(pulse.total), fmtMs(pulse.last)];
@@ -8,6 +9,25 @@ export const strip = (counts, pulse) => [num(counts.nodes), num(counts.rels), nu
 if (typeof document !== 'undefined') {
   const $ = s => document.querySelector(s), outs = [...document.querySelectorAll('#relStrip output')], btn = $('#relSwap'), sec = $('[data-screen="hood"]');
   let made = false, recount = null;
+  // The pulse: the picked bar is kept as the bar itself, since its index moves as the oldest of 400 drop off.
+  const cv = $('#pulse'), say = $('#pulseSay'), cy = $('#relPulse .sh-cy');
+  let pick = null;
+  const drawPulse = () => paintPulse(cv, pulse, pulse.bars.indexOf(pick));
+  const choose = (i, show = false) => {
+    const bar = pulse.bars[i];
+    if (!bar) return;
+    pick = bar;
+    say.textContent = `${bar.action ?? 'query'} · ${bar.rows} rows · ${fmtMs(bar.ms)} ms`;
+    if (show) { cy.querySelector('pre').textContent = bar.text; cy.open = true; }
+    drawPulse();
+  };
+  cv.addEventListener('pointermove', e => { const i = barAt(cv, pulse, e.clientX); if (i >= 0 && pulse.bars[i] !== pick) choose(i); });
+  cv.addEventListener('click', e => choose(barAt(cv, pulse, e.clientX), true));
+  cv.addEventListener('keydown', e => {
+    const last = pulse.bars.length - 1, at = pulse.bars.indexOf(pick), step = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+    if (step) { e.preventDefault(); choose(at < 0 ? last : Math.max(barSlots(pulse, cv.clientWidth).first, Math.min(last, at + step))); }
+    else if (e.key === 'Enter') choose(at < 0 ? last : at, true);
+  });
   const first = wf => {
     if (made) return;
     made = true;
@@ -16,6 +36,7 @@ if (typeof document !== 'undefined') {
     const paint = () => {
       queued = false;
       strip(counts, { total: pulse.total, last: pulse.bars.findLast(b => b.text !== COUNT)?.ms ?? pulse.last }).forEach((t, i) => { outs[i].textContent = t; });
+      drawPulse();
     };
     // The strip's own count goes to the tally only, not to the hood's log: its Now block keeps the last thing the visitor did.
     const count = () => {
@@ -56,6 +77,7 @@ if (typeof document !== 'undefined') {
       if (q.stats && Object.values(q.stats).some(Boolean)) { clearTimeout(wrote); wrote = setTimeout(count, 250); }
       if (!queued) { queued = true; requestAnimationFrame(paint); }
     };
+    addEventListener('resize', () => { if (!sec.hidden && !queued) { queued = true; requestAnimationFrame(paint); } });
     recount = count;
     count();
   };
