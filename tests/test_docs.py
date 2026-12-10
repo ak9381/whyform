@@ -630,6 +630,17 @@ class NightShow(unittest.TestCase):
             self.assertIn(s, t, s)
         self.assertEqual(len(re.findall(r'<section data-screen="(build|drag|hood|model)"', t)), 4)
 
+    def test_landing_links_to_the_show(self):
+        t, js = read('docs', 'index.html'), read('docs', 'js', 'landing.js')
+        self.assertIn('<a class="pill small ghost" href="show.html#hood">Under the hood</a>', t)
+        self.assertIn('<a class="pill small ghost" href="show.html">Demo</a>', t)
+        self.assertIn('<a class="pill small ghost" href="app.html?mock=1">Watch it build</a>', t)
+        for gone in ('id="hoodHost"', 'class="lp-tabs"', 'id="tabHood"'):
+            self.assertNotIn(gone, t, gone)
+        self.assertNotIn('mountHood', js)
+        self.assertIn('hoodCore', js)
+        self.assertEqual(t.count('href="show.html#hood"'), 3)  # header, the swap row, and the footer (the header pair hides on a phone)
+
     def test_never_says(self):
         for path in self.NEW:
             t = read(*path)

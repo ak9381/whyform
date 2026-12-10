@@ -1,9 +1,9 @@
 // The landing. The hero is the product, live: the smart canvas (drag the ring, the layout follows), the pea to whey swap
-// beside it (a real edit through the engine) and Under the hood, which shows every statement Relate was sent. Lower down,
+// beside it (a real edit through the engine). Under the hood is its own screen (show.html#hood). Lower down,
 // the radial claim graph of the same swap, drawn from two real reads of the graph.
 import { Whyform, approvalWords } from './engine.js';
 import { SmartCanvas, TEXT } from './smart.js';
-import { mountHood } from './hood.js';
+import { hoodCore } from './hood.js';
 import { receipt } from './receipt.js';
 import { lineName, nice } from './labels.js';
 import { esc, badgeList, sourceRef, TRACE, traceLine } from './views.js';
@@ -28,32 +28,17 @@ const wf = await Whyform.load({ graphUrl: 'data/graph.json', wasmUrl: 'vendor/re
   console.error(err);
   $('#canvas').innerHTML = `<p class="sc-status" role="status">${TEXT.failed} <a href="studio.html">Open the studio</a></p>`;
   $('#cgOut').textContent = TEXT.failed;
-  $('#hoodWait span').textContent = TEXT.failed; // the tabs and the header toggle stay disabled: there is no hood to show
   return null;
 });
 
 // step 2 of the story prints the count this graph gives, not "every"
 if (wf) try { const tr = wf.act('load', () => wf.query(TRACE, { p: P }))[0]; $('#traceCount').textContent = traceLine(tr.sourced, tr.lines, "the demo bar's copy"); } catch (e) { console.error(e); } // the static count stays
 
-// ---------- the hero: canvas, swap, hood ----------
+// ---------- the hero: canvas, swap ----------
 let lowerDone = false, story = null; // story: the swap as it stands, or null
 function setupHero() {
-  // tabs at 980 or less: the hood is the second tab; at wider widths it is the column beside the product
-  const tabs = [$('#tabProduct'), $('#tabHood')];
-  const tab = open => tabs.forEach((t, i) => { t.setAttribute('aria-selected', String(Boolean(i) === open)); t.tabIndex = Boolean(i) === open ? 0 : -1; });
-  const hood = mountHood($('#hoodHost'), { wf, pid: P, viewer: V, live: LIVE, onReset: () => undo(), onToggle: tab }); // mounted before the page's first write
-  $('#hoodWait').remove();
-  $('#hoodSlot').replaceChildren(hood.toggle);
-  // the console opens to its text area on first use; until then it is its preset chips and one result line
-  hood.el.querySelector('[data-h="presets"]').addEventListener('click', () => hood.el.classList.add('lp-con'), { once: true });
-  $('#lastSlot').append(hood.status);
-  tab(!hood.el.hidden);
-  tabs.forEach((t, i) => {
-    t.disabled = false;
-    t.addEventListener('click', () => hood.open(Boolean(i)));
-    t.addEventListener('keydown', ev => { if (ev.key === 'ArrowRight' || ev.key === 'ArrowLeft') { hood.open(!i); tabs[1 - i].focus(); } });
-  });
-  $('#lastGo').addEventListener('click', () => { hood.open(true); if (matchMedia('(max-width: 980px)').matches) tabs[1].focus(); });
+  // no panel here: the core only runs the swap's cross-layer statement and impact walk; the screen is show.html#hood
+  const core = hoodCore({ wf, pid: P, viewer: V, live: LIVE, onReset: () => undo() }); // made before the page's first write
 
   // The ring starts up and left of centre, so its dials have room on the right. Its place is read from the map's own points.
   const pts = wf.act('open canvas', () => wf.sectionMap(wf.marketOf(P)));
@@ -65,7 +50,7 @@ function setupHero() {
 
   const btn = $('#swapBtn'), out = $('#swapOut');
   const low = s => s[0].toLowerCase() + s.slice(1);
-  // One picture: the count, the red path on one line, where it comes from. The impact walk and the cross-layer statement are in the hood beside it.
+  // One picture: the count, the red path on one line, where it comes from. The cross-layer statement gives the last step of the path.
   const paint = () => {
     const s = story;
     btn.textContent = s ? 'Undo' : 'Swap pea for whey';
@@ -80,8 +65,8 @@ function setupHero() {
       <p class="so-src">${src}<span id="soBy"></span> <a href="studio.html?demo=whey">See each rewritten line in the studio</a></p>`;
   };
   // The last step of the path, once the cross-layer statement has answered: who let the source in.
-  const proof = () => { const row = hood.core.cross?.rows[0], by = $('#soBy'); if (row && by) by.innerHTML = ` <i aria-hidden="true">→</i> ${esc(approvalWords(row))}.`; };
-  // Also the hood's Reset: synchronous, and it puts the button back.
+  const proof = () => { const row = core.cross?.rows[0], by = $('#soBy'); if (row && by) by.innerHTML = ` <i aria-hidden="true">→</i> ${esc(approvalWords(row))}.`; };
+  // Synchronous, and it puts the button back.
   function undo() {
     if (!story) return;
     wf.act('undo', () => wf.edit(P, BACK));
@@ -105,7 +90,7 @@ function setupHero() {
   btn.addEventListener('click', () => {
     if (story) undo(); else swap();
     const mine = story;
-    hood.swapped().then(() => { if (mine && story === mine) proof(); }).catch(console.error); // the cross-layer statement, then the impact walk
+    core.swapped().then(() => { if (mine && story === mine) proof(); }).catch(console.error); // the cross-layer statement, then the impact walk
   });
   btn.disabled = false;
 }
@@ -281,7 +266,7 @@ function setupGraph() {
 }
 
 // The lower bands read the graph before and after the same swap (real edits, each undone). They are drawn when the page
-// is scrolled towards them, under their own name in the hood. If the hero's swap is in, it is taken out for the reads and put back.
+// is scrolled towards them, under their own name. If the hero's swap is in, it is taken out for the reads and put back.
 function setupLower() {
   if (lowerDone) return;
   lowerDone = true;

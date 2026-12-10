@@ -18,7 +18,7 @@ Runs in your browser tab. No key, no sign-in, no language model in the page. Eve
 
 The longer path: `results/DETAILS.md`.
 
-![The landing: the product, live, beside Under the hood.](docs/img/landing.png)
+![Earlier landing: the product beside Under the hood.](docs/img/landing.png)
 
 ## Use case
 
