@@ -1,0 +1,112 @@
+import { test } from 'node:test'; import assert from 'node:assert/strict'; import fs from 'node:fs';
+import { Whyform } from '../../docs/js/engine.js';
+import { CLUSTERS, clusterOf, stepOf, Growth, spot, pacer, placeClusters, ROOM } from '../../docs/js/grow.js';
+import { screenOf, keyTarget, spark } from '../../docs/js/show.js';
+import { planView } from '../../docs/js/build.js';
+const root = new URL('../../', import.meta.url), read = p => fs.readFileSync(new URL(p, root));
+const load = (extra = {}) => Whyform.load({ graphJson: read('docs/data/graph.json').toString(), wasmBytes: read('docs/vendor/relate/relate_bg.wasm'), ...extra });
+const sharedSeen = []; let _wf; // one engine for every read-only test (each load is about 190 MB and 2.5 s)
+const shared = () => (_wf ??= load({ onQuery: q => sharedSeen.push(q.text) }).then(wf => { wf.onQuery = null; return wf; }));
+
+// First in the file: after the loads below, Node's next timer waits tens of ms behind the engines being freed, and this test counts timers.
+test('pacer: yields by the clock while visible, and never while hidden', async () => {
+  const src = read('docs/js/grow.js').toString();
+  assert.doesNotMatch(src.slice(src.indexOf('export function pacer'), src.indexOf('export function placeClusters')), /requestAnimationFrame/);
+  const p = pacer(5, () => false); let yields = 0; const t0 = performance.now();
+  while (performance.now() - t0 < 40) { const out = p({}); if (out) { yields += 1; await out; } }
+  assert.ok(yields >= 2 && yields <= 12, String(yields));
+  const h = pacer(1, () => true), t1 = performance.now(); let any = false; // a hidden tab: never yield, finish in one go
+  while (performance.now() - t1 < 20) if (h({})) any = true;
+  assert.equal(any, false);
+});
+test('load: onStep is awaited once per load statement, in order, and carries stats', async () => {
+  const seen = [], steps = [];
+  let inStep = false, overlap = false;
+  const wf = await load({ onQuery: q => seen.push(q.text), onStep: async q => {
+    if (inStep) overlap = true; inStep = true; steps.push(q);
+    if (steps.length % 100 === 0) await new Promise(r => setTimeout(r, 0)); // a real wait on every 100th, not 7,704 timers
+    inStep = false; } });
+  assert.equal(steps.length, seen.length);
+  assert.deepEqual(steps.map(q => q.text), seen);
+  assert.equal(overlap, false); // each step finished before the next statement ran
+  const made = steps.reduce((a, q) => [a[0] + q.stats.nodes_created, a[1] + q.stats.relationships_created], [0, 0]);
+  const g = JSON.parse(read('docs/data/graph.json'));
+  assert.deepEqual(made, [g.nodes.length, g.rels.length]);
+  wf.onQuery = null; // the load is over: the count below is not one of its statements
+  assert.equal(wf.query('MATCH (n) RETURN count(n) AS n')[0].n, g.nodes.length);
+  assert.deepEqual(seen, (await shared(), sharedSeen)); // with onStep or without: the same statements, in the same order
+});
+test('hook: a refused statement reports stats null', async () => {
+  const wf = await shared(); let got;
+  wf.onQuery = q => { got = q; };
+  try { assert.throws(() => wf.query('MATCH (n RETURN n')); assert.equal(got.stats, null); } finally { wf.onQuery = null; }
+});
+test('grow: every label in graph.json has exactly one cluster', () => {
+  const g = JSON.parse(read('docs/data/graph.json'));
+  for (const l of new Set(g.nodes.flatMap(([ls]) => ls))) assert.equal(CLUSTERS.filter(c => c.labels.includes(l)).length, 1, l);
+  assert.throws(() => clusterOf('Nope'), /No cluster for label Nope/);
+});
+test('grow: stepOf reads both load shapes', () => {
+  assert.deepEqual(stepOf('UNWIND $r AS r CREATE (n:Concern:PageSlot) SET n = r'), { kind: 'node', labels: ['Concern', 'PageSlot'] });
+  assert.deepEqual(stepOf('UNWIND $e AS e MATCH (a:Recall {id: e.a}), (b:Ingredient {id: e.b}) CREATE (a)-[r:LISTS]->(b) SET r = e.p'), { kind: 'rel', type: 'LISTS', from: 'Recall', to: 'Ingredient' });
+  assert.deepEqual(stepOf('CREATE POINT INDEX embedding_loc IF NOT EXISTS FOR (e:Embedding) ON (e.loc)'), { kind: 'other' });
+});
+test('grow: the tally equals what Relate holds, and never NaN', async () => {
+  const gr = new Growth();
+  const wf = await load({ onStep: q => gr.add(q) });
+  const g = JSON.parse(read('docs/data/graph.json'));
+  assert.equal(gr.nodes, g.nodes.length); assert.equal(gr.rels, g.rels.length);
+  assert.equal(CLUSTERS.reduce((a, c) => a + gr.count(c.id), 0), gr.nodes);
+  assert.equal(gr.links().reduce((a, l) => a + l.n, 0), gr.rels);
+  assert.equal(gr.count('ingredients'), wf.query('MATCH (n) WHERE n:Ingredient OR n:Allergen RETURN count(n) AS n')[0].n);
+  gr.add({ text: 'MATCH (n RETURN n', stats: null, ms: 1 });
+  assert.ok(Number.isFinite(gr.nodes) && Number.isFinite(gr.ms));
+});
+test('grow: spot is deterministic and spreads', () => {
+  assert.deepEqual(spot(0, 2), spot(0, 2));
+  assert.ok(Math.hypot(...spot(400, 2)) > Math.hypot(...spot(4, 2)));
+});
+test('router: hash to screen, and the keys', () => {
+  assert.equal(screenOf(''), 'build'); assert.equal(screenOf('#drag'), 'drag'); assert.equal(screenOf('#nope'), 'build');
+  assert.equal(keyTarget('3', 'build'), 'hood'); assert.equal(keyTarget(']', 'build'), 'drag');
+  assert.equal(keyTarget('[', 'build'), null); assert.equal(keyTarget(']', 'model'), null); assert.equal(keyTarget('x', 'drag'), null);
+});
+test('build: the plan view is read from the recorded run', () => {
+  const d = JSON.parse(read('docs/data/sample-run.json')), v = planView(d);
+  assert.equal(v.chip, "Replay · Claude's plan, recorded 8 Dec 2026");
+  assert.equal(v.needs.length, d.plan.needs.length);
+  const kinds = v.needs.flatMap(n => n.sources.map(s => s.kind));
+  assert.deepEqual([kinds.length, kinds.filter(k => k === 'imports').length, kinds.filter(k => k === 'reference').length, kinds.filter(k => k === 'not_found').length], [10, 3, 5, 2]);
+  // The recorded plan imports a third source (off-data-exports) that maps to no graph Source, so receipt.sameAsPipeline is false:
+  // no line may run from this plan to a cluster.
+  assert.equal(v.links, false);
+  assert.ok(v.needs.flatMap(n => n.sources).every(s => s.cluster === null));
+  const same = structuredClone(d); same.sources.find(s => s.source_id === 'off-data-exports').kind = 'reference'; // a plan whose imports are exactly the pipeline's
+  const w = planView(same); assert.equal(w.links, true);
+  assert.deepEqual(w.needs.flatMap(n => n.sources).filter(s => s.cluster).map(s => [s.id, s.cluster]).sort(), [['off-ingredients-taxonomy', 'ingredients'], ['openfda-food-enforcement', 'recalls']]);
+  assert.match(v.spend, /^Opus 5\.5, Sonnet 5\.5 · 2 calls · \$0\.15$/);
+  assert.equal(v.note, d.brief.note);
+  assert.equal(v.needs[0].name, 'Ingredient diet allergens');
+  assert.deepEqual(v.needs[0].sources[1], { id: 'fda-food-allergies', kind: 'not_found', tag: 'Not found', cluster: null });
+});
+test('placeClusters: every disc is inside the box, at a phone size and a desktop size', () => {
+  for (const [w, h] of [[343, 400], [1040, 820]]) for (const [, c] of placeClusters(w, h)) {
+    assert.ok(c.x - c.r >= 0 && c.x + c.r <= w && c.y - c.r >= 0 && c.y + c.r <= h, JSON.stringify([w, h, c]));
+  }
+});
+test('placeClusters: a 24 px margin, no two discs touch, and each disc has room for its nodes in graph.json', () => {
+  const g = JSON.parse(read('docs/data/graph.json')), made = {};
+  for (const [ls] of g.nodes) made[clusterOf(ls[0])] = (made[clusterOf(ls[0])] || 0) + 1;
+  for (const c of CLUSTERS) assert.ok(made[c.id] <= ROOM[c.id], c.id);
+  for (const [w, h] of [[343, 400], [343, 260], [1000, 620], [1040, 820]]) {
+    const all = [...placeClusters(w, h).values()];
+    assert.equal(all.length, CLUSTERS.length);
+    for (const c of all) assert.ok(c.x - c.r >= 24 && c.x + c.r <= w - 24 && c.y - c.r >= 24 && c.y + c.r <= h - 24, JSON.stringify([w, h, c]));
+    for (const a of all) for (const b of all) if (a !== b) assert.ok(Math.hypot(a.x - b.x, a.y - b.y) > a.r + b.r, JSON.stringify([w, h, a, b]));
+  }
+});
+
+test('spark: a path for any list, never NaN', () => {
+  for (const v of [[], [0, 0], [1], [3, 0, 9, 2], [NaN, 2]]) { const d = spark(v); assert.match(d, /^M/); assert.doesNotMatch(d, /NaN|Infinity/); }
+  assert.equal(spark([]), 'M0 20.0H120'); assert.equal(spark([0, 0]), 'M0.0 20.0L120.0 20.0');
+});

@@ -1,0 +1,91 @@
+/* The demo: four full-height screens under one 48px bar, dark on the canvas tokens of smart.css. */
+/* the same values as .sc in smart.css, which scopes them to its own canvas */
+.sh { --sc-bg: #14110f; --sc-ink: #ece7e1; --sc-dim: #a39a90; --sc-line: #3a3531; --sc-hot: #e2533c; --sc-ok: #4fb39f; --sc-dot: #5a534c;
+  background: var(--sc-bg); color: var(--sc-ink); }
+.sh :focus-visible { outline: 2px solid var(--sc-ink); outline-offset: 2px; border-radius: 4px; }
+.sh-bar { height: 48px; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 0 20px; border-bottom: 1px solid var(--sc-line); }
+.sh-bar .logo { font-size: 24px; }
+.sh-bar nav { display: flex; gap: 4px; height: 100%; }
+.sh-bar nav a { display: flex; align-items: center; padding: 0 12px; font: 500 14px/1 var(--sans); color: var(--sc-dim); text-decoration: none; white-space: nowrap; border-bottom: 2px solid transparent; }
+.sh-bar nav a:hover { color: var(--sc-ink); }
+.sh-bar nav a[aria-current="page"] { color: var(--sc-ink); border-bottom-color: var(--sc-hot); }
+.sh-load { position: relative; margin: 0; padding: 6px 20px; font: 12px/1.5 var(--mono); color: var(--sc-dim); }
+.sh-load::before { content: ''; position: absolute; left: 0; top: 0; height: 2px; width: 30%; background: var(--sc-hot); animation: sh-load 1.1s ease-in-out infinite alternate; }
+@keyframes sh-load { to { left: 70%; } }
+.sh [data-screen] { min-height: calc(100dvh - 48px); padding: 24px 20px; }
+.sh [data-screen] > h1 { margin: 0; font: 400 clamp(28px, 4vw, 44px)/1.1 var(--serif); outline-offset: 6px; }
+.sh-chip { display: inline-flex; align-items: center; gap: 6px; width: fit-content; max-width: 100%; margin: 0; padding: 5px 10px; border: 1px solid var(--sc-line); border-radius: 999px; font: 11px/1.2 var(--mono); color: var(--sc-dim); }
+.sh-chip.sh-replay, .sh-chip.sh-live { color: var(--sc-ink); }
+.sh-chip.sh-replay::before, .sh-chip.sh-live::before { content: ''; flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--sc-dim); }
+.sh-chip.sh-live::before { background: var(--sc-ok); }
+
+/* Build: the plan on the left (380px), the graph on the rest */
+.sh [data-screen="build"]:not([hidden]) { display: flex; flex-direction: column; gap: 16px; }
+.sh-build { flex: 1; min-height: 0; display: grid; grid-template-columns: 380px minmax(0, 1fr); gap: 20px; }
+.sh-plan { min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
+.sh-note { margin: 0; padding-left: 12px; border-left: 2px solid var(--sc-line); font: italic 400 18px/1.3 var(--serif); color: var(--sc-ink); }
+.sh-needs { align-self: stretch; margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+.sh-needs li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border: 1px solid var(--sc-line); border-radius: 10px; font: 500 14px/1.25 var(--sans);
+  animation: sh-in .35s cubic-bezier(.2, .7, .2, 1) both; animation-delay: calc(var(--i) * 150ms); }
+@keyframes sh-in { from { opacity: 0; transform: translateY(6px); } }
+.sh-dots { display: flex; gap: 5px; flex: none; }
+.sh-dot { width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid var(--sc-dim); background: var(--sc-dim); }
+.sh-dot.imports { background: var(--sc-ok); border-color: var(--sc-ok); }
+.sh-dot.not_found { background: transparent; }
+.sh-spend { margin: 0; font: 12px/1.4 var(--mono); color: var(--sc-dim); font-variant-numeric: tabular-nums; }
+.sh-dot.on { box-shadow: 0 0 0 3px rgba(79, 179, 159, .35); }
+.sh-grow { position: relative; min-width: 0; display: flex; flex-wrap: wrap; align-content: flex-start; gap: 8px; padding: 12px; border: 1px solid var(--sc-line); border-radius: 14px; }
+/* the canvas fills its stage; the stage, not the canvas, takes the free height (a canvas's own size would feed back into the layout) */
+.sh-stage { position: relative; flex: 1 1 100%; align-self: stretch; min-height: 240px; }
+.sh-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.sh-grow { flex-direction: column; flex-wrap: nowrap; align-items: flex-start; }
+.sh-counts { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 0; font: 12px/1.4 var(--mono); color: var(--sc-dim); font-variant-numeric: tabular-nums; }
+.sh-counts output { color: var(--sc-ink); }
+.sh-end { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
+.sh-end[hidden] { display: flex; visibility: hidden; } /* keeps its room, so the picture does not jump when the load ends */
+.sh-end p { margin: 0 6px 0 0; font: 500 14px/1.3 var(--mono); font-variant-numeric: tabular-nums; }
+.sh-end .pill { text-decoration: none; }
+.sh-end .pill.ghost { color: var(--sc-ink); border-color: var(--sc-line); }
+.sh-end .pill.ghost:hover { background: var(--sc-line); }
+
+/* Design: the map on the left 56%, the page on the right 44%, both to the bottom of the window */
+.sh [data-screen="drag"] { padding: 0; }
+.sh [data-screen="drag"] > .sh-chip, .sh [data-screen="drag"] > .sh-ticker { margin: 16px 16px 0; } /* until the canvas takes them in */
+#dragCanvas.sc { border-radius: 0; }
+#dragCanvas .sc-map > .sh-chip { position: absolute; top: 10px; left: 10px; background: var(--sc-bg); pointer-events: none; }
+#dragCanvas .sc-status { justify-content: flex-start; flex-wrap: wrap; }
+#dragCanvas .sc-status:has(.sc-state:not([hidden])) #dragLast { display: none; } /* the frame's numbers wait until the prompt has gone: one line at 375 */
+.sh-ticker { display: inline-flex; align-items: center; gap: 8px; padding: 4px 10px; border: 1px solid var(--sc-line); border-radius: 999px; font: 12px/1 var(--mono); color: var(--sc-ink); text-decoration: none; }
+.sh-ticker:hover { border-color: var(--sc-dim); }
+.sh-ticker svg { flex: none; }
+.sh-ticker output { color: var(--sc-dim); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.sh-ticker path { fill: none; stroke: var(--sc-hot); stroke-width: 1.5; stroke-linejoin: round; }
+@media (min-width: 901px) { /* smart.css stacks the canvas at 900 and under */
+  #dragCanvas.sc { grid-template-columns: minmax(0, 56fr) minmax(0, 44fr); align-items: stretch; height: calc(100dvh - 48px); --sc-page-h: calc(100dvh - 48px - 40px); }
+  #dragCanvas .sc-map { position: relative; top: auto; display: flex; flex-direction: column; min-height: 0; }
+  #dragCanvas .sc-host { aspect-ratio: auto; flex: 1; min-height: 0; }
+}
+@media (max-width: 900px) { #dragCanvas .sc-host { height: calc(46vh - 40px); } }
+@media (max-width: 600px) { /* the chip would cover the map's top label: it takes a line under the ticker, and the map gives that line up */
+  .sh-ticker svg { width: 80px; }
+  #dragCanvas .sc-map > .sh-chip { position: static; margin-top: 6px; }
+  #dragCanvas .sc-host { height: calc(46vh - 72px); }
+} /* the sticky map, with its status row, is 46vh */
+
+@media (max-width: 760px) {
+  .sh [data-screen="build"]:not([hidden]) { gap: 10px; padding: 14px 12px; }
+  .sh-build { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: 10px; }
+  .sh-plan { gap: 8px; }
+  .sh-note { font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+  /* one swipeable row of cards, 96px tall */
+  .sh-needs { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+  .sh-needs li { flex: 0 0 148px; height: 96px; scroll-snap-align: start; flex-direction: column; align-items: flex-start; }
+}
+@media (max-width: 520px) {
+  .sh-bar { padding: 0 8px 0 12px; gap: 8px; }
+  .sh-bar .logo-w { display: none; }
+  .sh-bar nav { gap: 0; }
+  .sh-bar nav a { padding: 0 7px; font-size: 13px; }
+}
+@media (prefers-reduced-motion: reduce) { .sh-load::before { animation: none; width: 100%; } .sh-needs li { animation: none; } }
+#shSay { top: 0; margin: 0; } /* out of the flow at the page's end it added 17px of scroll */

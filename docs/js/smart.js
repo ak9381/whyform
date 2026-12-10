@@ -71,6 +71,14 @@ export function liveLine(moved, design) {
   return `${moved.length} section${moved.length === 1 ? '' : 's'} changed layout. ${slotName(moved[0])} is now ${patternName(design[moved[0]].pattern)}.`;
 }
 
+// The slots in both designs whose pattern differs, in slots order: [{ slot, was, now }]. No earlier design, nothing changed.
+export function diffSlots(prev, next, slots) {
+  return prev ? slots.filter(s => prev[s] && next[s] && prev[s].pattern !== next[s].pattern).map(s => ({ slot: s, was: prev[s].pattern, now: next[s].pattern })) : [];
+}
+
+// The count that rides beside the ring: sections that differ from where the drag began.
+export const changedLine = n => n ? `${n} changed` : '';
+
 // Run fn and count the Relate statements it really sent: { out, queries, relateMs }. Any hook already set (the hood's) still sees each one.
 export function counted(wf, fn) {
   const outer = wf.onQuery, seen = { queries: 0, relateMs: 0 };
@@ -111,9 +119,10 @@ export class SmartCanvas {
     const box = fill ? this.el.host.getBoundingClientRect() : null;
     this.map = new DesignMap(this.el.host, { dark: true, glyph: wire, ...(box?.width && box.height ? { height: Math.round(Math.min(1500, Math.max(450, 1000 * box.height / box.width))) } : {}), edges: { left: 'packed', right: 'airy', top: 'bold', bottom: 'quiet' },
       label: 'Design map. Drag the ring, or use the arrow keys, to change the layout of the page.',
-      onStart: () => { this.base = this.design; this.el.host.classList.remove('fresh'); this.moved = true; },
+      onStart: () => { this.base = this.design; this.el.host.classList.remove('fresh'); this.moved = true; clearTimeout(this.wasT); this.wasOff = false; },
       onMove: (x, y) => this.#schedule(x, y),
-      onEnd: () => requestAnimationFrame(() => this.#reveal()) });
+      onEnd: () => { requestAnimationFrame(() => this.#reveal()); clearTimeout(this.wasT); this.wasT = setTimeout(() => { this.wasOff = true; this.el.page.querySelectorAll('.sc-was').forEach(n => n.remove()); }, 2000); } }); // "was" leaves 2 s after release
+    this.rows = new Map(); // slot to { row, key }: a row's node is kept while its key holds
     this.refresh();
   }
 
@@ -139,6 +148,7 @@ export class SmartCanvas {
     const [x0, x1, y0, y1] = this.ext, p = this.pos ?? [(x0 + x1) / 2, (y0 + y1) / 2];
     this.map.place(p[0], p[1], { emit: false });
     this.base = null;
+    this.fresh = true; // the product was read again: the next frame rebuilds every row
     this.acting = as; // this frame is the canvas drawing itself (or the host's named change), not a drag
     this.#frame(p[0], p[1]);
     this.acting = 'drag';
@@ -172,7 +182,7 @@ export class SmartCanvas {
     try { // everything that asks Relate, before any state changes
       ran = counted(this.wf, () => {
         const cell = this.#cell(x, y), { design, kept } = keepSlots(cell.design, this.design, slots); // a slot with nothing near the ring keeps its section
-        const base = this.base ?? design, moved = slots.filter(s => design[s] && base[s] && design[s].pattern !== base[s].pattern);
+        const base = this.base ?? design, moved = diffSlots(this.base, design, slots).map(m => m.slot);
         return { cell, design, kept, base, moved, paths: Object.fromEntries(moved.map(s => [s, pathLines(s, design[s], this.#driver(design[s].pattern))])) };
       });
     } catch (e) {
@@ -189,30 +199,48 @@ export class SmartCanvas {
 
     const tpl = document.createElement('template');
     tpl.innerHTML = renderPage({ ...this.args, design, k, changed: this.changed, old: this.old, interactive: false, showWhy: false });
-    const art = tpl.content.firstElementChild, out = document.createDocumentFragment();
+    const art = tpl.content.firstElementChild, pane = this.el.page, top = pane.scrollTop, rows = [];
+    const fresh = this.fresh, swapped = new Set(fresh ? [] : diffSlots(prev, design, slots).map(m => m.slot));
+    this.fresh = false;
     [...art.children].forEach((sec, i) => {
       const slot = sec.dataset.concern ?? 'hero', d = design[slot], g = gauge(d, base[slot]);
       if (!d) return; // nothing near the ring for this slot and no earlier layout to keep
+      // the section's own html is in the key: the palette can change under an unchanged pattern
+      const key = [i, d.pattern, g.cells, g.hot, paths[slot], sec.outerHTML].join('|'), had = this.rows.get(slot);
+      if (had && had.key === key && !fresh) { // nothing to redraw: the node stays, only the page's tokens follow the ring
+        const card = had.row.querySelector('.pg');
+        if (card.className !== art.className) card.className = art.className;
+        if (card.getAttribute('style') !== art.getAttribute('style')) card.setAttribute('style', art.getAttribute('style'));
+        return rows.push(had.row);
+      }
       const row = document.createElement('section');
-      row.className = `sc-sec${g.hot ? ' sc-hot' : ''}`;
+      row.className = `sc-sec${g.hot ? ' sc-hot' : ''}${swapped.has(slot) ? ' sc-swap' : ''}`;
       row.dataset.slot = slot;
+      row.addEventListener('animationend', e => { if (e.target === row) row.classList.remove('sc-swap'); });
+      const was = g.hot && !this.wasOff ? `<s class="sc-was">${esc(patternName(base[slot].pattern))}</s><i class="sc-was"> → </i>` : '';
       row.innerHTML = `<div class="sc-gut"><span class="sc-n">${String(i + 1).padStart(2, '0')}</span>
         <span class="sc-gauge" role="img" aria-label="${g.cells} of 3 nearest sections are new">${[0, 1, 2].map(c => `<i${c < g.cells ? ' class="on"' : ''}></i>`).join('')}</span></div>
-        <div class="sc-body"><p class="sc-head">${esc(slotName(slot))} <span class="sc-pat" title="${esc(d.pattern)}">${esc(patternName(d.pattern))}</span></p>
+        <div class="sc-body"><p class="sc-head">${esc(slotName(slot))} <span class="sc-pat" title="${esc(d.pattern)}">${was}${esc(patternName(d.pattern))}</span></p>
         ${pathHtml(paths[slot])}</div>`;
       const card = art.cloneNode(false);
-      if (prev?.[slot] && prev[slot].pattern !== d.pattern) card.classList.add('sc-fade');
       card.append(sec);
       row.lastElementChild.append(card);
-      out.append(row);
+      this.rows.set(slot, { row, key });
+      rows.push(row);
     });
-    this.el.page.replaceChildren(out);
+    const keep = new Set(rows); // a rebuilt row takes its stale node's place, so kept rows never leave the DOM (a re-insert would restart sc-swap)
+    rows.forEach((row, i) => { const at = pane.children[i]; if (at !== row) at && !keep.has(at) ? at.replaceWith(row) : pane.insertBefore(row, at ?? null); });
+    while (pane.children.length > rows.length) pane.lastChild.remove();
+    for (const s of this.rows.keys()) if (!design[s]) this.rows.delete(s);
+    if (pane.scrollTop !== top) pane.scrollTop = top;
+    if (swapped.size && this.acting === 'drag') this.map.tick();
     this.el.page.tabIndex = matchMedia('(max-width: 900px)').matches ? -1 : 0; // a tab stop only where the pane scrolls itself
 
     this.map.strings(design);
     const tech = techDial(cell.decoded);
     this.map.dials([{ dials: [axisDial(space, 'space'), axisDial(voice, 'voice')] }, // the dials name their own axes
-      ...(tech && !narrow() ? [{ heading: 'Model reads', dials: [tech] }] : [])]);
+      ...(tech && !narrow() ? [{ heading: 'Model reads', dials: [tech] }] : []),
+      ...(moved.length ? [{ heading: changedLine(moved.length), dials: [] }] : [])]);
 
     const ms = performance.now() - t0;
     this.el.state.textContent = !this.moved ? (still() ? TEXT.readyStill : TEXT.ready)
