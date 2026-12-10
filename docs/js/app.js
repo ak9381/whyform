@@ -148,7 +148,7 @@ $('#briefForm').addEventListener('submit', async e => {
   e.preventDefault();
   const sells = $('#bSells').value.trim(), note = $('#bNote').value.trim(), err = $('#briefErr');
   if (!sells) { err.textContent = 'Say what you sell.'; $('#bSells').focus(); return; }
-  if (!note) { err.textContent = 'Write Claude one line about your brand.'; $('#bNote').focus(); return; }
+  if (!note) { err.textContent = 'Write the domain agent one line about your brand.'; $('#bNote').focus(); return; }
   if (!token()) return backToGate('The human check expired. Do it again.');
   $('#briefGo').disabled = true, err.textContent = '';
   const r = await api('POST', '/api/runs', { brief: { domain: 'food', market, sells, note }, turnstile: token() });
@@ -183,9 +183,9 @@ function meter(cost, heldUsd) {
 
 // ---------- polling ----------
 function startPolling() {
-  show('plan', 'plan', st.mcp ? 'Opening the plan from your AI client.' : 'Claude is planning.');
+  show('plan', 'plan', st.mcp ? 'Opening the plan from your AI client.' : 'The domain agent is planning.');
   if (st.mcp) headline($('#planTitle'), 'Opening the plan.');
-  else headline($('#planTitle'), 'Claude is planning.', 'Watch your graph fill in.');
+  else headline($('#planTitle'), 'The domain agent is planning.', 'Watch your graph fill in.');
   if (st.mcp) $('#humanBox').hidden = false, renderHuman($('#humanApprove'));
   clearTimeout(st.timer);
   poll();
@@ -366,7 +366,7 @@ async function drawPlan(run) {
   list.innerHTML = '';
   const rp = MOCK ? replayText(M.data) : null;
   headline($('#planTitle'), rp?.h1 ?? 'Check each source.', rp?.l2 ?? 'Nothing loads without you.');
-  $('#planBy').textContent = rp ? rp.by : run.planner === 'mcp' ? planLabel({}, p) : st.watched && first ? 'Planned by Claude just now' : 'Planned by Claude';
+  $('#planBy').textContent = rp ? rp.by : run.planner === 'mcp' ? planLabel({}, p) : st.watched && first ? 'Planned by the domain agent just now' : 'Planned by the domain agent';
   if (rp) {
     $('#sample').innerHTML = `${esc(rp.banner)}${rp.decide ? ` <button class="pill small ghost" type="button" id="decideBtn">${esc(rp.decide)}</button>` : ''}`;
     $('#sample').hidden = false, $('#revise .soft').textContent = rp.revise;
@@ -377,7 +377,7 @@ async function drawPlan(run) {
   gNote.textContent = '';
   $('#trace').open = false, $('#trace').classList.remove('live'), $('#earlier').hidden = true;
   const steps = $('#traceList').children.length;
-  $('#traceSum').textContent = `${st.mcp ? 'Run log' : 'How Claude planned it'}, ${steps} step${steps === 1 ? '' : 's'}`;
+  $('#traceSum').textContent = `${st.mcp ? 'Run log' : 'How the domain agent planned it'}, ${steps} step${steps === 1 ? '' : 's'}`;
   show('plan', 'check', `The plan is ready. ${countable(p).length} sources to check.`);
   const motion = !still(), fly = motion && !narrow();
   for (const [i, need] of p.needs.entries()) {
@@ -448,9 +448,9 @@ function resetPlan() {
   $('#items').innerHTML = '', $('#items').classList.remove('ledger'), $('#next').hidden = true, $('#graphBox').classList.remove('done');
   $('#traceList').innerHTML = '', $('#trace').open = true, $('#trace').classList.add('live');
   $('#planFoot').hidden = true, $('#revise').hidden = true, $('#planBy').textContent = '';
-  headline($('#planTitle'), 'Claude is revising.', 'Watch your graph fill in.');
+  headline($('#planTitle'), 'The domain agent is revising.', 'Watch your graph fill in.');
   resetGraph();
-  show('plan', 'plan', 'Claude is revising the plan.');
+  show('plan', 'plan', 'The domain agent is revising the plan.');
 }
 
 // ---------- verdicts ----------

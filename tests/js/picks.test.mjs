@@ -50,7 +50,7 @@ test('timer: the pauses taken to paint are left out, also the one still running'
 
 test('the replay is the real run of 10 Dec 2026 (UTC; 11 Dec IST), with its own numbers and nothing private', () => {
   const text = read('docs/data/live-run.json').toString(), d = JSON.parse(text), v = planView(d);
-  assert.equal(v.chip, "Replay · Claude's plan, recorded 10 Dec 2026");
+  assert.equal(v.chip, "Replay · domain agent plan, recorded 10 Dec 2026");
   assert.equal(v.spend, 'Opus 5.5, Sonnet 5.5 · 2 calls · $0.11');
   assert.equal(d.plan.run, 'live-20261210-203531'); assert.equal(d.brief.note, 'We make Daybreak oat snack bars. Build what our agents should know, then design our website and ads from it, within the rules.'); assert.equal(d.plan.proposed_by, 'claude');
   assert.deepEqual([d.calls.length, d.fetches.length, d.sources.length], [2, 6, 6]);

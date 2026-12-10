@@ -64,7 +64,7 @@ const real = run => { const p = run?.properties ?? run; return p && p.proposed_b
 export function pickedChip(run) {
   const p = real(run), d = p && new Date(p.started_at);
   if (!p) return '';
-  return 'Picked by Claude' + (Number.isNaN(d.getTime()) ? '' : `, ${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`);
+  return 'Picked by the domain agent' + (Number.isNaN(d.getTime()) ? '' : `, ${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`);
 }
 // 'food-refs-001 · claude-sonnet-5-5' for the chip's title attribute, '' when pickedChip is ''
 export function pickedTitle(run) {

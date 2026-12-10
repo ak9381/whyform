@@ -56,7 +56,7 @@ test('no section id, no typed timing, no brand and no pick claim in the Graph le
     assert.doesNotMatch(src(f), /['"][a-z0-9-]+:\d+['"]/, f);
     assert.doesNotMatch(src(f), /\d ms/, f);
   }
-  assert.doesNotMatch(src('relatecanvas.js'), /Picked by Claude|Neo4j/);
+  assert.doesNotMatch(src('relatecanvas.js'), /Picked by (Claude|the domain agent)|Neo4j/);
   assert.doesNotMatch(src('relatecanvas.js'), /graph\.json|fetch\(/); // the canvas reads Relate, never the file
 });
 

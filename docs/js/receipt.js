@@ -52,8 +52,8 @@ export function replayText(d) {
   const own = ownerApprovals(d), when = day(d.recorded_at);
   return {
     banner: `Replay of a real plan, recorded ${when}. No model is called now.${own.length ? ` Decisions shown are the owner's, ${day(own.map(l => l.at).sort().at(-1))}.` : ''}`,
-    by: `Planned by Claude on ${when}`,
-    h1: own.length ? 'Check each source.' : 'Claude planned this.',
+    by: `Planned by the domain agent on ${when}`,
+    h1: own.length ? 'Check each source.' : 'The domain agent planned this.',
     l2: own.length ? 'Nothing loads without you.' : `${word(d.calls.length)} ${plural(d.calls.length, 'call')}. ${word(d.sources.length)} ${plural(d.sources.length, 'source')} proposed.`,
     revise: 'Revise works on a live run.',
     decide: own.length ? 'Decide yourself' : '',

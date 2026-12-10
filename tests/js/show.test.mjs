@@ -94,7 +94,7 @@ test('router: hash to screen, and the keys', () => {
 });
 test('build: the plan view is read from the recorded run', () => {
   const d = JSON.parse(read('docs/data/sample-run.json')), v = planView(d);
-  assert.equal(v.chip, "Replay · Claude's plan, recorded 8 Dec 2026");
+  assert.equal(v.chip, "Replay · domain agent plan, recorded 8 Dec 2026");
   assert.equal(v.needs.length, d.plan.needs.length);
   const kinds = v.needs.flatMap(n => n.sources.map(s => s.kind));
   assert.deepEqual([kinds.length, kinds.filter(k => k === 'imports').length, kinds.filter(k => k === 'reference').length, kinds.filter(k => k === 'not_found').length], [10, 3, 5, 2]);

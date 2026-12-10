@@ -82,6 +82,6 @@ test('no section id literal, no new words', () => {
   for (const f of ['docs/js/smart.js', 'docs/js/map.js']) {
     const t = read(f).toString();
     assert.doesNotMatch(t, /['"][a-z0-9-]+:\d+['"]/, f);
-    assert.doesNotMatch(t, /Picked by Claude|Neo4j/, f);
+    assert.doesNotMatch(t, /Picked by (Claude|the domain agent)|Neo4j/, f);
   }
 });

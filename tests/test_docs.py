@@ -365,9 +365,10 @@ class Builder(unittest.TestCase):
             # Task 77: no present-tense "Claude plans. You approve." headline while the planner is a replay and no owner
             # approval is committed. One line points at the replay, dated from the recorded run itself.
             self.assertNotIn('Claude plans. You approve.', landing)
-            self.assertNotRegex(landing, r'<h2[^>]*>[^<]*(Claude|approve)')
+            self.assertNotIn('domain agent plans. You approve.', landing)
+            self.assertNotRegex(landing, r'<h2[^>]*>[^<]*(Claude|domain agent|approve)')
             day = datetime.date.fromisoformat(json.loads(read('docs', 'data', 'sample-run.json'))['recorded_at'][:10])
-            self.assertIn(f'<p class="doors-line"><a href="app.html?mock=1">Watch a real plan Claude made on {day.day} {day:%b %Y}.</a> '
+            self.assertIn(f'<p class="doors-line"><a href="app.html?mock=1">Watch a real plan the domain agent made on {day.day} {day:%b %Y}.</a> '
                           "The owner's approval comes next.</p>", landing)
             self.assertNotIn(f'<span>{agent}', landing)
             self.assertIn('<span>The builder loads only the sources you approve.</span><em class="beat-n" id="traceCount">12 of 20 lines of '
@@ -627,7 +628,7 @@ class NightShow(unittest.TestCase):
     def test_shell(self):
         t = read('docs', 'show.html')
         for s in ('<a href="#build">1 Build</a>', '<a href="#hood">2 Neo4j Relate live</a>', '<a href="#drag">3 Design</a>', '<a href="#model">4 Model</a>',
-                  'Claude planned it. Relate grows it.', 'A small linear model, PCA, our autoencoder.'):
+                  'The domain agent planned it. Relate grows it.', 'A small linear model, PCA, our autoencoder.'):
             self.assertIn(s, t, s)
         self.assertEqual(len(re.findall(r'<section data-screen="(build|drag|hood|model)"', t)), 4)
 
@@ -662,7 +663,7 @@ class NightShow(unittest.TestCase):
             self.assertNotRegex(t, '[–—]', path)
             if path[-1] == 'build.js':  # Task 5B: the three live chips live in LIVE_TEXT and nowhere else
                 t = re.sub(r'export const LIVE_TEXT = \{.*?\};', '', t, flags=re.S)
-            for bad in ('Claude is planning', 'Claude plans', 'live Claude', 'Live · Claude', 'approved by the owner'):
+            for bad in ('Claude is planning', 'Claude plans', 'live Claude', 'Live · Claude', 'domain agent is planning', 'domain agent plans', 'live domain agent', 'Live · domain agent', 'approved by the owner'):
                 self.assertNotIn(bad.lower(), t.lower(), (path, bad))
             self.assertEqual(t.lower().count('autoencoder'), t.count('A small linear model, PCA, our autoencoder.'), path)
 
@@ -670,14 +671,14 @@ class NightShow(unittest.TestCase):
         html, js = read('docs', 'show.html'), read('docs', 'js', 'build.js')
         for s in ('Live · Relate, in this tab', 'Graph file from the fixed pipeline', 'Owner approval: not yet', 'Fictional brand, real ingredient data'):
             self.assertIn(s, html + js, s)
-        self.assertIn("`Replay · Claude's plan, recorded ${day(d.recorded_at)}`", js)
+        self.assertIn("`Replay · domain agent plan, recorded ${day(d.recorded_at)}`", js)
 
     def test_picks_are_honest(self):
         js_dir = os.path.join(ROOT, 'docs', 'js')
         said = []
         for d, _, files in os.walk(os.path.join(ROOT, 'docs')):
             for f in files:
-                if f.endswith(('.js', '.html', '.css', '.json')) and 'Picked by Claude' in read(os.path.relpath(os.path.join(d, f), ROOT)):
+                if f.endswith(('.js', '.html', '.css', '.json')) and 'Picked by the domain agent' in read(os.path.relpath(os.path.join(d, f), ROOT)):
                     said.append(os.path.relpath(os.path.join(d, f), js_dir))
         self.assertEqual(said, ['refgraph.js'])  # one place builds the chip, and only from a real run
         html = read('docs', 'show.html')
@@ -707,16 +708,16 @@ class NightShow(unittest.TestCase):
 
     def test_live_claims_are_gated(self):
         js, html = read('docs', 'js', 'build.js'), read('docs', 'show.html')
-        self.assertEqual(js.count('Live · Claude'), 3)  # the three chips, all inside LIVE_TEXT
+        self.assertEqual(js.count('Live · domain agent'), 3)  # the three chips, all inside LIVE_TEXT
         self.assertIn("health.key === true && health.dry === false", js)
         self.assertEqual(js.count('Dry run · recorded calls'), 1)
         self.assertNotIn('Live', js[js.index('export const DRY_TEXT'):js.index('\n', js.index('export const DRY_TEXT'))])
         shown = re.sub(r'<template id="liveTpl">.*?</template>', '', html, flags=re.S)  # ruling: a live plan must not read as the cause of the graph
         for s in ('Graph file from the fixed pipeline', 'Owner approval: not yet'):
             self.assertIn(s, shown, s)
-        self.assertNotIn('Live · Claude', re.sub(r'<template id="liveTpl">.*?</template>', '', html, flags=re.S))
-        self.assertNotIn('Ask Claude', re.sub(r'<template id="liveTpl">.*?</template>', '', html, flags=re.S))
-        self.assertIn("`Replay · Claude's plan, recorded ${day(d.recorded_at)}`", js)  # the fallback keeps its label
+        self.assertNotIn('Live · domain agent', re.sub(r'<template id="liveTpl">.*?</template>', '', html, flags=re.S))
+        self.assertNotIn('Ask the domain agent', re.sub(r'<template id="liveTpl">.*?</template>', '', html, flags=re.S))
+        self.assertIn("`Replay · domain agent plan, recorded ${day(d.recorded_at)}`", js)  # the fallback keeps its label
 
     def test_model_screen_markup(self):
         html = re.search(r'<section data-screen="model".*?</section>', read('docs', 'show.html'), re.S).group(0)

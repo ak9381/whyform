@@ -71,7 +71,7 @@ export function approvalsJsonl(decisions) {
 
 export function proposedChip(by, fixture = '') {
   if (fixture) return 'Hand-written fixture';
-  return { claude: 'Claude proposed', builder: 'Builder proposed', owner: 'Owner proposed', client: CLIENT_LABEL }[by] || 'Proposed';
+  return { claude: 'Domain agent proposed', builder: 'Builder proposed', owner: 'Owner proposed', client: CLIENT_LABEL }[by] || 'Proposed';
 }
 
 // Who made a plan, by the same rule as whyform/builder/gate.py label(run, plan, dry=False). Files opened from disk are
@@ -80,21 +80,23 @@ export function planLabel(run, plan) {
   let base;
   if (plan.proposed_by === 'builder') base = 'hand-written template (no model call)';
   else if (plan.proposed_by === 'client') base = CLIENT_LABEL;
-  else if (run.fixture) base = 'hand-written fixture (not a real Claude run)';
-  else if (!run.model_calls) base = 'recorded (replay of a saved Claude run)';
-  else base = 'proposed by Claude';
+  else if (run.fixture) base = 'hand-written fixture (not a real domain agent run)';
+  else if (!run.model_calls) base = 'recorded (replay of a saved domain agent run)';
+  else base = 'proposed by the domain agent';
   return base + (run.scripted ? '; approvals by a test script, not the owner' : '');
 }
 
 // The line over an opened plan. Without its run.json the page cannot check who made it, and says so.
+// the site's name for the file value 'claude'; any other value is quoted as the file has it
+const said = by => (by === 'claude' ? 'domain agent' : by);
 export function openedLabel(run, plan) {
-  if (!run) return `Plan file you opened. It says: proposed by ${plan.proposed_by}. Not checked on this page.`;
+  if (!run) return `Plan file you opened. It says: proposed by ${said(plan.proposed_by)}. Not checked on this page.`;
   return `Plan file you opened, with its run.json: ${planLabel(run, plan)}.`;
 }
 
 // The short Graph chip while a plan is open. It names Claude only when the plan's own run.json shows a real Claude plan;
 // any other opened plan keeps the page's pinned chip.
-export const gateChip = (run, plan) => (run && planLabel(run, plan) === 'proposed by Claude' ? 'Planned by Claude in a recorded run' : 'Built by our import script');
+export const gateChip = (run, plan) => (run && planLabel(run, plan) === 'proposed by the domain agent' ? 'Planned by the domain agent in a recorded run' : 'Built by our import script');
 
 // A source whose recorded fetch did not return 2xx, or returned 0 bytes, has nothing to approve (gate.py unfetched).
 const EMPTY_SHA = 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855';
@@ -121,7 +123,7 @@ export function keptDecisions(plan, list) {
 
 // The chip on each source of an opened plan. "Claude proposed" only when run.json shows a real Claude plan.
 export function sourceChip(run, plan, by) {
-  if (!run) return `File says: ${by}`;
+  if (!run) return `File says: ${said(by)}`;
   const label = planLabel(run, plan);
   if (label.startsWith('hand-written template')) return 'Builder proposed';
   if (label.startsWith('hand-written fixture')) return 'Hand-written fixture';
@@ -139,13 +141,13 @@ const day = at => String(at || '').slice(0, 10);
 
 // The chip over a saved run. A fixture or scripted run is never shown as Claude's plan or as owner-approved.
 // The short Graph chip for a hosted run's graph (studio.html#hosted): who planned it. Null for any other run.
-export const hostedChip = run => ({ client: 'Planned by your own AI client', claude: 'Planned by Claude' }[run?.proposed_by] ?? null);
+export const hostedChip = run => ({ client: 'Planned by your own AI client', claude: 'Planned by the domain agent' }[run?.proposed_by] ?? null);
 
 export function runChip(run) {
-  if (run.fixture) return `Hand-written fixture run, not a real Claude run.${run.scripted ? ' Approved by a test script, not the owner.' : ''} No model runs on this page.`;
+  if (run.fixture) return `Hand-written fixture run, not a real domain agent run.${run.scripted ? ' Approved by a test script, not the owner.' : ''} No model runs on this page.`;
   if (run.scripted) return 'Scripted test run. Approved by a test script, not the owner. No model runs on this page.';
   if (run.proposed_by === 'builder') return FALLBACK;
-  return `Recorded run. Planned by Claude on ${day(run.planned_at)}. Imported by deterministic tools. No model runs on this page.`;
+  return `Recorded run. Planned by the domain agent on ${day(run.planned_at)}. Imported by deterministic tools. No model runs on this page.`;
 }
 
 export function decisionLine(d) {
