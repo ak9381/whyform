@@ -101,11 +101,11 @@ test('a failed call settles at its worst case; a missing key makes no request', 
   const acc = { reserve: async () => ({ ok: true }), settle: async (id, usd) => settled.push(usd) };
   const http = async url => url.includes('count_tokens') ? Response.json({ input_tokens: 100 }) : new Response('', { status: 529 });
   const err = await plan({ runId: 'r', brief: json('brief.json'), inputs: INPUTS, env: ENV, fetch: http, accounts: acc }).catch(e => e);
-  assert.equal(err.message, 'The Claude API answered 529.');
+  assert.equal(err.message, 'The model API answered 529.');
   assert.deepEqual(settled, [worstCase('claude-opus-5-5', 100, 16000)]);
   const none = await plan({ runId: 'r', brief: json('brief.json'), inputs: INPUTS, env: {}, accounts: acc,
     fetch: async () => assert.fail('no request without a key') }).catch(e => e);
-  assert.equal(none.message, 'The hosted Claude key is not set.');
+  assert.equal(none.message, 'The hosted model key is not set.');
 });
 
 test('invalid output is retried once with the reason, then fails and is kept', async () => {
