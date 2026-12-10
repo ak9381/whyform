@@ -208,3 +208,51 @@
 }
 @media (prefers-reduced-motion: reduce) { .sh-load::before { animation: none; width: 100%; } .sh-needs li { animation: none; } }
 #shSay { top: 0; margin: 0; } /* out of the flow at the page's end it added 17px of scroll */
+
+/* B2 */
+/* Relate, Page lens: the picked sections as pictures that open into their parts. Text floors for a projector: names, keys and log 14px, chips 13px. */
+.sh [data-screen="hood"] [hidden] { display: none !important; }
+.sh [data-screen="hood"] .sh-rel { gap: 6px 10px; }
+.sh [data-screen="hood"] #relStrip { order: 9; flex-basis: 100%; margin: 0; }
+.sh [data-screen="hood"] #relStrip p, .sh [data-screen="hood"] .sh-chip { font-size: 13px; white-space: nowrap; }
+.sh [data-screen="hood"] #relVer { margin-left: auto; }
+.sh [data-screen="hood"] #relLens { display: inline-flex; padding: 2px; border: 1px solid var(--sc-line); border-radius: 10px; }
+.sh [data-screen="hood"] #relLens button { padding: 7px 14px; border: 0; border-radius: 8px; background: none; color: var(--sc-dim); font: 600 14px/1 var(--sans); cursor: pointer; }
+.sh [data-screen="hood"] #relLens button[aria-pressed="true"] { background: var(--sc-ink); color: var(--sc-bg); }
+.sh [data-screen="hood"] #relLens button:disabled { opacity: .45; cursor: default; }
+.sh [data-screen="hood"] #relStage { display: grid; grid-template: minmax(0, 1fr) auto auto / minmax(0, 1fr); }
+.sh [data-screen="hood"] #refGraph { grid-row: 1; display: block; width: 100%; height: 100%; min-height: 0; }
+.sh [data-screen="hood"] #relWhy { grid-row: 2; min-height: 22px; margin: 0; padding: 0 14px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font: 14px/22px var(--sans); color: var(--sc-dim); }
+.sh [data-screen="hood"] #refKey { grid-row: 3; display: flex; flex-wrap: wrap; gap: 2px 14px; margin: 0; padding: 2px 14px 8px; list-style: none; font: 14px/1.3 var(--sans); color: var(--sc-dim); }
+.sh [data-screen="hood"] #refKey li { display: flex; align-items: center; gap: 5px; }
+.sh [data-screen="hood"] #refKey svg { width: 15px; height: 15px; }
+.sh [data-screen="hood"] #relKey, .sh [data-screen="hood"] #relLog { font-size: 14px; }
+.sh [data-screen="hood"] #relGraph text { font-size: 14px; }
+.sh [data-screen="hood"] #relLog code { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; white-space: normal; overflow-wrap: anywhere; text-overflow: clip; }
+.sh [data-screen="hood"] #relLog span { font-size: 13px; }
+.sh [data-screen="hood"] #refGraph text { font: 500 calc(14px * var(--u, 1))/1 var(--mono); fill: var(--sc-ink); dominant-baseline: central; paint-order: stroke; stroke: var(--sc-bg); stroke-width: 4px; stroke-linejoin: round; pointer-events: none; }
+.sh [data-screen="hood"] #refGraph text.rv-cnt { font: 600 calc(13px * var(--u, 1))/1 var(--sans); fill: var(--sc-bg); stroke: none; text-anchor: middle; }
+.sh [data-screen="hood"] .rv-edge { fill: none; stroke-width: 1.5; }
+.sh [data-screen="hood"] .rv-tile { cursor: pointer; outline: none; transform-origin: 0 0; transition: opacity .15s, transform .32s cubic-bezier(.2, .8, .2, 1); }
+.sh [data-screen="hood"] .rv-frame { fill: none; stroke: #87489c; stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.sh [data-screen="hood"] .rv-tile:hover .rv-frame, .sh [data-screen="hood"] .rv-tile:focus-visible .rv-frame { stroke-width: 3; }
+.sh [data-screen="hood"] .rv-tile.on .rv-frame { stroke-width: 3.5; }
+.sh [data-screen="hood"] .rv-plus circle { fill: #87489c; }
+.sh [data-screen="hood"] .rv-plus path { stroke: var(--sc-bg); stroke-width: 1.8; stroke-linecap: round; }
+.sh [data-screen="hood"] .rv-tile.on .rv-plus .v { display: none; }
+.sh [data-screen="hood"] #refGraph [data-k] { transition: opacity .15s; }
+.sh [data-screen="hood"] #refGraph.dim [data-k]:not(.lit) { opacity: .1; }
+.sh [data-screen="hood"] .rv-n { outline: none; }
+.sh [data-screen="hood"] .rv-n:focus-visible > :first-child { stroke: var(--sc-ink); stroke-width: 2.5; }
+.sh [data-screen="hood"] .rv-src { fill: none; stroke: #1d5fd0; stroke-width: 2; opacity: 0; pointer-events: none; transition: opacity .12s; }
+.sh [data-screen="hood"] .rv-n:hover + .rv-src, .sh [data-screen="hood"] .rv-n:focus + .rv-src { opacity: 1; }
+.sh [data-screen="hood"] .rv-pop { transform-box: fill-box; transform-origin: center; animation: rv-pop .3s cubic-bezier(.2, .9, .3, 1.2) both; animation-delay: calc(var(--i, 0) * 45ms + 180ms); }
+.sh [data-screen="hood"] .rv-fade { animation: rg-fade .35s ease-out both; animation-delay: calc(var(--i, 0) * 45ms + 120ms); }
+.sh [data-screen="hood"] .rv-zoom { transform-box: fill-box; transform-origin: left center; animation: rv-zoom .28s cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes rv-pop { from { transform: scale(.2); opacity: 0; } }
+@keyframes rv-zoom { from { transform: scale(.3); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .sh [data-screen="hood"] :is(.rv-pop, .rv-fade, .rv-zoom) { animation: none; }
+  .sh [data-screen="hood"] :is(.rv-tile, .rv-src), .sh [data-screen="hood"] #refGraph [data-k] { transition: none; }
+}
+.sh [data-screen="hood"] #refGraph [data-k="field"].lit { opacity: .6; }

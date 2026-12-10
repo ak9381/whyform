@@ -69,6 +69,10 @@
   <section data-screen="hood" hidden>
     <header class="sh-rel">
       <h1 tabindex="-1">Relate, live.</h1>
+      <div id="relLens" role="group" aria-label="Lens"><button type="button" aria-pressed="false" disabled>Page</button><button type="button" aria-pressed="true">Recipe</button></div>
+      <p class="sh-chip rv-only" id="relN" hidden></p>
+      <p class="sh-chip rv-only" hidden>Structure only</p>
+      <p class="sh-chip rv-only" id="relBy" hidden></p>
       <div id="relStrip">
         <p><output aria-live="off"></output> nodes</p>
         <p><output aria-live="off"></output> relationships</p>
@@ -79,6 +83,9 @@
       <button id="relSwap" class="pill" type="button" disabled>Swap pea for whey</button>
     </header>
     <div id="relStage">
+      <svg id="refGraph" role="img" aria-label="The sections Claude picked. Open one to see its components." hidden></svg>
+      <ul id="refKey" aria-label="Node labels" hidden></ul>
+      <p id="relWhy" role="status" hidden></p>
       <svg id="relGraph" role="img" aria-label="What Relate returned, drawn"></svg>
       <ul id="relKey" aria-label="Node labels"></ul>
     </div>
