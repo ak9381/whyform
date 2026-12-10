@@ -141,7 +141,7 @@
 
 /* Model: 25 switches (each with its guess bar), the weights drawn as a funnel, the 2 numbers, the map of real sections */
 .sh [data-screen="model"]:not([hidden]) { display: flex; flex-direction: column; gap: 14px; }
-.md { flex: 1; min-height: 0; display: grid; grid-template: minmax(0, 1fr) auto / minmax(280px, 380px) minmax(60px, 130px) minmax(0, 1fr); column-gap: 8px; }
+.md { flex: 1; min-height: 0; display: grid; grid-template: minmax(0, 1fr) auto / minmax(240px, min(380px, 28vw)) minmax(48px, min(130px, 9vw)) minmax(0, 1fr); column-gap: 8px; }
 .md-in { grid-row: 1 / -1; display: flex; flex-direction: column; min-width: 0; }
 .md-caps { display: grid; grid-template-columns: minmax(0, 1fr) 84px; gap: 10px; height: 22px; margin: 0; font: 12px/1.2 var(--mono); color: var(--sc-dim); }
 #mdRows { flex: 1; display: grid; grid-auto-rows: minmax(22px, 1fr); margin: 0; padding: 0; list-style: none; }
@@ -167,7 +167,13 @@
 .md-nums output { display: flex; align-items: baseline; gap: 8px; font: 500 34px/1 var(--mono); font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
 .md-nums output::before { content: attr(data-k); font: italic 400 18px/1 var(--serif); color: var(--sc-dim); }
 /* 10 by 7, like its drawing, and never taller than the window leaves */
-#mdMap { width: min(100%, (100dvh - 250px) * 10 / 7); aspect-ratio: 10 / 7; border: 1px solid var(--sc-line); border-radius: 14px; overflow: hidden; }
+#mdMap { width: min(100%, (100dvh - 330px) * 10 / 7); aspect-ratio: 10 / 7; border: 1px solid var(--sc-line); border-radius: 14px; overflow: hidden; }
+#mdMap .dm-dot { r: 6; fill: #c9c3bc; stroke: none; opacity: .75; } /* filled, so a projector shows them */
+#mdMap .dm-dot.f-hero { fill: var(--wf-red); } #mdMap .dm-dot.f-offer { fill: var(--wf-blue); } #mdMap .dm-dot.f-answer { fill: var(--wf-teal); } #mdMap .dm-dot.f-proof { fill: var(--wf-plum); }
+#mdNear { grid-column: 2; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; width: min(100%, (100dvh - 330px) * 10 / 7); margin: 0; padding: 0; list-style: none; }
+#mdNear button { display: block; width: 100%; padding: 0; border: 2px solid var(--sc-ok); border-radius: 10px; background: #fff; overflow: hidden; cursor: pointer; font: 12px/1.3 var(--mono); }
+#mdNear img { display: block; width: 100%; aspect-ratio: 4 / 3; max-height: 112px; object-fit: contain; }
+#mdNear button:hover, #mdNear button:focus-visible { border-color: var(--sc-ink); }
 #mdMap .dm-dot.on { fill: var(--sc-ok); r: 7; }
 #mdMap .dm-string { stroke: var(--sc-ok); stroke-width: 1.5; opacity: .9; }
 #mdRelate { grid-column: 2; display: flex; align-items: center; gap: 8px; min-height: 18px; margin: 0; font: 12px/1.4 var(--mono); color: var(--sc-ink); font-variant-numeric: tabular-nums; }
@@ -176,6 +182,7 @@
 .md-foot { grid-column: 3; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 20px; padding-top: 10px; }
 .md-foot p { margin: 0; }
 #mdSay { font: 13px/1.4 var(--sans); color: var(--sc-ink); }
+#mdSay b { font-weight: 600; }
 #mdReceipt { display: flex; flex-wrap: wrap; gap: 2px 8px; font: 12px/1.4 var(--mono); color: var(--sc-dim); }
 @media (max-width: 900px) { /* stacked: the numbers and the map stay in view, the 25 rows scroll under them */
   .sh [data-screen="model"]:not([hidden]) { padding: 14px 12px; gap: 8px; }
@@ -184,7 +191,9 @@
   .md-out { order: -1; position: sticky; top: 0; z-index: 1; grid-template: auto auto auto / minmax(0, 1fr); justify-items: center; gap: 6px; padding: 6px 0; background: var(--sc-bg); border-bottom: 1px solid var(--sc-line); }
   .md-nums { flex-direction: row; align-items: baseline; gap: 16px; }
   .md-nums output { font-size: 24px; }
-  #mdMap { width: min(100%, 40vh * 10 / 7); }
+  #mdMap, #mdNear { width: min(100%, 40vh * 10 / 7); }
+  #mdNear { grid-column: 1; gap: 6px; }
+  #mdNear img { max-height: 52px; }
   #mdRelate { grid-column: 1; }
   #mdRows { grid-auto-rows: minmax(44px, auto); }
   #mdRows button { font-size: 15px; }
@@ -238,6 +247,10 @@
 .sh [data-screen="hood"] #refKey li { display: flex; align-items: center; gap: 5px; }
 .sh [data-screen="hood"] #refKey svg { width: 15px; height: 15px; }
 .sh [data-screen="hood"] #relKey, .sh [data-screen="hood"] #relLog { font-size: 14px; }
+@media (max-width: 760px) { /* the key wraps on a phone: it goes under the drawing, not over its dots */
+  .sh [data-screen="hood"] #relGraph { grid-row: 1; position: static; display: block; min-height: 0; }
+  .sh [data-screen="hood"] #relKey { grid-row: 3; position: static; padding: 4px 2px 6px; }
+}
 .sh [data-screen="hood"] #relGraph text { font-size: 14px; }
 .sh [data-screen="hood"] #relLog code { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; white-space: normal; overflow-wrap: anywhere; text-overflow: clip; }
 .sh [data-screen="hood"] #relLog span { font-size: 13px; }

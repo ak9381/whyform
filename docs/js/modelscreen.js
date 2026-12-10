@@ -5,6 +5,8 @@ import { loadModel, decode, encode, modelView, modelPhrase } from './model.js';
 import { DesignMap } from './map.js';
 import { fmtMs } from './hood.js';
 import { nice } from './labels.js';
+import { readSection } from './refgraph.js';
+import { wireframeNode } from './wireframe.js';
 
 export const SECTION_BITS = 'MATCH (:Section {id: $s})-[:STYLED_WITH]->(t:Technique) RETURN t.id AS t ORDER BY t';
 const NEAR = 'MATCH (e:Embedding {model: $model}) WITH e, point.distance(e.loc, point({x: $x, y: $y})) AS d ORDER BY d LIMIT $n '
@@ -34,7 +36,7 @@ if (typeof document !== 'undefined') onShow('model', async wf => {
     m = loaded.models[market];
     parts($('mdReceipt'), loaded.receipt);
   } catch (e) { $('mdReceipt').textContent = e.message; return; }
-  $('mdSay').textContent = modelView(m).say.slice(modelPhrase(m.components.length).length + 1); // the title already names the model
+  $('mdSay').lastChild.textContent = modelView(m).say.slice(modelPhrase(m.components.length).length + 1); // the bold words already name the model
 
   const on = new Set();
   const ui = m.techniques.map((id, i) => {
@@ -73,8 +75,18 @@ if (typeof document !== 'undefined') onShow('model', async wf => {
     });
     const near = nearestIds(wf, m, st.xy);
     map.strings({ near: { nearest: near.ids.map(id => ({ id })) } }); // lights the dots and runs a thread from the ring to each
+    nearEl.replaceChildren(...near.ids.map(id => { // each nearest section as its picture, drawn from its breakdown in the graph
+      if (!pics.has(id)) pics.set(id, wf.act('model', () => readSection(wf, id)).section);
+      const sec = pics.get(id), li = make('li'), b = make('button', { type: 'button', title: id });
+      if (sec) b.append(make('img', { src: wireframeNode(sec, 160).url, alt: '' })); else b.textContent = nice(id.split('/').pop());
+      b.setAttribute('aria-label', `Load ${id}`);
+      b.addEventListener('click', () => load(id));
+      li.append(b);
+      return li;
+    }));
     parts($('mdRelate'), `Relate: ${near.ids.length} nearest real sections · ${fmtMs(near.ms)} ms`);
   };
+  const nearEl = $('mdNear'), pics = new Map(); // section id -> its breakdown, read once
   const stale = v => { rows.classList.toggle('stale', v); funnel.classList.toggle('stale', v); };
   // the ring stops at the map's edge; the numbers, the guesses and Relate's answer use the true point
   const fromSwitches = () => { const st = modelState(m, on); stale(false); map.place(...st.xy, { emit: false }); map.tick(); paint(st); };
