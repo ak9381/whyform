@@ -10,7 +10,7 @@ MAPPING_MODEL = 'claude-sonnet-5-5'
 ALLOWED = 'api.fda.gov and other *.fda.gov hosts, github.com/openfoodfacts, raw.githubusercontent.com/openfoodfacts, ' \
           'world.openfoodfacts.org, wiki.openfoodfacts.org, schema.org'
 
-SYSTEM_NEEDS = f"""You plan the data for a domain graph built by the Whyform builder. You never write facts. Fixed \
+SYSTEM_NEEDS_V1 = f"""You plan the data for a domain graph built by the Whyform builder. You never write facts. Fixed \
 import tools load only what the owner approves, and every fact keeps its source.
 
 You get a brief from the business, the builder's import tools, the facts and claims its product lines use, and the \
@@ -26,6 +26,11 @@ the licence as the publisher states it or "unknown", and why this source.
 - If no source fits a need, leave its sources empty and write "no source found" and the reason in note.
 - At most 3 sources per need and at most 6 needs. Keep it short.
 - answers: answer each owner question in owner_feedback. If there is none, return an empty list."""
+
+# builder_version 2 adds one rule: www.fda.gov sends the builder's user agent to its abuse page, and a real run lost 4
+# of 9 sources to it. Runs recorded as version 1 replay with SYSTEM_NEEDS_V1. Keep in step with app-worker planner.js.
+FDA_RULE = ('- For FDA data use api.fda.gov, or open.fda.gov for its documentation. Do not propose www.fda.gov pages: that site refuses builder fetches, so they never count.\n')
+SYSTEM_NEEDS = SYSTEM_NEEDS_V1.replace('- If no source fits', FDA_RULE + '- If no source fits')
 
 SYSTEM_MAPPING = """You map data sources onto the Whyform builder's import tools. You never write facts. Fixed import \
 tools load only what the owner approves.
@@ -107,7 +112,8 @@ def plan(run_id, dry=False, revise=False, upto=None):
                                    'sources': [{k: s[k] for k in ('source_id', 'url', 'licence')} for s in n['sources']]}
                                   for n in runs.read_json(d / 'plan.json')['needs']]
     user = 'Inputs (JSON):\n' + json.dumps(first, indent=1, sort_keys=True, ensure_ascii=False)
-    needs, needs_model = _ask(run_id, 'plan.needs', PLAN_MODEL, SYSTEM_NEEDS, user, schemas.NEEDS_SCHEMA,
+    system = SYSTEM_NEEDS_V1 if runs.read(run_id).get('builder_version') == '1' else SYSTEM_NEEDS
+    needs, needs_model = _ask(run_id, 'plan.needs', PLAN_MODEL, system, user, schemas.NEEDS_SCHEMA,
                               schemas.check_needs)
 
     fetched = {}

@@ -80,6 +80,19 @@ class Recorded(Base):
         self.assertNotIn('anthropic', sys.modules)
         self.assertFalse(ledger.path().exists())  # replay costs nothing
 
+    def test_needs_prompt_v2_steers_off_www_fda_and_v1_runs_keep_their_prompt(self):
+        self.assertIn('Do not propose www.fda.gov pages', plan.SYSTEM_NEEDS)
+        self.assertEqual(plan.SYSTEM_NEEDS.replace(plan.FDA_RULE, ''), plan.SYSTEM_NEEDS_V1)
+        js = (ROOT / 'app-worker' / 'src' / 'planner.js').read_text()
+        self.assertIn(f"FDA_RULE = '{plan.FDA_RULE[:-1]}\\n';", js)  # the hosted planner sends the same rule
+        self.assertIn(f"BUILDER_VERSION = '{runs.BUILDER_VERSION}';", js)
+        recorded = json.loads((ROOT / 'tests' / 'fixtures' / 'food-001' / 'calls' / '001.json').read_text())
+        self.assertEqual(recorded['request']['system'], plan.SYSTEM_NEEDS_V1)  # the real recorded run still replays
+        name = self.fixture_run()  # run-min was recorded as version 1; relabelled 2, its request no longer matches
+        runs.update(name, builder_version='2')
+        with self.assertRaises(client.ReplayMismatch):
+            plan.plan(name, dry=True)
+
     def test_changed_request_fails(self):
         name = self.fixture_run()
         brief = json.loads((self.tmp / name / 'brief.json').read_text())

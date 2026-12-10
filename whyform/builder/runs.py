@@ -3,7 +3,7 @@ import datetime, json, pathlib, re
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 RUNS = ROOT / 'runs'
-BUILDER_VERSION = '1'
+BUILDER_VERSION = '2'  # 2: the needs prompt steers off www.fda.gov pages (plan.py); a run replays with its own version's prompt
 RUN_ID = re.compile(r'^[a-z0-9][a-z0-9-]{0,40}$')
 
 

@@ -8,7 +8,7 @@
 import { CAPS, MAX_BODY, NO_RUN, no, sha256 } from './app.js';
 import { MAPPING_SCHEMA, NEEDS_SCHEMA, asData, assemblePlan, checkMappings, checkNeeds, countedSources, fetchRecord, runFile }
   from './plan-core.js';
-import { PRICES, PlanFailed, plan as hostedPlan } from './planner.js';
+import { BUILDER_VERSION, PRICES, PlanFailed, plan as hostedPlan } from './planner.js';
 import INPUTS from './food-inputs.json' with { type: 'json' };
 import { COUNTS_DIFFER, HOSTED_CHECK, importRun, merge, runRows, serial, summary } from './load.js';
 
@@ -99,7 +99,7 @@ export class RunCore {
     if (planner !== 'hosted' && planner !== 'mcp') return no(400, 'The planner is hosted or mcp.');
     const mcp = planner === 'mcp', keys = mcp ? { token: randomHex(32), secret: randomHex(32) } : {};
     const run = { id, domain: brief.domain, started_at: this.stamp(), status: 'new', scripted: false, model_calls: 0, models: [],
-      builder_version: '1', planner, ...(mcp ? { planned_by: MCP_BY } : {}) };
+      builder_version: BUILDER_VERSION, planner, ...(mcp ? { planned_by: MCP_BY } : {}) };
     const meta = { events: [{ at: run.started_at, step: 'new', text: 'Run created.' }], calls: 0, fetches: 0, versions: 0,
       revises: 0, asks: 0, submits: 0, pass: false, urls: {},
       ...(mcp ? { token: await sha256(keys.token), secret: await sha256(keys.secret) } : {}) };
@@ -148,7 +148,7 @@ export class RunCore {
     let out, err;
     try {
       out = await hostedPlan({ runId: run.id, brief: await this.store.get('brief.json'), inputs: INPUTS, approvals, revise,
-        previousPlan: previous, fetchOffset: meta.fetches, env: this.env, accounts: this.ledgered(run.id), fetch: this.http,
+        previousPlan: previous, fetchOffset: meta.fetches, builderVersion: run.builder_version, env: this.env, accounts: this.ledgered(run.id), fetch: this.http,
         onCall: rec => this.saveCall(rec),
         get: async (url, hosts, hops) => {
           const rec = await this.record(url, hosts, { fetch: this.http, hops });

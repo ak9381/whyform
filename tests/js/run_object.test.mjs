@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs';
 import { AccountsCore, CAPS, app, sha256 } from '../../app-worker/src/app.js';
 import { RunCore, MCP_BY, spent, held, fetchEvent } from '../../app-worker/src/run.js';
 import { runFile, validatePlan } from '../../app-worker/src/plan-core.js';
-import { textOf } from '../../app-worker/src/planner.js';
+import { SYSTEM_NEEDS, textOf } from '../../app-worker/src/planner.js';
 import { newCode } from '../../app-worker/scripts/invite.mjs';
 
 const DIR = new URL('../fixtures/food-001/', import.meta.url);
@@ -79,11 +79,13 @@ test('hosted: the alarm runs one plan pass; receipts are the CLI files, byte for
   assert.equal(runFile(s.get('plan.json')), raw('plan.json'));
   for (const i of [1, 2]) {
     const c = s.get(`calls/${pad(i)}.json`);
-    assert.deepEqual([c.step, c.counted_input_tokens, c.request, c.response], [CALLS[i - 1].step, CALLS[i - 1].counted_input_tokens, CALLS[i - 1].request, CALLS[i - 1].response]);
+    // a new run is builder_version 2: the recorded request, with today's needs prompt in place of version 1's
+    const request = i === 1 ? { ...CALLS[0].request, system: SYSTEM_NEEDS } : CALLS[1].request;
+    assert.deepEqual([c.step, c.counted_input_tokens, c.request, c.response], [CALLS[i - 1].step, CALLS[i - 1].counted_input_tokens, request, CALLS[i - 1].response]);
   }
   for (let i = 1; i <= 10; i++) assert.equal(runFile(s.get(`fetches/${pad(i)}.json`)), raw(`fetches/${pad(i)}.json`));
   const r = s.get('run.json');
-  assert.deepEqual([r.status, r.model_calls, r.models, r.planner, r.builder_version, r.scripted], ['planned', 2, ['claude-opus-5-5', 'claude-sonnet-5-5'], 'hosted', '1', false]);
+  assert.deepEqual([r.status, r.model_calls, r.models, r.planner, r.builder_version, r.scripted], ['planned', 2, ['claude-opus-5-5', 'claude-sonnet-5-5'], 'hosted', '2', false]);
   assert.deepEqual(s.get('brief.json'), BRIEF);
   // ledger.py lines: worst case reserved, real cost settled, same numbers as runs/ledger.jsonl for food-001
   const ledger = s.get('ledger.jsonl');

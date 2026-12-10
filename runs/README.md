@@ -6,7 +6,7 @@ committed files.
 
 | File | What it holds |
 |---|---|
-| `run.json` | id, domain, started_at, status, scripted, model_calls, models, builder_version; `revisions`: per `plan --revise` pass, the approvals line count it saw and its call files |
+| `run.json` | id, domain, started_at, status, scripted, model_calls, models, builder_version (2 since 11 Dec 2026: the needs prompt keeps off www.fda.gov pages; a version 1 run replays with its own prompt); `revisions`: per `plan --revise` pass, the approvals line count it saw and its call files |
 | `brief.json` | the brief the plan starts from |
 | `plan.json` | needs, sources and mappings, each marked `proposed_by` (`claude`, or `builder` for the template) |
 | `plan.invalid.json` | kept only when the planner's output failed validation twice |

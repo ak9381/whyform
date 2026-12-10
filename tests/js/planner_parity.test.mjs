@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { AccountsCore } from '../../app-worker/src/app.js';
-import { plan, worstCase, PlanFailed } from '../../app-worker/src/planner.js';
+import { plan, worstCase, PlanFailed, SYSTEM_NEEDS, SYSTEM_NEEDS_V1 } from '../../app-worker/src/planner.js';
 import { allowed, asData, checkMappings, checkNeeds, excerpt, fetchRecord, pyJson, pyRepr, runFile, urlProblem, validatePlan }
   from '../../app-worker/src/plan-core.js';
 
@@ -57,7 +57,7 @@ test('food-001: the JS planner builds the recorded request bodies and plan.json 
   for (const p of ['calls/001.json', 'calls/002.json', 'fetches/004.json', 'plan.json']) assert.equal(runFile(json(p)), raw(p), p);
 
   const acc = await accounts('run-food-001'), { http, sent } = claude(CALLS);
-  const out = await plan({ runId: 'food-001', brief: json('brief.json'), inputs: INPUTS, env: ENV,
+  const out = await plan({ runId: 'food-001', builderVersion: '1', brief: json('brief.json'), inputs: INPUTS, env: ENV,
     accounts: { reserve: (id, usd) => acc.reserve('run-food-001', usd), settle: (id, usd) => acc.settle('run-food-001', usd) },
     fetch: http, get: recorded(FETCHES) });
 
@@ -332,4 +332,13 @@ test('a failed settle stops the pass with its message', async () => {
     .catch(e => e);
   assert.ok(err instanceof PlanFailed);
   assert.equal(err.message, 'This run has no call reserved.');
+});
+
+test('needs prompt: a new run is told to keep off www.fda.gov pages; a version 1 run sends the recorded prompt', async () => {
+  assert.equal(CALLS[0].request.system, SYSTEM_NEEDS_V1);
+  assert.match(SYSTEM_NEEDS, /use api\.fda\.gov, or open\.fda\.gov for its documentation\. Do not propose www\.fda\.gov pages/);
+  const { http, sent } = claude(CALLS);
+  await plan({ runId: 'r', brief: json('brief.json'), inputs: INPUTS, env: ENV, fetch: http, get: recorded(FETCHES),
+    accounts: { reserve: async () => ({ ok: true }), settle: async () => ({ ok: true }) } });
+  assert.equal(JSON.parse(sent[0].init.body).system, SYSTEM_NEEDS);
 });

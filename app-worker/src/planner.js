@@ -14,7 +14,7 @@ const API = 'https://api.anthropic.com/v1';
 const ALLOWED = 'api.fda.gov and other *.fda.gov hosts, github.com/openfoodfacts, raw.githubusercontent.com/openfoodfacts, ' +
   'world.openfoodfacts.org, wiki.openfoodfacts.org, schema.org';
 
-export const SYSTEM_NEEDS = `You plan the data for a domain graph built by the Whyform builder. You never write facts. Fixed \
+export const SYSTEM_NEEDS_V1 = `You plan the data for a domain graph built by the Whyform builder. You never write facts. Fixed \
 import tools load only what the owner approves, and every fact keeps its source.
 
 You get a brief from the business, the builder's import tools, the facts and claims its product lines use, and the \
@@ -30,6 +30,12 @@ ${ALLOWED}, and any host the owner named. A URL on any other host will not count
 - If no source fits a need, leave its sources empty and write "no source found" and the reason in note.
 - At most 3 sources per need and at most 6 needs. Keep it short.
 - answers: answer each owner question in owner_feedback. If there is none, return an empty list.`;
+
+// builder_version 2 (plan.py FDA_RULE, same bytes): www.fda.gov sends the builder's user agent to its abuse page.
+// A run created as version 1 keeps SYSTEM_NEEDS_V1, as its recorded calls do.
+export const BUILDER_VERSION = '2';
+export const FDA_RULE = '- For FDA data use api.fda.gov, or open.fda.gov for its documentation. Do not propose www.fda.gov pages: that site refuses builder fetches, so they never count.\n';
+export const SYSTEM_NEEDS = SYSTEM_NEEDS_V1.replace('- If no source fits', FDA_RULE + '- If no source fits');
 
 export const SYSTEM_MAPPING = `You map data sources onto the Whyform builder's import tools. You never write facts. Fixed import \
 tools load only what the owner approves.
@@ -161,7 +167,7 @@ async function ask(ctx, step, model, system, user, schema, check) {
 // Injected: accounts (reserve/settle RPC), fetch (HTTP), get (one URL to a fetch record; a replay passes recorded ones),
 // onCall (gets each call record as soon as the call is settled, so a pass that dies later keeps it).
 export async function plan({ runId, brief, inputs, approvedSources = [], approvals = [], revise = false, previousPlan = null,
-  fetchOffset = 0, env, accounts, fetch: http = globalThis.fetch, get = null, onCall = null, now = nowStamp }) {
+  fetchOffset = 0, builderVersion = BUILDER_VERSION, env, accounts, fetch: http = globalThis.fetch, get = null, onCall = null, now = nowStamp }) {
   const ctx = { runId, env, accounts, http, now, onCall, calls: [] }, fetches = [];
   try {
     const feedback = revise ? feedbackOf(approvals) : [];
@@ -170,7 +176,7 @@ export async function plan({ runId, brief, inputs, approvedSources = [], approva
       owner_feedback: feedback, owner_hosts: extraHosts };
     if (revise && previousPlan) first.previous_plan = previousPlanOf(previousPlan);
     const user1 = 'Inputs (JSON):\n' + pyJson(first, { indent: 1, sort: true });
-    const [needs, needsModel] = await ask(ctx, 'plan.needs', PLAN_MODEL, SYSTEM_NEEDS, user1, NEEDS_SCHEMA, checkNeeds);
+    const [needs, needsModel] = await ask(ctx, 'plan.needs', PLAN_MODEL, builderVersion === '1' ? SYSTEM_NEEDS_V1 : SYSTEM_NEEDS, user1, NEEDS_SCHEMA, checkNeeds);
 
     const fetched = new Map(), records = new Map();
     const hops = { left: REDIRECT_BUDGET }; // shared by every fetch of this pass (plan-core: the 50 subrequest sum)
