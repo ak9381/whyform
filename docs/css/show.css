@@ -79,7 +79,7 @@
 .sh-ticker output { color: var(--sc-dim); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .sh-ticker path { fill: none; stroke: var(--sc-hot); stroke-width: 1.5; stroke-linejoin: round; }
 @media (min-width: 901px) { /* smart.css stacks the canvas at 900 and under */
-  #dragCanvas.sc { grid-template-columns: minmax(0, 56fr) minmax(0, 44fr); align-items: stretch; height: calc(100dvh - 48px); --sc-page-h: calc(100dvh - 48px - 40px); }
+  #dragCanvas.sc { grid-template-columns: minmax(0, 56fr) minmax(0, 44fr); grid-template-rows: minmax(0, 1fr); /* the map row takes the height from the start, so the map is measured at its full box */ align-items: stretch; height: calc(100dvh - 48px); --sc-page-h: calc(100dvh - 48px - 40px); }
   #dragCanvas .sc-map { position: relative; top: auto; display: flex; flex-direction: column; min-height: 0; }
   #dragCanvas .sc-host { aspect-ratio: auto; flex: 1; min-height: 0; }
 }

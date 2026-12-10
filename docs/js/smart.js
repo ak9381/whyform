@@ -1,6 +1,5 @@
-// The smart canvas: a dark map where the ring is tethered to dials that say where it is, beside a page whose
-// sections change layout as it moves. A drag changes the layout, never the words. Shared by the landing and the studio.
-// The tethered dials follow MIT Media Lab's "Realtime LLM vector steering" demo; the model here is a small linear one.
+// The smart canvas: a light map with one big handle and coloured zones of real sections, beside a page whose
+// sections change layout as the handle moves. A drag changes the layout, never the words. Shared by the landing, the studio and the demo page.
 
 import { DesignMap } from './map.js';
 import { NEUTRAL, decode, renderPage } from './page.js';
@@ -20,15 +19,7 @@ export const TEXT = {
 
 // ---------- pure parts (tests/js/smart.test.mjs) ----------
 
-const ENDS = { space: ['packed', 'airy'], voice: ['quiet', 'bold'] };
-// v: 0 (the low end) to 1 (the high end). 50 to 59 balanced, 60 to 79 somewhat, 80 to 100 very.
-export function axisDial(v, name = 'space', [low, high] = ENDS[name]) {
-  const t = Math.min(1, Math.max(0, v)), pct = Math.round(Math.max(t, 1 - t) * 100);
-  const word = pct < 60 ? 'balanced' : `${pct < 80 ? 'somewhat' : 'very'} ${t >= 0.5 ? high : low}`;
-  return { text: `${name}: ${word} ${pct}%`, value: pct / 100 };
-}
-
-// decoded: Whyform.decodeAt(), technique id to likelihood. The dial is the top one.
+// decoded: Whyform.decodeAt(), technique id to likelihood. The readout under the map is the top one.
 export function techDial(decoded) {
   const top = Object.entries(decoded || {}).sort((a, b) => b[1] - a[1])[0];
   return top ? { text: `${nice(top[0])} ${Math.round(top[1] * 100)}%`, value: top[1] } : null;
@@ -76,7 +67,7 @@ export function diffSlots(prev, next, slots) {
   return prev ? slots.filter(s => prev[s] && next[s] && prev[s].pattern !== next[s].pattern).map(s => ({ slot: s, was: prev[s].pattern, now: next[s].pattern })) : [];
 }
 
-// The count that rides beside the ring: sections that differ from where the drag began.
+// The count under the map: sections that differ from where the drag began.
 export const changedLine = n => n ? `${n} changed` : '';
 
 // Run fn and count the Relate statements it really sent: { out, queries, relateMs }. Any hook already set (the hood's) still sees each one.
@@ -109,15 +100,15 @@ export class SmartCanvas {
     host.classList.add('sc');
     host.classList.toggle('sc-mini', mini);
     host.innerHTML = `<div class="sc-map"><div class="sc-host fresh"></div>
-      <p class="sc-status"><span class="sc-state"></span>${onModel ? '<button class="sc-model" type="button">Model</button>' : ''}</p></div>
+      <p class="sc-status"><span class="sc-state"></span><span class="sc-read" aria-hidden="true"></span>${onModel ? '<button class="sc-model" type="button">Model</button>' : ''}</p></div>
       <div class="sc-page" tabindex="0" role="region" aria-label="The page as designed"></div>
       <p class="sr-only" aria-live="polite"></p>${mini ? '' : `<p class="sc-foot">${TEXT.foot}</p>`}`;
     const $ = s => host.querySelector(s);
-    this.el = { host: $('.sc-host'), state: $('.sc-state'), page: $('.sc-page'), live: $('[aria-live]') };
+    this.el = { host: $('.sc-host'), state: $('.sc-state'), read: $('.sc-read'), page: $('.sc-page'), live: $('[aria-live]') };
     if (onModel) $('.sc-model').onclick = onModel;
     // fill: the map is drawn to the box the host's CSS gives it (measured once, here), not to 10 by 7
     const box = fill ? this.el.host.getBoundingClientRect() : null;
-    this.map = new DesignMap(this.el.host, { dark: true, glyph: wire, ...(box?.width && box.height ? { height: Math.round(Math.min(1500, Math.max(450, 1000 * box.height / box.width))) } : {}), edges: { left: 'packed', right: 'airy', top: 'bold', bottom: 'quiet' },
+    this.map = new DesignMap(this.el.host, { smart: true, glyph: wire, ...(box?.width && box.height ? { height: Math.round(Math.min(1500, Math.max(450, 1000 * box.height / box.width))) } : {}), edges: { left: 'packed', right: 'airy', top: 'bold', bottom: 'quiet' },
       label: 'Design map. Drag the ring, or use the arrow keys, to change the layout of the page.',
       onStart: () => { this.base = this.design; this.el.host.classList.remove('fresh'); this.moved = true; clearTimeout(this.wasT); this.wasOff = false; },
       onMove: (x, y) => this.#schedule(x, y),
@@ -237,10 +228,9 @@ export class SmartCanvas {
     this.el.page.tabIndex = matchMedia('(max-width: 900px)').matches ? -1 : 0; // a tab stop only where the pane scrolls itself
 
     this.map.strings(design);
-    const tech = techDial(cell.decoded);
-    this.map.dials([{ dials: [axisDial(space, 'space'), axisDial(voice, 'voice')] }, // the dials name their own axes
-      ...(tech && !narrow() ? [{ heading: 'Model reads', dials: [tech] }] : []),
-      ...(moved.length ? [{ heading: changedLine(moved.length), dials: [] }] : [])]);
+    // readouts sit under the map, never on the ring: what the model reads here, and how many sections differ from where the drag began
+    const tech = narrow() ? null : techDial(cell.decoded);
+    this.el.read.innerHTML = `${tech ? `<span title="Model reads">${esc(tech.text)}</span>` : ''}${moved.length ? `<b>${changedLine(moved.length)}</b>` : ''}`;
 
     const ms = performance.now() - t0;
     this.el.state.textContent = !this.moved ? (still() ? TEXT.readyStill : TEXT.ready)
