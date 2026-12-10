@@ -89,7 +89,7 @@ test('grow: spot is deterministic and spreads', () => {
 });
 test('router: hash to screen, and the keys', () => {
   assert.equal(screenOf(''), 'build'); assert.equal(screenOf('#drag'), 'drag'); assert.equal(screenOf('#nope'), 'build');
-  assert.equal(keyTarget('3', 'build'), 'hood'); assert.equal(keyTarget(']', 'build'), 'drag');
+  assert.equal(keyTarget('2', 'build'), 'hood'); assert.equal(keyTarget('3', 'build'), 'drag'); assert.equal(keyTarget(']', 'build'), 'hood');
   assert.equal(keyTarget('[', 'build'), null); assert.equal(keyTarget(']', 'model'), null); assert.equal(keyTarget('x', 'drag'), null);
 });
 test('build: the plan view is read from the recorded run', () => {

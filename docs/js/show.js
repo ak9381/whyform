@@ -4,7 +4,7 @@ import { Growth } from './grow.js';
 import { SmartCanvas } from './smart.js';
 import { Pulse } from './pulse.js';
 
-export const SCREENS = ['build', 'drag', 'hood', 'model'];
+export const SCREENS = ['build', 'hood', 'drag', 'model'];
 export const P = 'daybreak-bar-us', V = 'allergy-parent';
 export const SWAP = { swap: 'en:pea-protein', with: 'en:whey-protein-isolate' }, BACK = { swap: SWAP.with, with: SWAP.swap };
 

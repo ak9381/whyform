@@ -625,7 +625,7 @@ class NightShow(unittest.TestCase):
 
     def test_shell(self):
         t = read('docs', 'show.html')
-        for s in ('<a href="#build">1 Build</a>', '<a href="#drag">2 Design</a>', '<a href="#hood">3 Relate</a>', '<a href="#model">4 Model</a>',
+        for s in ('<a href="#build">1 Build</a>', '<a href="#hood">2 Relate</a>', '<a href="#drag">3 Design</a>', '<a href="#model">4 Model</a>',
                   'Claude planned it. Relate grows it.', 'A small linear model, PCA, our autoencoder.'):
             self.assertIn(s, t, s)
         self.assertEqual(len(re.findall(r'<section data-screen="(build|drag|hood|model)"', t)), 4)
