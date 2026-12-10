@@ -71,8 +71,9 @@ export function planView(d) {
     note: d.brief.note,
     needs: d.plan.needs.map(n => ({ id: n.id, name: cap(nice(n.id)), sources: n.sources.map(s => {
       const row = byId.get(s.source_id), kind = row?.kind ?? kindOf(s);
-      // a cluster only for a source that imports into the pipeline's own graph Source, and only when the whole plan matches the pipeline
-      const cluster = (links && kind === 'imports' && row?.graph_source && CLUSTERS.find(c => c.source === row.graph_source)?.id) || null;
+      // a cluster only for a source whose own receipt row imports into one of the pipeline's graph Sources; links (the whole
+      // plan matches the pipeline) is the receipt's sentence, not a gate on each edge, so off-data-exports (no graph Source) stays unlinked
+      const cluster = (kind === 'imports' && row?.graph_source && d.pipeline_sources?.includes(row.graph_source) && CLUSTERS.find(c => c.source === row.graph_source)?.id) || null;
       return { id: s.source_id, kind, tag: TAG[kind], cluster };
     }) })),
     spend: `${[...new Set(d.calls.map(c => modelName(c.model)))].join(', ')} · ${d.calls.length} calls · $${d.ledger.total.toFixed(2)}`,

@@ -97,13 +97,16 @@ test('build: the plan view is read from the recorded run', () => {
   assert.equal(v.needs.length, d.plan.needs.length);
   const kinds = v.needs.flatMap(n => n.sources.map(s => s.kind));
   assert.deepEqual([kinds.length, kinds.filter(k => k === 'imports').length, kinds.filter(k => k === 'reference').length, kinds.filter(k => k === 'not_found').length], [10, 3, 5, 2]);
-  // The recorded plan imports a third source (off-data-exports) that maps to no graph Source, so receipt.sameAsPipeline is false:
-  // no line may run from this plan to a cluster.
+  // The recorded plan imports a third source (off-data-exports) that maps to no graph Source, so receipt.sameAsPipeline is false,
+  // but each edge rests on its own source's row: the two that name a pipeline graph Source get one, off-data-exports none.
+  const linked = x => x.needs.flatMap(n => n.sources).filter(s => s.cluster).map(s => [s.id, s.cluster]).sort();
   assert.equal(v.links, false);
-  assert.ok(v.needs.flatMap(n => n.sources).every(s => s.cluster === null));
+  assert.deepEqual(linked(v), [['off-ingredients-taxonomy', 'ingredients'], ['openfda-food-enforcement', 'recalls']]);
   const same = structuredClone(d); same.sources.find(s => s.source_id === 'off-data-exports').kind = 'reference'; // a plan whose imports are exactly the pipeline's
   const w = planView(same); assert.equal(w.links, true);
-  assert.deepEqual(w.needs.flatMap(n => n.sources).filter(s => s.cluster).map(s => [s.id, s.cluster]).sort(), [['off-ingredients-taxonomy', 'ingredients'], ['openfda-food-enforcement', 'recalls']]);
+  assert.deepEqual(linked(w), linked(v));
+  const other = structuredClone(d); other.pipeline_sources = ['fda']; // a graph Source the pipeline does not load draws no edge
+  assert.deepEqual(linked(planView(other)), [['openfda-food-enforcement', 'recalls']]);
   assert.match(v.spend, /^Opus 5\.5, Sonnet 5\.5 · 2 calls · \$0\.15$/);
   assert.equal(v.note, d.brief.note);
   assert.equal(v.needs[0].name, 'Ingredient diet allergens');

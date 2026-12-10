@@ -30,7 +30,7 @@
 @keyframes sh-in { from { opacity: 0; transform: translateY(6px); } }
 .sh-dots { display: flex; gap: 5px; flex: none; }
 .sh-dot { width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid var(--sc-dim); background: var(--sc-dim); }
-.sh-dot.imports { background: var(--sc-ok); border-color: var(--sc-ok); }
+.sh-dot.imports { background: var(--sc-ink); border-color: var(--sc-ink); } /* neutral: only a cluster's own colour may tie a source to it */
 .sh-dot.not_found { background: transparent; }
 .sh-spend { margin: 0; font: 12px/1.4 var(--mono); color: var(--sc-dim); font-variant-numeric: tabular-nums; }
 .sh-dot[data-cluster] { background: var(--c); border-color: var(--c); } /* a source that became a cluster wears that cluster's colour */
