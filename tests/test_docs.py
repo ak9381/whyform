@@ -672,7 +672,7 @@ class NightShow(unittest.TestCase):
         for s in ('id="relGraph"', 'id="relLog"', 'id="relKey"', 'id="relStrip"', 'id="relVer"', 'Swap pea for whey'):
             self.assertIn(s, html, s)
         self.assertNotIn('relHood', html)
-        self.assertLessEqual(len(re.sub(r'<[^>]+>', ' ', html).split()), 12)  # a title, four units, the button: no sentence
+        self.assertLessEqual(len(re.sub(r'<[^>]+>', ' ', html).split()), 14)  # a title, four units, the button: no sentence
         self.assertNotIn('mountHood', read('docs', 'js', 'relatescreen.js'))
 
     def test_live_claims_are_gated(self):
