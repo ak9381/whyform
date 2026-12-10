@@ -103,7 +103,7 @@
     </details>
   </section>
   <section data-screen="model" hidden>
-    <h1 tabindex="-1">Flip a style. See the real sections like it.</h1>
+    <h1 tabindex="-1">The model guesses the style. Relate finds the real sections.</h1>
     <div class="md">
       <div class="md-in">
         <p class="md-caps"><span>25 styles</span> <span>Guess</span></p>
@@ -111,15 +111,23 @@
       </div>
       <svg id="mdFunnel" aria-hidden="true"></svg>
       <div class="md-out">
+        <p id="mdDir" data-dir="encode"><span>encode</span> <span>decode</span></p>
         <div class="md-nums">
           <p class="md-caps">Map spot</p>
           <output id="mdX" data-k="→" title="x" aria-live="off"></output>
           <output id="mdY" data-k="↑" title="y" aria-live="off"></output>
         </div>
         <div id="mdMap" data-names></div>
-        <ol id="mdNear" aria-label="The real sections nearest the two numbers. Pick one to load its styles."></ol>
-        <p id="mdRelate" role="status"></p>
       </div>
+      <div class="md-rel">
+        <div id="mdChip">
+          <p id="mdRelate" role="status"></p>
+          <output id="mdMs" aria-live="off"></output>
+          <code id="mdCy" aria-label="The statement Relate runs for this point"></code>
+        </div>
+        <ol id="mdNear" aria-label="The real sections nearest the two numbers, each with its parts. Pick one to load its styles."></ol>
+      </div>
+      <svg id="mdPath" aria-hidden="true"></svg>
       <div class="md-foot">
         <p id="mdSay"><b>A small linear model, PCA, our autoencoder.</b> <span></span></p>
         <p id="mdReceipt" class="mono"></p>

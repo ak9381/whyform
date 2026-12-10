@@ -138,85 +138,106 @@
 }
 @media (prefers-reduced-motion: reduce) { #relGraph *, #relLog li { animation: none !important; } }
 
-/* Model: 25 switches (each with its guess bar), the weights drawn as a funnel, the 2 numbers, the map of real sections */
+/* ==== Model screen (model-live): begin ====
+   Left, the model: 25 switches (each with its guess bar), the weights drawn as a funnel, the 2 numbers, the map of real sections.
+   Right, Relate: the statement for this point and its time, the 3 nearest real sections as pictures, their parts fanned out.
+   #mdPath is one drawing over the whole screen: ring -> Relate -> sections -> parts. */
 .sh [data-screen="model"]:not([hidden]) { display: flex; flex-direction: column; gap: 14px; }
-.md { flex: 1; min-height: 0; display: grid; grid-template: minmax(0, 1fr) auto / minmax(240px, min(380px, 28vw)) minmax(48px, min(130px, 9vw)) minmax(0, 1fr); column-gap: 8px; }
+.sh [data-screen="model"] > h1 { font-size: clamp(26px, 3vw, 40px); }
+.md { --md-sec: #87489c; --md-part: #1d5fd0; /* the Relate canvas's Section and Component colours */
+  position: relative; flex: 1; min-height: 0; display: grid; column-gap: 8px;
+  grid-template: minmax(0, 1fr) auto / minmax(250px, min(340px, 20vw)) minmax(36px, min(120px, 7vw)) minmax(0, 1fr) minmax(280px, min(440px, 27vw)); }
 .md-in { grid-row: 1 / -1; display: flex; flex-direction: column; min-width: 0; }
-.md-caps { display: grid; grid-template-columns: minmax(0, 1fr) 84px; gap: 10px; height: 22px; margin: 0; font: 12px/1.2 var(--mono); color: var(--sc-dim); }
-#mdRows { flex: 1; display: grid; grid-auto-rows: minmax(22px, 1fr); margin: 0; padding: 0; list-style: none; }
-#mdRows li { display: grid; grid-template-columns: minmax(0, 1fr) 84px; align-items: center; gap: 10px; min-width: 0; }
-#mdRows button { display: flex; align-items: center; gap: 9px; height: 100%; min-width: 0; padding: 0; border: 0; background: none; font: 500 13px/1.1 var(--sans); color: var(--sc-dim); text-align: left; cursor: pointer; transition: opacity .2s; }
-/* the switch itself, drawn: a pill whose knob sits left (off) or right (on) */
+.md-caps { display: grid; grid-template-columns: minmax(0, 1fr) 64px; gap: 10px; height: 22px; margin: 0; font: 12px/1.2 var(--mono); color: var(--sc-dim); }
+#mdRows { flex: 1; display: grid; grid-auto-rows: minmax(20px, 1fr); margin: 0; padding: 0; list-style: none; }
+#mdRows li { display: grid; grid-template-columns: minmax(0, 1fr) 64px; align-items: center; gap: 10px; min-width: 0; }
+#mdRows button { display: flex; align-items: center; gap: 9px; height: 100%; min-width: 0; padding: 0; border: 0; background: none; font: 500 13px/1.1 var(--sans); color: var(--sc-dim); text-align: left; white-space: nowrap; cursor: pointer; transition: opacity .2s; }
 #mdRows button::before { content: ''; flex: none; width: 24px; height: 14px; border-radius: 7px; background: radial-gradient(circle at 7px 50%, #fff 4.5px, transparent 5px) var(--sc-dot); }
 #mdRows button[aria-pressed="true"] { color: var(--sc-ink); }
 #mdRows button[aria-pressed="true"]::before { background: radial-gradient(circle at 17px 50%, #fff 4.5px, transparent 5px) var(--sc-ok); }
 #mdRows button:hover { color: var(--sc-ink); }
-#mdRows.stale button { opacity: .45; }
+#mdRows.stale button { opacity: .45; } /* decode: the point no longer comes from the switches */
 .md-bar { position: relative; height: 8px; border-radius: 4px; background: #efebe6; overflow: hidden; }
-.md-bar::before { content: ''; position: absolute; inset: 0 auto 0 0; width: var(--p, 0%); border-radius: 4px; background: var(--sc-dot); transition: width .18s ease-out; }
+/* scaled, not resized: 25 bars follow a drag without a layout. Each row answers 6 ms after the one above: a ripple down the list. */
+.md-bar::before { content: ''; position: absolute; inset: 0; border-radius: 4px; background: var(--sc-dot); transform: scaleX(var(--p, 0)); transform-origin: 0 50%; transition: transform .16s ease-out calc(var(--i, 0) * 6ms); }
 .md-bar.on::before { background: var(--sc-ok); }
+#mdRows.stale .md-bar::before { background: var(--sc-ink); } /* decode: every bar is the model's own word */
 #mdFunnel { grid-row: 1 / -1; width: 100%; height: 100%; overflow: visible; }
 #mdFunnel path { fill: none; stroke: var(--sc-ink); stroke-linecap: round; opacity: .07; transition: opacity .2s; }
 #mdFunnel path.neg { stroke: var(--sc-hot); }
 #mdFunnel path.on { opacity: .6; }
-#mdFunnel.stale path.on { opacity: .18; }
-.md-out { display: grid; grid-template: auto auto / 132px minmax(0, 1fr); align-content: center; align-items: center; gap: 8px 12px; min-width: 0; }
-.md-nums { display: flex; flex-direction: column; gap: 22px; }
+#mdFunnel.stale path { opacity: .16; stroke-dasharray: 3 7; } /* decode: every weight carries the two numbers back to the 25 */
+.md.live #mdFunnel.stale path { animation: md-back .5s linear infinite; } /* and flows while the point moves */
+@keyframes md-back { from { stroke-dashoffset: 0; } to { stroke-dashoffset: 10; } }
+@keyframes md-flow { from { stroke-dashoffset: 10; } to { stroke-dashoffset: 0; } }
+.md-out { display: grid; grid-template: auto auto / auto minmax(0, 1fr); align-content: center; align-items: center; gap: 10px 12px; min-width: 0; }
+#mdDir { grid-column: 1 / -1; display: flex; gap: 6px; margin: 0; font: 500 12px/1 var(--mono); }
+#mdDir span { display: flex; align-items: center; gap: 6px; padding: 6px 10px; border: 1px solid var(--sc-line); border-radius: 999px; color: var(--sc-dim); transition: background .15s, color .15s, border-color .15s; }
+#mdDir span:first-child::after { content: '→'; } #mdDir span:last-child::before { content: '←'; }
+#mdDir[data-dir="encode"] span:first-child { background: var(--sc-ok); border-color: var(--sc-ok); color: #fff; }
+#mdDir[data-dir="decode"] span:last-child { background: var(--sc-ink); border-color: var(--sc-ink); color: #fff; }
+.md-nums { display: flex; flex-direction: column; gap: 18px; width: clamp(106px, 9.2vw, 132px); } /* fixed: the map does not shift as the digits change */
 .md-nums .md-caps { display: block; height: auto; }
-.md-nums output { display: flex; align-items: baseline; gap: 8px; font: 500 34px/1 var(--mono); font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
-.md-nums output::before { content: attr(data-k); font: italic 400 18px/1 var(--serif); color: var(--sc-dim); }
-/* 10 by 7, like its drawing, and never taller than the window leaves */
-#mdMap { width: min(100%, (100dvh - 375px) * 10 / 7); aspect-ratio: 10 / 7; border: 1px solid var(--sc-line); border-radius: 14px; overflow: hidden; }
+.md-nums output { display: flex; align-items: baseline; gap: 6px; font: 500 clamp(24px, 2.2vw, 34px)/1 var(--mono); font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+.md-nums output::before { content: attr(data-k); font: italic 400 16px/1 var(--serif); color: var(--sc-dim); }
+#mdMap { width: min(100%, (100dvh - 270px) * 10 / 7); aspect-ratio: 10 / 7; border: 1px solid var(--sc-line); border-radius: 14px; overflow: hidden; }
 #mdMap .dm-dot { r: 6; fill: #c9c3bc; stroke: none; opacity: .75; } /* filled, so a projector shows them */
 #mdMap .dm-dot.f-hero { fill: var(--wf-red); } #mdMap .dm-dot.f-offer { fill: var(--wf-blue); } #mdMap .dm-dot.f-answer { fill: var(--wf-teal); } #mdMap .dm-dot.f-proof { fill: var(--wf-plum); }
-#mdNear { grid-column: 2; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; width: min(100%, (100dvh - 375px) * 10 / 7); margin: 0; padding: 0; list-style: none; }
-#mdNear button { display: block; width: 100%; padding: 0; border: 2px solid var(--sc-ok); border-radius: 10px; background: #fff; overflow: hidden; cursor: pointer; font: 12px/1.3 var(--mono); }
-#mdNear img { display: block; width: 100%; aspect-ratio: 4 / 3; max-height: 112px; object-fit: contain; }
-#mdNear button:hover, #mdNear button:focus-visible { border-color: var(--sc-ink); }
-#mdMap .dm-dot.on { fill: var(--sc-ok); r: 7; }
-#mdMap .dm-string { stroke: var(--sc-ok); stroke-width: 1.5; opacity: .9; }
-#mdRelate { grid-column: 2; display: flex; align-items: center; gap: 8px; min-height: 18px; margin: 0; font: 12px/1.4 var(--mono); color: var(--sc-ink); font-variant-numeric: tabular-nums; }
+#mdMap .dm-dot.on { fill: var(--md-sec); r: 9; opacity: 1; stroke: #fff; stroke-width: 2; }
+#mdMap .dm-string { stroke: var(--md-sec) !important; stroke-width: 2; opacity: .9; } /* map.js sets a slot colour inline */
+#mdMap .dm-pin-frame { fill: none; stroke: var(--sc-ink); stroke-width: 1.5; } /* a real page's screenshot, where we hold one */
+.md-rel { display: flex; flex-direction: column; gap: 10px; min-width: 0; min-height: 0; padding-left: 26px; }
+#mdChip { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 6px 10px; padding: 9px 12px; border: 1.5px solid var(--sc-ink); border-radius: 12px; background: #fff; }
+#mdRelate { display: flex; align-items: center; gap: 8px; margin: 0; font: 600 13px/1.3 var(--sans); color: var(--sc-ink); min-width: 0; white-space: nowrap; }
 #mdRelate::before { content: ''; flex: none; width: 9px; height: 9px; border-radius: 50%; background: var(--sc-ok); }
-#mdRelate span + span, #mdReceipt span + span { padding-left: 8px; border-left: 1px solid var(--sc-line); }
-.md-foot { grid-column: 3; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 20px; padding-top: 10px; }
+#mdRelate span + span { font-weight: 400; color: var(--sc-dim); overflow: hidden; text-overflow: ellipsis; }
+#mdMs { font: 500 13px/1 var(--mono); font-variant-numeric: tabular-nums; color: var(--sc-ok); }
+#mdCy { grid-column: 1 / -1; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 9; overflow: hidden; font: 10px/1.35 var(--mono); color: var(--sc-dim); white-space: pre-wrap; overflow-wrap: anywhere; }
+#mdCy b { font-weight: 600; color: var(--sc-hot); font-variant-numeric: tabular-nums; } /* the point's two numbers */
+#mdCy i { font-style: normal; font-weight: 600; color: var(--sc-ink); } /* the path's labels: Embedding, EMBEDS, Section, HAS_ELEMENT, Component */
+#mdNear { flex: 1; min-height: 0; display: grid; grid-template-rows: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 0 0 0 22px; list-style: none; }
+#mdNear > li { display: grid; grid-template-columns: minmax(0, 46%) minmax(0, 1fr); align-items: center; gap: 30px; min-height: 0; animation: md-in .22s ease-out both; }
+#mdNear > li:nth-child(2) { animation-delay: 50ms; } #mdNear > li:nth-child(3) { animation-delay: 100ms; }
+@keyframes md-in { from { opacity: 0; transform: translateX(-8px); } }
+.md-pic { display: block; height: 100%; max-height: 132px; aspect-ratio: 4 / 3; justify-self: start; max-width: 100%; padding: 0; border: 2px solid var(--md-sec); border-radius: 10px; background: #fff; overflow: hidden; cursor: pointer; font: 12px/1.3 var(--mono); }
+.md-pic img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.md-pic img.shot { object-fit: cover; object-position: 50% 0; }
+.md-pic:hover, .md-pic:focus-visible { border-color: var(--sc-ink); }
+.md-parts { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; margin: 0; padding: 0; list-style: none; min-width: 0; }
+.md-parts li { display: flex; align-items: center; gap: 6px; max-width: 100%; padding: 2px 8px 2px 6px; border: 1px solid var(--sc-line); border-radius: 999px; background: #fff; font: 11px/1.3 var(--mono); color: var(--sc-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.md-parts li::before { content: ''; flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--md-part); }
+.md-parts li.more { color: var(--sc-dim); } .md-parts li.more::before { display: none; }
+#mdPath { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+#mdPath path { fill: none; stroke-linecap: round; }
+.md-thread { stroke: var(--sc-hot); stroke-width: 2; opacity: .8; }
+.md.live .md-thread { stroke-dasharray: 4 6; animation: md-flow .4s linear infinite; } /* while the point moves, the question is on its way */
+.md.live #mdNear > li { animation: none; } /* and the answers swap at once */
+.md-link { stroke: var(--md-sec); stroke-width: 1.5; opacity: .7; }
+.md-link.part { stroke: var(--md-part); stroke-width: 1; opacity: .55; }
+.md-foot { grid-column: 3 / -1; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 20px; padding-top: 10px; }
 .md-foot p { margin: 0; }
 #mdSay { font: 13px/1.4 var(--sans); color: var(--sc-ink); }
 #mdSay b { font-weight: 600; }
 #mdReceipt { display: flex; flex-wrap: wrap; gap: 2px 8px; font: 12px/1.4 var(--mono); color: var(--sc-dim); }
-@media (max-width: 900px) { /* stacked: the numbers and the map stay in view, the 25 rows scroll under them */
+#mdReceipt span + span { padding-left: 8px; border-left: 1px solid var(--sc-line); }
+@media (max-height: 760px) and (min-width: 901px) { .md-pic { max-height: 104px; } .md-parts { gap: 2px; } .md-parts li { font-size: 10.5px; padding-block: 1px; } }
+@media (max-width: 900px) { /* stacked: the numbers and the map stay in view; Relate's answer, then the 25 rows, scroll under them */
   .sh [data-screen="model"]:not([hidden]) { padding: 14px 12px; gap: 8px; }
   .md { display: flex; flex-direction: column; gap: 10px; }
-  #mdFunnel { display: none; }
-  .md-out { order: -1; position: sticky; top: 0; z-index: 1; grid-template: auto auto auto / minmax(0, 1fr); justify-items: center; gap: 6px; padding: 6px 0; background: var(--sc-bg); border-bottom: 1px solid var(--sc-line); }
-  .md-nums { flex-direction: row; align-items: baseline; gap: 16px; }
+  #mdFunnel, #mdPath { display: none; }
+  .md-out { order: -2; position: sticky; top: 0; z-index: 1; grid-template: auto auto auto / minmax(0, 1fr); justify-items: center; gap: 6px; padding: 6px 0; background: var(--sc-bg); border-bottom: 1px solid var(--sc-line); }
+  .md-rel { order: -1; padding-left: 0; }
+  .md-nums { flex-direction: row; align-items: baseline; gap: 16px; width: auto; }
   .md-nums output { font-size: 24px; }
-  #mdMap, #mdNear { width: min(100%, 40vh * 10 / 7); }
-  #mdNear { grid-column: 1; gap: 6px; }
-  #mdNear img { max-height: 52px; }
-  #mdRelate { grid-column: 1; }
+  #mdMap { width: min(100%, 40vh * 10 / 7); }
+  #mdNear { padding-left: 0; grid-template-rows: none; }
+  #mdNear > li { gap: 12px; }
+  .md-pic { height: auto; width: 100%; min-height: 44px; }
   #mdRows { grid-auto-rows: minmax(44px, auto); }
   #mdRows button { font-size: 15px; }
 }
-@media (prefers-reduced-motion: reduce) { .md-bar::before, #mdFunnel path, #mdRows button { transition: none; } }
-
-@media (max-width: 760px) {
-  .sh [data-screen="build"]:not([hidden]) { gap: 10px; padding: 14px 12px; }
-  .sh-build { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: 10px; }
-  .sh-plan { gap: 8px; }
-  .sh-ask textarea { min-height: 64px; }
-  .sh-note { font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
-  /* one swipeable row of cards, 96px tall */
-  .sh-needs { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
-  .sh-needs li { flex: 0 0 148px; height: 96px; scroll-snap-align: start; flex-direction: column; align-items: flex-start; }
-  .sh-edges { display: none; } /* the cards scroll sideways here: the colour alone ties a source to its cluster */
-}
-@media (max-width: 520px) {
-  .sh-bar { padding: 0 8px 0 12px; gap: 8px; }
-  .sh-bar .logo-w { display: none; }
-  .sh-bar nav { gap: 0; }
-  .sh-bar nav a { padding: 0 7px; font-size: 13px; }
-}
-@media (prefers-reduced-motion: reduce) { .sh-load::before { animation: none; width: 100%; } .sh-needs li { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .md-bar::before, #mdFunnel path, #mdRows button, #mdDir span { transition: none; } .md.live #mdFunnel.stale path, .md.live .md-thread, #mdNear > li { animation: none; } }
+/* ==== Model screen (model-live): end ==== */
 #shSay { top: 0; margin: 0; } /* out of the flow at the page's end it added 17px of scroll */
 
 /* every screen is complete without motion: nothing in the demo animates under reduced motion */
