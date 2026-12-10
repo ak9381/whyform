@@ -18,11 +18,11 @@ export function firstHop(wf, pid, allergen) {
   return null;
 }
 
-const REST = 70, ROUNDS = 200, MARGIN = 28;
+const REST = 70, ROUNDS = 200, MARGIN = 28, HEAD = 0.12; // HEAD: share of each side left empty on a first layout
 const byId = (a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
 
-// Deterministic spring layout. With no start: a circle in id order, then springs and repulsion, then scaled to fit.
-// With a start (the last drawing's places): only the new nodes settle, and the old ones stay put while there is room.
+// Deterministic spring layout. With no start: a circle in id order, then springs and repulsion, then shrunk to fit.
+// With a start (the last drawing's places): only the new nodes settle; the old ones never move.
 export function layout(graph, w, h, start = new Map()) {
   const nodes = [...graph.nodes].sort(byId), n = nodes.length, pos = new Map();
   if (!n) return pos;
@@ -42,6 +42,7 @@ export function layout(graph, w, h, start = new Map()) {
     const [cx, cy] = r ? start.get(r.start_node === v.id ? r.end_node : r.start_node) : [w / 2, h / 2];
     pos.set(v.id, [cx + (r ? k / 2 : radius) * Math.cos(turn(i)), cy + (r ? k / 2 : radius) * Math.sin(turn(i))]);
   });
+  const lo = [MARGIN, MARGIN], hi = [w - MARGIN, h - MARGIN];
   for (let round = 0; round < ROUNDS && free.length; round++) {
     const push = new Map(free.map(v => [v.id, [0, 0]])), cool = 1 - round / ROUNDS;
     const add = (id, x, y) => { const f = push.get(id); if (f) { f[0] += x; f[1] += y; } };
@@ -61,17 +62,15 @@ export function layout(graph, w, h, start = new Map()) {
     for (const [id, [fx, fy]] of push) {
       const p = pos.get(id), len = Math.hypot(fx, fy) || 1, step = Math.min(len, 0.2 * k * cool + 0.5) / len;
       p[0] += fx * step; p[1] += fy * step;
+      if (kept.length) for (const i of [0, 1]) p[i] = Math.min(hi[i], Math.max(lo[i], p[i])); // grown: settle inside the box
     }
   }
-  // A grown graph whose new nodes all landed inside the box moves nothing. Otherwise (and on a first layout) each axis
-  // is stretched to the box: every node keeps its side of every other, so the picture is the same one, with room made.
-  const lo = [MARGIN, MARGIN], hi = [w - MARGIN, h - MARGIN], all = [...pos.values()];
-  if (kept.length && all.every(p => p[0] >= lo[0] && p[0] <= hi[0] && p[1] >= lo[1] && p[1] <= hi[1])) return pos;
-  for (const [i, size] of [[0, w], [1, h]]) {
-    const min = Math.min(...all.map(p => p[i])), span = Math.max(...all.map(p => p[i])) - min;
-    const s = span < 1 ? 0 : Math.max(0, size - 2 * MARGIN) / span; // a flat axis sits on the centre line
-    for (const p of all) p[i] = size / 2 + (p[i] - min - span / 2) * s;
-  }
+  if (kept.length) return pos; // a grown graph: kept nodes never moved, and new ones settled inside the box
+  // First layout: one scale for both axes, shrink only, into the middle of the box, so growth has room around it.
+  const all = [...pos.values()], min = [0, 1].map(i => Math.min(...all.map(p => p[i])));
+  const span = [0, 1].map(i => Math.max(...all.map(p => p[i])) - min[i]), size = [w, h];
+  const s = Math.min(1, ...[0, 1].filter(i => span[i] >= 1).map(i => Math.max(0, size[i] - 2 * (MARGIN + HEAD * size[i])) / span[i]));
+  for (const p of all) for (const i of [0, 1]) p[i] = size[i] / 2 + (p[i] - min[i] - span[i] / 2) * s;
   return pos;
 }
 

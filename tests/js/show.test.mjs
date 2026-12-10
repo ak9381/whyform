@@ -179,6 +179,10 @@ test('the walk, drawn: milk appears only after the swap, and at more than one ho
   const h = firstHop(wf, P, 'en:milk');
   assert.ok(h >= 1, String(h)); // the screen prints h, read from Relate, never a fixed number
   assert.ok(!pathsAt(wf, P, h - 1).nodes.some(n => n.properties.id === 'en:milk'));
+  // the demo's own step: one hop more grows the drawing, and every dot already drawn stays where it was
+  const a = layout(pathsAt(wf, P, h - 1), 560, 420), b = layout(pathsAt(wf, P, h), 560, 420, a);
+  assert.ok(b.size > a.size, `${a.size} -> ${b.size}`);
+  for (const [id, xy] of a) assert.deepEqual(b.get(id), xy);
 });
 test('layout: deterministic, inside the box, safe on 0 and 1 node', async () => {
   const wf = await shared(), g = pathsAt(wf, 'daybreak-bar-us', 8);
@@ -187,11 +191,11 @@ test('layout: deterministic, inside the box, safe on 0 and 1 node', async () => 
   for (const [, [x, y]] of a) assert.ok(x >= 0 && x <= 500 && y >= 0 && y <= 400 && Number.isFinite(x + y));
   assert.equal(layout({ nodes: [], rels: [] }, 500, 400).size, 0);
   assert.deepEqual(layout({ nodes: [{ id: 7, labels: ['Product'], properties: {} }], rels: [] }, 500, 400).get(7), [250, 200]);
-  // a graph that grows: nothing already placed changes sides with anything else, and all of it stays inside the box
+  // a graph that grows: every node already placed keeps its exact place, and all of it stays inside the box
   assert.deepEqual([...layout(g, 500, 400, a)], [...a]); // no new node: nothing moves
   const more = { nodes: [...g.nodes, { id: -1, labels: ['Allergen'], properties: { id: 'en:x' } }], rels: [...g.rels, { id: -1, type: 'CARRIES', start_node: g.nodes[0].id, end_node: -1, properties: {} }] };
-  const c = layout(more, 500, 400, a), old = [...a.keys()], order = (m, i) => [...old].sort((p, q) => m.get(p)[i] - m.get(q)[i]);
-  assert.deepEqual(order(c, 0), order(a, 0)); assert.deepEqual(order(c, 1), order(a, 1));
+  const c = layout(more, 500, 400, a);
+  for (const [id, xy] of a) assert.deepEqual(c.get(id), xy);
   for (const [, [x, y]] of c) assert.ok(x >= 27.9 && x <= 472.1 && y >= 27.9 && y <= 372.1, `${x},${y}`);
   assert.deepEqual([...layout(more, 500, 400, a)], [...c]);
 });
