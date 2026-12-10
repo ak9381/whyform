@@ -48,6 +48,30 @@
 .sh-end .pill.ghost { color: var(--sc-ink); border-color: var(--sc-line); }
 .sh-end .pill.ghost:hover { background: var(--sc-line); }
 
+/* Design: the map on the left 56%, the page on the right 44%, both to the bottom of the window */
+.sh [data-screen="drag"] { padding: 0; }
+.sh [data-screen="drag"] > .sh-chip, .sh [data-screen="drag"] > .sh-ticker { margin: 16px 16px 0; } /* until the canvas takes them in */
+#dragCanvas.sc { border-radius: 0; }
+#dragCanvas .sc-map > .sh-chip { position: absolute; top: 10px; left: 10px; background: var(--sc-bg); pointer-events: none; }
+#dragCanvas .sc-status { justify-content: flex-start; flex-wrap: wrap; }
+#dragCanvas .sc-status:has(.sc-state:not([hidden])) #dragLast { display: none; } /* the frame's numbers wait until the prompt has gone: one line at 375 */
+.sh-ticker { display: inline-flex; align-items: center; gap: 8px; padding: 4px 10px; border: 1px solid var(--sc-line); border-radius: 999px; font: 12px/1 var(--mono); color: var(--sc-ink); text-decoration: none; }
+.sh-ticker:hover { border-color: var(--sc-dim); }
+.sh-ticker svg { flex: none; }
+.sh-ticker output { color: var(--sc-dim); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.sh-ticker path { fill: none; stroke: var(--sc-hot); stroke-width: 1.5; stroke-linejoin: round; }
+@media (min-width: 901px) { /* smart.css stacks the canvas at 900 and under */
+  #dragCanvas.sc { grid-template-columns: minmax(0, 56fr) minmax(0, 44fr); align-items: stretch; height: calc(100dvh - 48px); --sc-page-h: calc(100dvh - 48px - 40px); }
+  #dragCanvas .sc-map { position: relative; top: auto; display: flex; flex-direction: column; min-height: 0; }
+  #dragCanvas .sc-host { aspect-ratio: auto; flex: 1; min-height: 0; }
+}
+@media (max-width: 900px) { #dragCanvas .sc-host { height: calc(46vh - 40px); } }
+@media (max-width: 600px) { /* the chip would cover the map's top label: it takes a line under the ticker, and the map gives that line up */
+  .sh-ticker svg { width: 80px; }
+  #dragCanvas .sc-map > .sh-chip { position: static; margin-top: 6px; }
+  #dragCanvas .sc-host { height: calc(46vh - 72px); }
+} /* the sticky map, with its status row, is 46vh */
+
 @media (max-width: 760px) {
   .sh [data-screen="build"]:not([hidden]) { gap: 10px; padding: 14px 12px; }
   .sh-build { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: 10px; }

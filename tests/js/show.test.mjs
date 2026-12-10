@@ -1,7 +1,7 @@
 import { test } from 'node:test'; import assert from 'node:assert/strict'; import fs from 'node:fs';
 import { Whyform } from '../../docs/js/engine.js';
 import { CLUSTERS, clusterOf, stepOf, Growth, spot, pacer, placeClusters, ROOM } from '../../docs/js/grow.js';
-import { screenOf, keyTarget } from '../../docs/js/show.js';
+import { screenOf, keyTarget, spark } from '../../docs/js/show.js';
 import { planView } from '../../docs/js/build.js';
 const root = new URL('../../', import.meta.url), read = p => fs.readFileSync(new URL(p, root));
 const load = (extra = {}) => Whyform.load({ graphJson: read('docs/data/graph.json').toString(), wasmBytes: read('docs/vendor/relate/relate_bg.wasm'), ...extra });
@@ -104,4 +104,9 @@ test('placeClusters: a 24 px margin, no two discs touch, and each disc has room 
     for (const c of all) assert.ok(c.x - c.r >= 24 && c.x + c.r <= w - 24 && c.y - c.r >= 24 && c.y + c.r <= h - 24, JSON.stringify([w, h, c]));
     for (const a of all) for (const b of all) if (a !== b) assert.ok(Math.hypot(a.x - b.x, a.y - b.y) > a.r + b.r, JSON.stringify([w, h, a, b]));
   }
+});
+
+test('spark: a path for any list, never NaN', () => {
+  for (const v of [[], [0, 0], [1], [3, 0, 9, 2], [NaN, 2]]) { const d = spark(v); assert.match(d, /^M/); assert.doesNotMatch(d, /NaN|Infinity/); }
+  assert.equal(spark([]), 'M0 20.0H120'); assert.equal(spark([0, 0]), 'M0.0 20.0L120.0 20.0');
 });
