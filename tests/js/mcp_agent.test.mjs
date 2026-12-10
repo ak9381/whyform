@@ -125,6 +125,7 @@ test('fake client: the whole flow, from start_run to an approval by the human, t
   const k = key(run);
   const allow = await c.tool('allowed_sources', k);
   assert.match(allow.text, /api\.fda\.gov/);
+  assert.match(allow.text, /Do not propose www\.fda\.gov pages/); // the planner's version 2 rule reaches a client's model too
   assert.match(allow.text, /fetch_off_taxonomy/);
 
   for (const url of URLS) {
