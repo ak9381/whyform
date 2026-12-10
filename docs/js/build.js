@@ -13,6 +13,14 @@ import { TEXT } from './smart.js';
 // the rule of app.js modelName (app.js runs a page, so it is not imported): claude-opus-5-5 reads Opus 5.5
 const modelName = id => String(id ?? '').replace(/^claude-([a-z]+)-(\d+)-(\d+)$/, (_, m, a, b) => `${m[0].toUpperCase()}${m.slice(1)} ${a}.${b}`);
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+const COLOR = Object.fromEntries(CLUSTERS.map(c => [c.id, c.color]));
+
+// A plan edge, in the box's own pixels: from a source dot at (x1, y1) to the rim of its cluster's disc (cx, cy, r).
+// It leaves level and lands on the rim along the straight line, so it reads as a line to that disc and stops there.
+export function edgePath(x1, y1, cx, cy, r) {
+  const d = Math.hypot(cx - x1, cy - y1) || 1, x2 = cx - (cx - x1) / d * r, y2 = cy - (cy - y1) / d * r, f = v => Math.round(v * 10) / 10;
+  return `M${f(x1)} ${f(y1)}C${f(x1 + (x2 - x1) * 0.4)} ${f(y1)} ${f(x2 - (cx - x1) / d * 60)} ${f(y2 - (cy - y1) / d * 60)} ${f(x2)} ${f(y2)}`;
+}
 
 export const LOCAL = 'http://127.0.0.1:8791'; // scripts/live_plan.py
 export const LIVE_TEXT = { ready: 'Live · Claude, from this machine', planning: 'Live · Claude is planning now', done: t => `Live · Claude planned this at ${t}` };
@@ -74,7 +82,7 @@ export function planView(d) {
 
 export function mountPlan(host, d, chip = planView(d).chip) {
   const v = planView(d);
-  const dot = s => `<i class="sh-dot ${s.kind}" role="img" title="${esc(s.tag)}" aria-label="${esc(s.tag)}" data-source="${esc(s.id)}"${s.cluster ? ` data-cluster="${s.cluster}"` : ''}></i>`;
+  const dot = s => `<i class="sh-dot ${s.kind}" role="img" title="${esc(s.tag)}" aria-label="${esc(s.tag)}" data-source="${esc(s.id)}"${s.cluster ? ` data-cluster="${s.cluster}" style="--c:${COLOR[s.cluster]}"` : ''}></i>`;
   host.innerHTML = `<p class="sh-chip sh-replay">${esc(chip)}</p>
 <blockquote class="sh-note" data-names>${esc(v.note)}</blockquote>
 <ol class="sh-needs" data-names tabindex="0" aria-label="Needs in the plan">
@@ -93,6 +101,17 @@ if (typeof document !== 'undefined') {
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches, n = x => x.toLocaleString('en-US');
   let places = null, done = false;
   const grew = new Map(); // cluster id -> [count, when it last rose]
+  // The plan's edges: one path per source that became a cluster, redrawn from where the dot and the disc are now.
+  const edges = $('shEdges'), box = edges.parentNode;
+  const wire = () => {
+    if (!places) return;
+    const o = box.getBoundingClientRect(), st = stage.getBoundingClientRect();
+    edges.innerHTML = [...host.querySelectorAll('[data-cluster]')].map(el => {
+      const b = el.getBoundingClientRect(), p = places.get(el.dataset.cluster);
+      return `<path${el.classList.contains('on') ? ' class="on"' : ''} stroke="${COLOR[el.dataset.cluster]}" d="${edgePath(b.right + 3 - o.left, b.top + b.height / 2 - o.top, st.left - o.left + p.x, st.top - o.top + p.y, p.r + 4)}"/>`;
+    }).join('');
+  };
+  host.addEventListener('animationend', wire); // a need's card has slid into place
   // The canvas is its box times devicePixelRatio, measured again whenever the box changed. False while Build is not on screen.
   const fit = () => {
     const d = devicePixelRatio || 1, w = stage.clientWidth, h = stage.clientHeight, cw = Math.round(w * d), ch = Math.round(h * d);
@@ -108,7 +127,9 @@ if (typeof document !== 'undefined') {
       grew.set(id, [c, at]);
       el.classList.toggle('on', !done && performance.now() - at < 300);
     }
-    return fit() && paintGrowth(ctx, growth, places, now);
+    if (!fit()) return false;
+    wire();
+    return paintGrowth(ctx, growth, places, now);
   };
   const frame = now => { if (draw(now) || !done) requestAnimationFrame(frame); }; // stops once the load is over and its last dots have settled
   const settled = () => { if (done) draw(Infinity); };

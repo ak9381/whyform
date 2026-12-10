@@ -1,6 +1,6 @@
-/* The demo: four full-height screens under one 48px bar, dark on the canvas tokens of smart.css. */
-/* the same values as .sc in smart.css, which scopes them to its own canvas */
-.sh { --sc-bg: #14110f; --sc-ink: #ece7e1; --sc-dim: #a39a90; --sc-line: #3a3531; --sc-hot: #e2533c; --sc-ok: #4fb39f; --sc-dot: #5a534c;
+/* The demo: four full-height screens under one 48px bar, on white: dark ink, one accent. */
+/* the paper values of whyform.css under the canvas names; every text token is at least 4.5:1 on --sc-bg (a test holds them there) */
+.sh { --sc-bg: #ffffff; --sc-ink: #1f1c19; --sc-dim: #625b54; --sc-line: #d8d2cb; --sc-hot: #b5341f; --sc-ok: #1d7a6c; --sc-dot: #a39a90;
   background: var(--sc-bg); color: var(--sc-ink); }
 .sh :focus-visible { outline: 2px solid var(--sc-ink); outline-offset: 2px; border-radius: 4px; }
 .sh-bar { height: 48px; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 0 20px; border-bottom: 1px solid var(--sc-line); }
@@ -33,7 +33,13 @@
 .sh-dot.imports { background: var(--sc-ok); border-color: var(--sc-ok); }
 .sh-dot.not_found { background: transparent; }
 .sh-spend { margin: 0; font: 12px/1.4 var(--mono); color: var(--sc-dim); font-variant-numeric: tabular-nums; }
-.sh-dot.on { box-shadow: 0 0 0 3px rgba(79, 179, 159, .35); }
+.sh-dot[data-cluster] { background: var(--c); border-color: var(--c); } /* a source that became a cluster wears that cluster's colour */
+.sh-dot.on { box-shadow: 0 0 0 3px color-mix(in srgb, var(--c, var(--sc-ok)) 35%, transparent); }
+/* the plan's edges: one line from each such source to its cluster, over both columns */
+.sh-build { position: relative; }
+.sh-edges { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.sh-edges path { fill: none; stroke-width: 1.5; stroke-linecap: round; opacity: .7; }
+.sh-edges path.on { stroke-width: 3; opacity: 1; }
 #shPlan { display: contents; } /* its children lay out in the plan column, and the approval chip after them stays in the page's own markup */
 .sh-plan .pill { text-decoration: none; }
 /* only when a planner on this machine answers: the note, Ask Claude, Watch the replay */
@@ -123,6 +129,7 @@
   /* one swipeable row of cards, 96px tall */
   .sh-needs { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
   .sh-needs li { flex: 0 0 148px; height: 96px; scroll-snap-align: start; flex-direction: column; align-items: flex-start; }
+  .sh-edges { display: none; } /* the cards scroll sideways here: the colour alone ties a source to its cluster */
 }
 @media (max-width: 520px) {
   .sh-bar { padding: 0 8px 0 12px; gap: 8px; }

@@ -2,10 +2,11 @@ import { test } from 'node:test'; import assert from 'node:assert/strict'; impor
 import { Whyform } from '../../docs/js/engine.js';
 import { CLUSTERS, clusterOf, stepOf, Growth, spot, pacer, placeClusters, ROOM } from '../../docs/js/grow.js';
 import { screenOf, keyTarget, spark } from '../../docs/js/show.js';
-import { planView, modeOf, probe, runLive } from '../../docs/js/build.js';
+import { planView, modeOf, probe, runLive, edgePath } from '../../docs/js/build.js';
 import { groupOf, Pulse, barHeight, barSlots } from '../../docs/js/pulse.js';
 import { strip } from '../../docs/js/relatescreen.js';
 import { PATHS, pathsAt, firstHop, layout } from '../../docs/js/resultgraph.js';
+import { ratio } from '../../docs/js/palette.js';
 const root = new URL('../../', import.meta.url), read = p => fs.readFileSync(new URL(p, root));
 const load = (extra = {}) => Whyform.load({ graphJson: read('docs/data/graph.json').toString(), wasmBytes: read('docs/vendor/relate/relate_bg.wasm'), ...extra });
 const sharedSeen = []; let _wf; // one engine for every read-only test (each load is about 190 MB and 2.5 s)
@@ -48,6 +49,22 @@ test('grow: every label in graph.json has exactly one cluster', () => {
   const g = JSON.parse(read('docs/data/graph.json'));
   for (const l of new Set(g.nodes.flatMap(([ls]) => ls))) assert.equal(CLUSTERS.filter(c => c.labels.includes(l)).length, 1, l);
   assert.throws(() => clusterOf('Nope'), /No cluster for label Nope/);
+});
+test('light theme: the demo is on white, text tokens reach 4.5:1 and each cluster has its own colour at 3:1', () => {
+  const css = read('docs/css/show.css').toString(), tok = n => css.match(new RegExp(`--sc-${n}: (#[0-9a-f]{6})`))[1];
+  assert.equal(tok('bg'), '#ffffff');
+  for (const n of ['ink', 'dim', 'hot', 'ok']) assert.ok(ratio(tok(n), tok('bg')) >= 4.5, `${n} ${ratio(tok(n), tok('bg'))}`);
+  assert.equal(new Set(CLUSTERS.map(c => c.color)).size, CLUSTERS.length);
+  for (const c of CLUSTERS) { assert.match(c.color, /^#[0-9a-f]{6}$/); assert.ok(ratio(c.color, tok('bg')) >= 3, `${c.id} ${ratio(c.color, tok('bg'))}`); }
+  const grow = read('docs/js/grow.js').toString(); // the canvas inks are the same tokens
+  for (const n of ['ink', 'dim']) assert.ok(grow.includes(`'${tok(n)}'`), n);
+});
+test('edgePath: a plan edge starts at the dot and stops on the disc rim', () => {
+  const nums = edgePath(10, 50, 310, 50, 100).match(/-?[\d.]+/g).map(Number);
+  assert.deepEqual([nums[0], nums[1], nums.at(-2), nums.at(-1)], [10, 50, 210, 50]);
+  const [x, y] = edgePath(0, 0, 300, 400, 50).match(/-?[\d.]+/g).map(Number).slice(-2);
+  assert.ok(Math.abs(Math.hypot(300 - x, 400 - y) - 50) < 0.2);
+  assert.doesNotMatch(edgePath(5, 5, 5, 5, 0), /NaN/);
 });
 test('grow: stepOf reads both load shapes', () => {
   assert.deepEqual(stepOf('UNWIND $r AS r CREATE (n:Concern:PageSlot) SET n = r'), { kind: 'node', labels: ['Concern', 'PageSlot'] });
