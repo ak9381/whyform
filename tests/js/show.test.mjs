@@ -1,8 +1,8 @@
 import { test } from 'node:test'; import assert from 'node:assert/strict'; import fs from 'node:fs';
 import { Whyform } from '../../docs/js/engine.js';
-import { CLUSTERS, clusterOf, stepOf, Growth, spot, pacer, placeClusters, ROOM } from '../../docs/js/grow.js';
+import { CLUSTERS, clusterOf, stepOf, Growth, spot, pacer, placeClusters, ROOM, layers, labelsOf } from '../../docs/js/grow.js';
 import { screenOf, keyTarget, spark } from '../../docs/js/show.js';
-import { planView, modeOf, probe, runLive, edgePath } from '../../docs/js/build.js';
+import { planView, modeOf, probe, runLive, edgePath, demoPace, DEMO } from '../../docs/js/build.js';
 import { groupOf, Pulse, barHeight } from '../../docs/js/pulse.js';
 import { strip, logText } from '../../docs/js/relatescreen.js';
 import { PATHS, pathsAt, firstHop, layout, fill, captionBox, nameOf, radiusOf, SCENE, ROUTE, REACH, COLORS, OTHER, readScene, merge, keysOf, touched } from '../../docs/js/resultgraph.js';
@@ -83,6 +83,34 @@ test('grow: the tally equals what Relate holds, and never NaN', async () => {
   gr.add({ text: 'MATCH (n RETURN n', stats: null, ms: 1 });
   assert.ok(Number.isFinite(gr.nodes) && Number.isFinite(gr.ms));
 });
+// The demo's load: the same statements in the plan's layer order, and a pace that only waits.
+test('demo: the load in layer order holds the same graph, the plan\'s clusters first', async () => {
+  const v = planView(JSON.parse(read('docs/data/live-run.json'))), first = v.needs.flatMap(n => n.sources).map(s => s.same).filter(Boolean);
+  assert.deepEqual(first, ['ingredients', 'recalls']); // each tied to the cluster built from its own source; no line is drawn (cluster stays null)
+  assert.ok(v.needs.flatMap(n => n.sources).every(s => s.cluster === null));
+  const rank = layers(first), gr = new Growth(), seen = [], appeared = [];
+  const wf = await load({ order: rank, onStep: q => { gr.add(q); const at = labelsOf(q.text); if (at) seen.push(rank(at)); for (const c of CLUSTERS) if (gr.count(c.id) && !appeared.includes(c.id)) appeared.push(c.id); } });
+  const g = JSON.parse(read('docs/data/graph.json'));
+  assert.deepEqual([gr.nodes, gr.rels], [g.nodes.length, g.rels.length]); // every node and relationship, each from a statement Relate ran
+  assert.deepEqual(seen, [...seen].sort((a, b) => a - b)); // layer by layer, never back
+  assert.deepEqual(appeared, ['ingredients', 'recalls', 'products', 'design', 'model', 'record']);
+  const plain = await shared(), count = w => w.query('MATCH (n) RETURN count(n) AS n')[0].n, rels = w => w.query('MATCH ()-[r]->() RETURN count(r) AS n')[0].n;
+  assert.deepEqual([count(wf), rels(wf)], [count(plain), rels(plain)]);
+  assert.equal(seen.length + 2, gr.statements); // the same statements as the plain load: its two index statements have no layer
+});
+test('demo: the pace only waits, longer when a layer begins, and not at all in a hidden tab', async () => {
+  const waits = [], rank = layers(['ingredients', 'recalls']), node = l => ({ text: `UNWIND $r AS r CREATE (n:${l}) SET n = r` });
+  const pace = demoPace(() => 'plain', rank, { wait: ms => { waits.push(ms); return Promise.resolve(); }, hidden: () => false });
+  for (const q of [node('Ingredient'), node('Allergen'), node('Recall'), node('Recall'), { text: 'MATCH (e:Embedding) SET e.loc = 1' }]) await pace(q);
+  assert.deepEqual(waits, [32, 32, 300, 32, 32]);
+  assert.equal(demoPace(() => 'plain', rank, { hidden: () => true })(node('Recall')), 'plain');
+  assert.equal(DEMO, '1'); // this branch opens empty
+  const html = read('docs/show.html').toString(), js = read('docs/js/build.js').toString();
+  assert.match(html, /<div class="sh-stage" id="shStage"><canvas[^>]*><\/canvas><button class="pill red" id="shStart" type="button" hidden>Grow the graph<\/button><\/div>/);
+  assert.match(js, /if \(!demo\) grow\(\);/); // no load before the press
+  assert.match(js, /start\.addEventListener\('click', grow, \{ once: true \}\)/);
+  assert.match(js, /clock\.t0 \? /); // the timer reads 0.0 until a load begins
+});
 test('grow: spot is deterministic and spreads', () => {
   assert.deepEqual(spot(0, 2), spot(0, 2));
   assert.ok(Math.hypot(...spot(400, 2)) > Math.hypot(...spot(4, 2)));
@@ -109,7 +137,7 @@ test('build: the plan view is read from the recorded run', () => {
   assert.match(v.spend, /^Opus 5\.5, Sonnet 5\.5 · 2 calls · \$0\.15$/);
   assert.equal(v.note, d.brief.note);
   assert.equal(v.needs[0].name, 'Ingredient diet allergens');
-  assert.deepEqual(v.needs[0].sources[1], { id: 'fda-food-allergies', kind: 'not_found', tag: 'Not found', cluster: null });
+  assert.deepEqual(v.needs[0].sources[1], { id: 'fda-food-allergies', kind: 'not_found', tag: 'Not found', cluster: null, same: null });
 });
 test('placeClusters: every disc is inside the box, at a phone size and a desktop size', () => {
   for (const [w, h] of [[343, 400], [1040, 820]]) for (const [, c] of placeClusters(w, h)) {

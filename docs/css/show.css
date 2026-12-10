@@ -29,6 +29,13 @@
 .sh-needs li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border: 1px solid var(--sc-line); border-radius: 10px; font: 500 14px/1.25 var(--sans);
   animation: sh-in .35s cubic-bezier(.2, .7, .2, 1) both; animation-delay: calc(var(--i) * 150ms); }
 @keyframes sh-in { from { opacity: 0; transform: translateY(6px); } }
+/* the demo's empty start: the cards wait unlit, and one lights once the cluster built from its own source has nodes */
+.sh-needs li { transition: opacity .3s, border-color .3s; }
+.sh-build[data-state="empty"] .sh-needs li, .sh-build[data-state="growing"] .sh-needs li:not(.lit) { opacity: .45; }
+.sh-needs li.lit { border-color: var(--sc-ink); }
+.sh-build[data-state="empty"] .sh-stage { border-radius: 10px; background: radial-gradient(var(--sc-line) 1px, transparent 1px) 0 0 / 20px 20px; }
+#shStart { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); }
+#shStart[hidden] { display: none; }
 .sh-dots { display: flex; gap: 5px; flex: none; }
 .sh-dot { width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid var(--sc-dim); background: var(--sc-dim); }
 .sh-dot.imports { background: var(--sc-ink); border-color: var(--sc-ink); } /* neutral: only a cluster's own colour may tie a source to it */

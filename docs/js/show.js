@@ -31,7 +31,7 @@ export const growth = new Growth(), clock = { t0: 0, t1: 0 }; // clock: when the
 // Every statement of this tab: the load's (wf is not set until it ends) and everything after. Set before any mountHood, which chains on top.
 export const pulse = new Pulse();
 export let design = null; // the Design screen's canvas, once it exists
-engine.grow = onStep => (loading ??= (clock.t0 = performance.now(), Whyform.load({ onQuery: q => pulse.add(q, !wf), onStep: q => { growth.add(q); return onStep?.(q); } }))
+engine.grow = (onStep, order) => (loading ??= (clock.t0 = performance.now(), Whyform.load({ order, onQuery: q => pulse.add(q, !wf), onStep: q => { growth.add(q); return onStep?.(q); } }))
   .then(w => { clock.t1 = performance.now(); wf = w; fire(); return w; }));
 
 export function onShow(name, fn) { shows.push({ name, fn, ran: false }); fire(); }
