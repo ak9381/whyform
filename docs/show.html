@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Whyform: the demo, four screens on one graph</title>
-<meta name="description" content="Four screens on one Relate graph in your browser: the plan becomes a graph, the live graph, a drag designs the page, the model.">
+<meta name="description" content="Four screens on one Relate graph in your browser: the plan becomes a graph, the live graph, a drag designs the page and its ads, the model.">
 <link rel="icon" href="img/mark.svg">
 <link rel="preload" href="fonts/bricolage-grotesque-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/fonts.css">
@@ -68,6 +68,10 @@
     <h1 tabindex="-1" class="sr-only">Design</h1>
     <div id="dragCanvas"></div>
     <p class="sh-chip">Fictional brand, real ingredient data</p>
+    <aside class="sh-ads" id="dragAds" aria-label="Ads from the same graph">
+      <div id="dragAdRow"></div>
+      <p class="sh-meter"><span><output id="dragQ" aria-live="off">0</output> Relate queries</span><span><output id="dragNet" aria-live="off">0</output> network</span></p>
+    </aside>
     <a class="sh-ticker" href="#hood">Relate <svg viewBox="0 0 120 20" width="120" height="20" aria-hidden="true"><path id="dragSpark"/></svg> <output id="dragLast" aria-live="off"></output></a>
   </section>
   <section data-screen="hood" hidden>
