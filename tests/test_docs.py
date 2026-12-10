@@ -606,7 +606,22 @@ class Sweep5(unittest.TestCase):
 
 class NightShow(unittest.TestCase):
     NEW = [('docs', 'show.html'), ('docs', 'css', 'show.css'), ('docs', 'js', 'show.js'), ('docs', 'js', 'grow.js'), ('docs', 'js', 'build.js'),
-           ('docs', 'js', 'pulse.js'), ('docs', 'js', 'relatescreen.js'), ('docs', 'js', 'resultgraph.js')]  # later tasks append their files
+           ('docs', 'js', 'pulse.js'), ('docs', 'js', 'relatescreen.js'), ('docs', 'js', 'resultgraph.js'), ('docs', 'css', 'fonts.css')]  # later tasks append their files
+
+    def test_fonts_are_ours_to_serve(self):
+        for page in ('index.html', 'studio.html', 'app.html', 'show.html'):
+            t = read('docs', page)
+            self.assertNotIn('fonts.googleapis.com', t, page)
+            self.assertNotIn('fonts.gstatic.com', t, page)
+            self.assertIn('<link rel="stylesheet" href="css/fonts.css">', t, page)
+        css = read('docs', 'css', 'fonts.css')
+        for fam in ('Bricolage Grotesque', 'Public Sans', 'Instrument Serif', 'IBM Plex Mono'):
+            self.assertIn(f"font-family: '{fam}'", css, fam)
+        for url in re.findall(r'url\((?:"|\')?([^)"\']+)', css):
+            self.assertTrue(os.path.exists(os.path.join(ROOT, 'docs', 'css', url)), url)
+        self.assertEqual(css.count('font-display: swap'), css.count('@font-face'))
+        self.assertIn("--sans: 'Bricolage Grotesque'", read('docs', 'css', 'whyform.css'))
+        self.assertIn('Bricolage Grotesque', read('NOTICE'))
 
     def test_shell(self):
         t = read('docs', 'show.html')
