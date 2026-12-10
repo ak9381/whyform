@@ -36,11 +36,11 @@ if (typeof document !== 'undefined') {
     };
     // The big ms is the last statement that was not a count: counts are bookkeeping.
     const paint = () => { if (counts) strip(counts, { total: pulse.total, last: pulse.bars.findLast(b => b.text !== COUNT)?.ms ?? pulse.last }).forEach((t, i) => { outs[i].textContent = t; }); };
-    const draw = () => {
-      drawResult(svg, scene, { marks, names: [P] });
+    const draw = () => { // the key first: on a phone it sits under the drawing, so its rows set the drawing's height
       key.replaceChildren(...[...new Set(scene.nodes.map(n => n.labels[0]))].sort().map(l => {
         const li = document.createElement('li'); li.textContent = l; li.style.setProperty('--c', COLORS[l] ?? OTHER); return li;
       }));
+      drawResult(svg, scene, { marks, names: [P] });
     };
     // One statement at a time, so the eye can follow: its line joins the log and its nodes ping. A burst is shown in about a second.
     // A route line that arrives after an undo marks nothing.

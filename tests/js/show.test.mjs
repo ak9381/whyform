@@ -5,7 +5,7 @@ import { screenOf, keyTarget, spark } from '../../docs/js/show.js';
 import { planView, modeOf, probe, runLive, edgePath } from '../../docs/js/build.js';
 import { groupOf, Pulse, barHeight } from '../../docs/js/pulse.js';
 import { strip, logText } from '../../docs/js/relatescreen.js';
-import { PATHS, pathsAt, firstHop, layout, SCENE, ROUTE, REACH, COLORS, OTHER, readScene, merge, keysOf, touched } from '../../docs/js/resultgraph.js';
+import { PATHS, pathsAt, firstHop, layout, fill, captionBox, nameOf, radiusOf, SCENE, ROUTE, REACH, COLORS, OTHER, readScene, merge, keysOf, touched } from '../../docs/js/resultgraph.js';
 import { ratio } from '../../docs/js/palette.js';
 import { SECTION_BITS, modelState, nearestIds } from '../../docs/js/modelscreen.js';
 const root = new URL('../../', import.meta.url), read = p => fs.readFileSync(new URL(p, root));
@@ -98,16 +98,14 @@ test('build: the plan view is read from the recorded run', () => {
   assert.equal(v.needs.length, d.plan.needs.length);
   const kinds = v.needs.flatMap(n => n.sources.map(s => s.kind));
   assert.deepEqual([kinds.length, kinds.filter(k => k === 'imports').length, kinds.filter(k => k === 'reference').length, kinds.filter(k => k === 'not_found').length], [10, 3, 5, 2]);
-  // The recorded plan imports a third source (off-data-exports) that maps to no graph Source, so receipt.sameAsPipeline is false,
-  // but each edge rests on its own source's row: the two that name a pipeline graph Source get one, off-data-exports none.
+  // The recorded plan imports a third source (off-data-exports) that maps to no graph Source, so receipt.sameAsPipeline is false:
+  // no line may run from this plan to a cluster (a line reads as "the plan made this graph", NIGHT-SPEC 4 and 4.2).
   const linked = x => x.needs.flatMap(n => n.sources).filter(s => s.cluster).map(s => [s.id, s.cluster]).sort();
   assert.equal(v.links, false);
-  assert.deepEqual(linked(v), [['off-ingredients-taxonomy', 'ingredients'], ['openfda-food-enforcement', 'recalls']]);
+  assert.deepEqual(linked(v), []);
   const same = structuredClone(d); same.sources.find(s => s.source_id === 'off-data-exports').kind = 'reference'; // a plan whose imports are exactly the pipeline's
   const w = planView(same); assert.equal(w.links, true);
-  assert.deepEqual(linked(w), linked(v));
-  const other = structuredClone(d); other.pipeline_sources = ['fda']; // a graph Source the pipeline does not load draws no edge
-  assert.deepEqual(linked(planView(other)), [['openfda-food-enforcement', 'recalls']]);
+  assert.deepEqual(linked(w), [['off-ingredients-taxonomy', 'ingredients'], ['openfda-food-enforcement', 'recalls']]);
   assert.match(v.spend, /^Opus 5\.5, Sonnet 5\.5 · 2 calls · \$0\.15$/);
   assert.equal(v.note, d.brief.note);
   assert.equal(v.needs[0].name, 'Ingredient diet allergens');
@@ -254,6 +252,33 @@ test('the walk, drawn: milk appears only after the swap, and at more than one ho
       assert.ok(!(side(a, b, c) * side(a, b, d) < 0 && side(c, d, a) * side(c, d, b) < 0), `${w}x${ht}: ${r.type} crosses ${q.type}`);
     }
   }
+});
+// The Relate screen's own reveal: the scene as drawn (first layout, stretched), then the swap grows it. A name that sits
+// on another dot reads as that dot's name, so no grown node's name may meet a dot or another shown name, or be cut off.
+test('the swap, drawn on the Relate screen: the grown names stay clear of other dots and names', async () => {
+  const wf = await load(), P = 'daybreak-bar-us', V = 'allergy-parent', before = merge(readScene(wf, { p: P, v: V }));
+  wf.edit(P, SWAP);
+  const route = wf.graphOf(ROUTE, { p: P, ing: SWAP.with, a: 'en:milk' });
+  const after = merge([...readScene(wf, { p: P, v: V }), route, wf.graphOf(REACH, { p: P, a: 'en:milk' })]);
+  const shown = after.nodes.filter(n => n.labels[0] === 'Allergen' || n.properties.id === P || route.nodes.some(r => r.id === n.id));
+  const hits = (w, ht) => {
+    const a = fill(layout(before, w, ht), w, ht), pos = layout(after, w, ht, new Map(after.nodes.filter(n => a.has(n.id)).map(n => [n.id, a.get(n.id)])), [P]);
+    const box = n => captionBox(n, pos.get(n.id), w), out = [];
+    for (const c of shown) if (!a.has(c.id)) { const b = box(c); if (b[0] < 0 || b[2] > w || b[1] < 0 || b[3] > ht) out.push(`${nameOf(c)} cut off`); }
+    for (const c of shown) for (const n of after.nodes) {
+      if (n === c || (a.has(c.id) && a.has(n.id))) continue; // two kept nodes: the first layout's, not the growth's
+      const [x, y] = pos.get(n.id), b = box(c), r = radiusOf(n);
+      if (x + r > b[0] && x - r < b[2] && y + r > b[1] && y - r < b[3]) out.push(`${nameOf(c)} on ${nameOf(n)}`);
+      if (shown.includes(n)) { const e = box(n); if (b[0] < e[2] && e[0] < b[2] && b[1] < e[3] && e[1] < b[3]) out.push(`${nameOf(c)} x ${nameOf(n)}`); }
+    }
+    return out;
+  };
+  // the stage at 1440x900, at a projector's 1152x720, and on a phone (the key sits under the drawing there)
+  for (const [w, ht] of [[966, 760], [767, 570], [349, 340], [343, 260]]) assert.deepEqual(hits(w, ht), [], `${w}x${ht}`);
+  const sizes = [];
+  for (let w = 360; w <= 1100; w += 74) for (let ht = 220; ht <= 820; ht += 60) sizes.push([w, ht]);
+  const bad = sizes.filter(([w, ht]) => hits(w, ht).length);
+  assert.ok(bad.length <= 3, `${bad.length} of ${sizes.length} boxes: ${bad.map(s => s.join('x')).join(', ')}`); // 3 tiny or odd boxes today; a ratchet
 });
 test('layout: deterministic, inside the box, safe on 0 and 1 node', async () => {
   const wf = await shared(), g = pathsAt(wf, 'daybreak-bar-us', 8);
