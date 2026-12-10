@@ -1,8 +1,9 @@
-/* The demo: four full-height screens under one 48px bar, dark on the canvas tokens of smart.css. */
-/* the same values as .sc in smart.css, which scopes them to its own canvas */
-.sh { --sc-bg: #14110f; --sc-ink: #ece7e1; --sc-dim: #a39a90; --sc-line: #3a3531; --sc-hot: #e2533c; --sc-ok: #4fb39f; --sc-dot: #5a534c;
+/* The demo: four full-height screens under one 48px bar, on white: dark ink, one accent. */
+/* the paper values of whyform.css under the canvas names; every text token is at least 4.5:1 on --sc-bg (a test holds them there) */
+.sh { --sc-bg: #ffffff; --sc-ink: #1f1c19; --sc-dim: #625b54; --sc-line: #d8d2cb; --sc-hot: #b5341f; --sc-ok: #1d7a6c; --sc-dot: #a39a90;
   background: var(--sc-bg); color: var(--sc-ink); }
 .sh :focus-visible { outline: 2px solid var(--sc-ink); outline-offset: 2px; border-radius: 4px; }
+.sh h1:focus-visible { outline: none; } /* a title takes focus so a screen reader starts there; it is not a control */
 .sh-bar { height: 48px; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 0 20px; border-bottom: 1px solid var(--sc-line); }
 .sh-bar .logo { font-size: 24px; }
 .sh-bar nav { display: flex; gap: 4px; height: 100%; }
@@ -14,7 +15,7 @@
 @keyframes sh-load { to { left: 70%; } }
 .sh [data-screen] { min-height: calc(100dvh - 48px); padding: 24px 20px; }
 .sh [data-screen] > h1 { margin: 0; font: 400 clamp(28px, 4vw, 44px)/1.1 var(--serif); outline-offset: 6px; }
-.sh-chip { display: inline-flex; align-items: center; gap: 6px; width: fit-content; max-width: 100%; margin: 0; padding: 5px 10px; border: 1px solid var(--sc-line); border-radius: 999px; font: 11px/1.2 var(--mono); color: var(--sc-dim); }
+.sh-chip { display: inline-flex; align-items: center; gap: 6px; width: fit-content; max-width: 100%; margin: 0; padding: 5px 10px; border: 1px solid var(--sc-line); border-radius: 999px; font: 12px/1.2 var(--mono); color: var(--sc-dim); }
 .sh-chip.sh-replay, .sh-chip.sh-live { color: var(--sc-ink); }
 .sh-chip.sh-replay::before, .sh-chip.sh-live::before { content: ''; flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--sc-dim); }
 .sh-chip.sh-live::before { background: var(--sc-ok); }
@@ -30,10 +31,28 @@
 @keyframes sh-in { from { opacity: 0; transform: translateY(6px); } }
 .sh-dots { display: flex; gap: 5px; flex: none; }
 .sh-dot { width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid var(--sc-dim); background: var(--sc-dim); }
-.sh-dot.imports { background: var(--sc-ok); border-color: var(--sc-ok); }
+.sh-dot.imports { background: var(--sc-ink); border-color: var(--sc-ink); } /* neutral: only a cluster's own colour may tie a source to it */
 .sh-dot.not_found { background: transparent; }
 .sh-spend { margin: 0; font: 12px/1.4 var(--mono); color: var(--sc-dim); font-variant-numeric: tabular-nums; }
-.sh-dot.on { box-shadow: 0 0 0 3px rgba(79, 179, 159, .35); }
+.sh-dot[data-cluster] { background: var(--c); border-color: var(--c); } /* a source that became a cluster wears that cluster's colour */
+.sh-dot.on { box-shadow: 0 0 0 3px color-mix(in srgb, var(--c, var(--sc-ok)) 35%, transparent); }
+/* the plan's edges: one line from each such source to its cluster, over both columns */
+.sh-build { position: relative; }
+.sh-edges { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.sh-edges path { fill: none; stroke-width: 1.5; stroke-linecap: round; opacity: .7; }
+.sh-edges path.on { stroke-width: 3; opacity: 1; }
+#shPlan { display: contents; } /* its children lay out in the plan column, and the approval chip after them stays in the page's own markup */
+.sh-plan .pill { text-decoration: none; }
+/* only when a planner on this machine answers: the note, Ask Claude, Watch the replay */
+.sh-ask { align-self: stretch; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
+.sh-ask label, .sh-ask textarea, .sh-ask p { flex: 1 0 100%; }
+.sh-ask label { font: 12px/1.4 var(--mono); color: var(--sc-dim); }
+.sh-ask textarea { min-height: 96px; padding: 10px 12px; border: 1px solid var(--sc-line); border-radius: 10px; background: transparent; color: var(--sc-ink); font: 16px/1.35 var(--sans); resize: vertical; }
+.sh-ask .pill.ghost { color: var(--sc-ink); border-color: var(--sc-line); }
+.sh-ask .pill.ghost:hover { background: var(--sc-line); }
+.sh-ask .pill:disabled { opacity: .5; cursor: default; }
+.sh-ask p { min-height: 1.4em; }
+.sh-err { margin: 0; font: 13px/1.4 var(--sans); color: var(--sc-hot); }
 .sh-grow { position: relative; min-width: 0; display: flex; flex-wrap: wrap; align-content: flex-start; gap: 8px; padding: 12px; border: 1px solid var(--sc-line); border-radius: 14px; }
 /* the canvas fills its stage; the stage, not the canvas, takes the free height (a canvas's own size would feed back into the layout) */
 .sh-stage { position: relative; flex: 1 1 100%; align-self: stretch; min-height: 240px; }
@@ -61,10 +80,11 @@
 .sh-ticker output { color: var(--sc-dim); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .sh-ticker path { fill: none; stroke: var(--sc-hot); stroke-width: 1.5; stroke-linejoin: round; }
 @media (min-width: 901px) { /* smart.css stacks the canvas at 900 and under */
-  #dragCanvas.sc { grid-template-columns: minmax(0, 56fr) minmax(0, 44fr); align-items: stretch; height: calc(100dvh - 48px); --sc-page-h: calc(100dvh - 48px - 40px); }
+  #dragCanvas.sc { grid-template-columns: minmax(0, 56fr) minmax(0, 44fr); grid-template-rows: minmax(0, 1fr); /* the map row takes the height from the start, so the map is measured at its full box */ align-items: stretch; height: calc(100dvh - 48px); --sc-page-h: calc(100dvh - 48px - 40px); }
   #dragCanvas .sc-map { position: relative; top: auto; display: flex; flex-direction: column; min-height: 0; }
   #dragCanvas .sc-host { aspect-ratio: auto; flex: 1; min-height: 0; }
 }
+@media (min-width: 901px) and (max-width: 1300px) { #dragCanvas .sc-map > .sh-chip { top: 32px; } } /* a narrow map: the chip sits under the top label, not on it */
 @media (max-width: 900px) { #dragCanvas .sc-host { height: calc(46vh - 40px); } }
 @media (max-width: 600px) { /* the chip would cover the map's top label: it takes a line under the ticker, and the map gives that line up */
   .sh-ticker svg { width: 80px; }
@@ -72,14 +92,115 @@
   #dragCanvas .sc-host { height: calc(46vh - 72px); }
 } /* the sticky map, with its status row, is 46vh */
 
+/* Relate: one thin row, then the graph (70%) beside the statement log (30%), both to the bottom of the window */
+.sh [data-screen="hood"]:not([hidden]) { display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 7fr) minmax(0, 3fr); gap: 12px 16px; height: calc(100dvh - 48px); padding: 12px 20px 20px; }
+.sh-rel { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; }
+.sh-rel h1 { margin: 0; font: 400 26px/1.1 var(--serif); }
+#relStrip { display: flex; flex-wrap: wrap; gap: 2px 18px; margin-right: auto; }
+#relStrip p { margin: 0; font: 12px/1.4 var(--mono); color: var(--sc-dim); }
+#relStrip output { color: var(--sc-ink); font-weight: 500; font-variant-numeric: tabular-nums; }
+#relStage { position: relative; min-height: 0; border: 1px solid var(--sc-line); border-radius: 14px; overflow: hidden; }
+#relGraph { position: absolute; inset: 0; width: 100%; height: 100%; }
+#relKey { position: absolute; left: 12px; right: 12px; bottom: 10px; display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0; padding: 0; list-style: none; font: 12px/1.2 var(--mono); color: var(--sc-dim); pointer-events: none; }
+#relKey li { display: flex; align-items: center; gap: 5px; }
+#relKey li::before { content: ''; width: 9px; height: 9px; border-radius: 50%; background: var(--c); }
+/* the graph: a colour per label, grey lines; a statement's nodes ping, a hovered line dims the rest, the route runs in --sc-hot */
+#relGraph line { stroke: #b3aca4; stroke-width: 1.2; stroke-linecap: round; transition: opacity .2s, stroke .2s; }
+#relGraph circle { stroke: var(--sc-bg); stroke-width: 2; transform-box: fill-box; transform-origin: center; transition: stroke .2s; }
+#relGraph .rg-nodes g { transition: opacity .2s; }
+#relGraph text { display: none; font: 500 12px var(--sans); fill: var(--sc-ink); paint-order: stroke; stroke: var(--sc-bg); stroke-width: 3px; pointer-events: none; }
+#relGraph :is(.named, .lit, .route) text { display: block; } /* the lines a route reaches get a ring only: a dozen names in one cluster would not read */
+#relGraph g.new circle { animation: rg-join .5s cubic-bezier(.2, .9, .3, 1.3) both; animation-delay: calc(var(--i) * 6ms); }
+#relGraph line.new { animation: rg-fade .6s both; }
+@keyframes rg-join { from { transform: scale(0); opacity: 0; } }
+@keyframes rg-fade { from { opacity: 0; } }
+#relGraph g.ping circle { animation: rg-ping .7s ease-out; }
+@keyframes rg-ping { 30% { transform: scale(1.9); } }
+#relGraph line.ping, #relGraph line.lit { stroke: var(--sc-ink); stroke-width: 2.2; }
+#relGraph g.lit circle { stroke: var(--sc-ink); }
+#relGraph.dim line:not(.lit), #relGraph.dim .rg-nodes g:not(.lit) { opacity: .12; }
+#relGraph line.route { stroke: var(--sc-hot); stroke-width: 3.5; stroke-dasharray: 7 6; animation: rg-flow .7s linear infinite; }
+@keyframes rg-flow { to { stroke-dashoffset: -13; } } /* the dashes run from each line's start node to its end node */
+#relGraph :is(g.route, g.hit) circle { stroke: var(--sc-hot); stroke-width: 3; }
+/* the log: one statement a line, newest on top, its ms also drawn as the bar under it; older lines fade */
+#relLog { min-height: 0; margin: 0; padding: 0; list-style: none; overflow-y: auto; border-top: 1px solid var(--sc-line); font: 12px/1.3 var(--mono); }
+#relLog li { position: relative; display: flex; gap: 10px; padding: 7px 6px; border-bottom: 1px solid var(--sc-line); animation: rg-fade .3s both; }
+#relLog li::after { content: ''; position: absolute; left: 0; bottom: -1px; width: var(--w); height: 2px; background: var(--sc-dim); }
+#relLog li[data-mark]::after { background: var(--sc-hot); }
+#relLog code { flex: 1; min-width: 0; font: inherit; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#relLog span { flex: none; color: var(--sc-dim); font-variant-numeric: tabular-nums; }
+#relLog li:nth-child(n+7) { opacity: .8; }
+#relLog li:nth-child(n+15) { opacity: .62; }
+#relLog li:hover, #relLog li:focus-visible { opacity: 1; background: #f4f1ed; outline-offset: -2px; }
+@media (max-width: 760px) { /* stacked: the graph, then the log */
+  .sh [data-screen="hood"]:not([hidden]) { grid-template: auto 56vh auto / minmax(0, 1fr); height: auto; padding: 12px; }
+  #relLog { max-height: 60vh; }
+  #relSwap { min-height: 44px; }
+}
+@media (prefers-reduced-motion: reduce) { #relGraph *, #relLog li { animation: none !important; } }
+
+/* Model: 25 switches (each with its guess bar), the weights drawn as a funnel, the 2 numbers, the map of real sections */
+.sh [data-screen="model"]:not([hidden]) { display: flex; flex-direction: column; gap: 14px; }
+.md { flex: 1; min-height: 0; display: grid; grid-template: minmax(0, 1fr) auto / minmax(280px, 380px) minmax(60px, 130px) minmax(0, 1fr); column-gap: 8px; }
+.md-in { grid-row: 1 / -1; display: flex; flex-direction: column; min-width: 0; }
+.md-caps { display: grid; grid-template-columns: minmax(0, 1fr) 84px; gap: 10px; height: 22px; margin: 0; font: 12px/1.2 var(--mono); color: var(--sc-dim); }
+#mdRows { flex: 1; display: grid; grid-auto-rows: minmax(22px, 1fr); margin: 0; padding: 0; list-style: none; }
+#mdRows li { display: grid; grid-template-columns: minmax(0, 1fr) 84px; align-items: center; gap: 10px; min-width: 0; }
+#mdRows button { display: flex; align-items: center; gap: 9px; height: 100%; min-width: 0; padding: 0; border: 0; background: none; font: 500 13px/1.1 var(--sans); color: var(--sc-dim); text-align: left; cursor: pointer; transition: opacity .2s; }
+/* the switch itself, drawn: a pill whose knob sits left (off) or right (on) */
+#mdRows button::before { content: ''; flex: none; width: 24px; height: 14px; border-radius: 7px; background: radial-gradient(circle at 7px 50%, #fff 4.5px, transparent 5px) var(--sc-dot); }
+#mdRows button[aria-pressed="true"] { color: var(--sc-ink); }
+#mdRows button[aria-pressed="true"]::before { background: radial-gradient(circle at 17px 50%, #fff 4.5px, transparent 5px) var(--sc-ok); }
+#mdRows button:hover { color: var(--sc-ink); }
+#mdRows.stale button { opacity: .45; }
+.md-bar { position: relative; height: 8px; border-radius: 4px; background: #efebe6; overflow: hidden; }
+.md-bar::before { content: ''; position: absolute; inset: 0 auto 0 0; width: var(--p, 0%); border-radius: 4px; background: var(--sc-dot); transition: width .18s ease-out; }
+.md-bar.on::before { background: var(--sc-ok); }
+#mdFunnel { grid-row: 1 / -1; width: 100%; height: 100%; overflow: visible; }
+#mdFunnel path { fill: none; stroke: var(--sc-ink); stroke-linecap: round; opacity: .07; transition: opacity .2s; }
+#mdFunnel path.neg { stroke: var(--sc-hot); }
+#mdFunnel path.on { opacity: .6; }
+#mdFunnel.stale path.on { opacity: .18; }
+.md-out { display: grid; grid-template: auto auto / 132px minmax(0, 1fr); align-content: center; align-items: center; gap: 8px 12px; min-width: 0; }
+.md-nums { display: flex; flex-direction: column; gap: 22px; }
+.md-nums .md-caps { display: block; height: auto; }
+.md-nums output { display: flex; align-items: baseline; gap: 8px; font: 500 34px/1 var(--mono); font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+.md-nums output::before { content: attr(data-k); font: italic 400 18px/1 var(--serif); color: var(--sc-dim); }
+/* 10 by 7, like its drawing, and never taller than the window leaves */
+#mdMap { width: min(100%, (100dvh - 250px) * 10 / 7); aspect-ratio: 10 / 7; border: 1px solid var(--sc-line); border-radius: 14px; overflow: hidden; }
+#mdMap .dm-dot.on { fill: var(--sc-ok); r: 7; }
+#mdMap .dm-string { stroke: var(--sc-ok); stroke-width: 1.5; opacity: .9; }
+#mdRelate { grid-column: 2; display: flex; align-items: center; gap: 8px; min-height: 18px; margin: 0; font: 12px/1.4 var(--mono); color: var(--sc-ink); font-variant-numeric: tabular-nums; }
+#mdRelate::before { content: ''; flex: none; width: 9px; height: 9px; border-radius: 50%; background: var(--sc-ok); }
+#mdRelate span + span, #mdReceipt span + span { padding-left: 8px; border-left: 1px solid var(--sc-line); }
+.md-foot { grid-column: 3; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 20px; padding-top: 10px; }
+.md-foot p { margin: 0; }
+#mdSay { font: 13px/1.4 var(--sans); color: var(--sc-ink); }
+#mdReceipt { display: flex; flex-wrap: wrap; gap: 2px 8px; font: 12px/1.4 var(--mono); color: var(--sc-dim); }
+@media (max-width: 900px) { /* stacked: the numbers and the map stay in view, the 25 rows scroll under them */
+  .sh [data-screen="model"]:not([hidden]) { padding: 14px 12px; gap: 8px; }
+  .md { display: flex; flex-direction: column; gap: 10px; }
+  #mdFunnel { display: none; }
+  .md-out { order: -1; position: sticky; top: 0; z-index: 1; grid-template: auto auto auto / minmax(0, 1fr); justify-items: center; gap: 6px; padding: 6px 0; background: var(--sc-bg); border-bottom: 1px solid var(--sc-line); }
+  .md-nums { flex-direction: row; align-items: baseline; gap: 16px; }
+  .md-nums output { font-size: 24px; }
+  #mdMap { width: min(100%, 40vh * 10 / 7); }
+  #mdRelate { grid-column: 1; }
+  #mdRows { grid-auto-rows: minmax(44px, auto); }
+  #mdRows button { font-size: 15px; }
+}
+@media (prefers-reduced-motion: reduce) { .md-bar::before, #mdFunnel path, #mdRows button { transition: none; } }
+
 @media (max-width: 760px) {
   .sh [data-screen="build"]:not([hidden]) { gap: 10px; padding: 14px 12px; }
   .sh-build { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: 10px; }
   .sh-plan { gap: 8px; }
+  .sh-ask textarea { min-height: 64px; }
   .sh-note { font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
   /* one swipeable row of cards, 96px tall */
   .sh-needs { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
   .sh-needs li { flex: 0 0 148px; height: 96px; scroll-snap-align: start; flex-direction: column; align-items: flex-start; }
+  .sh-edges { display: none; } /* the cards scroll sideways here: the colour alone ties a source to its cluster */
 }
 @media (max-width: 520px) {
   .sh-bar { padding: 0 8px 0 12px; gap: 8px; }
@@ -89,3 +210,84 @@
 }
 @media (prefers-reduced-motion: reduce) { .sh-load::before { animation: none; width: 100%; } .sh-needs li { animation: none; } }
 #shSay { top: 0; margin: 0; } /* out of the flow at the page's end it added 17px of scroll */
+
+/* every screen is complete without motion: nothing in the demo animates under reduced motion */
+@media (prefers-reduced-motion: reduce) { .sh *, .sh *::before, .sh *::after { animation: none !important; transition: none !important; } }
+/* a 720 px high projector: the Model screen's 25 rows fit without a scroll */
+@media (max-height: 760px) and (min-width: 601px) { .sh [data-screen="model"]:not([hidden]) { padding-block: 14px; gap: 10px; } }
+/* a phone: every control is at least 44 px to touch; the tiles go four to a row so each one is */
+@media (max-width: 600px) {
+  .sh .pill.small, .sh [data-screen="hood"] #relLens button, .sh-ticker { min-height: 44px; display: inline-flex; align-items: center; }
+  .sh [data-screen="build"] #shPicks, .sh [data-screen="build"] #shPicks[data-rows] { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+/* B2 */
+/* Relate, Page lens: the picked sections as pictures that open into their parts. Text floors for a projector: names, keys and log 14px, chips 13px. */
+.sh [data-screen="hood"] [hidden] { display: none !important; }
+.sh [data-screen="hood"] .sh-rel { gap: 6px 10px; }
+.sh [data-screen="hood"] #relStrip { order: 9; flex-basis: 100%; margin: 0; }
+.sh [data-screen="hood"] #relStrip p, .sh [data-screen="hood"] .sh-chip { font-size: 13px; white-space: nowrap; }
+.sh [data-screen="hood"] #relVer { margin-left: auto; }
+.sh [data-screen="hood"] #relLens { display: inline-flex; padding: 2px; border: 1px solid var(--sc-line); border-radius: 10px; }
+.sh [data-screen="hood"] #relLens button { padding: 7px 14px; border: 0; border-radius: 8px; background: none; color: var(--sc-dim); font: 600 14px/1 var(--sans); cursor: pointer; }
+.sh [data-screen="hood"] #relLens button[aria-pressed="true"] { background: var(--sc-ink); color: var(--sc-bg); }
+.sh [data-screen="hood"] #relLens button:disabled { opacity: .45; cursor: default; }
+.sh [data-screen="hood"] #relStage { display: grid; grid-template: minmax(0, 1fr) auto auto / minmax(0, 1fr); }
+.sh [data-screen="hood"] #refGraph { grid-row: 1; display: block; width: 100%; height: 100%; min-height: 0; }
+.sh [data-screen="hood"] #relWhy { grid-row: 2; min-height: 22px; margin: 0; padding: 0 14px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font: 14px/22px var(--sans); color: var(--sc-dim); }
+.sh [data-screen="hood"] #refKey { grid-row: 3; display: flex; flex-wrap: wrap; gap: 2px 14px; margin: 0; padding: 2px 14px 8px; list-style: none; font: 14px/1.3 var(--sans); color: var(--sc-dim); }
+.sh [data-screen="hood"] #refKey li { display: flex; align-items: center; gap: 5px; }
+.sh [data-screen="hood"] #refKey svg { width: 15px; height: 15px; }
+.sh [data-screen="hood"] #relKey, .sh [data-screen="hood"] #relLog { font-size: 14px; }
+.sh [data-screen="hood"] #relGraph text { font-size: 14px; }
+.sh [data-screen="hood"] #relLog code { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; white-space: normal; overflow-wrap: anywhere; text-overflow: clip; }
+.sh [data-screen="hood"] #relLog span { font-size: 13px; }
+.sh [data-screen="hood"] #refGraph text { font: 500 calc(14px * var(--u, 1))/1 var(--mono); fill: var(--sc-ink); dominant-baseline: central; paint-order: stroke; stroke: var(--sc-bg); stroke-width: 4px; stroke-linejoin: round; pointer-events: none; }
+.sh [data-screen="hood"] #refGraph text.rv-cnt { font: 600 calc(13px * var(--u, 1))/1 var(--sans); fill: var(--sc-bg); stroke: none; text-anchor: middle; }
+.sh [data-screen="hood"] .rv-edge { fill: none; stroke-width: 1.5; }
+.sh [data-screen="hood"] .rv-tile { cursor: pointer; outline: none; transform-origin: 0 0; transition: opacity .15s, transform .32s cubic-bezier(.2, .8, .2, 1); }
+.sh [data-screen="hood"] .rv-frame { fill: none; stroke: #87489c; stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.sh [data-screen="hood"] .rv-tile:hover .rv-frame, .sh [data-screen="hood"] .rv-tile:focus-visible .rv-frame { stroke-width: 3; }
+.sh [data-screen="hood"] .rv-tile.on .rv-frame { stroke-width: 3.5; }
+.sh [data-screen="hood"] .rv-plus circle { fill: #87489c; }
+.sh [data-screen="hood"] .rv-plus path { stroke: var(--sc-bg); stroke-width: 1.8; stroke-linecap: round; }
+.sh [data-screen="hood"] .rv-tile.on .rv-plus .v { display: none; }
+.sh [data-screen="hood"] #refGraph [data-k] { transition: opacity .15s; }
+.sh [data-screen="hood"] #refGraph.dim [data-k]:not(.lit) { opacity: .1; }
+.sh [data-screen="hood"] .rv-n { outline: none; }
+.sh [data-screen="hood"] .rv-n:focus-visible > :first-child { stroke: var(--sc-ink); stroke-width: 2.5; }
+.sh [data-screen="hood"] .rv-src { fill: none; stroke: #1d5fd0; stroke-width: 2; opacity: 0; pointer-events: none; transition: opacity .12s; }
+.sh [data-screen="hood"] .rv-n:hover + .rv-src, .sh [data-screen="hood"] .rv-n:focus + .rv-src { opacity: 1; }
+.sh [data-screen="hood"] .rv-pop { transform-box: fill-box; transform-origin: center; animation: rv-pop .3s cubic-bezier(.2, .9, .3, 1.2) both; animation-delay: calc(var(--i, 0) * 45ms + 180ms); }
+.sh [data-screen="hood"] .rv-fade { animation: rg-fade .35s ease-out both; animation-delay: calc(var(--i, 0) * 45ms + 120ms); }
+.sh [data-screen="hood"] .rv-zoom { transform-box: fill-box; transform-origin: left center; animation: rv-zoom .28s cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes rv-pop { from { transform: scale(.2); opacity: 0; } }
+@keyframes rv-zoom { from { transform: scale(.3); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .sh [data-screen="hood"] :is(.rv-pop, .rv-fade, .rv-zoom) { animation: none; }
+  .sh [data-screen="hood"] :is(.rv-tile, .rv-src), .sh [data-screen="hood"] #refGraph [data-k] { transition: none; }
+}
+.sh [data-screen="hood"] #refGraph [data-k="field"].lit { opacity: .6; }
+/* B3 */
+/* Build ends with the sections Claude picked: a tray of wireframe tiles under the graph, each a link into Relate */
+[data-screen="build"] .sh-tags, [data-screen="build"] .sh-foot { align-self: stretch; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+[data-screen="build"] .sh-foot { justify-content: space-between; gap: 8px 18px; }
+[data-screen="build"] #shPicks { align-self: stretch; max-width: 974px; margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(12, minmax(0, 72px)); gap: 10px; }
+[data-screen="build"] #shPicks[data-rows="2"] { grid-template-columns: repeat(6, minmax(0, 72px)); }
+[data-screen="build"] #shPicks a { display: block; aspect-ratio: 4 / 3; border: 1.5px solid #87489c; border-radius: 6px; overflow: hidden; background: #fff; transition: transform .15s ease-out, box-shadow .15s ease-out; }
+[data-screen="build"] #shPicks a:hover, [data-screen="build"] #shPicks a:focus-visible { transform: translateY(-3px); box-shadow: 0 6px 14px rgb(135 72 156 / .28); }
+[data-screen="build"] #shPicks svg { display: block; width: 100%; height: 100%; }
+[data-screen="build"] .sh-picked { display: flex; flex-wrap: wrap; gap: 6px 8px; margin: 0; }
+@media (min-width: 761px) {
+  /* two rows of six leave room at their side: the two chips stand there, not under */
+  [data-screen="build"] .sh-grow:has(#shPicks[data-rows="2"]) { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto 1fr auto auto; align-items: center; }
+  [data-screen="build"] .sh-grow:has(#shPicks[data-rows="2"]) > :not(#shPicks):not(.sh-picked) { grid-column: 1 / -1; }
+  [data-screen="build"] .sh-grow:has(#shPicks[data-rows="2"]) > .sh-stage { align-self: stretch; }
+  [data-screen="build"] .sh-grow:has(#shPicks[data-rows="2"]) > .sh-picked { flex-direction: column; align-items: flex-start; }
+  [data-screen="build"] .sh-stage { min-height: 360px; }
+}
+@media (min-width: 761px) and (max-height: 760px) { /* a short laptop window: the graph keeps its 360 px with the tray under it */
+  .sh [data-screen="build"]:not([hidden]) { gap: 8px; padding: 10px 20px; }
+  .sh [data-screen="build"] > h1 { font-size: 28px; }
+  [data-screen="build"] .sh-grow { padding: 8px 12px; }
+}
+@media (prefers-reduced-motion: reduce) { [data-screen="build"] #shPicks a { transition: none; } }

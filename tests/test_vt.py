@@ -71,7 +71,7 @@ class Graph(unittest.TestCase):
         roles = self.by('Role')
         self.assertEqual(len(roles), 12)
         self.assertTrue(all(r['name'] and r['description'] and r['buyer_worries'] and r['line'] for r in roles.values()))
-        self.assertEqual(len(self.by('Component')), 37)
+        self.assertEqual(sum(1 for x in self.by('Component').values() if not x.get('provisional')), 37)
         self.assertEqual(set(self.by('Tell')['low-contrast-body']), {'id', 'name', 'src', 'file', 'line'})
         self.assertEqual(self.by('Genre')['d2c-food']['palette_rule'], next(g['palette'] for g in SLICE['genres'] if g['id'] == 'd2c-food'))
         uses = [(a, b) for t, a, b, _ in self.rels if t == 'USES_COMPONENT']

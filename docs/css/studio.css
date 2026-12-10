@@ -779,20 +779,14 @@ body[data-step="brief"] .bar .seg { visibility: hidden; }
 .grow-actions { flex-wrap: wrap; }
 @media (max-width: 600px) { .real-label { margin: 8px -12px -8px; padding: 6px 12px; font-size: 12px; } }
 
-/* ---------- Task 70: the hood as a side screen, Design as one dark canvas, the gate's consequence ---------- */
-.shell { display: grid; grid-template-columns: minmax(0, 1fr); } /* the hood's column is as tall as the page, so the hood can stick */
+/* ---------- Task 70: Design as one dark canvas, the gate's consequence ---------- */
+.shell { display: grid; grid-template-columns: minmax(0, 1fr); }
 .shell-main { min-width: 0; }
-@media (min-width: 981px) {
-  :root[data-hood="open"] .shell { grid-template-columns: minmax(0, 72fr) minmax(0, 28fr); }
-  :root[data-hood="open"] .hood-status-slot { display: none; } /* the hood itself shows the last query */
-}
-.hood-status-slot .hood-status { font-size: 11px; margin: 4px 0 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.bar .hood-toggle { white-space: nowrap; }
-.bar .hood-toggle:focus-visible { outline: 2px solid var(--wf-blue); outline-offset: 2px; }
+.bar a.pill { white-space: nowrap; }
 
 /* Design: tokens as smart.css, on the two panes (the page pane sits outside the canvas's own box) */
-.sc-dark { --sc-bg: #14110f; --sc-ink: #ece7e1; --sc-dim: #a39a90; --sc-line: #3a3531; --sc-hot: #e2533c; --sc-ok: #4fb39f; --sc-dot: #5a534c; }
-.studio2[data-view="design"] { grid-template-columns: minmax(0, 56%) minmax(0, 1fr); background: #14110f; }
+.sc-dark { --sc-bg: #ffffff; --sc-ink: #1a1714; --sc-dim: #6b645d; --sc-line: #e3dfda; --sc-hot: #c8371f; --sc-ok: #1f7a68; --sc-dot: #8a8279; } /* light since 10 Dec; the class keeps its name (studio.js sets it) */
+.studio2[data-view="design"] { grid-template-columns: minmax(0, 56%) minmax(0, 1fr); background: #ffffff; }
 .studio2[data-view="design"] .left.sc-dark, .right2.sc-dark { background: var(--sc-bg); color: var(--sc-ink); border-color: var(--sc-line); }
 .sc-dark :focus-visible { outline-color: var(--sc-ink); }
 .sc-dark .step-h { color: var(--sc-ink); }
@@ -803,7 +797,6 @@ body[data-step="brief"] .bar .seg { visibility: hidden; }
 .sc-dark .pill.ghost[aria-pressed="true"] { background: var(--sc-ink); color: var(--sc-bg); border-color: var(--sc-ink); }
 #mapHost.sc { display: block; padding: 0; border-radius: 0; background: none; }
 #mapHost .sc-map { position: static; margin: 0; padding: 0; }
-#mapHost .dm-dial-bg { opacity: .96; } /* a dial over an edge word stays readable */
 #mapHost .sc-foot { display: none; } /* here that line is the Why foot */
 /* the map takes the column: its box is set here and the canvas draws to it (fill) */
 .studio2[data-view="design"] .sc-host { aspect-ratio: auto; height: calc(100vh - var(--rail, 0px) - 250px); min-height: 300px; }
@@ -811,25 +804,15 @@ body[data-step="brief"] .bar .seg { visibility: hidden; }
 #mapHost .sc-state { margin-right: auto; }
 #mapHost .sc-status .pill { min-height: 34px; padding: 7px 18px; }
 #designActions:empty { display: none; }
-/* a lit field: every real section reads, the ones behind the page glow */
-#mapHost .dm-dark .dm-dot { fill: var(--sc-dim); r: 3.6; opacity: .7; }
-#mapHost .dm-dark .dm-dot.on { fill: var(--sc-ink); r: 6; opacity: 1; filter: drop-shadow(0 0 7px rgba(236, 231, 225, .8)); }
-#mapHost .dm-dark .dm-string { opacity: .85; }
 /* the section that changed is the event: red name, red outline, a larger header */
 .sc-pane .sc-head { font-size: 15px; }
 .sc-pane .sc-hot .sc-pat { color: var(--sc-hot); background: none; border-color: var(--sc-hot); }
 .sc-pane .sc-hot .sc-body > .pg { outline: 2px solid var(--sc-hot); outline-offset: 3px; }
-/* one surface: the preview's controls and the hood wear the canvas's tokens while Design is open */
+/* one surface: the preview's controls wear the canvas's tokens while Design is open */
 .right2.sc-dark .sf { color: var(--wf-ink); } /* the ad, search, answer and email cards stay white: dark ink on them */
 .right2.sc-dark .pill { background: transparent; color: var(--sc-ink); border-color: var(--sc-dot); }
 .right2.sc-dark .pill:hover { background: var(--sc-line); }
 .right2.sc-dark .pill[aria-pressed="true"] { background: var(--sc-ink); color: var(--sc-bg); border-color: var(--sc-ink); }
-body[data-step="design"] .hood { --wf-paper: #14110f; --wf-ink: #ece7e1; --wf-ink-soft: #a39a90; --wf-line: #3a3531; --h-wash: #1d1916; --wf-teal: #4fb39f; --wf-hot: #3a3531; --wf-blue: #ece7e1; --wf-red: #e2533c;
-  border-color: #3a3531; scrollbar-color: #3a3531 transparent; }
-body[data-step="design"] .hood-chip, body[data-step="design"] .hood-btn, body[data-step="design"] .hood-close { background: transparent; }
-body[data-step="design"] .hood-chip:hover, body[data-step="design"] .hood-btn:hover, body[data-step="design"] .hood-close:hover { background: #3a3531; }
-body[data-step="design"] .hood-chip[aria-pressed="true"], body[data-step="design"] .hood-run { background: #ece7e1; color: #14110f; }
-body[data-step="design"] .hood-run:hover { background: #fff; }
 .sc-pane { font: 12px/1.5 var(--mono); }
 .sc-pane p { margin: 0; }
 .sc-pane .sc-page { --sc-page-h: calc(100vh - var(--rail, 0px) - 150px); }
@@ -860,12 +843,11 @@ body[data-step="design"] .hood-run:hover { background: #fff; }
   .studio2[data-view="design"] #viewMap .step-h { padding-right: 0; }
   .studio2[data-view="design"].model-on .left { position: static; }
   .sc-pane .sc-page { max-height: none; overflow: visible; }
-  .hood-host .hood { z-index: 40; }
 }
 @media (max-width: 600px) {
   .studio2[data-view="design"] .sc-host { height: 240px; }
-  .bar .reader-w { display: none; } /* room for the hood's toggle */
-  .bar .hood-toggle { padding: 8px 10px; }
+  .bar .reader-w { display: none; } /* room for the hood link */
+  .bar a.pill { padding: 8px 10px; }
   .studio2[data-view="design"] .right2 { padding-top: 8px; }
   .studio2[data-view="design"] #viewMap .step-h { font-size: 21px; white-space: nowrap; }
   .studio2[data-view="design"].model-on #viewMap .step-h { white-space: normal; } /* the model's full name is longer than "Drag the ring": it wraps */

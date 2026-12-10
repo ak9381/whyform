@@ -11,3 +11,5 @@ data/off/
 .superpowers/
 # openFDA verbatim records: free text, never committed (re-fetch: python scripts/fetch_sources.py --fda)
 data/sources/openfda-food-enforcement/records.json
+# live planner runs on this machine (scripts/live_plan.py)
+runs/live-*/

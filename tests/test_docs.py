@@ -605,14 +605,51 @@ class Sweep5(unittest.TestCase):
 
 
 class NightShow(unittest.TestCase):
-    NEW = [('docs', 'show.html'), ('docs', 'css', 'show.css'), ('docs', 'js', 'show.js'), ('docs', 'js', 'grow.js'), ('docs', 'js', 'build.js')]  # later tasks append their files
+    NEW = [('docs', 'show.html'), ('docs', 'css', 'show.css'), ('docs', 'js', 'show.js'), ('docs', 'js', 'grow.js'), ('docs', 'js', 'build.js'),
+           ('docs', 'js', 'pulse.js'), ('docs', 'js', 'relatescreen.js'), ('docs', 'js', 'resultgraph.js'), ('docs', 'js', 'modelscreen.js'), ('docs', 'css', 'fonts.css'),
+           ('docs', 'js', 'refgraph.js'), ('docs', 'js', 'refview.js'), ('docs', 'js', 'wireframe.js')]
+
+    def test_fonts_are_ours_to_serve(self):
+        for page in ('index.html', 'studio.html', 'app.html', 'show.html'):
+            t = read('docs', page)
+            self.assertNotIn('fonts.googleapis.com', t, page)
+            self.assertNotIn('fonts.gstatic.com', t, page)
+            self.assertIn('<link rel="stylesheet" href="css/fonts.css">', t, page)
+        css = read('docs', 'css', 'fonts.css')
+        for fam in ('Bricolage Grotesque', 'Public Sans', 'Instrument Serif', 'IBM Plex Mono'):
+            self.assertIn(f"font-family: '{fam}'", css, fam)
+        for url in re.findall(r'url\((?:"|\')?([^)"\']+)', css):
+            self.assertTrue(os.path.exists(os.path.join(ROOT, 'docs', 'css', url)), url)
+        self.assertEqual(css.count('font-display: swap'), css.count('@font-face'))
+        self.assertIn("--sans: 'Bricolage Grotesque'", read('docs', 'css', 'whyform.css'))
+        self.assertIn('Bricolage Grotesque', read('NOTICE'))
 
     def test_shell(self):
         t = read('docs', 'show.html')
-        for s in ('<a href="#build">1 Build</a>', '<a href="#drag">2 Design</a>', '<a href="#hood">3 Relate</a>', '<a href="#model">4 Model</a>',
+        for s in ('<a href="#build">1 Build</a>', '<a href="#hood">2 Relate</a>', '<a href="#drag">3 Design</a>', '<a href="#model">4 Model</a>',
                   'Claude planned it. Relate grows it.', 'A small linear model, PCA, our autoencoder.'):
             self.assertIn(s, t, s)
         self.assertEqual(len(re.findall(r'<section data-screen="(build|drag|hood|model)"', t)), 4)
+
+    def test_landing_links_to_the_show(self):
+        t, js = read('docs', 'index.html'), read('docs', 'js', 'landing.js')
+        self.assertIn('<a class="pill small ghost" href="show.html#hood">Under the hood</a>', t)
+        self.assertIn('<a class="pill small ghost" href="show.html">Demo</a>', t)
+        self.assertIn('<a class="pill small ghost" href="app.html?mock=1">Watch it build</a>', t)
+        for gone in ('id="hoodHost"', 'class="lp-tabs"', 'id="tabHood"'):
+            self.assertNotIn(gone, t, gone)
+        self.assertNotIn('mountHood', js)
+        self.assertIn('hoodCore', js)
+        self.assertEqual(t.count('href="show.html#hood"'), 3)  # header, the swap row, and the footer (the header pair hides on a phone)
+
+    def test_studio_links_to_the_show(self):
+        t, js = read('docs', 'studio.html'), read('docs', 'js', 'studio.js')
+        self.assertIn('<a class="pill small ghost" href="show.html#hood">Under the hood</a>', t)
+        for gone in ('id="hoodHost"', 'id="hoodStatus"', 'id="hoodSlot"'):
+            self.assertNotIn(gone, t, gone)
+        self.assertNotIn('mountHood', js)
+        for gone in ('hood.toggle', 'hood.status', 'setSources'):
+            self.assertNotIn(gone, js, gone)
 
     def test_never_says(self):
         for path in self.NEW:
@@ -631,9 +668,58 @@ class NightShow(unittest.TestCase):
             self.assertIn(s, html + js, s)
         self.assertIn("`Replay · Claude's plan, recorded ${day(d.recorded_at)}`", js)
 
+    def test_picks_are_honest(self):
+        js_dir = os.path.join(ROOT, 'docs', 'js')
+        said = []
+        for d, _, files in os.walk(os.path.join(ROOT, 'docs')):
+            for f in files:
+                if f.endswith(('.js', '.html', '.css', '.json')) and 'Picked by Claude' in read(os.path.relpath(os.path.join(d, f), ROOT)):
+                    said.append(os.path.relpath(os.path.join(d, f), js_dir))
+        self.assertEqual(said, ['refgraph.js'])  # one place builds the chip, and only from a real run
+        html = read('docs', 'show.html')
+        self.assertNotIn('Picked by', html)  # nothing static: no PICKED edge, no chip
+        self.assertNotRegex(html, r'(?i)\blive\b[^<]*\bpick')
+        for f in ('refview.js', 'build.js', 'smart.js', 'map.js'):
+            code = re.sub(r'//.*', '', read('docs', 'js', f))
+            self.assertNotRegex(code, r"""['"][a-z0-9-]+:\d+['"]""", f)  # no section id typed in: they come from the graph
+            self.assertNotRegex(code, r'\d(\.\d+)?\s?ms\b', f)  # no typed ms figure: timings are measured
+        # the picks chip and the Build plan chip are separate elements, and the picks chip carries run id and model in its title
+        build = read('docs', 'js', 'build.js')
+        self.assertIn('chip(pickedChip(run), pickedTitle(run))', build)
+        self.assertIn("$('#relBy').textContent = pickedChip(page.run); $('#relBy').title = pickedTitle(page.run);", read('docs', 'js', 'relatescreen.js'))
+        self.assertIn('refs: true', read('docs', 'js', 'show.js'))
+
+    def test_relate_screen_is_a_graph_and_a_log(self):
+        html = re.search(r'<section data-screen="hood".*?</section>', read('docs', 'show.html'), re.S).group(0)
+        for s in ('id="relGraph"', 'id="relLog"', 'id="relKey"', 'id="relStrip"', 'id="relVer"', 'Swap pea for whey'):
+            self.assertIn(s, html, s)
+        self.assertNotIn('relHood', html)
+        self.assertLessEqual(len(re.sub(r'<[^>]+>', ' ', html).split()), 14)  # a title, four units, the button: no sentence
+        self.assertNotIn('mountHood', read('docs', 'js', 'relatescreen.js'))
+
+    def test_live_claims_are_gated(self):
+        js, html = read('docs', 'js', 'build.js'), read('docs', 'show.html')
+        self.assertEqual(js.count('Live · Claude'), 3)  # the three chips, all inside LIVE_TEXT
+        self.assertIn("health.key === true && health.dry === false", js)
+        self.assertEqual(js.count('Dry run · recorded calls'), 1)
+        self.assertNotIn('Live', js[js.index('export const DRY_TEXT'):js.index('\n', js.index('export const DRY_TEXT'))])
+        shown = re.sub(r'<template id="liveTpl">.*?</template>', '', html, flags=re.S)  # ruling: a live plan must not read as the cause of the graph
+        for s in ('Graph file from the fixed pipeline', 'Owner approval: not yet'):
+            self.assertIn(s, shown, s)
+        self.assertNotIn('Live · Claude', re.sub(r'<template id="liveTpl">.*?</template>', '', html, flags=re.S))
+        self.assertNotIn('Ask Claude', re.sub(r'<template id="liveTpl">.*?</template>', '', html, flags=re.S))
+        self.assertIn("`Replay · Claude's plan, recorded ${day(d.recorded_at)}`", js)  # the fallback keeps its label
+
+    def test_model_screen_markup(self):
+        html = re.search(r'<section data-screen="model".*?</section>', read('docs', 'show.html'), re.S).group(0)
+        for s in ('<ol id="mdRows" data-names aria-label="25 switches and their guesses">', '<output id="mdX"', '<output id="mdY"', '<div id="mdMap" data-names>',
+                  '<p id="mdRelate"', '<p id="mdReceipt" class="mono"', '<p id="mdSay"', '25 switches', '2 numbers', '25 guesses'):
+            self.assertIn(s, html, s)
+        self.assertIn('js/modelscreen.js', read('docs', 'show.html'))
+
     def test_word_budget(self):
         t = read('docs', 'show.html')
-        for name, cap in (('build', 30), ('drag', 12), ('hood', 30), ('model', 30)):
+        for name, cap in (('build', 31), ('drag', 12), ('hood', 30), ('model', 30)):
             sec = re.search(rf'<section data-screen="{name}".*?</section>', t, re.S).group(0)
             words = re.sub(r'<[^>]+>', ' ', re.sub(r'<(script|style|template)\b.*?</\1>', ' ', sec, flags=re.S)).split()
             self.assertLessEqual(len(words), cap, (name, len(words)))

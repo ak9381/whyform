@@ -28,7 +28,7 @@ const SLICE_OF = { import_off_taxonomy: 'off', load_products: 'products', import
 const PLAN_TO_LOCK = { 'openfda-food-enforcement': 'fda' }; // tools.PLAN_TO_LOCK
 // Design data no check reads: kept out of relate-wasm here, as the live MCP object does (worker/src/mcp.js DROP), so a
 // load fits the object's 128 MB with room. GET /graph still serves it to the studio, merged as JSON.
-export const DROP = new Set(['Site', 'Section', 'Pattern', 'Technique', 'Embedding', 'Model', 'Loading', 'Component', 'Tell', 'Palette', 'Genre']);
+export const DROP = new Set(['Site', 'Section', 'Pattern', 'Technique', 'Embedding', 'Model', 'Loading', 'Component', 'ImageRole', 'Tell', 'Palette', 'Genre']);
 const kept = g => ({ nodes: g.nodes.filter(([l]) => !DROP.has(l[0])), // by first label, as the manifest counts nodes
   rels: g.rels.filter(([, a, b]) => !DROP.has(a.split('|')[0]) && !DROP.has(b.split('|')[0])) });
 

@@ -4,6 +4,7 @@
   python -m whyform.builder plan food-001              Claude plans (live: needs ANTHROPIC_API_KEY in your shell)
   python -m whyform.builder plan food-001 --revise     one more planning call that answers the owner's asks
   python -m whyform.builder plan food-001 --template   the hand-written plan, no model call
+  python -m whyform.builder references food-001        Claude picks the reference sections that fit the brief's domain
   python -m whyform.builder approve food-001           decide on each source and mapping
   python -m whyform.builder approve food-001 --from approvals.jsonl   record the studio's file
   python -m whyform.builder import food-001           Claude calls the import tools for the approved plan
@@ -16,7 +17,7 @@
   --runs DIR reads runs from DIR instead of runs/ (for example tests/fixtures).
 """
 import argparse, builtins, pathlib, shutil, sys, tempfile
-from . import client, gate, ledger, plan, runs, steps
+from . import client, gate, ledger, plan, references, runs, steps
 
 LIVE = ('python -m whyform.builder new food-001 --brief runs/briefs/food-us.json',
         'python -m whyform.builder plan food-001',
@@ -73,7 +74,7 @@ def cost():
 def main(argv=None):
     ap = argparse.ArgumentParser(prog='python -m whyform.builder', description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('step', choices=('new', 'plan', 'approve', 'import', 'check', 'replay', 'rehearse', 'cost'))
+    ap.add_argument('step', choices=('new', 'plan', 'references', 'approve', 'import', 'check', 'replay', 'rehearse', 'cost'))
     ap.add_argument('run', nargs='?')
     ap.add_argument('--brief')
     ap.add_argument('--template', action='store_true')
@@ -100,6 +101,10 @@ def main(argv=None):
             p = plan.template(a.run) if a.template else plan.plan(a.run, revise=a.revise)
             n = sum(len(x['sources']) for x in p['needs'])
             print(f'plan.json written: {len(p["needs"])} needs, {n} sources, {gate.label(runs.read(a.run), p)}.')
+        elif a.step == 'references':
+            r = references.references(a.run)
+            print(f'references.json written: {len(r["picked"])} sections picked from {r["catalogue"]["sections"]}, '
+                  f'{len(r["rejected"])} industries set aside, by {r["model"]}.')
         elif a.step == 'approve':
             gate.approve(a.run, from_file=a.from_file, scripted=a.scripted)
         elif a.step == 'import':
@@ -123,7 +128,7 @@ def main(argv=None):
             rehearse()
         else:
             cost()
-    except (ValueError, plan.PlanFailed, ledger.BudgetExceeded, client.ReplayMismatch, steps.ImportFailed) as e:
+    except (ValueError, plan.PlanFailed, references.ReferencesFailed, ledger.BudgetExceeded, client.ReplayMismatch, steps.ImportFailed) as e:
         print(gate.clean(e))  # model, page and file text can reach an error message
         return 1
     return 0

@@ -1,6 +1,6 @@
 // Whyform in the browser: the same Relate graph and the same Cypher as whyform/engine.py,
 // run on Relate compiled to WebAssembly. Load docs/data/graph.json (python -m whyform.export).
-import init, { RelateDb } from '../vendor/relate/relate.js';
+import init, { RelateDb, renderResult } from '../vendor/relate/relate.js';
 import { BASE, DERIVED, derive, pyRoundN } from './pricing.js';
 import { CLAIMS, render } from './claims.js';
 
@@ -150,9 +150,19 @@ export class Whyform {
 
   // wf.onQuery = fn: called after every statement really sent to Relate, with its exact text and parameters,
   // the row count, the time and the action it ran under (see act). A statement Relate refused carries `error`.
-  query(cypher, params = null) {
+  query(cypher, params = null) { return this._run(cypher, params).res.rows; }
+
+  // The same statement, answered as the result graph Relate's own formatter extracts (renderResult): nodes and
+  // relationships de-duplicated, plus the result in gram text. Empty lists when the result holds no graph entity.
+  graphOf(cypher, params = null) {
+    const { raw, seen } = this._run(cypher, params), out = JSON.parse(renderResult([raw]));
+    return { nodes: out.graph?.nodes ?? [], rels: out.graph?.rels ?? [], text: out.text, rows: seen.rows, ms: seen.ms };
+  }
+
+  // One statement to Relate, reported to the hook once; throws Relate's message on an error.
+  _run(cypher, params) {
     const t0 = performance.now();
-    const res = JSON.parse(this.db.execute(cypher, params ? JSON.stringify(params) : null));
+    const raw = this.db.execute(cypher, params ? JSON.stringify(params) : null), res = JSON.parse(raw);
     // stats: Relate's own envelope stats (nodes_created, relationships_created, ...), null on an error
     const seen = this.last = { text: cypher, params, rows: res.error ? 0 : res.rows.length, ms: performance.now() - t0, action: this._action ?? null, stats: res.error ? null : res.stats };
     if (res.error) seen.error = res.error;
@@ -160,7 +170,7 @@ export class Whyform {
       try { this.onQuery(seen); } catch (e) { console.error(e); } // a broken listener must not stop an edit half way
     }
     if (res.error) throw new Error(res.error);
-    return res.rows;
+    return { res, raw, seen };
   }
 
   // Run fn with every statement inside it reported under one action name; returns what fn returns.

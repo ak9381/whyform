@@ -1,11 +1,12 @@
-// The smart canvas: a dark map where the ring is tethered to dials that say where it is, beside a page whose
-// sections change layout as it moves. A drag changes the layout, never the words. Shared by the landing and the studio.
-// The tethered dials follow MIT Media Lab's "Realtime LLM vector steering" demo; the model here is a small linear one.
+// The smart canvas: a light map with one big handle and coloured zones of real sections, beside a page whose
+// sections change layout as the handle moves. A drag changes the layout, never the words. Shared by the landing, the studio and the demo page.
 
 import { DesignMap } from './map.js';
 import { NEUTRAL, decode, renderPage } from './page.js';
 import { nice, patternName, slotName } from './labels.js';
 import { recipeNotes, keepSlots, esc } from './views.js';
+import { OPEN, readPicks, sectionOf } from './refgraph.js';
+import { wireframeNode } from './wireframe.js';
 
 // What a caller prints around the canvas, and what the canvas prints itself (spec 5.5), in one place.
 export const TEXT = {
@@ -20,15 +21,7 @@ export const TEXT = {
 
 // ---------- pure parts (tests/js/smart.test.mjs) ----------
 
-const ENDS = { space: ['packed', 'airy'], voice: ['quiet', 'bold'] };
-// v: 0 (the low end) to 1 (the high end). 50 to 59 balanced, 60 to 79 somewhat, 80 to 100 very.
-export function axisDial(v, name = 'space', [low, high] = ENDS[name]) {
-  const t = Math.min(1, Math.max(0, v)), pct = Math.round(Math.max(t, 1 - t) * 100);
-  const word = pct < 60 ? 'balanced' : `${pct < 80 ? 'somewhat' : 'very'} ${t >= 0.5 ? high : low}`;
-  return { text: `${name}: ${word} ${pct}%`, value: pct / 100 };
-}
-
-// decoded: Whyform.decodeAt(), technique id to likelihood. The dial is the top one.
+// decoded: Whyform.decodeAt(), technique id to likelihood. The readout under the map is the top one.
 export function techDial(decoded) {
   const top = Object.entries(decoded || {}).sort((a, b) => b[1] - a[1])[0];
   return top ? { text: `${nice(top[0])} ${Math.round(top[1] * 100)}%`, value: top[1] } : null;
@@ -76,7 +69,7 @@ export function diffSlots(prev, next, slots) {
   return prev ? slots.filter(s => prev[s] && next[s] && prev[s].pattern !== next[s].pattern).map(s => ({ slot: s, was: prev[s].pattern, now: next[s].pattern })) : [];
 }
 
-// The count that rides beside the ring: sections that differ from where the drag began.
+// The count under the map: sections that differ from where the drag began.
 export const changedLine = n => n ? `${n} changed` : '';
 
 // Run fn and count the Relate statements it really sent: { out, queries, relateMs }. Any hook already set (the hood's) still sees each one.
@@ -94,6 +87,30 @@ export function statusLine({ queries, relateMs, ms, action = 'drag' }) {
     : `${action} · cell kept, no query · frame ${ms.toFixed(1)} ms`;
 }
 
+// The reference picks (only where the host passes refs: true).
+// The page blocks a picked section stands behind: [{ slot, id }] for every slot whose nearest real sections hold a picked id.
+export function marks(design, pickedIds) {
+  const ids = new Set(pickedIds);
+  return Object.entries(design || {}).flatMap(([slot, d]) => { const hit = (d.nearest || []).find(n => ids.has(n.id)); return hit ? [{ slot, id: hit.id }] : []; });
+}
+
+// The picks, and the ones on this map as pins for DesignMap.setPins. refs off: nothing is asked and nothing is drawn.
+// points: wf.sectionMap(market). A pick that is not on the map gets no pin.
+export function readPins(wf, refs, points) {
+  if (!refs) return { picks: [], pins: [] };
+  const { picks } = wf.act('picks', () => readPicks(wf)), at = new Map(points.map(p => [p.id, p]));
+  const on = picks.filter(p => at.has(p.id));
+  return { picks, pins: on.map(p => ({ id: p.id, x: at.get(p.id).x, y: at.get(p.id).y, svg: wireframeNode(p.section, 40).svg, title: `${on.length} of ${picks.length} on this map` })) };
+}
+
+// One section's structure for its hover card, from its own HAS_ELEMENT and SHOWS statements; null without a breakdown.
+// shortcut: the node comes from its relationships, so a broken-down section with no element and no image shows no card; add a plain MATCH if that matters
+export function readTile(wf, id) {
+  const graphs = [OPEN[0], OPEN[1]].map(q => wf.graphOf(q, { s: id }));
+  const node = graphs.flatMap(g => g.nodes).find(n => n.labels.includes('Section') && n.properties.id === id);
+  return node?.properties.bbox ? sectionOf(node, graphs) : null;
+}
+
 // ---------- the canvas ----------
 
 const CELL = 0.03; // one Relate answer per map cell, as the studio
@@ -104,21 +121,25 @@ export class SmartCanvas {
   // wf: a loaded Whyform. mini: the landing's compact form (no foot line). taste: the six taste values, when known.
   // onDesign({ design, k, pos, moved, ms, queries, relateMs, cached }) after every frame: queries and relateMs count every
   // statement the frame sent to Relate, cached is true only when it sent none. onModel adds a Model button.
-  constructor(host, { wf, pid, viewer, market, mini = false, fill = false, onDesign, onModel, taste, pos } = {}) {
-    Object.assign(this, { host, wf, pid, viewer, market, onDesign, taste, pos });
+  // refs: also show the sections Claude picked: pins on the map, a picture on hover, a thumb on the page blocks they stand behind.
+  constructor(host, { wf, pid, viewer, market, mini = false, fill = false, onDesign, onModel, taste, pos, refs = false } = {}) {
+    Object.assign(this, { host, wf, pid, viewer, market, onDesign, taste, pos, refs });
+    this.tiles = new Map(); // section id to its hover card's svg ('' when it has no breakdown), kept for the session
+    this.thumbs = new Map(); // picked section id to its 64 px thumb
     host.classList.add('sc');
     host.classList.toggle('sc-mini', mini);
     host.innerHTML = `<div class="sc-map"><div class="sc-host fresh"></div>
-      <p class="sc-status"><span class="sc-state"></span>${onModel ? '<button class="sc-model" type="button">Model</button>' : ''}</p></div>
+      <p class="sc-status"><span class="sc-state"></span><span class="sc-read" aria-hidden="true"></span>${onModel ? '<button class="sc-model" type="button">Model</button>' : ''}</p></div>
       <div class="sc-page" tabindex="0" role="region" aria-label="The page as designed"></div>
       <p class="sr-only" aria-live="polite"></p>${mini ? '' : `<p class="sc-foot">${TEXT.foot}</p>`}`;
     const $ = s => host.querySelector(s);
-    this.el = { host: $('.sc-host'), state: $('.sc-state'), page: $('.sc-page'), live: $('[aria-live]') };
+    this.el = { host: $('.sc-host'), state: $('.sc-state'), read: $('.sc-read'), page: $('.sc-page'), live: $('[aria-live]') };
     if (onModel) $('.sc-model').onclick = onModel;
     // fill: the map is drawn to the box the host's CSS gives it (measured once, here), not to 10 by 7
     const box = fill ? this.el.host.getBoundingClientRect() : null;
-    this.map = new DesignMap(this.el.host, { dark: true, glyph: wire, ...(box?.width && box.height ? { height: Math.round(Math.min(1500, Math.max(450, 1000 * box.height / box.width))) } : {}), edges: { left: 'packed', right: 'airy', top: 'bold', bottom: 'quiet' },
+    this.map = new DesignMap(this.el.host, { smart: true, glyph: wire, ...(box?.width && box.height ? { height: Math.round(Math.min(1500, Math.max(450, 1000 * box.height / box.width))) } : {}), edges: { left: 'packed', right: 'airy', top: 'bold', bottom: 'quiet' },
       label: 'Design map. Drag the ring, or use the arrow keys, to change the layout of the page.',
+      ...(refs ? { onHover: id => this.#tile(id) } : {}),
       onStart: () => { this.base = this.design; this.el.host.classList.remove('fresh'); this.moved = true; clearTimeout(this.wasT); this.wasOff = false; },
       onMove: (x, y) => this.#schedule(x, y),
       onEnd: () => { requestAnimationFrame(() => this.#reveal()); clearTimeout(this.wasT); this.wasT = setTimeout(() => { this.wasOff = true; this.el.page.querySelectorAll('.sc-was').forEach(n => n.remove()); }, 2000); } }); // "was" leaves 2 s after release
@@ -140,9 +161,16 @@ export class SmartCanvas {
         const points = wf.sectionMap(market), xs = points.map(p => p.x), ys = points.map(p => p.y);
         this.ext = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
         this.map.setData(points);
+        this.points = points;
         this.drawn = this.market = market;
       }
     });
+    if (this.pinned !== this.drawn) { // once per map
+      const { picks, pins } = readPins(wf, this.refs, this.points);
+      this.picks = new Map(picks.map(p => [p.id, p]));
+      if (this.refs) this.map.setPins(pins);
+      this.pinned = this.drawn;
+    }
     this.cells = new Map();
     this.drivers = new Map();
     const [x0, x1, y0, y1] = this.ext, p = this.pos ?? [(x0 + x1) / 2, (y0 + y1) / 2];
@@ -168,6 +196,22 @@ export class SmartCanvas {
     if (this.cells.size > 4000) this.cells.clear();
     this.cells.set(key, made);
     return made;
+  }
+
+  // The hover card for one dot: asked once per section, under the action "hover", then kept.
+  #tile(id) {
+    if (!this.tiles.has(id)) {
+      let section = null;
+      try { section = this.wf.act('hover', () => readTile(this.wf, id)); } catch (e) { console.error(e); }
+      this.tiles.set(id, section ? wireframeNode(section, 160).svg : '');
+    }
+    return this.tiles.get(id);
+  }
+
+  // A picked section's picture for the corner of a page block. Our own markup: numbers and a fixed set of type ids.
+  #thumb(id) {
+    if (!this.thumbs.has(id)) this.thumbs.set(id, wireframeNode(this.picks.get(id).section, 64).svg);
+    return this.thumbs.get(id);
   }
 
   #driver(pattern) {
@@ -202,11 +246,12 @@ export class SmartCanvas {
     const art = tpl.content.firstElementChild, pane = this.el.page, top = pane.scrollTop, rows = [];
     const fresh = this.fresh, swapped = new Set(fresh ? [] : diffSlots(prev, design, slots).map(m => m.slot));
     this.fresh = false;
+    const ref = new Map(marks(design, this.picks.keys()).map(m => [m.slot, m.id])); // empty unless refs
     [...art.children].forEach((sec, i) => {
       const slot = sec.dataset.concern ?? 'hero', d = design[slot], g = gauge(d, base[slot]);
       if (!d) return; // nothing near the ring for this slot and no earlier layout to keep
       // the section's own html is in the key: the palette can change under an unchanged pattern
-      const key = [i, d.pattern, g.cells, g.hot, paths[slot], sec.outerHTML].join('|'), had = this.rows.get(slot);
+      const key = [i, d.pattern, g.cells, g.hot, paths[slot], ref.get(slot), sec.outerHTML].join('|'), had = this.rows.get(slot);
       if (had && had.key === key && !fresh) { // nothing to redraw: the node stays, only the page's tokens follow the ring
         const card = had.row.querySelector('.pg');
         if (card.className !== art.className) card.className = art.className;
@@ -214,17 +259,17 @@ export class SmartCanvas {
         return rows.push(had.row);
       }
       const row = document.createElement('section');
-      row.className = `sc-sec${g.hot ? ' sc-hot' : ''}${swapped.has(slot) ? ' sc-swap' : ''}`;
+      row.className = `sc-sec${g.hot ? ' sc-hot' : ''}${swapped.has(slot) ? ' sc-swap' : ''}${ref.has(slot) ? ' sc-has-ref' : ''}`;
       row.dataset.slot = slot;
       row.addEventListener('animationend', e => { if (e.target === row) row.classList.remove('sc-swap'); });
       const was = g.hot && !this.wasOff ? `<s class="sc-was">${esc(patternName(base[slot].pattern))}</s><i class="sc-was"> → </i>` : '';
       row.innerHTML = `<div class="sc-gut"><span class="sc-n">${String(i + 1).padStart(2, '0')}</span>
         <span class="sc-gauge" role="img" aria-label="${g.cells} of 3 nearest sections are new">${[0, 1, 2].map(c => `<i${c < g.cells ? ' class="on"' : ''}></i>`).join('')}</span></div>
         <div class="sc-body"><p class="sc-head">${esc(slotName(slot))} <span class="sc-pat" title="${esc(d.pattern)}">${was}${esc(patternName(d.pattern))}</span></p>
-        ${pathHtml(paths[slot])}</div>`;
+        ${pathHtml(paths[slot])}</div>${ref.has(slot) ? `<span class="sc-ref">${this.#thumb(ref.get(slot))}</span>` : ''}`;
       const card = art.cloneNode(false);
       card.append(sec);
-      row.lastElementChild.append(card);
+      row.querySelector('.sc-body').append(card);
       this.rows.set(slot, { row, key });
       rows.push(row);
     });
@@ -237,10 +282,9 @@ export class SmartCanvas {
     this.el.page.tabIndex = matchMedia('(max-width: 900px)').matches ? -1 : 0; // a tab stop only where the pane scrolls itself
 
     this.map.strings(design);
-    const tech = techDial(cell.decoded);
-    this.map.dials([{ dials: [axisDial(space, 'space'), axisDial(voice, 'voice')] }, // the dials name their own axes
-      ...(tech && !narrow() ? [{ heading: 'Model reads', dials: [tech] }] : []),
-      ...(moved.length ? [{ heading: changedLine(moved.length), dials: [] }] : [])]);
+    // readouts sit under the map, never on the ring: what the model reads here, and how many sections differ from where the drag began
+    const tech = narrow() ? null : techDial(cell.decoded);
+    this.el.read.innerHTML = `${tech ? `<span title="Model reads">${esc(tech.text)}</span>` : ''}${moved.length ? `<b>${changedLine(moved.length)}</b>` : ''}`;
 
     const ms = performance.now() - t0;
     this.el.state.textContent = !this.moved ? (still() ? TEXT.readyStill : TEXT.ready)

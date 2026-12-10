@@ -36,6 +36,14 @@ under the ODbL 1.0. Shared supplier parts in the catalogue experiment are synthe
 Open Food Facts states its data "must not be used for medical purposes". Whyform output is a draft
 for human approval, never a legal label or an allergy safety check.
 
+Fonts
+-----
+docs/fonts/ holds the latin subsets of four typefaces, served from this site: Bricolage Grotesque
+(Copyright 2022 The Bricolage Grotesque Project Authors), Public Sans (Copyright 2015 The Public Sans Project Authors),
+Instrument Serif (Copyright 2022 The Instrument Serif Project Authors) and IBM Plex Mono (Copyright 2017 IBM Corp.).
+Each is licensed under the SIL Open Font License, Version 1.1; the licence texts are docs/fonts/LICENSE-*.txt.
+The files are the unchanged woff2 builds from the Fontsource packages (fontsource.org).
+
 Prior work by the same author: visual-taxonomy
 ----------------------------------------------
 Whyform reuses data from the author's own earlier project, visual-taxonomy (github.com/ak9381/visual-taxonomy,

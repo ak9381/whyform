@@ -1,13 +1,13 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-live="false">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Whyform: the demo, four screens on one graph</title>
-<meta name="description" content="Four screens on one Relate graph in your browser: the plan becomes a graph, a drag designs the page, the statements, the model.">
+<meta name="description" content="Four screens on one Relate graph in your browser: the plan becomes a graph, the statements, a drag designs the page, the model.">
 <link rel="icon" href="img/mark.svg">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Public+Sans:wght@400..800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="preload" href="fonts/bricolage-grotesque-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/fonts.css">
 <link rel="stylesheet" href="css/whyform.css">
 <link rel="stylesheet" href="css/smart.css">
 <link rel="stylesheet" href="css/hood.css">
@@ -18,8 +18,8 @@
   <a class="logo" href="./" aria-label="Whyform"><img src="img/mark.svg" alt="" width="24" height="24"><span class="logo-w">Whyform</span></a>
   <nav aria-label="Screens">
     <a href="#build">1 Build</a>
-    <a href="#drag">2 Design</a>
-    <a href="#hood">3 Relate</a>
+    <a href="#hood">2 Relate</a>
+    <a href="#drag">3 Design</a>
     <a href="#model">4 Model</a>
   </nav>
 </header>
@@ -28,24 +28,41 @@
   <section data-screen="build" hidden>
     <h1 tabindex="-1">Claude planned it. Relate grows it.</h1>
     <div class="sh-build">
-      <div class="sh-plan" id="shPlan"></div>
+      <div class="sh-plan">
+        <div id="shPlan"></div>
+        <p class="sh-chip">Owner approval: not yet</p>
+      </div>
       <div class="sh-grow" id="shGrow">
-        <p class="sh-chip sh-live">Live · Relate, in this tab</p>
-        <p class="sh-chip">Graph file from the fixed pipeline</p>
+        <div class="sh-tags">
+          <p class="sh-chip sh-live">Live · Relate, in this tab</p>
+          <p class="sh-chip">Graph file from the fixed pipeline</p>
+        </div>
         <div class="sh-stage" id="shStage"><canvas id="shCanvas" role="img" aria-label="The graph, growing"></canvas></div>
-        <p class="sh-counts">
-          <span><output id="shNodes" aria-live="off"></output> nodes</span>
-          <span><output id="shRels" aria-live="off"></output> relationships</span>
-          <span><output id="shStatements" aria-live="off"></output> statements</span>
-          <span><output id="shSecs" aria-live="off"></output> seconds</span>
-        </p>
-        <div class="sh-end" id="shEnd" hidden>
-          <p id="shLine" role="status"></p>
-          <a class="pill small red" id="shDesign" href="#drag">Design with it</a>
-          <button class="pill small ghost" id="shAgain" type="button">Grow again</button>
+        <div class="sh-foot">
+          <p class="sh-counts">
+            <span><output id="shNodes" aria-live="off"></output> nodes</span>
+            <span><output id="shRels" aria-live="off"></output> relationships</span>
+            <span><output id="shStatements" aria-live="off"></output> statements</span>
+            <span title="Time running the statements. Pauses to paint are not counted."><output id="shSecs" aria-live="off"></output> seconds</span>
+          </p>
+          <div class="sh-end" id="shEnd" hidden>
+            <p id="shLine" role="status"></p>
+            <a class="pill small red" id="shDesign" href="#drag">Design with it</a>
+            <button class="pill small ghost" id="shAgain" type="button">Grow again</button>
+          </div>
         </div>
       </div>
+      <svg class="sh-edges" id="shEdges" aria-hidden="true"></svg>
     </div>
+    <template id="liveTpl">
+      <form class="sh-ask">
+        <label for="shNote">Your note</label>
+        <textarea id="shNote" maxlength="600" rows="3" required></textarea>
+        <button class="pill small red" id="shAsk" type="submit">Ask Claude</button>
+        <button class="pill small ghost" id="shWatch" type="button">Watch the replay</button>
+        <p class="sh-spend" id="shTick" role="status"></p>
+      </form>
+    </template>
   </section>
   <section data-screen="drag" hidden>
     <h1 tabindex="-1" class="sr-only">Design</h1>
@@ -54,14 +71,58 @@
     <a class="sh-ticker" href="#hood">Relate <svg viewBox="0 0 120 20" width="120" height="20" aria-hidden="true"><path id="dragSpark"/></svg> <output id="dragLast" aria-live="off"></output></a>
   </section>
   <section data-screen="hood" hidden>
-    <h1 tabindex="-1">Relate, live.</h1>
+    <header class="sh-rel">
+      <h1 tabindex="-1">Relate, live.</h1>
+      <div id="relLens" role="group" aria-label="Lens"><button type="button" aria-pressed="false" disabled>Page</button><button type="button" aria-pressed="true">Recipe</button></div>
+      <p class="sh-chip rv-only" id="relN" hidden></p>
+      <p class="sh-chip rv-only" hidden>Structure only</p>
+      <p class="sh-chip rv-only" id="relBy" hidden></p>
+      <div id="relStrip">
+        <p><output aria-live="off"></output> nodes</p>
+        <p><output aria-live="off"></output> relationships</p>
+        <p><output aria-live="off"></output> statements</p>
+        <p><output aria-live="off"></output> ms</p>
+      </div>
+      <p class="sh-chip mono" id="relVer"></p>
+      <button id="relSwap" class="pill" type="button" disabled>Swap pea for whey</button>
+    </header>
+    <div id="relStage">
+      <svg id="refGraph" role="img" aria-label="The sections Claude picked. Open one to see its components." hidden></svg>
+      <ul id="refKey" aria-label="Node labels" hidden></ul>
+      <p id="relWhy" role="status" hidden></p>
+      <svg id="relGraph" role="img" aria-label="What Relate returned, drawn"></svg>
+      <ul id="relKey" aria-label="Node labels"></ul>
+    </div>
+    <ol id="relLog" aria-label="Statements Relate ran, newest first"></ol>
   </section>
   <section data-screen="model" hidden>
     <h1 tabindex="-1">A small linear model, PCA, our autoencoder.</h1>
+    <div class="md">
+      <div class="md-in">
+        <p class="md-caps"><span>25 switches</span> <span>25 guesses</span></p>
+        <ol id="mdRows" data-names aria-label="25 switches and their guesses"></ol>
+      </div>
+      <svg id="mdFunnel" aria-hidden="true"></svg>
+      <div class="md-out">
+        <div class="md-nums">
+          <p class="md-caps">2 numbers</p>
+          <output id="mdX" data-k="x" aria-live="off"></output>
+          <output id="mdY" data-k="y" aria-live="off"></output>
+        </div>
+        <div id="mdMap" data-names></div>
+        <p id="mdRelate" role="status"></p>
+      </div>
+      <div class="md-foot">
+        <p id="mdSay"></p>
+        <p id="mdReceipt" class="mono"></p>
+      </div>
+    </div>
   </section>
 </main>
 <p class="sr-only" aria-live="polite" id="shSay"></p>
 <script type="module" src="js/show.js"></script>
 <script type="module" src="js/build.js"></script>
+<script type="module" src="js/relatescreen.js"></script>
+<script type="module" src="js/modelscreen.js"></script>
 </body>
 </html>

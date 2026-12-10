@@ -2,8 +2,9 @@
 import { Whyform } from './engine.js';
 import { Growth } from './grow.js';
 import { SmartCanvas } from './smart.js';
+import { Pulse } from './pulse.js';
 
-export const SCREENS = ['build', 'drag', 'hood', 'model'];
+export const SCREENS = ['build', 'hood', 'drag', 'model'];
 export const P = 'daybreak-bar-us', V = 'allergy-parent';
 export const SWAP = { swap: 'en:pea-protein', with: 'en:whey-protein-isolate' }, BACK = { swap: SWAP.with, with: SWAP.swap };
 
@@ -27,7 +28,10 @@ const shows = []; // { name, fn, ran }
 export function engine() { return engine.grow(); }
 // Every load is tallied, whoever started it, so Build has its picture even when another screen was opened first.
 export const growth = new Growth(), clock = { t0: 0, t1: 0 }; // clock: when the load began and ended (performance.now)
-engine.grow = onStep => (loading ??= (clock.t0 = performance.now(), Whyform.load({ onStep: q => { growth.add(q); return onStep?.(q); } }))
+// Every statement of this tab: the load's (wf is not set until it ends) and everything after. Set before any mountHood, which chains on top.
+export const pulse = new Pulse();
+export let design = null; // the Design screen's canvas, once it exists
+engine.grow = onStep => (loading ??= (clock.t0 = performance.now(), Whyform.load({ onQuery: q => pulse.add(q, !wf), onStep: q => { growth.add(q); return onStep?.(q); } }))
   .then(w => { clock.t1 = performance.now(); wf = w; fire(); return w; }));
 
 export function onShow(name, fn) { shows.push({ name, fn, ran: false }); fire(); }
@@ -57,7 +61,7 @@ if (typeof document !== 'undefined') {
   };
   addEventListener('hashchange', route);
   addEventListener('keydown', e => {
-    if (e.metaKey || e.ctrlKey || e.altKey || e.target.closest?.('input, textarea, select, [contenteditable], .dm')) return;
+    if (e.metaKey || e.ctrlKey || e.altKey || e.target.closest?.('input, textarea, select, [contenteditable]')) return; // the map keeps focus after a drag and uses only the arrows, so the screen keys work from it
     const to = keyTarget(e.key, current);
     if (to) location.hash = to;
   });
@@ -67,7 +71,7 @@ if (typeof document !== 'undefined') {
     // the ring starts up and left of centre, as the landing does
     const pts = wf.act('open canvas', () => wf.sectionMap(wf.marketOf(P)));
     const span = (k, f) => { const v = pts.map(p => p[k]), lo = Math.min(...v); return lo + (Math.max(...v) - lo) * f; };
-    new SmartCanvas(host, { wf, pid: P, viewer: V, fill: true, pos: [span('x', matchMedia('(max-width: 600px)').matches ? 0.14 : 0.25), span('y', 0.8)],
+    design = new SmartCanvas(host, { wf, pid: P, viewer: V, fill: true, refs: true, pos: [span('x', matchMedia('(max-width: 600px)').matches ? 0.14 : 0.25), span('y', 0.8)],
       onDesign: ({ queries, relateMs }) => {
         ms.push(relateMs); if (ms.length > 60) ms.shift(); path.setAttribute('d', spark(ms));
         last.textContent = queries ? `${queries} ${queries === 1 ? 'query' : 'queries'} · ${relateMs.toFixed(1)} ms` : 'no query';

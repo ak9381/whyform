@@ -11,6 +11,7 @@ committed files.
 | `plan.json` | needs, sources and mappings, each marked `proposed_by` (`claude`, or `builder` for the template) |
 | `plan.invalid.json` | kept only when the planner's output failed validation twice |
 | `plan.vN.json` | the plan before each `plan --revise` |
+| `references.json` | the reference sections the domain agent picked for this brief (`python -m whyform.builder references <run>`), each with why, and the industries it set aside; `references.invalid.json` is kept only when the output failed validation twice |
 | `approvals.jsonl` | one appended line per decision: `{"item", "kind", "decision", "by", "via", "at", "note"}`; `via` is `cli`, `studio` (lines the studio marked) or `file` |
 | `calls/NNN.json` | each model call: request and response bodies, no headers, no key |
 | `tool-log.jsonl` | each import tool call: turn, `via` (`model` or `direct`), tool, input, result or the refusal |
@@ -23,6 +24,10 @@ committed files.
 Briefs live in `runs/briefs/`. `food-in-drink.json` is a test brief written for `eval/PREREG-builder.md`. No real
 client exists.
 
+`food-refs-001` is a real Claude run made on 10 Dec 2026: one `references` call (`claude-sonnet-5-5`, 28,624 input and
+818 output tokens) that picked 12 of the 1,776 captured sections for the `food-us` brief and set 5 industries aside.
+It has no plan, approvals or import; the build adds its picks to the graph as `(:Run)-[:PICKED]->(:Section)`.
+
 ## Models
 
 Ids and prices are from the `claude-api` skill's model table, cached 2026-11-03. They match the ids in the design.
@@ -31,6 +36,7 @@ Ids and prices are from the `claude-api` skill's model table, cached 2026-11-03.
 |---|---|---|---|
 | `plan` needs and sources | `claude-opus-5-5` | 4, 20 | one short call where judgment matters most |
 | `plan` mapping | `claude-sonnet-5-5` | 2, 10 | longer structured work at a lower price |
+| `references` section picks | `claude-sonnet-5-5` | 2, 10 | one call over the compact section catalogue (28,624 input tokens in `food-refs-001`), at most 2,500 output tokens, effort `low` |
 | `import` tool loop | `claude-sonnet-5-5` | 2, 10 | picks the next approved tool, at most 12 turns, effort `low` |
 
 Both calls use adaptive thinking, effort `high`, and structured output (a JSON schema), then the builder's own checks.

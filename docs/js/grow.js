@@ -1,11 +1,12 @@
 // The growth tally: what Relate reports it created, statement by statement, summed per cluster. No count is invented here.
+// color: one hue per cluster, each at least 3:1 on the white ground (a test holds them there).
 export const CLUSTERS = [
-  { id: 'ingredients', name: 'Ingredients', labels: ['Ingredient', 'Allergen'], source: 'off' },
-  { id: 'recalls', name: 'Recalls', labels: ['Recall'], source: 'fda' },
-  { id: 'products', name: 'Products', labels: ['Product', 'Part', 'Fact', 'Claim', 'Loading', 'Viewer', 'Pack'], source: null },
-  { id: 'design', name: 'Design', labels: ['Site', 'Section', 'Pattern', 'Component', 'Technique', 'Tell', 'Role', 'Palette', 'Genre', 'Concern', 'Slot', 'PageSlot', 'TasteDim', 'TastePole'], source: null },
-  { id: 'model', name: 'Model', labels: ['Embedding', 'Model'], source: null },
-  { id: 'record', name: 'Record', labels: ['Source', 'Approval', 'Run'], source: null },
+  { id: 'ingredients', name: 'Ingredients', color: '#1d7a6c', labels: ['Ingredient', 'Allergen'], source: 'off' },
+  { id: 'recalls', name: 'Recalls', color: '#b5341f', labels: ['Recall'], source: 'fda' },
+  { id: 'products', name: 'Products', color: '#2e58a6', labels: ['Product', 'Part', 'Fact', 'Claim', 'Loading', 'Viewer', 'Pack'], source: null },
+  { id: 'design', name: 'Design', color: '#87489c', labels: ['Site', 'Section', 'Pattern', 'Component', 'ImageRole', 'Technique', 'Tell', 'Role', 'Palette', 'Genre', 'Concern', 'Slot', 'PageSlot', 'TasteDim', 'TastePole'], source: null },
+  { id: 'model', name: 'Model', color: '#8a6012', labels: ['Embedding', 'Model'], source: null },
+  { id: 'record', name: 'Record', color: '#6e6862', labels: ['Source', 'Approval', 'Run'], source: null },
 ];
 const BY_LABEL = new Map(CLUSTERS.flatMap(c => c.labels.map(l => [l, c.id])));
 const ORDER = new Map(CLUSTERS.map((c, i) => [c.id, i]));
@@ -76,12 +77,13 @@ export function placeClusters(w, h) {
   return new Map(ids.map(id => [id, { x: ox + at[id][0] * s, y: oy + at[id][1] * s, r: rho(id) * s }]));
 }
 
-const INK = '236, 231, 225', OK = '79, 179, 159', HOT = '#e2533c'; // the .sh tokens of show.css, which a canvas cannot read without a style lookup per frame
-const FRESH_MS = 400, NAMES = new Map(CLUSTERS.map(c => [c.id, c.name]));
+const INK = '#1f1c19', DIM = '#625b54'; // the .sh tokens of show.css, which a canvas cannot read without a style lookup per frame
+const FRESH_MS = 400, NAMES = new Map(CLUSTERS.map(c => [c.id, c.name])), COLOR = new Map(CLUSTERS.map(c => [c.id, c.color]));
 const painted = new WeakMap(); // per canvas context: the layer of settled dots and how far each cluster is drawn
 
-// Paints the tally. Settled dots are drawn once onto an offscreen layer; a frame adds only the new ones.
-// Returns true while a dot younger than 400 ms is still bright, so the caller knows to paint again. now = Infinity paints everything settled.
+// Paints the tally as nodes and edges: a ringed disc per cluster in its own colour, a line between two clusters once Relate has created a relationship across them.
+// Settled dots are drawn once onto an offscreen layer; a frame adds only the new ones, in ink until they settle.
+// Returns true while a dot younger than 400 ms is still fresh, so the caller knows to paint again. now = Infinity paints everything settled.
 export function paintGrowth(ctx, growth, places, now) {
   const cv = ctx.canvas;
   let s = painted.get(ctx);
@@ -89,11 +91,12 @@ export function paintGrowth(ctx, growth, places, now) {
     const layer = document.createElement('canvas');
     layer.width = cv.width; layer.height = cv.height;
     const l = layer.getContext('2d');
-    l.setTransform(ctx.getTransform()); l.fillStyle = `rgba(${INK}, .5)`;
+    l.setTransform(ctx.getTransform());
     painted.set(ctx, s = { places, layer, l, seen: new Map(), fresh: [] });
   }
-  const dots = (c, { id, from, to }) => {
+  const dots = (c, { id, from, to }, fill) => {
     const p = places.get(id), gap = Math.min(8, p.r / Math.sqrt(ROOM[id])), d = Math.min(3, Math.max(1, gap * 0.6));
+    c.fillStyle = fill;
     for (let i = from; i < to; i++) {
       const [dx, dy] = spot(i, gap);
       if (d < 2) c.fillRect(p.x + dx - d / 2, p.y + dy - d / 2, d, d);
@@ -104,24 +107,33 @@ export function paintGrowth(ctx, growth, places, now) {
     const n = growth.count(id), from = s.seen.get(id) || 0;
     if (n > from) { s.fresh.push({ id, from, to: n, t: now }); s.seen.set(id, n); }
   }
-  s.fresh = s.fresh.filter(b => now - b.t < FRESH_MS || (dots(s.l, b), false)); // Infinity - Infinity is NaN: settled
+  s.fresh = s.fresh.filter(b => now - b.t < FRESH_MS || (dots(s.l, b, COLOR.get(b.id)), false)); // Infinity - Infinity is NaN: settled
 
   const flat = fn => { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); fn(); ctx.restore(); };
   flat(() => ctx.clearRect(0, 0, cv.width, cv.height));
-  ctx.strokeStyle = `rgba(${OK}, .3)`; ctx.lineCap = 'round';
-  for (const { a, b, n } of growth.links()) if (a !== b) {
-    const p = places.get(a), q = places.get(b), bend = 0.12;
-    ctx.lineWidth = 1 + 2 * Math.log10(1 + n);
+  ctx.lineCap = 'round';
+  for (const { a, b, n } of growth.links()) if (a !== b) { // an edge wears both ends' colours
+    const p = places.get(a), q = places.get(b), bend = 0.12, g = ctx.createLinearGradient(p.x, p.y, q.x, q.y);
+    g.addColorStop(0, COLOR.get(a)); g.addColorStop(1, COLOR.get(b));
+    ctx.strokeStyle = g; ctx.globalAlpha = 0.75; ctx.lineWidth = 1.5 + 2 * Math.log10(1 + n);
     ctx.beginPath(); ctx.moveTo(p.x, p.y);
     ctx.quadraticCurveTo((p.x + q.x) / 2 - (q.y - p.y) * bend, (p.y + q.y) / 2 + (q.x - p.x) * bend, q.x, q.y);
     ctx.stroke();
   }
+  ctx.globalAlpha = 1; ctx.lineWidth = 1.5;
+  for (const [id, p] of places) { // the node: white over the edge ends, a wash and a ring of its colour
+    ctx.beginPath(); ctx.arc(p.x, p.y, p.r + 4, 0, 6.2832);
+    ctx.fillStyle = '#fff'; ctx.fill();
+    ctx.globalAlpha = 0.07; ctx.fillStyle = COLOR.get(id); ctx.fill();
+    ctx.globalAlpha = 1; ctx.strokeStyle = COLOR.get(id); ctx.stroke();
+  }
   flat(() => ctx.drawImage(s.layer, 0, 0));
-  ctx.fillStyle = HOT;
-  for (const b of s.fresh) dots(ctx, b);
-  ctx.font = '11px "IBM Plex Mono", ui-monospace, monospace'; ctx.textAlign = 'center'; ctx.fillStyle = `rgb(${INK})`;
-  for (const [id, p] of places) ctx.fillText(NAMES.get(id), p.x, p.y + p.r + 14);
-  ctx.fillStyle = `rgba(${INK}, .65)`;
-  for (const [id, p] of places) ctx.fillText(growth.count(id).toLocaleString('en-US'), p.x, p.y + p.r + 27);
+  for (const b of s.fresh) dots(ctx, b, INK);
+  ctx.font = '500 12px "IBM Plex Mono", ui-monospace, monospace'; ctx.textAlign = 'center';
+  ctx.strokeStyle = '#fff'; ctx.lineWidth = 4; ctx.lineJoin = 'round'; // a white halo: a label stays readable over an edge or a neighbour's rim
+  const say = (t, x, y) => { ctx.strokeText(t, x, y); ctx.fillText(t, x, y); };
+  for (const [id, p] of places) { ctx.fillStyle = COLOR.get(id); say(NAMES.get(id), p.x, p.y + p.r + 18); }
+  ctx.font = '11px "IBM Plex Mono", ui-monospace, monospace'; ctx.fillStyle = DIM;
+  for (const [id, p] of places) say(growth.count(id).toLocaleString('en-US'), p.x, p.y + p.r + 31);
   return s.fresh.length > 0;
 }

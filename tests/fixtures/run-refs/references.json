@@ -1,0 +1,58 @@
+{
+  "run": "run-refs",
+  "domain": "food",
+  "step": "plan.references",
+  "proposed_by": "claude",
+  "model": "claude-sonnet-5-5",
+  "catalogue": {
+    "pages": 163,
+    "sections": 1776
+  },
+  "picked": [
+    {
+      "section": "allbirds-tree-runners:3",
+      "site": "allbirds-tree-runners",
+      "pattern": "split-hero",
+      "why": "A product hero with the offer beside a gallery fits one snack bar sold on its own page.",
+      "proposed_by": "claude"
+    },
+    {
+      "section": "glossier-boy-brow:5",
+      "site": "glossier-boy-brow",
+      "pattern": "review-summary",
+      "why": "A review summary with a star rating is proof a shopper reads before trying a new bar.",
+      "proposed_by": "claude"
+    },
+    {
+      "section": "mamaearth:9",
+      "site": "mamaearth",
+      "pattern": "logo-wall",
+      "why": "A short row of credential marks suits certifications and allergen-free marks on food.",
+      "proposed_by": "claude"
+    },
+    {
+      "section": "glossier-boy-brow:21",
+      "site": "glossier-boy-brow",
+      "pattern": "content:risk",
+      "why": "A small risk-reversal block near the price answers the worry about buying a full box.",
+      "proposed_by": "claude"
+    },
+    {
+      "section": "allbirds-tree-runners:9",
+      "site": "allbirds-tree-runners",
+      "pattern": "content",
+      "why": "Two stat tiles beside an image can carry the two numbers a bar leads with.",
+      "proposed_by": "claude"
+    }
+  ],
+  "rejected": [
+    {
+      "industry": "crypto",
+      "why": "Trading dashboards and token tables have no job on a snack bar page."
+    },
+    {
+      "industry": "security_infra",
+      "why": "Code blocks and compliance grids do not fit a food shopper."
+    }
+  ]
+}

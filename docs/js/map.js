@@ -21,32 +21,61 @@ export const SLOT_COLOUR = {
   proof: 'var(--wf-plum)', delivery: 'var(--wf-ochre)', price: 'var(--wf-blue)',
 };
 
-// one step of exponential smoothing: the ring closes the same share of its gap every tauMs, whatever the frame rate
-export const ease = (cur, target, dtMs, tauMs = 90) => target + (cur - target) * Math.exp(-dtMs / tauMs);
+// The real sections sit in a few clumps on the map: places to aim the ring at. k-means on the unit square, seeded
+// farthest-first from the first point, so the same points always give the same zones.
+// Returns { own: zone index per point, zones: [{ x, y, rx, ry, n }] } in model units; a zone's ellipse holds most of its sections.
+export function zonesOf(points, k = 5) {
+  const xs = points.map(p => p.x), ys = points.map(p => p.y), x0 = Math.min(...xs), y0 = Math.min(...ys);
+  const w = Math.max(...xs) - x0 || 1, h = Math.max(...ys) - y0 || 1;
+  const P = points.map(p => [(p.x - x0) / w, (p.y - y0) / h]), d2 = (a, b) => (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2;
+  let C = P.slice(0, 1);
+  const gap = p => Math.min(...C.map(c => d2(p, c))), near = p => C.reduce((b, c, i) => (d2(p, c) < d2(p, C[b]) ? i : b), 0);
+  while (C.length < Math.min(k, P.length)) C.push(P.reduce((b, p) => (gap(p) > gap(b) ? p : b)));
+  let own = P.map(near);
+  for (let i = 0; i < 12; i++) {
+    C = C.map((c, j) => { const m = P.filter((_, q) => own[q] === j); return m.length ? [0, 1].map(a => m.reduce((t, p) => t + p[a], 0) / m.length) : c; });
+    own = P.map(near);
+  }
+  return { own, zones: C.map((c, j) => {
+    const m = P.filter((_, q) => own[q] === j), r = Math.min(0.2, Math.max(0.08, 1.5 * Math.sqrt(m.reduce((t, p) => t + d2(p, c), 0) / (m.length || 1))));
+    return { x: x0 + c[0] * w, y: y0 + c[1] * h, rx: r * w, ry: r * h, n: m.length };
+  }) };
+}
+
+// The pin nearest the ring and no further than r from it, or null. ring: [x, y]; pins: [{ x, y }]; one unit all round.
+export function snap(ring, pins, r) {
+  let best = null, at = r;
+  for (const p of pins || []) { const d = Math.hypot(p.x - ring[0], p.y - ring[1]); if (d <= at) { at = d; best = p; } }
+  return best;
+}
 
 export class DesignMap {
-  // dark: the smart canvas look (smart.css): plain threads that end in a family glyph (glyph(family) gives its SVG), no label column.
-  constructor(host, { onMove, onEnd, onStart, label, edges, dark, glyph, glide = true, height = 700 } = {}) {
+  // smart: the smart canvas look (smart.css): coloured zones, plain threads that end in a family glyph (glyph(family) gives its SVG), no label column.
+  // onHover(id): after 120 ms on a dot, the SVG to show in a card beside the tip ('' or null: no card). Pins: setPins.
+  constructor(host, { onMove, onEnd, onStart, onHover, label, edges, smart, glyph, height = 700 } = {}) {
     const H = this.H = height; // the drawing is 1000 wide and this tall; a host that is not 10 by 7 passes its own height so the map fills it
     this.host = host;
     this.onMove = onMove;
     this.onEnd = onEnd;
     this.onStart = onStart;
-    this.dark = !!dark;
+    this.onHover = onHover;
+    this.smart = !!smart;
     this.glyph = glyph;
     this.still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    this.glide = glide && !this.still;
-    this.svg = el('svg', { class: dark ? 'dm dm-dark' : 'dm', viewBox: `0 0 1000 ${H}`, role: 'application', tabindex: 0,
+    this.svg = el('svg', { class: smart ? 'dm dm-smart' : 'dm', viewBox: `0 0 1000 ${H}`, role: 'application', tabindex: 0,
       'aria-label': label || 'Design map. Drag, or use the arrow keys, to move through the model.' }, host);
+    this.gZones = el('g', { class: 'dm-zones', 'aria-hidden': 'true' }, this.svg);
     this.gDots = el('g', { class: 'dm-dots' }, this.svg);
     this.gStrings = el('g', { class: 'dm-strings' }, this.svg);
+    this.gPins = el('g', { class: 'dm-pins' }, this.svg);
     this.gAxes = el('g', { class: 'dm-axes' }, this.svg);
-    this.gDials = el('g', { class: 'dm-dials', 'aria-hidden': 'true' }, this.svg);
     this.trail = el('polyline', { class: 'dm-trail', 'aria-hidden': 'true' }, this.svg);
     this.cursor = el('g', { class: 'dm-cursor' }, this.svg);
+    el('circle', { r: 28, class: 'dm-grip', fill: 'transparent' }, this.cursor); // the handle's hit area: 56 px on screen in the smart look (smart.css)
     this.halo = el('circle', { r: 26, class: 'dm-halo' }, this.cursor);
     el('circle', { r: 9, class: 'dm-core' }, this.cursor);
     this.tip = el('text', { class: 'dm-tip', x: 0, y: 0 }, this.svg);
+    this.card = el('g', { class: 'dm-card', 'aria-hidden': 'true' }, this.svg);
     if (edges) { // four faint words on the map's edges: what moving that way does to the page
       const g = el('g', { class: 'dm-edges', 'aria-hidden': 'true' }, this.svg);
       for (const [x, y, t, a] of [[14, H / 2 + 6, edges.left, 'start'], [986, H / 2 + 6, edges.right, 'end'], [500, 30, edges.top, 'middle'], [500, H - 12, edges.bottom, 'middle']]) {
@@ -54,7 +83,7 @@ export class DesignMap {
       }
     }
     // labels keep about 12 px on screen whatever the frame's width
-    new ResizeObserver(() => { const { width: w, height: h } = this.svg.getBoundingClientRect(); if (w && h) this.svg.style.setProperty('--dm-k', Math.max(1000 / w, H / h).toFixed(3)); if (this.lastDesign) this.strings(this.lastDesign); if (this.lastDials) this.dials(this.lastDials); }).observe(this.svg);
+    new ResizeObserver(() => { const { width: w, height: h } = this.svg.getBoundingClientRect(); if (w && h) this.svg.style.setProperty('--dm-k', Math.max(1000 / w, H / h).toFixed(3)); if (this.lastDesign) this.strings(this.lastDesign); this.setPins(); }).observe(this.svg);
     this.#wire();
   }
 
@@ -69,11 +98,17 @@ export class DesignMap {
     // Sections with identical technique sets share a latent point; spread them a few pixels so each is visible.
     // Display only: retrieval uses the exact positions.
     const jitter = id => { let h = 0; for (const ch of id) h = (h * 31 + ch.charCodeAt(0)) | 0; return [((h & 255) / 255 - .5) * 14, (((h >> 8) & 255) / 255 - .5) * 14]; };
-    for (const p of points) {
+    this.gZones.replaceChildren();
+    const { own, zones } = this.smart ? zonesOf(points) : { zones: [] };
+    this.zones = zones.map((z, i) => { // a soft ellipse per clump of real sections; it lights while the ring is inside (place)
+      const [cx, cy] = this.toScreen(z.x, z.y), [ex, ey] = this.toScreen(z.x + z.rx, z.y + z.ry);
+      return { ...z, el: z.n ? el('ellipse', { cx, cy, rx: ex - cx, ry: cy - ey, class: `dm-zone z-${i}` }, this.gZones) : null };
+    });
+    for (const [i, p] of points.entries()) {
       const [bx, by] = this.toScreen(p.x, p.y);
       const [jx, jy] = jitter(p.id);
       const [sx, sy] = [bx + jx, by + jy];
-      const c = el('circle', { cx: sx, cy: sy, r: 3.2, class: `dm-dot f-${FAMILY(p.pattern)}` }, this.gDots);
+      const c = el('circle', { cx: sx, cy: sy, r: 3.2, class: `dm-dot f-${FAMILY(p.pattern)}${own ? ` z-${own[i]}` : ''}` }, this.gDots);
       c.dataset.id = p.id;
       this.dotById.set(p.id, c);
     }
@@ -86,6 +121,56 @@ export class DesignMap {
       // the corner labels are off the map's face; their words stay in its title (hover) and behind Why
       el('title', {}, this.gAxes).textContent = [...this.gAxes.querySelectorAll('.dm-axis')].map(n => n.textContent).join('; ');
     }
+  }
+
+  // Pins: a few sections drawn as 40 by 30 px tiles over the dots. pins: [{ id, x, y, svg, title }], x and y in model units;
+  // svg is our own wireframe markup (numbers and a fixed set of type ids), the title is set as text.
+  setPins(pins = this.pins) {
+    this.pins = pins;
+    this.gPins.replaceChildren();
+    const k = this.#k();
+    for (const p of pins || []) {
+      const [sx, sy] = this.toScreen(p.x, p.y);
+      const g = el('g', { class: 'dm-pin', transform: `translate(${sx - 20 * k},${sy - 15 * k}) scale(${k})` }, this.gPins);
+      g.dataset.id = p.id;
+      g.innerHTML = p.svg;
+      el('rect', { class: 'dm-pin-frame', x: 0, y: 0, width: 40, height: 30, rx: 4 }, g);
+      el('title', {}, g).textContent = p.title;
+    }
+  }
+
+  // On release: the ring settles on a pin whose centre is within 24 px on screen (150 ms; at once under reduced motion). Then done().
+  #settle(done) {
+    const k = this.#k(), at = p => { const [x, y] = this.toScreen(p.x, p.y); return { x, y, p }; };
+    const pin = snap(this.toScreen(...this.pos), (this.pins || []).map(at), 24 * k)?.p;
+    if (!pin) return done();
+    if (this.still) { this.place(pin.x, pin.y); return done(); }
+    const from = this.pos, t0 = performance.now();
+    const step = now => {
+      const t = Math.min(1, Math.max(0, (now - t0) / 150)), e = 1 - (1 - t) ** 3;
+      this.place(from[0] + (pin.x - from[0]) * e, from[1] + (pin.y - from[1]) * e);
+      if (t < 1) this.settleRaf = requestAnimationFrame(step); else { this.settleRaf = 0; done(); }
+    };
+    this.settleRaf = requestAnimationFrame(step);
+  }
+
+  // The hover card: the section under the pointer as a picture, below its tip (above when there is no room). No words.
+  #hover(id, dot) {
+    if (id === this.hoverId) return;
+    this.hoverId = id;
+    clearTimeout(this.hoverT);
+    this.card.replaceChildren();
+    if (!id || !this.onHover) return;
+    this.hoverT = setTimeout(() => {
+      const svg = this.hoverId === id && this.onHover(id);
+      if (!svg) return;
+      const k = this.#k(), w = 160 * k, h = 120 * k, cx = +dot.getAttribute('cx'), cy = +dot.getAttribute('cy');
+      const y = cy + 8 * k + h > this.H - 4 ? cy - 26 * k - h : cy + 8 * k;
+      const g = el('g', { transform: `translate(${Math.max(4, Math.min(cx + 8, 996 - w))},${Math.max(4, y)}) scale(${k})` }, this.card);
+      g.innerHTML = svg;
+      this.svg.append(this.card); // on top of the axis words, which are drawn after it
+      el('rect', { class: 'dm-card-frame', x: 0, y: 0, width: 160, height: 120, rx: 4 }, g);
+    }, 120);
   }
 
   toScreen(x, y) {
@@ -102,6 +187,9 @@ export class DesignMap {
     this.pos = [Math.min(x1, Math.max(x0, x)), Math.min(y1, Math.max(y0, y))];
     const [sx, sy] = this.toScreen(...this.pos);
     this.cursor.setAttribute('transform', `translate(${sx},${sy})`);
+    const inside = z => ((this.pos[0] - z.x) / z.rx) ** 2 + ((this.pos[1] - z.y) / z.ry) ** 2;
+    const at = (this.zones || []).reduce((b, z) => (z.el && inside(z) <= 1 && (!b || inside(z) < inside(b)) ? z : b), null);
+    for (const z of this.zones || []) z.el?.classList.toggle('in', z === at);
     if (emit) this.onMove?.(...this.pos);
   }
 
@@ -129,11 +217,11 @@ export class DesignMap {
         dot.classList.add('on');
         const tx = +dot.getAttribute('cx'), ty = +dot.getAttribute('cy');
         const mx = (cx + tx) / 2, my = (cy + ty) / 2 - 30;
-        el('path', { d: `M${cx},${cy} Q${mx},${my} ${tx},${ty}`, class: 'dm-string', ...(this.dark ? {} : { style: `stroke:${SLOT_COLOUR[slot] || 'var(--wf-ink)'}` }) }, this.gStrings);
-        if (i === 0) labels.push({ slot, pick, tx, ty });
+        el('path', { d: `M${cx},${cy} Q${mx},${my} ${tx},${ty}`, class: 'dm-string', ...(this.smart ? {} : { style: `stroke:${SLOT_COLOUR[slot] || 'var(--wf-ink)'}` }) }, this.gStrings);
+        if (i === 0 && pick.pattern) labels.push({ slot, pick, tx, ty }); // the Model screen's threads name no pattern: no label
       }
     }
-    if (this.dark) { // the thread to each slot's nearest section ends in its family glyph; the names are beside the page
+    if (this.smart) { // the thread to each slot's nearest section ends in its family glyph; the names are beside the page
       const k = this.#k();
       for (const l of labels) el('g', { class: 'dm-glyph', transform: `translate(${Math.min(l.tx + 5, 1000 - 20 * k)},${Math.max(l.ty - 16 * k, 2)}) scale(${0.75 * k})` }, this.gStrings).innerHTML = this.glyph?.(FAMILY(l.pick.pattern)) ?? '';
       return;
@@ -167,86 +255,44 @@ export class DesignMap {
     return { left, lx: left ? Math.min(...xs) - out : Math.max(...xs) + out };
   }
 
-  // Dials tethered to the ring by dotted lines, in one column on the roomier side.
-  // groups: [{ heading, dials: [{ text, value }] }]; value (0 to 1) fills the dial's pie.
-  dials(groups) {
-    this.lastDials = groups;
-    this.gDials.replaceChildren();
-    if (!this.pos) return;
-    const [cx, cy] = this.toScreen(...this.pos);
-    const k = this.#k(), row = 21 * k, r = 5.5 * k;
-    const { left, lx } = this.#side([cx], 30 + 26 * k), dir = left ? -1 : 1;
-    const rows = groups.flatMap(g => [...(g.heading ? [{ heading: g.heading }] : []), ...g.dials]);
-    const col = el('g', {}, this.gDials), pies = [];
-    let y = Math.max(row, Math.min(cy - (rows.length - 1) * row / 2, this.H - 10 - rows.length * row));
-    for (const d of rows) {
-      const t = el('text', { x: lx + dir * (d.heading ? -r : r + 5 * k), y: y + 4 * k, 'text-anchor': left ? 'end' : 'start', class: d.heading ? 'dm-dial-h' : 'dm-dial' }, col);
-      t.textContent = d.heading ?? d.text;
-      if (!d.heading) {
-        const v = Math.min(1, Math.max(0, d.value)), a = v * 2 * Math.PI;
-        el('circle', { cx: lx, cy: y, r, class: 'dm-pie-ring' }, col);
-        if (v > 0.999) el('circle', { cx: lx, cy: y, r, class: 'dm-pie' }, col);
-        else if (v > 0) el('path', { d: `M${lx},${y} v${-r} A${r},${r} 0 ${v > 0.5 ? 1 : 0} 1 ${lx + r * Math.sin(a)},${y - r * Math.cos(a)} Z`, class: 'dm-pie' }, col);
-        pies.push(y);
-      }
-      y += row;
-    }
-    const b = col.getBBox(), dx = b.x < 8 ? 8 - b.x : Math.min(0, 992 - (b.x + b.width)); // the column never leaves the map
-    if (dx) col.setAttribute('transform', `translate(${dx},0)`);
-    col.prepend(el('rect', { x: b.x - 4 * k, y: b.y - 3 * k, width: b.width + 8 * k, height: b.height + 6 * k, rx: 3 * k, class: 'dm-dial-bg' })); // dials stay readable over dots and glyphs
-    for (const py of pies) {
-      const ex = lx + dx - dir * (r + 2 * k), len = Math.hypot(ex - cx, py - cy) || 1;
-      this.gDials.insertBefore(el('path', { d: `M${cx + (ex - cx) / len * 28},${cy + (py - cy) / len * 28} L${ex},${py}`, class: 'dm-tether' }), col);
-    }
-  }
-
   #wire() {
-    const at = ev => {
-      const r = this.svg.getBoundingClientRect();
-      const sx = (ev.clientX - r.left) / r.width * 1000, sy = (ev.clientY - r.top) / r.height * this.H;
-      return this.toModel(sx, sy);
-    };
-    const finish = () => { this.ending = false; this.onEnd?.(); this.trailT = setTimeout(() => { this.pts = []; this.trail.setAttribute('points', ''); }, 600); };
-    // glide: the pointer sets a target and the ring eases to it frame by frame; onMove fires where the ring really is
-    const step = () => {
-      const now = performance.now(), dt = now - this.glideAt, [sx, sy] = this.toScreen(...this.pos), [tx, ty] = this.target;
-      this.glideAt = now;
-      let nx = ease(sx, tx, dt), ny = ease(sy, ty, dt);
-      const done = Math.hypot(tx - nx, ty - ny) < 0.5;
-      if (done) [nx, ny] = [tx, ty];
-      this.place(...this.toModel(nx, ny));
-      this.pts = [...(this.pts || []), `${nx.toFixed(1)},${ny.toFixed(1)}`].slice(-24);
-      this.trail.setAttribute('points', this.pts.join(' '));
-      this.raf = done ? 0 : requestAnimationFrame(step);
-      if (done && this.ending) finish();
-    };
+    // the pointer in the drawing's own units, exact whatever the box's shape (the drawing is letterboxed when the box is not 1000 by H)
+    const at = ev => { const p = new DOMPoint(ev.clientX, ev.clientY).matrixTransform(this.svg.getScreenCTM().inverse()); return this.toModel(p.x, p.y); };
+    // the ring is where the pointer is: no easing, no lag
     const move = ev => {
-      const [x, y] = at(ev);
-      if (!this.glide || !this.pos) return this.place(x, y);
-      const { x0, x1, y0, y1 } = this.ext; // the target stays on the map, or the ring would never arrive
-      this.target = this.toScreen(Math.min(x1, Math.max(x0, x)), Math.min(y1, Math.max(y0, y)));
-      if (!this.raf) { this.glideAt = performance.now(); this.raf = requestAnimationFrame(step); }
+      this.place(...at(ev));
+      if (this.still) return;
+      this.pts = [...(this.pts || []), this.toScreen(...this.pos).map(v => v.toFixed(1)).join(',')].slice(-24);
+      this.trail.setAttribute('points', this.pts.join(' '));
     };
     const end = () => {
       if (!this.dragging) return;
       this.dragging = false; this.svg.classList.remove('dragging');
-      if (this.raf) this.ending = true; else finish(); // the ring finishes its glide, then onEnd fires once
+      this.#settle(() => this.onEnd?.());
+      this.trailT = setTimeout(() => { this.pts = []; this.trail.setAttribute('points', ''); }, 600);
     };
     this.svg.addEventListener('pointerdown', ev => {
-      if (this.ending) finish(); // a new drag began while the last one was still settling
+      if (ev.button) return; // press anywhere with the main button or a finger: the ring jumps there and follows
       clearTimeout(this.trailT);
       this.svg.setPointerCapture(ev.pointerId); this.dragging = true; this.svg.classList.add('dragging'); this.onStart?.(); move(ev);
+      cancelAnimationFrame(this.settleRaf); // a settle still running gives way to the new press
+      this.#hover(null);
     });
     this.svg.addEventListener('pointermove', ev => {
       if (this.dragging) { move(ev); return; }
-      const dot = ev.target.closest?.('.dm-dot');
+      const hit = ev.target.closest?.('.dm-dot, .dm-pin'), dot = hit && this.dotById.get(hit.dataset.id); // a pin stands for its dot
       const p = dot && this.points.find(q => q.id === dot.dataset.id);
+      this.#hover(p ? p.id : null, dot);
       if (p) {
-        this.tip.textContent = `${nice(p.site).replace(/^./, c => c.toUpperCase())}: ${nice(p.pattern)}`;
-        this.tip.setAttribute('x', +dot.getAttribute('cx') + 8); this.tip.setAttribute('y', +dot.getAttribute('cy') - 8);
+        // a pin is one of the new surfaces: it names the pattern and no site
+        this.tip.textContent = hit.matches('.dm-pin') ? nice(p.pattern) : `${nice(p.site).replace(/^./, c => c.toUpperCase())}: ${nice(p.pattern)}`;
+        const right = +dot.getAttribute('cx') > 640; // past here the words would run off the map, so they sit left of the dot
+        this.tip.setAttribute('text-anchor', right ? 'end' : 'start');
+        this.tip.setAttribute('x', +dot.getAttribute('cx') + (right ? -8 : 8)); this.tip.setAttribute('y', +dot.getAttribute('cy') - 8);
       } else this.tip.textContent = '';
     });
     for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) this.svg.addEventListener(type, end);
+    this.svg.addEventListener('pointerleave', () => this.#hover(null));
     this.svg.addEventListener('keydown', ev => {
       const { x0, x1, y0, y1 } = this.ext;
       const step = { ArrowLeft: [-(x1 - x0) / 40, 0], ArrowRight: [(x1 - x0) / 40, 0], ArrowUp: [0, (y1 - y0) / 40], ArrowDown: [0, -(y1 - y0) / 40] }[ev.key];
