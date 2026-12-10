@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { approvalWords, Whyform, NEAREST, WALK, CROSS_LAYER, DRIVER_FOR, IMPACT, IMPACT_WALK } from '../../docs/js/engine.js';
+import { approvalWords, Whyform, NEAREST, WALK, CROSS_LAYER, DRIVER_FOR, IMPACT, IMPACT_WALK, runs } from '../../docs/js/engine.js';
 
 const root = new URL('../../', import.meta.url);
 const read = p => fs.readFileSync(new URL(p, root));
@@ -34,7 +34,13 @@ test('hook: once per query, exact text and params; none set changes nothing', as
 test('hook passed to load sees the load statements', async () => {
   let n = 0;
   await load({ onQuery: () => { n += 1; } });
-  assert.ok(n > 2);
+  assert.ok(n > 2 && n < 200, `${n} load statements`); // rels grouped by type and end labels, not one statement per interleaved run
+});
+
+test('runs groups interleaved keys only when asked', () => {
+  const key = x => x[0], row = x => x[1], items = [['a', 1], ['b', 2], ['a', 3]];
+  assert.deepEqual(runs(items, false, key, row), [['a', [1]], ['b', [2]], ['a', [3]]]);
+  assert.deepEqual(runs(items, true, key, row), [['a', [1, 3]], ['b', [2]]]);
 });
 
 test('act groups the queries inside it and returns the result', async () => {

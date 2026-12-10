@@ -124,14 +124,15 @@ export class Whyform {
     const wf = new Whyform(new RelateDb());
     wf.onQuery = onQuery; // set here to see the load's own statements too
     // onStep: awaited after every statement of the load, with the object the hook saw, so a page can draw between them
-    // Consecutive runs of one label (or one rel type + end labels) go in one UNWIND, keeping creation order.
-    for (const [labels, rows] of runs(graph.nodes, ([l]) => l.join(':'), ([, p]) => p)) {
+    // Consecutive runs of one label go in one UNWIND, keeping node creation order. Rels are grouped by type + end labels
+    // across the whole file (graph.json interleaves them per section): about 60 statements instead of 7,611.
+    for (const [labels, rows] of runs(graph.nodes, false, ([l]) => l.join(':'), ([, p]) => p)) {
       for (let i = 0; i < rows.length; i += BATCH) {
         wf.query(`UNWIND $r AS r CREATE (n:${labels}) SET n = r`, { r: rows.slice(i, i + BATCH) });
         if (onStep) await onStep(wf.last);
       }
     }
-    for (const [k, rows] of runs(graph.rels, ([t, a, b]) => [t, a.split('|')[0], b.split('|')[0]].join(' '),
+    for (const [k, rows] of runs(graph.rels, true, ([t, a, b]) => [t, a.split('|')[0], b.split('|')[0]].join(' '),
       ([, a, b, p]) => ({ a: a.slice(a.indexOf('|') + 1), b: b.slice(b.indexOf('|') + 1), p: p ?? {} }))) {
       const [type, la, lb] = k.split(' ');
       for (let i = 0; i < rows.length; i += BATCH) {
@@ -732,13 +733,15 @@ export class Whyform {
   }
 }
 
-// Split `items` into consecutive runs sharing keyOf(item): [[key, [rowOf(item), ...]], ...]
-function runs(items, keyOf, rowOf) {
-  const out = [];
+// Split `items` into consecutive runs sharing keyOf(item): [[key, [rowOf(item), ...]], ...]. all: one group per key,
+// in first-seen order, however the items interleave.
+export function runs(items, all, keyOf, rowOf) {
+  const out = [], seen = new Map();
   for (const it of items) {
     const k = keyOf(it);
-    if (!out.length || out[out.length - 1][0] !== k) out.push([k, []]);
-    out[out.length - 1][1].push(rowOf(it));
+    let g = all ? seen.get(k) : out.length && out[out.length - 1][0] === k ? out[out.length - 1] : null;
+    if (!g) { out.push(g = [k, []]); seen.set(k, g); }
+    g[1].push(rowOf(it));
   }
   return out;
 }
