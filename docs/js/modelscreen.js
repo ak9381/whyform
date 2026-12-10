@@ -1,7 +1,7 @@
 // The Model screen: the small linear model, run by hand, and Relate grounding what it says.
 // Encode: 25 switches go in, 2 numbers come out, the point moves. Decode: drag the point, 25 guesses come back. All of it is
 // computed in this tab from the loaded weights. For every point Relate answers one statement: the real sections nearest it, and their parts.
-import { onShow, P } from './show.js';
+import { onShow, P, OURS, SHOTS } from './show.js';
 import { loadModel, decode, encode, modelView, modelPhrase } from './model.js';
 import { DesignMap } from './map.js';
 import { fmtMs } from './hood.js';
@@ -98,8 +98,8 @@ if (typeof document !== 'undefined') onShow('model', async wf => {
     drawThread();
   };
   new ResizeObserver(drawPath).observe(path);
-  fetch('data/refshots/manifest.json').then(r => (r.ok ? r.json() : null)).then(j => { // real pages' screenshots, for the sections we hold one of
-    shots = new Map((j?.shots ?? []).map(s => [s.id, s]));
+  fetch(SHOTS).then(r => (r.ok ? r.json() : null)).then(j => { // real pages' screenshots (with ?ours=1 our own renders), for the sections we hold one of
+    shots = new Map((j?.shots ?? []).map(s => [s.id, { ...s, shot: s.shot ?? s.ours }]));
     // a section with a screenshot is pinned on the map when Relate returns it at its own point (several sections can share one point)
     map.setPins(pts.filter(p => shots.has(p.id) && nearest(wf, m, [p.x, p.y]).ids.includes(p.id)).map(p => ({ id: p.id, x: p.x, y: p.y, title: patternName(p.pattern),
       svg: `<image href="${shots.get(p.id).shot}" width="40" height="30" preserveAspectRatio="xMidYMin slice"/>` })));
@@ -130,10 +130,10 @@ if (typeof document !== 'undefined') onShow('model', async wf => {
       shown = near.ids.join();
       nearEl.replaceChildren(...near.ids.map((id, k) => {
         if (built.has(id)) return built.get(id); // a section met before keeps its picture: nothing is drawn or fetched twice
-        const pt = byId.get(id), shot = shots.get(id), li = make('li'), b = make('button', { type: 'button', className: 'md-pic', title: shot ? `${id} · ${shot.url} · captured ${shot.captured}` : id });
+        const pt = byId.get(id), shot = shots.get(id), li = make('li'), b = make('button', { type: 'button', className: 'md-pic', title: OURS ? (pt ? patternName(pt.pattern) : '') : shot ? `${id} · ${shot.url} · captured ${shot.captured}` : id });
         if (shot) b.append(make('img', { src: shot.shot, alt: '', className: 'shot' }));
         else b.append(make('img', { src: wireframeNode(near.sections[k], 160).url, alt: '' })); // the section as its picture, drawn from its breakdown in the graph
-        b.setAttribute('aria-label', `Load ${pt ? `${patternName(pt.pattern)}, ${nice(pt.site)}` : id}`);
+        b.setAttribute('aria-label', `Load ${pt ? `${patternName(pt.pattern)}${OURS ? '' : `, ${nice(pt.site)}`}` : OURS ? 'this section' : id}`);
         b.addEventListener('click', () => load(id));
         const all = [...new Set(near.sections[k].components.map(c => c.type))], ul = make('ul', { className: 'md-parts' });
         ul.append(...all.slice(0, MAX_PARTS).map(t => make('li', { textContent: nice(t) })));

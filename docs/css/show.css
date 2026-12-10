@@ -73,7 +73,10 @@
 #dragCanvas.sc { border-radius: 0; }
 #dragCanvas .sc-map > .sh-chip { position: absolute; top: 10px; left: 10px; background: var(--sc-bg); pointer-events: none; }
 #dragCanvas .sc-status { justify-content: flex-start; flex-wrap: wrap; }
-#dragCanvas .sc-status:has(.sc-state:not([hidden])) #dragLast { display: none; } /* the frame's numbers wait until the prompt has gone: one line at 375 */
+#dragLast { display: none; } /* the meter under the map counts the drag's queries; the ticker keeps its line and no second count */
+/* ?ours=1: the "Picked by" path names a reference site, so it is not shown */
+[data-ours] .sc-path { display: none; }
+[data-ours] .md-pic img.shot { object-fit: contain; } /* our renders are wide strips: whole, not a cropped middle */
 .sh-ticker { display: inline-flex; align-items: center; gap: 8px; padding: 4px 10px; border: 1px solid var(--sc-line); border-radius: 999px; font: 12px/1 var(--mono); color: var(--sc-ink); text-decoration: none; }
 .sh-ticker:hover { border-color: var(--sc-dim); }
 .sh-ticker svg { flex: none; }

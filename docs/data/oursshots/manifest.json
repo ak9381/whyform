@@ -1,0 +1,53 @@
+{
+ "note": "Our own renders of the picked patterns with the fictional Daybreak bar. The page reads this file in place of the screenshot manifest when it is opened with ?ours=1.",
+ "shots": [
+  {
+   "id": "glossier:4",
+   "ours": "data/oursshots/glossier-4.jpg"
+  },
+  {
+   "id": "glossier:3",
+   "ours": "data/oursshots/glossier-3.jpg"
+  },
+  {
+   "id": "glossier-cloud-paint:5",
+   "ours": "data/oursshots/glossier-cloud-paint-5.jpg"
+  },
+  {
+   "id": "glossier:14",
+   "ours": "data/oursshots/glossier-14.jpg"
+  },
+  {
+   "id": "glossier:13",
+   "ours": "data/oursshots/glossier-13.jpg"
+  },
+  {
+   "id": "mamaearth:3",
+   "ours": "data/oursshots/mamaearth-3.jpg"
+  },
+  {
+   "id": "mamaearth:12",
+   "ours": "data/oursshots/mamaearth-12.jpg"
+  },
+  {
+   "id": "sugar-cosmetics:3",
+   "ours": "data/oursshots/sugar-cosmetics-3.jpg"
+  },
+  {
+   "id": "allbirds:3",
+   "ours": "data/oursshots/allbirds-3.jpg"
+  },
+  {
+   "id": "bombay-shaving-company:9",
+   "ours": "data/oursshots/bombay-shaving-company-9.jpg"
+  },
+  {
+   "id": "boat:6",
+   "ours": "data/oursshots/boat-6.jpg"
+  },
+  {
+   "id": "masterclass:34",
+   "ours": "data/oursshots/masterclass-34.jpg"
+  }
+ ]
+}
