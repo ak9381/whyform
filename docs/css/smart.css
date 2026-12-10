@@ -52,8 +52,9 @@
 /* the page is shown small, so two or three sections are in view while the ring moves */
 .sc-body > .pg { margin-top: 6px; zoom: var(--sc-zoom, .6); }
 .sc-hot .sc-body > .pg { outline: 2px solid var(--sc-dim); outline-offset: 2px; }
-.sc-fade { animation: sc-fade .14s ease-out 1; }
-@keyframes sc-fade { from { opacity: .25; } }
+.sc-swap { animation: sc-swap .18s ease-out 1; }
+@keyframes sc-swap { from { opacity: .25; transform: translateY(6px); } }
+.sc-was { color: var(--sc-dim); font-style: normal; }
 .sc-foot { grid-column: 1 / -1; color: var(--sc-dim); padding-top: 12px; }
 
 @media (max-width: 900px) {
@@ -69,7 +70,7 @@
 }
 @media (max-width: 600px) { .sc-host { height: 240px; } }
 @media (prefers-reduced-motion: reduce) {
-  .sc-host.fresh .dm-halo, .sc-fade { animation: none; }
+  .sc-host.fresh .dm-halo, .sc-swap { animation: none; }
 }
 
 /* Redesign, 9 Dec: the path reads as steps, the changed section is marked in the ring's colour, dials read at a glance. */

@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { axisDial, techDial, gauge, wire, pathLines, liveLine, counted, statusLine, TEXT } from '../../docs/js/smart.js';
+import { axisDial, techDial, gauge, wire, pathLines, liveLine, counted, statusLine, diffSlots, changedLine, TEXT } from '../../docs/js/smart.js';
 import { Whyform } from '../../docs/js/engine.js';
 import { FAMILY, ease } from '../../docs/js/map.js';
 import { ratio } from '../../docs/js/palette.js';
@@ -85,6 +85,7 @@ test('copy: fixed strings, no dashes, the words a drag may use', () => {
     assert.doesNotMatch(t, /[\u2013\u2014]/, f);
     assert.doesNotMatch(t, /network|neural|\bdeep\b/i, f);
   }
+  for (const n of [1, 3]) { assert.match(changedLine(n), /^\d+ changed$/); assert.doesNotMatch(changedLine(n), /rewrit|[\u2013\u2014]/i); } // a drag changes layout, never the words
 });
 
 test('tokens: text colours reach 4.5:1 on the canvas ground', () => {
@@ -153,4 +154,13 @@ test('ease: moves toward the target, never past it, and arrives', () => {
   assert.ok(100 - x < 0.01);
   assert.equal(ease(5, 5, 16), 5);
   assert.equal(ease(0, 100, 0), 0);
+});
+
+test('diffSlots: only slots whose pattern changed, in order; nothing before a first frame', () => {
+  const a = { hero: { pattern: 'p1' }, proof: { pattern: 'p2' }, faq: { pattern: 'p3' } }, b = { hero: { pattern: 'p9' }, proof: { pattern: 'p2' }, diet: { pattern: 'p4' } };
+  assert.deepEqual(diffSlots(a, b, ['hero', 'proof', 'faq', 'diet']), [{ slot: 'hero', was: 'p1', now: 'p9' }]);
+  assert.deepEqual(diffSlots(null, b, ['hero']), []);
+});
+test('changedLine: nothing at zero, a count after', () => {
+  assert.equal(changedLine(0), ''); assert.equal(changedLine(1), '1 changed'); assert.equal(changedLine(3), '3 changed');
 });
