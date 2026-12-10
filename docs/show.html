@@ -129,33 +129,28 @@
   </section>
   <section data-screen="why" hidden>
     <header class="wy-head">
-      <h1 tabindex="-1">The graph ships with the page.</h1>
-      <p class="sh-chip">No account, no key, no backend</p>
-      <button class="pill small ghost" id="wyAgain" type="button">Run again</button>
+      <h1 tabindex="-1">Runs in this tab</h1>
+      <details class="wy-cy"><summary class="wy-btn" aria-label="Show the statement" title="Show the statement">{ }</summary><pre id="wyCy" class="mono"></pre></details>
+      <button class="wy-btn" id="wyNet" type="button" aria-pressed="true" aria-label="Network" title="Cuts the wire in the drawing and runs the queries again. To check for real, turn Wi-Fi off."></button>
+      <button class="wy-btn" id="wyAgain" type="button" aria-label="Run again" title="Run again"></button>
     </header>
-    <div class="wy-live">
-      <div class="wy-relate">
-        <b>Relate</b>
-        <span class="wy-box wy-tab">tab <span class="wy-box wy-in">graph</span></span>
-        <p class="wy-zero"><output id="wyReq" aria-live="off"></output> <span id="wyReqs"></span></p>
-        <p class="wy-meter"><span><output id="wyRuns" aria-live="off"></output> queries</span> <span><output id="wyMs" aria-live="off"></output> ms median</span>
-          <svg viewBox="0 0 120 20" width="120" height="20" aria-hidden="true"><path id="wySpark"/></svg> <span class="sh-chip" id="wyNet"></span></p>
+    <div class="wy-scene" id="wyScene">
+      <div class="wy-lane">
+        <div class="wy-tab"><i class="wy-pg"></i><i class="wy-dot"></i><span class="wy-g" id="wyG"><b>Relate</b></span></div>
+        <div class="wy-nums">
+          <p class="wy-zero"><output id="wyReq" aria-live="off"></output> requests</p>
+          <p class="wy-meter"><span><output id="wyRuns" aria-live="off"></output> queries</span> <span><output id="wyMs" aria-live="off"></output> ms</span>
+            <svg viewBox="0 0 120 20" width="120" height="20" aria-hidden="true"><path id="wySpark"/></svg></p>
+        </div>
       </div>
-      <ul id="wyLanes" aria-label="Server graph databases: the tab asks a server over the network"></ul>
-      <p class="sh-chip">Built for shared servers</p>
-    </div>
-    <div class="wy-vs">
-    <h2>Same answer</h2>
-    <table>
-      <thead><tr><td></td><th scope="col">Relate graph</th><th scope="col">Flat table</th></tr></thead>
-      <tbody id="wyVs"></tbody>
-    </table>
+      <div class="wy-lane" id="wyServer" role="img">
+        <div class="wy-tab"><i class="wy-pg"></i></div>
+        <div class="wy-wire" id="wyWire"><i class="wy-dot"></i></div>
+        <span class="wy-rack" id="wyRack"><b>Server</b></span>
+      </div>
     </div>
     <div class="wy-walk">
-      <ol id="wyFrom" aria-label="The product"></ol>
-      <ol id="wyUp" aria-label="What the new ingredient reaches"></ol>
-      <ol id="wyDown" aria-label="What reads the product's allergens"></ol>
-      <pre id="wyCy" class="mono" aria-label="The statement"></pre>
+      <div id="wyFork"></div>
     </div>
   </section>
 </main>

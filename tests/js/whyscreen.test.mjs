@@ -1,6 +1,6 @@
 import { test } from 'node:test'; import assert from 'node:assert/strict'; import fs from 'node:fs';
 import { Whyform } from '../../docs/js/engine.js';
-import { closure, pairs, flatAnswer, median, WHY_WALK, EVAL, LANES } from '../../docs/js/whyscreen.js';
+import { closure, pairs, flatAnswer, median, fork, WHY_WALK, LANES, NEEDS } from '../../docs/js/whyscreen.js';
 const root = new URL('../../', import.meta.url), read = p => fs.readFileSync(new URL(p, root));
 
 test('closure: every ancestor pair, a cycle does not hang, and the flat answer reads it', () => {
@@ -11,15 +11,20 @@ test('closure: every ancestor pair, a cycle does not hang, and the flat answer r
   assert.deepEqual(flatAnswer(c, [['c', 'milk']], 'nope'), []);
   assert.equal(median([3, 1, 2]), 2); assert.equal(median([]), 0);
 });
-test('the flat table gets milk too on the real graph; the eval numbers are the file\'s', () => {
+test('the flat table gets milk too on the real graph', () => {
   const g = JSON.parse(read('docs/data/graph.json')), ends = ([, a, b]) => [a.split('|')[1], b.split('|')[1]];
   const isa = g.rels.filter(([t]) => t === 'IS_A').map(ends), c = closure(isa);
   assert.deepEqual(flatAnswer(c, g.rels.filter(([t]) => t === 'CARRIES').map(ends), 'en:whey-protein-isolate'), ['en:milk']);
   assert.ok(pairs(c) > isa.length); // the flat table keeps more rows than the graph keeps edges
-  const t = JSON.parse(read('results/eval-heldout.json'));
-  assert.deepEqual([EVAL.edits, EVAL.graph, EVAL.flat], [t.counts.edits, t.totals.graph.M3, t.totals.recompute_flat.M3]);
-  assert.deepEqual([t.totals.graph.M1, t.totals.recompute_flat.M1], [0, 0]); // the tie the screen states
-  assert.equal(LANES.length, 3);
+  assert.equal(LANES.length, 3); assert.deepEqual(NEEDS, ['account', 'key', 'backend']); // the owner's list: no bill, no count
+});
+test('the strip: two words, a node per hop, a bar per line, and the sign is the comparison', () => {
+  const row = { path: ['en:whey-protein-isolate', 'en:whey-protein', 'en:milk-proteins', 'en:milk'], allergen: 'en:milk', lines: 8 };
+  const svg = fork(row, true, 'Daybreak <bar>'), shown = [...svg.matchAll(/<text[^>]*>([^<]*)<\/text>/g)].map(m => m[1]);
+  assert.deepEqual(shown, ['whey', 'milk', '=']);
+  assert.equal(svg.match(/r="9"/g).length, 3); assert.equal(svg.match(/<rect x="760"/g).length, 8);
+  assert.ok(svg.includes('Daybreak &lt;bar&gt;') && svg.includes('<title>whey protein</title>'));
+  assert.ok(fork(row, false).includes('>≠<') && !fork(row, false).includes('>=<')); // never drawn as equal when it is not
 });
 test('the walk: one read-only statement returns the path to milk, the recalls and what reads the fact', async () => {
   const wf = await Whyform.load({ graphJson: read('docs/data/graph.json').toString(), wasmBytes: read('docs/vendor/relate/relate_bg.wasm') });
