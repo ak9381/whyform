@@ -1,6 +1,6 @@
 // The Relate screen: one of two drawings (lenses) over a folded log of every statement of this tab. Graph: the whole
 // graph on a canvas, the sections Claude picked as pictures that open into their parts. Recipe: what Relate returned for the demo product.
-import { onShow, P, V, SWAP, BACK, pulse, design } from './show.js';
+import { onShow, P, V, SWAP, BACK, OURS, SHOTS, pulse, design } from './show.js';
 import { COUNT, RELATE, fmtMs } from './hood.js';
 import { barHeight } from './pulse.js';
 import { readScene, merge, ROUTE, REACH, COLORS, OTHER, keysOf, touched, drawResult, mark } from './resultgraph.js';
@@ -99,14 +99,14 @@ if (typeof document !== 'undefined') {
     const tags = () => { for (const e of box.querySelectorAll('#rcTags .sh-chip')) e.hidden = !page?.picks.length || !e.textContent; }; // no "picked by" chip unless a real run picked
     // The whole graph, read from Relate: on the first show of this lens, and again after any write (the screen's own swap, another screen's edit).
     const whole = () => {
-      if (!canvas) { canvas = mountCanvas(box, { wf, openPick, ours: new URLSearchParams(location.search).get('ours') === '1' }); if (shots) canvas.shots(shots); }
+      if (!canvas) { canvas = mountCanvas(box, { wf, openPick, ours: OURS, anon: OURS }); if (shots) canvas.shots(shots); }
       canvas.show(); tags();
       if (!stale) return;
       stale = false;
       canvas.load(wf.act('whole graph', () => readWhole(wf)), page.picks);
     };
     // The pictures are files, not graph: which sections have a screenshot, from where and when. Without it the wireframes stay.
-    fetch('data/refshots/manifest.json').then(r => (r.ok ? r.json() : null)).then(m => { shots = new Map((m?.shots ?? []).map(s => [s.id, s])); canvas?.shots(shots); tags(); }).catch(() => {});
+    fetch(SHOTS).then(r => (r.ok ? r.json() : null)).then(m => { shots = new Map((m?.shots ?? []).map(s => [s.id, s])); canvas?.shots(shots); tags(); }).catch(() => {});
     // The lens hides one drawing and shows the other; the log stays. Each is read again when it is switched to.
     const setLens = to => {
       if (to === lens) return;

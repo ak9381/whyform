@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import { Whyform } from '../../docs/js/engine.js';
 import { guard } from '../../docs/js/cyguard.js';
 import { readPicks, readSection } from '../../docs/js/refgraph.js';
-import { ALL_NODES, ALL_RELS, ONE, EMB_OF, EMB_ALL, LABEL_COLORS, REL_COLORS, REL_CHIPS, colorOf, relColor, tint, dayText, shotChip, shotLine, readWhole, legend, chipText, find, cardProps, partsOf, nice } from '../../docs/js/relatecanvas.js';
+import { ALL_NODES, ALL_RELS, ONE, EMB_OF, EMB_ALL, LABEL_COLORS, REL_COLORS, REL_CHIPS, colorOf, relColor, tint, dayText, shotChip, shotLine, readWhole, legend, chipText, find, cardProps, partsOf, nice, anonNames } from '../../docs/js/relatecanvas.js';
 const read = f => fs.readFileSync(new URL(`../../${f}`, import.meta.url));
 const src = f => read(`docs/js/${f}`).toString();
 
@@ -56,7 +56,7 @@ test('no section id, no typed timing, no brand and no pick claim in the Graph le
     assert.doesNotMatch(src(f), /['"][a-z0-9-]+:\d+['"]/, f);
     assert.doesNotMatch(src(f), /\d ms/, f);
   }
-  assert.doesNotMatch(src('relatecanvas.js'), /Picked by Claude|Neo4j/);
+  assert.doesNotMatch(src('relatecanvas.js'), /Picked by (Claude|the domain agent)|Neo4j/);
   assert.doesNotMatch(src('relatecanvas.js'), /graph\.json|fetch\(/); // the canvas reads Relate, never the file
 });
 
@@ -79,5 +79,27 @@ test('pictures: every pick has a screenshot and our own render on disk, small, a
   assert.equal(shotLine(undefined, false), '');
   assert.equal(relColor('NOPE'), '#8a8178');
   assert.equal(tint('#ff0080', 0.5), 'rgba(255,0,128,0.5)');
-  assert.match(src('relatescreen.js'), /fetch\('data\/refshots\/manifest\.json'\)/); // the only file the Graph lens reads, and it holds no graph
+  assert.match(src('relatescreen.js'), /fetch\(SHOTS\)/); // the only file the Graph lens reads, and it holds no graph
+  assert.match(src('show.js'), /SHOTS = `data\/\$\{OURS \? 'oursshots' : 'refshots'\}\/manifest\.json`/);
+});
+
+test('?ours=1: no reference screenshot is asked for and no reference site is named', () => {
+  const ref = JSON.parse(read('docs/data/refshots/manifest.json')), raw = read('docs/data/oursshots/manifest.json').toString(), ours = JSON.parse(raw);
+  assert.deepEqual(ours.shots, ref.shots.map(s => ({ id: s.id, ours: s.ours }))); // the same sections, our renders only
+  assert.doesNotMatch(raw, /refshots|https?:/);
+  // the flag is read once, in show.js; only that line names the screenshot folder
+  for (const f of fs.readdirSync(new URL('../../docs/js/', import.meta.url))) if (f !== 'show.js') assert.doesNotMatch(src(f), /refshots/, f);
+  assert.match(src('show.js'), /OURS = typeof location !== 'undefined' && new URLSearchParams\(location\.search\)\.get\('ours'\) === '1'/);
+  assert.match(src('show.js'), /toggleAttribute\('data-ours', OURS\)/);
+  assert.match(src('relatescreen.js'), /ours: OURS, anon: OURS/);
+  assert.match(src('modelscreen.js'), /fetch\(SHOTS\)/);
+  assert.match(src('modelscreen.js'), /shot: s\.shot \?\? s\.ours/); // pins and cards wear our render when there is no screenshot
+  assert.match(src('modelscreen.js'), /title: OURS \? \(pt \? patternName\(pt\.pattern\) : ''\)/);
+  assert.match(src('map.js'), /hasAttribute\('data-ours'\) \? nice\(p\.pattern\)/);
+  assert.match(read('docs/css/show.css').toString(), /\[data-ours\] \.sc-path \{ display: none; \}/);
+  assert.match(src('relatecanvas.js'), /modeEl\.hidden = !\[\.\.\.shots\.values\(\)\]\.some\(s => s\.shot\)/); // no screenshot, no Reference switch
+  const nodes = [{ label: 'Site', name: 'glossier' }, { label: 'Site', name: 'glossier cloud paint' }, { label: 'Section', name: 'glossier:4' }, { label: 'Section', name: 'glossier cloud paint:5' },
+    { label: 'Embedding', name: 'whyform latent us/glossier:4' }, { label: 'Product', name: 'glossier' }];
+  anonNames(nodes);
+  assert.deepEqual(nodes.map(n => n.name), ['site 1', 'site 2', 'site 1:4', 'site 2:5', 'whyform latent us/site 1:4', 'glossier']);
 });

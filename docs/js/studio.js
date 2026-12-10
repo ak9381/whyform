@@ -335,7 +335,7 @@ function startGraph1() {
   if (run) paintRun(run); else if (gate.plan) paintGate(); else paintBuilt();
   $('#graphWhy').classList.toggle('keep', Boolean(gate.plan) && !run); // an opened plan is the action on screen, not a detail
   // only a real, complete Claude run may say Claude planned it
-  $('#graphChip').textContent = (hostedText && hostedChip(run)) || (run && run.proposed_by === 'claude' && !run.fixture && !run.scripted ? 'Planned by Claude' : 'Built by our import script'); // #hosted: who planned it; else as pinned
+  $('#graphChip').textContent = (hostedText && hostedChip(run)) || (run && run.proposed_by === 'claude' && !run.fixture && !run.scripted ? 'Planned by the domain agent' : 'Built by our import script'); // #hosted: who planned it; else as pinned
   if (!run && gate.plan) $('#graphChip').textContent = gateChip(gateRun(), gate.plan); // an opened Claude plan with its run.json says so
   const tr = wf.query(TRACE, { p: pid() })[0]; // a true count, never "every fact"
   $('#graphTrace').textContent = traceLine(tr.sourced, tr.lines);

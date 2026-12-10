@@ -28,7 +28,7 @@ export function receipt(d) {
   const count = k => d.sources.filter(s => s.kind === k).length, ok = d.fetches.filter(f => f.status === 200).length, bad = d.fetches.filter(f => f.status !== 200);
   const n = count('imports');
   return [
-    ...d.calls.map(c => `call ${c.n}  ${c.model}  ${STEP[c.step] ?? c.step}  ${nf(c.input_tokens)} in · ${nf(c.output_tokens)} out · ${usd3(c.usd)} · ${c.seconds} s`),
+    ...d.calls.map(c => `call ${c.n}  ${String(c.model).replace(/^claude-/, '')}  ${STEP[c.step] ?? c.step}  ${nf(c.input_tokens)} in · ${nf(c.output_tokens)} out · ${usd3(c.usd)} · ${c.seconds} s`),
     `fetched ${d.fetches.length} ${plural(d.fetches.length, 'source')} · ${ok} ok${bad.length ? ` · ${bad.length} not found (${[...new Set(bad.map(f => bare(f.host)))].join(', ')})` : ''}`,
     `${d.sources.length} proposed · ${n} import data · ${count('reference')} reference only · ${count('not_found')} not found`,
     ...(sameAsPipeline(d) ? [`The ${n} that import are the same ${word(n).toLowerCase()} sources the fixed pipeline uses.`] : []),
@@ -52,8 +52,8 @@ export function replayText(d) {
   const own = ownerApprovals(d), when = day(d.recorded_at);
   return {
     banner: `Replay of a real plan, recorded ${when}. No model is called now.${own.length ? ` Decisions shown are the owner's, ${day(own.map(l => l.at).sort().at(-1))}.` : ''}`,
-    by: `Planned by Claude on ${when}`,
-    h1: own.length ? 'Check each source.' : 'Claude planned this.',
+    by: `Planned by the domain agent on ${when}`,
+    h1: own.length ? 'Check each source.' : 'The domain agent planned this.',
     l2: own.length ? 'Nothing loads without you.' : `${word(d.calls.length)} ${plural(d.calls.length, 'call')}. ${word(d.sources.length)} ${plural(d.sources.length, 'source')} proposed.`,
     revise: 'Revise works on a live run.',
     decide: own.length ? 'Decide yourself' : '',

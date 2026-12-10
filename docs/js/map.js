@@ -285,7 +285,7 @@ export class DesignMap {
       this.#hover(p ? p.id : null, dot);
       if (p) {
         // a pin is one of the new surfaces: it names the pattern and no site
-        this.tip.textContent = hit.matches('.dm-pin') ? nice(p.pattern) : `${nice(p.site).replace(/^./, c => c.toUpperCase())}: ${nice(p.pattern)}`;
+        this.tip.textContent = hit.matches('.dm-pin') || document.documentElement.hasAttribute('data-ours') ? nice(p.pattern) : `${nice(p.site).replace(/^./, c => c.toUpperCase())}: ${nice(p.pattern)}`;
         const right = +dot.getAttribute('cx') > 640; // past here the words would run off the map, so they sit left of the dot
         this.tip.setAttribute('text-anchor', right ? 'end' : 'start');
         this.tip.setAttribute('x', +dot.getAttribute('cx') + (right ? -8 : 8)); this.tip.setAttribute('y', +dot.getAttribute('cy') - 8);

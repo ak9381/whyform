@@ -22,8 +22,8 @@ const lines = receipt(D), flat = lines.map(l => l.replace(/ {2,}/g, ' '));
 // Task 76: each call to a tenth of a cent, so the two calls add up to the total on screen ($0.094 + $0.051 = $0.145), and the line says the meter rounds it.
 test('the receipt is the five proven lines of spec 8.3, to the digit', () => {
   assert.deepEqual(flat, [
-    'call 1 claude-opus-5-5 plan the needs 3,429 in · 4,028 out · $0.094 · 40 s',
-    'call 2 claude-sonnet-5-5 map the sources 11,758 in · 2,728 out · $0.051 · 17 s',
+    'call 1 opus-5-5 plan the needs 3,429 in · 4,028 out · $0.094 · 40 s',
+    'call 2 sonnet-5-5 map the sources 11,758 in · 2,728 out · $0.051 · 17 s',
     'fetched 10 sources · 8 ok · 2 not found (fda.gov)',
     '10 proposed · 3 import data · 5 reference only · 2 not found',
     'this run $0.145, rounded to $0.15 · all attempts $0.40',
@@ -54,7 +54,7 @@ test('cost and time are those of the ledger', { skip: !existsSync(LEDGER) && 'no
   const usd = n => `$${n.toFixed(2)}`, usd3 = n => `$${n.toFixed(3)}`, nf = n => n.toLocaleString('en-US'), STEP = ['plan the needs', 'map the sources'];
   mine.forEach((l, i) => {
     const held = ledger.find(x => x.id === l.id && x.status === 'reserved');
-    assert.equal(flat[i], `call ${i + 1} ${l.served_by} ${STEP[i]} ${nf(l.input_tokens)} in · ${nf(l.output_tokens)} out · ${usd3(l.usd)} · ${sec(held.at, l.at)} s`);
+    assert.equal(flat[i], `call ${i + 1} ${l.served_by.replace(/^claude-/, '')} ${STEP[i]} ${nf(l.input_tokens)} in · ${nf(l.output_tokens)} out · ${usd3(l.usd)} · ${sec(held.at, l.at)} s`);
   });
   const run = mine.reduce((a, l) => a + l.usd, 0), all = settled.reduce((a, l) => a + l.usd, 0);
   assert.equal(flat.at(-1), `this run ${usd3(run)}, rounded to ${usd(run)} · all attempts ${usd(all)}`);
@@ -90,7 +90,7 @@ test('replay text: Replay and the date, never "just now", "Live run", or the own
   const t = replayText(D);
   assert.equal(day(D.recorded_at), '8 Dec 2026');
   assert.deepEqual([t.banner, t.by, t.h1, t.l2, t.revise, t.decide], ['Replay of a real plan, recorded 8 Dec 2026. No model is called now.',
-    'Planned by Claude on 8 Dec 2026', 'Claude planned this.', 'Two calls. Ten sources proposed.', 'Revise works on a live run.', '']);
+    'Planned by the domain agent on 8 Dec 2026', 'The domain agent planned this.', 'Two calls. Ten sources proposed.', 'Revise works on a live run.', '']);
   const all = [...Object.values(t), ...lines, ...Object.values(TAG)].join('\n');
   assert.match(all, /Replay/);
   assert.doesNotMatch(all, /just now|Live run|[Oo]wner/); // "Live run" is the live chip; "a live run" in the revise line is not it
@@ -108,7 +108,7 @@ test('owner approvals: the banner line, the stamps and "Decide yourself"', () =>
     line('off-ingredients-taxonomy.mapping', 'approve', '2026-12-10T09:05:00Z', { kind: 'mapping' }), line('schema-offer', 'reject', '2026-12-09T09:06:00Z', { note: 'not needed' })] };
   const t = replayText(own);
   assert.equal(t.banner, "Replay of a real plan, recorded 8 Dec 2026. No model is called now. Decisions shown are the owner's, 10 Dec 2026.");
-  assert.deepEqual([t.h1, t.l2, t.decide, t.by], ['Check each source.', 'Nothing loads without you.', 'Decide yourself', 'Planned by Claude on 8 Dec 2026']);
+  assert.deepEqual([t.h1, t.l2, t.decide, t.by], ['Check each source.', 'Nothing loads without you.', 'Decide yourself', 'Planned by the domain agent on 8 Dec 2026']);
   assert.deepEqual(ownerApprovals(own).map(ownerStamp), ['Approved by the owner, 10 Dec 2026, 09:05 UTC', 'Set aside by the owner, 9 Dec 2026, 09:06 UTC']); // a later line wins; the banner carries the latest day
   assert.doesNotMatch(Object.values(t).join('\n'), /just now|Live run/);
 });
@@ -117,7 +117,7 @@ test('the page: no fake revision, "just now" only on a live run, nothing but num
   const js = read('docs/js/app.js'), html = read('docs/app.html');
   assert.doesNotMatch(js, /M\.revised|sample-plan-2|Revising the plan with your notes/);
   assert.equal(js.match(/just now/g).length, 2); // the live by line and its comment
-  assert.match(js, /rp \? rp\.by : run\.planner === 'mcp' \? planLabel\(\{\}, p\) : st\.watched && first \? 'Planned by Claude just now'/);
+  assert.match(js, /rp \? rp\.by : run\.planner === 'mcp' \? planLabel\(\{\}, p\) : st\.watched && first \? 'Planned by the domain agent just now'/);
   assert.doesNotMatch(html, /just now|Nothing here is live|Live run/);
   assert.match(js, /left: \{ revises: 0, asks: 0 \}/);
   assert.deepEqual(Object.keys(D), ['_note', 'brief', 'plan', 'ledger', 'models', 'load', 'recorded_at', 'calls', 'fetches', 'attempts_usd', 'sources', 'pipeline_sources']);

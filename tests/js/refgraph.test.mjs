@@ -57,16 +57,16 @@ test('readPicks: four graphs then the count, sorted by pos, a pattern on every p
 });
 
 test('pickedChip, pickedTitle: only a real Claude run says Claude', () => {
-  assert.equal(pickedChip(RUN), 'Picked by Claude, 10 Dec 2026'); assert.equal(pickedTitle(RUN), 'food-refs-001 · claude-sonnet-5-5');
-  assert.equal(pickedChip(RUN.properties), 'Picked by Claude, 10 Dec 2026');
-  assert.equal(pickedChip({ properties: { ...RUN.properties, started_at: '2026-12-10T23:59:59-05:00' } }), 'Picked by Claude, 11 Dec 2026'); // UTC date
+  assert.equal(pickedChip(RUN), 'Picked by the domain agent, 10 Dec 2026'); assert.equal(pickedTitle(RUN), 'food-refs-001 · sonnet-5-5');
+  assert.equal(pickedChip(RUN.properties), 'Picked by the domain agent, 10 Dec 2026');
+  assert.equal(pickedChip({ properties: { ...RUN.properties, started_at: '2026-12-10T23:59:59-05:00' } }), 'Picked by the domain agent, 11 Dec 2026'); // UTC date
   for (const bad of [{ scripted: true }, { fixture: 'food-001' }, { proposed_by: 'builder' }, { proposed_by: undefined }]) {
     const run = { properties: { ...RUN.properties, ...bad } };
     assert.equal(pickedChip(run), '', JSON.stringify(bad)); assert.equal(pickedTitle(run), '');
   }
   for (const no of [null, undefined, {}]) { assert.equal(pickedChip(no), ''); assert.equal(pickedTitle(no), ''); }
   assert.deepEqual(want, { section: null });
-  const said = fs.readdirSync(new URL('docs/js/', root)).filter(f => read(`docs/js/${f}`).includes('Picked by Claude'));
+  const said = fs.readdirSync(new URL('docs/js/', root)).filter(f => read(`docs/js/${f}`).includes('Picked by the domain agent'));
   assert.deepEqual(said, ['refgraph.js']); // the words live in one place
 });
 
@@ -76,7 +76,7 @@ test('the real graph: 12 picks of 1,776, each with a pattern and a reason, and a
   const { run, picks, n, graphs } = readPicks(wf);
   assert.deepEqual(seen, [PICKS, PICK_ELEMENTS, PICK_IMAGES, PICK_PATTERNS, BROKEN_DOWN]); // each one reaches the log
   assert.equal(picks.length, 12); assert.equal(n, 1776); assert.equal(graphs.length, 4);
-  assert.equal(run.properties.id, 'food-refs-001'); assert.equal(pickedChip(run), 'Picked by Claude, 10 Dec 2026');
+  assert.equal(run.properties.id, 'food-refs-001'); assert.equal(pickedChip(run), 'Picked by the domain agent, 10 Dec 2026');
   assert.deepEqual(picks.map(p => p.pos), [...picks.map(p => p.pos)].sort((a, b) => a - b));
   for (const p of picks) { assert.ok(p.pattern && p.why, p.id); assert.match(wireframe(p.section), /<\/svg>$/); }
   seen.length = 0;

@@ -69,7 +69,12 @@ export const partsOf = detail => [
 
 // box: #relCanvas. openPick(pick) asks Relate for one section and returns readSection's answer.
 // -> { load(data, picks), shots(map), show(), hide(), light(keys), clear(), pick(id) }
-export function mountCanvas(box, { wf, openPick, ours = false }) {
+// anon: no reference site is named. Each goes by a number, and so do its sections and their points.
+export const anonNames = nodes => {
+  const alias = new Map(nodes.filter(n => n.label === 'Site').map((n, i) => [n.name, `site ${i + 1}`]));
+  for (const n of nodes) if (['Site', 'Section', 'Embedding'].includes(n.label)) n.name = n.name.replace(/[^/:]+(?=:\d+$|$)/, s => alias.get(s) ?? s);
+};
+export function mountCanvas(box, { wf, openPick, ours = false, anon = false }) {
   const $ = s => box.querySelector(s), el = $('#rcGraph'), keyEl = $('#rcKey'), findEl = $('#rcFind'), hits = $('#rcHits'), cardEl = $('#rcCard'), relEl = $('#rcRels'), shotEl = $('#rcShot'), modeEl = $('#rcShots');
   const ink = '#1f1c19', sans = getComputedStyle(box).fontFamily, fg = new globalThis.ForceGraph(el);
   let data = { nodes: [], links: [], labels: [], rels: [] }, by = new Map(), adj = new Map(), inc = new Map(), pics = new Map(), shots = new Map();
@@ -226,7 +231,8 @@ export function mountCanvas(box, { wf, openPick, ours = false }) {
   const dress = () => {
     for (const p of pics.values()) { const s = shots.get(p.pick.id); p.ref = load1(s?.shot); p.ours = load1(s?.ours); }
     refBtn.setAttribute('aria-pressed', !ours); oursBtn.setAttribute('aria-pressed', ours);
-    modeEl.hidden = !shots.size; shotEl.textContent = shotChip(shots, ours);
+    modeEl.hidden = ![...shots.values()].some(s => s.shot); // no screenshot to switch to: no switch
+    shotEl.textContent = shotChip(shots, ours);
   };
   const setMode = to => { if (to === ours) return; ours = to; dress(); if (sel && pics.has(sel.id)) card(sel); redraw(); };
   refBtn.addEventListener('click', () => setMode(false)); oursBtn.addEventListener('click', () => setMode(true));
@@ -281,6 +287,7 @@ export function mountCanvas(box, { wf, openPick, ours = false }) {
   return {
     // New data keeps the places of the nodes it shares with the old, so a re-read after a write only settles.
     load(d, picks) {
+      if (anon) anonNames(d.nodes);
       pics = new Map(picks.map(p => [Number(p.key.slice(1)), { pick: p, img: Object.assign(new Image(), { onload: redraw, src: wireframeNode(p.section, 240).url }) }]));
       for (const n of d.nodes) { const o = by.get(n.id); if (o) { n.x = o.x; n.y = o.y; } }
       d.nodes.sort((a, b) => pics.has(a.id) - pics.has(b.id)); // pictures are painted last, over the dots

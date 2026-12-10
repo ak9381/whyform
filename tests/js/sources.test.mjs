@@ -34,15 +34,15 @@ test('sources: decisions follow the gate rules and export in its line format', (
 });
 
 test('sources: the chip follows proposed_by, and a scripted run is never owner-approved', () => {
-  assert.equal(proposedChip('claude'), 'Claude proposed');
+  assert.equal(proposedChip('claude'), 'Domain agent proposed');
   assert.equal(proposedChip('builder'), 'Builder proposed');
   assert.equal(proposedChip('claude', 'hand-written responses'), 'Hand-written fixture');
   assert.equal(runChip({ proposed_by: 'claude', planned_at: '2026-12-09T08:00:00Z', scripted: false }),
-    'Recorded run. Planned by Claude on 2026-12-09. Imported by deterministic tools. No model runs on this page.');
+    'Recorded run. Planned by the domain agent on 2026-12-09. Imported by deterministic tools. No model runs on this page.');
   assert.equal(runChip({ proposed_by: 'builder', scripted: false }), FALLBACK);
   const [run] = expected.run_evidence;
   assert.equal(run.scripted, true);
-  assert.doesNotMatch(runChip(run), /Planned by Claude|Owner/);
+  assert.doesNotMatch(runChip(run), /Planned by (Claude|the domain agent)|Owner/);
   for (const s of run.needs.flatMap(n => n.sources)) for (const d of s.decisions) assert.doesNotMatch(decisionLine(d), /Owner/);
   assert.equal(decisionLine({ by: 'owner', kind: 'source', decision: 'approve', at: '2026-12-09T08:00:00Z' }), 'Owner approved, 2026-12-09');
   assert.equal(decisionLine({ by: 'owner', kind: 'source', decision: 'reject', note: 'old data' }), 'Rejected: old data');
@@ -51,18 +51,20 @@ test('sources: the chip follows proposed_by, and a scripted run is never owner-a
 });
 
 test('sources: an opened plan is labelled by the gate.label rule, and never "Claude proposed" for a fixture or template', () => {
-  for (const c of expected.plan_labels) assert.equal(planLabel(c.run, { proposed_by: c.proposed_by }), c.out, JSON.stringify(c));
+  // the same rule as gate.label; the site says 'domain agent' where the builder's own label says Claude
+  const site = s => s.replace('by Claude', 'by the domain agent').replace('Claude', 'domain agent');
+  for (const c of expected.plan_labels) assert.equal(planLabel(c.run, { proposed_by: c.proposed_by }), site(c.out), JSON.stringify(c));
   const fixture = JSON.parse(read('tests/fixtures/run-loop/run.json'));
   const plan = JSON.parse(read('tests/fixtures/run-loop/plan.json'));
   assert.equal(plan.proposed_by, 'claude');
   assert.equal(sourceChip(fixture, plan, 'claude'), 'Hand-written fixture');
   assert.equal(sourceChip({ model_calls: 2 }, { proposed_by: 'builder' }, 'builder'), 'Builder proposed');
   assert.equal(sourceChip({ model_calls: 0 }, plan, 'claude'), 'Recorded');
-  assert.equal(sourceChip({ model_calls: 2 }, plan, 'claude'), 'Claude proposed');
-  assert.equal(sourceChip(null, plan, 'claude'), 'File says: claude');
-  assert.equal(openedLabel(null, plan), 'Plan file you opened. It says: proposed by claude. Not checked on this page.');
+  assert.equal(sourceChip({ model_calls: 2 }, plan, 'claude'), 'Domain agent proposed');
+  assert.equal(sourceChip(null, plan, 'claude'), 'File says: domain agent');
+  assert.equal(openedLabel(null, plan), 'Plan file you opened. It says: proposed by domain agent. Not checked on this page.');
   assert.match(openedLabel(fixture, plan), /hand-written fixture/);
-  assert.match(runChip({ fixture: 'x', scripted: false, proposed_by: 'claude' }), /^Hand-written fixture run, not a real Claude run\. No model/);
+  assert.match(runChip({ fixture: 'x', scripted: false, proposed_by: 'claude' }), /^Hand-written fixture run, not a real domain agent run\. No model/);
 });
 
 test('sources: a plan from the owner\'s own AI client says so, the same words as gate.label', () => {
@@ -80,11 +82,11 @@ const food = JSON.parse(read('tests/fixtures/food-001/plan.json'));
 
 test('gate chip: an opened Claude plan with its run.json says so; any other opened plan, and the judge path, keep the pinned chip', () => {
   const claude = { proposed_by: 'claude' };
-  assert.equal(gateChip({ model_calls: 2 }, claude), 'Planned by Claude in a recorded run');
+  assert.equal(gateChip({ model_calls: 2 }, claude), 'Planned by the domain agent in a recorded run');
   for (const [run, plan] of [[null, claude], [{ model_calls: 0 }, claude], [{ model_calls: 2, fixture: 'x' }, claude], [{ model_calls: 2, scripted: true }, claude],
     [{ model_calls: 2 }, { proposed_by: 'builder' }], [{ model_calls: 2 }, { proposed_by: 'client' }]]) assert.equal(gateChip(run, plan), 'Built by our import script', JSON.stringify([run, plan]));
   // with no plan opened the pinned expression alone decides; the gate chip is painted only for an opened plan and no run
-  assert.match(studioJs, /\(run && run\.proposed_by === 'claude' && !run\.fixture && !run\.scripted \? 'Planned by Claude' : 'Built by our import script'\);[^\n]*\n  if \(!run && gate\.plan\) \$\('#graphChip'\)\.textContent = gateChip\(gateRun\(\), gate\.plan\);/);
+  assert.match(studioJs, /\(run && run\.proposed_by === 'claude' && !run\.fixture && !run\.scripted \? 'Planned by the domain agent' : 'Built by our import script'\);[^\n]*\n  if \(!run && gate\.plan\) \$\('#graphChip'\)\.textContent = gateChip\(gateRun\(\), gate\.plan\);/);
   assert.match(String(read('docs/studio.html')), /<p class="chip-label" id="graphChip">Built by our import script<\/p>/);
 });
 

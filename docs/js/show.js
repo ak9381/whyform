@@ -7,6 +7,10 @@ import { renderAds, adStyle, DragMeter } from './ads.js';
 
 export const SCREENS = ['build', 'hood', 'drag', 'model'];
 export const P = 'daybreak-bar-us', V = 'allergy-parent';
+// ?ours=1, for the page's whole session (the screens switch by the hash, so the query stays): our own wireframes and
+// renders only. No reference screenshot is asked for and no reference site is named.
+export const OURS = typeof location !== 'undefined' && new URLSearchParams(location.search).get('ours') === '1';
+export const SHOTS = `data/${OURS ? 'oursshots' : 'refshots'}/manifest.json`; // which sections have a picture
 export const SWAP = { swap: 'en:pea-protein', with: 'en:whey-protein-isolate' }, BACK = { swap: SWAP.with, with: SWAP.swap };
 
 export const screenOf = hash => (SCREENS.includes(String(hash).slice(1)) ? String(hash).slice(1) : 'build');
@@ -45,6 +49,7 @@ function fire(again = false) {
 }
 
 if (typeof document !== 'undefined') {
+  document.documentElement.toggleAttribute('data-ours', OURS); // show.css hides the path lines; map.js drops the site from a dot's words
   const links = [...document.querySelectorAll('.sh-bar nav a')], say = document.getElementById('shSay'), bar = document.querySelector('.sh-load');
   const route = () => {
     const name = screenOf(location.hash);

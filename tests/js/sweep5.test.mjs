@@ -32,7 +32,7 @@ test('I1: with no builder run, the Graph step shows the 3 committed sources and 
   assert.match(t, /Open Food Facts ingredients taxonomy · ODbL 1\.0 · https:\/\/raw\.githubusercontent\.com/);
   assert.equal((t.match(/Pinned in the committed lock file, 2026-12-0\d\. Not a decision made in a builder run\./g) || []).length, 3);
   assert.match(t, /Imported 5,895 nodes and/);
-  assert.doesNotMatch(t, /Approve it|Nothing loads|Owner|Claude|[–—]/);
+  assert.doesNotMatch(t, /Approve it|Nothing loads|Owner|Claude|domain agent|[–—]/);
   assert.equal(BUILT_TITLE, 'What this graph was built from');
   assert.equal(FALLBACK, 'Built by our import script from source data.');
   assert.equal(PICK_LABEL, 'Have a builder run? Open its plan.json to approve it.');
@@ -40,7 +40,7 @@ test('I1: with no builder run, the Graph step shows the 3 committed sources and 
   assert.match(html, /<h2 class="why-h" id="graphHead">What this graph was built from<\/h2>/); // behind Why; the h1 is "Your domain graph"
   assert.match(html, /<h1 id="graphTitle" tabindex="-1">Your domain graph<\/h1>/);
   // the short chip says Claude only for a real, complete Claude run
-  assert.match(studio, /run && run\.proposed_by === 'claude' && !run\.fixture && !run\.scripted \? 'Planned by Claude' : 'Built by our import script'/);
+  assert.match(studio, /run && run\.proposed_by === 'claude' && !run\.fixture && !run\.scripted \? 'Planned by the domain agent' : 'Built by our import script'/);
   assert.doesNotMatch(html + studio, /Approve it|Nothing loads until you approve/);
   assert.match(studio, /if \(run\) paintRun\(run\); else if \(gate\.plan\) paintGate\(\); else paintBuilt\(\);/);
   assert.match(studio, /\$\('#graphLabel'\)\.textContent = FALLBACK;/);
@@ -51,10 +51,10 @@ test('hosted chip: at #hosted the Graph chip says who planned the run; off #host
   assert.equal(hostedChip({ proposed_by: 'client' }), 'Planned by your own AI client');
   // the #hosted Graph label shares the chip's rule: an unknown planner never reads "Planned by Claude"
   assert.match(studio, /\$\{hostedChip\(run\) \?\? 'Planner not recorded'\} on /);
-  assert.equal(hostedChip({ proposed_by: 'claude' }), 'Planned by Claude');
+  assert.equal(hostedChip({ proposed_by: 'claude' }), 'Planned by the domain agent');
   for (const r of [null, { proposed_by: 'builder' }, {}]) assert.equal(hostedChip(r), null);
   // only a graph handed over from app.html (hostedText) takes the hosted chip; otherwise the pinned expression decides
-  assert.match(studio, /\$\('#graphChip'\)\.textContent = \(hostedText && hostedChip\(run\)\) \|\| \(run && run\.proposed_by === 'claude' && !run\.fixture && !run\.scripted \? 'Planned by Claude' : 'Built by our import script'\);/);
+  assert.match(studio, /\$\('#graphChip'\)\.textContent = \(hostedText && hostedChip\(run\)\) \|\| \(run && run\.proposed_by === 'claude' && !run\.fixture && !run\.scripted \? 'Planned by the domain agent' : 'Built by our import script'\);/);
   assert.match(studio, /const given = hostedText = location\.hash === '#hosted' \? await takeGraph\(\) : null;/);
 });
 

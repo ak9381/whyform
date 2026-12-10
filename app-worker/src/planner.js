@@ -106,12 +106,12 @@ export class PlanFailed extends Error {}
 // One POST to the Claude API, as the Python SDK's beta client sends it: betas travel as a header.
 async function api(env, http, path, b) {
   const key = env.ANTHROPIC_API_KEY;
-  if (!key) throw new PlanFailed('The hosted Claude key is not set.');
+  if (!key) throw new PlanFailed('The hosted model key is not set.');
   const { betas, ...wire } = b;
   const headers = { 'x-api-key': key, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' };
   if (betas) headers['anthropic-beta'] = betas.join(',');
   const res = await http(`${API}/${path}?beta=true`, { method: 'POST', headers, body: JSON.stringify(wire) });
-  if (!res.ok) throw new PlanFailed(`The Claude API answered ${res.status}.`);
+  if (!res.ok) throw new PlanFailed(`The model API answered ${res.status}.`);
   return res.json();
 }
 

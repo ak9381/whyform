@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Whyform, plan a graph</title>
-<meta name="description" content="The hosted planner: Claude plans the sources for a food brand and you approve each one before anything loads. Live with an invite code. A replay of a real plan is here.">
+<meta name="description" content="The hosted planner: the domain agent plans the sources for a food brand and you approve each one before anything loads. Live with an invite code. A replay of a real plan is here.">
 <link rel="icon" href="img/mark.svg">
 <link rel="preload" href="fonts/bricolage-grotesque-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/fonts.css">
@@ -26,7 +26,7 @@
     <span class="sr-only" id="odoText"></span>
   </div>
   <span class="tray-at" id="trayAt"></span>
-  <a class="pill small ghost" href="#connect">Use your own Claude</a>
+  <a class="pill small ghost" href="#connect">Use your own agent</a>
 </header>
 <p class="sr-only" id="live" aria-live="polite"></p>
 
@@ -47,7 +47,7 @@
 
 <section class="stage" id="sBrief" hidden aria-labelledby="briefTitle">
   <p class="code-pill mono" id="codePill"></p>
-  <h1 id="briefTitle" tabindex="-1">What are you selling?<span class="l2">Claude finds the sources.</span></h1>
+  <h1 id="briefTitle" tabindex="-1">What are you selling?<span class="l2">The domain agent finds the sources.</span></h1>
   <form id="briefForm" class="brief" novalidate>
     <label class="f"><span>Product</span><input id="bSells" maxlength="80" placeholder="your product" autocomplete="off" required></label>
     <div class="f" role="group" aria-labelledby="mkLabel"><span id="mkLabel">Market</span>
@@ -64,7 +64,7 @@
 
 <section class="stage wide" id="sPlan" hidden aria-labelledby="planTitle">
   <div class="plan-head">
-    <h1 id="planTitle" tabindex="-1">Claude is planning.</h1>
+    <h1 id="planTitle" tabindex="-1">The domain agent is planning.</h1>
     <p class="by" id="planBy"></p>
     <p class="now" id="planNow"></p>
   </div>
@@ -81,9 +81,9 @@
       </details>
       <ol class="items" id="items" aria-label="Sources to check"></ol>
       <div class="human-box" id="humanBox" hidden><p class="soft small">One human check, then your verdicts are sent.</p><div class="human" id="humanApprove"></div></div>
-      <p class="revise" id="revise" hidden><span class="soft small">Set something aside? Claude can revise once.</span> <button class="pill small ghost" type="button" id="reviseBtn">Ask Claude to revise</button></p>
+      <p class="revise" id="revise" hidden><span class="soft small">Set something aside? The domain agent can revise once.</span> <button class="pill small ghost" type="button" id="reviseBtn">Ask the domain agent to revise</button></p>
     </div>
-    <div class="graph dots" id="graphBox"><svg id="graph" viewBox="0 0 1100 640" role="img" aria-label="Your graph, filling as Claude plans"></svg></div>
+    <div class="graph dots" id="graphBox"><svg id="graph" viewBox="0 0 1100 640" role="img" aria-label="Your graph, filling as the domain agent plans"></svg></div>
   </div>
   <div class="plan-foot" id="planFoot" hidden>
     <p class="judged"><span class="pips" id="pips" aria-hidden="true"></span><span class="mono" id="judged"></span><span class="hint" id="hint"></span></p>
@@ -94,14 +94,14 @@
 </main>
 
 <section class="connect" id="connect" aria-labelledby="connectTitle">
-  <h2 id="connectTitle">Use your own Claude.<span class="l2">You approve here.</span></h2>
+  <h2 id="connectTitle">Use your own agent.<span class="l2">You approve here.</span></h2>
   <p class="notlive wait-only"><b>Not live yet.</b> Goes live when the owner deploys it. The line below does not connect today.</p>
   <svg class="shake" id="shake" viewBox="0 0 560 90" aria-hidden="true">
     <line class="sh-base" x1="80" y1="40" x2="480" y2="40"/>
     <line class="sh-edge" id="shEdge" x1="80" y1="40" x2="480" y2="40"/>
     <circle class="sh-wait" cx="280" cy="40" r="5"/>
     <circle class="sh-node you" cx="80" cy="40" r="14"/><circle class="sh-node wf" cx="480" cy="40" r="14"/>
-    <text x="80" y="80" text-anchor="middle">Your Claude</text><text x="480" y="80" text-anchor="middle">Whyform</text>
+    <text x="80" y="80" text-anchor="middle">Your agent</text><text x="480" y="80" text-anchor="middle">Whyform</text>
   </svg>
   <div class="tabs" role="tablist" aria-label="Your client">
     <button class="pill small" role="tab" id="tabCode" aria-selected="true" aria-controls="panCode">Claude Code</button>
