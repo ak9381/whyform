@@ -606,7 +606,8 @@ class Sweep5(unittest.TestCase):
 
 class NightShow(unittest.TestCase):
     NEW = [('docs', 'show.html'), ('docs', 'css', 'show.css'), ('docs', 'js', 'show.js'), ('docs', 'js', 'grow.js'), ('docs', 'js', 'build.js'),
-           ('docs', 'js', 'pulse.js'), ('docs', 'js', 'relatescreen.js'), ('docs', 'js', 'resultgraph.js'), ('docs', 'js', 'modelscreen.js'), ('docs', 'css', 'fonts.css')]  # later tasks append their files
+           ('docs', 'js', 'pulse.js'), ('docs', 'js', 'relatescreen.js'), ('docs', 'js', 'resultgraph.js'), ('docs', 'js', 'modelscreen.js'), ('docs', 'css', 'fonts.css'),
+           ('docs', 'js', 'refgraph.js'), ('docs', 'js', 'refview.js'), ('docs', 'js', 'wireframe.js')]
 
     def test_fonts_are_ours_to_serve(self):
         for page in ('index.html', 'studio.html', 'app.html', 'show.html'):
@@ -666,6 +667,27 @@ class NightShow(unittest.TestCase):
         for s in ('Live · Relate, in this tab', 'Graph file from the fixed pipeline', 'Owner approval: not yet', 'Fictional brand, real ingredient data'):
             self.assertIn(s, html + js, s)
         self.assertIn("`Replay · Claude's plan, recorded ${day(d.recorded_at)}`", js)
+
+    def test_picks_are_honest(self):
+        js_dir = os.path.join(ROOT, 'docs', 'js')
+        said = []
+        for d, _, files in os.walk(os.path.join(ROOT, 'docs')):
+            for f in files:
+                if f.endswith(('.js', '.html', '.css', '.json')) and 'Picked by Claude' in read(os.path.relpath(os.path.join(d, f), ROOT)):
+                    said.append(os.path.relpath(os.path.join(d, f), js_dir))
+        self.assertEqual(said, ['refgraph.js'])  # one place builds the chip, and only from a real run
+        html = read('docs', 'show.html')
+        self.assertNotIn('Picked by', html)  # nothing static: no PICKED edge, no chip
+        self.assertNotRegex(html, r'(?i)\blive\b[^<]*\bpick')
+        for f in ('refview.js', 'build.js', 'smart.js', 'map.js'):
+            code = re.sub(r'//.*', '', read('docs', 'js', f))
+            self.assertNotRegex(code, r"""['"][a-z0-9-]+:\d+['"]""", f)  # no section id typed in: they come from the graph
+            self.assertNotRegex(code, r'\d(\.\d+)?\s?ms\b', f)  # no typed ms figure: timings are measured
+        # the picks chip and the Build plan chip are separate elements, and the picks chip carries run id and model in its title
+        build = read('docs', 'js', 'build.js')
+        self.assertIn('chip(pickedChip(run), pickedTitle(run))', build)
+        self.assertIn("$('#relBy').textContent = pickedChip(page.run); $('#relBy').title = pickedTitle(page.run);", read('docs', 'js', 'relatescreen.js'))
+        self.assertIn('refs: true', read('docs', 'js', 'show.js'))
 
     def test_relate_screen_is_a_graph_and_a_log(self):
         html = re.search(r'<section data-screen="hood".*?</section>', read('docs', 'show.html'), re.S).group(0)

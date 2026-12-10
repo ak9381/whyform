@@ -61,7 +61,7 @@ if (typeof document !== 'undefined') {
   };
   addEventListener('hashchange', route);
   addEventListener('keydown', e => {
-    if (e.metaKey || e.ctrlKey || e.altKey || e.target.closest?.('input, textarea, select, [contenteditable], .dm')) return;
+    if (e.metaKey || e.ctrlKey || e.altKey || e.target.closest?.('input, textarea, select, [contenteditable]')) return; // the map keeps focus after a drag and uses only the arrows, so the screen keys work from it
     const to = keyTarget(e.key, current);
     if (to) location.hash = to;
   });
@@ -71,7 +71,7 @@ if (typeof document !== 'undefined') {
     // the ring starts up and left of centre, as the landing does
     const pts = wf.act('open canvas', () => wf.sectionMap(wf.marketOf(P)));
     const span = (k, f) => { const v = pts.map(p => p[k]), lo = Math.min(...v); return lo + (Math.max(...v) - lo) * f; };
-    design = new SmartCanvas(host, { wf, pid: P, viewer: V, fill: true, pos: [span('x', matchMedia('(max-width: 600px)').matches ? 0.14 : 0.25), span('y', 0.8)],
+    design = new SmartCanvas(host, { wf, pid: P, viewer: V, fill: true, refs: true, pos: [span('x', matchMedia('(max-width: 600px)').matches ? 0.14 : 0.25), span('y', 0.8)],
       onDesign: ({ queries, relateMs }) => {
         ms.push(relateMs); if (ms.length > 60) ms.shift(); path.setAttribute('d', spark(ms));
         last.textContent = queries ? `${queries} ${queries === 1 ? 'query' : 'queries'} · ${relateMs.toFixed(1)} ms` : 'no query';

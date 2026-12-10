@@ -168,6 +168,7 @@ export class DesignMap {
       const y = cy + 8 * k + h > this.H - 4 ? cy - 26 * k - h : cy + 8 * k;
       const g = el('g', { transform: `translate(${Math.max(4, Math.min(cx + 8, 996 - w))},${Math.max(4, y)}) scale(${k})` }, this.card);
       g.innerHTML = svg;
+      this.svg.append(this.card); // on top of the axis words, which are drawn after it
       el('rect', { class: 'dm-card-frame', x: 0, y: 0, width: 160, height: 120, rx: 4 }, g);
     }, 120);
   }
@@ -217,7 +218,7 @@ export class DesignMap {
         const tx = +dot.getAttribute('cx'), ty = +dot.getAttribute('cy');
         const mx = (cx + tx) / 2, my = (cy + ty) / 2 - 30;
         el('path', { d: `M${cx},${cy} Q${mx},${my} ${tx},${ty}`, class: 'dm-string', ...(this.smart ? {} : { style: `stroke:${SLOT_COLOUR[slot] || 'var(--wf-ink)'}` }) }, this.gStrings);
-        if (i === 0) labels.push({ slot, pick, tx, ty });
+        if (i === 0 && pick.pattern) labels.push({ slot, pick, tx, ty }); // the Model screen's threads name no pattern: no label
       }
     }
     if (this.smart) { // the thread to each slot's nearest section ends in its family glyph; the names are beside the page
@@ -283,8 +284,11 @@ export class DesignMap {
       const p = dot && this.points.find(q => q.id === dot.dataset.id);
       this.#hover(p ? p.id : null, dot);
       if (p) {
-        this.tip.textContent = `${nice(p.site).replace(/^./, c => c.toUpperCase())}: ${nice(p.pattern)}`;
-        this.tip.setAttribute('x', +dot.getAttribute('cx') + 8); this.tip.setAttribute('y', +dot.getAttribute('cy') - 8);
+        // a pin is one of the new surfaces: it names the pattern and no site
+        this.tip.textContent = hit.matches('.dm-pin') ? nice(p.pattern) : `${nice(p.site).replace(/^./, c => c.toUpperCase())}: ${nice(p.pattern)}`;
+        const right = +dot.getAttribute('cx') > 640; // past here the words would run off the map, so they sit left of the dot
+        this.tip.setAttribute('text-anchor', right ? 'end' : 'start');
+        this.tip.setAttribute('x', +dot.getAttribute('cx') + (right ? -8 : 8)); this.tip.setAttribute('y', +dot.getAttribute('cy') - 8);
       } else this.tip.textContent = '';
     });
     for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) this.svg.addEventListener(type, end);
