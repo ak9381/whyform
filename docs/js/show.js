@@ -4,13 +4,13 @@ import { Growth } from './grow.js';
 import { SmartCanvas } from './smart.js';
 import { Pulse } from './pulse.js';
 
-export const SCREENS = ['build', 'hood', 'drag', 'model', 'why'];
+export const SCREENS = ['build', 'hood', 'drag', 'model'];
 export const P = 'daybreak-bar-us', V = 'allergy-parent';
 export const SWAP = { swap: 'en:pea-protein', with: 'en:whey-protein-isolate' }, BACK = { swap: SWAP.with, with: SWAP.swap };
 
 export const screenOf = hash => (SCREENS.includes(String(hash).slice(1)) ? String(hash).slice(1) : 'build');
 export function keyTarget(key, current) {
-  if (/^[1-5]$/.test(key)) return SCREENS[key - 1];
+  if (/^[1-4]$/.test(key)) return SCREENS[key - 1];
   const step = { '[': -1, ']': 1 }[key];
   return (step && SCREENS[SCREENS.indexOf(current) + step]) || null;
 }

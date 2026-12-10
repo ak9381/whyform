@@ -65,7 +65,7 @@ test('Build markup: Grow again, and the timer says what it counts', () => {
   const html = read('docs/show.html').toString(), sec = html.match(/<section data-screen="build".*?<\/section>/s)[0];
   assert.match(sec, /<button[^>]*id="shAgain"[^>]*>Grow again<\/button>/);
   assert.match(sec, /title="Time running the statements\. Pauses to paint are not counted\."/);
-  const css = read('docs/css/show.css').toString(), b3 = css.slice(css.indexOf('/* B3 */'), css.indexOf('/* ---------- Why Relate')); // the block ends where screen 5's begins
+  const css = read('docs/css/show.css').toString(), b3 = css.slice(css.indexOf('/* B3 */'));
   assert.ok(css.includes('/* B3 */'));
   for (const sel of b3.match(/^[^@{}\n][^{}\n]*(?=\{)/gm) ?? []) for (const one of sel.split(',')) assert.match(one, /\[data-screen="build"\]/, one); // scoped to Build
 });
