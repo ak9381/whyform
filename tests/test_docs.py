@@ -641,6 +641,15 @@ class NightShow(unittest.TestCase):
         self.assertIn('hoodCore', js)
         self.assertEqual(t.count('href="show.html#hood"'), 3)  # header, the swap row, and the footer (the header pair hides on a phone)
 
+    def test_studio_links_to_the_show(self):
+        t, js = read('docs', 'studio.html'), read('docs', 'js', 'studio.js')
+        self.assertIn('<a class="pill small ghost" href="show.html#hood">Under the hood</a>', t)
+        for gone in ('id="hoodHost"', 'id="hoodStatus"', 'id="hoodSlot"'):
+            self.assertNotIn(gone, t, gone)
+        self.assertNotIn('mountHood', js)
+        for gone in ('hood.toggle', 'hood.status', 'setSources'):
+            self.assertNotIn(gone, js, gone)
+
     def test_never_says(self):
         for path in self.NEW:
             t = read(*path)
