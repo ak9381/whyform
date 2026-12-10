@@ -1,28 +1,26 @@
-// The Relate screen: one log of every statement of this tab, beside one of two drawings (lenses). Page: the sections
-// Claude picked, as pictures that open into their components. Recipe: what Relate returned for the demo product.
+// The Relate screen: one of two drawings (lenses) over a folded log of every statement of this tab. Graph: the whole
+// graph on a canvas, the sections Claude picked as pictures that open into their parts. Recipe: what Relate returned for the demo product.
 import { onShow, P, V, SWAP, BACK, pulse, design } from './show.js';
 import { COUNT, RELATE, fmtMs } from './hood.js';
 import { barHeight } from './pulse.js';
 import { readScene, merge, ROUTE, REACH, COLORS, OTHER, keysOf, touched, drawResult, mark } from './resultgraph.js';
-import { readPicks, readSection, pickedChip, pickedTitle, REF_COLORS, FIELD, want } from './refgraph.js';
-import { W, H, drawPicks, drawField, openSection, closeSection, keysFor as partKeys, keyShape, markAll } from './refview.js';
+import { readPicks, readSection, pickedChip, pickedTitle, want } from './refgraph.js';
+import { readWhole, mountCanvas } from './relatecanvas.js';
 
 const num = v => Number(v).toLocaleString('en-US');
 export const strip = (counts, pulse) => [num(counts.nodes), num(counts.rels), num(pulse.total), fmtMs(pulse.last)];
 export const logText = t => String(t).replace(/\s+/g, ' ').trim();
-const MILK = 'en:milk', LINES = 80, APART = 140; // APART: the wait between two log lines in the Page lens
+const MILK = 'en:milk', LINES = 80;
 
 if (typeof document !== 'undefined') {
   const $ = s => document.querySelector(s), outs = [...document.querySelectorAll('#relStrip output')];
   const btn = $('#relSwap'), sec = $('[data-screen="hood"]'), svg = $('#relGraph'), log = $('#relLog'), key = $('#relKey');
-  const ref = $('#refGraph'), refKey = $('#refKey'), why = $('#relWhy'), [pageBtn, recipeBtn] = document.querySelectorAll('#relLens button');
-  const pageOnly = [ref, refKey, why, ...document.querySelectorAll('.sh-rel .rv-only')], still = matchMedia('(prefers-reduced-motion: reduce)');
+  const box = $('#relCanvas'), [graphBtn, recipeBtn] = document.querySelectorAll('#relLens button'), [lastText, lastMs] = $('#relLast').children;
   const barOf = new WeakMap(); // log line -> its statement
   let show = null;
   const first = wf => {
     let counts, scene = { nodes: [], rels: [] }, swapped = false, wrote = 0, timer = 0, raf = 0;
-    let lens = null, page = null, open = null, field = false; // page: what readPicks returned; open: the pick that is open
-    const vis = () => (lens === 'page' ? ref : svg); // the drawing on screen
+    let lens = null, page = null, canvas = null, stale = true; // page: what readPicks returned; stale: the canvas has not read the graph since a write
     const marks = { route: new Set(), hit: new Set() }, queue = []; // queue: statements (and drawings) waiting to be shown, in the order they ran
     // A line lights what its statement returned when this screen ran it, and otherwise the drawn nodes its parameters name.
     const keysFor = bar => bar.touch ?? touched(scene, bar.params);
@@ -34,6 +32,7 @@ if (typeof document !== 'undefined') {
       li.append(code, ms); barOf.set(li, bar);
       return li;
     };
+    const latest = bar => { lastText.textContent = bar ? logText(bar.text) : ''; lastMs.textContent = bar ? `${fmtMs(bar.ms)} ms` : ''; }; // the folded log shows its newest line
     // The big ms is the last statement that was not a count: counts are bookkeeping.
     const paint = () => { if (counts) strip(counts, { total: pulse.total, last: pulse.bars.findLast(b => b.text !== COUNT)?.ms ?? pulse.last }).forEach((t, i) => { outs[i].textContent = t; }); };
     const draw = () => { // the key first: on a phone it sits under the drawing, so its rows set the drawing's height
@@ -52,19 +51,18 @@ if (typeof document !== 'undefined') {
         while (log.children.length > LINES) log.lastChild.remove();
         const keys = keysFor(it);
         if (it.mark && swapped) { for (const k of keys) marks[it.mark].add(k); mark(svg, keys, it.mark); }
-        const on = vis();
-        mark(on, keys, 'ping');
-        setTimeout(() => mark(on, keys, 'ping', false), 800);
-        paint();
+        mark(svg, keys, 'ping');
+        setTimeout(() => mark(svg, keys, 'ping', false), 800);
+        latest(it); paint();
       }
-      if (queue.length) timer = setTimeout(step, lens === 'page' && !still.matches ? APART : Math.max(8, Math.min(40, 700 / queue.length)));
+      if (queue.length) timer = setTimeout(step, Math.max(8, Math.min(40, 700 / queue.length)));
     };
     const go = () => { if (!timer && queue.length) timer = setTimeout(step, 0); };
     pulse.onAdd = q => {
       if (sec.hidden) return; // a show reads the log again
       queue.push(pulse.bars.at(-1)); go();
       // a write (the swap, its undo) changes the counts: read them again once the writes pause
-      if (q.stats && Object.values(q.stats).some(Boolean)) { clearTimeout(wrote); wrote = setTimeout(count, 250); }
+      if (q.stats && Object.values(q.stats).some(Boolean)) { stale = true; clearTimeout(wrote); wrote = setTimeout(count, 250); }
     };
     const count = () => { counts = wf.act('count', () => wf.query(COUNT)[0]); };
     // The graph is read again: the scene's statements, and after a swap the route and what it reaches. Each statement's
@@ -81,52 +79,45 @@ if (typeof document !== 'undefined') {
       scene = merge(parts);
       queue.splice(at, 0, draw); go();
     };
-    // ---------- the Page lens ----------
-    // The svg scales a fixed box; --u scales its text back up, so names stay 14px on a projector.
-    const fit = () => { const s = Math.min(ref.clientWidth / W, ref.clientHeight / H); if (s > 0) ref.style.setProperty('--u', Math.min(1.5, 1 / s).toFixed(3)); };
-    const shut = () => { open = null; closeSection(ref); };
-    // Opening always asks Relate again: five statements, each with its own result graph to light.
+    // ---------- the Graph lens ----------
+    // Opening a picture always asks Relate again: five statements, each with its own result graph to light.
     const openPick = p => {
-      if (open === p) return shut();
-      const detail = wf.act('open section', () => readSection(wf, p.id)), sets = partKeys(detail);
-      pulse.bars.slice(-sets.length).forEach((b, i) => { b.touch = sets[i]; });
-      open = detail.section ? p : null;
-      openSection(ref, p, detail);
+      const detail = wf.act('open section', () => readSection(wf, p.id));
+      pulse.bars.slice(-detail.parts.length).forEach((b, i) => { b.touch = keysOf(detail.parts[i]); });
+      return detail;
     };
-    // The picks are read on every show; the tiles are drawn again only when the picks changed.
+    // The picks are read on every show.
     const readPage = () => {
       const got = wf.act('picks', () => readPicks(wf));
       pulse.bars.slice(-5).forEach((b, i) => { if (got.graphs[i]) b.touch = keysOf(got.graphs[i]); }); // the fifth is the count: it returns no graph
-      if (page && got.picks.map(p => p.key).join() === page.picks.map(p => p.key).join()) return;
-      page = got; open = null;
-      pageBtn.disabled = !page.picks.length;
-      if (!page.picks.length) return;
-      $('#relN').textContent = `${page.picks.length} of ${page.n.toLocaleString('en-US')} sections`;
+      if (page && got.picks.map(p => p.key).join() !== page.picks.map(p => p.key).join()) stale = true;
+      page = got;
+      $('#relN').textContent = page.picks.length ? `${page.picks.length} of ${page.n.toLocaleString('en-US')} sections` : '';
       $('#relBy').textContent = pickedChip(page.run); $('#relBy').title = pickedTitle(page.run);
-      refKey.replaceChildren(...Object.keys(REF_COLORS).map(l => { const li = document.createElement('li'); li.append(keyShape(l), l); return li; }));
-      drawPicks(ref, page.picks, { run: page.run, onOpen: i => openPick(page.picks[i]), onWhy: p => { why.textContent = p ? p.why : ''; } });
-      if (!field) { // once per page load: every broken-down section, as one faint path
-        field = true;
-        const all = wf.act('field', () => wf.graphOf(FIELD));
-        pulse.bars.at(-1).touch = new Set(['field']);
-        drawField(ref, all.nodes.length);
-      }
+      for (const e of box.querySelectorAll('#rcTags .sh-chip')) e.hidden = !page.picks.length || !e.textContent; // no "picked by" chip unless a real run picked
     };
-    // The lens hides one drawing and shows the other; neither is drawn again, and the log stays. Recipe is read again on each switch to it.
+    // The whole graph, read from Relate: on the first show of this lens, and again after any write (the screen's own swap, another screen's edit).
+    const whole = () => {
+      canvas ??= mountCanvas(box, { wf, openPick });
+      canvas.show();
+      if (!stale) return;
+      stale = false;
+      canvas.load(wf.act('whole graph', () => readWhole(wf)), page.picks);
+    };
+    // The lens hides one drawing and shows the other; the log stays. Each is read again when it is switched to.
     const setLens = to => {
-      if (to === lens || (to === 'page' && !page?.picks.length)) return;
+      if (to === lens) return;
       unlight();
       lens = to;
-      // by attribute: an svg element has no hidden property. No "picked by" chip unless a real run picked.
-      for (const e of pageOnly) e.toggleAttribute('hidden', to !== 'page' || (e.id === 'relBy' && !e.textContent));
-      for (const e of [svg, key, btn]) e.toggleAttribute('hidden', to === 'page');
-      pageBtn.setAttribute('aria-pressed', to === 'page'); recipeBtn.setAttribute('aria-pressed', to === 'recipe');
-      if (to === 'recipe') scan(); else fit();
+      box.hidden = to !== 'graph';
+      for (const e of [svg, key, btn]) e.toggleAttribute('hidden', to === 'graph'); // by attribute: an svg element has no hidden property
+      graphBtn.setAttribute('aria-pressed', to === 'graph'); recipeBtn.setAttribute('aria-pressed', to === 'recipe');
+      if (to === 'recipe') { canvas?.hide(); scan(); } else whole();
     };
-    pageBtn.addEventListener('click', () => setLens('page')); recipeBtn.addEventListener('click', () => setLens('recipe'));
+    graphBtn.addEventListener('click', () => setLens('graph')); recipeBtn.addEventListener('click', () => setLens('recipe'));
     addEventListener('keydown', e => {
       if (sec.hidden || e.metaKey || e.ctrlKey || e.altKey || e.target.closest?.('input, textarea, select')) return;
-      if (e.key === 'Escape') { if (lens === 'page' && open) shut(); } else if (/^p$/i.test(e.key)) setLens('page'); else if (/^r$/i.test(e.key)) setLens('recipe');
+      if (e.key === 'Escape') { if (lens === 'graph') canvas?.clear(); } else if (/^g$/i.test(e.key)) setLens('graph'); else if (/^r$/i.test(e.key)) setLens('recipe');
     });
 
     btn.addEventListener('click', () => {
@@ -143,13 +134,14 @@ if (typeof document !== 'undefined') {
       scan();
     });
     // Hover or focus a line: what it touched stays, the rest of the graph steps back.
-    const unlight = () => { for (const g of [svg, ref]) { g.classList.remove('dim'); for (const e of g.querySelectorAll('.lit')) e.classList.remove('lit'); } };
+    const unlight = () => { svg.classList.remove('dim'); for (const e of svg.querySelectorAll('.lit')) e.classList.remove('lit'); canvas?.light(null); };
     const light = e => {
       const bar = barOf.get(e.target.closest('li'));
       if (!bar) return;
       unlight();
-      const on = vis();
-      on.classList.toggle('dim', markAll(on, keysFor(bar), 'lit') > 0); // the rest steps back only when this lens drew something of it
+      if (lens === 'graph') return void canvas.light(keysFor(bar));
+      mark(svg, keysFor(bar), 'lit');
+      svg.classList.toggle('dim', !!svg.querySelector('.lit')); // the rest steps back only when this lens drew something of it
     };
     log.addEventListener('pointerover', light); log.addEventListener('focusin', light);
     log.addEventListener('pointerleave', unlight); log.addEventListener('focusout', unlight);
@@ -157,7 +149,7 @@ if (typeof document !== 'undefined') {
       const to = { ArrowDown: 'nextElementSibling', ArrowUp: 'previousElementSibling' }[e.key];
       if (to && e.target[to]) { e.preventDefault(); e.target[to].focus(); }
     });
-    addEventListener('resize', () => { if (!sec.hidden) { cancelAnimationFrame(raf); raf = requestAnimationFrame(lens === 'page' ? fit : draw); } });
+    addEventListener('resize', () => { if (!sec.hidden) { cancelAnimationFrame(raf); raf = requestAnimationFrame(lens === 'graph' ? canvas.size : draw); } });
     $('#relVer').textContent = RELATE;
     btn.disabled = false;
     // Every show: the log as the tab has it (other screens ran statements meanwhile), then the counts and the graph, read again.
@@ -165,11 +157,12 @@ if (typeof document !== 'undefined') {
       clearTimeout(timer); timer = 0; queue.length = 0;
       log.replaceChildren(...pulse.bars.slice(-LINES).reverse().map(line));
       count(); readPage();
-      if (!lens) setLens(page.picks.length ? 'page' : 'recipe'); else if (lens === 'recipe') scan();
       const p = want.section && page.picks.find(x => x.id === want.section); // Build asked for one section to be open
       want.section = null;
-      if (p) { setLens('page'); if (open !== p) openPick(p); }
-      paint();
+      if (!lens || p) setLens('graph');
+      if (lens === 'recipe') scan(); else whole();
+      if (p) canvas.pick(p.id);
+      latest(pulse.bars.at(-1)); paint();
     };
     show();
   };

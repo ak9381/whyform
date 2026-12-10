@@ -93,7 +93,7 @@
 } /* the sticky map, with its status row, is 46vh */
 
 /* Relate: one thin row, then the graph (70%) beside the statement log (30%), both to the bottom of the window */
-.sh [data-screen="hood"]:not([hidden]) { display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 7fr) minmax(0, 3fr); gap: 12px 16px; height: calc(100dvh - 48px); padding: 12px 20px 20px; }
+.sh [data-screen="hood"]:not([hidden]) { display: grid; grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); gap: 8px; height: calc(100dvh - 48px); padding: 10px 20px 12px; }
 .sh-rel { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; }
 .sh-rel h1 { margin: 0; font: 400 26px/1.1 var(--serif); }
 #relStrip { display: flex; flex-wrap: wrap; gap: 2px 18px; margin-right: auto; }
@@ -123,7 +123,7 @@
 @keyframes rg-flow { to { stroke-dashoffset: -13; } } /* the dashes run from each line's start node to its end node */
 #relGraph :is(g.route, g.hit) circle { stroke: var(--sc-hot); stroke-width: 3; }
 /* the log: one statement a line, newest on top, its ms also drawn as the bar under it; older lines fade */
-#relLog { min-height: 0; margin: 0; padding: 0; list-style: none; overflow-y: auto; border-top: 1px solid var(--sc-line); font: 12px/1.3 var(--mono); }
+#relLog { max-height: 30vh; margin: 0; padding: 0; list-style: none; overflow-y: auto; border-top: 1px solid var(--sc-line); font: 12px/1.3 var(--mono); }
 #relLog li { position: relative; display: flex; gap: 10px; padding: 7px 6px; border-bottom: 1px solid var(--sc-line); animation: rg-fade .3s both; }
 #relLog li::after { content: ''; position: absolute; left: 0; bottom: -1px; width: var(--w); height: 2px; background: var(--sc-dim); }
 #relLog li[data-mark]::after { background: var(--sc-hot); }
@@ -133,8 +133,7 @@
 #relLog li:nth-child(n+15) { opacity: .62; }
 #relLog li:hover, #relLog li:focus-visible { opacity: 1; background: #f4f1ed; outline-offset: -2px; }
 @media (max-width: 760px) { /* stacked: the graph, then the log */
-  .sh [data-screen="hood"]:not([hidden]) { grid-template: auto 56vh auto / minmax(0, 1fr); height: auto; padding: 12px; }
-  #relLog { max-height: 60vh; }
+  .sh [data-screen="hood"]:not([hidden]) { grid-template: auto 62vh auto / minmax(0, 1fr); height: auto; padding: 12px; }
   #relSwap { min-height: 44px; }
 }
 @media (prefers-reduced-motion: reduce) { #relGraph *, #relLog li { animation: none !important; } }
@@ -230,10 +229,10 @@
   .sh [data-screen="build"] #shPicks, .sh [data-screen="build"] #shPicks[data-rows] { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 /* B2 */
-/* Relate, Page lens: the picked sections as pictures that open into their parts. Text floors for a projector: names, keys and log 14px, chips 13px. */
+/* Relate, Graph lens: the whole graph on a white canvas, its controls laid over the corners. Text floors for a projector: keys and log 14px, chips 13px. */
 .sh [data-screen="hood"] [hidden] { display: none !important; }
 .sh [data-screen="hood"] .sh-rel { gap: 6px 10px; }
-.sh [data-screen="hood"] #relStrip { order: 9; flex-basis: 100%; margin: 0; }
+.sh [data-screen="hood"] #relStrip { margin: 0 0 0 8px; }
 .sh [data-screen="hood"] #relStrip p, .sh [data-screen="hood"] .sh-chip { font-size: 13px; white-space: nowrap; }
 .sh [data-screen="hood"] #relVer { margin-left: auto; }
 .sh [data-screen="hood"] #relLens { display: inline-flex; padding: 2px; border: 1px solid var(--sc-line); border-radius: 10px; }
@@ -241,11 +240,6 @@
 .sh [data-screen="hood"] #relLens button[aria-pressed="true"] { background: var(--sc-ink); color: var(--sc-bg); }
 .sh [data-screen="hood"] #relLens button:disabled { opacity: .45; cursor: default; }
 .sh [data-screen="hood"] #relStage { display: grid; grid-template: minmax(0, 1fr) auto auto / minmax(0, 1fr); }
-.sh [data-screen="hood"] #refGraph { grid-row: 1; display: block; width: 100%; height: 100%; min-height: 0; }
-.sh [data-screen="hood"] #relWhy { grid-row: 2; min-height: 22px; margin: 0; padding: 0 14px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font: 14px/22px var(--sans); color: var(--sc-dim); }
-.sh [data-screen="hood"] #refKey { grid-row: 3; display: flex; flex-wrap: wrap; gap: 2px 14px; margin: 0; padding: 2px 14px 8px; list-style: none; font: 14px/1.3 var(--sans); color: var(--sc-dim); }
-.sh [data-screen="hood"] #refKey li { display: flex; align-items: center; gap: 5px; }
-.sh [data-screen="hood"] #refKey svg { width: 15px; height: 15px; }
 .sh [data-screen="hood"] #relKey, .sh [data-screen="hood"] #relLog { font-size: 14px; }
 @media (max-width: 760px) { /* the key wraps on a phone: it goes under the drawing, not over its dots */
   .sh [data-screen="hood"] #relGraph { grid-row: 1; position: static; display: block; min-height: 0; }
@@ -254,32 +248,46 @@
 .sh [data-screen="hood"] #relGraph text { font-size: 14px; }
 .sh [data-screen="hood"] #relLog code { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; white-space: normal; overflow-wrap: anywhere; text-overflow: clip; }
 .sh [data-screen="hood"] #relLog span { font-size: 13px; }
-.sh [data-screen="hood"] #refGraph text { font: 500 calc(14px * var(--u, 1))/1 var(--mono); fill: var(--sc-ink); dominant-baseline: central; paint-order: stroke; stroke: var(--sc-bg); stroke-width: 4px; stroke-linejoin: round; pointer-events: none; }
-.sh [data-screen="hood"] #refGraph text.rv-cnt { font: 600 calc(13px * var(--u, 1))/1 var(--sans); fill: var(--sc-bg); stroke: none; text-anchor: middle; }
-.sh [data-screen="hood"] .rv-edge { fill: none; stroke-width: 1.5; }
-.sh [data-screen="hood"] .rv-tile { cursor: pointer; outline: none; transform-origin: 0 0; transition: opacity .15s, transform .32s cubic-bezier(.2, .8, .2, 1); }
-.sh [data-screen="hood"] .rv-frame { fill: none; stroke: #87489c; stroke-width: 1.5; vector-effect: non-scaling-stroke; }
-.sh [data-screen="hood"] .rv-tile:hover .rv-frame, .sh [data-screen="hood"] .rv-tile:focus-visible .rv-frame { stroke-width: 3; }
-.sh [data-screen="hood"] .rv-tile.on .rv-frame { stroke-width: 3.5; }
-.sh [data-screen="hood"] .rv-plus circle { fill: #87489c; }
-.sh [data-screen="hood"] .rv-plus path { stroke: var(--sc-bg); stroke-width: 1.8; stroke-linecap: round; }
-.sh [data-screen="hood"] .rv-tile.on .rv-plus .v { display: none; }
-.sh [data-screen="hood"] #refGraph [data-k] { transition: opacity .15s; }
-.sh [data-screen="hood"] #refGraph.dim [data-k]:not(.lit) { opacity: .1; }
-.sh [data-screen="hood"] .rv-n { outline: none; }
-.sh [data-screen="hood"] .rv-n:focus-visible > :first-child { stroke: var(--sc-ink); stroke-width: 2.5; }
-.sh [data-screen="hood"] .rv-src { fill: none; stroke: #1d5fd0; stroke-width: 2; opacity: 0; pointer-events: none; transition: opacity .12s; }
-.sh [data-screen="hood"] .rv-n:hover + .rv-src, .sh [data-screen="hood"] .rv-n:focus + .rv-src { opacity: 1; }
-.sh [data-screen="hood"] .rv-pop { transform-box: fill-box; transform-origin: center; animation: rv-pop .3s cubic-bezier(.2, .9, .3, 1.2) both; animation-delay: calc(var(--i, 0) * 45ms + 180ms); }
-.sh [data-screen="hood"] .rv-fade { animation: rg-fade .35s ease-out both; animation-delay: calc(var(--i, 0) * 45ms + 120ms); }
-.sh [data-screen="hood"] .rv-zoom { transform-box: fill-box; transform-origin: left center; animation: rv-zoom .28s cubic-bezier(.2, .8, .2, 1) both; }
-@keyframes rv-pop { from { transform: scale(.2); opacity: 0; } }
-@keyframes rv-zoom { from { transform: scale(.3); opacity: 0; } }
-@media (prefers-reduced-motion: reduce) {
-  .sh [data-screen="hood"] :is(.rv-pop, .rv-fade, .rv-zoom) { animation: none; }
-  .sh [data-screen="hood"] :is(.rv-tile, .rv-src), .sh [data-screen="hood"] #refGraph [data-k] { transition: none; }
-}
-.sh [data-screen="hood"] #refGraph [data-k="field"].lit { opacity: .6; }
+.sh [data-screen="hood"] .sh-rel h1 { font-size: 22px; white-space: nowrap; }
+.sh [data-screen="hood"] #relStage { background: #fff; }
+#relCanvas { position: absolute; inset: 0; --rc-shadow: 0 1px 2px rgb(31 28 25 / .08), 0 4px 14px rgb(31 28 25 / .06); }
+#rcGraph { position: absolute; inset: 0; }
+#rcGraph .float-tooltip-kap { font: 500 13px/1.3 var(--sans); padding: 4px 8px; border-radius: 6px; background: var(--sc-ink); color: #fff; }
+#rcSearch { position: absolute; left: 12px; top: 12px; display: flex; align-items: center; width: min(280px, calc(100% - 24px)); border: 1px solid var(--sc-line); border-radius: 10px; background: #fff; box-shadow: var(--rc-shadow); }
+#rcSearch:focus-within { border-color: var(--sc-ink); }
+#rcFind { flex: 1; min-width: 0; padding: 9px 12px; border: 0; outline: 0; background: none; font: 15px/1.2 var(--sans); color: var(--sc-ink); }
+#rcHits { padding-right: 12px; font: 13px/1 var(--mono); color: var(--sc-dim); font-variant-numeric: tabular-nums; }
+#rcKey { position: absolute; right: 12px; top: 12px; display: flex; flex-direction: column; align-items: flex-end; gap: 5px; margin: 0; padding: 0; list-style: none; }
+#rcKey button { display: flex; align-items: center; gap: 7px; padding: 5px 10px; border: 1px solid var(--sc-line); border-radius: 8px; background: #fff; box-shadow: var(--rc-shadow); font: 500 13px/1.2 var(--sans); font-variant-numeric: tabular-nums; color: var(--sc-ink); cursor: pointer; white-space: nowrap; }
+#rcKey button::before { content: ''; width: 10px; height: 10px; border-radius: 50%; background: var(--c); }
+#rcKey button:hover { border-color: var(--sc-ink); }
+#rcKey button[aria-pressed="false"] { color: var(--sc-dim); box-shadow: none; background: #f6f5f3; }
+#rcKey button[aria-pressed="false"]::before { background: none; box-shadow: inset 0 0 0 1.5px var(--c); }
+#rcZoom { position: absolute; right: 12px; bottom: 12px; display: flex; flex-direction: column; border: 1px solid var(--sc-line); border-radius: 10px; background: #fff; box-shadow: var(--rc-shadow); overflow: hidden; }
+#rcZoom button { display: grid; place-items: center; width: 36px; height: 34px; border: 0; background: none; color: var(--sc-ink); cursor: pointer; }
+#rcZoom button + button { border-top: 1px solid var(--sc-line); }
+#rcZoom button:hover { background: #f4f1ed; }
+#rcZoom path { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+#rcTags { position: absolute; left: 12px; bottom: 12px; display: flex; flex-wrap: wrap; gap: 6px; max-width: calc(100% - 80px); }
+#rcTags .sh-chip { background: #fff; }
+#rcCard { position: absolute; left: 12px; top: 64px; width: min(260px, calc(100% - 24px)); max-height: calc(100% - 130px); overflow: auto; padding: 12px 14px; border: 1px solid var(--sc-line); border-radius: 12px; background: #fff; box-shadow: var(--rc-shadow); }
+#rcCard > * { margin: 0; }
+#rcCard .rc-l { display: flex; align-items: center; gap: 6px; font: 500 13px/1.2 var(--sans); color: var(--sc-dim); }
+#rcCard .rc-l::before { content: ''; width: 10px; height: 10px; border-radius: 50%; background: var(--c); }
+#rcCard strong { display: block; margin-top: 4px; font: 600 16px/1.25 var(--sans); overflow-wrap: anywhere; }
+#rcCard dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 3px 12px; margin-top: 8px; font: 13px/1.3 var(--sans); }
+#rcCard dl:empty { display: none; }
+#rcCard dt { color: var(--sc-dim); }
+#rcCard dd { margin: 0; overflow-wrap: anywhere; }
+#rcCard .rc-why { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--sc-line); font: 13px/1.4 var(--sans); color: var(--sc-dim); }
+#relLogBox { min-width: 0; border: 1px solid var(--sc-line); border-radius: 10px; }
+#relLast { display: flex; align-items: center; gap: 10px; padding: 6px 12px; font: 13px/1.3 var(--mono); cursor: pointer; list-style: none; }
+#relLast::-webkit-details-marker { display: none; }
+#relLast::before { content: ''; flex: none; width: 7px; height: 7px; border: solid var(--sc-dim); border-width: 0 1.5px 1.5px 0; transform: rotate(-45deg); }
+#relLogBox[open] #relLast::before { transform: rotate(45deg); }
+#relLast code { flex: 1; min-width: 0; font: inherit; color: var(--sc-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#relLast span { flex: none; color: var(--sc-ink); font-variant-numeric: tabular-nums; }
+@media (max-width: 760px) { #rcKey button { padding: 3px 8px; font-size: 12px; } #rcKey { top: 60px; } #rcCard { top: auto; bottom: 48px; max-height: 40%; } }
 /* B3 */
 /* Build ends with the sections Claude picked: a tray of wireframe tiles under the graph, each a link into Relate */
 [data-screen="build"] .sh-tags, [data-screen="build"] .sh-foot { align-self: stretch; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }

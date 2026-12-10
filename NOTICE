@@ -55,3 +55,7 @@ palette code reused here, as of commit d5b077c, under the Apache License, Versio
 part of that project is licensed by this notice.
 
 Relate (relate-db) is Apache-2.0 software by Neo4j, Inc., used as a dependency, not redistributed.
+
+force-graph 1.52.1 (docs/vendor/force-graph/force-graph.min.js) is MIT software, copyright (c) 2018 Vasco Asturiano,
+redistributed unmodified with its licence in docs/vendor/force-graph/LICENSE. Its bundle includes d3 modules
+(ISC and BSD-3-Clause, Mike Bostock).

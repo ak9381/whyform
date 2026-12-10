@@ -607,7 +607,7 @@ class Sweep5(unittest.TestCase):
 class NightShow(unittest.TestCase):
     NEW = [('docs', 'show.html'), ('docs', 'css', 'show.css'), ('docs', 'js', 'show.js'), ('docs', 'js', 'grow.js'), ('docs', 'js', 'build.js'),
            ('docs', 'js', 'pulse.js'), ('docs', 'js', 'relatescreen.js'), ('docs', 'js', 'resultgraph.js'), ('docs', 'js', 'modelscreen.js'), ('docs', 'css', 'fonts.css'),
-           ('docs', 'js', 'refgraph.js'), ('docs', 'js', 'refview.js'), ('docs', 'js', 'wireframe.js')]
+           ('docs', 'js', 'refgraph.js'), ('docs', 'js', 'relatecanvas.js'), ('docs', 'js', 'wireframe.js')]
 
     def test_fonts_are_ours_to_serve(self):
         for page in ('index.html', 'studio.html', 'app.html', 'show.html'):
@@ -654,6 +654,10 @@ class NightShow(unittest.TestCase):
     def test_never_says(self):
         for path in self.NEW:
             t = read(*path)
+            if path[-1] == 'show.html':  # the owner's title for the Relate screen, as plain text, once; no logo, no other mention
+                self.assertEqual(t.count('Neo4j'), 1)
+                self.assertNotRegex(t, r'(?i)neo4j[^"<]*\.(svg|png|jpg|webp|ico)|(?i:endorsed|partner|official|certified|powered by)')
+                t = t.replace('<h1 tabindex="-1">Neo4j Relate · live graph</h1>', '', 1)
             self.assertNotIn('Neo4j', t, path)
             self.assertNotRegex(t, '[–—]', path)
             if path[-1] == 'build.js':  # Task 5B: the three live chips live in LIVE_TEXT and nowhere else
@@ -679,7 +683,7 @@ class NightShow(unittest.TestCase):
         html = read('docs', 'show.html')
         self.assertNotIn('Picked by', html)  # nothing static: no PICKED edge, no chip
         self.assertNotRegex(html, r'(?i)\blive\b[^<]*\bpick')
-        for f in ('refview.js', 'build.js', 'smart.js', 'map.js'):
+        for f in ('relatecanvas.js', 'relatescreen.js', 'build.js', 'smart.js', 'map.js'):
             code = re.sub(r'//.*', '', read('docs', 'js', f))
             self.assertNotRegex(code, r"""['"][a-z0-9-]+:\d+['"]""", f)  # no section id typed in: they come from the graph
             self.assertNotRegex(code, r'\d(\.\d+)?\s?ms\b', f)  # no typed ms figure: timings are measured
@@ -691,10 +695,14 @@ class NightShow(unittest.TestCase):
 
     def test_relate_screen_is_a_graph_and_a_log(self):
         html = re.search(r'<section data-screen="hood".*?</section>', read('docs', 'show.html'), re.S).group(0)
-        for s in ('id="relGraph"', 'id="relLog"', 'id="relKey"', 'id="relStrip"', 'id="relVer"', 'Swap pea for whey'):
+        for s in ('id="relGraph"', 'id="relLog"', 'id="relKey"', 'id="relStrip"', 'id="relVer"', 'Swap pea for whey', 'id="rcGraph"', 'id="rcKey"', 'id="rcFind"', '>Structure only<'):
             self.assertIn(s, html, s)
         self.assertNotIn('relHood', html)
-        self.assertLessEqual(len(re.sub(r'<[^>]+>', ' ', html).split()), 14)  # a title, four units, the button: no sentence
+        self.assertLessEqual(len(re.sub(r'<[^>]+>', ' ', html).split()), 17)  # the title, two lenses, four units, one chip, the button: no sentence
+        self.assertLess(html.index('id="relStage"'), html.index('<details id="relLogBox">'))  # the log is folded under the graph
+        self.assertNotIn('<details id="relLogBox" open', html)
+        self.assertNotRegex(read('docs', 'show.html'), r'<script[^>]+src="https?:')  # the canvas library is ours to serve
+        self.assertIn('licensed MIT', read('docs', 'vendor', 'force-graph', 'LICENSE-NOTE.md'))
         self.assertNotIn('mountHood', read('docs', 'js', 'relatescreen.js'))
 
     def test_live_claims_are_gated(self):

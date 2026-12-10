@@ -72,11 +72,8 @@
   </section>
   <section data-screen="hood" hidden>
     <header class="sh-rel">
-      <h1 tabindex="-1">Relate, live.</h1>
-      <div id="relLens" role="group" aria-label="Lens"><button type="button" aria-pressed="false" disabled>Page</button><button type="button" aria-pressed="true">Recipe</button></div>
-      <p class="sh-chip rv-only" id="relN" hidden></p>
-      <p class="sh-chip rv-only" hidden>Structure only</p>
-      <p class="sh-chip rv-only" id="relBy" hidden></p>
+      <h1 tabindex="-1">Neo4j Relate · live graph</h1>
+      <div id="relLens" role="group" aria-label="Lens"><button type="button" aria-pressed="false">Graph</button><button type="button" aria-pressed="true">Recipe</button></div>
       <div id="relStrip">
         <p><output aria-live="off"></output> nodes</p>
         <p><output aria-live="off"></output> relationships</p>
@@ -87,13 +84,21 @@
       <button id="relSwap" class="pill" type="button" disabled>Swap pea for whey</button>
     </header>
     <div id="relStage">
-      <svg id="refGraph" role="img" aria-label="The sections Claude picked. Open one to see its components." hidden></svg>
-      <ul id="refKey" aria-label="Node labels" hidden></ul>
-      <p id="relWhy" role="status" hidden></p>
+      <div id="relCanvas" hidden>
+        <div id="rcGraph" role="img" aria-label="The whole graph, read from Relate. Dots are nodes, coloured by label. The pictures are the sections Claude picked."></div>
+        <label id="rcSearch"><input id="rcFind" type="search" placeholder="Try whey" aria-label="Search the graph" autocomplete="off" spellcheck="false"><output id="rcHits" aria-live="polite"></output></label>
+        <ul id="rcKey" aria-label="Labels, shown of total. Press one to hide or show it."></ul>
+        <div id="rcZoom"><button type="button" aria-label="Zoom in"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg></button><button type="button" aria-label="Zoom out"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3 8h10"/></svg></button><button type="button" aria-label="Fit the graph"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"/></svg></button></div>
+        <aside id="rcCard" aria-live="polite" hidden></aside>
+        <div id="rcTags"><p class="sh-chip" id="relN" hidden></p><p class="sh-chip" hidden>Structure only</p><p class="sh-chip" id="relBy" hidden></p></div>
+      </div>
       <svg id="relGraph" role="img" aria-label="What Relate returned, drawn"></svg>
       <ul id="relKey" aria-label="Node labels"></ul>
     </div>
-    <ol id="relLog" aria-label="Statements Relate ran, newest first"></ol>
+    <details id="relLogBox">
+      <summary id="relLast" aria-label="Statements Relate ran"><code></code><span></span></summary>
+      <ol id="relLog" aria-label="Statements Relate ran, newest first"></ol>
+    </details>
   </section>
   <section data-screen="model" hidden>
     <h1 tabindex="-1">Flip a style. See the real sections like it.</h1>
@@ -121,6 +126,7 @@
   </section>
 </main>
 <p class="sr-only" aria-live="polite" id="shSay"></p>
+<script src="vendor/force-graph/force-graph.min.js" defer></script>
 <script type="module" src="js/show.js"></script>
 <script type="module" src="js/build.js"></script>
 <script type="module" src="js/relatescreen.js"></script>
