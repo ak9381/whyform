@@ -216,6 +216,7 @@ export class SmartCanvas {
       const row = document.createElement('section');
       row.className = `sc-sec${g.hot ? ' sc-hot' : ''}${swapped.has(slot) ? ' sc-swap' : ''}`;
       row.dataset.slot = slot;
+      row.addEventListener('animationend', e => { if (e.target === row) row.classList.remove('sc-swap'); });
       const was = g.hot && !this.wasOff ? `<s class="sc-was">${esc(patternName(base[slot].pattern))}</s><i class="sc-was"> → </i>` : '';
       row.innerHTML = `<div class="sc-gut"><span class="sc-n">${String(i + 1).padStart(2, '0')}</span>
         <span class="sc-gauge" role="img" aria-label="${g.cells} of 3 nearest sections are new">${[0, 1, 2].map(c => `<i${c < g.cells ? ' class="on"' : ''}></i>`).join('')}</span></div>
@@ -227,7 +228,8 @@ export class SmartCanvas {
       this.rows.set(slot, { row, key });
       rows.push(row);
     });
-    rows.forEach((row, i) => { if (pane.children[i] !== row) pane.insertBefore(row, pane.children[i] ?? null); }); // kept nodes are not touched
+    const keep = new Set(rows); // a rebuilt row takes its stale node's place, so kept rows never leave the DOM (a re-insert would restart sc-swap)
+    rows.forEach((row, i) => { const at = pane.children[i]; if (at !== row) at && !keep.has(at) ? at.replaceWith(row) : pane.insertBefore(row, at ?? null); });
     while (pane.children.length > rows.length) pane.lastChild.remove();
     for (const s of this.rows.keys()) if (!design[s]) this.rows.delete(s);
     if (pane.scrollTop !== top) pane.scrollTop = top;
