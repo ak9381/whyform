@@ -54,6 +54,16 @@ Its draft licence says "all rights reserved". As its copyright holder, Akash Kot
 palette code reused here, as of commit d5b077c, under the Apache License, Version 2.0, as part of Whyform. No other
 part of that project is licensed by this notice.
 
+Reference screenshots
+---------------------
+docs/data/refshots/ holds twelve screenshots of sections of public web pages (glossier.com, mamaearth.in,
+sugarcosmetics.com, allbirds.com, bombayshavingcompany.com, boat-lifestyle.com, masterclass.com), taken by the author on
+10 Dec 2026 at 1440 px wide and cropped to the one section an agent run picked as a layout reference. They are shown
+small, for reference and comment only; docs/data/refshots/manifest.json lists each page address, date and crop. The pages,
+their text, pictures and trademarks belong to their owners. Whyform is not affiliated with or endorsed by any of them,
+and the Apache-2.0 licence of this repository does not cover these files. A screenshot is removed on request to the author.
+docs/data/oursshots/ holds Whyform's own renders of the same patterns with a fictional brand, under the repository licence.
+
 Relate (relate-db) is Apache-2.0 software by Neo4j, Inc., used as a dependency, not redistributed.
 
 force-graph 1.52.1 (docs/vendor/force-graph/force-graph.min.js) is MIT software, copyright (c) 2018 Vasco Asturiano,

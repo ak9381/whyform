@@ -194,7 +194,7 @@ On design we found complaints about look-alike AI pages, not requests ([Hacker N
 
 - **Before the contest (prior work, disclosed):** the Iris visual taxonomy in `ak9381/visual-taxonomy` at commit `d5b077c`, same author: its canonical ids, page captures, the design data slice in `data/sources/vt/design.json` and its palette code (`docs/js/palette.js`), licensed by the author under Apache-2.0 (NOTICE).
 - **During the contest:** everything else.
-- **Third-party:** Relate (`relate-db` 1.5.0 and `@relate/relate-wasm` 1.5.0, Apache-2.0, Neo4j). Open Food Facts ingredient taxonomy (ODbL 1.0, see NOTICE). openFDA food enforcement records (public domain, see NOTICE). Google Fonts (Instrument Serif, Public Sans, IBM Plex Mono).
+- **Third-party:** Relate (`relate-db` 1.5.0 and `@relate/relate-wasm` 1.5.0, Apache-2.0, Neo4j). Open Food Facts ingredient taxonomy (ODbL 1.0). openFDA food enforcement records (public domain). Four OFL typefaces. 12 reference screenshots of public pages, 10 Dec 2026. All in NOTICE.
 - **Inspiration:** the canvas was inspired by MIT Media Lab's Realtime LLM vector steering demo. Whyform's canvas retrieves real page sections from the graph; it changes no model.
 - **AI use:** code, tests and copy were written with Claude Code (Opus and Fable models) under the author's direction and review. The Claude API is called by the builder's planning step at build time and by the hosted beta in its Worker. No model planned the imported data; the graph adds the 12 picks of one real run, food-refs-001. Runway: narration voice and music bed for the video. No model runs in the site, the CLI (`python -m whyform`) or any MCP server.
 
