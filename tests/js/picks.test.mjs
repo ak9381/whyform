@@ -48,12 +48,12 @@ test('timer: the pauses taken to paint are left out, also the one still running'
   assert.equal(w.paused(), 1004);
 });
 
-test('the replay is the real run of 10 Dec 2026, with its own numbers and nothing private', () => {
+test('the replay is the real run of 10 Dec 2026 (UTC; 11 Dec IST), with its own numbers and nothing private', () => {
   const text = read('docs/data/live-run.json').toString(), d = JSON.parse(text), v = planView(d);
   assert.equal(v.chip, "Replay · Claude's plan, recorded 10 Dec 2026");
-  assert.equal(v.spend, 'Opus 5.5, Sonnet 5.5 · 2 calls · $0.14');
-  assert.equal(d.plan.run, 'live-20261210-035717'); assert.equal(d.plan.proposed_by, 'claude');
-  assert.deepEqual([d.calls.length, d.fetches.length, d.sources.length], [2, 8, 8]);
+  assert.equal(v.spend, 'Opus 5.5, Sonnet 5.5 · 2 calls · $0.13');
+  assert.equal(d.plan.run, 'live-20261210-192138'); assert.equal(d.brief.note, 'We make oat snack bars. Build what our agents should know, then design our website and ads from it, within the rules.'); assert.equal(d.plan.proposed_by, 'claude');
+  assert.deepEqual([d.calls.length, d.fetches.length, d.sources.length], [2, 7, 7]);
   assert.equal(d.ledger.total, Math.round(d.calls.reduce((a, c) => a + c.usd, 0) * 1e6) / 1e6);
   assert.deepEqual(Object.keys(d.fetches[0]), ['host', 'status', 'bytes']); // no url query, no body, no header
   assert.doesNotMatch(text, /sk-[a]nt|x-api-key|authorization|bearer |api[_-]key|\/Users\//i);
