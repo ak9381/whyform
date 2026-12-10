@@ -1,0 +1,257 @@
+{
+ "note": "Screenshots of public pages, taken 10 Dec 2026 at 1440 px wide with cookie bars and pop-ups hidden (nothing clicked), cropped to one section and shown for reference. Trademarks and page content belong to their owners; a picture is removed on request. The November bounding boxes were measured without scripts, so no crop could use a stored box: each section was found again on the page as it is today. \"ours\" is the same pattern rendered with the fictional Daybreak bar.",
+ "shots": [
+  {
+   "id": "glossier:4",
+   "url": "https://www.glossier.com/en-in",
+   "captured": "2026-12-10",
+   "method": "re-located",
+   "bbox": [
+    0,
+    880,
+    1440,
+    675
+   ],
+   "stored_bbox": [
+    8,
+    8113,
+    1424,
+    822
+   ],
+   "note": "Product grid, the \"Shop all\" row.",
+   "shot": "data/refshots/glossier-4.jpg",
+   "ours": "data/oursshots/glossier-4.jpg"
+  },
+  {
+   "id": "glossier:3",
+   "url": "https://www.glossier.com/en-in",
+   "captured": "2026-12-10",
+   "method": "re-located",
+   "bbox": [
+    0,
+    2847,
+    1440,
+    429
+   ],
+   "stored_bbox": [
+    8,
+    2277,
+    1424,
+    86
+   ],
+   "note": "No search strip on the page today; the closest section, the browse-by-category rail.",
+   "shot": "data/refshots/glossier-3.jpg",
+   "ours": "data/oursshots/glossier-3.jpg"
+  },
+  {
+   "id": "glossier-cloud-paint:5",
+   "url": "https://www.glossier.com/en-in/products/cloud-paint",
+   "captured": "2026-12-10",
+   "method": "re-located",
+   "bbox": [
+    0,
+    1629,
+    1440,
+    612
+   ],
+   "stored_bbox": [
+    8,
+    5437,
+    1424,
+    633
+   ],
+   "note": "Star-rated review highlight (stored height 633, today 612).",
+   "shot": "data/refshots/glossier-cloud-paint-5.jpg",
+   "ours": "data/oursshots/glossier-cloud-paint-5.jpg"
+  },
+  {
+   "id": "glossier:14",
+   "url": "https://www.glossier.com/en-in",
+   "captured": "2026-12-10",
+   "method": "re-located",
+   "bbox": [
+    0,
+    3276,
+    1440,
+    161
+   ],
+   "stored_bbox": [
+    8,
+    14625,
+    1424,
+    88
+   ],
+   "note": "Shipping deadline band.",
+   "shot": "data/refshots/glossier-14.jpg",
+   "ours": "data/oursshots/glossier-14.jpg"
+  },
+  {
+   "id": "glossier:13",
+   "url": "https://www.glossier.com/en-in",
+   "captured": "2026-12-10",
+   "method": "re-located",
+   "bbox": [
+    0,
+    4218,
+    1440,
+    330
+   ],
+   "stored_bbox": [
+    8,
+    14212,
+    1424,
+    316
+   ],
+   "note": "Email sign-up at the top of the footer.",
+   "shot": "data/refshots/glossier-13.jpg",
+   "ours": "data/oursshots/glossier-13.jpg"
+  },
+  {
+   "id": "mamaearth:3",
+   "url": "https://mamaearth.in/",
+   "captured": "2026-12-10",
+   "method": "re-located",
+   "bbox": [
+    0,
+    581,
+    1440,
+    733
+   ],
+   "stored_bbox": [
+    8,
+    15162,
+    1424,
+    23828
+   ],
+   "note": "Product rail with ratings, \"Most-Loved by Customers\".",
+   "shot": "data/refshots/mamaearth-3.jpg",
+   "ours": "data/oursshots/mamaearth-3.jpg"
+  },
+  {
+   "id": "mamaearth:12",
+   "url": "https://mamaearth.in/",
+   "captured": "2026-12-10",
+   "method": "re-located",
+   "bbox": [
+    0,
+    7590,
+    1440,
+    526
+   ],
+   "stored_bbox": [
+    8,
+    215351,
+    1424,
+    518
+   ],
+   "note": "Counter band (stored height 518, today 526).",
+   "shot": "data/refshots/mamaearth-12.jpg",
+   "ours": "data/oursshots/mamaearth-12.jpg"
+  },
+  {
+   "id": "sugar-cosmetics:3",
+   "url": "https://www.sugarcosmetics.com/",
+   "captured": "2026-12-10",
+   "method": "re-located",
+   "bbox": [
+    0,
+    1656,
+    1440,
+    610
+   ],
+   "stored_bbox": [
+    8,
+    10938,
+    1424,
+    2165
+   ],
+   "note": "No review block on the home page today; the closest section, the bestsellers row with star ratings and review counts.",
+   "shot": "data/refshots/sugar-cosmetics-3.jpg",
+   "ours": "data/oursshots/sugar-cosmetics-3.jpg"
+  },
+  {
+   "id": "allbirds:3",
+   "url": "https://www.allbirds.com/",
+   "captured": "2026-12-10",
+   "method": "re-located",
+   "bbox": [
+    0,
+    0,
+    1440,
+    905
+   ],
+   "stored_bbox": [
+    8,
+    3421,
+    1424,
+    3400
+   ],
+   "note": "Offer hero.",
+   "shot": "data/refshots/allbirds-3.jpg",
+   "ours": "data/oursshots/allbirds-3.jpg"
+  },
+  {
+   "id": "bombay-shaving-company:9",
+   "url": "https://www.bombayshavingcompany.com/",
+   "captured": "2026-12-10",
+   "method": "re-located",
+   "bbox": [
+    0,
+    5717,
+    1440,
+    392
+   ],
+   "stored_bbox": [
+    0,
+    20246,
+    1440,
+    392
+   ],
+   "note": "Same section, a four-card grid (stored height 392, today 392); captured on screen because the page paints it only in view.",
+   "shot": "data/refshots/bombay-shaving-company-9.jpg",
+   "ours": "data/oursshots/bombay-shaving-company-9.jpg"
+  },
+  {
+   "id": "boat:6",
+   "url": "https://www.boat-lifestyle.com/",
+   "captured": "2026-12-10",
+   "method": "re-located",
+   "bbox": [
+    0,
+    4277,
+    1440,
+    324
+   ],
+   "stored_bbox": [
+    165,
+    14687,
+    1110,
+    1514
+   ],
+   "note": "\"In the Press\" logo and quote.",
+   "shot": "data/refshots/boat-6.jpg",
+   "ours": "data/oursshots/boat-6.jpg"
+  },
+  {
+   "id": "masterclass:34",
+   "url": "https://www.masterclass.com/",
+   "captured": "2026-12-10",
+   "method": "re-located",
+   "bbox": [
+    88,
+    7521,
+    1264,
+    928
+   ],
+   "stored_bbox": [
+    8,
+    35628,
+    1424,
+    752
+   ],
+   "note": "FAQ accordion.",
+   "shot": "data/refshots/masterclass-34.jpg",
+   "ours": "data/oursshots/masterclass-34.jpg"
+  }
+ ]
+}
