@@ -3,6 +3,7 @@ import { Whyform } from './engine.js';
 import { Growth } from './grow.js';
 import { SmartCanvas } from './smart.js';
 import { Pulse } from './pulse.js';
+import { renderAds, adStyle, DragMeter } from './ads.js';
 
 export const SCREENS = ['build', 'hood', 'drag', 'model'];
 export const P = 'daybreak-bar-us', V = 'allergy-parent';
@@ -68,14 +69,27 @@ if (typeof document !== 'undefined') {
   // Design: the canvas is made the first time the screen is shown with the engine ready (the map is measured while visible), and keeps its state after.
   onShow('drag', wf => {
     const host = document.getElementById('dragCanvas'), path = document.getElementById('dragSpark'), last = document.getElementById('dragLast'), ms = [];
+    const ads = document.getElementById('dragAds'), adRow = document.getElementById('dragAdRow'), qOut = document.getElementById('dragQ'), netOut = document.getElementById('dragNet');
+    const meter = new DragMeter(), count = () => { qOut.textContent = meter.queries.toLocaleString('en'); netOut.textContent = meter.network; };
+    let adHtml = '', adCss = '';
+    // every network request the tab makes during a drag, whatever made it
+    if (typeof PerformanceObserver !== 'undefined') new PerformanceObserver(list => { meter.net(list.getEntries()); count(); }).observe({ type: 'resource' });
     // the ring starts up and left of centre, as the landing does
     const pts = wf.act('open canvas', () => wf.sectionMap(wf.marketOf(P)));
     const span = (k, f) => { const v = pts.map(p => p[k]), lo = Math.min(...v); return lo + (Math.max(...v) - lo) * f; };
     design = new SmartCanvas(host, { wf, pid: P, viewer: V, fill: true, refs: true, pos: [span('x', matchMedia('(max-width: 600px)').matches ? 0.14 : 0.25), span('y', 0.8)],
-      onDesign: ({ queries, relateMs }) => {
+      onStart: () => { meter.start(performance.now()); count(); },
+      onDesign: ({ queries, relateMs, k, design: d, action, args, changed, old }) => {
+        if (action === 'drag') { meter.add(queries, performance.now()); count(); }
+        // the ads: the same lines and the same tokens as the page, redrawn only when their markup differs
+        const html = renderAds({ name: args.name, lines: args.lines, k, hero: d.hero?.pattern, changed, old });
+        if (html !== adHtml) adRow.innerHTML = adHtml = html;
+        const css = adStyle(k);
+        if (css !== adCss) adRow.style.cssText = adCss = css;
         ms.push(relateMs); if (ms.length > 60) ms.shift(); path.setAttribute('d', spark(ms));
         last.textContent = queries ? `${queries} ${queries === 1 ? 'query' : 'queries'} · ${relateMs.toFixed(1)} ms` : 'no query';
       } });
+    host.append(ads); // under the map (show.css keeps that row free from the start, so the map was measured at its final box)
     host.querySelector('.sc-foot').remove(); // that line speaks for a page with no language model; this page has the Build screen
     host.querySelector('.sc-status').prepend(document.querySelector('.sh-ticker'));
     // the ticker carries the frame's numbers, so the canvas's longer line of the same numbers steps aside; its prompt and its error lines still show

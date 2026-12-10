@@ -119,11 +119,12 @@ const narrow = () => matchMedia('(max-width: 600px)').matches;
 
 export class SmartCanvas {
   // wf: a loaded Whyform. mini: the landing's compact form (no foot line). taste: the six taste values, when known.
-  // onDesign({ design, k, pos, moved, ms, queries, relateMs, cached }) after every frame: queries and relateMs count every
-  // statement the frame sent to Relate, cached is true only when it sent none. onModel adds a Model button.
+  // onDesign({ design, k, pos, moved, ms, queries, relateMs, cached, action, args, changed, old }) after every frame: queries and relateMs count every
+  // statement the frame sent to Relate, cached is true only when it sent none; action is 'drag' or the redraw's name; args, changed, old are what
+  // the page was drawn from. onStart() when a drag (or a run of arrow keys) begins. onModel adds a Model button.
   // refs: also show the sections Claude picked: pins on the map, a picture on hover, a thumb on the page blocks they stand behind.
-  constructor(host, { wf, pid, viewer, market, mini = false, fill = false, onDesign, onModel, taste, pos, refs = false } = {}) {
-    Object.assign(this, { host, wf, pid, viewer, market, onDesign, taste, pos, refs });
+  constructor(host, { wf, pid, viewer, market, mini = false, fill = false, onDesign, onStart, onModel, taste, pos, refs = false } = {}) {
+    Object.assign(this, { host, wf, pid, viewer, market, onDesign, onStart, taste, pos, refs });
     this.tiles = new Map(); // section id to its hover card's svg ('' when it has no breakdown), kept for the session
     this.thumbs = new Map(); // picked section id to its 64 px thumb
     host.classList.add('sc');
@@ -140,7 +141,7 @@ export class SmartCanvas {
     this.map = new DesignMap(this.el.host, { smart: true, glyph: wire, ...(box?.width && box.height ? { height: Math.round(Math.min(1500, Math.max(450, 1000 * box.height / box.width))) } : {}), edges: { left: 'packed', right: 'airy', top: 'bold', bottom: 'quiet' },
       label: 'Design map. Drag the ring, or use the arrow keys, to change the layout of the page.',
       ...(refs ? { onHover: id => this.#tile(id) } : {}),
-      onStart: () => { this.base = this.design; this.el.host.classList.remove('fresh'); this.moved = true; clearTimeout(this.wasT); this.wasOff = false; },
+      onStart: () => { this.base = this.design; this.el.host.classList.remove('fresh'); this.moved = true; clearTimeout(this.wasT); this.wasOff = false; this.onStart?.(); },
       onMove: (x, y) => this.#schedule(x, y),
       onEnd: () => { requestAnimationFrame(() => this.#reveal()); clearTimeout(this.wasT); this.wasT = setTimeout(() => { this.wasOff = true; this.el.page.querySelectorAll('.sc-was').forEach(n => n.remove()); }, 2000); } }); // "was" leaves 2 s after release
     this.rows = new Map(); // slot to { row, key }: a row's node is kept while its key holds
@@ -291,7 +292,8 @@ export class SmartCanvas {
       : kept.length ? TEXT.nothing
       : statusLine({ ...ran, ms, action: this.acting });
     this.#say(liveLine(moved, design));
-    this.onDesign?.({ design, k, pos: this.pos, moved, ms, queries: ran.queries, relateMs: ran.relateMs, cached: ran.queries === 0 });
+    this.onDesign?.({ design, k, pos: this.pos, moved, ms, queries: ran.queries, relateMs: ran.relateMs, cached: ran.queries === 0,
+      action: this.acting, args: this.args, changed: this.changed, old: this.old });
   }
 
   // At most one polite line every 800 ms.

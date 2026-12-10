@@ -139,7 +139,7 @@ function tag(c) { return c.k.warm ? esc(WARM_TAGLINE) : c.mark('hero.tagline'); 
 function cta(c) { return c.interactive ? '<button class="pg-cta" type="button">Add to cart</button>' : '<span class="pg-cta">Add to cart</span>'; }
 function priceBits(c) { return `<p class="pg-price">${c.mark('hero.price')}</p><p class="pg-ship">${c.mark('offer.shipping')}</p>`; }
 function heroCopy(c) { return `<div class="t-copy">${badges(c)}<h2>${esc(c.name)}</h2><p class="pg-tag">${tag(c)}</p>${priceBits(c)}${cta(c)}</div>`; }
-function badges(c, cls = '') {
+export function badges(c, cls = '') {
   const list = (c.lines['hero.badges'] || '').split(/\s*[.·]\s*/).filter(b => b && !/seriously/i.test(b));
   const changed = c.changed.has('hero.badges');
   const gone = changed ? (c.old['hero.badges'] || '').split(/\s*[.·]\s*/).filter(b => b && !/seriously/i.test(b) && !list.includes(b)) : [];
