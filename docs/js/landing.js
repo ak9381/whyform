@@ -281,5 +281,4 @@ if (wf) {
   setupHero();
   const near = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { near.disconnect(); setupLower(); } }, { rootMargin: '900px' });
   near.observe($('#cg'));
-  near.observe($('.paths'));
 }
