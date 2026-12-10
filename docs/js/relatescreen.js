@@ -12,7 +12,11 @@ if (typeof document !== 'undefined') {
     if (made) return;
     made = true;
     let counts, swapped = false, queued = false, hood = null, wrote = 0;
-    const paint = () => { queued = false; strip(counts, pulse).forEach((t, i) => { outs[i].textContent = t; }); };
+    // The big ms is the last statement that was not a count (this strip's, or the hood's own after the bars load): counts are bookkeeping.
+    const paint = () => {
+      queued = false;
+      strip(counts, { total: pulse.total, last: pulse.bars.findLast(b => b.text !== COUNT)?.ms ?? pulse.last }).forEach((t, i) => { outs[i].textContent = t; });
+    };
     // The strip's own count goes to the tally only, not to the hood's log: its Now block keeps the last thing the visitor did.
     const count = () => {
       const seen = wf.onQuery;
@@ -29,9 +33,14 @@ if (typeof document !== 'undefined') {
       design?.refresh({ changed: new Set(), old: {} });
     };
     $('#relVer').textContent = RELATE;
+    // The hood keeps its open state in sessionStorage for the landing page; this screen's forced open (and an Escape close) must not change it.
+    let saved = null;
+    try { saved = sessionStorage.getItem('wf-hood'); } catch { /* storage is blocked */ }
+    const putBack = () => { try { if (saved === null) sessionStorage.removeItem('wf-hood'); else sessionStorage.setItem('wf-hood', saved); } catch { /* storage is blocked */ } };
     // this screen has no toggle, so a close (Escape on a narrow window) opens it again
-    hood = mountHood($('#relHood'), { wf, pid: P, viewer: V, live: false, onReset: undoSwap, onToggle: v => { if (!v) hood?.open(true); } });
+    hood = mountHood($('#relHood'), { wf, pid: P, viewer: V, live: false, onReset: undoSwap, onToggle: v => { if (!v) hood?.open(true); putBack(); } });
     hood.open(true);
+    putBack();
     btn.addEventListener('click', () => {
       if (swapped) undoSwap(); else {
         const { old, res } = wf.act('swap pea for whey', () => ({ old: wf.lines(P), res: wf.edit(P, SWAP) }));
