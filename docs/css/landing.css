@@ -199,18 +199,11 @@ main > section.hero { max-width: none; padding: 0; display: grid; grid-template-
 .lp-tabs { display: none; }
 
 /* the canvas fills the stage: map and ring on the left with the swap under it, the page it designs on the right */
-.lp-panel .sc { padding: 0; border-radius: 0; background: none; grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); grid-template-rows: auto auto auto 1fr; gap: 0 22px;
+.lp-panel .sc { padding: 14px; border-radius: 12px; grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); grid-template-rows: auto auto auto 1fr; gap: 0 22px;
   --sc-page-h: max(400px, calc(100svh - 362px)); }
 .lp-panel .sc-map { grid-column: 1; grid-row: 1; position: static; }
 @media (min-width: 901px) { .lp-panel .sc-host { aspect-ratio: 10 / 6.3; } } /* a little shorter than the studio's map: the pain line sits above it and the tie line still fits at 1440 by 779 */
 .lp-panel .sc-page { grid-column: 2; grid-row: 1 / span 4; }
-.lp-panel .sc-host { background: radial-gradient(120% 90% at 50% 40%, #211c18, var(--sc-bg)); border-color: #4a443e; }
-/* the map is the picture: brighter points, the sections the ring holds in ink, a ring of about 40 px */
-.lp-panel .dm-dark .dm-dot { fill: #8d847a; }
-.lp-panel .dm-dark .dm-dot.on { fill: var(--sc-ink); r: 6; }
-.lp-panel .dm-halo { r: calc(20px * var(--dm-k, 1.5)); stroke-width: calc(1.6px * var(--dm-k, 1.5)); }
-.lp-panel .dm-core { r: calc(6px * var(--dm-k, 1.5)); }
-.lp-panel .dm-dial-bg { opacity: .95; }
 /* a rewritten line is seen, not read: larger on the small page card */
 .lp-panel .pg-new { font-size: 1.45em; line-height: 1.25; }
 .lp-panel .pg-badges li.gone { font-size: 1.3em; border-width: 2px; }

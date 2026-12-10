@@ -2,27 +2,13 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { axisDial, techDial, gauge, wire, pathLines, liveLine, counted, statusLine, diffSlots, changedLine, TEXT } from '../../docs/js/smart.js';
+import { techDial, gauge, wire, pathLines, liveLine, counted, statusLine, diffSlots, changedLine, TEXT } from '../../docs/js/smart.js';
 import { Whyform } from '../../docs/js/engine.js';
-import { FAMILY, ease } from '../../docs/js/map.js';
+import { FAMILY, zonesOf } from '../../docs/js/map.js';
 import { ratio } from '../../docs/js/palette.js';
 
 const root = new URL('../../', import.meta.url);
 const read = p => fs.readFileSync(new URL(p, root));
-
-test('axisDial: balanced, somewhat, very, at either end', () => {
-  assert.equal(axisDial(0.72, 'space').text, 'space: somewhat airy 72%');
-  assert.equal(axisDial(0.2, 'space').text, 'space: very packed 80%');
-  assert.equal(axisDial(0.2, 'space').value, 0.8);
-  assert.equal(axisDial(0.84, 'voice').text, 'voice: very bold 84%');
-  assert.equal(axisDial(0.35, 'voice').text, 'voice: somewhat quiet 65%');
-  assert.equal(axisDial(0.5, 'space').text, 'space: balanced 50%');
-  assert.equal(axisDial(0.41, 'space').text, 'space: balanced 59%');
-  assert.equal(axisDial(0.6, 'space').text, 'space: somewhat airy 60%');
-  assert.equal(axisDial(0.8, 'space').text, 'space: very airy 80%');
-  assert.equal(axisDial(1.4, 'space').text, 'space: very airy 100%'); // the ring can sit past the outermost section
-  assert.equal(axisDial(-0.2, 'voice').text, 'voice: very quiet 100%');
-});
 
 test('techDial is the top technique the model decodes', () => {
   assert.deepEqual(techDial({ 'grid-discipline': 0.4, 'scale-contrast': 0.81, proximity: 0.1 }), { text: 'scale contrast 81%', value: 0.81 });
@@ -90,7 +76,9 @@ test('copy: fixed strings, no dashes, the words a drag may use', () => {
 
 test('tokens: text colours reach 4.5:1 on the canvas ground', () => {
   const css = read('docs/css/smart.css').toString(), tok = n => css.match(new RegExp(`--sc-${n}: (#[0-9a-f]{6})`))[1];
-  assert.deepEqual(['bg', 'ink', 'dim', 'line', 'hot', 'ok', 'dot'].map(tok), ['#14110f', '#ece7e1', '#a39a90', '#3a3531', '#e2533c', '#4fb39f', '#5a534c']);
+  assert.equal(tok('bg'), '#ffffff', 'a white map for the demo');
+  for (const z of [0, 1, 2, 3, 4]) assert.ok(ratio(tok(`z${z}`), tok('bg')) >= 3, `zone ${z}`);
+  assert.equal(new Set([0, 1, 2, 3, 4].map(z => tok(`z${z}`))).size, 5);
   const got = Object.fromEntries(['ink', 'dim', 'hot', 'ok', 'line', 'dot'].map(n => [n, ratio(tok(n), tok('bg'))]));
   for (const n of ['ink', 'dim', 'hot', 'ok']) assert.ok(got[n] >= 4.5, `${n} ${got[n]}`);
   assert.ok(ratio(tok('ink'), tok('line')) >= 4.5, 'a boxed pattern name');
@@ -149,11 +137,24 @@ test('counted and statusLine: every statement in a frame is counted, and "no que
   assert.equal(hood.length, cell.queries + 2);
 });
 
-test('ease: moves toward the target, never past it, and arrives', () => {
-  let x = 0; for (let i = 0; i < 60; i++) { const nx = ease(x, 100, 16); assert.ok(nx > x && nx <= 100); x = nx; }
-  assert.ok(100 - x < 0.01);
-  assert.equal(ease(5, 5, 16), 5);
-  assert.equal(ease(0, 100, 0), 0);
+test('zonesOf: the same points always give the same zones, every point has one, and a zone sits on its clump', () => {
+  const clump = (cx, cy, n) => Array.from({ length: n }, (_, i) => ({ x: cx + (i % 5) * 0.01, y: cy + Math.floor(i / 5) * 0.01 }));
+  const pts = [...clump(0, 0, 20), ...clump(1, 1, 20), ...clump(0, 1, 20)];
+  const a = zonesOf(pts, 3), b = zonesOf(pts, 3);
+  assert.deepEqual(a, b);
+  assert.equal(a.own.length, pts.length);
+  assert.deepEqual(a.zones.map(z => z.n).sort(), [20, 20, 20]);
+  for (const [i, p] of pts.entries()) { const z = a.zones[a.own[i]]; assert.ok(Math.abs(p.x - z.x) < 0.1 && Math.abs(p.y - z.y) < 0.1); }
+  for (const z of a.zones) assert.ok(z.rx > 0 && z.ry > 0);
+  assert.equal(zonesOf(pts.slice(0, 2), 5).zones.length, 2, 'never more zones than points');
+});
+
+test('the ring is where the pointer is: no easing, press anywhere, a 56 px grip', () => {
+  const js = read('docs/js/map.js').toString(), css = read('docs/css/smart.css').toString();
+  assert.doesNotMatch(js, /\bease\b|Math\.exp/);
+  assert.match(js, /addEventListener\('pointerdown', ev => \{[\s\S]{0,200}setPointerCapture[\s\S]{0,120}move\(ev\)/);
+  assert.match(css, /\.dm-grip \{ r: calc\(28px \* var\(--dm-k/);
+  assert.doesNotMatch(css + read('docs/css/landing.css') + read('docs/css/studio.css'), /dm-dark|dm-dial/);
 });
 
 test('diffSlots: only slots whose pattern changed, in order; nothing before a first frame', () => {

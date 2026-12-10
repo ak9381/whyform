@@ -1,7 +1,8 @@
-/* The smart canvas (js/smart.js): a dark map with the ring and its dials, beside the page it designs.
-   Contrast on --sc-bg, measured (tests/js/smart.test.mjs): ink 15.29, dim 6.78, hot 4.95, ok 7.41 to 1. Line (1.55) and dot (2.48) carry no text. */
+/* The smart canvas (js/smart.js): a white map with one big handle and coloured zones of real sections, beside the page it designs.
+   Every text token is at least 4.5:1 on --sc-bg and every zone colour at least 3:1 (tests/js/smart.test.mjs measures them). Line and dot carry no text. */
 .sc {
-  --sc-bg: #14110f; --sc-ink: #ece7e1; --sc-dim: #a39a90; --sc-line: #3a3531; --sc-hot: #e2533c; --sc-ok: #4fb39f; --sc-dot: #5a534c;
+  --sc-bg: #ffffff; --sc-ink: #1a1714; --sc-dim: #6b645d; --sc-line: #e3dfda; --sc-hot: #c8371f; --sc-ok: #1f7a68; --sc-dot: #8a8279;
+  --sc-z0: #2f6fd0; --sc-z1: #1f7a68; --sc-z2: #8a4fb0; --sc-z3: #a36a00; --sc-z4: #c2417f;
   display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 20px; align-items: start;
   background: var(--sc-bg); color: var(--sc-ink); font: 12px/1.5 var(--mono); padding: 16px; border-radius: 10px;
 }
@@ -16,22 +17,25 @@
 .sc-status { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 30px; padding-top: 8px; color: var(--sc-dim); font-variant-numeric: tabular-nums; }
 .sc-model { font: inherit; color: var(--sc-ink); background: none; border: 1px solid var(--sc-line); border-radius: 4px; padding: 3px 10px; cursor: pointer; }
 .sc-model:hover { border-color: var(--sc-dim); }
-.dm-dark .dm-dot { fill: var(--sc-dot); stroke: none; opacity: 1; transition: none; }
-.dm-dark .dm-dot.on { fill: var(--sc-ink); r: 4.5; }
-.dm-dark .dm-string { stroke: var(--sc-dim); stroke-width: 1; opacity: .55; }
-.dm-dark .dm-halo { fill: rgba(226, 83, 60, .12); stroke: var(--sc-hot); stroke-width: 1.6; }
-.dm-dark .dm-trail { stroke: var(--sc-hot); opacity: .5; }
-.dm-dark .dm-core { fill: var(--sc-hot); stroke: var(--sc-bg); }
-.dm-dark .dm-edge { font: calc(11px * var(--dm-k, 1.5)) var(--mono); fill: var(--sc-dim); opacity: 1; }
-.dm-dark .dm-tip { font: calc(12px * var(--dm-k, 1.5)) var(--mono); fill: var(--sc-ink); stroke: var(--sc-bg); stroke-width: calc(4px * var(--dm-k, 1.5)); }
+.sc-read { display: flex; gap: 12px; margin-left: auto; white-space: nowrap; }
+.sc-read b { font-weight: 500; color: var(--sc-hot); }
+/* zones: one colour per clump of real sections; the one the handle is in lights up */
+.dm-smart .z-0 { --z: var(--sc-z0); } .dm-smart .z-1 { --z: var(--sc-z1); } .dm-smart .z-2 { --z: var(--sc-z2); } .dm-smart .z-3 { --z: var(--sc-z3); } .dm-smart .z-4 { --z: var(--sc-z4); }
+.dm-zone { fill: var(--z); fill-opacity: .08; stroke: var(--z); stroke-opacity: .3; stroke-width: calc(1px * var(--dm-k, 1.5)); transition: fill-opacity .15s, stroke-opacity .15s; }
+.dm-zone.in { fill-opacity: .2; stroke-opacity: 1; stroke-width: calc(2px * var(--dm-k, 1.5)); }
+.dm-smart .dm-dot { fill: var(--z, var(--sc-dot)); stroke: none; opacity: .8; transition: none; }
+.dm-smart .dm-dot.on { fill: var(--sc-ink); stroke: var(--sc-bg); stroke-width: 1.5; r: 6; opacity: 1; }
+.dm-smart .dm-string { stroke: var(--sc-ink); stroke-width: 1; opacity: .35; }
+.dm-smart .dm-trail { stroke: var(--sc-hot); opacity: .4; }
+/* the handle: a 56 px grip on screen at any map size, a ring and a core inside it */
+.dm-smart .dm-grip { r: calc(28px * var(--dm-k, 1.5)); cursor: grab; }
+.dm-smart.dragging .dm-grip { cursor: grabbing; }
+.dm-smart .dm-halo { r: calc(22px * var(--dm-k, 1.5)); fill: rgba(200, 55, 31, .14); stroke: var(--sc-hot); stroke-width: calc(2.5px * var(--dm-k, 1.5)); }
+.dm-smart .dm-core { r: calc(7px * var(--dm-k, 1.5)); fill: var(--sc-hot); stroke: var(--sc-bg); stroke-width: calc(2px * var(--dm-k, 1.5)); }
+.dm-smart.dragging .dm-halo { fill: rgba(200, 55, 31, .24); }
+.dm-smart .dm-edge { font: calc(12px * var(--dm-k, 1.5)) var(--mono); fill: var(--sc-dim); opacity: 1; pointer-events: none; }
+.dm-smart .dm-tip { font: calc(12px * var(--dm-k, 1.5)) var(--mono); fill: var(--sc-ink); stroke: var(--sc-bg); stroke-width: calc(4px * var(--dm-k, 1.5)); }
 .dm-glyph { fill: var(--sc-bg); stroke: var(--sc-ink); stroke-width: 1; pointer-events: none; }
-.dm-dials { pointer-events: none; }
-.dm-tether { fill: none; stroke: var(--sc-dim); stroke-width: calc(1px * var(--dm-k, 1.5)); stroke-dasharray: calc(1px * var(--dm-k, 1.5)) calc(4px * var(--dm-k, 1.5)); stroke-linecap: round; }
-.dm-pie-ring { fill: var(--sc-bg); stroke: var(--sc-dim); stroke-width: calc(1px * var(--dm-k, 1.5)); }
-.dm-pie { fill: var(--sc-hot); }
-.dm-dial-bg { fill: var(--sc-bg); opacity: .86; }
-.dm-dial, .dm-dial-h { font: calc(12px * var(--dm-k, 1.5)) var(--mono); fill: var(--sc-ink); paint-order: stroke; stroke: var(--sc-bg); stroke-width: calc(5px * var(--dm-k, 1.5)); stroke-linejoin: round; }
-.dm-dial-h { font-size: calc(10.5px * var(--dm-k, 1.5)); fill: var(--sc-dim); }
 .sc-host.fresh .dm-halo { animation: sc-ring 1.6s ease-in-out 3; transform-box: fill-box; transform-origin: center; }
 @keyframes sc-ring { 50% { transform: scale(1.35); opacity: .45; } }
 
@@ -52,8 +56,9 @@
 /* the page is shown small, so two or three sections are in view while the ring moves */
 .sc-body > .pg { margin-top: 6px; zoom: var(--sc-zoom, .6); }
 .sc-hot .sc-body > .pg { outline: 2px solid var(--sc-dim); outline-offset: 2px; }
-.sc-swap { animation: sc-swap .18s ease-out 1; }
-@keyframes sc-swap { from { opacity: .25; transform: translateY(6px); } }
+/* a section whose layout just changed flashes in the handle's colour */
+.sc-swap { animation: sc-swap .9s ease-out 1; border-radius: 6px; }
+@keyframes sc-swap { from { background: rgba(200, 55, 31, .28); box-shadow: 0 0 0 8px rgba(200, 55, 31, .28); } to { background: transparent; box-shadow: 0 0 0 8px transparent; } }
 .sc-was { color: var(--sc-dim); font-style: normal; }
 .sc-foot { grid-column: 1 / -1; color: var(--sc-dim); padding-top: 12px; }
 
@@ -73,7 +78,7 @@
   .sc-host.fresh .dm-halo, .sc-swap { animation: none; }
 }
 
-/* Redesign, 9 Dec: the path reads as steps, the changed section is marked in the ring's colour, dials read at a glance. */
+/* Redesign, 9 Dec: the path reads as steps, the changed section is marked in the ring's colour. */
 .sc-path { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; color: var(--sc-dim); font-size: 12px; }
 .sc-path i { font-style: normal; color: var(--sc-dim); }
 .sc-by { color: var(--sc-hot); margin-right: 2px; }
@@ -84,7 +89,3 @@
 .sc-hot .sc-pat { color: var(--sc-ink); background: none; border-color: var(--sc-hot); }
 .sc-hot .sc-body > .pg { outline-color: var(--sc-hot); }
 .sc-status { font-size: 13px; }
-.dm-dark .dm-dial { font-size: calc(13.5px * var(--dm-k, 1.5)); }
-.dm-dark .dm-dial-h { font-size: calc(11px * var(--dm-k, 1.5)); }
-.dm-dark .dm-edge { font-size: calc(12px * var(--dm-k, 1.5)); fill: var(--sc-ink); }
-@media (max-width: 600px) { .dm-dark .dm-dial { font-size: calc(12.5px * var(--dm-k, 1.5)); } }
