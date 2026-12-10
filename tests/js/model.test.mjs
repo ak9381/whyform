@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { createHash } from 'node:crypto';
-import { HF_URL, SHA256, TEXT, decode, loadModel } from '../../docs/js/model.js';
+import { HF_URL, SHA256, TEXT, decode, encode, loadModel } from '../../docs/js/model.js';
 import { Whyform } from '../../docs/js/engine.js';
 
 const root = new URL('../../', import.meta.url);
@@ -89,4 +89,19 @@ test('timeout, 404 and wrong bytes each fall back to the committed copy with the
 
 test('a committed copy that does not match its hash is refused', async () => {
   await assert.rejects(loadModel({ fetchFn: async () => ok(Buffer.from('{"models":{}}')) }), /does not match/);
+});
+
+test('encode gives every real section its stored point, in both markets', () => {
+  const g = JSON.parse(read('docs/data/graph.json'));
+  const bits = new Map();
+  for (const [type, a, b] of g.rels) if (type === 'STYLED_WITH') { const s = a.slice(a.indexOf('|') + 1); (bits.get(s) ?? bits.set(s, []).get(s)).push(b.slice(b.indexOf('|') + 1)); }
+  const { models } = JSON.parse(file);
+  for (const m of Object.values(models)) {
+    assert.ok(Object.keys(m.coords).length > 800);
+    for (const [id, [x, y]] of Object.entries(m.coords)) {
+      const [ex, ey] = encode(m, bits.get(id) ?? []);
+      assert.ok(Math.abs(ex - x) < 2e-4 && Math.abs(ey - y) < 2e-4, `${id}: ${ex},${ey} vs ${x},${y}`);
+    }
+  }
+  assert.deepEqual(encode(models.us, ['not-a-technique']), encode(models.us, []));
 });
