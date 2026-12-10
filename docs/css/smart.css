@@ -90,3 +90,13 @@
 .sc-hot .sc-pat { color: var(--sc-ink); background: none; border-color: var(--sc-hot); }
 .sc-hot .sc-body > .pg { outline-color: var(--sc-hot); }
 .sc-status { font-size: 13px; }
+
+/* The sections Claude picked (only where the host turns refs on): pins on the map, a picture on hover, a thumb on the page block.
+   Purple frames a picked section on every screen; rose rings the thumb. Both are 3:1 or better on white and carry no text. */
+.sc { --sc-ref: #87489c; --sc-rose: #be123c; }
+.dm-pin-frame { fill: transparent; stroke: var(--sc-ref); stroke-width: 1.5; }
+.dm-card { pointer-events: none; filter: drop-shadow(0 2px 5px rgba(26, 23, 20, .28)); }
+.dm-card-frame { fill: none; stroke: var(--sc-dim); stroke-width: 1; }
+.sc-sec { position: relative; }
+.sc-ref { position: absolute; top: 2px; right: 2px; line-height: 0; background: var(--sc-bg); border-radius: 5px; box-shadow: 0 0 0 2px var(--sc-rose); }
+.sc-has-ref .sc-head, .sc-has-ref .sc-path { padding-right: 76px; }
