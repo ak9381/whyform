@@ -49,14 +49,14 @@
   <p class="code-pill mono" id="codePill"></p>
   <h1 id="briefTitle" tabindex="-1">What are you selling?<span class="l2">Claude finds the sources.</span></h1>
   <form id="briefForm" class="brief" novalidate>
-    <label class="f"><span>Product</span><input id="bSells" maxlength="80" placeholder="snack bars" autocomplete="off" required></label>
+    <label class="f"><span>Product</span><input id="bSells" maxlength="80" placeholder="your product" autocomplete="off" required></label>
     <div class="f" role="group" aria-labelledby="mkLabel"><span id="mkLabel">Market</span>
       <div class="mks">
         <button type="button" class="brief-mk" data-mk="US" aria-pressed="true"><b><span class="glyph" aria-hidden="true">$</span> US</b></button>
         <button type="button" class="brief-mk" data-mk="India" aria-pressed="false"><b><span class="glyph" aria-hidden="true">&#8377;</span> India</b></button>
       </div>
     </div>
-    <label class="f"><span>Your note to Claude</span><textarea id="bNote" maxlength="600" rows="2" placeholder="We make oat snack bars. Build what our agents should know, then design our website and ads from it, within the rules." required></textarea></label>
+    <label class="f"><span>Your note to Claude</span><textarea id="bNote" maxlength="600" rows="2" placeholder="Tell Claude what you make and what you want built" required></textarea></label>
     <p class="cap-line mono">Food only. Stops at $2.50.</p>
     <button class="pill red wide" type="submit" id="briefGo">Plan it</button>
     <p class="err" id="briefErr" aria-live="polite"></p>
