@@ -5,7 +5,7 @@ The parts of the README that are reference: the longer path through the studio, 
 ## The story, in the studio's order
 
 1. **Brief.** Name the product, or load your own product file.
-2. **Domain graph.** Three sources, each pinned. 12 of the demo bar's 20 lines trace to a source. Today's graph comes from an offline build with no model call.
+2. **Domain graph.** Three sources, each pinned. 12 of the demo bar's 20 lines trace to a source. Today's graph comes from an offline build with no model call, plus the 12 section picks of one real Claude run, food-refs-001 (10 Dec 2026). No model planned the imported data and no owner approved it.
 3. **Taste, Reader, Design.** Six quick taste pairs, pick a reader, then drag the ring on the design map. The page and the ads rebuild from real web page sections, placed by our own small design model.
 4. **Keep it true.** The supplier switches pea protein to whey. One hop finds nothing. The graph finds milk 2 hops up. 11 lines rewrite themselves, the diet answer drops to the bottom, and approved lines that are still true are kept.
 5. **Grow.** The page, ads, Google result, AI answer, email, product schema and a brand kit, each with a **Why**.

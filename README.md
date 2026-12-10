@@ -42,7 +42,7 @@ Food is the pack today: a fictional brand on real Open Food Facts data, a real b
 |---|---|
 | Ingredient taxonomy (Open Food Facts) | 5,895 `Ingredient`, 6,348 `IS_A`, `CARRIES` to `Allergen`. Each one has `src` and `line`: the source and the line of the file that states it |
 | FDA recall records (openFDA) | 1,574 `Recall` in `whyform.rl` (11,748 nodes in all): numbers, class and dates, no FDA free text. The browser export keeps the 221 with a printed list; `Recall -LISTS-> Ingredient`, `Recall -UNDECLARED-> Allergen` |
-| Sources | `Source` (url, pinned ref, licence, sha256), `Run -IMPORTED {nodes, rels}-> Source`, `Run -DECIDED-> Approval -OF-> Source`, `Fact -FROM_SOURCE-> Source`. A completed builder run adds `Run -PLANNED-> Need -MET_BY-> Source`; none is committed yet, so `Need`, `PLANNED` and `MET_BY` are not in the counts |
+| Sources | `Source` (url, pinned ref, licence, sha256), `Run -IMPORTED {nodes, rels}-> Source`, `Run -DECIDED-> Approval -OF-> Source`, `Fact -FROM_SOURCE-> Source`. A completed builder run adds `Run -PLANNED-> Need -MET_BY-> Source`; none is committed yet, so `Need`, `PLANNED` and `MET_BY` are not in the counts. `Run -PICKED {why}-> Section`: a real run's picks |
 | The brand's recipe | `Product -CONTAINS-> Part -CONTAINS-> Ingredient`, a rival `Product` via `COMPETES_WITH` |
 | Facts | `Fact -DERIVES_FROM-> Fact` (prices, shipping, instalments) and food facts derived from the recipe |
 | Lines | `Claim -USES-> Fact` for 20 lines on six surfaces, all in the claim pack `data/packs/food.claims.json` (`Claim -IN_PACK-> Pack`) |
@@ -77,7 +77,7 @@ RETURN [n IN nodes(up) | n.id] AS path, a.id AS allergen, f.id AS fact, cl.id AS
 ORDER BY length(up), claim
 ```
 
-**The approval join.** A path step reads "approved by the owner" only for an `Approval` with `by = 'owner'` under a `Run` that is not scripted and has no fixture. True count today: 0 of 3. The store holds 3 approvals, all written by the offline build from the lock file, and each prints as "pinned in the lock file" (the query and its output are under Setup and run). The owner's real run, food-001, is not committed yet, so no sentence here says that Claude planned this graph or that the owner approved it. The committed store was built offline from the pinned sources in `data/sources.lock.json`, with no model call. The builder for the real run (a planning step, an approval per source, fixed import tools, a check and a cost cap) is built and tested on fixture runs: `runs/README.md`, `results/BUILDER.md`.
+**The approval join.** A path step reads "approved by the owner" only for an `Approval` with `by = 'owner'` under a `Run` that is not scripted and has no fixture. True count today: 0 of 3. The store holds 3 approvals, all written by the offline build from the lock file, and each prints as "pinned in the lock file". The owner's real run, food-001, is not committed yet: no model planned the imported data and no owner approved it. The store is built offline from the pinned sources in `data/sources.lock.json`, with no model call, plus the 12 picks of one real Claude run, food-refs-001, 10 Dec. The builder (planning, an approval per source, fixed import tools, a check, a cost cap) is tested on fixture runs: `runs/README.md`, `results/BUILDER.md`.
 
 **The console and its guards.** Under the hood shows each statement the page runs, with its time and rows, and has a Cypher console on the tab's copy. Read-only: writes and `CALL` are refused (`read-only: CREATE is not allowed`), a query is at most 2,048 characters, a variable-length path at most 8 hops, a result at most 200 rows and 2 s (the console shows the first 20). Unjoined and undirected patterns are refused. The hosted MCP server's `cypher` tool and `python -m whyform cypher` apply the same guards. Typed text never leaves the tab.
 
@@ -196,7 +196,7 @@ On design we found complaints about look-alike AI pages, not requests ([Hacker N
 - **During the contest:** everything else.
 - **Third-party:** Relate (`relate-db` 1.5.0 and `@relate/relate-wasm` 1.5.0, Apache-2.0, Neo4j). Open Food Facts ingredient taxonomy (ODbL 1.0, see NOTICE). openFDA food enforcement records (public domain, see NOTICE). Google Fonts (Instrument Serif, Public Sans, IBM Plex Mono).
 - **Inspiration:** the canvas was inspired by MIT Media Lab's Realtime LLM vector steering demo. Whyform's canvas retrieves real page sections from the graph; it changes no model.
-- **AI use:** code, tests and copy were written with Claude Code (Opus and Fable models) under the author's direction and review. The Claude API is called by the builder's planning step at build time and by the hosted beta in its Worker; the real run is not committed yet, so no model has planned the committed graph. Runway: narration voice and music bed for the video. No model runs in the site, the CLI (`python -m whyform`) or any MCP server.
+- **AI use:** code, tests and copy were written with Claude Code (Opus and Fable models) under the author's direction and review. The Claude API is called by the builder's planning step at build time and by the hosted beta in its Worker. No model planned the imported data; the graph adds the 12 picks of one real run, food-refs-001. Runway: narration voice and music bed for the video. No model runs in the site, the CLI (`python -m whyform`) or any MCP server.
 
 ## Licence
 
