@@ -7,6 +7,7 @@ import { groupOf, Pulse, barHeight } from '../../docs/js/pulse.js';
 import { strip, logText } from '../../docs/js/relatescreen.js';
 import { PATHS, pathsAt, firstHop, layout, SCENE, ROUTE, REACH, COLORS, OTHER, readScene, merge, keysOf, touched } from '../../docs/js/resultgraph.js';
 import { ratio } from '../../docs/js/palette.js';
+import { SECTION_BITS, modelState, nearestIds } from '../../docs/js/modelscreen.js';
 const root = new URL('../../', import.meta.url), read = p => fs.readFileSync(new URL(p, root));
 const load = (extra = {}) => Whyform.load({ graphJson: read('docs/data/graph.json').toString(), wasmBytes: read('docs/vendor/relate/relate_bg.wasm'), ...extra });
 const sharedSeen = []; let _wf; // one engine for every read-only test (each load is about 190 MB and 2.5 s)
@@ -268,4 +269,16 @@ test('layout: deterministic, inside the box, safe on 0 and 1 node', async () => 
   for (const [id, xy] of a) assert.deepEqual(c.get(id), xy);
   for (const [, [x, y]] of c) assert.ok(x >= 27.9 && x <= 472.1 && y >= 27.9 && y <= 372.1, `${x},${y}`);
   assert.deepEqual([...layout(more, 500, 400, a)], [...c]);
+});
+
+test('model screen: switches in, two numbers, 25 guesses out; a real section lands on its own dot', async () => {
+  const wf = await shared(), { models } = JSON.parse(read('docs/data/latent.json')), m = models.us;
+  const sid = Object.keys(m.coords)[0], on = new Set(wf.query(SECTION_BITS, { s: sid }).map(r => r.t));
+  const st = modelState(m, on);
+  assert.ok(Math.abs(st.xy[0] - m.coords[sid][0]) < 2e-4 && Math.abs(st.xy[1] - m.coords[sid][1]) < 2e-4);
+  assert.equal(st.guesses.length, 25);
+  for (const g of st.guesses) assert.ok(g.p >= 0 && g.p <= 1 && g.on === on.has(g.id));
+  const near = nearestIds(wf, m, st.xy);
+  assert.equal(near.ids.length, 3); assert.ok(near.ids.every(id => id in m.coords));
+  assert.ok(near.ms >= 0 && near.ids.some(id => Math.hypot(m.coords[id][0] - st.xy[0], m.coords[id][1] - st.xy[1]) < 2e-4)); // the nearest is the section's own point
 });

@@ -86,11 +86,32 @@
   </section>
   <section data-screen="model" hidden>
     <h1 tabindex="-1">A small linear model, PCA, our autoencoder.</h1>
+    <div class="md">
+      <div class="md-in">
+        <p class="md-caps"><span>25 switches</span> <span>25 guesses</span></p>
+        <ol id="mdRows" data-names aria-label="25 switches and their guesses"></ol>
+      </div>
+      <svg id="mdFunnel" aria-hidden="true"></svg>
+      <div class="md-out">
+        <div class="md-nums">
+          <p class="md-caps">2 numbers</p>
+          <output id="mdX" data-k="x" aria-live="off"></output>
+          <output id="mdY" data-k="y" aria-live="off"></output>
+        </div>
+        <div id="mdMap" data-names></div>
+        <p id="mdRelate" role="status"></p>
+      </div>
+      <div class="md-foot">
+        <p id="mdSay"></p>
+        <p id="mdReceipt" class="mono"></p>
+      </div>
+    </div>
   </section>
 </main>
 <p class="sr-only" aria-live="polite" id="shSay"></p>
 <script type="module" src="js/show.js"></script>
 <script type="module" src="js/build.js"></script>
 <script type="module" src="js/relatescreen.js"></script>
+<script type="module" src="js/modelscreen.js"></script>
 </body>
 </html>

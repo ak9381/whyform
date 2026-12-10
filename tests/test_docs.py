@@ -606,7 +606,7 @@ class Sweep5(unittest.TestCase):
 
 class NightShow(unittest.TestCase):
     NEW = [('docs', 'show.html'), ('docs', 'css', 'show.css'), ('docs', 'js', 'show.js'), ('docs', 'js', 'grow.js'), ('docs', 'js', 'build.js'),
-           ('docs', 'js', 'pulse.js'), ('docs', 'js', 'relatescreen.js'), ('docs', 'js', 'resultgraph.js')]  # later tasks append their files
+           ('docs', 'js', 'pulse.js'), ('docs', 'js', 'relatescreen.js'), ('docs', 'js', 'resultgraph.js'), ('docs', 'js', 'modelscreen.js')]  # later tasks append their files
 
     def test_shell(self):
         t = read('docs', 'show.html')
@@ -652,6 +652,13 @@ class NightShow(unittest.TestCase):
         self.assertNotIn('Live · Claude', re.sub(r'<template id="liveTpl">.*?</template>', '', html, flags=re.S))
         self.assertNotIn('Ask Claude', re.sub(r'<template id="liveTpl">.*?</template>', '', html, flags=re.S))
         self.assertIn("`Replay · Claude's plan, recorded ${day(d.recorded_at)}`", js)  # the fallback keeps its label
+
+    def test_model_screen_markup(self):
+        html = re.search(r'<section data-screen="model".*?</section>', read('docs', 'show.html'), re.S).group(0)
+        for s in ('<ol id="mdRows" data-names aria-label="25 switches and their guesses">', '<output id="mdX"', '<output id="mdY"', '<div id="mdMap" data-names>',
+                  '<p id="mdRelate"', '<p id="mdReceipt" class="mono"', '<p id="mdSay"', '25 switches', '2 numbers', '25 guesses'):
+            self.assertIn(s, html, s)
+        self.assertIn('js/modelscreen.js', read('docs', 'show.html'))
 
     def test_word_budget(self):
         t = read('docs', 'show.html')
