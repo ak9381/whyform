@@ -155,12 +155,12 @@ class Citations(unittest.TestCase):
         new, pack = {'Source', 'Recall', 'Genre', 'Palette', 'Component', 'Tell', 'Run', 'Approval'}, {'Pack', 'Fact', 'Claim'}  # then the claim pack step (Task 30)
         labels = [l[0] for l, _ in self.nodes]
         first, last = min(i for i, l in enumerate(labels) if l in new), labels.index('Pack')
-        self.assertTrue(all(l in new for l in labels[first:last]) and all(l in pack | {'Component', 'ImageRole'} for l in labels[last:]))  # last: the section breakdown
+        self.assertTrue(all(l in new for l in labels[first:last]) and all(l in pack | {'Component', 'ImageRole', 'Run'} for l in labels[last:]))  # last: the section breakdown, then runs with reference picks
         rtypes = [t for t, *_ in self.rels]
         first, last = rtypes.index('CITED_IN'), len(rtypes) - rtypes[::-1].index('IMPORTED')
         self.assertEqual(rtypes[first:last], sorted(rtypes[first:last], key=['CITED_IN', 'LISTS', 'UNDECLARED', 'FOR_GENRE', 'USES_COMPONENT',
                                                                              'SUGGESTS', 'DECIDED', 'OF', 'IMPORTED'].index))
-        self.assertEqual(set(rtypes[last:]), {'DERIVES_FROM', 'FROM_SOURCE', 'USES', 'IN_PACK', 'HAS_ELEMENT', 'SHOWS'})
+        self.assertEqual(set(rtypes[last:]), {'DERIVES_FROM', 'FROM_SOURCE', 'USES', 'IN_PACK', 'HAS_ELEMENT', 'SHOWS', 'PICKED'})
 
 
 class DerivedRecalls(unittest.TestCase):

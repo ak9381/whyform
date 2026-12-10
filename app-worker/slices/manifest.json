@@ -1,9 +1,9 @@
 {
  "credit": "Ingredient data: Open Food Facts (https://world.openfoodfacts.org), ODbL 1.0 (https://opendatacommons.org/licenses/odbl/1-0/). Recall data: openFDA, public domain.",
- "graph_sha256": "e29f63f9cdd445aa5ac7a7cf0979cdc242db9d7d48dc8086f92e44bf2ab58dd0",
+ "graph_sha256": "3e3e52d324e5066fb01800cbfb9e553f921c8ac33b724dac33e0f4cd495b198c",
  "slices": {
   "base": {
-   "bytes": 1538106,
+   "bytes": 1540746,
    "file": "base.json",
    "nodes": {
     "Approval": 1,
@@ -19,7 +19,7 @@
     "Palette": 7,
     "Pattern": 43,
     "Role": 12,
-    "Run": 1,
+    "Run": 2,
     "Section": 1876,
     "Site": 179,
     "Slot": 1,
@@ -47,6 +47,7 @@
     "OF Approval Source": 1,
     "OF_MODEL Embedding Model": 1843,
     "OF_MODEL Loading Model": 50,
+    "PICKED Run Section": 12,
     "POLE TasteDim TastePole": 12,
     "SERVES Pattern Role": 43,
     "SERVES_ROLE Concern Role": 6,
@@ -57,7 +58,7 @@
     "USES_COMPONENT Pattern Component": 70,
     "WORRIES Viewer Concern": 24
    },
-   "sha256": "98adef0d76f5c8ece5799c89817a2d51fcd0fa1aa91bd26056f7c1576d8a0e0f"
+   "sha256": "0ddc79b71723d245c983988a0b535a6892214e9ba942583ab5efb0036d69e24d"
   },
   "fda": {
    "bytes": 197670,

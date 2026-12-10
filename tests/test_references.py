@@ -99,7 +99,6 @@ class References(unittest.TestCase):
         self.assertLess(usd, 0.08)
 
     def test_picks_go_into_the_graph_as_run_picked_section(self):
-        self.assertEqual(cli.read_picks(ROOT / 'runs'), [])  # no real run is committed yet
         rows = cli.read_picks(self.tmp)
         c = engine.connect(':memory:')
         engine.q(c, 'UNWIND $s AS s CREATE (:Section {id: s})', s=[p['section'] for p in rows[0]['picked']])
@@ -109,6 +108,7 @@ class References(unittest.TestCase):
         want = runs.read_json(FIX / 'references.json')['picked']
         self.assertEqual([(g['s'], g['why'], g['by']) for g in got], [(p['section'], p['why'], 'claude') for p in want])
         self.assertEqual((got[0]['kind'], got[0]['fixture']), ('references', 'hand-written responses; not a real Claude run'))
+        self.assertEqual(engine.q(c, engine.RUN_Q), [])  # a run with picks only is not a builder run in the studio's list
         with self.assertRaisesRegex(ValueError, 'not in the graph'):
             engine.add_picks(engine.connect(':memory:'), rows)
 

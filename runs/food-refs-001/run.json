@@ -1,0 +1,12 @@
+{
+  "id": "food-refs-001",
+  "domain": "food",
+  "started_at": "2026-12-10T06:13:22Z",
+  "status": "new",
+  "scripted": false,
+  "model_calls": 1,
+  "models": [
+    "claude-sonnet-5-5"
+  ],
+  "builder_version": "1"
+}

@@ -28,7 +28,7 @@ Nobody outside the team has used Whyform yet. Three ways to try your own:
 
 ## The graph, counted
 
-**Counts in the browser export (10,394 nodes, 23,485 relationships).** A node with two labels counts under each. The store `whyform.rl` also keeps every recall record (see the layer table in the README). Under the hood counts the tab as it is now, so the number grows: 11,395 nodes once the 1,000 real bars and their shared supplier part are loaded (1,001 nodes), and 11,396 in the studio, where a saved taste adds one `Client` node. The header says so ("with 1,001 real-bar nodes and 1 taste node").
+**Counts in the browser export (10,395 nodes, 23,497 relationships).** A node with two labels counts under each. The store `whyform.rl` also keeps every recall record (see the layer table in the README). Under the hood counts the tab as it is now, so the number grows: 11,396 nodes once the 1,000 real bars and their shared supplier part are loaded (1,001 nodes), and 11,397 in the studio, where a saved taste adds one `Client` node. The header says so ("with 1,001 real-bar nodes and 1 taste node").
 
 | Node label | Count | Relationship type | Count |
 |---|---|---|---|
@@ -55,13 +55,14 @@ Nobody outside the team has used Whyform yet. Three ways to try your own:
 | `Product` | 4 | `ANSWERED_BY` | 22 |
 | `Viewer` | 4 | `FITS` | 21 |
 | `Approval` | 3 | `NAMES` | 12 |
-| `Source` | 3 | `POLE` | 12 |
-| `Genre` | 2 | `FROM_SOURCE` | 8 |
-| `Model` | 2 | `FOR_GENRE` | 7 |
-| `Part` | 2 | `SERVES_ROLE` | 7 |
+| `Source` | 3 | `PICKED` | 12 |
+| `Genre` | 2 | `POLE` | 12 |
+| `Model` | 2 | `FROM_SOURCE` | 8 |
+| `Part` | 2 | `FOR_GENRE` | 7 |
+| `Run` | 2 | `SERVES_ROLE` | 7 |
 | `Pack` | 1 | `SUGGESTS` | 7 |
-| `Run` | 1 | `AVOIDS` | 3 |
-| `Slot` | 1 | `DECIDED` | 3 |
+| `Slot` | 1 | `AVOIDS` | 3 |
+| | | `DECIDED` | 3 |
 | | | `IMPORTED` | 3 |
 | | | `OF` | 3 |
 | | | `COMPETES_WITH` | 2 |
@@ -253,4 +254,4 @@ Rebuild from source, offline: `python -m whyform build && python -m whyform.expo
   - Where the time goes: the nearest-sections statement takes 16.8 ms at p50. The statement that looks up each section's site took 82.45 ms at p50 when it started from every site; starting from the section ids it takes 0.71 ms. The design-drag line above this block (`results/design-browser.json`) was measured before this change.
 - The pinned Open Food Facts file comments out the barley malt extract parent of barley malt syrup, so the walk draws no gluten from it. 17 of the 1,000 bars list it. Whyform never writes Gluten-free without a certificate, so no free-from line is affected; the allergy answer omits gluten from that ingredient. This is the upstream file's state, not a statement about any bar's label.
 - The pinned Open Food Facts file gives `en:soya` no allergen; its children, such as soya bean and soya lecithin, carry soybeans. The walk goes up, so from `en:soya` it reaches no soy. 41 of the 1,000 bars list `en:soya`. The walk reaches no soybeans on 20 of the 41 bars that list it, and 11 of those 20 declare soybeans themselves (`node scripts/pick_real_bar.mjs`, `results/real-bar/selection.json`, on the browser engine). Whyform does not add edges to the source taxonomy. In the studio, for any product with that gap, the label, the page file and the CSV then say that soya is listed and the allergen line leaves it out. The sample bar in `results/real-bar/` was picked by that script so that its walk equals its declared allergens and it earns an ad.
-- The browser graph loads more slowly since the sources were added. Measured 2026-12-08 in Node 22, median of 5 loads: the food slice (no design sections) loads in 659 ms against 408 ms before (+62%), and the full export in 2,403 ms against 2,210 ms (+9%). The design data added 38,556 bytes after that measurement: `docs/data/graph.json` is 2,824,471 bytes.
+- The browser graph loads more slowly since the sources were added. Measured 2026-12-08 in Node 22, median of 5 loads: the food slice (no design sections) loads in 659 ms against 408 ms before (+62%), and the full export in 2,403 ms against 2,210 ms (+9%). The design data added 38,556 bytes after that measurement: `docs/data/graph.json` is 2,827,111 bytes.

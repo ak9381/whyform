@@ -34,14 +34,14 @@ Food is the pack today: a fictional brand on real Open Food Facts data, a real b
 
 **Mode: single file.** `whyform.rl` is committed (built by `python -m whyform build`). Why: a judge can copy one file and query it, with no server.
 
-**One schema, four runtimes.** One schema and the same Cypher run in the browser tab (`@relate/relate-wasm` 1.5.0 on `docs/data/graph.json`: 10,394 nodes, 23,485 relationships, where each edit and each drag is a Cypher statement), in the CLI (`relate-db` 1.5.0 on `whyform.rl`), in the MCP servers (hosted and local) and in the hosted beta's run object (built, not deployed yet). The node counts differ, and the reason is one line: the browser copy keeps 221 of 1,574 recalls.
+**One schema, four runtimes.** One schema and the same Cypher run in the browser tab (`@relate/relate-wasm` 1.5.0 on `docs/data/graph.json`: 10,395 nodes, 23,497 relationships, where each edit and each drag is a Cypher statement), in the CLI (`relate-db` 1.5.0 on `whyform.rl`), in the MCP servers (hosted and local) and in the hosted beta's run object (built, not deployed yet). The node counts differ, and the reason is one line: the browser copy keeps 221 of 1,574 recalls.
 
 **What the graph models:**
 
 | Layer | Nodes and relationships |
 |---|---|
 | Ingredient taxonomy (Open Food Facts) | 5,895 `Ingredient`, 6,348 `IS_A`, `CARRIES` to `Allergen`. Each one has `src` and `line`: the source and the line of the file that states it |
-| FDA recall records (openFDA) | 1,574 `Recall` in `whyform.rl` (11,747 nodes in all): numbers, class and dates, no FDA free text. The browser export keeps the 221 with a printed list; `Recall -LISTS-> Ingredient`, `Recall -UNDECLARED-> Allergen` |
+| FDA recall records (openFDA) | 1,574 `Recall` in `whyform.rl` (11,748 nodes in all): numbers, class and dates, no FDA free text. The browser export keeps the 221 with a printed list; `Recall -LISTS-> Ingredient`, `Recall -UNDECLARED-> Allergen` |
 | Sources | `Source` (url, pinned ref, licence, sha256), `Run -IMPORTED {nodes, rels}-> Source`, `Run -DECIDED-> Approval -OF-> Source`, `Fact -FROM_SOURCE-> Source`. A completed builder run adds `Run -PLANNED-> Need -MET_BY-> Source`; none is committed yet, so `Need`, `PLANNED` and `MET_BY` are not in the counts |
 | The brand's recipe | `Product -CONTAINS-> Part -CONTAINS-> Ingredient`, a rival `Product` via `COMPETES_WITH` |
 | Facts | `Fact -DERIVES_FROM-> Fact` (prices, shipping, instalments) and food facts derived from the recipe |

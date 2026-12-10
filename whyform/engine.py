@@ -388,7 +388,7 @@ def add_picks(c, rows):
 
 
 # The studio's Graph step reads a run with these same queries (docs/js/sources.js runEvidence).
-RUN_Q = ('MATCH (r:Run) WHERE r.id <> "build" RETURN r.id AS id, r.note AS note, r.planned_at AS planned_at, '
+RUN_Q = ('MATCH (r:Run) WHERE r.id <> "build" AND r.kind IS NULL RETURN r.id AS id, r.note AS note, r.planned_at AS planned_at, '
          'r.proposed_by AS proposed_by, r.planned_model AS model, r.scripted AS scripted, r.fixture AS fixture, '
          'r.status AS status, r.model_calls AS model_calls ORDER BY id')
 NEED_Q = 'MATCH (:Run {id: $r})-[:PLANNED]->(n:Need) RETURN n.id AS id, n.what AS what, n.why AS why ORDER BY n.pos'

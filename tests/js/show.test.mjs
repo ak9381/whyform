@@ -135,7 +135,7 @@ test('barSlots: the newest bars that fit, beside the grow block', () => {
 });
 test('strip: four strings, grouped thousands', () => {
   const p = new Pulse(); p.add({ text: 'Q', ms: 3.21, rows: 1 });
-  assert.deepEqual(strip({ nodes: 10394, rels: 23485 }, p), ['10,394', '23,485', '1', '3.2']);
+  assert.deepEqual(strip({ nodes: 10395, rels: 23497 }, p), ['10,395', '23,497', '1', '3.2']);
 });
 test('live mode needs a local page, a key and a real (not dry) planner', () => {
   const ok = { ok: true, key: true, dry: false };
