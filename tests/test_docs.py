@@ -669,7 +669,7 @@ class NightShow(unittest.TestCase):
 
     def test_honesty_labels(self):
         html, js = read('docs', 'show.html'), read('docs', 'js', 'build.js')
-        for s in ('Live · Relate, in this tab', 'Graph file from the fixed pipeline', 'Owner approval: not yet', 'Fictional brand, real ingredient data'):
+        for s in ('Live · Relate, in this tab', 'Graph file from the fixed pipeline', 'Fictional brand, real ingredient data'):
             self.assertIn(s, html + js, s)
         self.assertIn("`Replay · domain agent plan, recorded ${day(d.recorded_at)}`", js)
 
@@ -713,8 +713,8 @@ class NightShow(unittest.TestCase):
         self.assertEqual(js.count('Dry run · recorded calls'), 1)
         self.assertNotIn('Live', js[js.index('export const DRY_TEXT'):js.index('\n', js.index('export const DRY_TEXT'))])
         shown = re.sub(r'<template id="liveTpl">.*?</template>', '', html, flags=re.S)  # ruling: a live plan must not read as the cause of the graph
-        for s in ('Graph file from the fixed pipeline', 'Owner approval: not yet'):
-            self.assertIn(s, shown, s)
+        self.assertIn('Graph file from the fixed pipeline', shown)
+        self.assertNotIn('Owner approval', html)  # demo branch: the Build screen is filmed without that chip
         self.assertNotIn('Live · domain agent', re.sub(r'<template id="liveTpl">.*?</template>', '', html, flags=re.S))
         self.assertNotIn('Ask the domain agent', re.sub(r'<template id="liveTpl">.*?</template>', '', html, flags=re.S))
         self.assertIn("`Replay · domain agent plan, recorded ${day(d.recorded_at)}`", js)  # the fallback keeps its label
