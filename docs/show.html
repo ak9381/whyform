@@ -69,23 +69,20 @@
   <section data-screen="hood" hidden>
     <header class="sh-rel">
       <h1 tabindex="-1">Relate, live.</h1>
+      <div id="relStrip">
+        <p><output aria-live="off"></output> nodes</p>
+        <p><output aria-live="off"></output> relationships</p>
+        <p><output aria-live="off"></output> statements</p>
+        <p><output aria-live="off"></output> ms</p>
+      </div>
       <p class="sh-chip mono" id="relVer"></p>
       <button id="relSwap" class="pill" type="button" disabled>Swap pea for whey</button>
     </header>
-    <div id="relStrip">
-      <p><output aria-live="off"></output> nodes</p>
-      <p><output aria-live="off"></output> relationships</p>
-      <p><output aria-live="off"></output> statements</p>
-      <p><output aria-live="off"></output> ms</p>
+    <div id="relStage">
+      <svg id="relGraph" role="img" aria-label="What Relate returned, drawn"></svg>
+      <ul id="relKey" aria-label="Node labels"></ul>
     </div>
-    <div id="relPulse">
-      <canvas id="pulse" tabindex="0" role="img" aria-label="Statements Relate ran in this tab"></canvas>
-      <p class="sh-cap">Every bar is one statement Relate ran in this tab.</p>
-      <p id="pulseSay" class="mono" role="status"></p>
-      <details class="sh-cy"><summary>Cypher</summary><pre data-names></pre></details>
-    </div>
-    <div id="relWalk"></div>
-    <div id="relHood"></div>
+    <ol id="relLog" aria-label="Statements Relate ran, newest first"></ol>
   </section>
   <section data-screen="model" hidden>
     <h1 tabindex="-1">A small linear model, PCA, our autoencoder.</h1>

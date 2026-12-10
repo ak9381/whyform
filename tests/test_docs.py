@@ -632,6 +632,14 @@ class NightShow(unittest.TestCase):
             self.assertIn(s, html + js, s)
         self.assertIn("`Replay · Claude's plan, recorded ${day(d.recorded_at)}`", js)
 
+    def test_relate_screen_is_a_graph_and_a_log(self):
+        html = re.search(r'<section data-screen="hood".*?</section>', read('docs', 'show.html'), re.S).group(0)
+        for s in ('id="relGraph"', 'id="relLog"', 'id="relKey"', 'id="relStrip"', 'id="relVer"', 'Swap pea for whey'):
+            self.assertIn(s, html, s)
+        self.assertNotIn('relHood', html)
+        self.assertLessEqual(len(re.sub(r'<[^>]+>', ' ', html).split()), 12)  # a title, four units, the button: no sentence
+        self.assertNotIn('mountHood', read('docs', 'js', 'relatescreen.js'))
+
     def test_live_claims_are_gated(self):
         js, html = read('docs', 'js', 'build.js'), read('docs', 'show.html')
         self.assertEqual(js.count('Live · Claude'), 3)  # the three chips, all inside LIVE_TEXT

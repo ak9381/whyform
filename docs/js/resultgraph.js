@@ -1,6 +1,5 @@
 // One statement's result, drawn: Relate extracts the result graph (wf.graphOf), this file only places dots and lines.
 import { MAX_HOPS } from './cyguard.js';
-import { clusterOf } from './grow.js';
 import { nice } from './labels.js';
 
 // The product, its ingredients, and up IS_A to anything that carries an allergen. {hops} as in WALK (engine.js).
@@ -108,41 +107,90 @@ function grow(nodes, rels, pos, [w, h]) {
   return pos;
 }
 
-// Dot colour by cluster; show.css may set --cl-<cluster> to override. Each reaches 3:1 on #14110f.
-const FILL = { ingredients: '#d9a441', recalls: '#c77dd6', products: '#6fa8ff', design: '#4fb39f', model: '#9aa0a6', record: '#b8b0a6' };
-const fillOf = label => { try { const c = clusterOf(label); return `var(--cl-${c}, ${FILL[c]})`; } catch { return 'var(--sc-dim, #a39a90)'; } };
-const NS = 'http://www.w3.org/2000/svg';
+// ---------- the Relate screen's graph ----------
+// One colour per node label, each at least 3:1 on white (a test holds them there); any other label is drawn in OTHER.
+export const COLORS = { Product: '#2563eb', Ingredient: '#b45309', Allergen: '#c026d3', Fact: '#0f766e', Claim: '#7c3aed', Source: '#4d7c0f', Recall: '#64748b', Viewer: '#0891b2' };
+export const OTHER = '#8a8178';
+
+// The demo product's corner of the graph, as the statements that return it: recipe, taxonomy, allergens, page, recalls, reader, rival.
+export const SCENE = [
+  'MATCH r=(:Product {id: $p})-[:CONTAINS*1..4]->(:Ingredient) RETURN r',
+  'MATCH (:Product {id: $p})-[:CONTAINS*1..4]->(i:Ingredient) MATCH up=(i)-[:IS_A*1..8]->(:Ingredient) RETURN up',
+  'MATCH (:Product {id: $p})-[:CONTAINS*1..4]->(i:Ingredient) MATCH up=(i)-[:IS_A*0..8]->(:Ingredient)-[:CARRIES]->(:Allergen) RETURN up',
+  'MATCH page=(:Product {id: $p})<-[:DERIVES_FROM]-(f:Fact)<-[:USES]-(:Claim) MATCH src=(f)-[:FROM_SOURCE]->(:Source) RETURN page, src',
+  'MATCH (:Product {id: $p})-[:CONTAINS*1..4]->(i:Ingredient) MATCH r=(i)-[:LISTS]-(:Recall) RETURN r LIMIT 40',
+  'MATCH r=(:Viewer {id: $v})-[:AVOIDS]->(:Allergen) RETURN r',
+  'MATCH r=(:Product {id: $p})-[:COMPETES_WITH]->(:Product) RETURN r',
+];
+// After the swap. ROUTE: the recipe down to the new ingredient, then up IS_A to the allergen. REACH: the lines that read the fact naming it.
+export const ROUTE = 'MATCH r=(:Product {id: $p})-[:CONTAINS*1..4]->(i:Ingredient {id: $ing}) MATCH up=(i)-[:IS_A*0..8]->(:Ingredient)-[:CARRIES]->(:Allergen {id: $a}) RETURN r, up';
+export const REACH = "MATCH hit=(:Product {id: $p})<-[:DERIVES_FROM]-(f:Fact {key: 'allergens'})<-[:USES]-(:Claim) WHERE f.value CONTAINS $a RETURN hit";
+
+export const readScene = (wf, params) => SCENE.map(q => wf.graphOf(q, params)); // one result graph per statement, in order
+// The union of result graphs, at most `cap` nodes; a relationship is kept only with both its ends.
+export function merge(graphs, cap = 400) {
+  const nodes = new Map(), rels = new Map();
+  for (const g of graphs) for (const n of g.nodes) if (nodes.size < cap || nodes.has(n.id)) nodes.set(n.id, n);
+  for (const g of graphs) for (const r of g.rels) if (nodes.has(r.start_node) && nodes.has(r.end_node)) rels.set(r.id, r);
+  return { nodes: [...nodes.values()], rels: [...rels.values()] };
+}
+// What a statement may light. keysOf: everything in its result graph. touched: the drawn nodes its parameters name by id.
+export const keysOf = g => new Set([...g.nodes.map(n => `n${n.id}`), ...g.rels.map(r => `r${r.id}`)]);
+export function touched(graph, params) {
+  const ids = new Set(Object.values(params ?? {}).flat().filter(v => typeof v === 'string'));
+  return new Set(graph.nodes.filter(n => ids.has(n.properties.id)).map(n => `n${n.id}`));
+}
+
+const NS = 'http://www.w3.org/2000/svg', RADIUS = { Product: 12, Allergen: 10, Viewer: 9 }, NAMED = 'Allergen';
 const el = (name, attrs = {}, text = null) => {
   const e = document.createElementNS(NS, name);
   for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
   if (text !== null) e.textContent = text;
   return e;
 };
-const places = new WeakMap(); // per svg: its size and every place a node has had, so a node that comes back does not jump
+const places = new WeakMap(); // per svg: its size, every place a node has had (one that comes back does not jump), and what the last drawing held
 
-// hot: Relate node ids, or the nodes' own `id` property, to draw in --sc-hot.
-export function drawResult(svg, graph, { hot = [] } = {}) {
-  const w = svg.clientWidth || 400, h = svg.clientHeight || 300;
+// Draws the graph; a node or line the last drawing did not hold gets class "new". marks: { class: Set of keys } to carry over.
+// Names show on allergens, on the nodes whose `id` property is in names, and on whatever is lit; the rest have a hover title.
+export function drawResult(svg, graph, { marks = {}, names = [] } = {}) {
+  const w = svg.clientWidth, h = svg.clientHeight;
+  if (!w || !h) return; // not shown
   let s = places.get(svg);
-  if (!s || s.w !== w || s.h !== h) places.set(svg, s = { w, h, at: new Map() }); // a resized box is laid out afresh
+  if (!s || s.w !== w || s.h !== h) places.set(svg, s = { w, h, at: new Map(), seen: s?.seen ?? new Set() }); // a resized box is laid out afresh
   const pos = layout(graph, w, h, new Map(graph.nodes.filter(n => s.at.has(n.id)).map(n => [n.id, s.at.get(n.id)])));
+  if (pos.size > 1 && !graph.nodes.some(n => s.at.has(n.id))) { // a first drawing is stretched to fill the box (room is left for names and the key)
+    const all = [...pos.values()], lo = [48, 28], hi = [w - 48, h - 64];
+    for (const i of [0, 1]) {
+      const min = Math.min(...all.map(q => q[i])), span = Math.max(...all.map(q => q[i])) - min || 1;
+      for (const q of all) q[i] = lo[i] + (q[i] - min) / span * (hi[i] - lo[i]);
+    }
+  }
   for (const [id, xy] of pos) s.at.set(id, xy);
-  const red = new Set(hot), isHot = n => red.has(n.id) || red.has(n.properties.id);
-  const lines = el('g', { stroke: 'var(--sc-dim, #a39a90)', 'stroke-width': 1.5, 'stroke-linecap': 'round' });
+  const cls = k => [!s.seen.has(k) && 'new', ...Object.keys(marks).filter(m => marks[m].has(k))].filter(Boolean).join(' ');
+  const lines = el('g', { class: 'rg-edges' }), dots = el('g', { class: 'rg-nodes' }), keys = new Set();
   for (const r of graph.rels) {
-    const a = pos.get(r.start_node), b = pos.get(r.end_node);
-    if (!a || !b) continue;
-    lines.appendChild(el('line', { x1: a[0], y1: a[1], x2: b[0], y2: b[1] })).append(el('title', {}, r.type)); // appendChild returns the line
+    const a = pos.get(r.start_node), b = pos.get(r.end_node), k = `r${r.id}`;
+    if (!a || !b || r.start_node === r.end_node) continue;
+    keys.add(k);
+    lines.appendChild(el('line', { x1: a[0], y1: a[1], x2: b[0], y2: b[1], 'data-k': k, class: cls(k) })).append(el('title', {}, r.type)); // appendChild returns the line
   }
-  const dots = el('g', { 'font-family': 'var(--sans)', 'font-size': 12 });
-  for (const n of [...graph.nodes].sort(byId)) {
-    const [x, y] = pos.get(n.id), on = isHot(n), name = String(n.properties.name ?? nice(n.properties.id ?? n.labels[0] ?? n.id));
-    const g = el('g', on ? { 'data-hot': '' } : {});
-    g.append(el('circle', { cx: x, cy: y, r: on ? 9 : 7, fill: on ? 'var(--sc-hot, #e2533c)' : fillOf(n.labels[0]), stroke: 'var(--sc-bg, #14110f)', 'stroke-width': 2 }),
-      el('text', { x, y: y + 22, fill: 'var(--sc-ink, #ece7e1)', 'text-anchor': x < w * 0.25 ? 'start' : x > w * 0.75 ? 'end' : 'middle' }, name));
+  [...graph.nodes].sort(byId).forEach((n, i) => {
+    const [x, y] = pos.get(n.id), label = n.labels[0], k = `n${n.id}`, name = String(n.properties.name ?? nice(String(n.properties.id ?? label ?? n.id).split(':').pop()));
+    const g = el('g', { 'data-k': k, class: `${cls(k)}${label === NAMED || names.includes(n.properties.id) ? ' named' : ''}`, style: `--i:${i}` });
+    g.append(el('circle', { cx: x, cy: y, r: RADIUS[label] ?? 6, fill: COLORS[label] ?? OTHER }),
+      el('text', { x, y: y + (RADIUS[label] ?? 6) + 14, 'text-anchor': x < w * 0.15 ? 'start' : x > w * 0.85 ? 'end' : 'middle' }, name));
     g.firstChild.append(el('title', {}, `${n.labels.join(', ')}: ${name}`));
-    dots.append(g);
-  }
+    keys.add(k); dots.append(g);
+  });
+  s.seen = keys;
   svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
   svg.replaceChildren(lines, dots);
+}
+// Sets or clears one class on the drawn nodes and lines with these keys.
+export function mark(svg, keys, cls, on = true) {
+  for (const k of keys) {
+    const e = svg.querySelector(`[data-k="${k}"]`);
+    if (on) e?.classList.remove('new'); // or its joining animation would start again when a ping ends
+    e?.classList.toggle(cls, on);
+  }
 }

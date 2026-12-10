@@ -1,88 +1,116 @@
-// The Relate screen: Relate's own numbers for this tab, the swap (a real edit), and the hood filling the screen.
-import { SCREENS, onShow, P, V, SWAP, BACK, pulse, design } from './show.js';
-import { mountHood, COUNT, RELATE, fmtMs } from './hood.js';
-import { paintPulse, barAt, barSlots } from './pulse.js';
+// The Relate screen: what Relate returned for the demo product, drawn as one graph, and every statement of this tab as a log line.
+import { onShow, P, V, SWAP, BACK, pulse, design } from './show.js';
+import { COUNT, RELATE, fmtMs } from './hood.js';
+import { barHeight } from './pulse.js';
+import { readScene, merge, ROUTE, REACH, COLORS, OTHER, keysOf, touched, drawResult, mark } from './resultgraph.js';
 
 const num = v => Number(v).toLocaleString('en-US');
 export const strip = (counts, pulse) => [num(counts.nodes), num(counts.rels), num(pulse.total), fmtMs(pulse.last)];
+export const logText = t => String(t).replace(/\s+/g, ' ').trim();
+const MILK = 'en:milk', LINES = 80;
 
 if (typeof document !== 'undefined') {
-  const $ = s => document.querySelector(s), outs = [...document.querySelectorAll('#relStrip output')], btn = $('#relSwap'), sec = $('[data-screen="hood"]');
-  let made = false, recount = null;
-  // The pulse: the picked bar is kept as the bar itself, since its index moves as the oldest of 400 drop off.
-  const cv = $('#pulse'), say = $('#pulseSay'), cy = $('#relPulse .sh-cy');
-  let pick = null;
-  const drawPulse = () => paintPulse(cv, pulse, pulse.bars.indexOf(pick));
-  const choose = (i, show = false) => {
-    const bar = pulse.bars[i];
-    if (!bar) return;
-    pick = bar;
-    say.textContent = `${bar.action ?? 'query'} · ${bar.rows} rows · ${fmtMs(bar.ms)} ms`;
-    if (show) { cy.querySelector('pre').textContent = bar.text; cy.open = true; }
-    drawPulse();
-  };
-  cv.addEventListener('pointermove', e => { const i = barAt(cv, pulse, e.clientX); if (i >= 0 && pulse.bars[i] !== pick) choose(i); });
-  cv.addEventListener('click', e => choose(barAt(cv, pulse, e.clientX), true));
-  cv.addEventListener('keydown', e => {
-    const last = pulse.bars.length - 1, at = pulse.bars.indexOf(pick), step = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
-    if (step) { e.preventDefault(); choose(at < 0 ? last : Math.max(barSlots(pulse, cv.clientWidth).first, Math.min(last, at + step))); }
-    else if (e.key === 'Enter') choose(at < 0 ? last : at, true);
-  });
+  const $ = s => document.querySelector(s), outs = [...document.querySelectorAll('#relStrip output')];
+  const btn = $('#relSwap'), sec = $('[data-screen="hood"]'), svg = $('#relGraph'), log = $('#relLog'), key = $('#relKey');
+  const barOf = new WeakMap(); // log line -> its statement
+  let show = null;
   const first = wf => {
-    if (made) return;
-    made = true;
-    let counts, swapped = false, queued = false, hood = null, wrote = 0;
-    // The big ms is the last statement that was not a count (this strip's, or the hood's own after the bars load): counts are bookkeeping.
-    const paint = () => {
-      queued = false;
-      strip(counts, { total: pulse.total, last: pulse.bars.findLast(b => b.text !== COUNT)?.ms ?? pulse.last }).forEach((t, i) => { outs[i].textContent = t; });
-      drawPulse();
+    let counts, scene = { nodes: [], rels: [] }, swapped = false, wrote = 0, timer = 0, raf = 0;
+    const marks = { route: new Set(), hit: new Set() }, queue = []; // queue: statements (and drawings) waiting to be shown, in the order they ran
+    // A line lights what its statement returned when this screen ran it, and otherwise the drawn nodes its parameters name.
+    const keysFor = bar => bar.touch ?? touched(scene, bar.params);
+    const line = bar => {
+      const li = document.createElement('li'), code = document.createElement('code'), ms = document.createElement('span');
+      li.tabIndex = 0; li.title = bar.text.trim(); li.style.setProperty('--w', `${barHeight(bar.ms, 100)}%`);
+      if (bar.mark) li.dataset.mark = bar.mark;
+      code.textContent = logText(bar.text); ms.textContent = `${fmtMs(bar.ms)} ms`;
+      li.append(code, ms); barOf.set(li, bar);
+      return li;
     };
-    // The strip's own count goes to the tally only, not to the hood's log: its Now block keeps the last thing the visitor did.
-    const count = () => {
-      const seen = wf.onQuery;
-      wf.onQuery = q => pulse.add(q);
-      try { counts = wf.act('count', () => wf.query(COUNT)[0]); } finally { wf.onQuery = seen; }
-      paint();
+    // The big ms is the last statement that was not a count: counts are bookkeeping.
+    const paint = () => { if (counts) strip(counts, { total: pulse.total, last: pulse.bars.findLast(b => b.text !== COUNT)?.ms ?? pulse.last }).forEach((t, i) => { outs[i].textContent = t; }); };
+    const draw = () => {
+      drawResult(svg, scene, { marks, names: [P] });
+      key.replaceChildren(...[...new Set(scene.nodes.map(n => n.labels[0]))].sort().map(l => {
+        const li = document.createElement('li'); li.textContent = l; li.style.setProperty('--c', COLORS[l] ?? OTHER); return li;
+      }));
     };
-    const set = on => { swapped = on; btn.textContent = on ? 'Undo' : 'Swap pea for whey'; };
-    // Also the hood's Reset: synchronous, and it puts the button back.
-    const undoSwap = () => {
-      if (!swapped) return;
-      wf.act('undo', () => wf.edit(P, BACK));
-      set(false);
-      design?.refresh({ changed: new Set(), old: {} });
+    // One statement at a time, so the eye can follow: its line joins the log and its nodes ping. A burst is shown in about a second.
+    // A route line that arrives after an undo marks nothing.
+    const step = () => {
+      timer = 0;
+      const it = queue.shift();
+      if (typeof it === 'function') it(); else if (it) {
+        log.prepend(line(it));
+        while (log.children.length > LINES) log.lastChild.remove();
+        const keys = keysFor(it);
+        if (it.mark && swapped) { for (const k of keys) marks[it.mark].add(k); mark(svg, keys, it.mark); }
+        mark(svg, keys, 'ping');
+        setTimeout(() => mark(svg, keys, 'ping', false), 800);
+        paint();
+      }
+      if (queue.length) timer = setTimeout(step, Math.max(8, Math.min(40, 700 / queue.length)));
     };
-    $('#relVer').textContent = RELATE;
-    // The hood keeps its open state in sessionStorage for the landing page; this screen's forced open (and an Escape close) must not change it.
-    let saved = null;
-    try { saved = sessionStorage.getItem('wf-hood'); } catch { /* storage is blocked */ }
-    const putBack = () => { try { if (saved === null) sessionStorage.removeItem('wf-hood'); else sessionStorage.setItem('wf-hood', saved); } catch { /* storage is blocked */ } };
-    // this screen has no toggle, so a close (Escape on a narrow window) opens it again
-    hood = mountHood($('#relHood'), { wf, pid: P, viewer: V, live: false, onReset: undoSwap, onToggle: v => { if (!v) hood?.open(true); putBack(); } });
-    hood.open(true);
-    putBack();
+    const go = () => { if (!timer && queue.length) timer = setTimeout(step, 0); };
+    pulse.onAdd = q => {
+      if (sec.hidden) return; // a show reads the log again
+      queue.push(pulse.bars.at(-1)); go();
+      // a write (the swap, its undo) changes the counts: read them again once the writes pause
+      if (q.stats && Object.values(q.stats).some(Boolean)) { clearTimeout(wrote); wrote = setTimeout(count, 250); }
+    };
+    const count = () => { counts = wf.act('count', () => wf.query(COUNT)[0]); };
+    // The graph is read again: the scene's statements, and after a swap the route and what it reaches. Each statement's
+    // line keeps its own result graph (touch); the new drawing is queued ahead of those lines, so they light dots that exist.
+    const scan = () => {
+      const at = queue.length;
+      const parts = wf.act('graph view', () => readScene(wf, { p: P, v: V }));
+      pulse.bars.slice(-parts.length).forEach((b, i) => { b.touch = keysOf(parts[i]); });
+      if (swapped) wf.act('impact walk', () => [[ROUTE, 'route'], [REACH, 'hit']].forEach(([q, m]) => {
+        const g = wf.graphOf(q, { p: P, ing: SWAP.with, a: MILK });
+        Object.assign(pulse.bars.at(-1), { touch: keysOf(g), mark: m });
+        parts.push(g);
+      }));
+      scene = merge(parts);
+      queue.splice(at, 0, draw); go();
+    };
     btn.addEventListener('click', () => {
-      if (swapped) undoSwap(); else {
+      if (swapped) {
+        wf.act('undo', () => wf.edit(P, BACK));
+        marks.route.clear(); marks.hit.clear();
+        design?.refresh({ changed: new Set(), old: {} });
+      } else {
         const { old, res } = wf.act('swap pea for whey', () => ({ old: wf.lines(P), res: wf.edit(P, SWAP) }));
-        set(true);
         design?.refresh({ changed: new Set(res.lines.map(l => l.claim)), old }); // the Design page shows the swapped facts, and keeps them through a drag
       }
-      hood.swapped().catch(console.error); // the cross-layer statement, then the impact walk
+      swapped = !swapped;
+      btn.textContent = swapped ? 'Undo' : 'Swap pea for whey';
+      scan();
     });
-    btn.disabled = false;
-    pulse.onAdd = q => {
-      if (sec.hidden || !counts) return; // a show counts again
-      // a write (the swap, its undo, the hood's real bars, its Reset) changes the counts: read them again once the writes pause
-      if (q.stats && Object.values(q.stats).some(Boolean)) { clearTimeout(wrote); wrote = setTimeout(count, 250); }
-      if (!queued) { queued = true; requestAnimationFrame(paint); }
+    // Hover or focus a line: what it touched stays, the rest of the graph steps back.
+    const unlight = () => { svg.classList.remove('dim'); for (const e of svg.querySelectorAll('.lit')) e.classList.remove('lit'); };
+    const light = e => {
+      const bar = barOf.get(e.target.closest('li'));
+      if (!bar) return;
+      unlight();
+      const keys = keysFor(bar);
+      mark(svg, keys, 'lit'); svg.classList.toggle('dim', keys.size > 0);
     };
-    addEventListener('resize', () => { if (!sec.hidden && !queued) { queued = true; requestAnimationFrame(paint); } });
-    recount = count;
-    count();
+    log.addEventListener('pointerover', light); log.addEventListener('focusin', light);
+    log.addEventListener('pointerleave', unlight); log.addEventListener('focusout', unlight);
+    log.addEventListener('keydown', e => {
+      const to = { ArrowDown: 'nextElementSibling', ArrowUp: 'previousElementSibling' }[e.key];
+      if (to && e.target[to]) { e.preventDefault(); e.target[to].focus(); }
+    });
+    addEventListener('resize', () => { if (!sec.hidden) { cancelAnimationFrame(raf); raf = requestAnimationFrame(draw); } });
+    $('#relVer').textContent = RELATE;
+    btn.disabled = false;
+    // Every show: the log as the tab has it (other screens ran statements meanwhile), then the counts and the graph, read again.
+    show = () => {
+      clearTimeout(timer); timer = 0; queue.length = 0;
+      log.replaceChildren(...pulse.bars.slice(-LINES).reverse().map(line));
+      count(); scan(); paint();
+    };
+    show();
   };
-  const hoodShow = Object.assign(wf => (made ? recount() : first(wf)), { again: () => recount() }); // the numbers are read again on every show
-  onShow('hood', hoodShow);
-  // The hood is mounted with the first screen shown, so its log holds what the other screens ran before this one was opened.
-  for (const s of SCREENS) if (s !== 'hood') onShow(s, first);
+  onShow('hood', Object.assign(first, { again: () => show?.() }));
 }

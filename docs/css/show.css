@@ -90,35 +90,52 @@
   #dragCanvas .sc-host { height: calc(46vh - 72px); }
 } /* the sticky map, with its status row, is 46vh */
 
-/* Relate: the numbers, the swap, then the hood as the screen itself (hood.css makes it a side column or a bottom sheet; here it is neither) */
-.sh-rel { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
-.sh-rel h1 { margin: 0 auto 0 0; font: 400 clamp(28px, 4vw, 44px)/1.1 var(--serif); }
-#relStrip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 20px 0; }
-#relStrip p { margin: 0; padding-top: 10px; border-top: 1px solid var(--sc-line); font: 12px/1.4 var(--mono); color: var(--sc-dim); }
-#relStrip output { display: block; min-height: 1em; font: 400 clamp(30px, 5vw, 64px)/1 var(--serif); color: var(--sc-ink); font-variant-numeric: tabular-nums; }
-/* the pulse: four causes, each at least 3:1 on --sc-bg (#14110f) */
-#pulse { --p-grow: #a39a90; --p-drag: #4fb39f; --p-swap: #e2533c; --p-query: #d9a441; display: block; width: 100%; height: 72px; font-family: var(--mono); border-bottom: 1px solid var(--sc-line); cursor: crosshair; }
-#relPulse { margin: 0 0 20px; }
-#relPulse p { margin: 6px 0 0; font-size: 12px; line-height: 1.4; color: var(--sc-dim); }
-#relPulse .sh-cap { font-family: var(--mono); }
-#pulseSay { min-height: 1.4em; color: var(--sc-ink); }
-.sh-cy { margin-top: 6px; font: 12px/1.5 var(--mono); color: var(--sc-dim); }
-.sh-cy summary { width: fit-content; cursor: pointer; }
-.sh-cy pre { margin: 6px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--sc-ink); font: inherit; }
-.sh [data-screen="hood"] .hood { position: static; height: auto; max-height: none; overflow: visible; z-index: auto; border: 0; border-radius: 14px; box-shadow: none; padding: 20px 20px 28px; }
-.sh [data-screen="hood"] .hood-head { position: static; padding-top: 0; }
-.sh [data-screen="hood"] .hood-close { display: none; }
-.sh [data-screen="hood"] .hood :focus-visible { outline-color: var(--wf-blue); }
-@media (min-width: 1100px) {
-  .sh [data-screen="hood"] .hood { columns: 2; column-gap: 40px; }
-  .sh [data-screen="hood"] .hood-head { column-span: all; }
-  .sh [data-screen="hood"] .hood-block { break-inside: avoid; }
+/* Relate: one thin row, then the graph (70%) beside the statement log (30%), both to the bottom of the window */
+.sh [data-screen="hood"]:not([hidden]) { display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 7fr) minmax(0, 3fr); gap: 12px 16px; height: calc(100dvh - 48px); padding: 12px 20px 20px; }
+.sh-rel { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; }
+.sh-rel h1 { margin: 0; font: 400 26px/1.1 var(--serif); }
+#relStrip { display: flex; flex-wrap: wrap; gap: 2px 18px; margin-right: auto; }
+#relStrip p { margin: 0; font: 12px/1.4 var(--mono); color: var(--sc-dim); }
+#relStrip output { color: var(--sc-ink); font-weight: 500; font-variant-numeric: tabular-nums; }
+#relStage { position: relative; min-height: 0; border: 1px solid var(--sc-line); border-radius: 14px; overflow: hidden; }
+#relGraph { position: absolute; inset: 0; width: 100%; height: 100%; }
+#relKey { position: absolute; left: 12px; right: 12px; bottom: 10px; display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0; padding: 0; list-style: none; font: 11px/1.2 var(--mono); color: var(--sc-dim); pointer-events: none; }
+#relKey li { display: flex; align-items: center; gap: 5px; }
+#relKey li::before { content: ''; width: 9px; height: 9px; border-radius: 50%; background: var(--c); }
+/* the graph: a colour per label, grey lines; a statement's nodes ping, a hovered line dims the rest, the route runs in --sc-hot */
+#relGraph line { stroke: #b3aca4; stroke-width: 1.2; stroke-linecap: round; transition: opacity .2s, stroke .2s; }
+#relGraph circle { stroke: var(--sc-bg); stroke-width: 2; transform-box: fill-box; transform-origin: center; transition: stroke .2s; }
+#relGraph .rg-nodes g { transition: opacity .2s; }
+#relGraph text { display: none; font: 500 11px var(--sans); fill: var(--sc-ink); paint-order: stroke; stroke: var(--sc-bg); stroke-width: 3px; pointer-events: none; }
+#relGraph :is(.named, .lit, .route) text { display: block; } /* the lines a route reaches get a ring only: a dozen names in one cluster would not read */
+#relGraph g.new circle { animation: rg-join .5s cubic-bezier(.2, .9, .3, 1.3) both; animation-delay: calc(var(--i) * 6ms); }
+#relGraph line.new { animation: rg-fade .6s both; }
+@keyframes rg-join { from { transform: scale(0); opacity: 0; } }
+@keyframes rg-fade { from { opacity: 0; } }
+#relGraph g.ping circle { animation: rg-ping .7s ease-out; }
+@keyframes rg-ping { 30% { transform: scale(1.9); } }
+#relGraph line.ping, #relGraph line.lit { stroke: var(--sc-ink); stroke-width: 2.2; }
+#relGraph g.lit circle { stroke: var(--sc-ink); }
+#relGraph.dim line:not(.lit), #relGraph.dim .rg-nodes g:not(.lit) { opacity: .12; }
+#relGraph line.route { stroke: var(--sc-hot); stroke-width: 3.5; stroke-dasharray: 7 6; animation: rg-flow .7s linear infinite; }
+@keyframes rg-flow { to { stroke-dashoffset: -13; } } /* the dashes run from each line's start node to its end node */
+#relGraph :is(g.route, g.hit) circle { stroke: var(--sc-hot); stroke-width: 3; }
+/* the log: one statement a line, newest on top, its ms also drawn as the bar under it; older lines fade */
+#relLog { min-height: 0; margin: 0; padding: 0; list-style: none; overflow-y: auto; border-top: 1px solid var(--sc-line); font: 12px/1.3 var(--mono); }
+#relLog li { position: relative; display: flex; gap: 10px; padding: 7px 6px; border-bottom: 1px solid var(--sc-line); animation: rg-fade .3s both; }
+#relLog li::after { content: ''; position: absolute; left: 0; bottom: -1px; width: var(--w); height: 2px; background: var(--sc-dim); }
+#relLog li[data-mark]::after { background: var(--sc-hot); }
+#relLog code { flex: 1; min-width: 0; font: inherit; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#relLog span { flex: none; color: var(--sc-dim); font-variant-numeric: tabular-nums; }
+#relLog li:nth-child(n+7) { opacity: .8; }
+#relLog li:nth-child(n+15) { opacity: .62; }
+#relLog li:hover, #relLog li:focus-visible { opacity: 1; background: #f4f1ed; outline-offset: -2px; }
+@media (max-width: 760px) { /* stacked: the graph, then the log */
+  .sh [data-screen="hood"]:not([hidden]) { grid-template: auto 56vh auto / minmax(0, 1fr); height: auto; padding: 12px; }
+  #relLog { max-height: 60vh; }
+  #relSwap { min-height: 44px; }
 }
-@media (max-width: 600px) {
-  #relStrip { grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 14px 0; }
-  .sh [data-screen="hood"] { padding: 14px 12px; }
-  .sh [data-screen="hood"] .hood { padding: 16px 14px 24px; }
-}
+@media (prefers-reduced-motion: reduce) { #relGraph *, #relLog li { animation: none !important; } }
 
 @media (max-width: 760px) {
   .sh [data-screen="build"]:not([hidden]) { gap: 10px; padding: 14px 12px; }

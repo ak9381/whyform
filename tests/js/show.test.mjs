@@ -3,9 +3,9 @@ import { Whyform } from '../../docs/js/engine.js';
 import { CLUSTERS, clusterOf, stepOf, Growth, spot, pacer, placeClusters, ROOM } from '../../docs/js/grow.js';
 import { screenOf, keyTarget, spark } from '../../docs/js/show.js';
 import { planView, modeOf, probe, runLive, edgePath } from '../../docs/js/build.js';
-import { groupOf, Pulse, barHeight, barSlots } from '../../docs/js/pulse.js';
-import { strip } from '../../docs/js/relatescreen.js';
-import { PATHS, pathsAt, firstHop, layout } from '../../docs/js/resultgraph.js';
+import { groupOf, Pulse, barHeight } from '../../docs/js/pulse.js';
+import { strip, logText } from '../../docs/js/relatescreen.js';
+import { PATHS, pathsAt, firstHop, layout, SCENE, ROUTE, REACH, COLORS, OTHER, readScene, merge, keysOf, touched } from '../../docs/js/resultgraph.js';
 import { ratio } from '../../docs/js/palette.js';
 const root = new URL('../../', import.meta.url), read = p => fs.readFileSync(new URL(p, root));
 const load = (extra = {}) => Whyform.load({ graphJson: read('docs/data/graph.json').toString(), wasmBytes: read('docs/vendor/relate/relate_bg.wasm'), ...extra });
@@ -139,23 +139,42 @@ test('pulse: groups, the cap, the grow block, bar heights', () => {
   assert.equal(groupOf('swap pea for whey', false), 'swap'); assert.equal(groupOf('undo', false), 'swap'); assert.equal(groupOf(null, false), 'query');
   const p = new Pulse();
   for (let i = 0; i < 50; i++) p.add({ text: 'CREATE', ms: 2, rows: 0 }, true);
-  for (let i = 0; i < 450; i++) p.add({ text: `Q${i}`, ms: i % 7, rows: 1, action: 'drag' });
+  for (let i = 0; i < 450; i++) p.add({ text: `Q${i}`, ms: i % 7, rows: 1, action: 'drag', params: { i } });
   assert.deepEqual([p.grow.statements, p.grow.ms, p.bars.length, p.total, p.bars.at(-1).text, p.last], [50, 100, 400, 500, 'Q449', 449 % 7]);
   for (const ms of [0, 0.4, 3, 5000]) { const h = barHeight(ms); assert.ok(h >= 2 && h <= 64 && Number.isFinite(h)); }
-  assert.ok(barHeight(50) > barHeight(1));
-});
-test('barSlots: the newest bars that fit, beside the grow block', () => {
-  const p = new Pulse();
-  assert.deepEqual(barSlots(p, 500), { growW: 0, first: 0, n: 0 });
-  for (let i = 0; i < 10; i++) p.add({ text: 'CREATE', ms: 1, rows: 0 }, true);
-  for (let i = 0; i < 300; i++) p.add({ text: `Q${i}`, ms: 1, rows: 1 });
-  const s = barSlots(p, 500);
-  assert.equal(s.growW, 120); assert.equal(s.n, Math.floor((500 - 120) / 5)); assert.equal(s.first, 300 - s.n);
-  assert.equal(barSlots(p, 5000).n, 300);
+  assert.ok(barHeight(50) > barHeight(1)); assert.deepEqual(p.bars.at(-1).params, { i: 449 });
 });
 test('strip: four strings, grouped thousands', () => {
   const p = new Pulse(); p.add({ text: 'Q', ms: 3.21, rows: 1 });
   assert.deepEqual(strip({ nodes: 10374, rels: 18834 }, p), ['10,374', '18,834', '1', '3.2']);
+});
+test('logText: one line per statement', () => { assert.equal(logText('\nMATCH (n)\n  RETURN n '), 'MATCH (n) RETURN n'); });
+test('the Relate graph: real statements, a small neighbourhood, a colour per label', async () => {
+  const white = '#ffffff', cols = Object.values(COLORS);
+  assert.ok(cols.length >= 6 && cols.length <= 8); assert.equal(new Set([...cols, OTHER]).size, cols.length + 1);
+  for (const c of [...cols, OTHER]) assert.ok(ratio(c, white) >= 3, `${c} ${ratio(c, white)}`);
+  const wf = await load(), P = 'daybreak-bar-us', seen = []; wf.onQuery = q => seen.push(q);
+  const parts = readScene(wf, { p: P, v: 'allergy-parent' }), g = merge(parts);
+  assert.deepEqual(seen.map(q => q.text), SCENE); // every part is one statement Relate ran, nothing else
+  assert.ok(g.nodes.length > 40 && g.nodes.length <= 400, String(g.nodes.length));
+  const ids = new Set(g.nodes.map(n => n.id)), labels = new Set(g.nodes.map(n => n.labels[0]));
+  for (const r of g.rels) assert.ok(ids.has(r.start_node) && ids.has(r.end_node));
+  for (const l of ['Product', 'Ingredient', 'Allergen', 'Fact', 'Claim', 'Source', 'Recall', 'Viewer']) { assert.ok(labels.has(l), l); assert.ok(COLORS[l], l); }
+  const small = merge(parts, 20), kept = new Set(small.nodes.map(n => n.id)); // the cap holds, and no line is left hanging
+  assert.equal(small.nodes.length, 20); for (const r of small.rels) assert.ok(kept.has(r.start_node) && kept.has(r.end_node));
+  // a line lights what its statement returned (keysOf), or the nodes its parameters name (touched)
+  assert.equal(keysOf(parts[0]).size, parts[0].nodes.length + parts[0].rels.length);
+  const product = g.nodes.find(n => n.properties.id === P);
+  assert.deepEqual([...touched(g, { p: P, ks: ['nope'], n: 3 })], [`n${product.id}`]); assert.equal(touched(g, null).size, 0);
+  // the route: nothing before the swap; after it, whey up to the milk allergen, and the lines that read the fact
+  const at = { p: P, ing: SWAP.with, a: 'en:milk' };
+  assert.deepEqual(wf.graphOf(ROUTE, at).nodes, []);
+  wf.edit(P, SWAP);
+  const route = wf.graphOf(ROUTE, at), hit = wf.graphOf(REACH, at), after = merge(readScene(wf, { p: P, v: 'allergy-parent' }));
+  assert.ok(route.nodes.some(n => n.properties.id === SWAP.with) && route.nodes.some(n => n.labels.includes('Allergen') && n.properties.id === 'en:milk'));
+  assert.ok(route.rels.some(r => r.type === 'IS_A') && route.rels.some(r => r.type === 'CARRIES'));
+  assert.ok(hit.nodes.some(n => n.labels.includes('Claim')));
+  const drawn = keysOf(after); for (const k of [...keysOf(route), ...keysOf(hit)]) assert.ok(drawn.has(k), k); // every lit dot and line is on the canvas
 });
 test('live mode needs a local page, a key and a real (not dry) planner', () => {
   const ok = { ok: true, key: true, dry: false };
