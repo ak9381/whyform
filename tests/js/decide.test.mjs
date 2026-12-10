@@ -4,7 +4,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { MAX, WORD, detailHtml, diffHtml, pathHtml, rowHtml, trailAdd, trailLoad, whoLine } from '../../docs/js/decide.js';
+import { MAX, WORD, detailHtml, diffHtml, pathHtml, rowHtml, sayLine, trailAdd, trailLoad, whoLine } from '../../docs/js/decide.js';
 import { ownerEntry } from '../../docs/js/receipt.js';
 
 const read = p => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
@@ -79,7 +79,7 @@ test('honesty: every approve moment goes through the popup, and no owner approva
   assert.match(app, /data-d="open" aria-haspopup="dialog"/);
   assert.doesNotMatch(app, /data-d="approve"|data-d="reject"|note-form/);
   assert.equal(app.match(/\bverdict\(/g).length, 3); // its definition and the popup's two calls: one source, and "Approve all"
-  assert.match(app, /\$\('#loadBtn'\)\.addEventListener\('click', \(\) => \{\n[^\n]*\n  popup\(\{/); // Load approved asks first
+  assert.match(app, /\$\('#loadBtn'\)\.addEventListener\('click', \(\) => \{\n(?:[^\n]*\n){1,3}  popup\(\{/); // Load approved asks first
   assert.match(app, /onPick\(d, _, from\) \{ if \(d === 'load'\) send\('approve', from\); \}/);
   // studio: the gate has no "approve all"; the claim review writes approved only through wf.approve
   const gate = studio.slice(studio.indexOf('function openGate'), studio.indexOf('function stateText'));
@@ -95,4 +95,31 @@ test('honesty: every approve moment goes through the popup, and no owner approva
     assert.match(html, /<link rel="stylesheet" href="css\/decide\.css">/);
     assert.match(html, /<span class="tray-at[^"]*" id="trayAt"><\/span>/);
   }
+});
+
+test('screen reader: the popup is named and described, and a decision is announced with the tray count where it can be heard', () => {
+  assert.equal(sayLine(entry('a'), 1, 1), 'Approved: OFF ingredients taxonomy. 1 decision in the tray.');
+  assert.equal(sayLine(entry('a', { decision: 'reject' }), 1, 3), 'Set aside: OFF ingredients taxonomy. 3 decisions in the tray.');
+  assert.equal(sayLine(entry('a'), 5, 8), '5 decisions added. 8 decisions in the tray.'); // Approve all: one line, not five
+  const js = read('docs/js/decide.js');
+  assert.match(js, /setAttribute\('aria-labelledby', 'dcTitle'\); dlg\.setAttribute\('aria-describedby', 'dcBody'\)/);
+  assert.match(js, /class="dc-body" id="dcBody"/);
+  assert.match(js, /<p class="sr-only dc-live" role="status"><\/p>/); // inside the modal: the page behind it is inert
+  assert.match(js, /\(dlg\?\.open \? dlg\.firstChild : live\)\.textContent = sayLine\(e, added, list\.length\)/);
+  assert.match(js, /d\.querySelector\('\.dc-box'\)\?\.remove\(\);/);
+  assert.match(js, /if \(b\) \{ e\.preventDefault\(\); e\.stopPropagation\(\); b\.click\(\); \}/); // S in the popup opens its note; the page's own A/S listener never sees the key // a new popup keeps the live line
+  assert.match(js, /if \(!from \|\| still\(\) \|\| !to\.animate\) return bump\(\);/); // reduced motion: no fly-to
+});
+
+test('the Load popup counts what loads: an approved reference page is named apart, as the result counts it', () => {
+  const js = read('docs/js/app.js');
+  assert.match(js, /const loads = ok\.filter\(s => kindOf\(s\) === 'imports'\), refs = ok\.length - loads\.length;/);
+  assert.match(js, /title: `Load \$\{loads\.length\} source/);
+  assert.match(js, /approved for reference: nothing loads from/);
+});
+
+test('Keep it true: the Review button is not one of the line buttons (it has no path to draw)', () => {
+  const js = read('docs/js/studio.js');
+  assert.equal(js.match(/'\.why-list button\[data-claim\]'/g).length, 2);
+  assert.doesNotMatch(js, /'\.why-list button'/);
 });

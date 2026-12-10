@@ -22,6 +22,8 @@ export const rowHtml = e => `<li><button type="button" class="dt-row" data-id="$
 // What an entry opens again, read-only: the decision, what changed, the note, the reason path, who and when, and where it went.
 export const detailHtml = e => `<p class="dc-stamp ${e.decision}">${WORD[e.decision]}</p>${e.before ? diffHtml(e.before, e.after) : ''}${e.note ? `<p class="dc-said">${esc(e.note)}</p>` : ''}${pathHtml(e.path)}
   <p class="dc-meta">${esc(whoLine(e))}</p>${e.where ? `<p class="dc-meta">${esc(e.where)}</p>` : ''}`;
+// What a screen reader hears once a decision is in the tray: the decision and the tray's count (added: how many went in at once).
+export const sayLine = (e, added, n) => `${added > 1 ? `${added} decisions added` : `${WORD[e.decision]}: ${e.what}`}. ${n} decision${n === 1 ? '' : 's'} in the tray.`;
 
 // ---------- the popup: one native modal <dialog>, so focus stays inside it and Esc closes it ----------
 let dlg = null, cur = null;
@@ -29,14 +31,15 @@ const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 function box() {
   if (dlg) return dlg;
   dlg = document.createElement('dialog');
-  dlg.className = 'dc'; dlg.setAttribute('aria-labelledby', 'dcTitle');
+  dlg.className = 'dc'; dlg.setAttribute('aria-labelledby', 'dcTitle'); dlg.setAttribute('aria-describedby', 'dcBody');
+  dlg.innerHTML = '<p class="sr-only dc-live" role="status"></p>'; // kept across popups: the page behind a modal is inert, so a decision is announced from in here
   document.body.append(dlg);
   dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); }); // the dimmed page around the box
-  dlg.addEventListener('close', () => { if (dlg.open) return; const c = cur; cur = null; c?.onClose?.(); }); // the event comes a task late: a popup opened since is not this one
+  dlg.addEventListener('close', () => { if (dlg.open) return; dlg.firstChild.textContent = ''; const c = cur; cur = null; c?.onClose?.(); }); // the event comes a task late: a popup opened since is not this one
   dlg.addEventListener('keydown', e => { // a letter on its button, as the cards had: A approves, S sets aside
     if (e.metaKey || e.ctrlKey || e.altKey || e.key.length !== 1 || e.target.matches('input, textarea')) return;
     const b = [...dlg.querySelectorAll('.dc-acts button[data-key]')].find(x => x.dataset.key.includes(e.key.toLowerCase()) && !x.disabled);
-    if (b) { e.preventDefault(); b.click(); }
+    if (b) { e.preventDefault(); e.stopPropagation(); b.click(); } // stopped here: the click can replace the button, and a page's own key listener would then see a key from outside any popup
   });
   return dlg;
 }
@@ -46,11 +49,12 @@ function box() {
 export function popup(spec) {
   const d = box(), acts = spec.actions;
   cur = spec;
-  d.innerHTML = `<div class="dc-box"><button type="button" class="dc-x" aria-label="Close">${X}</button>
+  d.querySelector('.dc-box')?.remove();
+  d.insertAdjacentHTML('beforeend', `<div class="dc-box"><button type="button" class="dc-x" aria-label="Close">${X}</button>
     ${spec.kicker ? `<p class="dc-kicker">${esc(spec.kicker)}</p>` : ''}<h2 class="dc-title" id="dcTitle" tabindex="-1">${esc(spec.title)}</h2>
-    <div class="dc-body">${spec.html ?? ''}</div>
+    <div class="dc-body" id="dcBody">${spec.html ?? ''}</div>
     <p class="dc-err" role="alert"></p>
-    <div class="dc-acts">${acts.map((a, i) => `<button type="button" class="pill ${a.cls ?? ''}" data-i="${i}"${a.key ? ` data-key="${a.key}"` : ''}${a.pressed === undefined ? '' : ` aria-pressed="${a.pressed}"`}${a.disabled ? ' disabled' : ''}>${esc(a.label)}${a.key ? ` <kbd aria-hidden="true">${a.key[0].toUpperCase()}</kbd>` : ''}</button>`).join('')}</div></div>`;
+    <div class="dc-acts">${acts.map((a, i) => `<button type="button" class="pill ${a.cls ?? ''}" data-i="${i}"${a.key ? ` data-key="${a.key}"` : ''}${a.pressed === undefined ? '' : ` aria-pressed="${a.pressed}"`}${a.disabled ? ' disabled' : ''}>${esc(a.label)}${a.key ? ` <kbd aria-hidden="true">${a.key[0].toUpperCase()}</kbd>` : ''}</button>`).join('')}</div></div>`);
   d.querySelector('.dc-x').onclick = () => d.close();
   d.querySelectorAll('.dc-acts button').forEach(b => { b.onclick = () => { const a = acts[b.dataset.i]; if (a.ask) note(spec, a); else pick(spec, a, '', b); }; });
   if (!d.open) d.showModal();
@@ -92,11 +96,12 @@ function fly(from, to, cls) {
 // key: one list per page. keep: false leaves storage alone (the studio's demo mode). Returns { add(entry, fromRect), list() }.
 export function tray({ key, mount, keep = true, store = globalThis.localStorage }) {
   const K = `wf.decisions.${key}`;
-  let list = keep ? trailLoad(store, K) : [], armed = false;
-  const btn = document.createElement('button'), drawer = document.createElement('dialog');
+  let list = keep ? trailLoad(store, K) : [], armed = false, added = 0, timer = 0;
+  const btn = document.createElement('button'), drawer = document.createElement('dialog'), live = document.createElement('p');
+  live.className = 'sr-only'; live.setAttribute('role', 'status');
   btn.type = 'button'; btn.className = 'pill small ghost dt-btn'; btn.setAttribute('aria-haspopup', 'dialog');
   drawer.className = 'dt'; drawer.setAttribute('aria-labelledby', 'dtTitle');
-  mount.append(btn); document.body.append(drawer);
+  mount.append(btn); document.body.append(drawer, live);
   const save = () => { if (keep) try { store.setItem(K, JSON.stringify(list)); } catch { /* storage blocked: the trail lasts until the page closes */ } };
   const paint = () => {
     const n = list.length;
@@ -126,6 +131,8 @@ export function tray({ key, mount, keep = true, store = globalThis.localStorage 
       if (next === list) return;
       list = next; save(); paint();
       fly(from, btn, e.decision);
+      added++; clearTimeout(timer); // said once the popup has moved on or closed: in the popup while it is open, else on the page
+      timer = setTimeout(() => { (dlg?.open ? dlg.firstChild : live).textContent = sayLine(e, added, list.length); added = 0; }, 60);
     },
   };
 }

@@ -617,11 +617,13 @@ function pulse() {
 
 $('#loadBtn').addEventListener('click', () => {
   const all = countable(st.run.plan), dec = s => st.verdicts.get(s.source_id)?.decision, ok = all.filter(s => dec(s) === 'approve');
+  // only a source that imports data loads; an approved reference page loads nothing, and the result counts the same way
+  const loads = ok.filter(s => kindOf(s) === 'imports'), refs = ok.length - loads.length;
   popup({
-    title: `Load ${ok.length} source${ok.length === 1 ? '' : 's'}?`,
-    html: `<p class="dc-pips" aria-hidden="true">${all.map(s => `<i class="${dec(s) ?? ''}"></i>`).join('')}<span>${ok.length} in, ${all.length - ok.length} not</span></p>
-      <p class="dc-path flat">${ok.map(s => `<span>${esc(nice(s.source_id))}</span>`).join('')}</p>
-      <p class="dc-why">${MOCK ? 'Replay. Nothing loads.' : 'Only these load into Relate.'}</p>`,
+    title: `Load ${loads.length} source${loads.length === 1 ? '' : 's'}?`,
+    html: `<p class="dc-pips">${all.map(s => `<i class="${dec(s) ?? ''}"></i>`).join('')}<span>${ok.length} approved, ${all.length - ok.length} not</span></p>
+      <p class="dc-path flat">${loads.map(s => `<span>${esc(nice(s.source_id))}</span>`).join('')}</p>
+      <p class="dc-why">${MOCK ? 'Replay. Nothing loads.' : 'Only these load into Relate.'}${refs ? ` ${refs} approved for reference: nothing loads from ${refs === 1 ? 'it' : 'them'}.` : ''}</p>`,
     actions: [{ id: 'load', label: 'Load approved', cls: 'red' }, { id: 'back', label: 'Back', cls: 'ghost' }],
     onPick(d, _, from) { if (d === 'load') send('approve', from); },
   });
@@ -646,7 +648,7 @@ async function send(next, from) {
     for (const v of st.verdicts.values()) v.sent = true;
     if (next === 'approve') { // the plan itself, once the answer is back
       const n = [...st.verdicts.values()].filter(v => v.decision === 'approve').length;
-      trail.add({ what: 'The plan', decision: 'approve', note: `${n} of ${st.verdicts.size} sources in.`, ...(MOCK ? { tag: 'replay' } : {}),
+      trail.add({ what: 'The plan', decision: 'approve', note: `${n} of ${st.verdicts.size} sources approved.`, ...(MOCK ? { tag: 'replay' } : {}),
         where: MOCK ? 'Replay. Nothing was sent and nothing loads.' : 'Sent to Whyform. Only approved sources load.' }, from);
     }
     if (r.body.state === 'approved') return showLoad();

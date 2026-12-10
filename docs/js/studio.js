@@ -987,8 +987,8 @@ function renderWhy(res, change, ctx, key) {
   $('#whyList').insertAdjacentHTML('beforeend', '<button class="pill small red" type="button" id="whyReview" aria-haspopup="dialog"></button>');
   $('#whyReview').onclick = () => reviewLines(res);
   paintReview(res);
-  why.querySelectorAll('.why-list button').forEach(b => b.addEventListener('click', () => {
-    why.querySelectorAll('.why-list button').forEach(x => x.classList.toggle('dark', x === b));
+  why.querySelectorAll('.why-list button[data-claim]').forEach(b => b.addEventListener('click', () => {
+    why.querySelectorAll('.why-list button[data-claim]').forEach(x => x.classList.toggle('dark', x === b));
     drawPath(res.lines.find(x => x.claim === b.dataset.claim), change);
   }));
   drawPath(pick, change);
