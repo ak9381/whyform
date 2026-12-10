@@ -54,7 +54,7 @@ export class GraphCanvas {
     this.mode = 'eye';
     this.spacing = 1;
     this.view = { x: 0, y: 0, k: 1 };
-    this.svg = el('svg', { class: 'gc', role: 'img', 'aria-label': 'Graph of the product, its facts and every line it writes' }, host);
+    this.svg = el('svg', { class: 'gc', role: 'group', 'aria-label': 'Graph of the product, its facts and every line it writes' }, host);
     this.root = el('g', {}, this.svg);
     this.gEdges = el('g', { class: 'gc-edges' }, this.root);
     this.gNodes = el('g', { class: 'gc-nodes' }, this.root);
