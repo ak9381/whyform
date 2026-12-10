@@ -5,6 +5,7 @@ import { screenOf, keyTarget, spark } from '../../docs/js/show.js';
 import { planView, modeOf, probe, runLive } from '../../docs/js/build.js';
 import { groupOf, Pulse, barHeight } from '../../docs/js/pulse.js';
 import { strip } from '../../docs/js/relatescreen.js';
+import { PATHS, pathsAt, firstHop, layout } from '../../docs/js/resultgraph.js';
 const root = new URL('../../', import.meta.url), read = p => fs.readFileSync(new URL(p, root));
 const load = (extra = {}) => Whyform.load({ graphJson: read('docs/data/graph.json').toString(), wasmBytes: read('docs/vendor/relate/relate_bg.wasm'), ...extra });
 const sharedSeen = []; let _wf; // one engine for every read-only test (each load is about 190 MB and 2.5 s)
@@ -155,4 +156,42 @@ test('a live plan whose receipt could not be read still draws, with no line to a
   const d = JSON.parse(read('docs/data/sample-run.json')); delete d.sources; delete d.pipeline_sources; delete d.recorded_at;
   const v = planView(d); assert.equal(v.links, false); assert.equal(v.needs.length, 6);
   assert.ok(v.needs.flatMap(n => n.sources).every(s => s.cluster === null && s.kind));
+});
+
+const SWAP = { swap: 'en:pea-protein', with: 'en:whey-protein-isolate' };
+test('graphOf: the result graph Relate itself extracts, reported to the hook once', async () => {
+  const wf = await shared(), seen = []; wf.onQuery = q => seen.push(q);
+  let g; try { g = pathsAt(wf, 'daybreak-bar-us', 8); } finally { wf.onQuery = null; }
+  assert.equal(seen.length, 1); assert.ok(g.nodes.length > 0 && g.rels.length > 0);
+  assert.equal(seen[0].text, PATHS.replace('{hops}', 8)); assert.equal(seen[0].rows, g.rows); assert.equal(seen[0].ms, g.ms);
+  assert.match(g.text, /daybreak-bar-us/);
+  const ids = new Set(g.nodes.map(n => n.id));
+  for (const r of g.rels) assert.ok(ids.has(r.start_node) && ids.has(r.end_node));
+  assert.ok(g.nodes.some(n => n.labels.includes('Product')) && g.nodes.some(n => n.labels.includes('Allergen')));
+  assert.throws(() => wf.graphOf('MATCH (n RETURN n'), /syntax error/);
+  assert.deepEqual(wf.graphOf('RETURN 1 AS one').nodes, []);
+  assert.deepEqual(pathsAt(wf, 'daybreak-bar-us', 99).nodes.length, g.nodes.length); // clamped to 8, not refused
+});
+test('the walk, drawn: milk appears only after the swap, and at more than one hop', async () => {
+  const wf = await load(), P = 'daybreak-bar-us';
+  assert.equal(firstHop(wf, P, 'en:milk'), null);
+  wf.edit(P, SWAP);
+  const h = firstHop(wf, P, 'en:milk');
+  assert.ok(h >= 1, String(h)); // the screen prints h, read from Relate, never a fixed number
+  assert.ok(!pathsAt(wf, P, h - 1).nodes.some(n => n.properties.id === 'en:milk'));
+});
+test('layout: deterministic, inside the box, safe on 0 and 1 node', async () => {
+  const wf = await shared(), g = pathsAt(wf, 'daybreak-bar-us', 8);
+  const a = layout(g, 500, 400), b = layout(g, 500, 400);
+  assert.deepEqual([...a], [...b]);
+  for (const [, [x, y]] of a) assert.ok(x >= 0 && x <= 500 && y >= 0 && y <= 400 && Number.isFinite(x + y));
+  assert.equal(layout({ nodes: [], rels: [] }, 500, 400).size, 0);
+  assert.deepEqual(layout({ nodes: [{ id: 7, labels: ['Product'], properties: {} }], rels: [] }, 500, 400).get(7), [250, 200]);
+  // a graph that grows: nothing already placed changes sides with anything else, and all of it stays inside the box
+  assert.deepEqual([...layout(g, 500, 400, a)], [...a]); // no new node: nothing moves
+  const more = { nodes: [...g.nodes, { id: -1, labels: ['Allergen'], properties: { id: 'en:x' } }], rels: [...g.rels, { id: -1, type: 'CARRIES', start_node: g.nodes[0].id, end_node: -1, properties: {} }] };
+  const c = layout(more, 500, 400, a), old = [...a.keys()], order = (m, i) => [...old].sort((p, q) => m.get(p)[i] - m.get(q)[i]);
+  assert.deepEqual(order(c, 0), order(a, 0)); assert.deepEqual(order(c, 1), order(a, 1));
+  for (const [, [x, y]] of c) assert.ok(x >= 27.9 && x <= 472.1 && y >= 27.9 && y <= 372.1, `${x},${y}`);
+  assert.deepEqual([...layout(more, 500, 400, a)], [...c]);
 });

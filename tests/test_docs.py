@@ -606,7 +606,7 @@ class Sweep5(unittest.TestCase):
 
 class NightShow(unittest.TestCase):
     NEW = [('docs', 'show.html'), ('docs', 'css', 'show.css'), ('docs', 'js', 'show.js'), ('docs', 'js', 'grow.js'), ('docs', 'js', 'build.js'),
-           ('docs', 'js', 'pulse.js'), ('docs', 'js', 'relatescreen.js')]  # later tasks append their files
+           ('docs', 'js', 'pulse.js'), ('docs', 'js', 'relatescreen.js'), ('docs', 'js', 'resultgraph.js')]  # later tasks append their files
 
     def test_shell(self):
         t = read('docs', 'show.html')
