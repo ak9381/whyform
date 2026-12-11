@@ -118,6 +118,8 @@ export function mountPane(box, { still = () => false } = {}) {
       nodes: by.size, rels: Number(box.dataset.rels), ms: Math.round(performance.now() - t0) } }));
   }
 
+  // The recording rig asks where a named node is drawn (page pixels), to anchor a callout on that real node.
+  box.where = name => { const n = [...by.values()].find(x => x.name === name); if (!n || !fg) return null; const p = fg.graph2ScreenCoords(n.x, n.y), r = el.getBoundingClientRect(); return { x: r.x + p.x, y: r.y + p.y, label: n.label, name: n.name }; };
   return {
     // Fetch what an approve will need, so the first one is quick. Nothing is loaded into Relate here.
     warm(plan) {
