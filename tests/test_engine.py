@@ -16,7 +16,7 @@ def fresh():
     engine.load_taste(c, os.path.join(PACKS, 'taste.json'))
     engine.load_sections(c, os.path.join(HERE, '..', 'data', 'sections', 'slice.json'), os.path.join(PACKS, 'slots.json'))
     for demo in (DEMO, DEMO.replace('daybreak-bar.json', 'daybreak-bar-us.json')):
-        with open(demo) as fh:
+        with open(demo, encoding='utf-8') as fh:
             engine.add_product(c, json.load(fh))
     return c
 
@@ -276,7 +276,7 @@ class OwnProduct(unittest.TestCase):
 
     def test_sample_file_reads_and_grows(self):
         c = fresh()
-        with open(os.path.join(HERE, '..', 'docs', 'data', 'sample-product.json')) as fh:
+        with open(os.path.join(HERE, '..', 'docs', 'data', 'sample-product.json'), encoding='utf-8') as fh:
             text = fh.read()
         p = json.loads(text)
         p['recipe'] = [i for i in p['recipe'] if isinstance(i, str)] + ['en:unicorn-dust']  # the test taxonomy is a cut
@@ -293,7 +293,7 @@ class OwnProduct(unittest.TestCase):
         """As docs/js/claims.js: "listed" in the file is a fact only that product has, and its "no ..." lines
         and its ad say they come from the ingredient list. No other product gains a fact or changes a word."""
         c = fresh()
-        with open(os.path.join(HERE, '..', 'docs', 'data', 'sample-product.json')) as fh:
+        with open(os.path.join(HERE, '..', 'docs', 'data', 'sample-product.json'), encoding='utf-8') as fh:
             p = json.load(fh)
         p['recipe'] = [i for i in p['recipe'] if isinstance(i, str)]
         product, _ = engine.read_product(c, json.dumps(p))

@@ -11,7 +11,7 @@ FIXTURE = ROOT / 'tests' / 'fixtures' / 'food-001'
 
 
 def read(*parts):
-    return ROOT.joinpath(*parts).read_text()
+    return ROOT.joinpath(*parts).read_text(encoding='utf-8')
 
 
 class LivePlan(unittest.TestCase):

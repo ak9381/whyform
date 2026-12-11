@@ -370,12 +370,12 @@ def panel(o):
 def main():
     out = replay()
     os.makedirs(os.path.join(ROOT, 'results'), exist_ok=True)
-    with open(os.path.join(ROOT, 'results', 'recalls.json'), 'w') as fh:
+    with open(os.path.join(ROOT, 'results', 'recalls.json'), 'w', encoding='utf-8', newline='\n') as fh:
         json.dump(out, fh, indent=1, sort_keys=True)
         fh.write('\n')
-    with open(os.path.join(ROOT, 'results', 'RECALLS.md'), 'w') as fh:
+    with open(os.path.join(ROOT, 'results', 'RECALLS.md'), 'w', encoding='utf-8', newline='\n') as fh:
         fh.write(report(out))
-    with open(os.path.join(ROOT, 'docs', 'data', 'recall.json'), 'w') as fh:
+    with open(os.path.join(ROOT, 'docs', 'data', 'recall.json'), 'w', encoding='utf-8', newline='\n') as fh:
         json.dump(panel(out), fh, indent=1)
         fh.write('\n')
     p = out['pass_rule']

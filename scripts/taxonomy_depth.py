@@ -33,7 +33,7 @@ def main():
         anc = sum(1 for h in hits if h[1] == 'ancestor')
         print(f'{key}{"=" + want if want else ""}: {anc} of {len(hits)} ({anc / len(hits):.1%}) only on an ancestor')
         out[key] = {'ancestor_only': anc, 'total': len(hits), 'share': round(anc / len(hits), 3)}
-    with open(os.path.join(ROOT, 'results', 'taxonomy-depth.json'), 'w') as fh:
+    with open(os.path.join(ROOT, 'results', 'taxonomy-depth.json'), 'w', encoding='utf-8', newline='\n') as fh:
         json.dump(out, fh, indent=1)
         fh.write('\n')
 

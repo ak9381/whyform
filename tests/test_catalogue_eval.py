@@ -4,7 +4,7 @@ from tests.test_engine import fresh, HERE
 sys.path.insert(0, os.path.join(HERE, '..', 'eval'))
 import run_catalogue  # noqa: E402
 
-with open(os.path.join(HERE, 'fixtures', 'catalogue-min.json')) as fh:
+with open(os.path.join(HERE, 'fixtures', 'catalogue-min.json'), encoding='utf-8') as fh:
     PRODUCTS = json.load(fh)
 
 
@@ -40,7 +40,7 @@ class CatalogueEval(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             path = os.path.join(d, 'b.json')
             for n, p50, want in ((300, 10.0, 'pending'), (1000, 250.0, False), (1000, 19.0, True)):
-                with open(path, 'w') as fh:
+                with open(path, 'w', encoding='utf-8', newline='\n') as fh:
                     json.dump({'n_products': n, 'n_changes': 200, 'p50_ms': p50}, fh)
                 r = run_catalogue.wasm(json.loads(json.dumps(res)), path)
                 self.assertEqual((r['pass']['wasm_p50'], r['pass']['all']), (want, want), n)

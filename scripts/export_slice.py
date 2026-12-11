@@ -57,13 +57,13 @@ def breakdown(s, comp_cands):
 def main():
     if not SRC or not os.path.isdir(SRC):
         sys.exit('set WHYFORM_CAPTURES to the folder of anatomy capture JSON files')
-    old = json.load(open(os.path.join(ROOT, ROLE_TO_SERVES)))
+    old = json.load(open(os.path.join(ROOT, ROLE_TO_SERVES), encoding='utf-8'))
     sites, sections, cands, comp_cands = [], [], {}, {}
     for f in sorted(glob.glob(os.path.join(SRC, '*.json'))):
         if os.path.basename(f) in ('evidence.json', 'coverage.json'):
             continue
         try:
-            d = json.load(open(f))
+            d = json.load(open(f, encoding='utf-8'))
         except Exception:
             continue
         secs = sorted(d.get('sections') or [], key=lambda x: x.get('order', 0))
@@ -98,7 +98,7 @@ def main():
     out = {'note': note,
            'sites': sites, 'sections': sections, 'pattern_serves_role': old['pattern_serves_role'],
            'candidates': dict(sorted(cands.items())), 'component_candidates': dict(sorted(comp_cands.items()))}
-    json.dump(out, open(os.path.join(ROOT, ROLE_TO_SERVES), 'w'), indent=0)
+    json.dump(out, open(os.path.join(ROOT, ROLE_TO_SERVES), 'w', encoding='utf-8', newline='\n'), indent=0)
     print(f'{len(sites)} pages, {len(sections)} sections, {sum(1 for s in sections if s["techniques"])} with techniques, '
           f'{sum(1 for s in sections if "components" in s)} with a breakdown, {len(kept)} pages kept without a capture file')
 

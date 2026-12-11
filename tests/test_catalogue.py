@@ -2,7 +2,7 @@ import json, os, unittest
 from whyform import catalogue, engine
 from tests.test_engine import fresh, HERE
 
-with open(os.path.join(HERE, 'fixtures', 'catalogue-min.json')) as fh:
+with open(os.path.join(HERE, 'fixtures', 'catalogue-min.json'), encoding='utf-8') as fh:
     PRODUCTS = json.load(fh)
 COCO = ['off:0000000000001', 'off:0000000000002']
 ALL = ['off:' + p['code'] for p in PRODUCTS]

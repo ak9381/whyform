@@ -90,7 +90,7 @@ class Reader(unittest.TestCase):
         self.assertIn('not a locked taxonomy snapshot', invented['misses'][0]['why'])
 
     def test_the_reader_does_not_use_the_importer(self):
-        text = (ROOT / 'whyform' / 'builder' / 'reader.py').read_text()
+        text = (ROOT / 'whyform' / 'builder' / 'reader.py').read_text(encoding='utf-8')
         self.assertNotRegex(text, r'(?m)^(from|import) [^\n]*\b(off|sources)\b')
         self.assertNotIn('parse_cited', text)
 

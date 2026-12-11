@@ -136,7 +136,7 @@ def cause(c, change, pid):
 
 
 def export(n=None, path=os.path.join(ROOT, 'docs', 'data', 'catalogue.json')):
-    with open(BARS) as fh:
+    with open(BARS, encoding='utf-8') as fh:
         bars = json.load(fh)
     prods = list(bars['products'])
     random.Random(13).shuffle(prods)  # sizes are prefixes of the seed 13 shuffle (prereg)
@@ -153,7 +153,7 @@ def export(n=None, path=os.path.join(ROOT, 'docs', 'data', 'catalogue.json')):
         demo = {'part': part, 'with': 'en:ghee'}
     out = {'source': bars['source'], 'fetched': bars['fetched'], 'synthetic': bars['synthetic'], 'n': len(prods),
            'products': [[p['code'], p['name'], p['recipe'], p['declared_allergens']] for p in prods], 'demo': demo}
-    with open(path, 'w') as fh:
+    with open(path, 'w', encoding='utf-8', newline='\n') as fh:
         json.dump(out, fh, separators=(',', ':'), ensure_ascii=False)
     return out
 

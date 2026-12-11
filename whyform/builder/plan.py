@@ -52,7 +52,7 @@ class PlanFailed(Exception):
 
 def _inputs(run_id):
     brief = runs.read_json(runs.folder(run_id) / 'brief.json')
-    tools = json.loads(schemas.TOOLS_FILE.read_text())['tools']
+    tools = json.loads(schemas.TOOLS_FILE.read_text(encoding='utf-8'))['tools']
     approved = runs.RUNS / 'approved-sources.json'
     return {'brief': brief, 'tools': tools, 'facts': schemas.facts(), 'claims': schemas.claims(),
             'approved_sources': runs.read_json(approved) if approved.exists() else []}
@@ -60,7 +60,7 @@ def _inputs(run_id):
 
 def _approval_lines(run_id):
     p = runs.folder(run_id) / 'approvals.jsonl'
-    return [json.loads(x) for x in p.read_text().splitlines() if x.strip()] if p.exists() else []
+    return [json.loads(x) for x in p.read_text(encoding='utf-8').splitlines() if x.strip()] if p.exists() else []
 
 
 def _feedback(run_id, upto=None):

@@ -178,7 +178,7 @@ def wasm(res, path=os.path.join(ROOT, 'results', 'catalogue-browser.json')):
     """Clause 4 from node scripts/bench_catalogue.mjs. Only a 1,000-product, 200-change file counts; else it stays pending."""
     b = None
     if os.path.exists(path):
-        with open(path) as fh:
+        with open(path, encoding='utf-8') as fh:
             b = json.load(fh)
     if not b or b.get('n_products') != 1000 or b.get('n_changes') != len(res['changes']) or len(res['changes']) != 200:
         return res
@@ -449,7 +449,7 @@ def report(res, secs, bars):
 
 
 def main():
-    with open(catalogue.BARS) as fh:
+    with open(catalogue.BARS, encoding='utf-8') as fh:
         bars = json.load(fh)
     t0 = time.time()
     res = wasm(run(products=bars['products']))
@@ -457,9 +457,9 @@ def main():
     res = {'date': datetime.date.today().isoformat(), **res,
            'synthetic': {'recipes': bool(bars['synthetic']), 'supplier_parts': True}, 'runtime_s': round(secs, 1)}
     os.makedirs(os.path.join(ROOT, 'results'), exist_ok=True)
-    with open(os.path.join(ROOT, 'results', 'catalogue.json'), 'w') as fh:
+    with open(os.path.join(ROOT, 'results', 'catalogue.json'), 'w', encoding='utf-8', newline='\n') as fh:
         json.dump(res, fh, indent=1)
-    with open(os.path.join(ROOT, 'results', 'CATALOGUE.md'), 'w') as fh:
+    with open(os.path.join(ROOT, 'results', 'CATALOGUE.md'), 'w', encoding='utf-8', newline='\n') as fh:
         fh.write(report(res, secs, bars))
     ok = res['pass']['all']
     print(f"{'PASS' if ok is True else 'FAIL' if ok is False else 'Clauses 1-3 PASS; WASM clause pending'}. {secs:.0f}s: " +

@@ -76,7 +76,7 @@ def main(argv):
     syn = '--synthetic' in argv
     old = {'raw': 0, 'ids_listed': 0, 'ids_kept': 0, 'urls': [], 'products': []}
     if '--more' in argv:  # extend the real fetch already on disk with the categories it did not reach
-        with open(BARS) as fh:
+        with open(BARS, encoding='utf-8') as fh:
             old = json.load(fh)
         raw, urls = fetch(known, CATS[1:], int(argv[argv.index('--more') + 1]), old['products'])
         raw = [p for p in raw if str(p.get('code')) not in {q['code'] for q in old['products']}]
@@ -100,7 +100,7 @@ def main(argv):
     if '--more' in argv:
         out['fetched_more'] = today
     os.makedirs(os.path.dirname(BARS), exist_ok=True)
-    with open(BARS, 'w') as fh:
+    with open(BARS, 'w', encoding='utf-8', newline='\n') as fh:
         json.dump(out, fh, separators=(',', ':'), ensure_ascii=False)
     print(f"wrote {BARS}: {out['n']} kept of {out['raw']} raw, ids kept {out['ids_kept']}/{out['ids_listed']}"
           + (' (SYNTHETIC)' if syn else ''))

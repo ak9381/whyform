@@ -12,7 +12,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 class StoreCounts(unittest.TestCase):
     def test_store_json_matches_whyform_rl(self):
-        with open(os.path.join(ROOT, 'docs', 'data', 'store.json')) as f:
+        with open(os.path.join(ROOT, 'docs', 'data', 'store.json'), encoding='utf-8') as f:
             want = json.load(f)
         with tempfile.TemporaryDirectory() as d:  # Relate rewrites a store file on open: query a copy
             shutil.copy(os.path.join(ROOT, want['file']), os.path.join(d, 'w.rl'))

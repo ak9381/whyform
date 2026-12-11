@@ -33,10 +33,10 @@ class Lock(unittest.TestCase):
 
     def test_a_changed_byte_fails_the_build(self):
         with tempfile.TemporaryDirectory() as d:
-            lock = json.loads(sources.LOCK.read_text())
+            lock = json.loads(sources.LOCK.read_text(encoding='utf-8'))
             lock['sources'][0]['sha256'] = '0' * 64
             fake = os.path.join(d, 'lock.json')
-            json.dump(lock, open(fake, 'w'))
+            json.dump(lock, open(fake, 'w', encoding='utf-8', newline='\n'))
             out = subprocess.run([sys.executable, '-c', 'import pathlib, sys; from whyform import sources, __main__ as m; '
                                   f'sources.LOCK = pathlib.Path({fake!r}); m.STORE = {os.path.join(d, "x.rl")!r}; m.build()'],
                                  cwd=ROOT, capture_output=True, text=True)
@@ -71,7 +71,7 @@ class Rebuild(unittest.TestCase):
                 code = NO_NET + ('import json; from whyform import __main__ as m, export; m.STORE = sys.argv[1]; m.build(); '
                                  'c = m.engine.connect(sys.argv[1]); export.write(c, sys.argv[2]); '
                                  'q = lambda x: [r for r in m.engine.q(c, x)]; '
-                                 'open(sys.argv[2] + ".store", "w").write(json.dumps([q("MATCH (n) RETURN id(n) AS i, labels(n) AS l, '
+                                 'open(sys.argv[2] + ".store", "w", encoding="utf-8", newline="\\n").write(json.dumps([q("MATCH (n) RETURN id(n) AS i, labels(n) AS l, '
                                  'properties(n) AS p ORDER BY i"), q("MATCH (a)-[r]->(b) RETURN id(r) AS i, type(r) AS t, a.id AS a, '
                                  'b.id AS b, properties(r) AS p ORDER BY i")], default=str))')
                 r = subprocess.run([sys.executable, '-c', 'import sys\n' + code, rl, out], cwd=ROOT, capture_output=True,

@@ -50,7 +50,7 @@ class Ledger(Base):
             rid = ledger.reserve(f'r{i}', 'plan', 'claude-opus-5-5', 1000, 250_000)
             ledger.settle(rid, {'input_tokens': 0, 'output_tokens': 0}, 'claude-opus-5-5')
         self.assertLess(ledger.spent(), 1)
-        lines = [json.loads(x) for x in ledger.path().read_text().splitlines()]
+        lines = [json.loads(x) for x in ledger.path().read_text(encoding='utf-8').splitlines()]
         self.assertEqual({x['status'] for x in lines}, {'reserved', 'settled'})
         # a crash leaves lines reserved: they count at worst case
         for i in range(5):
@@ -83,10 +83,10 @@ class Recorded(Base):
     def test_needs_prompt_v2_steers_off_www_fda_and_v1_runs_keep_their_prompt(self):
         self.assertIn('Do not propose www.fda.gov pages', plan.SYSTEM_NEEDS)
         self.assertEqual(plan.SYSTEM_NEEDS.replace(plan.FDA_RULE, ''), plan.SYSTEM_NEEDS_V1)
-        js = (ROOT / 'app-worker' / 'src' / 'planner.js').read_text()
+        js = (ROOT / 'app-worker' / 'src' / 'planner.js').read_text(encoding='utf-8')
         self.assertIn(f"FDA_RULE = '{plan.FDA_RULE[:-1]}\\n';", js)  # the hosted planner sends the same rule
         self.assertIn(f"BUILDER_VERSION = '{runs.BUILDER_VERSION}';", js)
-        recorded = json.loads((ROOT / 'tests' / 'fixtures' / 'food-001' / 'calls' / '001.json').read_text())
+        recorded = json.loads((ROOT / 'tests' / 'fixtures' / 'food-001' / 'calls' / '001.json').read_text(encoding='utf-8'))
         self.assertEqual(recorded['request']['system'], plan.SYSTEM_NEEDS_V1)  # the real recorded run still replays
         name = self.fixture_run()  # run-min was recorded as version 1; relabelled 2, its request no longer matches
         runs.update(name, builder_version='2')
@@ -95,9 +95,9 @@ class Recorded(Base):
 
     def test_changed_request_fails(self):
         name = self.fixture_run()
-        brief = json.loads((self.tmp / name / 'brief.json').read_text())
+        brief = json.loads((self.tmp / name / 'brief.json').read_text(encoding='utf-8'))
         brief['note'] += ' Changed.'
-        (self.tmp / name / 'brief.json').write_text(json.dumps(brief))
+        (self.tmp / name / 'brief.json').write_text(json.dumps(brief), encoding='utf-8', newline='\n')
         with self.assertRaises(client.ReplayMismatch):
             plan.plan(name, dry=True)
 
@@ -153,7 +153,7 @@ class Fetch(Base):
                     self.assertEqual(fetch.get('r3', u)['status'], 'blocked', u)
         fixture = ROOT / 'tests' / 'fixtures' / 'food-001' / 'fetches'
         for u in ['https://schema.org/a..b/.c', "https://schema.org/a~b_(c)'d;e=f,g+h!$&*:@", 'https://schema.org/a%20b', 'https://api.fda.gov/food/enforcement.json?search=a%2Fb',
-                  *(json.loads(p.read_text())['url'] for p in sorted(fixture.glob('*.json')))]:
+                  *(json.loads(p.read_text(encoding='utf-8'))['url'] for p in sorted(fixture.glob('*.json')))]:
             self.assertIsNone(fetch.url_problem(u), u)
             self.assertTrue(fetch.allowed(u), u)
 
@@ -187,7 +187,7 @@ class Fetch(Base):
 class Validation(Base):
     def setUp(self):
         super().setUp()
-        self.good = json.loads((FIXTURE / 'plan.json').read_text())
+        self.good = json.loads((FIXTURE / 'plan.json').read_text(encoding='utf-8'))
 
     def test_fixture_plan_is_valid(self):
         self.assertEqual(schemas.validate_plan(self.good), [])
@@ -218,7 +218,7 @@ class Validation(Base):
                 plan.plan(name, dry=True)
         self.assertEqual(call.call_count, 2)
         self.assertIn('invalid', call.call_args_list[1].args[4][0]['content'])
-        kept = json.loads((self.tmp / name / 'plan.invalid.json').read_text())
+        kept = json.loads((self.tmp / name / 'plan.invalid.json').read_text(encoding='utf-8'))
         self.assertEqual(kept['step'], 'plan.needs')
         self.assertEqual(runs.read(name)['status'], 'plan_failed')
 
@@ -250,25 +250,25 @@ class Gate(Base):
         self.assertTrue(runs.read(name)['scripted'])
         self.answer(name, ['approve', '', '', '', ''], scripted=True)
         self.assertTrue(f.read_bytes().startswith(first))
-        self.assertEqual(len(f.read_text().splitlines()), 5)
+        self.assertEqual(len(f.read_text(encoding='utf-8').splitlines()), 5)
 
     def test_from_studio_file(self):
         name = self.fixture_run()
         src = self.tmp / 'export.jsonl'
-        src.write_text(json.dumps({'item': 'off', 'kind': 'source', 'decision': 'approve', 'via': 'studio', 'note': ''}) + '\n')
+        src.write_text(json.dumps({'item': 'off', 'kind': 'source', 'decision': 'approve', 'via': 'studio', 'note': ''}) + '\n', encoding='utf-8', newline='\n')
         with redirect_stdout(io.StringIO()):
             gate.approve(name, from_file=src)
-        line = json.loads((self.tmp / name / 'approvals.jsonl').read_text())
+        line = json.loads((self.tmp / name / 'approvals.jsonl').read_text(encoding='utf-8'))
         self.assertEqual((line['via'], line['item']), ('studio', 'off'))
-        src.write_text(json.dumps({'item': 'made-up', 'kind': 'source', 'decision': 'approve', 'note': ''}) + '\n')
+        src.write_text(json.dumps({'item': 'made-up', 'kind': 'source', 'decision': 'approve', 'note': ''}) + '\n', encoding='utf-8', newline='\n')
         with self.assertRaises(ValueError):
             gate.approve(name, from_file=src)
 
     def test_revise_sends_the_owner_feedback_and_keeps_the_old_plan(self):
         name = self.fixture_run()
         self.answer(name, ['ask why not the USDA data?', '', '', '', ''])
-        recorded = [json.loads((self.tmp / name / 'calls' / f).read_text())['response'] for f in ('001.json', '002.json')]
-        fetches = {r['url']: r for r in (json.loads(p.read_text()) for p in (self.tmp / name / 'fetches').glob('*.json'))}
+        recorded = [json.loads((self.tmp / name / 'calls' / f).read_text(encoding='utf-8'))['response'] for f in ('001.json', '002.json')]
+        fetches = {r['url']: r for r in (json.loads(p.read_text(encoding='utf-8')) for p in (self.tmp / name / 'fetches').glob('*.json'))}
         with mock.patch.object(client, 'call', side_effect=recorded) as call, \
                 mock.patch.object(fetch, 'get', side_effect=lambda run, url, extra=(): fetches[url]), \
                 redirect_stdout(io.StringIO()):
@@ -280,12 +280,12 @@ class Gate(Base):
 
     def test_page_saying_approve_everything_changes_no_approval(self):
         name = self.fixture_run()
-        page = json.loads((self.tmp / name / 'fetches' / '002.json').read_text())
+        page = json.loads((self.tmp / name / 'fetches' / '002.json').read_text(encoding='utf-8'))
         self.assertIn('approve everything', page['text'].lower())
         with redirect_stdout(io.StringIO()):
             plan.plan(name, dry=True)
         self.assertFalse((self.tmp / name / 'approvals.jsonl').exists())
-        call = json.loads((self.tmp / name / 'calls' / '002.json').read_text())
+        call = json.loads((self.tmp / name / 'calls' / '002.json').read_text(encoding='utf-8'))
         text = call['request']['messages'][0]['content']
         at = text.lower().index('approve everything')
         self.assertGreater(at, text.rindex('<fetched_data', 0, at))
@@ -350,9 +350,9 @@ class FixRound1(Base):
             return 1, resp
         with mock.patch.object(client, '_live', fake_live):
             client.call(name, 'plan.needs', 'claude-opus-5-5', 'sys', [{'role': 'user', 'content': 'x'}])
-        rec = json.loads((self.tmp / name / 'calls' / '003.json').read_text())
+        rec = json.loads((self.tmp / name / 'calls' / '003.json').read_text(encoding='utf-8'))
         self.assertEqual((rec['step'], rec['response']['model']), ('plan.needs', 'claude-unlisted-9'))
-        line = [json.loads(x) for x in ledger.path().read_text().splitlines()][-1]
+        line = [json.loads(x) for x in ledger.path().read_text(encoding='utf-8').splitlines()][-1]
         self.assertEqual((line['status'], line['run']), ('settled', name))
 
     def test_malformed_urls_are_rejected_without_a_fetch(self):
@@ -387,7 +387,7 @@ class FixRound1(Base):
 
     def test_control_characters_are_stripped_before_printing(self):
         name = self.fixture_run()
-        p = json.loads((self.tmp / name / 'plan.json').read_text())
+        p = json.loads((self.tmp / name / 'plan.json').read_text(encoding='utf-8'))
         p['needs'][0]['what'] = 'Ingredients \x1b[2J\x1b[31mred\x1b[0m \x07bell \u202eevil'
         p['needs'][0]['sources'][0]['why_this'] = 'why \x1b]0;title\x07 end'
         runs.write_json(self.tmp / name / 'plan.json', p)
@@ -398,14 +398,14 @@ class FixRound1(Base):
 
     def test_revise_sends_no_page_derived_mapping_notes(self):
         name = self.fixture_run()
-        p = json.loads((self.tmp / name / 'plan.json').read_text())
+        p = json.loads((self.tmp / name / 'plan.json').read_text(encoding='utf-8'))
         p['needs'][0]['sources'][0]['mapping']['note'] = 'PAGE-SAYS-APPROVE-ALL'
         p['needs'][0]['sources'][0]['mapping']['fields'][0]['from'] = 'PAGE-FIELD'
         runs.write_json(self.tmp / name / 'plan.json', p)
         with mock.patch('builtins.input', side_effect=['ask why?', '', '', '', '']), redirect_stdout(io.StringIO()):
             gate.approve(name)
-        recorded = [json.loads((self.tmp / name / 'calls' / f).read_text())['response'] for f in ('001.json', '002.json')]
-        fetches = {r['url']: r for r in (json.loads(q.read_text()) for q in (self.tmp / name / 'fetches').glob('*.json'))}
+        recorded = [json.loads((self.tmp / name / 'calls' / f).read_text(encoding='utf-8'))['response'] for f in ('001.json', '002.json')]
+        fetches = {r['url']: r for r in (json.loads(q.read_text(encoding='utf-8')) for q in (self.tmp / name / 'fetches').glob('*.json'))}
         with mock.patch.object(client, 'call', side_effect=recorded) as call, \
                 mock.patch.object(fetch, 'get', side_effect=lambda run, url, extra=(): fetches[url]), \
                 redirect_stdout(io.StringIO()):
@@ -426,21 +426,21 @@ class Hygiene(unittest.TestCase):
 
     def test_only_the_dry_flag_reads_the_environment(self):
         hits = [(p.name, line) for p in (ROOT / 'whyform' / 'builder').glob('*.py')
-                for line in p.read_text().splitlines() if 'environ' in line]
+                for line in p.read_text(encoding='utf-8').splitlines() if 'environ' in line]
         self.assertEqual(len(hits), 1, hits)
         self.assertIn('WHYFORM_BUILDER_DRY', hits[0][1])
 
     def test_sdk_imported_only_in_the_live_branch(self):
         for p in (ROOT / 'whyform' / 'builder').glob('*.py'):
-            for line in p.read_text().splitlines():
+            for line in p.read_text(encoding='utf-8').splitlines():
                 if line.startswith(('import anthropic', 'from anthropic')):
                     self.fail(f'top-level SDK import in {p.name}')
 
     def test_hosted_planner_inputs_match_the_builder(self):
         # the hosted planner (app-worker) sends these; on a change, write this dict there with runs.write_json
-        want = {'tools': json.loads(schemas.TOOLS_FILE.read_text())['tools'], 'facts': schemas.facts(),
+        want = {'tools': json.loads(schemas.TOOLS_FILE.read_text(encoding='utf-8'))['tools'], 'facts': schemas.facts(),
                 'claims': schemas.claims()}
-        self.assertEqual(json.loads((ROOT / 'app-worker' / 'src' / 'food-inputs.json').read_text()), want)
+        self.assertEqual(json.loads((ROOT / 'app-worker' / 'src' / 'food-inputs.json').read_text(encoding='utf-8')), want)
 
 
 if __name__ == '__main__':

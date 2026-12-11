@@ -40,11 +40,11 @@ def causes(m, products):
 
 
 def main():
-    with open(catalogue.BARS) as fh:
+    with open(catalogue.BARS, encoding='utf-8') as fh:
         products = json.load(fh)['products']
     m = rc.Model(engine.q(catalogue.open_store(), rc.TAX_Q), [], [])
     counts, declared = causes(m, products)
-    with open(os.path.join(ROOT, 'results', 'catalogue.json')) as fh:
+    with open(os.path.join(ROOT, 'results', 'catalogue.json'), encoding='utf-8') as fh:
         want = json.load(fh)['miss_rate']
     total = sum(counts.values())
     assert (total, declared) == (want['missed_walk'], want['declared']), (total, declared, want)
@@ -55,7 +55,7 @@ def main():
                      'taxonomy_gap': 'some ingredient carries the tag, every listed id is in the taxonomy, and no listed id '
                                      'or ancestor carries it; traces are not stored, so a trace also lands here',
                      'no_carrier': 'no ingredient in the taxonomy carries the declared tag (tested first)'}}
-    with open(OUT, 'w') as fh:
+    with open(OUT, 'w', encoding='utf-8', newline='\n') as fh:
         json.dump(out, fh, indent=1)
         fh.write('\n')
     print(f"wrote {OUT}: {total} misses = " + ' + '.join(f'{counts[k]} {k}' for k in ORDER))

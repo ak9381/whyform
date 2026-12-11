@@ -6,8 +6,8 @@ from whyform.builder import __main__ as builder_cli, client, ledger, references,
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 FIX = ROOT / 'tests' / 'fixtures' / 'run-refs'
-SLICE = json.loads((ROOT / 'data' / 'sections' / 'slice.json').read_text())
-GRAPH = json.loads((ROOT / 'docs' / 'data' / 'graph.json').read_text())
+SLICE = json.loads((ROOT / 'data' / 'sections' / 'slice.json').read_text(encoding='utf-8'))
+GRAPH = json.loads((ROOT / 'docs' / 'data' / 'graph.json').read_text(encoding='utf-8'))
 
 
 class Breakdown(unittest.TestCase):

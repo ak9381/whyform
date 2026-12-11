@@ -33,7 +33,7 @@ def main():
         out.append({'name': name, 'arguments': args, 'reply': json.loads(res['content'][0]['text'])})
     tools = server.handle({'jsonrpc': '2.0', 'id': 0, 'method': 'tools/list'})['result']['tools']
     path = os.path.join(ROOT, 'tests', 'golden', 'worker_mcp.json')
-    with open(path, 'w') as f:
+    with open(path, 'w', encoding='utf-8', newline='\n') as f:
         json.dump({'calls': out, 'tools': tools}, f, ensure_ascii=False, indent=1)
         f.write('\n')
     print(f'{len(out)} calls -> {os.path.relpath(path, ROOT)}')

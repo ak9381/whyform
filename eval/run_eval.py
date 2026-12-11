@@ -275,7 +275,7 @@ def main():
         res.update(split=split, seed=SEED, date=today, pass_rule=pass_rule(res), products=[p['id'] for p in prods],
                    pool_size=len(POOL), seconds=round(time.time() - t0, 1))
         results[split] = res
-        with open(os.path.join(out_dir, f'eval-{split}.json'), 'w') as fh:
+        with open(os.path.join(out_dir, f'eval-{split}.json'), 'w', encoding='utf-8', newline='\n') as fh:
             json.dump(res, fh, indent=1)
         print(f'{split}: {res["counts"]["edits"]} edits, pass={res["pass_rule"]["passed"]}, {res["seconds"]}s')
         print(table(res))
@@ -339,7 +339,7 @@ Pass rule on dev: **{'MET' if d['pass_rule']['passed'] else 'NOT MET'}**.
   rightly rewritten are re-approved in new wording, so about 30% of lines stay approved throughout.
 - OFF data is crowd-sourced. An allergen missing in OFF is missing here too. Output is a draft for human approval.
 """
-    with open(os.path.join(out_dir, 'SUMMARY.md'), 'w') as fh:
+    with open(os.path.join(out_dir, 'SUMMARY.md'), 'w', encoding='utf-8', newline='\n') as fh:
         fh.write(text)
 
 

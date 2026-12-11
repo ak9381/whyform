@@ -11,7 +11,7 @@ EVALS, DETAILS = os.path.join('results', 'EVALS.md'), os.path.join('results', 'D
 
 
 def read(*p):
-    with open(os.path.join(ROOT, *p)) as fh:
+    with open(os.path.join(ROOT, *p), encoding='utf-8') as fh:
         return fh.read()
 
 

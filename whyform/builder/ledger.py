@@ -36,7 +36,7 @@ def _price(model):
 
 def _lines():
     p = path()
-    return [json.loads(x) for x in p.read_text().splitlines() if x.strip()] if p.exists() else []
+    return [json.loads(x) for x in p.read_text(encoding='utf-8').splitlines() if x.strip()] if p.exists() else []
 
 
 def spent(run=None):
@@ -54,7 +54,7 @@ def worst_case(model, input_tokens, max_tokens):
 
 def _append(line):
     path().parent.mkdir(parents=True, exist_ok=True)
-    with path().open('a') as fh:
+    with path().open('a', encoding='utf-8', newline='\n') as fh:
         fh.write(json.dumps(line) + '\n')
     return line
 

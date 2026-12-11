@@ -44,7 +44,7 @@ class CypherCommand(unittest.TestCase):
         store = os.path.join(ROOT, 'whyform.rl')
         sha = lambda: hashlib.sha256(pathlib.Path(store).read_bytes()).hexdigest()
         before = sha()
-        with open(os.path.join(ROOT, 'docs', 'data', 'store.json')) as f:
+        with open(os.path.join(ROOT, 'docs', 'data', 'store.json'), encoding='utf-8') as f:
             want = json.load(f)
         ok = cli('cypher', 'MATCH (n) RETURN count(n) AS nodes')
         self.assertEqual(ok.returncode, 0, ok.stderr)

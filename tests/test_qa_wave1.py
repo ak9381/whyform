@@ -104,7 +104,7 @@ class GlutenFree(unittest.TestCase):
         for pid in (US, IN):
             self.assertIs(engine.stored_facts(c, pid)['certified_gluten_free'], True)
             self.assertIn('Gluten-free', engine.lines(c, pid)['seo.title'])
-        with open(os.path.join(os.path.dirname(__file__), '..', 'data', 'demo', 'daybreak-bar-us.json')) as fh:
+        with open(os.path.join(os.path.dirname(__file__), '..', 'data', 'demo', 'daybreak-bar-us.json'), encoding='utf-8') as fh:
             self.assertIn('certified_gluten_free', json.load(fh)['labels'])
 
 

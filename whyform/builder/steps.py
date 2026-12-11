@@ -41,7 +41,7 @@ def approved(run_id):
 
 def tool_defs(rows):
     """One definition per approved tool; its only argument is a source id the owner approved for it."""
-    writes = {t['name']: t['writes'] for t in json.loads((runs.ROOT / 'data' / 'domains' / 'tools.json').read_text())['tools']}
+    writes = {t['name']: t['writes'] for t in json.loads((runs.ROOT / 'data' / 'domains' / 'tools.json').read_text(encoding='utf-8'))['tools']}
     out = {}
     for _, s in rows:
         t = s['mapping']['tool']

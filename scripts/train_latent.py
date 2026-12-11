@@ -104,10 +104,10 @@ def fit_market(sl, market):
 
 
 def main():
-    with open(SLICE) as fh:
+    with open(SLICE, encoding='utf-8') as fh:
         sl = json.load(fh)
     out = {'models': {m: fit_market(sl, m) for m in MARKETS}}
-    with open(OUT, 'w') as fh:
+    with open(OUT, 'w', encoding='utf-8', newline='\n') as fh:
         json.dump(out, fh)
     for copy in ('docs/data/latent.json', 'hf/latent.json'):  # the page's copy and the model repo's copy stay byte-identical
         shutil.copyfile(OUT, os.path.join(ROOT, *copy.split('/')))

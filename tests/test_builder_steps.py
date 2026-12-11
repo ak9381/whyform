@@ -20,7 +20,7 @@ class Loop(Base):
         return name
 
     def decide(self, name, *lines):
-        with (self.tmp / name / 'approvals.jsonl').open('a') as fh:
+        with (self.tmp / name / 'approvals.jsonl').open('a', encoding='utf-8', newline='\n') as fh:
             for item, kind, decision in lines:
                 fh.write(json.dumps({'item': item, 'kind': kind, 'decision': decision, 'by': 'script', 'via': 'cli',
                                      'at': '2026-12-08T00:00:00Z', 'note': 'x'}) + '\n')
@@ -49,7 +49,7 @@ class Tools(Loop):
             tools.import_openfda_recalls(c, name, 'off')
         with self.assertRaisesRegex(tools.Refused, 'not a source in the plan'):
             tools.import_off_taxonomy(c, name, 'bars-blog-2')
-        p = json.loads((self.tmp / name / 'plan.json').read_text())
+        p = json.loads((self.tmp / name / 'plan.json').read_text(encoding='utf-8'))
         p['needs'][0]['sources'][0]['url'] = 'https://raw.githubusercontent.com/openfoodfacts/other/ingredients.txt'
         runs.write_json(self.tmp / name / 'plan.json', p)
         with self.assertRaisesRegex(tools.Refused, 'not the locked URL'):
@@ -85,12 +85,12 @@ class Import(Loop):
         name = self.loop_run()
         steps.import_(name, direct=True)
         self.assertEqual((self.tmp / name / 'graph-delta.json').read_bytes(), (LOOP / 'graph-delta.json').read_bytes())
-        log = [json.loads(x) for x in (self.tmp / name / 'tool-log.jsonl').read_text().splitlines()]
+        log = [json.loads(x) for x in (self.tmp / name / 'tool-log.jsonl').read_text(encoding='utf-8').splitlines()]
         self.assertEqual({x['via'] for x in log}, {'direct'})
-        self.assertEqual(runs.read(name)['model_calls'], json.loads((LOOP / 'run.json').read_text())['model_calls'])
+        self.assertEqual(runs.read(name)['model_calls'], json.loads((LOOP / 'run.json').read_text(encoding='utf-8'))['model_calls'])
 
     def test_lock_maps_the_plan_id_to_the_lock_id(self):
-        lock = json.loads((LOOP / 'sources.lock.json').read_text())['sources']
+        lock = json.loads((LOOP / 'sources.lock.json').read_text(encoding='utf-8'))['sources']
         self.assertEqual([(e['plan_source'], e['id']) for e in lock], [('off', 'off'), ('openfda-food-enforcement', 'fda')])
 
     def test_lock_id_follows_the_locked_url_not_the_planners_id(self):
@@ -119,7 +119,7 @@ class Import(Loop):
             return {'content': next(turns), 'model': model}
         with mock.patch.object(client, 'call', fake_call):
             steps.import_(name)
-        log = [json.loads(x) for x in (self.tmp / name / 'tool-log.jsonl').read_text().splitlines()]
+        log = [json.loads(x) for x in (self.tmp / name / 'tool-log.jsonl').read_text(encoding='utf-8').splitlines()]
         self.assertEqual([x['ok'] for x in log], [False, False, True, True])
         self.assertTrue(sent[1][-1]['content'][0]['is_error'])
         # the same import, whatever the order, gives the same delta
@@ -147,7 +147,7 @@ class Check(Loop):
         self.assertTrue(out['passed'], out['failures'])
         self.assertEqual((self.tmp / name / 'check.json').read_bytes(), (LOOP / 'check.json').read_bytes())
         self.assertEqual(runs.read(name)['status'], 'complete')
-        d = json.loads((self.tmp / name / 'graph-delta.json').read_text())
+        d = json.loads((self.tmp / name / 'graph-delta.json').read_text(encoding='utf-8'))
         d['sources']['off']['rels']['IS_A'] += 1
         runs.write_json(self.tmp / name / 'graph-delta.json', d)
         out = steps.check(name)
@@ -189,11 +189,11 @@ class Revised(Loop):
         return 'run-revise'
 
     def test_each_revise_pass_is_recorded(self):
-        r = json.loads((self.REVISE / 'run.json').read_text())
+        r = json.loads((self.REVISE / 'run.json').read_text(encoding='utf-8'))
         self.assertEqual(r['revisions'], [{'pass': 1, 'approvals_lines': 2, 'calls': ['calls/003.json', 'calls/004.json']}])
-        lines = [json.loads(x) for x in (self.REVISE / 'approvals.jsonl').read_text().splitlines()]
+        lines = [json.loads(x) for x in (self.REVISE / 'approvals.jsonl').read_text(encoding='utf-8').splitlines()]
         self.assertEqual([x['decision'] for x in lines[:2]], ['ask', 'use'])
-        sent = json.loads((self.REVISE / 'calls' / '003.json').read_text())['request']['messages'][0]['content']
+        sent = json.loads((self.REVISE / 'calls' / '003.json').read_text(encoding='utf-8'))['request']['messages'][0]['content']
         self.assertIn('why this commit', sent)
         self.assertNotIn('"decision": "approve"', sent)  # the approvals made after the pass were not sent
 
@@ -202,7 +202,7 @@ class Revised(Loop):
         client.DRY = True
         self.assertEqual(steps.replay(name), [])
         # lines added after the pass must not reach its replay
-        with (self.tmp / name / 'approvals.jsonl').open('a') as fh:
+        with (self.tmp / name / 'approvals.jsonl').open('a', encoding='utf-8', newline='\n') as fh:
             fh.write(json.dumps({'item': 'bars-blog', 'kind': 'source', 'decision': 'ask', 'by': 'script', 'via': 'cli',
                                  'at': '2026-12-09T00:00:00Z', 'note': 'a later question?'}) + '\n')
         self.assertEqual(steps.replay(name), [])
@@ -212,7 +212,7 @@ class Revised(Loop):
 
     def test_a_revised_run_with_no_recorded_passes_is_refused(self):
         name = self.revise_run()
-        run = json.loads((self.tmp / name / 'run.json').read_text())
+        run = json.loads((self.tmp / name / 'run.json').read_text(encoding='utf-8'))
         del run['revisions']
         runs.write_json(self.tmp / name / 'run.json', run)
         with self.assertRaisesRegex(ValueError, 'revise passes'):
@@ -300,7 +300,7 @@ class Studio(Loop):
     def test_a_plan_from_the_users_own_ai_client_says_so_and_validates(self):
         from whyform.builder import schemas
         self.assertEqual(gate.label({'model_calls': 0}, {'proposed_by': 'client'}, dry=False), 'Planned by your own AI client')
-        p = json.loads((ROOT / 'tests' / 'fixtures' / 'food-001' / 'plan.json').read_text())
+        p = json.loads((ROOT / 'tests' / 'fixtures' / 'food-001' / 'plan.json').read_text(encoding='utf-8'))
         mcp = json.loads(json.dumps(p).replace('"proposed_by": "claude"', '"proposed_by": "client"'))
         self.assertEqual(schemas.validate_plan(mcp), [])
         mcp['proposed_by'] = 'someone'

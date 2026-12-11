@@ -12,7 +12,7 @@ MAX_NEEDS, MAX_SOURCES = 6, 3  # 18 fetches a pass at most: the hosted planner's
 
 
 def tool_names():
-    return [t['name'] for t in json.loads(TOOLS_FILE.read_text())['tools']]
+    return [t['name'] for t in json.loads(TOOLS_FILE.read_text(encoding='utf-8'))['tools']]
 
 
 def facts():

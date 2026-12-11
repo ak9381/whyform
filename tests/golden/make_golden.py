@@ -115,7 +115,7 @@ def own_golden():
 
 def impact_golden():
     """Before you change it: on the fresh store with the catalogue fixture and one own product loaded."""
-    with open(os.path.join(os.path.dirname(HERE), 'fixtures', 'catalogue-min.json')) as fh:
+    with open(os.path.join(os.path.dirname(HERE), 'fixtures', 'catalogue-min.json'), encoding='utf-8') as fh:
         products = json.load(fh)
     c = fresh()
     catalogue.load(c, products, CAT_PARTS)
@@ -136,7 +136,7 @@ def run(c, pid, step):
 
 def catalogue_golden():
     """tests/fixtures/catalogue-min.json on the fresh store: each change alone, then undone."""
-    with open(os.path.join(os.path.dirname(HERE), 'fixtures', 'catalogue-min.json')) as fh:
+    with open(os.path.join(os.path.dirname(HERE), 'fixtures', 'catalogue-min.json'), encoding='utf-8') as fh:
         products = json.load(fh)
     name = {'off:' + p['code']: p['name'] for p in products}
     c = fresh()

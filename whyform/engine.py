@@ -519,7 +519,7 @@ def approve(c, pid, claim_key, wording=None):
 # ---------- viewer and client profiles ----------
 
 def load_viewers(c, path):
-    with open(path) as fh:
+    with open(path, encoding='utf-8') as fh:
         pack = json.load(fh)
     for cid, k in pack['concerns'].items():
         q(c, 'MERGE (r:Role {id: $role}) CREATE (k:Concern {id: $id, question: $qn, principle: $pr, rule: $rule, claims: $cl})'
@@ -568,7 +568,7 @@ def page_plan(c, pid, viewer):
 
 
 def load_taste(c, path):
-    with open(path) as fh:
+    with open(path, encoding='utf-8') as fh:
         pack = json.load(fh)
     for pair in pack['pairs']:
         q(c, 'CREATE (:TasteDim {id: $d, question: $qn})', d=pair['dim'], qn=pair['question'])
@@ -597,9 +597,9 @@ def save_taste(c, pid, values):
 # ---------- design retrieval: the taste sliders pick real section patterns ----------
 
 def load_sections(c, slice_path, slots_path):
-    with open(slice_path) as fh:
+    with open(slice_path, encoding='utf-8') as fh:
         sl = json.load(fh)
-    with open(slots_path) as fh:
+    with open(slots_path, encoding='utf-8') as fh:
         slots = json.load(fh)
     q(c, 'UNWIND $s AS s CREATE (:Site {id: s.id, industry: s.industry, region: s.region})', s=sl['sites'])
     q(c, 'UNWIND $s AS s MATCH (x:Site {id: s.site}) MERGE (p:Pattern {id: s.pattern}) '
@@ -610,7 +610,7 @@ def load_sections(c, slice_path, slots_path):
     pairs = [{'s': x['id'], 't': t} for x in sl['sections'] for t in x['techniques']]
     q(c, 'UNWIND $e AS e MATCH (s:Section {id: e.s}) MERGE (t:Technique {id: e.t}) CREATE (s)-[:STYLED_WITH]->(t)', e=pairs)
     links = [dict(x, source='taxonomy') for x in sl['pattern_serves_role']]
-    with open(os.path.join(os.path.dirname(slots_path), 'viewers.json')) as fh:
+    with open(os.path.join(os.path.dirname(slots_path), 'viewers.json'), encoding='utf-8') as fh:
         concern_role = {k: v['role'] for k, v in json.load(fh)['concerns'].items()}
     links += [{'pattern': p, 'role': slots['hero']['role'], 'source': 'whyform'} for p in slots['hero']['patterns']]
     links += [{'pattern': p, 'role': concern_role[k], 'source': 'whyform'} for k, ps in slots['concerns'].items() for p in ps]
@@ -676,7 +676,7 @@ def load_breakdown(c, slice_path):
     """What each captured section is made of: (:Section)-[:HAS_ELEMENT {count, variant}]->(:Component) and
     (:Section)-[:SHOWS {count}]->(:ImageRole). Component ids are the taxonomy's; a type the taxonomy only lists as
     provisional gets a Component node flagged provisional, with its prov- id in `candidate`. Returns (nodes, rels)."""
-    with open(slice_path) as fh:
+    with open(slice_path, encoding='utf-8') as fh:
         sl = json.load(fh)
     known = {r['id'] for r in q(c, 'MATCH (k:Component) RETURN k.id AS id')}
     prov = [{'id': k, 'candidate': v} for k, v in sl.get('component_candidates', {}).items() if k not in known]
@@ -698,7 +698,7 @@ def load_latent(c, path):
     """Our design models (scripts/train_latent.py), one per market, stored in the graph:
     (:Model {market})<-[:OF_MODEL]-(:Embedding {x, y})-[:EMBEDS]->(:Section) and (:Loading {mean, lx, ly})-[:FOR]->(:Technique).
     Embedding and Loading get an id (model/section, model/technique) so the JSON export can key their edges."""
-    with open(path) as fh:
+    with open(path, encoding='utf-8') as fh:
         models = json.load(fh)['models']
     for market, m in models.items():
         q(c, 'CREATE (:Model {id: $id, market: $mk, kind: $k, trained_on: $t, explained: $e, heldout_error_reduction: $h})',

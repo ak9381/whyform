@@ -206,7 +206,7 @@ def trial(n, run_id, runs_rel, tmp, blind=False):
     env = {k: v for k, v in os.environ.items() if k not in ('ANTHROPIC_API_KEY', 'WHYFORM_RL', 'WHYFORM_BUILDER_DRY')}
     out = subprocess.run([sys.executable, '-m', 'whyform.builder', 'check', run_id, '--runs', str(repo / runs_rel)],
                          cwd=repo, capture_output=True, text=True, env=env)
-    check = json.loads((run / 'check.json').read_text()) if (run / 'check.json').exists() else None
+    check = json.loads((run / 'check.json').read_text(encoding='utf-8')) if (run / 'check.json').exists() else None
     row = {'fault': n, 'name': FAULTS[n][0] if n else 'control', 'applied': what, 'exit': out.returncode,
            'check_passed': bool(check and check['passed'])}
     if n:
