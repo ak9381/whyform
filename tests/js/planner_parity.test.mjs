@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { AccountsCore } from '../../app-worker/src/app.js';
 import { plan, worstCase, PlanFailed, SYSTEM_NEEDS, SYSTEM_NEEDS_V1 } from '../../app-worker/src/planner.js';
-import { allowed, asData, checkMappings, checkNeeds, excerpt, fetchRecord, pyJson, pyRepr, runFile, urlProblem, validatePlan }
+import { allowed, asData, timeoutFor, TIMEOUT_MS, checkMappings, checkNeeds, excerpt, fetchRecord, pyJson, pyRepr, runFile, urlProblem, validatePlan }
   from '../../app-worker/src/plan-core.js';
 
 const DIR = new URL('../fixtures/food-001/', import.meta.url);
@@ -341,4 +341,11 @@ test('needs prompt: a new run is told to keep off www.fda.gov pages; a version 1
   await plan({ runId: 'r', brief: json('brief.json'), inputs: INPUTS, env: ENV, fetch: http, get: recorded(FETCHES),
     accounts: { reserve: async () => ({ ok: true }), settle: async () => ({ ok: true }) } });
   assert.equal(JSON.parse(sent[0].init.body).system, SYSTEM_NEEDS);
+});
+
+test('the pinned GitHub raw host gets 25 s for the whole fetch; every other host keeps 10 s', () => {
+  assert.equal(TIMEOUT_MS, 10_000);
+  assert.equal(timeoutFor('https://raw.githubusercontent.com/openfoodfacts/openfoodfacts-server/ebb4273df717e176456c15b48099d948163df6b9/taxonomies/food/ingredients.txt'), 25_000);
+  for (const u of ['https://api.fda.gov/food/enforcement.json', 'https://github.com/openfoodfacts/x', 'https://world.openfoodfacts.org/'])
+    assert.equal(timeoutFor(u), 10_000, u);
 });

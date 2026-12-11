@@ -8,6 +8,11 @@ export const HOST_SUFFIX = '.fda.gov';
 export const GITHUB = { 'github.com': '/openfoodfacts/', 'raw.githubusercontent.com': '/openfoodfacts/' };
 export const CAP_BYTES = 2 * 1024 * 1024;
 export const TIMEOUT_MS = 10_000;
+// The pinned Open Food Facts taxonomy (3.1 MB, read up to CAP_BYTES) on raw.githubusercontent.com timed out once at 10 s
+// for the whole fetch; urllib's 10 s is per socket read, so the CLI never did. 25 s keeps the worst plan pass (18 fetches)
+// far under a Durable Object alarm's 15 minutes.
+export const SLOW_HOSTS = { 'raw.githubusercontent.com': 25_000 };
+export const timeoutFor = url => SLOW_HOSTS[new URL(url).hostname] ?? TIMEOUT_MS;
 export const USER_AGENT = 'whyform-builder/1.0';
 export const EXCERPT = 2000;
 const FDA_KEEP = ['recall_number', 'event_id', 'classification', 'report_date', 'status']; // no FDA free text, ever
@@ -190,12 +195,12 @@ async function readCapped(res) {
 }
 
 // fetch._live: (status, bytes, truncated, final URL). GET only, a generic user agent, redirects followed by hand and refused
-// off the list, 10 s for the whole fetch. Errors become a status string; nothing throws. hops: { left }, shared by every
+// off the list, 10 s for the whole fetch (25 s from raw.githubusercontent.com: SLOW_HOSTS). Errors become a status string; nothing throws. hops: { left }, shared by every
 // fetch of one hosted plan pass (REDIRECT_BUDGET); a redirect past it is recorded with its 3xx status and does not count.
 // shortcut: Workers fetch asks for and decodes gzip, urllib does not, so a hosted live fetch's bytes, sha256 and
 // text can differ from a CLI live fetch of the same URL; replay uses the records, so it is unaffected.
 async function live(url, extraHosts, http, hops) {
-  const signal = AbortSignal.timeout(TIMEOUT_MS), start = url;
+  const signal = AbortSignal.timeout(timeoutFor(url)), start = url;
   try {
     for (let hop = 0; ; hop++) {
       if (!allowed(url, extraHosts)) return ['error: URLError', new Uint8Array(0), false, start]; // never send what the list did not pass
