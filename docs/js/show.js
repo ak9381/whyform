@@ -75,7 +75,10 @@ if (typeof document !== 'undefined') {
   onShow('drag', wf => {
     const host = document.getElementById('dragCanvas'), path = document.getElementById('dragSpark'), last = document.getElementById('dragLast'), ms = [];
     const ads = document.getElementById('dragAds'), adRow = document.getElementById('dragAdRow'), qOut = document.getElementById('dragQ'), netOut = document.getElementById('dragNet');
-    const meter = new DragMeter(), count = () => { qOut.textContent = meter.queries.toLocaleString('en'); netOut.textContent = meter.network; };
+    const set = (el, text) => { if (el.textContent !== text) el.textContent = text; }; // an unchanged line is not written: a write lays its box out again
+    // the meter's numbers are the drag's own totals; the screen shows them at most ten times a second, and always the last ones
+    let countT = 0;
+    const meter = new DragMeter(), count = () => { countT ||= setTimeout(() => { countT = 0; set(qOut, meter.queries.toLocaleString('en')); set(netOut, String(meter.network)); }, 100); };
     let adHtml = '', adCss = '';
     // every network request the tab makes during a drag, whatever made it
     if (typeof PerformanceObserver !== 'undefined') new PerformanceObserver(list => { meter.net(list.getEntries()); count(); }).observe({ type: 'resource' });
@@ -92,7 +95,7 @@ if (typeof document !== 'undefined') {
         const css = adStyle(k);
         if (css !== adCss) adRow.style.cssText = adCss = css;
         ms.push(relateMs); if (ms.length > 60) ms.shift(); path.setAttribute('d', spark(ms));
-        last.textContent = queries ? `${queries} ${queries === 1 ? 'query' : 'queries'} · ${relateMs.toFixed(1)} ms` : 'no query';
+        set(last, queries ? `${queries} ${queries === 1 ? 'query' : 'queries'} · ${relateMs.toFixed(1)} ms` : 'no query');
       } });
     host.append(ads); // under the map (show.css keeps that row free from the start, so the map was measured at its final box)
     host.querySelector('.sc-foot').remove(); // that line speaks for a page with no language model; this page has the Build screen

@@ -146,7 +146,7 @@
 #dragNet { color: var(--sc-ok); }
 @media (min-width: 901px) {
   #dragCanvas .sc-map { grid-area: 1 / 1; }
-  #dragCanvas .sc-page { grid-area: 1 / 2 / 3 / 3; }
+  #dragCanvas .sc-page { grid-area: 1 / 2 / 3 / 3; contain: strict; } /* its box is the grid's, so the page a drag restyles is laid out and painted alone */
   #dragCanvas .sh-ads { grid-area: 2 / 1; }
 }
 @media (max-width: 900px) { .sh-ads { padding-top: 16px; } }
