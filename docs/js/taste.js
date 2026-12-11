@@ -1,4 +1,4 @@
-// The taste graph (spec 9): one statement returns You -LEANS-> six dimensions -POLE-> the pole each leans to -NAMES-> its
+// The taste graph: one statement returns You -LEANS-> six dimensions -POLE-> the pole each leans to -NAMES-> its
 // techniques. Drawn once as a small fixed node-link picture (wide) and as six rows (phone). No pan, no zoom.
 
 import { esc } from './views.js';

@@ -334,7 +334,7 @@
 .gate-confirm p { margin: 0 0 8px; }
 .tile-why-h { font-size: 13px; font-weight: 600; margin: 8px 0 4px; }
 
-/* ---------- the workflow (PROBLEM-AND-UX.md section 3): one column for steps 1 to 4, little text ---------- */
+/* ---------- the workflow: one column for steps 1 to 4, little text ---------- */
 .reset { position: relative; }
 .reset-ask { position: absolute; right: 0; top: calc(100% + 8px); z-index: 8; width: min(300px, 86vw); background: #fff; border: 1px solid var(--wf-line);
   border-radius: 14px; padding: 14px; box-shadow: 0 12px 30px rgba(30, 20, 10, .12); }
@@ -766,7 +766,7 @@ body[data-step="brief"] .bar .seg { visibility: hidden; }
 .g-own .g-next { grid-template-rows: auto 1fr; }
 .g-own-ic .ic { width: 64px; height: 64px; stroke-width: 1.2; }
 
-/* Task 68: try a real bar (Brief), its always-on label, and the two Grow downloads */
+/* Try a real bar (Brief), its always-on label, and the two Grow downloads */
 .real-try { display: flex; gap: 8px; justify-content: center; align-items: center; }
 .real-try input { width: 16ch; font: 14px var(--mono, ui-monospace, monospace); color: var(--wf-ink); border: 1px solid var(--wf-line); border-radius: 999px; padding: 9px 12px; background: #fff; text-align: center; min-height: 44px; box-sizing: border-box; }
 .real-try .pill { min-height: 44px; }
@@ -777,7 +777,7 @@ body[data-step="brief"] .bar .seg { visibility: hidden; }
 .grow-actions { flex-wrap: wrap; }
 @media (max-width: 600px) { .real-label { margin: 8px -12px -8px; padding: 6px 12px; font-size: 12px; } }
 
-/* ---------- Task 70: Design as one dark canvas, the gate's consequence ---------- */
+/* ---------- Design as one dark canvas, the gate's consequence ---------- */
 .shell { display: grid; grid-template-columns: minmax(0, 1fr); }
 .shell-main { min-width: 0; }
 .bar a.pill { white-space: nowrap; }
@@ -861,7 +861,7 @@ body[data-step="brief"] .bar .seg { visibility: hidden; }
   .mv-flow b { font-size: 26px; }
 }
 
-/* Task 71: the rail says Domain graph (Domain on a phone); the Graph chips sit in one row */
+/* The rail says Domain graph (Domain on a phone); the Graph chips sit in one row */
 @media (max-width: 600px) { .journey .rail-w { display: none; } }
 .graph-chips, .brief-chips { margin: 10px 0 0; display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
 #stepGraph .graph-chips .chip-label { display: inline-block; margin: 0; }

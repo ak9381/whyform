@@ -1,4 +1,4 @@
-// The Build screen. Left: Claude's recorded plan, read from docs/data/live-run.json (scripts/make_live_run.py) and labelled a replay.
+// The Build screen. Left: the domain agent's recorded plan, read from docs/data/live-run.json (scripts/make_live_run.py) and labelled a replay.
 // Right: the graph as Relate writes it in this tab, painted from the tally of its own stats.
 // With ?live=1 on this machine and scripts/live_plan.py answering, the plan is asked for now; in every other case it is the replay.
 // Importable in Node (the tests): every DOM touch is guarded.
@@ -103,7 +103,7 @@ export function planView(d) {
     note: d.brief.note,
     needs: d.plan.needs.map(n => ({ id: n.id, name: cap(nice(n.id)), sources: n.sources.map(s => {
       const row = byId.get(s.source_id), kind = row?.kind ?? kindOf(s);
-      // a cluster only when the whole plan matches the pipeline (links, NIGHT-SPEC 4 and 4.2: a line reads as "the plan made
+      // a cluster only when the whole plan matches the pipeline (links: a line reads as "the plan made
       // this graph"), and then only for a source whose own receipt row imports into one of the pipeline's graph Sources
       // same: the cluster built from the very source this row imports. It ties one card to one cluster and draws no line.
       const same = (kind === 'imports' && row?.graph_source && d.pipeline_sources?.includes(row.graph_source) && CLUSTERS.find(c => c.source === row.graph_source)?.id) || null;
@@ -173,7 +173,7 @@ if (typeof document !== 'undefined') {
   const frame = now => { if (draw(now) || !done) requestAnimationFrame(frame); }; // stops once the load is over and its last dots have settled
   const settled = () => { if (done) draw(Infinity); };
 
-  // Claude's picks, as wireframe tiles under the graph. They lift out of the Design disc once; each one opens in Relate.
+  // The domain agent's picks, as wireframe tiles under the graph. They lift out of the Design disc once; each one opens in Relate.
   const tray = (run, picks, sections) => {
     const ol = Object.assign(document.createElement('ol'), { id: 'shPicks' }), chips = Object.assign(document.createElement('p'), { className: 'sh-picked' });
     ol.setAttribute('aria-label', 'Picked sections');
@@ -199,7 +199,7 @@ if (typeof document !== 'undefined') {
   };
 
   let grown = false;
-  const grow = () => { // once: at once in the replay, after the plan (or the choice of the replay) when a planner answers
+  const grow = () => { // once: on the "Grow the graph" press in the replay (at once with ?demo=0), after the plan (or the choice of the replay) when a planner answers
     if (grown) return;
     grown = true;
     start.hidden = true; box.dataset.state = 'growing';

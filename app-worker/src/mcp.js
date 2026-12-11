@@ -1,4 +1,4 @@
-// The MCP agent on whyform-app: bring your own Claude (PROD-PLAN 2b). POST /mcp, Streamable HTTP, one JSON-RPC
+// The MCP agent on whyform-app: bring your own Claude. POST /mcp, Streamable HTTP, one JSON-RPC
 // request per POST, JSON replies, no session: every tool after start_run carries run_id and run_token. The client's
 // model plans. This server runs no model and spends no money; the rules are plan-core's, held by the Run object.
 // No tool approves anything: a human opens the approval link, passes Turnstile and posts to the approvals route.

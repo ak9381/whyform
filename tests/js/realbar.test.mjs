@@ -1,4 +1,4 @@
-// Task 68: the Grow downloads (page.html, ads.csv) and a real Open Food Facts bar taken through all seven studio steps.
+// The Grow downloads (page.html, ads.csv) and a real Open Food Facts bar taken through all seven studio steps.
 // The two files this walk produces are committed in results/real-bar/ and compared byte for byte here.
 // To write them again after a deliberate change: REAL_BAR_WRITE=1 node --test tests/js/realbar.test.mjs
 import { test } from 'node:test';
@@ -67,7 +67,7 @@ test('a real bar through all seven steps, Brief to the downloaded page.html and 
   wf.replaceOwn(product, 'daybreak-bar-us');
   const name = wf.productName(OWN);
   assert.equal(name, `Real bar ${REAL_BAR}`);
-  // Task 77: all we hold is the published list, so the "no ..." lines say so and the slogan gives way to where the words come from
+  // All we hold is the published list, so the "no ..." lines say so and the slogan gives way to where the words come from
   assert.equal(wf.facts(OWN).listed, true);
   for (const [k, t] of Object.entries(wf.lines(OWN))) { assert.doesNotMatch(t ?? '', /guesswork/, k); assert.doesNotMatch(t ?? '', /No (dairy|nut) ingredients(?! listed)/, k); }
   assert.equal(wf.lines(OWN)['ad.diet'], 'No dairy ingredients listed | No nut ingredients listed\nNo dairy ingredients listed. No nut ingredients listed. Read from the ingredient list.');
@@ -175,7 +175,7 @@ test('fix round 1: the pick is the script\'s; a bar that lists soya with no soyb
   assert.equal(soyaGap(['en:oat'], []), false);
   assert.doesNotMatch(SOYA_NOTE, /[\u2013\u2014]/);
   const js = read('docs/js/studio.js').toString();
-  // I1, then Task 77: with a real bar on screen, rename names that bar only (the typed name, or "Real bar {code}" when empty): no demo bar takes it and nothing is saved
+  // With a real bar on screen, rename names that bar only (the typed name, or "Real bar {code}" when empty): no demo bar takes it and nothing is saved
   const real = js.slice(js.indexOf('function rename(value) {'), js.indexOf("  const name = checkFact('name', value);"));
   assert.match(real, /if \(isReal\(\)\) \{/);
   assert.match(real, /checkFact\('name', value\.trim\(\) \|\| realName\(realCode\)\)/);

@@ -1,7 +1,7 @@
 // The design model's loader: fetch the weights file, check its SHA-256, and decode with what was loaded.
 // This is a weights download of a small JSON file. No model is called over the network; the arithmetic runs in this tab.
 
-// OWNER: the one constant to set. Leave it empty until the public Hugging Face repo exists; while it is empty (or is not
+// HF_URL: the one constant to set. Leave it empty until the public Hugging Face repo exists; while it is empty (or is not
 // a commit-pinned huggingface.co link to latent.json) no request leaves this site and the committed copy is used.
 // Form: https://huggingface.co/<user>/whyform-latent/resolve/<40 character commit hash>/latent.json
 export const HF_URL = '';
@@ -61,11 +61,11 @@ export async function loadModel({ market = 'us', hfUrl = HF_URL, fetchFn = fetch
   return { models, source, note, sha: got.sha, bytes: got.bytes.byteLength, ms,
     receipt: source === 'hf' ? `Loaded ${name} from Hugging Face · ${kb} KB · ${short} matches the committed copy · ${ms} ms`
       : `Loaded ${name} · committed copy · ${kb} KB · ${short}`,
-    log: `model load · ${new URL(url).host || 'local file'} · ${ms} ms`, // the hood's log line (spec 11)
+    log: `model load · ${new URL(url).host || 'local file'} · ${ms} ms`, // the hood's log line
     decode: (x, y, m = market) => decode(models[m], x, y) };
 }
 
-// The model view's words (spec 10), in the numbers of one market's entry of latent.json. No engine text is printed.
+// The model view's words, in the numbers of one market's entry of latent.json. No engine text is printed.
 export const modelPhrase = (n = 2) => `A small linear model: PCA with ${n} components, our autoencoder.`;
 export function modelView(m) {
   const n = v => Number(v).toLocaleString('en-US'), pages = /from (\d+)/.exec(m.trained_on)?.[1]; // no count read, no count printed

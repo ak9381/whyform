@@ -290,7 +290,7 @@ class OwnProduct(unittest.TestCase):
         self.assertNotIn('Words from a file', engine.lines(c, engine.OWN).values())  # approved wording is not read
 
     def test_a_product_known_only_by_its_list_says_so(self):
-        """Task 77 (as docs/js/claims.js): "listed" in the file is a fact only that product has, and its "no ..." lines
+        """As docs/js/claims.js: "listed" in the file is a fact only that product has, and its "no ..." lines
         and its ad say they come from the ingredient list. No other product gains a fact or changes a word."""
         c = fresh()
         with open(os.path.join(HERE, '..', 'docs', 'data', 'sample-product.json')) as fh:

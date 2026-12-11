@@ -1,5 +1,5 @@
 // The Relate screen: one of two drawings (lenses) over a folded log of every statement of this tab. Graph: the whole
-// graph on a canvas, the sections Claude picked as pictures that open into their parts. Recipe: what Relate returned for the demo product.
+// graph on a canvas, the sections the domain agent picked as pictures that open into their parts. Recipe: what Relate returned for the demo product.
 import { onShow, P, V, SWAP, BACK, OURS, SHOTS, pulse, design } from './show.js';
 import { COUNT, RELATE, fmtMs } from './hood.js';
 import { barHeight } from './pulse.js';

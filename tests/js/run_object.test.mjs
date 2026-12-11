@@ -1,6 +1,6 @@
 // The Run object (app-worker/src/run.js): the hosted plan pass on an alarm with the real Accounts ledger, receipts in
 // the CLI's file shapes, the status view, approvals as gate.py checks them, revise, failure, delete, and the MCP
-// methods Task 60 wires to tools. Recorded food-001 calls and fetches stand in for Claude and the web; no key, no network.
+// methods mcp.js wires to tools. Recorded food-001 calls and fetches stand in for Claude and the web; no key, no network.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -338,7 +338,7 @@ test('mcp: a resubmit keeps the old plan as plan.vN.json; fetch cap 18; approval
   for (let i = 0; run.store.m.get('meta').fetches < CAPS.mcpFetches; i++) await run.recordFetch(token, `https://api.fda.gov/x${i}`);
   assert.match((await run.recordFetch(token, 'https://api.fda.gov/one-more')).message, /used its 18 fetches/);
   const p = run.store.m.get('plan.json'), ask = [decide(p.needs[0].sources[0].source_id, 'source', 'ask', 'Why?')];
-  // Task 56 Minor 3 ruling: an owner revise on an MCP run reopens submit_plan; it counts toward the 3 submits
+  // an owner revise on an MCP run reopens submit_plan; it counts toward the 3 submits
   assert.equal((await run.approve({ plan_sha: shaOf(run), decisions: ask, next: 'revise' })).state, 'planning');
   assert.equal(run.store.alarm, null); // no hosted pass: the client resubmits
   assert.equal((await run.submitPlan(token, PLAN)).ok, true);

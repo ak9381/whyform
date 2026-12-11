@@ -1,7 +1,7 @@
 // The planner's rules with no model call, no key and no env: the food allow-list, the fetch rules, the excerpt with
 // the openFDA scrub, the <fetched_data> block, the checks on needs, mappings and plan.json, and the plan assembly.
 // A port of whyform/builder/fetch.py and schemas.py and of the assembly in plan.py, byte for byte where the bytes
-// reach a model request or a run file. planner.js (hosted Claude) and the MCP agent (Task 60) both use it.
+// reach a model request or a run file. planner.js (hosted Claude) and the MCP agent (mcp.js) both use it.
 
 export const HOSTS = ['api.fda.gov', 'world.openfoodfacts.org', 'wiki.openfoodfacts.org', 'schema.org'];
 export const HOST_SUFFIX = '.fda.gov';

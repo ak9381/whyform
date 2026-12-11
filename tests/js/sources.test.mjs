@@ -76,7 +76,7 @@ test('sources: a plan from the owner\'s own AI client says so, the same words as
   assert.match(String(read('whyform/builder/gate.py')), /base = 'Planned by your own AI client'/);
 });
 
-// Task 63a: the snags of the approval dry run.
+// The snags of the approval dry run.
 const studioJs = String(read('docs/js/studio.js'));
 const food = JSON.parse(read('tests/fixtures/food-001/plan.json'));
 

@@ -10,7 +10,7 @@
 <style>body { margin: 0; background: #14110f; } #c { max-width: 1280px; margin: 0 auto; } #bench { color: #a39a90; font: 12px var(--mono); padding: 8px 16px; white-space: pre-wrap; }</style>
 </head>
 <body>
-<!-- Dev page for docs/js/smart.js alone (Task 66). ?mini=1 for the landing form, ?cold=n fetches the graph and wasm afresh, ?bench=1 runs a scripted drag, ?reduce=1 shows reduced motion. -->
+<!-- Dev page for docs/js/smart.js alone. ?mini=1 for the landing form, ?cold=n fetches the graph and wasm afresh, ?bench=1 runs a scripted drag, ?reduce=1 shows reduced motion. -->
 <div id="c"><p class="sc-status" style="color:#a39a90;font:12px monospace;padding:16px">Loading the graph · relate-wasm 1.5.0</p></div>
 <p id="bench"></p>
 <script type="module">
@@ -27,7 +27,7 @@ const wf = await Whyform.load({ graphUrl: `../docs/data/graph.json${v}`, wasmUrl
 const frames = [];
 const sc = new SmartCanvas(document.querySelector('#c'), { wf, pid: q.get('pid') || 'daybreak-bar-us', viewer: q.get('viewer') || 'allergy-parent', mini: q.has('mini'),
   onModel: q.has('mini') ? null : openModel, onDesign: f => frames.push(f) });
-// Task 72: the Model button loads the weights file (never on page load), hands it to the canvas and prints the receipt. ?hf=url tries that link first.
+// The Model button loads the weights file (never on page load), hands it to the canvas and prints the receipt. ?hf=url tries that link first.
 async function openModel() {
   const { loadModel } = await import('../docs/js/model.js');
   const m = window.model = await loadModel({ market: sc.market, ...(q.has('hf') ? { hfUrl: q.get('hf') } : {}) });

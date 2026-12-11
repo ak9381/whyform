@@ -1,4 +1,4 @@
-// Task 71: the studio's domain-first words, the taste graph, the model view and the true source count.
+// The studio's domain-first words, the taste graph, the model view and the true source count.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

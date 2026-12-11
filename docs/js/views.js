@@ -28,7 +28,7 @@ export function recipeNotes(wf, pid) {
   });
 }
 
-// The Facts tab recipe list: one row per ingredient, the last added or swapped-in one marked.
+// The Keep it true step's recipe list: one row per ingredient, the last added or swapped-in one marked.
 export function recipeRows(wf, pid, changedIng) {
   const row = (ing, part) => {
     const a = allergenOf(wf, ing.id);
@@ -249,7 +249,7 @@ export function vpathHtml({ steps, line, badges }) {
     + `<li class="vp vp-end"><span class="mark" aria-hidden="true"></span>${card}</li>`;
 }
 
-// Run each landing change for real, read what it rewrote, then put the graph back. Returns the three tab panels' data.
+// Run three changes for real (whey swap, milk added, price cut), read the line each rewrote, then put the graph back.
 export function landingPaths(wf, P, swap) {
   const trial = (change, undo, claim) => {
     const res = wf.edit(P, change);

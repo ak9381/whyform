@@ -18,7 +18,7 @@ const pad = i => String(i).padStart(3, '0');
 const CALLS = [1, 2].map(i => json(`calls/${pad(i)}.json`));
 const FETCHES = Array.from({ length: 10 }, (_, i) => json(`fetches/${pad(i + 1)}.json`));
 
-// The Accounts object of Task 54, holding one started run, so reserve and settle are the real ones.
+// The Accounts object, holding one started run, so reserve and settle are the real ones.
 class Store {
   m = new Map();
   async get(k) { return structuredClone(this.m.get(k)); }

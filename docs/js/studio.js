@@ -265,7 +265,7 @@ function rename(value) {
   save('name', name);
 }
 
-// The latest completed run in the graph, or null. Only a real Claude run lets the page say Claude planned anything.
+// The latest completed run in the graph, or null. Only a real domain agent run (proposed_by 'claude') lets the page say the domain agent planned anything.
 const lastRun = () => runEvidence(wf).filter(r => r.status === 'complete').sort((a, b) => a.planned_at.localeCompare(b.planned_at)).at(-1) || null;
 
 function startBrief() {
@@ -334,9 +334,9 @@ function startGraph1() {
   const run = lastRun();
   if (run) paintRun(run); else if (gate.plan) paintGate(); else paintBuilt();
   $('#graphWhy').classList.toggle('keep', Boolean(gate.plan) && !run); // an opened plan is the action on screen, not a detail
-  // only a real, complete Claude run may say Claude planned it
+  // only a real, complete domain agent run may say the domain agent planned it
   $('#graphChip').textContent = (hostedText && hostedChip(run)) || (run && run.proposed_by === 'claude' && !run.fixture && !run.scripted ? 'Planned by the domain agent' : 'Built by our import script'); // #hosted: who planned it; else as pinned
-  if (!run && gate.plan) $('#graphChip').textContent = gateChip(gateRun(), gate.plan); // an opened Claude plan with its run.json says so
+  if (!run && gate.plan) $('#graphChip').textContent = gateChip(gateRun(), gate.plan); // an opened domain agent plan with its run.json says so
   const tr = wf.query(TRACE, { p: pid() })[0]; // a true count, never "every fact"
   $('#graphTrace').textContent = traceLine(tr.sourced, tr.lines);
   paintTiles();
@@ -367,7 +367,7 @@ function paintTiles() {
 function paintRun(run) {
   $('#graphHow').hidden = false;
   $('#graphHead').textContent = run.scripted || run.fixture ? 'Here is the plan, from a test run.' : 'Here is the plan the owner approved.';
-  // a hosted run: runChip's "Planned by Claude" would be false for a plan from the owner's own AI client
+  // a hosted run: runChip's "Planned by the domain agent" would be false for a plan from the owner's own AI client
   $('#graphLabel').textContent = hostedText ? `${HOSTED_LABEL} ${hostedChip(run) ?? 'Planner not recorded'} on ${String(run.planned_at).slice(0, 10)}. Imported from committed snapshots. No model runs on this page.` : runChip(run);
   $('#graphBody').innerHTML = `<blockquote class="gate-note">${esc(run.note)}</blockquote>` + run.needs.map(n => `
     <section class="gate-need"><h2>${esc(n.what)}</h2><p>${esc(n.why)}</p>${n.sources.map(s => `
@@ -405,7 +405,7 @@ function paintGate() {
   const row = x => {
     const now = gate.decisions.get(x.item)?.decision;
     const dead = x.kind === 'source' && notFetched(x.source);
-    const eff = x.kind === 'source' && now === 'reject' ? asideOf(x) : null; // spec 8.4: what the loaded graph says this set-aside touches
+    const eff = x.kind === 'source' && now === 'reject' ? asideOf(x) : null; // what the loaded graph says this set-aside touches
     return `<div class="gate-dec" data-item="${esc(x.item)}">
       <span class="gate-state" aria-live="polite">${esc(stateText(x.item))}</span>
       <button class="pill small${now ? '' : ' dark'}" type="button" data-open aria-haspopup="dialog" aria-label="${now ? 'Change' : 'Decide'}: ${esc(x.item)}">${now ? 'Change' : 'Decide'}</button>
@@ -517,7 +517,7 @@ async function openPlan(ev) {
   } catch (err) { $('#gateErr').textContent = err.message === NOT_PLAN || err.message.startsWith('No plan') ? err.message : NOT_PLAN; } // no raw parser text
 }
 
-// The graph canvas (the old Graph tab): click any dot to read its source.
+// The graph canvas: click any dot to read its source.
 function drawGraph() {
   if (!canvas) {
     canvas = new GraphCanvas($('#graphHost'), { onSelect: n => { if (n) { $('#nodeInfo').innerHTML = nodeCard(wf, n); $('#graphHost .gc-pulse')?.classList.remove('gc-pulse'); } } });
@@ -767,7 +767,7 @@ addEventListener('resize', () => {
   }, 200);
 });
 
-// The model view (spec 10): what the model is, in its own numbers, with the receipt of the file this tab loaded.
+// The model view: what the model is, in its own numbers, with the receipt of the file this tab loaded.
 const MODEL_SEEN = 'wf.model.seen';
 const modelSeen = () => { try { return modelShown || sessionStorage.getItem(MODEL_SEEN) === '1'; } catch { return modelShown; } };
 function showModel(on) {

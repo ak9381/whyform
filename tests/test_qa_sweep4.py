@@ -1,4 +1,4 @@
-"""QA sweep 4 (Task 20): free-from badges say only what the ingredient graph supports, the product name is a fact a
+"""QA sweep 4: free-from badges say only what the ingredient graph supports, the product name is a fact a
 person edits through the engine, and the answer-engine line gives only animal-derived reasons for "not vegan"."""
 import unittest
 from whyform import engine

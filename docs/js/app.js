@@ -282,7 +282,7 @@ function ring() {
   if (still() || !gHub) return;
   gHub.classList.remove('think'); void gHub.getBBox(); gHub.classList.add('think');
 }
-// while Claude chooses the needs and nothing is fetched yet, the brief's own note types out under the product
+// while the domain agent chooses the needs and nothing is fetched yet, the brief's own note types out under the product
 async function typeNote(note) {
   if (!note || gNote.dataset.done) return;
   gNote.dataset.done = '1';
@@ -530,7 +530,7 @@ const trailKey = () => `app.${st.id ?? 'new'}`;
 const trail = tray({ key: MOCK ? 'app-replay' : trailKey(), mount: $('#trayAt') });
 const needOf = id => st.run.plan.needs.findIndex(n => n.sources.some(s => s.source_id === id));
 const whyPath = s => [nice(st.run.plan.needs[needOf(s.source_id)].id), nice(s.source_id), ...(s.mapping?.feeds_facts.length ? [s.mapping.feeds_facts.join(', ')] : [])];
-// The source as a card: its glyph and host, what it feeds, why Claude picked it, and where this one sits in the plan.
+// The source as a card: its glyph and host, what it feeds, why the domain agent picked it, and where this one sits in the plan.
 function sourceHtml(s, all) {
   const loads = s.mapping ? `Loads ${s.mapping.feeds_facts.join(', ') || 'no fact'} with ${s.mapping.tool}. Approve covers the source and its fields.` : 'Nothing from it is imported.';
   return `<div class="dc-src" style="--c:${needColor(needOf(s.source_id))}">${icon(kindOf(s) === 'imports' ? 'files' : 'page')}
@@ -594,7 +594,7 @@ function mark(item, v, now) {
     g.node.classList.toggle('ok', v.decision === 'approve'), g.node.classList.toggle('no', v.decision === 'reject');
   }
 }
-// The replay's set-aside prints what it would touch (spec 8.4), counted on the demo bar in the graph this tab loads.
+// The replay's set-aside prints what it would touch, counted on the demo bar in the graph this tab loads.
 // The engine and graph.json load on the first set-aside of a source that imports data, never before; a page that
 // loads nothing prints its line with no load and no query.
 const DEMO_BAR = 'daybreak-bar-us';
@@ -779,7 +779,7 @@ async function openStudio() {
   b.disabled = false;
 }
 
-// ---------- use your own Claude ----------
+// ---------- use your own AI client ----------
 // The connect code: random per page load and only in this page's snippet, so the server can say "a call carrying it
 // arrived" (GET /api/mcp/seen) and nothing about anyone else's runs.
 const CONNECT = [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, '0')).join('');

@@ -4,7 +4,7 @@
 // Free of Cloudflare imports, so Node tests drive it with a fake env. Logs carry the method, route, run id and status
 // only: never the brief, the plan, a code or a header.
 
-// PROD-PLAN section 3. Money is counted in micro dollars so sums stay exact.
+// The spending and rate caps. Money is counted in micro dollars so sums stay exact.
 export const CAPS = {
   totalUsd: 20, dayUsd: 5, dayRuns: 40, runUsd: 2.5,
   codeUsd: 5, codeRuns: 10, codeDayRuns: 3,
@@ -12,7 +12,7 @@ export const CAPS = {
   callsPerMinute: 30, failsPerIpHour: 5, startsPerIpDay: 20,
   revisesPerRun: 1, asksPerRun: 3, askChars: 200, mcpFetches: 18, mcpSubmits: 3, // for the Run object (run.js)
   field: 80, note: 600,
-  // MCP agent (mcp.js, PROD-PLAN 2b). keyPerMinute: page polls with an MCP key (one GET every 3 s, plus posts).
+  // MCP agent (mcp.js). keyPerMinute: page polls with an MCP key (one GET every 3 s, plus posts).
   mcpIpDayRuns: 5, mcpDayRuns: 100, mcpIpActive: 1, mcpIpPerMinute: 30, keyPerMinute: 60, seenPerMinute: 30,
   mcpIdleMs: 20 * 60 * 1000, marks: 1000, markMs: 15 * 60 * 1000,
   ipDayRequests: 1800, // isolateLimit, below
@@ -45,7 +45,7 @@ export const OVER_DAY = 'This address has made too many requests today. Try agai
 const HEALTH_MS = 30_000;
 let health = { at: -Infinity, body: null }; // per isolate: at most one Accounts read per 30 s
 export const MAX_BODY = 64 * 1024;
-// shortcut: a run that never calls finish() frees its slot after an hour; Task 56 calls finish() when a run ends
+// shortcut: a run that never calls finish() frees its slot after an hour; run.js calls finish() when a run ends
 export const ACTIVE_MS = 60 * 60 * 1000;
 export const ORIGIN = 'https://whyform.pages.dev', DEV_ORIGIN = 'http://localhost:8790';
 const SITEVERIFY = 'https://challenges.cloudflare.com/turnstile/v0/siteverify';

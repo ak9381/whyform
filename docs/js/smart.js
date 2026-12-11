@@ -8,7 +8,7 @@ import { recipeNotes, keepSlots, esc } from './views.js';
 import { OPEN, readPicks, sectionOf } from './refgraph.js';
 import { wireframeNode } from './wireframe.js';
 
-// What a caller prints around the canvas, and what the canvas prints itself (spec 5.5), in one place.
+// What a caller prints around the canvas, and what the canvas prints itself, in one place.
 export const TEXT = {
   loading: 'Loading the graph · relate-wasm 1.5.0',
   ready: 'Drag the ring',
@@ -45,7 +45,7 @@ const WIRES = {
 };
 export const wire = family => FRAME + (WIRES[family] ?? WIRES.other);
 
-// The graph path behind a changed section (spec 5.4). The taste line is a fit, never the cause, and only when it pushes.
+// The graph path behind a changed section. The taste line is a fit, never the cause, and only when it pushes.
 export function pathLines(slot, pick, driver) {
   const near = pick?.nearest?.[0];
   if (!near) return [];
@@ -122,7 +122,7 @@ export class SmartCanvas {
   // onDesign({ design, decoded, k, pos, moved, ms, queries, relateMs, cached, action, args, changed, old }) after every frame: queries and relateMs count every
   // statement the frame sent to Relate, cached is true only when it sent none; action is 'drag' or the redraw's name; args, changed, old are what
   // the page was drawn from. onStart() when a drag (or a run of arrow keys) begins. onModel adds a Model button.
-  // refs: also show the sections Claude picked: pins on the map, a picture on hover, a thumb on the page blocks they stand behind.
+  // refs: also show the sections the domain agent picked: pins on the map, a picture on hover, a thumb on the page blocks they stand behind.
   constructor(host, { wf, pid, viewer, market, mini = false, fill = false, onDesign, onStart, onModel, taste, pos, refs = false } = {}) {
     Object.assign(this, { host, wf, pid, viewer, market, onDesign, onStart, taste, pos, refs });
     this.tiles = new Map(); // section id to its hover card's svg ('' when it has no breakdown), kept for the session

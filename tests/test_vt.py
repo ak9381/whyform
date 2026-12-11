@@ -1,4 +1,4 @@
-"""Design data from visual-taxonomy at d5b077c (Task 49): the curated slice, its citations and the honest pattern ids."""
+"""Design data from visual-taxonomy at d5b077c: the curated slice, its citations and the honest pattern ids."""
 import json, os, unittest
 from whyform import sources, vt
 

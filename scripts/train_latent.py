@@ -1,4 +1,4 @@
-"""Train Whyform's design model: a linear autoencoder (PCA, 2 components) over real homepage sections.
+"""Train Whyform's design model: a linear autoencoder (PCA, 2 components) over real marketing-page sections.
 
 Each section is a row of 0/1 over the canonical technique ids it shows. data/sections/slice.json holds 1,876 sections
 on 179 pages; the US model trains on 865 of them from 103 pages and the India model on 978 from 113.

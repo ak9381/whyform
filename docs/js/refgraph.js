@@ -1,4 +1,4 @@
-// Statements and pure readers for Claude's reference picks: which sections a run picked, and what one section is
+// Statements and pure readers for the domain agent's reference picks: which sections a run picked, and what one section is
 // made of. Every statement goes through wf.graphOf / wf.query, so each one reaches the log. No DOM.
 import { elements } from './wireframe.js';
 
@@ -60,7 +60,7 @@ export function readSection(wf, id) {
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const real = run => { const p = run?.properties ?? run; return p && p.proposed_by === 'claude' && !p.scripted && !p.fixture ? p : null; };
-// 'Picked by Claude, 10 Dec 2026' (UTC date of started_at); '' for a scripted run, a fixture, or anything not proposed by Claude
+// 'Picked by the domain agent, 10 Dec 2026' (UTC date of started_at); '' for a scripted run, a fixture, or anything not proposed by the domain agent
 export function pickedChip(run) {
   const p = real(run), d = p && new Date(p.started_at);
   if (!p) return '';

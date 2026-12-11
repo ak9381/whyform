@@ -128,7 +128,7 @@ test('build: the plan view is read from the recorded run', () => {
   const kinds = v.needs.flatMap(n => n.sources.map(s => s.kind));
   assert.deepEqual([kinds.length, kinds.filter(k => k === 'imports').length, kinds.filter(k => k === 'reference').length, kinds.filter(k => k === 'not_found').length], [10, 3, 5, 2]);
   // The recorded plan imports a third source (off-data-exports) that maps to no graph Source, so receipt.sameAsPipeline is false:
-  // no line may run from this plan to a cluster (a line reads as "the plan made this graph", NIGHT-SPEC 4 and 4.2).
+  // no line may run from this plan to a cluster (a line reads as "the plan made this graph").
   const linked = x => x.needs.flatMap(n => n.sources).filter(s => s.cluster).map(s => [s.id, s.cluster]).sort();
   assert.equal(v.links, false);
   assert.deepEqual(linked(v), []);

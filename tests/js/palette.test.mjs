@@ -1,4 +1,4 @@
-// Palettes with a reason (Task 49): the taste picks a house palette from the graph and every text pair the page uses
+// Palettes with a reason: the taste picks a house palette from the graph and every text pair the page uses
 // passes WCAG 2.2 in every taste setting. Run: node --test tests/js/
 import { test } from 'node:test';
 import assert from 'node:assert/strict';

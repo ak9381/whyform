@@ -28,7 +28,7 @@ def clean(text):
 
 def label(run, p, dry=None):
     """Who made this plan, in words that stay true: only a plan read straight after a live call says Claude.
-    A scripted run says so too. The studio applies the same rule to a run.json it is given (docs/js/sources.js planLabel)."""
+    A scripted run says so too. The studio applies the same rule to a run.json it is given, naming the planner "the domain agent" (docs/js/sources.js planLabel)."""
     dry = client.is_dry() if dry is None else dry
     if p.get('proposed_by') == 'builder':
         base = 'hand-written template (no model call)'

@@ -1,4 +1,4 @@
-// Hosted import and check (PROD-PLAN 2, Import and Check Friday). No parser runs here: the Python build split the
+// Hosted import and check. No parser runs here: the Python build split the
 // committed export into per-source slices (whyform/slices.py, app-worker/slices/). This file checks the owner's
 // approvals with the rules of tools.gate, verifies each slice's sha256, loads base plus the approved slices into
 // relate-wasm, compares the counts with the ones Python wrote, and runs the hosted check: 4 checks. The full check
@@ -205,7 +205,7 @@ export function runRows(manifest, have, { run, plan, lines, delta, cost, note, p
   return { nodes, rels };
 }
 
-// The words a person or an agent reads after a load (PROD-PLAN 1, step 6). FDA rows carry no free text.
+// The words a person or an agent reads after a load. FDA rows carry no free text.
 export function summary(delta, check, manifest) {
   const rows = Object.entries(delta.sources), n = rows.length;
   return [`Loaded ${n} approved source${n === 1 ? '' : 's'} into Relate.`,

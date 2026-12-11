@@ -92,7 +92,7 @@
 .sc-hot .sc-body > .pg { outline-color: var(--sc-hot); }
 .sc-status { font-size: 13px; }
 
-/* The sections Claude picked (only where the host turns refs on): pins on the map, a picture on hover, a thumb on the page block.
+/* The sections the domain agent picked (only where the host turns refs on): pins on the map, a picture on hover, a thumb on the page block.
    Purple frames a picked section on every screen; rose rings the thumb. Both are 3:1 or better on white and carry no text. */
 .sc { --sc-ref: #87489c; --sc-rose: #be123c; }
 .dm-pin-frame { fill: transparent; stroke: var(--sc-ref); stroke-width: 1.5; }

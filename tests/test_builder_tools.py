@@ -1,4 +1,4 @@
-"""The builder's import tools wrap the committed sources (Task 29), for approved sources only (Task 31)."""
+"""The builder's import tools wrap the committed sources, for approved sources only."""
 import json, pathlib, shutil, tempfile, unittest
 from unittest import mock
 from whyform import engine, sources

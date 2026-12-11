@@ -19,7 +19,7 @@ const files = dir => readdirSync(new URL(RUN + dir, root)).filter(n => n.endsWit
 const sources = json(`${RUN}plan.json`).needs.flatMap(n => n.sources);
 const lines = receipt(D), flat = lines.map(l => l.replace(/ {2,}/g, ' '));
 
-// Task 76: each call to a tenth of a cent, so the two calls add up to the total on screen ($0.094 + $0.051 = $0.145), and the line says the meter rounds it.
+// Each call to a tenth of a cent, so the two calls add up to the total on screen ($0.094 + $0.051 = $0.145), and the line says the meter rounds it.
 test('the receipt is the five proven lines of spec 8.3, to the digit', () => {
   assert.deepEqual(flat, [
     'call 1 opus-5-5 plan the needs 3,429 in · 4,028 out · $0.094 · 40 s',

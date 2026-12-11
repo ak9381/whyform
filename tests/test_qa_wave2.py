@@ -1,4 +1,4 @@
-"""QA wave 1, part 2 (Task 15): CLI and MCP robustness, honest why paths, reader warnings that match the badges.
+"""QA wave 1, part 2: CLI and MCP robustness, honest why paths, reader warnings that match the badges.
 Every CLI and MCP test checks that the committed whyform.rl is byte-identical afterwards."""
 import glob, hashlib, json, os, subprocess, sys, tempfile, unittest
 from whyform import engine

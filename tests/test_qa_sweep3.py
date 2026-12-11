@@ -1,4 +1,4 @@
-"""QA sweep 3 (Task 19): a swap keeps the ingredient's place in the recipe, the same order the studio reads."""
+"""QA sweep 3: a swap keeps the ingredient's place in the recipe, the same order the studio reads."""
 import unittest
 from whyform import engine
 from tests.test_engine import fresh

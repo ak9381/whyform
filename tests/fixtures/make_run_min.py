@@ -1,5 +1,5 @@
 """Rebuild tests/fixtures/run-min/, run-loop/ and run-revise/: recorded runs whose model responses and fetched pages
-are hand-written here. Neither is a real Claude run. run-min stops after the plan. run-loop goes on: scripted approvals
+are hand-written here. None is a real Claude run. run-min stops after the plan. run-loop goes on: scripted approvals
 (by "script", so the run is flagged scripted and is never shown as owner-approved), a recorded import tool loop and the
 check. run-revise adds an ask, a pointed source and one plan --revise pass before the approvals. Run it after a change to the planning or import prompts: python tests/fixtures/make_run_min.py"""
 import builtins, contextlib, io, json, pathlib, shutil, sys, tempfile

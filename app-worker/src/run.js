@@ -2,7 +2,7 @@
 // receipts export unpacks as is: run.json, brief.json, plan.json (plan.vN.json, plan.invalid.json), approvals.jsonl
 // (a list of lines, append only), calls/NNN.json, fetches/NNN.json, ledger.jsonl (this run's lines). One more key,
 // meta, holds progress events, counters and the MCP key hashes.
-// A hosted run plans on an alarm and spends through the Accounts object. An MCP run (Task 60) makes no model call and
+// A hosted run plans on an alarm and spends through the Accounts object. An MCP run (mcp.js) makes no model call and
 // spends nothing: the client's model fetches through recordFetch and sends its plan to submitPlan, which runs
 // plan-core's checks. Logs carry the method, run id, step, state and cost only.
 import { CAPS, MAX_BODY, NO_RUN, no, sha256 } from './app.js';
@@ -15,7 +15,7 @@ import { COUNTS_DIFFER, HOSTED_CHECK, importRun, merge, runRows, serial, summary
 export const STATES = ['new', 'planning', 'planned', 'approved', 'imported', 'complete', 'failed'];
 export const MCP_BY = 'client model via MCP';
 const DECISIONS = ['approve', 'reject', 'use', 'ask'];
-export const NO_USE = 'Naming a new source is not open yet. Reject with a reason instead.'; // PROD-PLAN 3: no owner-named hosts on Friday
+export const NO_USE = 'Naming a new source is not open yet. Reject with a reason instead.'; // the hosted builder takes no owner-named hosts
 const OPEN = ['new', 'planning', 'planned']; // an MCP run still takes fetches and plans
 const NOT_FETCHED = 'Not fetched. Nothing to approve.'; // gate.py and the studio refuse the same approve with the same words
 const EMPTY_SHA = 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855';
@@ -92,7 +92,7 @@ export class RunCore {
     await this.store.put('meta', meta);
   }
 
-  // planner: 'hosted' (the front Worker, after Accounts.start) or 'mcp' (Task 60). An MCP run returns its access
+  // planner: 'hosted' (the front Worker, after Accounts.start) or 'mcp' (mcp.js). An MCP run returns its access
   // token and approval secret once; only their SHA-256 is stored.
   async init(id, brief, planner = 'hosted') {
     if (await this.store.get('run.json')) return no(409, 'This run already exists.');
@@ -293,7 +293,7 @@ export class RunCore {
     return { ok: true, state: next === 'approve' ? 'approved' : run.status, added: add.length };
   }
 
-  // ---- MCP (Task 60 wires these to tools): no model, no money ----
+  // ---- MCP (mcp.js wires these to tools): no model, no money ----
 
   // any: also past approval (status, link, import and check), not only while the run takes fetches and plans.
   async mcp(token, any = false) {

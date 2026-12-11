@@ -1,4 +1,4 @@
-// The studio workflow (PROBLEM-AND-UX.md section 3): the rail, the section why (role card, pattern problem, kept),
+// The studio workflow: the rail, the section why (role card, pattern problem, kept),
 // the source at the end of every food why path, the reader cards and the undo of a change.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -172,7 +172,7 @@ test('fix round 1: the Design tile counts real design parts; the schema line is 
   assert.match(css, /#graphHost \.gc-n:hover \.gc-t, #graphHost \.gc-n:focus \.gc-t/);
 });
 
-// Task 76 (judges G and H, live round): source pins for the fixes that have no DOM harness.
+// Source pins for the fixes that have no DOM harness.
 test('task 76: real data sits on the step, the sheet cannot be covered, no dead switch, no "every claim", dark cards keep dark ink', () => {
   const html = read('docs/studio.html').toString(), js = read('docs/js/studio.js').toString(), css = read('docs/css/studio.css').toString();
   const facts = html.slice(html.indexOf('id="viewFacts"'), html.indexOf('id="moreSheet"')), sheet = html.slice(html.indexOf('id="moreSheet"'), html.indexOf('id="viewShip"'));

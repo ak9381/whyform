@@ -50,7 +50,7 @@
 .sh-edges path.on { stroke-width: 3; opacity: 1; }
 #shPlan { display: contents; } /* its children lay out in the plan column, and the approval chip after them stays in the page's own markup */
 .sh-plan .pill { text-decoration: none; }
-/* only when a planner on this machine answers: the note, Ask Claude, Watch the replay */
+/* only when a planner on this machine answers: the note, Ask the domain agent, Watch the replay */
 .sh-ask { align-self: stretch; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
 .sh-ask label, .sh-ask textarea, .sh-ask p { flex: 1 0 100%; }
 .sh-ask label { font: 12px/1.4 var(--mono); color: var(--sc-dim); }
@@ -425,7 +425,7 @@
 #relLast span { flex: none; color: var(--sc-ink); font-variant-numeric: tabular-nums; }
 @media (max-width: 760px) { #rcKey button { padding: 3px 8px; font-size: 12px; } #rcKey { top: 60px; } #rcCard { top: auto; bottom: 48px; max-height: 40%; } #rcShots { left: 12px; top: 60px; } #rcRels { display: none; } }
 /* B3 */
-/* Build ends with the sections Claude picked: a tray of wireframe tiles under the graph, each a link into Relate */
+/* Build ends with the sections the domain agent picked: a tray of wireframe tiles under the graph, each a link into Relate */
 [data-screen="build"] .sh-tags, [data-screen="build"] .sh-foot { align-self: stretch; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
 [data-screen="build"] .sh-foot { justify-content: space-between; gap: 8px 18px; }
 [data-screen="build"] #shPicks { align-self: stretch; max-width: 974px; margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(12, minmax(0, 72px)); gap: 10px; }

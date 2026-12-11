@@ -137,7 +137,7 @@ export class Whyform {
   async add(graph, { onStep, order } = {}) {
     // onStep: awaited after every statement of the load, with the object the hook saw, so a page can draw between them
     // Consecutive runs of one label go in one UNWIND, keeping node creation order. Rels are grouped by type + end labels
-    // across the whole file (graph.json interleaves them per section): about 60 statements instead of 7,611.
+    // across the whole file (graph.json interleaves them per section): 145 statements for its 33,892 rows, not one per row.
     const steps = []; // { at: the labels the statement touches, text, params }
     for (const [labels, rows] of runs(graph.nodes, false, ([l]) => l.join(':'), ([, p]) => p)) {
       for (let i = 0; i < rows.length; i += BATCH) steps.push({ at: [labels.split(':')[0]], text: `UNWIND $r AS r CREATE (n:${labels}) SET n = r`, params: { r: rows.slice(i, i + BATCH) } });

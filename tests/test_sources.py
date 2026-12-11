@@ -1,4 +1,4 @@
-"""Committed sources, citations and the offline, deterministic rebuild (Task 29)."""
+"""Committed sources, citations and the offline, deterministic rebuild."""
 import hashlib, json, os, re, subprocess, sys, tempfile, unittest
 from whyform import engine, off, sources
 
@@ -48,14 +48,14 @@ class Lock(unittest.TestCase):
 class Parse(unittest.TestCase):
     def test_parse_is_unchanged_on_the_full_file(self):
         got = hashlib.sha256(json.dumps(off.parse(sources.OFF_TXT)).encode()).hexdigest()
-        self.assertEqual(got, '8633e8ac4b4fb8455576cf4b11730cc340cdc5ec467b880a37afe0d02bf6bcac')  # before Task 29
+        self.assertEqual(got, '8633e8ac4b4fb8455576cf4b11730cc340cdc5ec467b880a37afe0d02bf6bcac')  # recorded earlier: parse() must not change
 
     def test_cited_lines_point_at_the_stating_lines(self):
         lines = sources.OFF_TXT.read_text(encoding='utf-8').split('\n')
         nodes, names = off.parse_cited(sources.OFF_TXT)
         n = nodes['en:almond']
         self.assertTrue(lines[n['line'] - 1].startswith('en: '))
-        self.assertEqual(n['parent_lines'], [70099])  # < en:tree nut, checked by hand in the Task 24 spike
+        self.assertEqual(n['parent_lines'], [70099])  # < en:tree nut, checked by hand
         self.assertEqual(nodes['en:tree-nut']['prop_lines']['allergens'], 70066)
         self.assertEqual(names['en:almonds'], 'en:almond')
 
@@ -152,7 +152,7 @@ class Citations(unittest.TestCase):
         self.assertEqual((types.count('DECIDED'), types.count('OF'), types.count('IMPORTED')), (3, 3, 3))
 
     def test_new_types_come_after_the_old_ones(self):
-        new, pack = {'Source', 'Recall', 'Genre', 'Palette', 'Component', 'Tell', 'Run', 'Approval'}, {'Pack', 'Fact', 'Claim'}  # then the claim pack step (Task 30)
+        new, pack = {'Source', 'Recall', 'Genre', 'Palette', 'Component', 'Tell', 'Run', 'Approval'}, {'Pack', 'Fact', 'Claim'}  # then the claim pack step
         labels = [l[0] for l, _ in self.nodes]
         first, last = min(i for i, l in enumerate(labels) if l in new), labels.index('Pack')
         self.assertTrue(all(l in new for l in labels[first:last]) and all(l in pack | {'Component', 'ImageRole', 'Run'} for l in labels[last:]))  # last: the section breakdown, then runs with reference picks

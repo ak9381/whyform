@@ -75,7 +75,7 @@ export function proposedChip(by, fixture = '') {
 }
 
 // Who made a plan, by the same rule as whyform/builder/gate.py label(run, plan, dry=False). Files opened from disk are
-// not a replay, so only a run.json with model calls and no fixture flag says Claude.
+// not a replay, so only a run.json with model calls and no fixture flag says the domain agent.
 export function planLabel(run, plan) {
   let base;
   if (plan.proposed_by === 'builder') base = 'hand-written template (no model call)';
@@ -94,7 +94,7 @@ export function openedLabel(run, plan) {
   return `Plan file you opened, with its run.json: ${planLabel(run, plan)}.`;
 }
 
-// The short Graph chip while a plan is open. It names Claude only when the plan's own run.json shows a real Claude plan;
+// The short Graph chip while a plan is open. It names the domain agent only when the plan's own run.json shows a real domain agent plan;
 // any other opened plan keeps the page's pinned chip.
 export const gateChip = (run, plan) => (run && planLabel(run, plan) === 'proposed by the domain agent' ? 'Planned by the domain agent in a recorded run' : 'Built by our import script');
 
@@ -121,7 +121,7 @@ export function keptDecisions(plan, list) {
   });
 }
 
-// The chip on each source of an opened plan. "Claude proposed" only when run.json shows a real Claude plan.
+// The chip on each source of an opened plan. "Domain agent proposed" only when run.json shows a real domain agent plan.
 export function sourceChip(run, plan, by) {
   if (!run) return `File says: ${said(by)}`;
   const label = planLabel(run, plan);
@@ -139,7 +139,7 @@ export function mappingWords(m) {
 
 const day = at => String(at || '').slice(0, 10);
 
-// The chip over a saved run. A fixture or scripted run is never shown as Claude's plan or as owner-approved.
+// The chip over a saved run. A fixture or scripted run is never shown as the domain agent's plan or as owner-approved.
 // The short Graph chip for a hosted run's graph (studio.html#hosted): who planned it. Null for any other run.
 export const hostedChip = run => ({ client: 'Planned by your own AI client', claude: 'Planned by the domain agent' }[run?.proposed_by] ?? null);
 
@@ -184,7 +184,7 @@ export function runEvidence(wf) {
 export const DESIGN_KINDS = [['Genre', 'genres'], ['Palette', 'palettes'], ['Component', 'components'], ['Tell', 'tells']];
 export const designParts = wf => DESIGN_KINDS.map(([label, word]) => [word, wf.query(`MATCH (x:${label} {src: "vt"}) RETURN count(x) AS n`)[0].n]);
 
-// ---------- a set-aside, said in the graph's numbers (spec 8.4). A preview: nothing is removed. ----------
+// ---------- a set-aside, said in the graph's numbers. A preview: nothing is removed. ----------
 export const ASIDE_SOURCES = 'MATCH (s:Source) RETURN s.id AS id, s.name AS name, s.url AS url ORDER BY id';
 export const ASIDE_LINES = 'MATCH (s:Source {id: $s})<-[:FROM_SOURCE]-(f:Fact)<-[:USES]-(c:Claim) WHERE c.product = $p RETURN count(DISTINCT c) AS n';
 export const ASIDE_TOTAL = 'MATCH (c:Claim {product: $p}) RETURN count(c) AS total';

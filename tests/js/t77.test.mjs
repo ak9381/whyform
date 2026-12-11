@@ -1,4 +1,4 @@
-// Task 77: one fix wave from the live judges I and J. Pure parts are run; page wiring is pinned in the source, as elsewhere.
+// Fixes from a live review round. Pure parts are run; page wiring is pinned in the source, as elsewhere.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

@@ -1,4 +1,4 @@
-"""QA sweep 2 (Task 18): the page tagline is a claim derived from the recipe, so it cannot outlive a recipe change."""
+"""QA sweep 2: the page tagline is a claim derived from the recipe, so it cannot outlive a recipe change."""
 import unittest
 from whyform import engine
 from whyform.claims import CLAIMS

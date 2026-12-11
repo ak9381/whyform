@@ -1,4 +1,4 @@
-// Task 70: a set-aside prints its graph consequence (spec 8.4), counted on the loaded graph, for all three kinds of source.
+// A set-aside prints its graph consequence (spec 8.4), counted on the loaded graph, for all three kinds of source.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

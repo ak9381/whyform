@@ -1,5 +1,5 @@
 // The Relate screen's Graph lens: the whole graph of this tab, read from Relate, on one canvas. Dots by label, lines by
-// relationship type, the sections Claude picked as pictures (a screenshot of the reference, or our own render of its pattern). Drawn by force-graph (MIT, docs/vendor/force-graph), a global set by show.html.
+// relationship type, the sections the domain agent picked as pictures (a screenshot of the reference, or our own render of its pattern). Drawn by force-graph (MIT, docs/vendor/force-graph), a global set by show.html.
 // The statements and the pure helpers come first and import in Node; only mountCanvas touches the page.
 import { COLORS, OTHER } from './resultgraph.js';
 import { REF_COLORS } from './refgraph.js';

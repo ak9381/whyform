@@ -14,7 +14,7 @@ from whyform.builder import client, ledger, plan, runs  # noqa: E402
 from make_sample_run import build  # noqa: E402
 
 HOST, PORT = '127.0.0.1', 8791
-# the only origins that get CORS headers: the local static page (8080 in the README, 8101 on the night checks)
+# the only origins that get CORS headers: the local static page (8080 in the README, 8101 as a second local port)
 ALLOWED = ('http://localhost:8080', 'http://127.0.0.1:8080', 'http://localhost:8101', 'http://127.0.0.1:8101')
 MAX_RUNS = 5
 RESERVE_USD = 1.0

@@ -1,7 +1,7 @@
 // Under the hood: what Relate did for each action in this tab, and a read-only Cypher console on the same copy.
 // Everything shown comes from the engine's query hook (wf.onQuery) or from a statement run here. Nothing is staged.
 //   const hood = mountHood(host, { wf, pid, live, onReset, bars });
-// hoodCore is the same thing without a page (state and actions only); tests drive it.
+// hoodCore is the same thing without a page (state and actions only); landing.js, studio.js and the tests drive it.
 // Mount before the page's first write: typed queries run on a second copy that replays the writes the hood saw.
 // A host that must write first passes them as `ran` (the {text, params} its own wf.onQuery collected).
 import { WALK, CROSS_LAYER, NEAREST, IMPACT, IMPACT_WALK, impactKeys, approvalWords } from './engine.js';
@@ -561,7 +561,7 @@ export function mountHood(host, opts) {
   return {
     el, toggle, status, sources, core,
     open: v => setOpen(Boolean(v)),
-    // Task 70 fills the Sources block: pass a node (or nothing to empty and hide it).
+    // Fills the Sources block: pass a node (or nothing to empty and hide it).
     setSources(node) { sources.replaceChildren(...(node ? [node] : [])); $('sourcesBlock').hidden = !node; },
     swapped: () => impact(core.swapped),
     note: text => core.note(text),
