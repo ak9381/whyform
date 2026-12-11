@@ -205,30 +205,36 @@ export class DesignMap {
   // strings from the cursor to the real sections behind each slot's pick
   strings(design) {
     this.lastDesign = design;
-    this.gStrings.replaceChildren();
-    for (const d of this.dotById.values()) d.classList.remove('on');
-    if (!this.pos) return;
+    if (!this.pos) { this.gStrings.replaceChildren(); this.drawn = ''; for (const d of this.dotById.values()) d.classList.remove('on'); return; }
     const [cx, cy] = this.toScreen(...this.pos);
-    const labels = [];
+    const labels = [], threads = [], lit = new Set(), k = this.#k();
     for (const [slot, pick] of Object.entries(design)) {
       for (const [i, n] of (pick.nearest || []).entries()) {
         const dot = this.dotById.get(n.id);
         if (!dot) continue;
-        dot.classList.add('on');
+        lit.add(dot);
         const tx = +dot.getAttribute('cx'), ty = +dot.getAttribute('cy');
-        const mx = (cx + tx) / 2, my = (cy + ty) / 2 - 30;
-        el('path', { d: `M${cx},${cy} Q${mx},${my} ${tx},${ty}`, class: 'dm-string', ...(this.smart ? {} : { style: `stroke:${SLOT_COLOUR[slot] || 'var(--wf-ink)'}` }) }, this.gStrings);
+        threads.push({ slot, d: `M${cx},${cy} Q${(cx + tx) / 2},${(cy + ty) / 2 - 30} ${tx},${ty}` });
         if (i === 0 && pick.pattern) labels.push({ slot, pick, tx, ty }); // the Model screen's threads name no pattern: no label
       }
     }
+    // Only what differs is written: a drag calls this on every frame, and a dot or a thread written again is styled and laid out again.
+    for (const d of this.dotById.values()) if (lit.has(d) !== d.classList.contains('on')) d.classList.toggle('on');
+    const drawn = this.smart ? `${k}|${threads.length}|${labels.map(l => [l.tx, l.ty, l.pick.pattern])}` : null;
+    if (drawn && drawn === this.drawn) { // the same threads to the same glyphs: they only follow the ring
+      threads.forEach((t, i) => this.gStrings.children[i].setAttribute('d', t.d));
+      return;
+    }
+    this.drawn = drawn;
+    this.gStrings.replaceChildren();
+    for (const t of threads) el('path', { d: t.d, class: 'dm-string', ...(this.smart ? {} : { style: `stroke:${SLOT_COLOUR[t.slot] || 'var(--wf-ink)'}` }) }, this.gStrings);
     if (this.smart) { // the thread to each slot's nearest section ends in its family glyph; the names are beside the page
-      const k = this.#k();
       for (const l of labels) el('g', { class: 'dm-glyph', transform: `translate(${Math.min(l.tx + 5, 1000 - 20 * k)},${Math.max(l.ty - 16 * k, 2)}) scale(${0.75 * k})` }, this.gStrings).innerHTML = this.glyph?.(FAMILY(l.pick.pattern)) ?? '';
       return;
     }
     // One label per slot, in a column beside the ring cluster on the side with room. Each label takes the first height
     // where it clears the ring, every lit dot and the labels before it, and a thin leader runs back to its section.
-    const k = this.#k(), gap = 17 * k;
+    const gap = 17 * k;
     const { left, lx } = this.#side([cx, ...labels.map(l => l.tx)], 36 + 12 * k);
     const boxes = [{ x: cx - 30, y: cy - 30, w: 60, h: 60 }, ...[...this.gDots.querySelectorAll('.dm-dot.on')].map(d => ({ x: +d.getAttribute('cx') - 7, y: +d.getAttribute('cy') - 7, w: 14, h: 14 })),
       ...[...this.svg.querySelectorAll('.dm-edge')].map(t => { const b = t.getBBox(); return { x: b.x, y: b.y, w: b.width, h: b.height }; })];
@@ -257,7 +263,8 @@ export class DesignMap {
 
   #wire() {
     // the pointer in the drawing's own units, exact whatever the box's shape (the drawing is letterboxed when the box is not 1000 by H)
-    const at = ev => { const p = new DOMPoint(ev.clientX, ev.clientY).matrixTransform(this.svg.getScreenCTM().inverse()); return this.toModel(p.x, p.y); };
+    // Read once per drag (pointerdown): the box does not move under a captured pointer, and a read on every move would lay the page out again each time.
+    const at = ev => { const p = new DOMPoint(ev.clientX, ev.clientY).matrixTransform(this.ctm ??= this.svg.getScreenCTM().inverse()); return this.toModel(p.x, p.y); };
     // the ring is where the pointer is: no easing, no lag
     const move = ev => {
       this.place(...at(ev));
@@ -274,7 +281,7 @@ export class DesignMap {
     this.svg.addEventListener('pointerdown', ev => {
       if (ev.button) return; // press anywhere with the main button or a finger: the ring jumps there and follows
       clearTimeout(this.trailT);
-      this.svg.setPointerCapture(ev.pointerId); this.dragging = true; this.svg.classList.add('dragging'); this.onStart?.(); move(ev);
+      this.ctm = null; this.svg.setPointerCapture(ev.pointerId); this.dragging = true; this.svg.classList.add('dragging'); this.onStart?.(); move(ev);
       cancelAnimationFrame(this.settleRaf); // a settle still running gives way to the new press
       this.#hover(null);
     });

@@ -24,8 +24,8 @@
 .dm-smart .z-0 { --z: var(--sc-z0); } .dm-smart .z-1 { --z: var(--sc-z1); } .dm-smart .z-2 { --z: var(--sc-z2); } .dm-smart .z-3 { --z: var(--sc-z3); } .dm-smart .z-4 { --z: var(--sc-z4); }
 .dm-zone { fill: var(--z); fill-opacity: .08; stroke: var(--z); stroke-opacity: .3; stroke-width: calc(1px * var(--dm-k, 1.5)); transition: fill-opacity .15s, stroke-opacity .15s; }
 .dm-zone.in { fill-opacity: .2; stroke-opacity: 1; stroke-width: calc(2px * var(--dm-k, 1.5)); }
-.dm-smart .dm-dot { fill: var(--z, var(--sc-dot)); stroke: none; opacity: .8; transition: none; }
-.dm-smart .dm-dot.on { fill: var(--sc-ink); stroke: var(--sc-bg); stroke-width: 1.5; r: 6; opacity: 1; }
+.dm-smart .dm-dot { fill: var(--z, var(--sc-dot)); stroke: none; opacity: 1; fill-opacity: .8; transition: none; } /* fill-opacity, not opacity: with opacity every dot is its own layer to sort on each frame of a drag */
+.dm-smart .dm-dot.on { fill: var(--sc-ink); stroke: var(--sc-bg); stroke-width: 1.5; r: 6; fill-opacity: 1; }
 .dm-smart .dm-string { stroke: var(--sc-ink); stroke-width: 1; opacity: .35; }
 .dm-smart .dm-trail { stroke: var(--sc-hot); opacity: .4; }
 /* the handle: a 56 px grip on screen at any map size, a ring and a core inside it */
@@ -41,7 +41,8 @@
 @keyframes sc-ring { 50% { transform: scale(1.35); opacity: .45; } }
 
 /* the page: one row per section, a gutter with its number and gauge, then the section as designed */
-.sc-page { display: grid; gap: 14px; align-content: start; max-height: var(--sc-page-h, 78vh); overflow-y: auto; scrollbar-color: var(--sc-line) transparent; padding: 2px; }
+.sc .pg-bar text { text-rendering: geometricPrecision; } /* the wrapper's words scale with the drawing: without this, every new size of the bar in a drag shapes them again */
+.sc-page { display: grid; gap: 14px; align-content: start; max-height: var(--sc-page-h, 78vh); overflow-y: auto; scrollbar-color: var(--sc-line) transparent; padding: 2px; overflow-anchor: none; /* a frame restores the scroll itself, without reading it */ }
 .sc-sec { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 10px; }
 .sc-gut { display: grid; gap: 6px; align-content: start; justify-items: start; color: var(--sc-dim); padding-top: 1px; }
 .sc-gauge { display: flex; gap: 2px; }

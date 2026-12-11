@@ -144,6 +144,8 @@ export class SmartCanvas {
       onStart: () => { this.base = this.design; this.el.host.classList.remove('fresh'); this.moved = true; clearTimeout(this.wasT); this.wasOff = false; this.onStart?.(); },
       onMove: (x, y) => this.#schedule(x, y),
       onEnd: () => { requestAnimationFrame(() => this.#reveal()); clearTimeout(this.wasT); this.wasT = setTimeout(() => { this.wasOff = true; this.el.page.querySelectorAll('.sc-was').forEach(n => n.remove()); }, 2000); } }); // "was" leaves 2 s after release
+    this.top = 0; // the page pane's scroll, kept from its scroll events so a frame never has to read it
+    this.el.page.addEventListener('scroll', () => { this.top = this.el.page.scrollTop; }, { passive: true });
     this.rows = new Map(); // slot to { row, key }: a row's node is kept while its key holds
     this.refresh();
   }
@@ -244,7 +246,7 @@ export class SmartCanvas {
 
     const tpl = document.createElement('template');
     tpl.innerHTML = renderPage({ ...this.args, design, k, changed: this.changed, old: this.old, interactive: false, showWhy: false });
-    const art = tpl.content.firstElementChild, pane = this.el.page, top = pane.scrollTop, rows = [];
+    const art = tpl.content.firstElementChild, pane = this.el.page, top = this.top, rows = [];
     const fresh = this.fresh, swapped = new Set(fresh ? [] : diffSlots(prev, design, slots).map(m => m.slot));
     this.fresh = false;
     const ref = new Map(marks(design, this.picks.keys()).map(m => [m.slot, m.id])); // empty unless refs
@@ -275,17 +277,19 @@ export class SmartCanvas {
       rows.push(row);
     });
     const keep = new Set(rows); // a rebuilt row takes its stale node's place, so kept rows never leave the DOM (a re-insert would restart sc-swap)
-    rows.forEach((row, i) => { const at = pane.children[i]; if (at !== row) at && !keep.has(at) ? at.replaceWith(row) : pane.insertBefore(row, at ?? null); });
+    let rebuilt = pane.children.length > rows.length;
+    rows.forEach((row, i) => { const at = pane.children[i]; if (at === row) return; rebuilt = true; at && !keep.has(at) ? at.replaceWith(row) : pane.insertBefore(row, at ?? null); });
     while (pane.children.length > rows.length) pane.lastChild.remove();
     for (const s of this.rows.keys()) if (!design[s]) this.rows.delete(s);
-    if (pane.scrollTop !== top) pane.scrollTop = top;
+    if (rebuilt && top) pane.scrollTop = top; // only a rebuilt row can move the pane; a read here on every frame would lay the page out twice
     if (swapped.size && this.acting === 'drag') this.map.tick();
     this.el.page.tabIndex = matchMedia('(max-width: 900px)').matches ? -1 : 0; // a tab stop only where the pane scrolls itself
 
     this.map.strings(design);
     // readouts sit under the map, never on the ring: what the model reads here, and how many sections differ from where the drag began
     const tech = narrow() ? null : techDial(cell.decoded);
-    this.el.read.innerHTML = `${tech ? `<span title="Model reads: ${esc(tech.id)}">${esc(tech.text)}</span>` : ''}${moved.length ? `<b>${changedLine(moved.length)}</b>` : ''}`;
+    const read = `${tech ? `<span title="Model reads: ${esc(tech.id)}">${esc(tech.text)}</span>` : ''}${moved.length ? `<b>${changedLine(moved.length)}</b>` : ''}`;
+    if (read !== this.read) this.el.read.innerHTML = this.read = read; // written only when it differs: a write lays the status row out again
 
     const ms = performance.now() - t0;
     this.el.state.textContent = !this.moved ? (still() ? TEXT.readyStill : TEXT.ready)
