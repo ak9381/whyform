@@ -4,13 +4,24 @@
 
 Whyform keeps what a brand knows in one Relate graph: its recipe, the ingredient taxonomy, recall records and real web page sections. The product page, the ads, the Google result, an AI answer and the email are all built from that graph. You design by dragging, and when the recipe changes, the lines that depend on it are rewritten, each with the path that caused it. Food is the first pack: a small food brand with no designer and a recipe that changes.
 
-**[Live](https://whyform.pages.dev)** · **[Video (2 min)](https://youtu.be/JAClJWjL1M4)** · **[Demo screens](https://whyform.pages.dev/show)** · **[Replay](https://whyform.pages.dev/app?mock=1)** · **MCP:** `https://whyform-mcp.told-you-so.workers.dev/mcp`
+**[Live](https://whyform.pages.dev)** · **[Video (2 min)](https://youtu.be/JAClJWjL1M4)** · **[Demo screens](https://whyform.pages.dev/show)** · **[Replay](https://whyform.pages.dev/app?mock=1)**
 
 A Relate by Neo4j Hackathon entry, not affiliated with Neo4j. Every output is a draft for a person, never a label or a safety check.
 
 [![The Design screen mid-drag: the ring on the map of real page sections, the page and three ads restyled, and the live Relate pane counting 283 queries and 0 network requests.](docs/readme/design-drag.jpg)](https://whyform.pages.dev/show#drag)
 
 *The Design screen, mid-drag (live site, 11 Dec 2026). The right pane counts the Relate queries this drag ran in the tab: 283, with 0 network requests.*
+
+## Links
+
+| Link | What it is |
+|---|---|
+| **[whyform.pages.dev](https://whyform.pages.dev)** | The landing page and the best place to start |
+| **[whyform.pages.dev/show](https://whyform.pages.dev/show)** | The demo screens: **Build** (the graph grows in your tab), **Design** (drag the ring), **Neo4j Relate live**, **Model** |
+| **[whyform.pages.dev/app?mock=1](https://whyform.pages.dev/app?mock=1)** | A replay of a real planning run by the domain agent, with nothing spent |
+| **[github.com/ak9381/whyform](https://github.com/ak9381/whyform)** | This repo: the code, `whyform.rl`, [JUDGES.md](JUDGES.md), the tests and `repro.sh` |
+| **`https://whyform-mcp.told-you-so.workers.dev/mcp`** | The hosted MCP server. Connect your own coding agent to this graph (steps below) |
+| **[Video (2 min)](https://youtu.be/JAClJWjL1M4)** | The demo film, with captions |
 
 ## For judges
 
@@ -31,12 +42,27 @@ A numbered walk-through with a screenshot for every step: **[JUDGES.md](JUDGES.m
 
 **Live or recorded.** Nothing on whyform.pages.dev calls a model. **Build** and the approve page are labelled **Replay**: they play real plans the domain agent made on 10 Dec and 8 Dec 2026. Hosted beta. Status: live with an invite code; the replay needs none. The live hosted planner is shown in the video. Invite codes are not shared, per the rules. Sources only go in after the owner approves them in the app.
 
-**Path 1: your own agent over MCP (no key, no spend).**
+**Path 1: your own agent over MCP (no key, no spend).** Tested live on 11 Dec 2026; any MCP client works.
 
-- Read-only graph, six tools (`products`, `grow`, `edit_fact`, `change_recipe`, `why`, read-only `cypher`). Claude Code: `claude mcp add --transport http whyform https://whyform-mcp.told-you-so.workers.dev/mcp`. Claude Desktop (needs Node): `{"mcpServers":{"whyform":{"command":"npx","args":["-y","mcp-remote","https://whyform-mcp.told-you-so.workers.dev/mcp"]}}}`. Then ask: *"List the products, then swap en:pea-protein for en:whey-protein-isolate on daybreak-bar-us and tell me why faq.allergens changed."*
-- Your agent plans, you approve: `claude mcp add --transport http whyform-agent https://whyform-app.told-you-so.workers.dev/mcp` (Desktop: the same `mcp-remote` form). Ask *"Plan a page for my granola bar."* and open the approval link it gives you; only you can approve. Food briefs only. One open run per network address; an idle run frees after 20 minutes.
-- Check without a client: `node worker/smoke.mjs https://whyform-mcp.told-you-so.workers.dev/mcp` prints `20 calls, 0 failed`.
-- Local, eight tools, run from the repo folder: `claude mcp add whyform -e PYTHONPATH=$PWD -- $PWD/.venv/bin/python -m whyform.mcp` (`whyform/MCP.md`).
+1. **Add the hosted servers.** `whyform` is the graph (`products`, `grow`, `edit_fact`, `change_recipe`, `why`, read-only `cypher`). With `whyform-agent` your agent plans and you approve on the page.
+   ```bash
+   claude mcp add --transport http whyform https://whyform-mcp.told-you-so.workers.dev/mcp
+   claude mcp add --transport http whyform-agent https://whyform-app.told-you-so.workers.dev/mcp
+   claude mcp list        # both should say ✔ Connected
+   ```
+   ![claude mcp add, then claude mcp list: both Connected.](docs/readme/mcp-setup-hosted.jpg)
+2. **Or use Claude Desktop** (needs Node). Add this to `claude_desktop_config.json` and restart Desktop:
+   ```json
+   {"mcpServers":{"whyform":{"command":"npx","args":["-y","mcp-remote","https://whyform-mcp.told-you-so.workers.dev/mcp"]}}}
+   ```
+3. **Ask your agent.** *"List the products, then swap en:pea-protein for en:whey-protein-isolate on daybreak-bar-us and tell me why faq.allergens changed."* Hosted edits are what-ifs and are not saved. With `whyform-agent`, ask *"Plan a page for my granola bar."* and open the approval link it gives you. Only you can approve. Food briefs only; an idle run frees after 20 minutes.
+4. **Or run the server locally** (eight tools, on `whyform.rl` itself). After the local setup below, from the repo folder:
+   ```bash
+   claude mcp add whyform-local -e PYTHONPATH=$PWD -- $PWD/.venv/bin/python -m whyform.mcp
+   ```
+   ![The local server: Connected.](docs/readme/mcp-setup-local.jpg)
+   Details and the Desktop form: [whyform/MCP.md](whyform/MCP.md).
+5. **Check without any client:** `node worker/smoke.mjs https://whyform-mcp.told-you-so.workers.dev/mcp` prints `20 calls, 0 failed`.
 
 **Path 2: the domain agent with your own Anthropic key (about $0.12 a plan).** Food domain only for now.
 
@@ -150,19 +176,48 @@ ORDER BY length(up), claim
 
 ## Setup and run
 
-Python 3.12 and Node 22. No key, no network.
+Tested on 11 Dec 2026 (macOS, Python 3.12, Node 22). Steps 1 to 5 need no key.
 
+**1. Install.**
 ```bash
-python3 -m venv .venv && . .venv/bin/activate
+git clone https://github.com/ak9381/whyform && cd whyform
+python3.12 -m venv .venv && . .venv/bin/activate
 pip install -r requirements.txt            # relate-db==1.5.0, nothing else
-python -m whyform cypher "MATCH (i:Ingredient {id: 'en:whey-protein-isolate'})-[:IS_A*1..8]->(x) RETURN x.id AS id"
-python3 -m http.server -d docs 8000        # then open http://localhost:8000 (the live graph: /studio.html)
-bash repro.sh                              # every test and measurement, ends with REPRO OK
+cp .env.example .env                       # optional: every setting is explained in the file
 ```
 
-`python -m whyform cypher` runs on a temporary copy of `whyform.rl`, so the committed file never changes. Tests alone: `python -m unittest` and `npm test`. More commands: `results/DETAILS.md`.
+**2. Query the graph.**
+```bash
+python -m whyform cypher "MATCH (i:Ingredient {id: 'en:whey-protein-isolate'})-[:IS_A*1..8]->(x) RETURN x.id AS id"
+# en:whey-protein, en:milk-proteins, en:animal-protein, en:protein   (4 rows, a few ms)
+```
+It runs on a temporary copy of `whyform.rl`, so the committed file never changes.
 
-**Where a key goes.** The site, the studio, the CLI, the tests, `repro.sh` and the MCP servers need no key. Only the domain agent's planning step calls a model: Anthropic, `claude-opus-5-5` for the needs and `claude-sonnet-5-5` for the mappings. Copy `.env.example` to `.env`, put your key after `ANTHROPIC_API_KEY=`, and load it with `set -a; . ./.env; set +a` (Path 2 above). The hosted planner uses our key, held as a Worker secret.
+**3. Open the site.**
+```bash
+python3 -m http.server -d docs 8000        # http://localhost:8000 (demo screens: /show.html, live graph: /studio.html)
+```
+
+**4. Rerun every test and number.**
+```bash
+bash repro.sh                              # about 11 min, ends with REPRO OK
+python -m unittest && npm test             # the tests alone
+```
+More commands: `results/DETAILS.md`.
+
+**5. The hosted planner on your machine, with recorded model calls (no key, no cost).**
+```bash
+cd app-worker && npm ci && npm run dev:fixture            # terminal 1: the planner API on :8102
+python3 -m http.server -d docs 8101                        # terminal 2, from the repo root
+WHYFORM_APP_URL=http://localhost:8102 ADMIN_TOKEN=local-fixture-admin node app-worker/scripts/invite.mjs   # prints a local invite code
+```
+Open `http://localhost:8101/app.html?api=http://localhost:8102`, paste the code, wait for Success, press **Continue**, write a brief and press **Plan it**. A plan comes back in about 5 s from recorded calls. The spend counter shows the recorded run's cost; nothing is charged.
+
+![The local planner after Plan it: proposed sources waiting for a decision.](docs/readme/local-planner.jpg)
+
+**6. The domain agent with your own key** (about $0.12 a plan): put your key after `ANTHROPIC_API_KEY=` in `.env` (copied from `.env.example`), then follow Path 2 above.
+
+**Where a key goes.** Only the domain agent's planning step calls a model (`claude-opus-5-5` for the needs, `claude-sonnet-5-5` for the mappings). The hosted planner uses the owner's key, held as a Worker secret.
 
 ## Where the data lives
 
