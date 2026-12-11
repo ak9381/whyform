@@ -196,7 +196,7 @@ On design we found complaints about look-alike AI pages, not requests ([Hacker N
 - **During the contest:** everything else.
 - **Third-party:** Relate (`relate-db` 1.5.0 and `@relate/relate-wasm` 1.5.0, Apache-2.0, Neo4j). Open Food Facts ingredient taxonomy (ODbL 1.0). openFDA food enforcement records (public domain). Four OFL typefaces. 12 reference screenshots of public pages, 10 Dec 2026. All in NOTICE.
 - **Inspiration:** the canvas was inspired by MIT Media Lab's Realtime LLM vector steering demo. Whyform's canvas retrieves real page sections from the graph; it changes no model.
-- **AI use:** code, tests and copy were written with Claude Code (Opus and Fable models) under the author's direction and review. The Claude API is called by the builder's planning step at build time and by the hosted beta in its Worker. No model planned the imported data; the graph adds the 12 picks of one real run, food-refs-001. Runway: narration voice and music bed for the video. No model runs in the site, the CLI (`python -m whyform`) or any MCP server.
+- **AI use:** code, tests and copy were written with Claude Code (Opus and Fable models) under the author's direction and review. The Claude API is called by the builder's planning step at build time and by the hosted beta in its Worker. No model planned the imported data; the graph adds the 12 picks of one real run, food-refs-001. Runway: the video's narration voice and labelled AI intro footage; no music. No model runs in the site, the CLI (`python -m whyform`) or any MCP server.
 
 ## Licence
 

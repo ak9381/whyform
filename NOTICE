@@ -64,7 +64,8 @@ their text, pictures and trademarks belong to their owners. Whyform is not affil
 and the Apache-2.0 licence of this repository does not cover these files. A screenshot is removed on request to the author.
 docs/data/oursshots/ holds Whyform's own renders of the same patterns with a fictional brand, under the repository licence.
 
-Relate (relate-db) is Apache-2.0 software by Neo4j, Inc., used as a dependency, not redistributed.
+Relate (relate-db) is Apache-2.0 software by Neo4j, Inc., used as a dependency, not redistributed. Its WebAssembly
+build, @relate/relate-wasm 1.5.0 (docs/vendor/relate/), also Apache-2.0, is redistributed unmodified from the npm package.
 
 force-graph 1.52.1 (docs/vendor/force-graph/force-graph.min.js) is MIT software, copyright (c) 2018 Vasco Asturiano,
 redistributed unmodified with its licence in docs/vendor/force-graph/LICENSE. Its bundle includes d3 modules

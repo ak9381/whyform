@@ -272,7 +272,7 @@ class Placement(unittest.TestCase):
 
     def test_short_readme_links_the_rest(self):
         doc = read(README)
-        self.assertLess(len(doc.encode("utf-8")), 20000)  # raised from 18,000 for the official template (controller ruling, Task 73)
+        self.assertLess(len(doc.encode("utf-8")), 20000)  # raised from 18,000 for the official template
         for f in ('results/EVALS.md', 'results/DETAILS.md', 'docs/data/sample-product.json'):
             self.assertIn(f, doc)
             self.assertTrue(os.path.exists(os.path.join(ROOT, f)), f)
@@ -512,7 +512,7 @@ class Template(unittest.TestCase):
                   'Whyform does not check your pack. It keeps your page and ads in step with the recipe you give it.',
                   'Nobody outside the team has used Whyform yet.', '3 import data, 5 reference only, 2 not found',
                   'Whyform hands you files: a product page as HTML, ads as CSV and text, schema, a brand kit. It does not host, and it has no visual editor.',
-                  'Claude Code (Opus and Fable models)', 'Runway: narration voice and music bed',
+                  'Claude Code (Opus and Fable models)', 'Runway: the video\'s narration voice and labelled AI intro footage; no music.',
                   'No model runs in the site, the CLI (`python -m whyform`) or any MCP server.', '`.env.example`', 'ANTHROPIC_API_KEY', 'REPRO OK'):
             self.assertIn(s, self.doc, s)
         self.assertNotIn('no export', self.doc)
@@ -661,7 +661,7 @@ class NightShow(unittest.TestCase):
                 t = t.replace('<h1 tabindex="-1">Neo4j Relate · live graph</h1>', '', 1).replace('<a href="#hood">2 Neo4j Relate live</a>', '', 1).replace('<p class="rp-name">Neo4j Relate · live</p>', '', 1)
             self.assertNotIn('Neo4j', t, path)
             self.assertNotRegex(t, '[–—]', path)
-            if path[-1] == 'build.js':  # Task 5B: the three live chips live in LIVE_TEXT and nowhere else
+            if path[-1] == 'build.js':  # the three live chips live in LIVE_TEXT and nowhere else
                 t = re.sub(r'export const LIVE_TEXT = \{.*?\};', '', t, flags=re.S)
             for bad in ('Claude is planning', 'Claude plans', 'live Claude', 'Live · Claude', 'domain agent is planning', 'domain agent plans', 'live domain agent', 'Live · domain agent', 'approved by the owner'):
                 self.assertNotIn(bad.lower(), t.lower(), (path, bad))
@@ -712,7 +712,7 @@ class NightShow(unittest.TestCase):
         self.assertIn("health.key === true && health.dry === false", js)
         self.assertEqual(js.count('Dry run · recorded calls'), 1)
         self.assertNotIn('Live', js[js.index('export const DRY_TEXT'):js.index('\n', js.index('export const DRY_TEXT'))])
-        shown = re.sub(r'<template id="liveTpl">.*?</template>', '', html, flags=re.S)  # ruling: a live plan must not read as the cause of the graph
+        shown = re.sub(r'<template id="liveTpl">.*?</template>', '', html, flags=re.S)  # a live plan must not read as the cause of the graph
         for s in ('Graph file from the fixed pipeline', 'Owner approval: not yet'):
             self.assertIn(s, shown, s)
         self.assertNotIn('Live · domain agent', re.sub(r'<template id="liveTpl">.*?</template>', '', html, flags=re.S))
