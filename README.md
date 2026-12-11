@@ -178,7 +178,7 @@ ORDER BY length(up), claim
 
 ## Setup and run
 
-You need git, Python 3.12 and Node 22. Tested on 11 Dec 2026 on macOS. On Windows, see the PowerShell steps after step 6. Steps 1 to 5 need no key.
+**Local setup is for macOS.** It was tested on macOS (Apple Silicon) on 11 Dec 2026, and not on Windows or Linux. The live site and the hosted MCP servers work from any computer. You need git, Python 3.12 and Node 22. Steps 1 to 5 need no key.
 
 **1. Install.**
 ```bash
@@ -218,17 +218,6 @@ Open `http://localhost:8101/app.html?api=http://localhost:8102`, paste the code,
 ![The local planner after Plan it: proposed sources waiting for a decision.](docs/readme/local-planner.jpg)
 
 **6. The domain agent with your own key** (about $0.12 a plan): run `pip install -r requirements-builder.txt`, put your key after `ANTHROPIC_API_KEY=` in `.env` (copied from `.env.example`), load it with `set -a; . ./.env; set +a`, then run Path 2 from `builder new`. No key? `WHYFORM_BUILDER_DRY=1` replays recorded calls.
-
-**On Windows (PowerShell).** Relate ships a Windows build. Not yet run on a Windows machine.
-```powershell
-git clone https://github.com/ak9381/whyform; cd whyform
-py -3.12 -m venv .venv; .venv\Scripts\Activate.ps1      # Set-ExecutionPolicy -Scope Process Bypass
-pip install -r requirements.txt; Copy-Item .env.example .env
-python -m whyform cypher "RETURN 1 AS ok"; python -m unittest; npm test
-claude mcp add whyform-local -e PYTHONPATH=$PWD -- $PWD\.venv\Scripts\python.exe -m whyform.mcp
-$env:WHYFORM_APP_URL='http://localhost:8102'; $env:ADMIN_TOKEN='local-fixture-admin'; node app-worker/scripts/invite.mjs
-```
-For your own key, set it in the session: `$env:ANTHROPIC_API_KEY='...'`. Run `repro.sh` in Git Bash or WSL.
 
 **Where a key goes.** Only the domain agent's planning calls a model (`claude-opus-5-5` for the needs, `claude-sonnet-5-5` for the mappings). The hosted planner uses the owner's key, held as a Worker secret.
 

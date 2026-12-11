@@ -74,6 +74,8 @@ Scroll down on the same page to **Use your own agent. You approve here.** It giv
 
 ## With your own tools
 
+The hosted MCP servers work from any computer. The local commands below were tested on macOS only, not on Windows or Linux.
+
 **Your agent over MCP, no key and no spend.**
 
 1. Read-only graph. Claude Code: `claude mcp add --transport http whyform https://whyform-mcp.told-you-so.workers.dev/mcp`. Claude Desktop (needs Node), in `claude_desktop_config.json`:
