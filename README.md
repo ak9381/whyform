@@ -4,7 +4,7 @@
 
 Whyform keeps what a brand knows in one Relate graph: its recipe, the ingredient taxonomy, recall records and real web page sections. The product page, the ads, the Google result, an AI answer and the email are all built from that graph. You design by dragging, and when the recipe changes, the lines that depend on it are rewritten, each with the path that caused it. Food is the first pack: a small food brand with no designer and a recipe that changes.
 
-**[Live](https://whyform.pages.dev)** · **Video: `YOUTUBE_URL` (placeholder, the link is added at submission)** · **[Demo screens](https://whyform.pages.dev/show)** · **[Replay](https://whyform.pages.dev/app?mock=1)** · **MCP:** `https://whyform-mcp.told-you-so.workers.dev/mcp`
+**[Live](https://whyform.pages.dev)** · **[Video (2 min)](https://youtu.be/JAClJWjL1M4)** · **[Demo screens](https://whyform.pages.dev/show)** · **[Replay](https://whyform.pages.dev/app?mock=1)** · **MCP:** `https://whyform-mcp.told-you-so.workers.dev/mcp`
 
 A Relate by Neo4j Hackathon entry, not affiliated with Neo4j. Every output is a draft for a person, never a label or a safety check.
 
