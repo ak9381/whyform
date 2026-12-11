@@ -214,16 +214,15 @@ class Docs(unittest.TestCase):
 
     def test_readme_order_and_two_result_tables(self):
         doc = self.docs[README]
-        self.assertEqual(doc.splitlines()[2:7:2], ['**Build your website and ads from what you know about your product.**',
-                                                 'Food pack today: a product page and ads for a food brand.',
-                                                 'For a small food brand with no designer and a recipe that changes.'])
-        # the hackathon's README template, in its order, then results, demand signals, limits, prior work and AI use
-        heads = ['**Review in 60 seconds**', '\n## Use case\n', '\n## How it uses Relate\n', '\n## Setup and run\n', '\n## Where the data lives\n',
-                 '\n## Results', '\n## Demand signals (not users)\n', '\n## Limits\n', '\n## Prior work, tools and AI use\n']
+        self.assertEqual(doc.splitlines()[2], '**One shared memory for AI agents, built on Neo4j Relate.**')
+        # the judge path first, then the hackathon's README template in its order, results, limits, prior work and AI use
+        heads = ['\n## For judges\n', '\n## Why it matters\n', '\n## How it works\n', '\n## Use case\n', '\n## How it uses Relate\n',
+                 '\n## Setup and run\n', '\n## Where the data lives\n', '\n## Results', '\n## Limits\n',
+                 '\n## Built during the hackathon, and prior work\n', '\n## AI use\n', '\n## Licence\n']
         self.assertEqual([doc.index(h) for h in heads], sorted(doc.index(h) for h in heads))
         self.assertLess(doc.index('Bar 00102469 declares milk'), doc.index('## Results'))
         self.assertNotIn('Second feature', doc)
-        results = doc[doc.index('## Results'):doc.index('## Demand signals')]
+        results = doc[doc.index('## Results'):doc.index('## Limits')]
         self.assertEqual(sum(1 for line in results.splitlines() if re.match(r'\|[-|]+\|$', line)), 2)
 
     def test_schema_counts_table(self):
@@ -272,7 +271,7 @@ class Placement(unittest.TestCase):
 
     def test_short_readme_links_the_rest(self):
         doc = read(README)
-        self.assertLess(len(doc.encode("utf-8")), 20000)  # raised from 18,000 for the official template
+        self.assertLess(len(doc.encode("utf-8")), 26000)  # raised from 20,000 for the judge path, its screenshots and the agent's own-key steps
         for f in ('results/EVALS.md', 'results/DETAILS.md', 'docs/data/sample-product.json'):
             self.assertIn(f, doc)
             self.assertTrue(os.path.exists(os.path.join(ROOT, f)), f)
@@ -397,8 +396,9 @@ class Story(unittest.TestCase):
             self.assertNotRegex(text, '[\u2013\u2014]', name)
             self.assertNotRegex(text.lower(), BANNED, name)
             for line in text.splitlines():  # Neo4j only on the hackathon entry line and the third-party line
-                if 'Neo4j' in line:
-                    self.assertTrue('Relate by Neo4j Hackathon entry' in line or 'Apache-2.0, Neo4j)' in line, line)
+                if 'Neo4j' in line:  # plus the README's pitch line and the demo's own tab name
+                    self.assertTrue('Relate by Neo4j Hackathon entry' in line or 'Apache-2.0, Neo4j)' in line
+                                    or 'built on Neo4j Relate.**' in line or '**Neo4j Relate live**' in line, line)
             # "safe" only inside "safety check"
             self.assertEqual(re.findall(r'\bsafe\w*', text.lower()), ['safety'] * len(re.findall(r'\bsafe\w*', text.lower())), name)
             self.assertIn('not affiliated with neo4j', text.lower(), name)
@@ -507,7 +507,7 @@ class Template(unittest.TestCase):
         self.assertEqual(low.count('steering'), 1)
 
     def test_path_copy_and_status(self):
-        for s in ('Press **Swap pea for whey**', 'run **The walk** at 1 hop (0 rows) and at 8 (milk, 2 hops up), then **Across every layer**',
+        for s in ('press **Swap pea for whey**', 'run **The walk** at 1 hop (0 rows) and at 8 (milk, 2 hops up), then **Across every layer**',
                   'A drag changes layout, not words.', 'Status: live with an invite code; the replay needs none.',
                   'Whyform does not check your pack. It keeps your page and ads in step with the recipe you give it.',
                   'Nobody outside the team has used Whyform yet.', '3 import data, 5 reference only, 2 not found',
@@ -552,7 +552,7 @@ class Template(unittest.TestCase):
     def test_the_approval_join_output_is_the_store(self):
         import shutil, tempfile
         from whyform import cyguard, engine
-        doc = self.doc
+        doc = read(DETAILS)  # moved out of the README: it explains the store's approvals, not how to try it
         query = re.search(r'python -m whyform cypher "([^"]+)"', doc).group(1)
         with tempfile.TemporaryDirectory() as d:  # Relate rewrites a store file on open: query a copy
             shutil.copy(os.path.join(ROOT, 'whyform.rl'), os.path.join(d, 'w.rl'))
