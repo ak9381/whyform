@@ -37,7 +37,7 @@ HELD_LABELS = {
     README: {'find_replace': 'Find and replace', 'one_hop': 'One-hop lookup', 'regenerate_all': 'Regenerate everything',
              'recompute_flat': 'Recompute every fact, then diff (flat script)', 'graph': 'Whyform on Relate'},
 }
-PIRG = 'https://pirg.org/illinois/edfund/resources/food-for-thought-2025/'  # page read 8 Dec 2026 by the controller
+PIRG = 'https://www.statista.com/chart/36281/fda-and-usda-food-recalls-in-the-united-states/'  # chart read in a browser by the controller (U.S. PIRG data, 2025 FDA and USDA recalls)
 SHARMA = 'https://doi.org/10.1016/j.jfp.2023.100069'  # abstract read 8 Dec 2026 (Europe PMC, PMID 36940660)
 CAT_LABELS = {'a_trigger': '(a) Per-product trigger', 'b_one_hop': '(b) One-hop index',
               'c_flat': '(c) Full flat recompute', 'graph': 'Whyform on Relate'}
@@ -104,8 +104,8 @@ class Docs(unittest.TestCase):
             self.has(doc, r'71\.1% of the recalls with a known root cause \(914 of 1,286\)[^\n]{0,40}' + re.escape(SHARMA),
                      'Sharma et al. figure next to its source')
             self.assertNotIn('37.5%', self.docs[doc])  # the abstract gives no n for its milk share, so it is not quoted
-            self.has(doc, re.escape("In U.S. PIRG Education Fund's count of 2024 US food recall announcements, undeclared allergens "
-                                    'or ingredients were the top cause: 101 of 296 (34%)') + r'[^\n]{0,80}' + re.escape(PIRG), 'PIRG count, scoped, next to its source')
+            self.has(doc, re.escape('Of the 320 FDA and USDA food recalls in 2025, undeclared allergens were the top cause at 38.8%')
+                     + r'[^\n]{0,120}' + re.escape(PIRG), 'PIRG share, scoped, next to its source')
             self.assertNotIn('single biggest', self.docs[doc])
             self.has(doc, re.escape('a draft for a person, never a label or a safety check'), 'draft disclaimer')
 
@@ -183,11 +183,11 @@ class Docs(unittest.TestCase):
                                     f'<p class="nn">{n(m["missed_one_hop"])} of {n(m["declared"])}, {m["products"]} real bars</p>'), 'one-hop miss rate')
         self.has(LANDING, re.escape(f'<p class="n teal">{pct(m["walk"])}</p><p>missed by the graph walk</p>'
                                     f'<p class="nn">{n(m["missed_walk"])} of {n(m["declared"])}</p>'), 'walk miss rate')
-        # the PIRG tile carries the same count as the README sentence that cites it
-        pirg = re.search(r'top cause: (\d+) of (\d+) \((\d+)%\)', self.docs[README]).groups()
-        self.has(LANDING, re.escape(f'<p class="n plum">{pirg[2]}%</p><p>of US recall announcements in 2024 were undeclared allergens or ingredients</p>'
-                                    f'<p class="nn">{pirg[0]} of {pirg[1]}, <a href="{PIRG}">U.S. PIRG Education Fund</a></p>'), 'PIRG tile')
-        self.assertEqual(pirg, ('101', '296', '34'))
+        # the PIRG tile carries the same share and count as the README sentence that cites it
+        pirg = re.search(r'Of the (\d+) FDA and USDA food recalls in 2025, undeclared allergens were the top cause at ([\d.]+)%', self.docs[README]).groups()
+        self.has(LANDING, re.escape(f'<p class="n plum">{pirg[1]}%</p><p>of US food recalls in 2025 were undeclared allergens, and milk was the top one</p>'
+                                    f'<p class="nn">{pirg[0]} FDA and USDA recalls, U.S. PIRG data via <a href="{PIRG}">Statista</a></p>'), 'PIRG tile')
+        self.assertEqual(pirg, ('320', '38.8'))
         # the hero repeats the two graph numbers, from the same result file as the tiles
         self.has(LANDING, re.escape(f'<p class="lp-m">One hop misses {pct(m["one_hop"])} of declared allergens. The walk misses {pct(m["walk"])}. '
                                     f'{m["products"]} real bars.</p>'), 'the measured line in the hero')
