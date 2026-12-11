@@ -171,6 +171,14 @@ Not generated: brand names, logos beyond a wordmark, search volumes, backlinks o
 
 Claude Code: `claude mcp add --transport http whyform https://whyform-mcp.told-you-so.workers.dev/mcp`.
 
+Claude Desktop (needs Node), in `claude_desktop_config.json`:
+
+```json
+{"mcpServers": {"whyform": {"command": "npx", "args": ["-y", "mcp-remote", "https://whyform-mcp.told-you-so.workers.dev/mcp"]}}}
+```
+
+Then ask: "List the products, then swap en:pea-protein for en:whey-protein-isolate on daybreak-bar-us and tell me why faq.allergens changed."
+
 Six tools: `products`, `grow`, `why`, `change_recipe`, `edit_fact` and a read-only `cypher`. The two edits are what-ifs: each reply shows the lines that would change and why, then the edit is undone. Each session gets its own copy of the graph in memory, and `why` remembers the last what-if of that session. Nothing is stored and no model is called. Limits: 30 calls a minute, 64 KB in, 256 KB out, 200 Cypher rows. Writes and `CALL` in Cypher are refused. Three real calls in one session:
 
 ```text
@@ -200,12 +208,52 @@ New, food only. Claude is called only in a second Worker, `whyform-app`; its `/m
 
 No invite code needed: connect your AI client to `/mcp` on `whyform-app`. Your model plans under the same fetch rules and plan checks. Our server runs no model and spends nothing. No tool approves: the agent hands you a link.
 
+Food briefs only. One open run per network address; an idle run frees after 20 minutes. Ask "Plan a page for my granola bar." and open the approval link your agent gives you.
+
 Claude Code: `claude mcp add --transport http whyform-agent https://whyform-app.told-you-so.workers.dev/mcp`
 
 Claude Desktop (needs Node), in `claude_desktop_config.json`:
 
 ```json
 {"mcpServers": {"whyform-agent": {"command": "npx", "args": ["-y", "mcp-remote", "https://whyform-app.told-you-so.workers.dev/mcp"]}}}
+```
+
+## Run the domain agent with your own key
+
+Food domain only for now. About $0.12 a plan (2 model calls: `claude-opus-5-5` for the needs, `claude-sonnet-5-5` for the mappings). No Whyform code opens `.env`; the Anthropic SDK reads the key from your shell.
+
+```bash
+python3.12 -m venv .venv && . .venv/bin/activate
+pip install -r requirements.txt -r requirements-builder.txt
+python -m whyform.builder rehearse        # practises on a recording, no key
+cp .env.example .env                      # put your key after ANTHROPIC_API_KEY=
+set -a; . ./.env; set +a                  # loads the key into this shell; without it, plan says the key is not set
+python -m whyform.builder new my-001 --brief runs/briefs/food-us.json
+python -m whyform.builder plan my-001
+python -m whyform.builder approve my-001
+python -m whyform.builder import my-001 --direct
+python -m whyform.builder check my-001    # "check passed: status complete"
+```
+
+More: `runs/README.md`.
+
+## The approval join
+
+A path step reads "approved by the owner" only for an `Approval` with `by = 'owner'` under a `Run` that is not scripted and has no fixture. True count today: 0 of 3. The store holds 3 approvals, all written by the offline build from the lock file, and each prints as "pinned in the lock file". The owner's real run, food-001, is not committed yet: no model planned the imported data and no owner approved it. The store is built offline from the pinned sources in `data/sources.lock.json`, with no model call, plus the 12 picks of one real Claude run, food-refs-001, 10 Dec. The builder (planning, an approval per source, fixed import tools, a check, a cost cap) is tested on fixture runs: `runs/README.md`, `results/BUILDER.md`.
+
+```bash
+python -m whyform cypher "MATCH (r:Run)-[:DECIDED]->(ap:Approval)-[:OF]->(s:Source) RETURN s.id AS source, ap.kind AS kind, ap.decision AS decision, ap.by AS decided_by, r.id AS run, r.scripted AS scripted, r.fixture AS fixture ORDER BY source"
+```
+
+It runs on a temporary copy of `whyform.rl` (`relate-db` 1.5.0 ships no `relate` command). Its real output:
+
+```text
+source  kind    decision  decided_by  run    scripted  fixture
+------  ------  --------  ----------  -----  --------  -------
+fda     source  approve   lock file   build  true      null
+off     source  approve   lock file   build  true      null
+vt      source  approve   lock file   build  true      null
+3 rows, 101 ms
 ```
 
 ## From a terminal
