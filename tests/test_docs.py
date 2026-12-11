@@ -655,10 +655,10 @@ class NightShow(unittest.TestCase):
     def test_never_says(self):
         for path in self.NEW:
             t = read(*path)
-            if path[-1] == 'show.html':  # the owner's names for the Relate screen (tab and title), as plain text; no logo, no other mention
-                self.assertEqual(t.count('Neo4j'), 2)
+            if path[-1] == 'show.html':  # the owner's names for the Relate screen (tab and title) and for the Design screen's Relate pane, as plain text; no logo, no other mention
+                self.assertEqual(t.count('Neo4j'), 3)
                 self.assertNotRegex(t, r'(?i)neo4j[^"<]*\.(svg|png|jpg|webp|ico)|(?i:endorsed|partner|official|certified|powered by)')
-                t = t.replace('<h1 tabindex="-1">Neo4j Relate · live graph</h1>', '', 1).replace('<a href="#hood">2 Neo4j Relate live</a>', '', 1)
+                t = t.replace('<h1 tabindex="-1">Neo4j Relate · live graph</h1>', '', 1).replace('<a href="#hood">2 Neo4j Relate live</a>', '', 1).replace('<p class="rp-name">Neo4j Relate · live</p>', '', 1)
             self.assertNotIn('Neo4j', t, path)
             self.assertNotRegex(t, '[–—]', path)
             if path[-1] == 'build.js':  # Task 5B: the three live chips live in LIVE_TEXT and nowhere else
@@ -729,7 +729,7 @@ class NightShow(unittest.TestCase):
 
     def test_word_budget(self):
         t = read('docs', 'show.html')
-        for name, cap in (('build', 34), ('drag', 12), ('hood', 30), ('model', 30)):  # build: 31 and the demo's start button, Grow the graph
+        for name, cap in (('build', 34), ('drag', 18), ('hood', 30), ('model', 30)):  # build: 31 and the demo's start button, Grow the graph; drag: 12, the Relate pane's name (4) and Before, After over the ads
             sec = re.search(rf'<section data-screen="{name}".*?</section>', t, re.S).group(0)
             words = re.sub(r'<[^>]+>', ' ', re.sub(r'<(script|style|template)\b.*?</\1>', ' ', sec, flags=re.S)).split()
             self.assertLessEqual(len(words), cap, (name, len(words)))

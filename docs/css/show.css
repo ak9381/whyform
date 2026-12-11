@@ -94,7 +94,7 @@
   #dragCanvas .sc-map { position: relative; top: auto; display: flex; flex-direction: column; min-height: 0; }
   #dragCanvas .sc-host { aspect-ratio: auto; flex: 1; min-height: 0; }
 }
-@media (min-width: 901px) and (max-width: 1300px) { #dragCanvas .sc-map > .sh-chip { top: 32px; } } /* a narrow map: the chip sits under the top label, not on it */
+@media (min-width: 901px) and (max-width: 1700px) { #dragCanvas .sc-map > .sh-chip { top: 32px; } } /* a narrow map: the chip sits under the top label, not on it */
 @media (max-width: 900px) { #dragCanvas .sc-host { height: calc(46vh - 40px); } }
 @media (max-width: 600px) { /* the chip would cover the map's top label: it takes a line under the ticker, and the map gives that line up */
   .sh-ticker svg { width: 80px; }
@@ -152,6 +152,47 @@
 @media (max-width: 900px) { .sh-ads { padding-top: 16px; } }
 @media (max-width: 600px) { #dragAdRow { overflow-x: auto; padding: 1px; } .sh-ads { flex-wrap: wrap; } .sh-meter { display: flex; justify-content: flex-start; gap: 20px; text-align: left; } .sh-meter span { justify-items: start; } }
 /* ===== Design: ads and drag meter. End. ===== */
+
+/* ===== Design: the Relate pane (js/relatepane.js). Begin. =====
+   Right of the page, to the bottom of the window: its name, the drag meter, the nodes this drag's statements touch, the three newest statements.
+   Its box is the grid's (contain: strict), so what it writes while the ring moves is laid out and painted alone. */
+.sh [data-screen="drag"] > .sh-rp { display: none; } /* until the canvas takes it in */
+.sh-rp { display: flex; flex-direction: column; gap: 10px; min-width: 0; min-height: 0; padding: 12px 14px; border: 1.5px solid var(--sc-ink); border-radius: 14px; background: #fff; }
+.rp-name { display: flex; align-items: center; gap: 8px; font: 600 16px/1.2 var(--sans); color: var(--sc-ink); white-space: nowrap; }
+.rp-name::before { content: ''; flex: none; width: 9px; height: 9px; border-radius: 50%; background: var(--sc-ok); box-shadow: 0 0 0 4px rgb(31 122 104 / .16); }
+.sh-rp .sh-meter { flex: none; display: flex; justify-content: flex-start; gap: 24px; text-align: left; }
+.sh-rp .sh-meter span { justify-items: start; }
+.sh-rp .sh-meter output { font-size: clamp(24px, 2.2vw, 38px); }
+.rp-graph { position: relative; flex: 1; min-height: 0; }
+.rp-graph canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+#dragKey { display: flex; flex-wrap: wrap; gap: 2px 12px; margin: 0; padding: 0; list-style: none; font: 11px/1.3 var(--mono); color: var(--sc-dim); }
+#dragKey li { display: flex; align-items: center; gap: 5px; }
+#dragKey li::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--c); }
+#dragCypher { flex: none; margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--sc-line); font: 11px/16px var(--mono); }
+#dragCypher li { display: flex; gap: 10px; height: 27px; padding: 5px 0; border-bottom: 1px solid var(--sc-line); color: var(--sc-dim); }
+#dragCypher li:first-child { color: var(--sc-ink); }
+#dragCypher code { flex: 1; min-width: 0; font: inherit; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#dragCypher span { flex: none; font-variant-numeric: tabular-nums; }
+/* the ads as they were before an edit, over the foot of the map and straight above the ads as they are now; the next drag clears it */
+.sh-ads { position: relative; }
+#dragAdBefore { position: absolute; left: -7px; bottom: calc(100% - 6px); z-index: 2; display: grid; gap: 5px; padding: 6px; border: 1px dashed var(--sc-dot); border-radius: 10px; background: #fff; box-shadow: 0 6px 24px rgb(31 28 25 / .14); pointer-events: none; }
+#dragAdBefore[hidden] { display: none; }
+#dragAdBefore > div { display: flex; gap: 12px; }
+#dragAdBefore figcaption { display: none; }
+#dragAdBefore > p { font: 600 12px/1.2 var(--mono); color: var(--sc-ink); }
+@media (min-width: 1200px) { /* map and ads, page, Relate */
+  #dragCanvas.sc { grid-template-columns: minmax(0, 40fr) minmax(0, 33fr) minmax(340px, 27fr); gap: 0 16px; }
+  #dragCanvas { --ad-h: min(clamp(150px, 24vh, 280px), 14vw - 20px); } /* the three ads fit the map's column */
+  #dragCanvas .sh-rp { grid-area: 1 / 3 / 3 / 4; contain: strict; }
+  #dragCanvas .sc-page { --sc-zoom: .5; } /* a third of the window, not 44%: the page keeps its desktop layout */
+}
+@media (min-width: 901px) and (max-width: 1199px) { /* no room for a third column: the name, the meter and the statements go under the page */
+  #dragCanvas .sc-page { grid-area: 1 / 2; }
+  #dragCanvas .sh-rp { grid-area: 2 / 2; margin-top: 10px; }
+  .rp-graph, #dragKey { display: none; }
+}
+@media (max-width: 900px) { .sh-rp { margin-top: 16px; } .rp-graph { flex: none; height: 320px; } }
+/* ===== Design: the Relate pane. End. ===== */
 
 /* Relate: one thin row, then the graph (70%) beside the statement log (30%), both to the bottom of the window */
 .sh [data-screen="hood"]:not([hidden]) { display: grid; grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); gap: 8px; height: calc(100dvh - 48px); padding: 10px 20px 12px; }
