@@ -13,3 +13,7 @@ data/off/
 data/sources/openfda-food-enforcement/records.json
 # live planner runs on this machine (scripts/live_plan.py)
 runs/live-*/
+# local assistant and editor state, and agent worktrees
+.claude/
+.cursor/
+.worktrees/

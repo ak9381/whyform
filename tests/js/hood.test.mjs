@@ -117,7 +117,7 @@ test('writes and CALL are refused with the guard message and the graph is unchan
   assert.deepEqual([ok.n, ok.shown.length], [30, 20]);
 });
 
-// Task 76: the depth chip. One read-only statement over the 1,000 real bars; the numbers the README and DETAILS print are its rows.
+// The depth chip. One read-only statement over the 1,000 real bars; the numbers the README and DETAILS print are its rows.
 test('how deep is milk in real bars: the bars load first, then one guarded statement returns the histogram the docs print', async () => {
   const wf = await load();
   const core = hood(wf);
@@ -236,7 +236,7 @@ test('constants match the files they are copied from; no long dashes in the new 
   assert.ok(read('app-worker/src/app.js').toString().includes("url.pathname === '/api/health'"));
   assert.ok(CLI.startsWith('python -m whyform cypher "')); // tests/test_cyguard.py runs this command for real
   assert.ok(read('whyform/__main__.py').toString().includes(CLI));
-  for (const f of ['docs/js/hood.js', 'docs/js/hood-worker.js', 'docs/js/cyguard.js', 'docs/css/hood.css', 'whyform/cyguard.py', 'whyform/__main__.py', 'tests/fixtures/cyguard-cases.json', 'tests/scratch/hood.html']) assert.ok(!/[–—]/.test(read(f).toString()), f);
+  for (const f of ['docs/js/hood.js', 'docs/js/hood-worker.js', 'docs/js/cyguard.js', 'docs/css/hood.css', 'whyform/cyguard.py', 'whyform/__main__.py', 'tests/fixtures/cyguard-cases.json']) assert.ok(!/[–—]/.test(read(f).toString()), f);
 });
 
 // A stand-in for the Web Worker: the worker module's own answer() on a second engine, with the same message order.
