@@ -4,7 +4,7 @@
 
 Whyform keeps what a brand knows in one Relate graph: its recipe, the ingredient taxonomy, recall records and real web page sections. The product page, the ads, the Google result, an AI answer and the email are all built from that graph. You design by dragging, and when the recipe changes, the lines that depend on it are rewritten, each with the path that caused it. Food is the first pack: a small food brand with no designer and a recipe that changes.
 
-**[Live](https://whyform.pages.dev)** · **[Video (2 min)](https://youtu.be/JAClJWjL1M4)** · **[Demo screens](https://whyform.pages.dev/show)** · **[Replay](https://whyform.pages.dev/app?mock=1)**
+**[Live](https://whyform.pages.dev)** · **[Judge walk-through](#walkthrough)** · **[Video (2 min)](https://youtu.be/JAClJWjL1M4)** · **[Demo screens](https://whyform.pages.dev/show)** · **[Replay](https://whyform.pages.dev/app?mock=1)**
 
 A Relate by Neo4j Hackathon entry, not affiliated with Neo4j. Every output is a draft for a person, never a label or a safety check.
 
@@ -19,21 +19,99 @@ A Relate by Neo4j Hackathon entry, not affiliated with Neo4j. Every output is a 
 | **[whyform.pages.dev](https://whyform.pages.dev)** | The landing page and the best place to start |
 | **[whyform.pages.dev/show](https://whyform.pages.dev/show)** | The demo screens: **Build** (the graph grows in your tab), **Design** (drag the ring), **Neo4j Relate live**, **Model** |
 | **[whyform.pages.dev/app?mock=1](https://whyform.pages.dev/app?mock=1)** | A replay of a real planning run by the domain agent, with nothing spent |
-| **[github.com/ak9381/whyform](https://github.com/ak9381/whyform)** | This repo: the code, `whyform.rl`, [JUDGES.md](JUDGES.md), the tests and `repro.sh` |
+| **[github.com/ak9381/whyform](https://github.com/ak9381/whyform)** | This repo: the code, `whyform.rl`, the tests and `repro.sh` |
 | **`https://whyform-mcp.told-you-so.workers.dev/mcp`** | The hosted graph MCP server. Add it to your coding agent (steps below). It is not a web page: a browser shows 405 |
 | **`https://whyform-app.told-you-so.workers.dev/mcp`** | The planning MCP server. Your agent plans a run and you approve each source on the page |
 | **[Video (2 min)](https://youtu.be/JAClJWjL1M4)** | The demo film, with captions |
+| **[Judge walk-through](#walkthrough)** | 10 steps on the live site, a screenshot for each, in this README |
 
 ## For judges
 
-A numbered walk-through with a screenshot for every step: **[JUDGES.md](JUDGES.md)**.
-
 **About 2 minutes, nothing to install, no key.** For a fast look, do steps 1 and 2.
 
-1. Open https://whyform.pages.dev/show. On **Build**, press **Grow the graph**: Relate grows the graph in your tab, source by source.
+1. Open https://whyform.pages.dev/show?ours=1. On **Build**, press **Grow the graph**: Relate grows the graph in your tab, source by source.
 2. Press **Design** and drag the ring across the map. The page and the ads follow; the Relate pane counts each query. A drag changes layout, not words.
 3. Press **Neo4j Relate live**, pick **Recipe**, press **Swap pea for whey**, then go back to **Design**: Vegan is struck on the page and on every ad.
 4. Open https://whyform.pages.dev/app?mock=1 (the replay), press **Decide**, then **Approve**. The memory graph on the right grows by the nodes that source imports.
+
+<a id="walkthrough"></a>**Judge walk-through:** 10 steps with a screenshot for each. Press the line below to open it.
+
+<details>
+<summary><b>Step by step, with a screenshot for each (10 steps, about 4 minutes)</b></summary>
+
+Every screenshot is the live site, taken on 11 Dec 2026 at 1440 by 860. Nothing to install, no key and no sign-in.
+
+Two words used below. **Replay**: a real plan the domain agent made earlier, played back with no model call; the page says so in its top label. **Live**: Relate running in your tab now, as WebAssembly.
+
+**The four demo screens (about 3 minutes)**
+
+#### 1. Grow the graph
+
+Open https://whyform.pages.dev/show?ours=1. On **1 Build**, press **Grow the graph**. The left column is the replayed plan (label "Replay · domain agent plan, recorded 10 Dec 2026"); the canvas is Relate, live, adding each source's nodes in your tab. The counters at the bottom count nodes, relationships and statements as they run.
+
+`?ours=1` swaps the reference screenshots of third-party pages for our own renders. Without it the page shows those 12 screenshots.
+
+![Build while growing: Ingredients, Recalls and Products are in; the counters read 6,288 nodes and 43 statements.](docs/readme/build-growing.jpg)
+
+#### 2. The grown graph
+
+When it stops, the canvas holds 10,395 nodes and 23,497 relationships, grouped as Ingredients, Design, Model, Recalls, Products and the run's Record. The strip under it is the 12 page sections the domain agent picked on 10 Dec 2026, out of 1,776 with a capture (1,876 in all). The chip "Owner approval: not yet" is honest: this replayed plan was not approved by the owner. Press **Design**.
+
+![Build, grown: 10,395 nodes, 23,497 relationships, 147 statements in 1.6 seconds, and the 12 picked sections.](docs/readme/build-grown.jpg)
+
+#### 3. Design by dragging
+
+On **3 Design**, press the red ring on the map and drag it. The map's corners are bold, quiet, packed and airy; each dot is a real page section. The page in the middle and the three ads under the map are rebuilt from the sections nearest the ring. The words do not change, only the layout and the type.
+
+Watch the Relate pane on the right: it counts every query this drag runs and the network requests (0). The graph under it draws the nodes those queries touched, and the list at the bottom is the newest statements with their times.
+
+![Design mid-drag: 283 Relate queries, 0 network; the hero changed from a split headline to a big headline.](docs/readme/design-drag.jpg)
+
+#### 4. The whole graph
+
+Press the **Neo4j Relate live** tab (2). With **Graph** chosen, the canvas draws every node and relationship, coloured by label (the key on the right shows each label's count; press one to hide it). The framed pictures on the ring are the 12 picked sections. Type `whey` in the search box to find a node. The line at the bottom is the statement that drew it.
+
+![The Relate canvas: 10,395 nodes and 23,497 relationships, labels on the right, relationship types on the left.](docs/readme/relate-canvas.jpg)
+
+#### 5. Swap pea for whey
+
+Press **Recipe**, then **Swap pea for whey**. The dashed red route is the reason: whey protein isolate, `IS_A` whey protein, `IS_A` milk proteins, which `CARRIES` milk. One hop from whey protein isolate finds no allergen; the walk finds milk. **Undo** puts the recipe back.
+
+![After the swap: the red route from whey protein isolate through whey protein and milk proteins to milk.](docs/readme/swap-relate.jpg)
+
+#### 6. Vegan comes off the page and every ad
+
+Press **3 Design** again. The page and the ads strike the lines that are no longer true: Vegan and No dairy ingredients are struck on all three ads, "Nothing in it comes from an animal" becomes "Made with an animal ingredient", and the allergy section now reads "Contains milk. Not for a milk allergy." with its path. The ads as they were stay above, under **Before**. In the Relate pane, `hero.badges` links to the facts `allergens` and `vegan` that changed.
+
+![Design after the swap: Vegan struck on the page and on the three ads, with the ads from before above them.](docs/readme/swap-design.jpg)
+
+#### 7. The design model
+
+Press **4 Model**. Flip any of the 25 style switches on the left. A small linear model, PCA, our autoencoder, squeezes them into two numbers, the spot on the map. Relate then runs the statement in the top right box to find the 3 nearest real sections, shown with their parts. Press **decode** and drag the dot to go the other way.
+
+![The Model screen: three switches on, the map spot at -0.35, 0.39, and the 3 nearest real sections found in 3.5 ms.](docs/readme/model.jpg)
+
+**The approve step (about 1 minute)**
+
+#### 8. Decide on a source
+
+Open https://whyform.pages.dev/app?mock=1. The top label reads "Replay of a real plan, recorded 8 Dec 2026. No model is called now." The domain agent proposed ten sources for a snack bar brand. Press **Decide** on the first card. The dialog shows the source, its host, whether it imports data or is a reference only, and why the agent picked it. The pane on the right is the shared memory graph, empty: 0 nodes, 0 relationships.
+
+![The approve dialog on the first source, OFF ingredients taxonomy; the memory graph on the right is empty.](docs/readme/approve-before.jpg)
+
+#### 9. Approve, and the graph grows
+
+Press **Approve**. The pane grows by what that source imports: +5,996 nodes and +6,538 relationships. The dialog moves to the next source. **Set aside** leaves a source out (a live run asks why); **Approve all** approves the rest. **Load approved** at the bottom loads only what you approved. Sources only go in after the owner approves them in the app.
+
+![After one approve: 5,996 nodes and 6,538 relationships in the memory graph; the dialog is on the openFDA source.](docs/readme/approve-after.jpg)
+
+#### 10. Connect your own agent
+
+Scroll down on the same page to **Use your own agent. You approve here.** It gives the line to add the agent server to Claude Code or Claude Desktop. The page adds a random id for this visit (`?c=…`, shortened in the picture) so it can show when your agent connects. Your agent plans; the approval link it hands you opens this page, and only you can approve.
+
+![The connect section: Claude Code and Claude Desktop tabs and the claude mcp add line.](docs/readme/mcp-connect.jpg)
+
+</details>
 
 **What to look at.**
 

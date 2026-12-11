@@ -271,7 +271,7 @@ class Placement(unittest.TestCase):
 
     def test_short_readme_links_the_rest(self):
         doc = read(README)
-        self.assertLess(len(doc.encode("utf-8")), 28000)  # raised from 20,000 for the judge path, its screenshots and the agent's own-key steps; 26,000 -> 28,000 for the links table, MCP setup and local setup
+        self.assertLess(len(doc.encode("utf-8")), 34500)  # raised from 20,000 for the judge path, its screenshots and the agent's own-key steps; 26,000 -> 28,000 for the links table, MCP setup and local setup; 34,500 once JUDGES.md moved in
         for f in ('results/EVALS.md', 'results/DETAILS.md', 'docs/data/sample-product.json'):
             self.assertIn(f, doc)
             self.assertTrue(os.path.exists(os.path.join(ROOT, f)), f)
