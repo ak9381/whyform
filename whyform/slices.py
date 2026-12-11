@@ -1,6 +1,7 @@
 """Per-source slices of the committed export (docs/data/graph.json) for the hosted import (app-worker/src/load.js).
 
-  python -m whyform.slices      writes app-worker/slices/{base,off,products,fda}.json and manifest.json
+  python -m whyform.slices      writes app-worker/slices/{base,off,products,fda}.json and manifest.json,
+                                and the same files to docs/data/slices/ for app.html
 
 One slice per import tool's source: off (import_off_taxonomy: Ingredient, Allergen, IS_A, CARRIES), products
 (load_products: Product, Part, Fact and their edges) and fda (import_openfda_recalls: Recall, LISTS, UNDECLARED,
@@ -19,6 +20,7 @@ from . import sources
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 GRAPH = os.path.join(ROOT, 'docs', 'data', 'graph.json')
 OUT = os.path.join(ROOT, 'app-worker', 'slices')
+DOCS = os.path.join(ROOT, 'docs', 'data', 'slices')  # the same files, served: app.html loads a slice in the tab on each approve
 ORDER = ('base', 'off', 'products', 'fda')
 TOOL = {'off': 'import_off_taxonomy', 'products': 'load_products', 'fda': 'import_openfda_recalls'}
 BY_LABEL = {'Ingredient': 'off', 'Allergen': 'off', 'Product': 'products', 'Part': 'products', 'Fact': 'products',
@@ -116,10 +118,11 @@ def build(graph_text):
 def write(out=OUT, graph=GRAPH):
     with open(graph, encoding='utf-8') as fh:
         files = build(fh.read())
-    os.makedirs(out, exist_ok=True)
-    for name, text in files.items():
-        with open(os.path.join(out, name), 'w', encoding='utf-8') as fh:
-            fh.write(text)
+    for d in ((out, DOCS) if out == OUT else (out,)):
+        os.makedirs(d, exist_ok=True)
+        for name, text in files.items():
+            with open(os.path.join(d, name), 'w', encoding='utf-8') as fh:
+                fh.write(text)
     return files
 
 

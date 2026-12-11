@@ -5,7 +5,7 @@
 import { day, kindOf, TAG, sameAsPipeline } from './receipt.js';
 import { nice } from './labels.js';
 import { esc } from './views.js';
-import { CLUSTERS, pacer, placeClusters, paintGrowth } from './grow.js';
+import { CLUSTERS, pacer, placeClusters, paintGrowth, layers, labelsOf } from './grow.js';
 import { engine, onShow, growth, clock } from './show.js';
 import { COUNT } from './hood.js';
 import { TEXT } from './smart.js';
@@ -15,7 +15,7 @@ import { readPicks, pickedChip, pickedTitle, want } from './refgraph.js';
 // the rule of app.js modelName (app.js runs a page, so it is not imported): claude-opus-5-5 reads Opus 5.5
 const modelName = id => String(id ?? '').replace(/^claude-([a-z]+)-(\d+)-(\d+)$/, (_, m, a, b) => `${m[0].toUpperCase()}${m.slice(1)} ${a}.${b}`);
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
-const COLOR = Object.fromEntries(CLUSTERS.map(c => [c.id, c.color]));
+const COLOR = Object.fromEntries(CLUSTERS.map(c => [c.id, c.color])), NAME = Object.fromEntries(CLUSTERS.map(c => [c.id, c.name]));
 
 // A plan edge, in the box's own pixels: from a source dot at (x1, y1) to the rim of its cluster's disc (cx, cy, r).
 // It leaves level and lands on the rim along the straight line, so it reads as a line to that disc and stops there.
@@ -37,6 +37,20 @@ export function workClock(pace, now = () => performance.now()) {
   return {
     step: q => { const p = pace(q); if (!p) return; since = now(); return p.then(() => { waited += now() - since; since = null; }); },
     paused: () => waited + (since === null ? 0 : now() - since),
+  };
+}
+
+// The Build screen opens on an empty graph and waits for a press ('1', the default); ?demo=0 grows it at once.
+export const DEMO = '1';
+// The demo's pace: a wait after every statement, a longer one when the next layer has begun. It only waits: every statement
+// is still run by Relate and every count is still Relate's. rank: grow.js layers().
+export function demoPace(pace, rank, { gap = 32, beat = 300, wait = ms => new Promise(r => setTimeout(r, ms)), hidden = () => document.hidden } = {}) {
+  let last = null;
+  return q => {
+    if (hidden()) return pace(q); // Chrome slows a hidden tab's timers to about one a second
+    const at = labelsOf(q.text), k = at ? rank(at) : last, ms = last !== null && k !== last ? beat : gap;
+    last = k;
+    return wait(ms);
   };
 }
 
@@ -91,8 +105,9 @@ export function planView(d) {
       const row = byId.get(s.source_id), kind = row?.kind ?? kindOf(s);
       // a cluster only when the whole plan matches the pipeline (links, NIGHT-SPEC 4 and 4.2: a line reads as "the plan made
       // this graph"), and then only for a source whose own receipt row imports into one of the pipeline's graph Sources
-      const cluster = (links && kind === 'imports' && row?.graph_source && d.pipeline_sources?.includes(row.graph_source) && CLUSTERS.find(c => c.source === row.graph_source)?.id) || null;
-      return { id: s.source_id, kind, tag: TAG[kind], cluster };
+      // same: the cluster built from the very source this row imports. It ties one card to one cluster and draws no line.
+      const same = (kind === 'imports' && row?.graph_source && d.pipeline_sources?.includes(row.graph_source) && CLUSTERS.find(c => c.source === row.graph_source)?.id) || null;
+      return { id: s.source_id, kind, tag: TAG[kind], cluster: links ? same : null, same };
     }) })),
     spend: `${[...new Set(d.calls.map(c => modelName(c.model)))].join(', ')} · ${d.calls.length} calls · $${d.ledger.total.toFixed(2)}`,
     links,
@@ -101,7 +116,7 @@ export function planView(d) {
 
 export function mountPlan(host, d, chip = planView(d).chip) {
   const v = planView(d);
-  const dot = s => `<i class="sh-dot ${s.kind}" role="img" title="${esc(s.tag)}" aria-label="${esc(s.tag)}" data-source="${esc(s.id)}"${s.cluster ? ` data-cluster="${s.cluster}" style="--c:${COLOR[s.cluster]}"` : ''}></i>`;
+  const dot = s => `<i class="sh-dot ${s.kind}" role="img" title="${esc(s.tag)}" aria-label="${esc(s.tag)}" data-source="${esc(s.id)}"${s.same ? ` data-same="${s.same}"` : ''}${s.cluster ? ` data-cluster="${s.cluster}" style="--c:${COLOR[s.cluster]}"` : ''}></i>`;
   host.innerHTML = `<p class="sh-chip sh-replay">${esc(chip)}</p>
 <blockquote class="sh-note" data-names>${esc(v.note)}</blockquote>
 <ol class="sh-needs" data-names tabindex="0" aria-label="Needs in the plan">
@@ -118,15 +133,15 @@ if (typeof document !== 'undefined') {
   const stage = $('shStage'), canvas = $('shCanvas'), ctx = canvas.getContext('2d'), end = $('shEnd'), line = $('shLine'), again = $('shAgain');
   const out = { nodes: $('shNodes'), rels: $('shRels'), statements: $('shStatements') }, secs = $('shSecs');
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches, n = x => x.toLocaleString('en-US');
-  let places = null, done = false;
-  const work = workClock(pacer());
+  const demo = (new URLSearchParams(location.search).get('demo') ?? DEMO) === '1', start = $('shStart');
+  let places = null, done = false, work = workClock(pacer());
   const grew = new Map(); // cluster id -> [count, when it last rose]
   // The plan's edges: one path per source that became a cluster, redrawn from where the dot and the disc are now.
   const edges = $('shEdges'), box = edges.parentNode;
   const wire = () => {
     if (!places) return;
     const o = box.getBoundingClientRect(), st = stage.getBoundingClientRect();
-    edges.innerHTML = [...host.querySelectorAll('[data-cluster]')].map(el => {
+    edges.innerHTML = [...host.querySelectorAll('[data-cluster]')].filter(el => !demo || growth.count(el.dataset.cluster)).map(el => {
       const b = el.getBoundingClientRect(), p = places.get(el.dataset.cluster);
       return `<path${el.classList.contains('on') ? ' class="on"' : ''} stroke="${COLOR[el.dataset.cluster]}" d="${edgePath(b.right + 3 - o.left, b.top + b.height / 2 - o.top, st.left - o.left + p.x, st.top - o.top + p.y, p.r + 4)}"/>`;
     }).join('');
@@ -141,7 +156,11 @@ if (typeof document !== 'undefined') {
   };
   const draw = now => {
     for (const k in out) out[k].textContent = n(growth[k]);
-    secs.textContent = (Math.max(0, (clock.t1 || performance.now()) - clock.t0 - work.paused()) / 1000).toFixed(1);
+    secs.textContent = (clock.t0 ? Math.max(0, (clock.t1 || performance.now()) - clock.t0 - work.paused()) / 1000 : 0).toFixed(1); // 0.0 until a load begins
+    if (demo) for (const el of host.querySelectorAll('[data-same]')) if (growth.count(el.dataset.same)) { // a card lights once the cluster built from its own source has nodes
+      const li = el.closest('li');
+      li.classList.add('lit'); li.title = `${NAME[el.dataset.same]} is built from this source. The graph file is from the fixed pipeline.`;
+    }
     for (const el of host.querySelectorAll('[data-cluster]')) { // a plan source linked to a cluster lights while that cluster grows
       const id = el.dataset.cluster, c = growth.count(id), was = grew.get(id) ?? [0, -1e9], at = c > was[0] ? performance.now() : was[1];
       grew.set(id, [c, at]);
@@ -149,7 +168,7 @@ if (typeof document !== 'undefined') {
     }
     if (!fit()) return false;
     wire();
-    return paintGrowth(ctx, growth, places, now);
+    return paintGrowth(ctx, growth, places, now, demo);
   };
   const frame = now => { if (draw(now) || !done) requestAnimationFrame(frame); }; // stops once the load is over and its last dots have settled
   const settled = () => { if (done) draw(Infinity); };
@@ -183,8 +202,11 @@ if (typeof document !== 'undefined') {
   const grow = () => { // once: at once in the replay, after the plan (or the choice of the replay) when a planner answers
     if (grown) return;
     grown = true;
-    engine.grow(work.step).then(wf => {
-      done = true;
+    start.hidden = true; box.dataset.state = 'growing';
+    const rank = layers([...host.querySelectorAll('[data-same]')].map(el => el.dataset.same)); // the plan's clusters first, in the plan's order
+    if (demo && !still) work = workClock(demoPace(pacer(), rank));
+    engine.grow(q => work.step(q), demo ? rank : undefined).then(wf => {
+      done = true; box.dataset.state = 'grown';
       draw(still || document.hidden ? Infinity : performance.now());
       const c = wf.act('count', () => wf.query(COUNT)[0]);
       line.textContent = `${n(c.nodes)} nodes · ${n(c.rels)} relationships`;
@@ -194,7 +216,7 @@ if (typeof document !== 'undefined') {
       const { run, picks, n: sections } = wf.act('picks', () => readPicks(wf));
       if (picks.length) tray(run, picks, sections);
     }, () => {
-      done = true;
+      done = true; box.dataset.state = 'failed';
       line.textContent = TEXT.failed; again.textContent = 'Try again'; again.removeAttribute('aria-label'); $('shDesign').hidden = true;
       canvas.setAttribute('aria-label', TEXT.failed);
       end.hidden = false;
@@ -208,8 +230,13 @@ if (typeof document !== 'undefined') {
   probe().then(async health => {
     const mode = modeOf(health, location.hostname);
     if (mode === 'replay') {
-      grow();
+      if (!demo) grow();
       await replay();
+      if (demo && !grown) { // the empty start: nothing is asked of Relate until the press
+        box.dataset.state = 'empty'; start.hidden = false; draw(Infinity);
+        start.addEventListener('click', grow, { once: true });
+        for (const f of ['../data/graph.json', '../vendor/relate/relate_bg.wasm']) fetch(new URL(f, import.meta.url)).catch(() => {}); // warms the cache, so the press is answered at once
+      }
       if (document.documentElement.dataset.live === 'true' && !isLocal(location.hostname)) // the hosted run happens in app.html's own gate
         host.querySelector('.sh-replay')?.insertAdjacentHTML('afterend', '<a class="pill red" href="app.html">Run it live</a>');
       return;

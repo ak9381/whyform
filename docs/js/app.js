@@ -7,6 +7,7 @@ import { putGraph } from './handoff.js';
 import { TAG, kindOf, ownerApprovals, ownerEntry, ownerStamp, receipt, replayLoad, replayText } from './receipt.js';
 import { popup, tray, pathHtml } from './decide.js';
 import { icon } from './icons.js';
+import { mountPane } from './approvepane.js';
 
 export const APP_ORIGIN = 'https://whyform-app.told-you-so.workers.dev';
 // The one place the Turnstile site key lives: the owner's widget for whyform.pages.dev (a site key is public).
@@ -298,9 +299,9 @@ function scale(vb = vbOf()) {
   return r.width ? Math.min(r.width / vb[2], r.height / vb[3]) : 1;
 }
 function sizeText() {
-  const k = scale();
-  svg.querySelectorAll('.g-src text, .g-hang text').forEach(t => t.setAttribute('font-size', (13 / k).toFixed(1)));
-  svg.querySelectorAll('.g-need text').forEach(t => t.setAttribute('font-size', (17 / k).toFixed(1)));
+  const k = scale(), tight = svg.getBoundingClientRect().width < 720; // a narrow box (the Relate pane beside it): smaller labels, so the needs do not touch
+  svg.querySelectorAll('.g-src text, .g-hang text').forEach(t => t.setAttribute('font-size', ((tight ? 11 : 13) / k).toFixed(1)));
+  svg.querySelectorAll('.g-need text').forEach(t => t.setAttribute('font-size', ((tight ? 14 : 17) / k).toFixed(1)));
   svg.querySelectorAll('.g-hub').forEach(g => { // the pill hugs its label at whatever size the label is
     const t = g.querySelector('text'), fs = (narrow() ? 20 : 30) / k;
     t.setAttribute('font-size', fs), t.setAttribute('y', CY + fs * 0.34);
@@ -314,7 +315,7 @@ function fit(animate) {
   if (!gAll || !svg.getBoundingClientRect().width) return;
   const from = vbOf();
   let vb = from;
-  for (let pass = 0; pass < 2; pass++) { // font size depends on the box, the box on the font size: settle twice
+  for (let pass = 0; pass < 6; pass++) { // font size depends on the box, the box on the font size: settle (a small box takes more passes)
     const b = gAll.getBBox(), w = Math.max(b.width + 96, 640), h = Math.max(b.height + 96, 380);
     vb = [b.x + b.width / 2 - w / 2, b.y + b.height / 2 - h / 2, w, h];
     svg.setAttribute('viewBox', vb.join(' '));
@@ -378,7 +379,9 @@ async function drawPlan(run) {
   $('#trace').open = false, $('#trace').classList.remove('live'), $('#earlier').hidden = true;
   const steps = $('#traceList').children.length;
   $('#traceSum').textContent = `${st.mcp ? 'Run log' : 'How the domain agent planned it'}, ${steps} step${steps === 1 ? '' : 's'}`;
+  $('#growPane').hidden = false, $('#sPlan').classList.add('grow-on'), document.documentElement.dataset.grow = ''; // Check: the Relate pane beside the cards
   show('plan', 'check', `The plan is ready. ${countable(p).length} sources to check.`);
+  place();
   const motion = !still(), fly = motion && !narrow();
   for (const [i, need] of p.needs.entries()) {
     const c = needColor(i), a = -90 + (i + 0.5) * 360 / n, np = polar(a, 190, 140);
@@ -424,6 +427,7 @@ async function drawPlan(run) {
   fit(motion);
   for (const [item, v] of st.verdicts) mark(item, v, false);
   foot();
+  grow.warm(p), syncGrow();
 }
 
 // the need's dot leaves its card in the list and lands in its slot on the graph
@@ -445,6 +449,7 @@ async function flyTo(from, [x, y], c) {
 
 function resetPlan() {
   st.sha = null, st.verdicts.clear();
+  $('#growPane').hidden = true, $('#sPlan').classList.remove('grow-on'), delete document.documentElement.dataset.grow;
   $('#items').innerHTML = '', $('#items').classList.remove('ledger'), $('#next').hidden = true, $('#graphBox').classList.remove('done');
   $('#traceList').innerHTML = '', $('#trace').open = true, $('#trace').classList.add('live');
   $('#planFoot').hidden = true, $('#revise').hidden = true, $('#planBy').textContent = '';
@@ -512,6 +517,13 @@ svg.addEventListener('click', e => {
   if (t && !t.classList.contains('off')) { t.focus({ preventScroll: true }); t.scrollIntoView({ block: 'center', behavior: still() ? 'auto' : 'smooth' }); }
 });
 
+// ---------- the Relate pane (approvepane.js): each approve loads that source's committed slice into Relate in this tab ----------
+const grow = mountPane($('#growPane'), { still });
+const syncGrow = last => grow.sync(st.run.plan, id => st.verdicts.get(id)?.decision, last);
+// On a desktop the Check step fills the window under the bar, so the cards, both graphs and the foot are in view with no page scroll.
+const place = () => $('#sPlan').style.setProperty('--top', `${Math.round($('#sPlan').getBoundingClientRect().top + scrollY)}px`);
+addEventListener('resize', place);
+
 // ---------- the decision popup and the tray (decide.js) ----------
 // One trail per run, so a new run's tray starts empty; the replay keeps its own. Earlier runs sit below it in the drawer.
 const trailKey = () => `app.${st.id ?? 'new'}`;
@@ -558,6 +570,7 @@ function verdict(item, v, from) {
   st.verdicts.set(item, v);
   mark(item, v, true);
   foot();
+  syncGrow({ id: item, name: nice(item) });
   // who is "You": this click, in this browser. In the replay it is kept in the tab and never sent.
   trail.add({ what: nice(item), kicker: item, decision: v.decision, note: v.note, path: whyPath(srcOf(item)), ...(MOCK ? { tag: 'replay' } : {}),
     where: MOCK ? 'Replay. Kept in this tab, not sent.' : 'Kept in this tab until you press Load approved.' }, from);
@@ -627,7 +640,7 @@ $('#loadBtn').addEventListener('click', () => {
     title: `Load ${loads.length} source${loads.length === 1 ? '' : 's'}?`,
     html: `<p class="dc-pips">${all.map(s => `<i class="${dec(s) ?? ''}"></i>`).join('')}<span>${ok.length} approved, ${all.length - ok.length} not</span></p>
       <p class="dc-path flat">${loads.map(s => `<span>${esc(nice(s.source_id))}</span>`).join('')}</p>
-      <p class="dc-why">${MOCK ? 'Replay. Nothing loads.' : 'Only these load into Relate.'}${refs ? ` ${refs} approved for reference: nothing loads from ${refs === 1 ? 'it' : 'them'}.` : ''}</p>`,
+      <p class="dc-why">${!MOCK ? 'Only these load into Relate.' : grow.loaded().length ? 'Replay. These are loaded in this tab.' : 'Replay. Nothing loads.'}${refs ? ` ${refs} approved for reference: nothing loads from ${refs === 1 ? 'it' : 'them'}.` : ''}</p>`,
     actions: [{ id: 'load', label: 'Load approved', cls: 'red' }, { id: 'back', label: 'Back', cls: 'ghost' }],
     onPick(d, _, from) { if (d === 'load') send('approve', from); },
   });
@@ -688,13 +701,14 @@ async function showLoad() {
   $('#graphBox').classList.add('done');
   $('#next').hidden = false;
   show('plan', 'load-wait', `${ok} sources approved.`);
-  $('#sPlan').scrollIntoView({ block: 'start' }); // the foot is gone and the page is shorter: go to the result, not to whatever slid up under the pointer
-  if (MOCK) return replayPanel();
+  $('#sPlan .left').scrollTop = 0; // a desktop: the result is at the top of the cards' own column
+  if (narrow()) $('#sPlan').scrollIntoView({ block: 'start' }); // the foot is gone and the page is shorter: go to the result, not to whatever slid up under the pointer
+  if (MOCK) return grow.done().then(replayPanel);
   await loadGraph();
 }
 // The replay stops here: it says what a live run would load from these decisions. No load, no check, no receipt.
 function replayPanel() {
-  const r = replayLoad(M.data, id => st.verdicts.get(id)?.decision);
+  const r = replayLoad(M.data, id => st.verdicts.get(id)?.decision, grow.loaded());
   headline($('#planTitle'), r.h1, r.l2);
   $('#planNow').textContent = r.line;
   $('#nextLine').innerHTML = `<ul class="loaded">${r.rows.map(x => `<li${x.loads ? '' : ' class="soft"'}><b>${esc(nice(x.id))}</b> <span class="small">${esc(x.text)}</span></li>`).join('')}</ul>`;

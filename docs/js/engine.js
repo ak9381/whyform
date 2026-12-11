@@ -117,36 +117,43 @@ export class Whyform {
     this.db = db;
   }
 
-  static async load({ graphUrl, wasmUrl, graphJson, wasmBytes, onQuery, onStep } = {}) {
+  static async load({ graphUrl, wasmUrl, graphJson, wasmBytes, onQuery, onStep, order } = {}) {
     await init({ module_or_path: wasmBytes ?? wasmUrl ?? new URL('../vendor/relate/relate_bg.wasm', import.meta.url) });
     let graph = graphJson ?? await (await fetch(graphUrl ?? new URL('../data/graph.json', import.meta.url))).json();
     if (typeof graph === 'string') graph = JSON.parse(graph);
     const wf = new Whyform(new RelateDb());
     wf.onQuery = onQuery; // set here to see the load's own statements too
-    // onStep: awaited after every statement of the load, with the object the hook saw, so a page can draw between them
-    // Consecutive runs of one label go in one UNWIND, keeping node creation order. Rels are grouped by type + end labels
-    // across the whole file (graph.json interleaves them per section): about 60 statements instead of 7,611.
-    for (const [labels, rows] of runs(graph.nodes, false, ([l]) => l.join(':'), ([, p]) => p)) {
-      for (let i = 0; i < rows.length; i += BATCH) {
-        wf.query(`UNWIND $r AS r CREATE (n:${labels}) SET n = r`, { r: rows.slice(i, i + BATCH) });
-        if (onStep) await onStep(wf.last);
-      }
-    }
-    for (const [k, rows] of runs(graph.rels, true, ([t, a, b]) => [t, a.split('|')[0], b.split('|')[0]].join(' '),
-      ([, a, b, p]) => ({ a: a.slice(a.indexOf('|') + 1), b: b.slice(b.indexOf('|') + 1), p: p ?? {} }))) {
-      const [type, la, lb] = k.split(' ');
-      for (let i = 0; i < rows.length; i += BATCH) {
-        wf.query(`UNWIND $e AS e MATCH (a:${la} {id: e.a}), (b:${lb} {id: e.b}) CREATE (a)-[r:${type}]->(b) SET r = e.p`,
-          { e: rows.slice(i, i + BATCH) });
-        if (onStep) await onStep(wf.last);
-      }
-    }
+    await wf.add(graph, { onStep, order });
     // the point index the drag query seeks on (points are rebuilt from x, y; JSON has no point type)
     wf.query('MATCH (e:Embedding) SET e.loc = point({x: e.x, y: e.y})');
     if (onStep) await onStep(wf.last);
     wf.query('CREATE POINT INDEX embedding_loc IF NOT EXISTS FOR (e:Embedding) ON (e.loc)');
     if (onStep) await onStep(wf.last);
     return wf;
+  }
+
+  // Rows in graph.json's shape ({ nodes, rels }), created in this store: the load's own statements, also run by a page
+  // that adds one source at a time (app.html: a slice per approve). A relationship whose end is not in the store creates nothing.
+  async add(graph, { onStep, order } = {}) {
+    // onStep: awaited after every statement of the load, with the object the hook saw, so a page can draw between them
+    // Consecutive runs of one label go in one UNWIND, keeping node creation order. Rels are grouped by type + end labels
+    // across the whole file (graph.json interleaves them per section): about 60 statements instead of 7,611.
+    const steps = []; // { at: the labels the statement touches, text, params }
+    for (const [labels, rows] of runs(graph.nodes, false, ([l]) => l.join(':'), ([, p]) => p)) {
+      for (let i = 0; i < rows.length; i += BATCH) steps.push({ at: [labels.split(':')[0]], text: `UNWIND $r AS r CREATE (n:${labels}) SET n = r`, params: { r: rows.slice(i, i + BATCH) } });
+    }
+    for (const [k, rows] of runs(graph.rels, true, ([t, a, b]) => [t, a.split('|')[0], b.split('|')[0]].join(' '),
+      ([, a, b, p]) => ({ a: a.slice(a.indexOf('|') + 1), b: b.slice(b.indexOf('|') + 1), p: p ?? {} }))) {
+      const [type, la, lb] = k.split(' ');
+      for (let i = 0; i < rows.length; i += BATCH) steps.push({ at: [la, lb], text: `UNWIND $e AS e MATCH (a:${la} {id: e.a}), (b:${lb} {id: e.b}) CREATE (a)-[r:${type}]->(b) SET r = e.p`, params: { e: rows.slice(i, i + BATCH) } });
+    }
+    // order(labels) -> a rank: the same statements, run lowest rank first. The sort is stable, so one label's nodes keep
+    // their order and, when a relationship ranks with the later of its two ends, both ends exist before it runs.
+    if (order) steps.sort((a, b) => order(a.at) - order(b.at));
+    for (const s of steps) {
+      this.query(s.text, s.params);
+      if (onStep) await onStep(this.last);
+    }
   }
 
   // wf.onQuery = fn: called after every statement really sent to Relate, with its exact text and parameters,

@@ -28,6 +28,14 @@ export function stepOf(text) {
   return { kind: 'other' };
 }
 
+// The demo's load order: the clusters named first (the plan's), then the rest. A node statement is in its cluster's layer,
+// a relationship in the later of its two ends' layers. Takes the labels a statement touches; null for a statement of neither shape.
+export const layers = (first = []) => {
+  const ids = [...new Set([...first, ...CLUSTERS.map(c => c.id)])];
+  return labels => Math.max(...labels.map(l => ids.indexOf(clusterOf(l))));
+};
+export const labelsOf = text => { const s = stepOf(text); return s.kind === 'node' ? [s.labels[0]] : s.kind === 'rel' ? [s.from, s.to] : null; };
+
 export class Growth {
   nodes = 0; rels = 0; statements = 0; ms = 0;
   #count = new Map(); #links = new Map();
@@ -84,7 +92,8 @@ const painted = new WeakMap(); // per canvas context: the layer of settled dots 
 // Paints the tally as nodes and edges: a ringed disc per cluster in its own colour, a line between two clusters once Relate has created a relationship across them.
 // Settled dots are drawn once onto an offscreen layer; a frame adds only the new ones, in ink until they settle.
 // Returns true while a dot younger than 400 ms is still fresh, so the caller knows to paint again. now = Infinity paints everything settled.
-export function paintGrowth(ctx, growth, places, now) {
+// bare: a cluster Relate has made no node for is not drawn yet (the demo's empty start).
+export function paintGrowth(ctx, growth, places, now, bare = false) {
   const cv = ctx.canvas;
   let s = painted.get(ctx);
   if (!s || s.places !== places || s.layer.width !== cv.width || s.layer.height !== cv.height) {
@@ -121,7 +130,8 @@ export function paintGrowth(ctx, growth, places, now) {
     ctx.stroke();
   }
   ctx.globalAlpha = 1; ctx.lineWidth = 1.5;
-  for (const [id, p] of places) { // the node: white over the edge ends, a wash and a ring of its colour
+  const shown = [...places].filter(([id]) => !bare || growth.count(id) > 0);
+  for (const [id, p] of shown) { // the node: white over the edge ends, a wash and a ring of its colour
     ctx.beginPath(); ctx.arc(p.x, p.y, p.r + 4, 0, 6.2832);
     ctx.fillStyle = '#fff'; ctx.fill();
     ctx.globalAlpha = 0.07; ctx.fillStyle = COLOR.get(id); ctx.fill();
@@ -132,8 +142,8 @@ export function paintGrowth(ctx, growth, places, now) {
   ctx.font = '500 12px "IBM Plex Mono", ui-monospace, monospace'; ctx.textAlign = 'center';
   ctx.strokeStyle = '#fff'; ctx.lineWidth = 4; ctx.lineJoin = 'round'; // a white halo: a label stays readable over an edge or a neighbour's rim
   const say = (t, x, y) => { ctx.strokeText(t, x, y); ctx.fillText(t, x, y); };
-  for (const [id, p] of places) { ctx.fillStyle = COLOR.get(id); say(NAMES.get(id), p.x, p.y + p.r + 18); }
+  for (const [id, p] of shown) { ctx.fillStyle = COLOR.get(id); say(NAMES.get(id), p.x, p.y + p.r + 18); }
   ctx.font = '11px "IBM Plex Mono", ui-monospace, monospace'; ctx.fillStyle = DIM;
-  for (const [id, p] of places) say(growth.count(id).toLocaleString('en-US'), p.x, p.y + p.r + 31);
+  for (const [id, p] of shown) say(growth.count(id).toLocaleString('en-US'), p.x, p.y + p.r + 31);
   return s.fresh.length > 0;
 }

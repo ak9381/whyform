@@ -145,7 +145,7 @@ test('after "Load approved" the replay never claims a load or a check: it says w
   const js = read('docs/js/app.js'), mock = js.slice(js.indexOf('async function mock('), js.indexOf('// "Decide yourself"'));
   assert.ok(mock.length > 500);
   assert.doesNotMatch(mock, /loaded|check|credit|complete|M\.data\.load/);
-  assert.match(js, /if \(MOCK\) return replayPanel\(\);\n  await loadGraph\(\);/);
+  assert.match(js, /if \(MOCK\) return grow\.done\(\)\.then\(replayPanel\);\n  await loadGraph\(\);/); // once the tab's own loads have ended (approvepane.test.mjs: what it may then say)
   assert.equal(js.match(/loadGraph\(\)/g).length, 2); // that call and its definition
   assert.doesNotMatch(js, /MOCK \? await fetch\(new URL\('\.\.\/data\/graph\.json'/); // no "Open in the studio" from a replay
   assert.match(js, /!MOCK \? 'Sent' :/); // the viewer's verdicts are kept in the tab, not sent
