@@ -113,13 +113,13 @@ export function readTile(wf, id) {
 
 // ---------- the canvas ----------
 
-const CELL = 0.03; // one Relate answer per map cell, as the studio
+export const CELL = 0.03; // one Relate answer per map cell, as the studio
 const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const narrow = () => matchMedia('(max-width: 600px)').matches;
 
 export class SmartCanvas {
   // wf: a loaded Whyform. mini: the landing's compact form (no foot line). taste: the six taste values, when known.
-  // onDesign({ design, k, pos, moved, ms, queries, relateMs, cached, action, args, changed, old }) after every frame: queries and relateMs count every
+  // onDesign({ design, decoded, k, pos, moved, ms, queries, relateMs, cached, action, args, changed, old }) after every frame: queries and relateMs count every
   // statement the frame sent to Relate, cached is true only when it sent none; action is 'drag' or the redraw's name; args, changed, old are what
   // the page was drawn from. onStart() when a drag (or a run of arrow keys) begins. onModel adds a Model button.
   // refs: also show the sections Claude picked: pins on the map, a picture on hover, a thumb on the page blocks they stand behind.
@@ -296,7 +296,7 @@ export class SmartCanvas {
       : kept.length ? TEXT.nothing
       : statusLine({ ...ran, ms, action: this.acting });
     this.#say(liveLine(moved, design));
-    this.onDesign?.({ design, k, pos: this.pos, moved, ms, queries: ran.queries, relateMs: ran.relateMs, cached: ran.queries === 0,
+    this.onDesign?.({ design, decoded: cell.decoded, k, pos: this.pos, moved, ms, queries: ran.queries, relateMs: ran.relateMs, cached: ran.queries === 0,
       action: this.acting, args: this.args, changed: this.changed, old: this.old });
   }
 
