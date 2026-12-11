@@ -24,7 +24,7 @@ The hosted server has six tools: `products`, `grow`, `edit_fact`, `change_recipe
 From the repo folder, after `pip install -r requirements.txt` in `.venv`:
 
 ```bash
-claude mcp add whyform -e PYTHONPATH=$PWD -- $PWD/.venv/bin/python -m whyform.mcp
+claude mcp add whyform-local -e PYTHONPATH=$PWD -- $PWD/.venv/bin/python -m whyform.mcp
 ```
 
 `-e PYTHONPATH` lets the server find the `whyform` package whatever folder Claude Code starts it in. Add `-e WHYFORM_RL=$PWD/whyform.rl` to pin the store too.

@@ -16,7 +16,7 @@ Open https://whyform.pages.dev/show?ours=1. On **1 Build**, press **Grow the gra
 
 ### 2. The grown graph
 
-When it stops, the canvas holds 10,395 nodes and 23,497 relationships, grouped as Ingredients, Design, Model, Recalls, Products and the run's Record. The strip under it is the 12 of 1,776 page sections the domain agent picked on 10 Dec 2026. The chip "Owner approval: not yet" is honest: this replayed plan was not approved by the owner. Press **Design**.
+When it stops, the canvas holds 10,395 nodes and 23,497 relationships, grouped as Ingredients, Design, Model, Recalls, Products and the run's Record. The strip under it is the 12 page sections the domain agent picked on 10 Dec 2026, out of 1,776 with a capture (1,876 in all). The chip "Owner approval: not yet" is honest: this replayed plan was not approved by the owner. Press **Design**.
 
 ![Build, grown: 10,395 nodes, 23,497 relationships, 147 statements in 1.6 seconds, and the 12 picked sections.](docs/readme/build-grown.jpg)
 
@@ -83,7 +83,7 @@ Scroll down on the same page to **Use your own agent. You approve here.** It giv
 2. Ask: *"List the products, then swap en:pea-protein for en:whey-protein-isolate on daybreak-bar-us and tell me why faq.allergens changed."* The tools are `products`, `grow`, `edit_fact`, `change_recipe`, `why` and a read-only `cypher`. Edits are what-ifs; nothing is kept.
 3. The planning agent: `claude mcp add --transport http whyform-agent https://whyform-app.told-you-so.workers.dev/mcp` (Desktop: the same `mcp-remote` form with this URL). Ask *"Plan a page for my granola bar."* and open the approval link. Food briefs only. One open run per network address; an idle run frees after 20 minutes.
 4. No client? `node worker/smoke.mjs https://whyform-mcp.told-you-so.workers.dev/mcp` prints `20 calls, 0 failed`.
-5. Local, eight tools, from the repo folder after Path 2's install: `claude mcp add whyform -e PYTHONPATH=$PWD -- $PWD/.venv/bin/python -m whyform.mcp`.
+5. Local, eight tools, from the repo folder after `pip install -r requirements.txt` in `.venv`: `claude mcp add whyform-local -e PYTHONPATH=$PWD -- $PWD/.venv/bin/python -m whyform.mcp`. Use a new name, because `whyform` is already the hosted server.
 
 **The domain agent with your own Anthropic key, about $0.12 a plan.** Food domain only for now.
 

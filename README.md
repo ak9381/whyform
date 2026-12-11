@@ -20,14 +20,15 @@ A Relate by Neo4j Hackathon entry, not affiliated with Neo4j. Every output is a 
 | **[whyform.pages.dev/show](https://whyform.pages.dev/show)** | The demo screens: **Build** (the graph grows in your tab), **Design** (drag the ring), **Neo4j Relate live**, **Model** |
 | **[whyform.pages.dev/app?mock=1](https://whyform.pages.dev/app?mock=1)** | A replay of a real planning run by the domain agent, with nothing spent |
 | **[github.com/ak9381/whyform](https://github.com/ak9381/whyform)** | This repo: the code, `whyform.rl`, [JUDGES.md](JUDGES.md), the tests and `repro.sh` |
-| **`https://whyform-mcp.told-you-so.workers.dev/mcp`** | The hosted MCP server. Connect your own coding agent to this graph (steps below) |
+| **`https://whyform-mcp.told-you-so.workers.dev/mcp`** | The hosted graph MCP server. Add it to your coding agent (steps below). It is not a web page: a browser shows 405 |
+| **`https://whyform-app.told-you-so.workers.dev/mcp`** | The planning MCP server. Your agent plans a run and you approve each source on the page |
 | **[Video (2 min)](https://youtu.be/JAClJWjL1M4)** | The demo film, with captions |
 
 ## For judges
 
 A numbered walk-through with a screenshot for every step: **[JUDGES.md](JUDGES.md)**.
 
-**30 seconds, nothing to install, no key.**
+**About 2 minutes, nothing to install, no key.** For a fast look, do steps 1 and 2.
 
 1. Open https://whyform.pages.dev/show. On **Build**, press **Grow the graph**: Relate grows the graph in your tab, source by source.
 2. Press **Design** and drag the ring across the map. The page and the ads follow; the Relate pane counts each query. A drag changes layout, not words.
@@ -40,11 +41,11 @@ A numbered walk-through with a screenshot for every step: **[JUDGES.md](JUDGES.m
 - The Relate pane on **Design**: hundreds of queries per drag, 0 network. Relate runs in the tab as WebAssembly.
 - On the landing page, https://whyform.pages.dev: press **Swap pea for whey**, then in **Under the hood** run **The walk** at 1 hop (0 rows) and at 8 (milk, 2 hops up), then **Across every layer** (one statement, 8 node types, 8 rows).
 
-**Live or recorded.** Nothing on whyform.pages.dev calls a model. **Build** and the approve page are labelled **Replay**: they play real plans the domain agent made on 10 Dec and 8 Dec 2026. Hosted beta. Status: live with an invite code; the replay needs none. The live hosted planner is shown in the video. Invite codes are not shared, per the rules. Sources only go in after the owner approves them in the app.
+**Live or recorded.** The demo screens, the replay and the MCP servers call no model. **Build** and the approve page are labelled **Replay**: they play real plans the domain agent made on 10 Dec and 8 Dec 2026. Only the hosted planner at `/app` (without `?mock=1`) calls a model. It runs on the owner's key, so it is a beta behind an invite code, and the video shows it live. Status: live with an invite code; the replay needs none. You can run the same planner with recorded calls and no key (Setup step 5), or with your own key (Path 2). Sources only go in after the owner approves them in the app.
 
-**Path 1: your own agent over MCP (no key, no spend).** Tested live on 11 Dec 2026; any MCP client works.
+**Path 1: your own agent over MCP (no Whyform key, nothing spent on our side).** Tested live on 11 Dec 2026; any MCP client works.
 
-1. **Add the hosted servers.** `whyform` is the graph (`products`, `grow`, `edit_fact`, `change_recipe`, `why`, read-only `cypher`). With `whyform-agent` your agent plans and you approve on the page.
+1. **Add the hosted servers.** `whyform` is the graph (`products`, `grow`, `edit_fact`, `change_recipe`, `why`, read-only `cypher`). With `whyform-agent` your agent plans a run on your own model, you approve each source on the page, then it loads them (9 tools, `start_run` to `check`).
    ```bash
    claude mcp add --transport http whyform https://whyform-mcp.told-you-so.workers.dev/mcp
    claude mcp add --transport http whyform-agent https://whyform-app.told-you-so.workers.dev/mcp
@@ -55,8 +56,8 @@ A numbered walk-through with a screenshot for every step: **[JUDGES.md](JUDGES.m
    ```json
    {"mcpServers":{"whyform":{"command":"npx","args":["-y","mcp-remote","https://whyform-mcp.told-you-so.workers.dev/mcp"]}}}
    ```
-3. **Ask your agent.** *"List the products, then swap en:pea-protein for en:whey-protein-isolate on daybreak-bar-us and tell me why faq.allergens changed."* Hosted edits are what-ifs and are not saved. With `whyform-agent`, ask *"Plan a page for my granola bar."* and open the approval link it gives you. Only you can approve. Food briefs only; an idle run frees after 20 minutes.
-4. **Or run the server locally** (eight tools, on `whyform.rl` itself). After the local setup below, from the repo folder:
+3. **Ask your agent.** *"List the products, then swap en:pea-protein for en:whey-protein-isolate on daybreak-bar-us and tell me why faq.allergens changed."* Hosted edits are what-ifs and are not saved. With `whyform-agent`, ask *"Plan a page for my granola bar."* and open the approval link it gives you. Only you can approve. Food briefs only. One open run per network address, and an idle run frees after 20 minutes.
+4. **Or run the server locally** from the repo folder (the one with `.venv`) (8 tools: `grow`, `plan_page`, `edit_fact`, `change_recipe`, `why`, `approve_line`, `set_taste`, `cypher`). After the local setup below, from the repo folder:
    ```bash
    claude mcp add whyform-local -e PYTHONPATH=$PWD -- $PWD/.venv/bin/python -m whyform.mcp
    ```
@@ -71,13 +72,13 @@ git clone https://github.com/ak9381/whyform && cd whyform
 python3.12 -m venv .venv && . .venv/bin/activate
 pip install -r requirements.txt -r requirements-builder.txt
 python -m whyform.builder rehearse        # no key
-bash repro.sh                             # no key, about 11 min, ends REPRO OK
+bash repro.sh                             # optional: no key, about 11 min, ends REPRO OK
 cp .env.example .env                      # put your key after ANTHROPIC_API_KEY=
 set -a; . ./.env; set +a                  # loads the key into your shell
 python -m whyform.builder new my-001 --brief runs/briefs/food-us.json
 python -m whyform.builder plan my-001     # 2 model calls, about $0.12
-python -m whyform.builder approve my-001
-python -m whyform.builder import my-001 --direct
+python -m whyform.builder approve my-001  # approve or set aside each source
+python -m whyform.builder import my-001 --direct   # loads the approved sources, no model call
 python -m whyform.builder check my-001    # "check passed: status complete"
 ```
 
@@ -105,11 +106,12 @@ flowchart TD
     fda["openFDA recall records"] --> build
     sec["Real web page sections"] --> build
     build["python -m whyform build<br/>pinned, sha256-checked"] --> rl[("whyform.rl<br/>single-file Relate store")]
-    rl --> cli["CLI: relate-db 1.5.0"]
+    rl --> cli["CLI: python -m whyform<br/>relate-db 1.5.0 Python package"]
     rl --> lmcp["Local MCP server, stdio, 8 tools"]
     rl -->|"export"| json["docs/data/graph.json"]
     json --> tab["Browser tab: @relate/relate-wasm 1.5.0<br/>Cypher on every drag frame"]
-    json --> hmcp["Hosted MCP: Worker and Durable Object, 6 tools"]
+    json --> hmcp["Hosted graph MCP: Worker and Durable Object, 6 tools"]
+    amcp["Hosted planning MCP and planner Worker"] --> agent
     tab --> out["Page, ads, search result, AI answer, email<br/>Claim USES Fact FROM_SOURCE Source"]
 ```
 
@@ -176,7 +178,7 @@ ORDER BY length(up), claim
 
 ## Setup and run
 
-Tested on 11 Dec 2026 (macOS, Python 3.12, Node 22). Steps 1 to 5 need no key.
+You need git, Python 3.12 and Node 22. Tested on 11 Dec 2026 on macOS (on Windows, activate with `.venv\Scripts\activate`). Steps 1 to 5 need no key.
 
 **1. Install.**
 ```bash
@@ -191,11 +193,11 @@ cp .env.example .env                       # optional: every setting is explaine
 python -m whyform cypher "MATCH (i:Ingredient {id: 'en:whey-protein-isolate'})-[:IS_A*1..8]->(x) RETURN x.id AS id"
 # en:whey-protein, en:milk-proteins, en:animal-protein, en:protein   (4 rows, a few ms)
 ```
-It runs on a temporary copy of `whyform.rl`, so the committed file never changes.
+It runs on a temporary copy, because Relate rewrites a store file even when it only reads. To query `whyform.rl` with another Relate tool, copy it first. `relate-db` is the Python package and installs no `relate` command.
 
 **3. Open the site.**
 ```bash
-python3 -m http.server -d docs 8000        # http://localhost:8000 (demo screens: /show.html, live graph: /studio.html)
+python3 -m http.server -d docs 8000        # Ctrl+C stops it. http://localhost:8000 (demo screens: /show.html, replay: /app.html?mock=1, live graph: /studio.html)
 ```
 
 **4. Rerun every test and number.**
@@ -205,7 +207,7 @@ python -m unittest && npm test             # the tests alone
 ```
 More commands: `results/DETAILS.md`.
 
-**5. The hosted planner on your machine, with recorded model calls (no key, no cost).**
+**5. The hosted planner on your machine, with recorded model calls (no key, no cost).** It uses port 8101, so step 3's server can keep running.
 ```bash
 cd app-worker && npm ci && npm run dev:fixture            # terminal 1: the planner API on :8102
 python3 -m http.server -d docs 8101                        # terminal 2, from the repo root
@@ -215,7 +217,7 @@ Open `http://localhost:8101/app.html?api=http://localhost:8102`, paste the code,
 
 ![The local planner after Plan it: proposed sources waiting for a decision.](docs/readme/local-planner.jpg)
 
-**6. The domain agent with your own key** (about $0.12 a plan): put your key after `ANTHROPIC_API_KEY=` in `.env` (copied from `.env.example`), then follow Path 2 above.
+**6. The domain agent with your own key** (about $0.12 a plan): run `pip install -r requirements-builder.txt`, put your key after `ANTHROPIC_API_KEY=` in `.env` (copied from `.env.example`), load it with `set -a; . ./.env; set +a`, then run Path 2 from `builder new`. No key? `WHYFORM_BUILDER_DRY=1` replays recorded calls.
 
 **Where a key goes.** Only the domain agent's planning step calls a model (`claude-opus-5-5` for the needs, `claude-sonnet-5-5` for the mappings). The hosted planner uses the owner's key, held as a Worker secret.
 
@@ -289,7 +291,7 @@ The flat script ties on correctness. The graph recomputes about a quarter as muc
 ## AI use
 
 - **In the product:** Anthropic models run in the domain agent only (the local builder's planning step and the hosted planner's Worker): `claude-opus-5-5` plans the needs, `claude-sonnet-5-5` maps the fields. No model planned the imported data in the committed store; the graph adds the 12 section picks of one real run, food-refs-001. No model runs in the site, the CLI (`python -m whyform`) or any MCP server.
-- **To build it:** code, tests and copy were written with Claude Code (Opus and Fable models) under the author's direction and review.
+- **To build it:** code, tests and copy were written with Claude Code (Opus and Fable models), Grok and Google Antigravity, under the author's direction and review.
 - **Video:** Runway: the video's narration voice and labelled AI intro footage; no music.
 
 ## Licence
