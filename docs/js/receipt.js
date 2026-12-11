@@ -63,13 +63,18 @@ export function replayText(d) {
 // After "Load approved" in the replay: what a live run would load from the viewer's own decisions. Nothing loads here and
 // nothing is checked. said(source_id) is 'approve' or not. Each sha256 is the committed slice's (app-worker/slices/manifest.json).
 // As in the hosted import, nothing loads without the ingredient taxonomy: the other sources point at its ingredients.
-export function replayLoad(d, said) {
+// inTab: the slices Relate holds in this tab (app.html's pane loads one per approve); those rows say so.
+export function replayLoad(d, said, inTab = []) {
   const src = Object.entries(d.load.loaded.sources), base = src.some(([id, x]) => x.slice === 'off' && said(id) === 'approve');
   const rows = src.map(([id, x]) => {
     const loads = base && said(id) === 'approve';
-    return { id, loads, text: loads ? `Would load the committed slice, sha256 ${x.sha256.slice(0, 12)}.`
+    return { id, loads, text: loads && inTab.includes(x.slice) ? `Loaded in this tab from the committed slice, sha256 ${x.sha256.slice(0, 12)}.`
+      : loads ? `Would load the committed slice, sha256 ${x.sha256.slice(0, 12)}.`
       : said(id) === 'approve' ? 'Does not load: it points at the ingredient taxonomy, which is not approved.' : 'Not approved. Does not load.' };
   });
+  if (rows.some(r => r.loads) && rows.every(r => !r.loads || inTab.includes(d.load.loaded.sources[r.id].slice))) {
+    return { h1: 'Your decisions.', l2: 'Loaded in this tab only.', rows, line: 'Replay. These loaded into Relate in this tab. Nothing was sent.' };
+  }
   return { h1: 'Your decisions.', l2: 'Nothing loads in a replay.', rows,
     line: `Replay. Nothing loads now. In a live run ${rows.some(r => r.loads) ? 'these load into Relate.' : 'nothing would load from these decisions.'}` };
 }

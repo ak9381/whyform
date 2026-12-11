@@ -34,7 +34,8 @@ test('the replay: a set-aside opens no field, the acted card is in view, and Loa
   const js = read('docs/js/app.js');
   assert.match(js, /\{ id: 'reject', label: 'Set aside', key: 'sr', pressed: now\?\.decision === 'reject', ask: MOCK \? null : 'Why not\?' \}/); // no note asked in the replay
   assert.match(js, /\?\.scrollIntoView\(\{ block: 'nearest' \}\);[^\n]*\n  popup\(\{/); // the card behind the popup
-  assert.match(js, /show\('plan', 'load-wait', `\$\{ok\} sources approved\.`\);\n  \$\('#sPlan'\)\.scrollIntoView\(\{ block: 'start' \}\);/);
+  // a desktop fits the step in the window, so the result is the top of the cards' column; a phone scrolls the page to it
+  assert.match(js, /show\('plan', 'load-wait', `\$\{ok\} sources approved\.`\);\n  \$\('#sPlan \.left'\)\.scrollTop = 0;[^\n]*\n  if \(narrow\(\)\) \$\('#sPlan'\)\.scrollIntoView\(\{ block: 'start' \}\);/);
 });
 
 test('the studio: the wheel zooms the graph only after a click or with a modifier; chips follow the first question; results and Why stay in view', () => {

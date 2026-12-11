@@ -123,6 +123,18 @@ export class Whyform {
     if (typeof graph === 'string') graph = JSON.parse(graph);
     const wf = new Whyform(new RelateDb());
     wf.onQuery = onQuery; // set here to see the load's own statements too
+    await wf.add(graph, { onStep, order });
+    // the point index the drag query seeks on (points are rebuilt from x, y; JSON has no point type)
+    wf.query('MATCH (e:Embedding) SET e.loc = point({x: e.x, y: e.y})');
+    if (onStep) await onStep(wf.last);
+    wf.query('CREATE POINT INDEX embedding_loc IF NOT EXISTS FOR (e:Embedding) ON (e.loc)');
+    if (onStep) await onStep(wf.last);
+    return wf;
+  }
+
+  // Rows in graph.json's shape ({ nodes, rels }), created in this store: the load's own statements, also run by a page
+  // that adds one source at a time (app.html: a slice per approve). A relationship whose end is not in the store creates nothing.
+  async add(graph, { onStep, order } = {}) {
     // onStep: awaited after every statement of the load, with the object the hook saw, so a page can draw between them
     // Consecutive runs of one label go in one UNWIND, keeping node creation order. Rels are grouped by type + end labels
     // across the whole file (graph.json interleaves them per section): about 60 statements instead of 7,611.
@@ -139,15 +151,9 @@ export class Whyform {
     // their order and, when a relationship ranks with the later of its two ends, both ends exist before it runs.
     if (order) steps.sort((a, b) => order(a.at) - order(b.at));
     for (const s of steps) {
-      wf.query(s.text, s.params);
-      if (onStep) await onStep(wf.last);
+      this.query(s.text, s.params);
+      if (onStep) await onStep(this.last);
     }
-    // the point index the drag query seeks on (points are rebuilt from x, y; JSON has no point type)
-    wf.query('MATCH (e:Embedding) SET e.loc = point({x: e.x, y: e.y})');
-    if (onStep) await onStep(wf.last);
-    wf.query('CREATE POINT INDEX embedding_loc IF NOT EXISTS FOR (e:Embedding) ON (e.loc)');
-    if (onStep) await onStep(wf.last);
-    return wf;
   }
 
   // wf.onQuery = fn: called after every statement really sent to Relate, with its exact text and parameters,

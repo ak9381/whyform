@@ -84,6 +84,15 @@
       <p class="revise" id="revise" hidden><span class="soft small">Set something aside? The domain agent can revise once.</span> <button class="pill small ghost" type="button" id="reviseBtn">Ask the domain agent to revise</button></p>
     </div>
     <div class="graph dots" id="graphBox"><svg id="graph" viewBox="0 0 1100 640" role="img" aria-label="Your graph, filling as the domain agent plans"></svg></div>
+    <aside class="grow" id="growPane" hidden aria-label="Relate in this tab" data-state="empty" data-seq="0" data-grew="0" data-nodes="0" data-rels="0">
+      <p class="grow-cap">Each approval grows the Relate memory agents share.</p>
+      <div class="grow-box">
+        <p class="grow-n mono"><b id="growNodes">0</b> nodes · <b id="growRels">0</b> relationships</p>
+        <div class="grow-cv" id="growCanvas" role="img" aria-label="The graph Relate holds in this tab"></div>
+        <ul class="grow-key" id="growKey"></ul>
+        <p class="grow-note" id="growNote" role="status"></p>
+      </div>
+    </aside>
   </div>
   <div class="plan-foot" id="planFoot" hidden>
     <p class="judged"><span class="pips" id="pips" aria-hidden="true"></span><span class="mono" id="judged"></span><span class="hint" id="hint"></span></p>
@@ -117,6 +126,7 @@
   <p class="soft small" id="shakeLine">Then ask: plan a page for my granola bar.</p>
 </section>
 
+<script src="vendor/force-graph/force-graph.min.js" defer></script>
 <script type="module" src="js/app.js"></script>
 </body>
 </html>

@@ -15,6 +15,8 @@ class SlicesTest(unittest.TestCase):
         self.assertEqual(sorted(self.files), sorted(p.name for p in OUT.glob('*.json')))
         for name, text in self.files.items():
             self.assertEqual((OUT / name).read_bytes(), text.encode('utf-8'), f'{name}: run python -m whyform.slices')
+            # the copy app.html loads in the tab on each approve
+            self.assertEqual((pathlib.Path(slices.DOCS) / name).read_bytes(), text.encode('utf-8'), f'docs {name}: run python -m whyform.slices')
 
     def test_slices_merge_back_to_the_export(self):
         parts = [json.loads(self.files[f'{s}.json']) for s in slices.ORDER]
