@@ -230,7 +230,7 @@ $env:WHYFORM_APP_URL='http://localhost:8102'; $env:ADMIN_TOKEN='local-fixture-ad
 ```
 For your own key, set it in the session: `$env:ANTHROPIC_API_KEY='...'`. Run `repro.sh` in Git Bash or WSL.
 
-**Where a key goes.** Only the domain agent's planning step calls a model (`claude-opus-5-5` for the needs, `claude-sonnet-5-5` for the mappings). The hosted planner uses the owner's key, held as a Worker secret.
+**Where a key goes.** Only the domain agent's planning calls a model (`claude-opus-5-5` for the needs, `claude-sonnet-5-5` for the mappings). The hosted planner uses the owner's key, held as a Worker secret.
 
 ## Where the data lives
 
