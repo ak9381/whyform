@@ -4,7 +4,7 @@
 
 Whyform keeps what a brand knows in one Relate graph: its recipe, the ingredient taxonomy, recall records and real web page sections. The product page, the ads, the Google result, an AI answer and the email are all built from that graph. You design by dragging, and when the recipe changes, the lines that depend on it are rewritten, each with the path that caused it. Food is the first pack: a small food brand with no designer and a recipe that changes.
 
-**[Live](https://whyform.pages.dev)** · **Video: `YOUTUBE_URL` (placeholder, the link is added at submission)** · **[Demo screens](https://whyform.pages.dev/show)** · **[Replay](https://whyform.pages.dev/app.html?mock=1)** · **MCP:** `https://whyform-mcp.told-you-so.workers.dev/mcp`
+**[Live](https://whyform.pages.dev)** · **Video: `YOUTUBE_URL` (placeholder, the link is added at submission)** · **[Demo screens](https://whyform.pages.dev/show)** · **[Replay](https://whyform.pages.dev/app?mock=1)** · **MCP:** `https://whyform-mcp.told-you-so.workers.dev/mcp`
 
 A Relate by Neo4j Hackathon entry, not affiliated with Neo4j. Every output is a draft for a person, never a label or a safety check.
 
@@ -21,7 +21,7 @@ A numbered walk-through with a screenshot for every step: **[JUDGES.md](JUDGES.m
 1. Open https://whyform.pages.dev/show. On **Build**, press **Grow the graph**: Relate grows the graph in your tab, source by source.
 2. Press **Design** and drag the ring across the map. The page and the ads follow; the Relate pane counts each query. A drag changes layout, not words.
 3. Press **Neo4j Relate live**, pick **Recipe**, press **Swap pea for whey**, then go back to **Design**: Vegan is struck on the page and on every ad.
-4. Open https://whyform.pages.dev/app.html?mock=1 (the replay), press **Decide**, then **Approve**. The memory graph on the right grows by the nodes that source imports.
+4. Open https://whyform.pages.dev/app?mock=1 (the replay), press **Decide**, then **Approve**. The memory graph on the right grows by the nodes that source imports.
 
 **What to look at.**
 

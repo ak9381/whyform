@@ -56,7 +56,7 @@ Press **4 Model**. Flip any of the 25 style switches on the left. A small linear
 
 ### 8. Decide on a source
 
-Open https://whyform.pages.dev/app.html?mock=1. The top label reads "Replay of a real plan, recorded 8 Dec 2026. No model is called now." The domain agent proposed ten sources for a snack bar brand. Press **Decide** on the first card. The dialog shows the source, its host, whether it imports data or is a reference only, and why the agent picked it. The pane on the right is the shared memory graph, empty: 0 nodes, 0 relationships.
+Open https://whyform.pages.dev/app?mock=1. The top label reads "Replay of a real plan, recorded 8 Dec 2026. No model is called now." The domain agent proposed ten sources for a snack bar brand. Press **Decide** on the first card. The dialog shows the source, its host, whether it imports data or is a reference only, and why the agent picked it. The pane on the right is the shared memory graph, empty: 0 nodes, 0 relationships.
 
 ![The approve dialog on the first source, OFF ingredients taxonomy; the memory graph on the right is empty.](docs/readme/approve-before.jpg)
 
