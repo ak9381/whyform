@@ -156,7 +156,7 @@ Python 3.12 and Node 22. No key, no network.
 python3 -m venv .venv && . .venv/bin/activate
 pip install -r requirements.txt            # relate-db==1.5.0, nothing else
 python -m whyform cypher "MATCH (i:Ingredient {id: 'en:whey-protein-isolate'})-[:IS_A*1..8]->(x) RETURN x.id AS id"
-python3 -m http.server -d docs 8000        # then open http://localhost:8000
+python3 -m http.server -d docs 8000        # then open http://localhost:8000 (the live graph: /studio.html)
 bash repro.sh                              # every test and measurement, ends with REPRO OK
 ```
 
@@ -169,6 +169,7 @@ bash repro.sh                              # every test and measurement, ends wi
 | Path | What |
 |---|---|
 | `whyform.rl` | The Relate store, single file, committed |
+| `docs/vendor/relate/` | `@relate/relate-wasm` 1.5.0, vendored unmodified. The page and both Workers import it from here |
 | `docs/data/graph.json` | The browser export of that store (221 of the 1,574 recalls) |
 | `data/sources.lock.json` | Each source's url, pinned ref, licence and sha256 |
 | `data/sources/` | Pinned snapshots: Open Food Facts taxonomy, a derived openFDA file with no free text, the design slice |
