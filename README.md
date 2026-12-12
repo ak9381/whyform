@@ -25,7 +25,7 @@ A Relate by Neo4j Hackathon entry, not affiliated with Neo4j. Every output is a 
 
 **Local setup is for macOS.** It was tested on macOS (Apple Silicon) on 11 Dec 2026, and not on Windows or Linux. You need git, Python 3.12 and Node 22. Steps 1 to 3 need no key.
 
-**Planning with the domain agent: run it on your machine with your own Anthropic key (step 4).** The hosted planner at whyform.pages.dev/app is a closed beta. It needs an invite code and runs on the owner's key. Status: live with an invite code; the replay needs none.
+**Planning with the domain agent: run it on your machine with your own Anthropic key (step 4).** The hosted planner at whyform.pages.dev/app is a closed beta. It needs an invite code and runs on the owner's key. Status: live with an invite code; the replay needs none. The video shows it planning live.
 
 **1. Install.**
 ```bash
@@ -250,6 +250,8 @@ The domain agent is the only place a model runs. Everything below the store is C
 ## Use case
 
 AI tools write a page, ads and search text in minutes. Nothing ties those words to the facts behind them. Whyform builds them from one Relate graph of facts that every agent reads. You pick a taste and drag a ring across a map of real web page sections, and the layout follows. Change a fact and only the lines that depend on it are rewritten, each with its path. Lines you approved that are still true are kept. Grow hands you the page as HTML and the ads as CSV.
+
+**The relationships that matter.** `Ingredient -IS_A-> Ingredient -CARRIES-> Allergen` is the walk that finds milk two hops up. `Claim -USES-> Fact -DERIVES_FROM-> Product` says which lines a change touches. `Fact -FROM_SOURCE-> Source <-OF- Approval` ends each line's path at the source and the owner's decision that let it in.
 
 Food is the pack today: a fictional brand on real Open Food Facts data, a real bar by code from a 1,000-bar slice, or your own product file in the shape of the [sample file](docs/data/sample-product.json), read in your tab and never sent anywhere. Food is where we can measure the problem on public data.
 
