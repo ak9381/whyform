@@ -215,9 +215,9 @@ class Docs(unittest.TestCase):
     def test_readme_order_and_two_result_tables(self):
         doc = self.docs[README]
         self.assertEqual(doc.splitlines()[2], '**One shared memory for AI agents, built on Neo4j Relate.**')
-        # the judge path first, then the hackathon's README template in its order, results, limits, prior work and AI use
-        heads = ['\n## For judges\n', '\n## Why it matters\n', '\n## How it works\n', '\n## Use case\n', '\n## How it uses Relate\n',
-                 '\n## Setup and run\n', '\n## Where the data lives\n', '\n## Results', '\n## Limits\n',
+        # contents and setup at the top, the judge path, then the rest of the hackathon's README template, results, limits, prior work and AI use
+        heads = ['\n## Contents\n', '\n## Setup and run\n', '\n## Links\n', '\n## For judges\n', '\n## Why it matters\n', '\n## How it works\n', '\n## Use case\n', '\n## How it uses Relate\n',
+                 '\n## Where the data lives\n', '\n## Results', '\n## Limits\n',
                  '\n## Built during the hackathon, and prior work\n', '\n## AI use\n', '\n## Licence\n']
         self.assertEqual([doc.index(h) for h in heads], sorted(doc.index(h) for h in heads))
         self.assertLess(doc.index('Bar 00102469 declares milk'), doc.index('## Results'))

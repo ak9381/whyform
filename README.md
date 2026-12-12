@@ -12,6 +12,60 @@ A Relate by Neo4j Hackathon entry, not affiliated with Neo4j. Every output is a 
 
 *The Design screen, mid-drag (live site, 11 Dec 2026). The right pane counts the Relate queries this drag ran in the tab: 283, with 0 network requests.*
 
+## Contents
+
+- [Setup and run](#setup-and-run): install, query the graph, open the site, rerun the tests (macOS)
+- [Links](#links): the live site, the MCP servers and the video
+- [For judges](#for-judges): a 2-minute look, then the [10-step walk-through](#walkthrough)
+- [Why it matters](#why-it-matters) · [How it works](#how-it-works) · [Use case](#use-case) · [How it uses Relate](#how-it-uses-relate)
+- [Where the data lives](#where-the-data-lives) · [Results](#results-preregistered) · [Limits](#limits)
+- [Built during the hackathon, and prior work](#built-during-the-hackathon-and-prior-work) · [AI use](#ai-use) · [Licence](#licence)
+
+## Setup and run
+
+**Local setup is for macOS.** It was tested on macOS (Apple Silicon) on 11 Dec 2026, and not on Windows or Linux. The live site and the hosted MCP servers work from any computer. You need git, Python 3.12 and Node 22. Steps 1 to 5 need no key.
+
+**1. Install.**
+```bash
+git clone https://github.com/ak9381/whyform && cd whyform
+python3.12 -m venv .venv && . .venv/bin/activate
+pip install -r requirements.txt            # relate-db==1.5.0, nothing else
+cp .env.example .env                       # optional: every setting is explained in the file
+```
+
+**2. Query the graph.**
+```bash
+python -m whyform cypher "MATCH (i:Ingredient {id: 'en:whey-protein-isolate'})-[:IS_A*1..8]->(x) RETURN x.id AS id"
+# en:whey-protein, en:milk-proteins, en:animal-protein, en:protein
+```
+It runs on a temporary copy, because Relate rewrites a store file even when it only reads. To query `whyform.rl` with another Relate tool, copy it first. `relate-db` is the Python package and installs no `relate` command.
+
+**3. Open the site.**
+```bash
+python3 -m http.server -d docs 8000        # http://localhost:8000 (demo screens: /show.html, replay: /app.html?mock=1, live graph: /studio.html)
+```
+
+**4. Rerun every test and number.**
+```bash
+bash repro.sh                              # about 11 min, ends with REPRO OK
+python -m unittest && npm test             # the tests alone
+```
+More commands: `results/DETAILS.md`.
+
+**5. The hosted planner on your machine, with recorded model calls (no key, no cost).** Step 3's server can keep running.
+```bash
+cd app-worker && npm ci && npm run dev:fixture            # terminal 1: the planner API on :8102
+python3 -m http.server -d docs 8101                        # terminal 2, from the repo root
+WHYFORM_APP_URL=http://localhost:8102 ADMIN_TOKEN=local-fixture-admin node app-worker/scripts/invite.mjs   # prints a local invite code
+```
+Open `http://localhost:8101/app.html?api=http://localhost:8102`, paste the code, wait for Success, press **Continue**, write a brief and press **Plan it**. A plan comes back in about 5 s from recorded calls. The spend counter shows the recorded run's cost; nothing is charged.
+
+![The local planner after Plan it: proposed sources waiting for a decision.](docs/readme/local-planner.jpg)
+
+**6. The domain agent with your own key** (about $0.12 a plan): run `pip install -r requirements-builder.txt`, put your key after `ANTHROPIC_API_KEY=` in `.env` (copied from `.env.example`), load it with `set -a; . ./.env; set +a`, then run Path 2 from `builder new`. No key? `WHYFORM_BUILDER_DRY=1` replays recorded calls.
+
+**Where a key goes.** Only the domain agent's planning calls a model (`claude-opus-5-5` for the needs, `claude-sonnet-5-5` for the mappings). The hosted planner uses the owner's key, held as a Worker secret.
+
 ## Links
 
 | Link | What it is |
@@ -253,51 +307,6 @@ ORDER BY length(up), claim
 **The console and its guards.** Under the hood shows each statement the page runs, with its time and rows, and has a Cypher console on the tab's copy. Read-only: writes and `CALL` are refused, a query is at most 2,048 characters, a variable-length path at most 8 hops, a result at most 200 rows and 2 s. The hosted MCP server's `cypher` tool and `python -m whyform cypher` apply the same guards.
 
 **The flat tie, stated.** A flat script that recomputes every fact and diffs gets the same lines right. From one run it does not give you three things: the path on each rewritten line, the impact before you edit, and the cause of a change. In batches of 5 changes, the graph names the correct cause for 87.7% of rewritten lines (9,770 of 11,138, n = 40 batches, `results/EVALS.md`, section 2); a full flat recompute names none. What a graph does not win: the flat script ties on correctness in both evaluations, and running it once per change, each change alone, names the cause for 98.8% (11,005 of 11,138), more than the graph. The graph's edge is cost, the path and the impact walk, not correctness. On 200 changes to 1,000 real bars, Whyform recomputes 5.4% of the products a full flat recompute does (10,822 of 200,000, run 2026-12-07).
-
-## Setup and run
-
-**Local setup is for macOS.** It was tested on macOS (Apple Silicon) on 11 Dec 2026, and not on Windows or Linux. The live site and the hosted MCP servers work from any computer. You need git, Python 3.12 and Node 22. Steps 1 to 5 need no key.
-
-**1. Install.**
-```bash
-git clone https://github.com/ak9381/whyform && cd whyform
-python3.12 -m venv .venv && . .venv/bin/activate
-pip install -r requirements.txt            # relate-db==1.5.0, nothing else
-cp .env.example .env                       # optional: every setting is explained in the file
-```
-
-**2. Query the graph.**
-```bash
-python -m whyform cypher "MATCH (i:Ingredient {id: 'en:whey-protein-isolate'})-[:IS_A*1..8]->(x) RETURN x.id AS id"
-# en:whey-protein, en:milk-proteins, en:animal-protein, en:protein
-```
-It runs on a temporary copy, because Relate rewrites a store file even when it only reads. To query `whyform.rl` with another Relate tool, copy it first. `relate-db` is the Python package and installs no `relate` command.
-
-**3. Open the site.**
-```bash
-python3 -m http.server -d docs 8000        # http://localhost:8000 (demo screens: /show.html, replay: /app.html?mock=1, live graph: /studio.html)
-```
-
-**4. Rerun every test and number.**
-```bash
-bash repro.sh                              # about 11 min, ends with REPRO OK
-python -m unittest && npm test             # the tests alone
-```
-More commands: `results/DETAILS.md`.
-
-**5. The hosted planner on your machine, with recorded model calls (no key, no cost).** Step 3's server can keep running.
-```bash
-cd app-worker && npm ci && npm run dev:fixture            # terminal 1: the planner API on :8102
-python3 -m http.server -d docs 8101                        # terminal 2, from the repo root
-WHYFORM_APP_URL=http://localhost:8102 ADMIN_TOKEN=local-fixture-admin node app-worker/scripts/invite.mjs   # prints a local invite code
-```
-Open `http://localhost:8101/app.html?api=http://localhost:8102`, paste the code, wait for Success, press **Continue**, write a brief and press **Plan it**. A plan comes back in about 5 s from recorded calls. The spend counter shows the recorded run's cost; nothing is charged.
-
-![The local planner after Plan it: proposed sources waiting for a decision.](docs/readme/local-planner.jpg)
-
-**6. The domain agent with your own key** (about $0.12 a plan): run `pip install -r requirements-builder.txt`, put your key after `ANTHROPIC_API_KEY=` in `.env` (copied from `.env.example`), load it with `set -a; . ./.env; set +a`, then run Path 2 from `builder new`. No key? `WHYFORM_BUILDER_DRY=1` replays recorded calls.
-
-**Where a key goes.** Only the domain agent's planning calls a model (`claude-opus-5-5` for the needs, `claude-sonnet-5-5` for the mappings). The hosted planner uses the owner's key, held as a Worker secret.
 
 ## Where the data lives
 
