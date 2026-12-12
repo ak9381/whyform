@@ -19,7 +19,7 @@ A Relate by Neo4j Hackathon entry, not affiliated with Neo4j. Every output is a 
 - [For judges](#for-judges): a 2-minute look, then the [10-step walk-through](#walkthrough)
 - [Why it matters](#why-it-matters) · [How it works](#how-it-works) · [Use case](#use-case) · [How it uses Relate](#how-it-uses-relate)
 - [Where the data lives](#where-the-data-lives) · [Results](#results-preregistered) · [Limits](#limits)
-- [Built during the hackathon, and prior work](#built-during-the-hackathon-and-prior-work) · [AI use](#ai-use) · [Licence](#licence)
+- [Licence](#licence)
 
 ## Setup and run
 
@@ -367,19 +367,6 @@ The flat script ties on correctness. The graph recomputes about a quarter as muc
 - A drag frame on a map cell not yet visited takes 33.87 ms at p50 and 103.26 ms at p95 (n = 200 frames, Node 22, no browser, `results/canvas.json`, 2026-12-09), so the first sweep over new ground steps. A visited cell runs no query.
 - The pinned taxonomy gives `en:soya` no allergen: of the 1,000 bars, 41 list it and the walk reaches no soybeans on 20 of those 41. The studio says so on the label and in both downloads.
 - Whyform hands you files: a product page as HTML, ads as CSV and text, schema, a brand kit. It does not host, and it has no visual editor. More limits and timings: `results/DETAILS.md`.
-
-## Built during the hackathon, and prior work
-
-- **Before the contest (prior work, disclosed):** the Iris visual taxonomy in `ak9381/visual-taxonomy` at commit `d5b077c`, same author: its canonical ids, page captures, the design data slice in `data/sources/vt/design.json` and its palette code (`docs/js/palette.js`), licensed by the author under Apache-2.0 (NOTICE).
-- **During the contest:** everything else. The first commit of this repo is 7 Dec 2026.
-- **Third-party:** Relate (`relate-db` 1.5.0 and `@relate/relate-wasm` 1.5.0, Apache-2.0, Neo4j). Open Food Facts ingredient taxonomy (ODbL 1.0). openFDA food enforcement records (public domain). Four OFL typefaces. 12 reference screenshots of public pages, 10 Dec 2026. All in NOTICE.
-- **Inspiration:** the canvas was inspired by MIT Media Lab's Realtime LLM vector steering demo. Whyform's canvas retrieves real page sections from the graph; it changes no model.
-
-## AI use
-
-- **In the product:** Anthropic models run in the domain agent only (the local builder's planning step and the hosted planner's Worker): `claude-opus-5-5` plans the needs, `claude-sonnet-5-5` maps the fields. No model planned the imported data in the committed store; the graph adds the 12 section picks of one real run, food-refs-001. No model runs in the site, the CLI (`python -m whyform`) or any MCP server.
-- **To build it:** code, tests and copy were written with Claude Code (Opus and Fable models), Grok and Google Antigravity, under the author's direction and review.
-- **Video:** Runway: the video's narration voice and labelled AI intro footage; no music.
 
 ## Licence
 

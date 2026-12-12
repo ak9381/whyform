@@ -215,10 +215,10 @@ class Docs(unittest.TestCase):
     def test_readme_order_and_two_result_tables(self):
         doc = self.docs[README]
         self.assertEqual(doc.splitlines()[2], '**One shared memory for AI agents, built on Neo4j Relate.**')
-        # contents and setup at the top, the judge path, then the rest of the hackathon's README template, results, limits, prior work and AI use
+        # contents and setup at the top, the judge path, then the rest of the hackathon's README template, results, limits and the licence
         heads = ['\n## Contents\n', '\n## Setup and run\n', '\n## Links\n', '\n## For judges\n', '\n## Why it matters\n', '\n## How it works\n', '\n## Use case\n', '\n## How it uses Relate\n',
                  '\n## Where the data lives\n', '\n## Results', '\n## Limits\n',
-                 '\n## Built during the hackathon, and prior work\n', '\n## AI use\n', '\n## Licence\n']
+                 '\n## Licence\n']
         self.assertEqual([doc.index(h) for h in heads], sorted(doc.index(h) for h in heads))
         self.assertLess(doc.index('Bar 00102469 declares milk'), doc.index('## Results'))
         self.assertNotIn('Second feature', doc)
@@ -501,10 +501,7 @@ class Template(unittest.TestCase):
             self.assertFalse('256' in s and re.search(r'swap|switch', s, re.I), s)  # the bars reach milk whatever the demo bar holds
             self.assertFalse('41%' in s and 'average section' not in s, s)
             self.assertFalse('built the graph' in s.lower() and 'food' not in s.lower(), s)
-        # the credit names the MIT demo; nothing of Whyform is called that
-        self.assertEqual([l for l in doc.splitlines() if 'steering' in l.lower()],
-                         [l for l in doc.splitlines() if "MIT Media Lab's Realtime LLM vector steering demo" in l])
-        self.assertEqual(low.count('steering'), 1)
+        self.assertNotIn('steering', low)  # nothing of Whyform is called that; the MIT demo credit lives on Devpost
 
     def test_path_copy_and_status(self):
         for s in ('press **Swap pea for whey**', 'run **The walk** at 1 hop (0 rows) and at 8 (milk, 2 hops up), then **Across every layer**',
@@ -512,8 +509,7 @@ class Template(unittest.TestCase):
                   'Whyform does not check your pack. It keeps your page and ads in step with the recipe you give it.',
                   'Nobody outside the team has used Whyform yet.', '3 import data, 5 reference only, 2 not found',
                   'Whyform hands you files: a product page as HTML, ads as CSV and text, schema, a brand kit. It does not host, and it has no visual editor.',
-                  'Claude Code (Opus and Fable models)', 'Runway: the video\'s narration voice and labelled AI intro footage; no music.',
-                  'No model runs in the site, the CLI (`python -m whyform`) or any MCP server.', '`.env.example`', 'ANTHROPIC_API_KEY', 'REPRO OK'):
+                  '`.env.example`', 'ANTHROPIC_API_KEY', 'REPRO OK'):
             self.assertIn(s, self.doc, s)
         self.assertNotIn('no export', self.doc)
         self.assertIn('>Swap pea for whey</button>', read(LANDING))
