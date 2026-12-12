@@ -17,3 +17,4 @@ runs/live-*/
 .claude/
 .cursor/
 .worktrees/
+/my.rl
